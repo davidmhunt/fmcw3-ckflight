@@ -1,0 +1,213 @@
+# Declarative evidence-card manifest for analysis/33_rf_chain (cross-analysis proof: ZERO custom Python code!).
+# Demonstrates: RF link/level budget table card (loaded from CSV), dB/dBm margins, reference floors, KiCad/openEMS images, and not-evaluated rows.
+analysis: analysis/33_rf_chain
+title: "RF chain (2-RX): TX power, LO drive, and RX overload"
+subtitle: "Prepared by: David Hunt"
+slice_only: true
+names: ["5 V", "5V"]     # rail designator (also glued, as the register writes it), not a result
+literal: ["5.60–5.90 GHz", "5.6–5.9 GHz", "24.4 dBm", "0–70 °C", "85 °C", "-10 dBm", "+1 dBm", "3 dB hybrid", "6 dB"]
+corners_source: "data/corners.yaml#factors"
+
+summary: >
+  Cross-analysis proof-of-concept slice of analysis/33_rf_chain built with zero analysis-specific Python code—reading
+  coverage.yaml, sim/survey_cascade.json and existing build figures directly. Covers the RF
+  level budget table, TX port power (REQ-04), coupler Z1 & LO drive, RX LNA overload, and the unpowered PA pin 9.
+
+context:
+  in_scope: "2-RX RF chain from VCO U10 through star splitter, PA U14, coupler Z1, TX port U15, LO path to mixer U29, and dual RX LNA/mixer paths."
+  out_of_scope: "PLL loop filter & phase noise (upcoming ana-06), IF filter/ADC chain (analysis 34), and PCB trace width optimization (lay-04)."
+  conditions:
+    - "RF band: 5.60–5.90 GHz (REQ-01), judged against 24.4 dBm TX target (REQ-04)."
+    - "Temperature: 0–70 °C ambient required (85 °C local board worst case)."
+    - "Full S-parameter cascade with vendor QPA9501 S2P and 3D openEMS Z1 S4P."
+  system_figure: "build/rf_chain.png"
+  system_caption: "2-RX RF chain block diagram from VCO U10 to TX/RX ports and mixer U29."
+
+# Decisions and proposed changes are held by the findings register (analysis/30_requirements/findings_register.yaml,
+# fields `decision` and `proposed_change`); the manifest lists finding ids, `{findings: [...]}` for one entry spanning several.
+proposed_changes: [R1, R16, {findings: [R6, R19]}]
+decisions: [R16, {findings: [R6, R19]}, R1]
+
+short_labels:
+  tx_port_power: "TX power at U15"
+  pa_u14: "PA P1dB headroom"
+  pa_pin9: "PA pin 9 (no DC feed)"
+  coupler_z1: "Coupler Z1 coupling"
+  lo_balun: "LO level at mixer"
+  lo_pad_tx_load: "LO vs TX load"
+  lna: "LNA TX leakage"
+
+groups:
+  - name: "TX path"
+    rows: [tx_port_power, pa_u14, pa_pin9]
+  - name: "Coupler & LO"
+    rows: [coupler_z1, lo_balun, lo_pad_tx_load]
+  - name: "RX overload"
+    rows: [lna]
+
+cards:
+  # 1. RF level budget table card (cells templated from sim/survey_cascade.json)
+  - id: rf_level_budget
+    literal: ["5.8 GHz", "70 °C", "85 °C", "0 °C", "1 dB"]
+    short: "RF level budget"
+    kind: table
+    title: "TX, LO, and PLL level budget across corners (5.8 GHz)"
+    question: >
+      End-to-end RF power budget from VCO U10 through the star splitter, PA U14, coupler Z1, and LO balun U26
+      across typical, worst-case tolerance/temperature, and unmatched-splitter bound corners.
+    visual:
+      type: table
+      headers: ["Corner (swept over 5.6–5.9 GHz)", "TX at the port (dBm)", "TX margin to REQ-04 (dB)", "LO at the mixer (dBm)", "LO margin to the minimum (dB)", "PLL input (dBm)"]
+      rows:
+          - ["typical, 5.8 GHz", "{data: sim/survey_cascade.json#summary.tx_typ_5p8_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_typ_5p8_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_typ_5p8_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_typ_5p8_dbm) - row(lo_balun.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.pll_typ_5p8_dbm:.1f}"]
+          - ["minimum parts, 70 °C ambient", "{data: sim/survey_cascade.json#summary.tx_low_min_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_low_min_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_low_min_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_low_min_dbm) - row(lo_balun.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.pll_low_min_dbm:.1f}"]
+          - ["minimum parts, 85 °C local", "{data: sim/survey_cascade.json#summary.tx_low_local_min_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_low_local_min_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_low_local_min_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_low_local_min_dbm) - row(lo_balun.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.pll_low_local_min_dbm:.1f}"]
+          - ["maximum parts, 0 °C (PA at its 1 dB point)", "{data: sim/survey_cascade.json#summary.tx_high_max_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_high_max_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_high_max_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_high_max_dbm) - row(lo_balun.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.pll_high_max_dbm:.1f}"]
+          - ["maximum parts, 0 °C, linear (PA not compressed)", "{data: sim/survey_cascade.json#summary.tx_high_linear_max_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.tx_high_linear_max_dbm) - row(tx_port_power.limit_val):+.1f}", "{data: sim/survey_cascade.json#summary.lo_high_linear_max_dbm:.1f}", "{expr: data(sim/survey_cascade.json#summary.lo_high_linear_max_dbm) - row(lo_balun.limit_val):+.1f}", "not given"]
+    model: "Full S-parameter cascade across 5.6–5.9 GHz (survey_cascade.py): every number is read from sim/survey_cascade.json, the record behind the verdicts and the register text; a margin is that number less the limit of the TX port power and LO balun rows."
+    inputs:
+      - text: "HMC431LP4 VCO output power (+2 dBm typ, -1 dBm min)"
+        sheet: adi-hmc431lp4-datasheet
+        page: 1
+      - text: "QPA9501 PA gain and P1dB"
+        sheet: qorvo-qpa9501-datasheet
+        page: 2
+      - text: "ADL5802 mixer LO drive range (-10 to +10 dBm)"
+        sheet: adi-adl5802-datasheet
+        page: 3
+    commands:
+      - "./run python3 analysis/33_rf_chain/survey_cascade.py"
+      - "./run python3 analysis/33_rf_chain/tx.py"
+    no_follow: "Individual failing rows (TX power, LO drive, PA pin 9) are detailed in the evidence cards below."
+
+  # 2. TX Port Power & PA Headroom
+  - id: tx_power
+    literal: ["1 dB"]
+    short: "TX port power"
+    kind: survey
+    title: "TX port power at U15 against 24.4 dBm requirement (REQ-04)"
+    rows: [tx_port_power, pa_u14]
+    question: >
+      Does the transmit chain deliver at least 24.4 dBm at SMA connector U15 across 5.6–5.9 GHz and 0–70 °C
+      while keeping PA U14 below its 1 dB compression point?
+    visual:
+      type: image
+      file: "build/rf_chain.png"
+    visual_note: "System RF chain diagram showing VCO U10, star splitter, pad U12, PA U14, coupler Z1, and TX port U15."
+    model: "Full S-parameter network cascade (survey_cascade.py) using Qorvo's vendor S2P for U14 and openEMS S4P for Z1."
+    inputs:
+      - text: "REQ-04 TX power target: 24.4 dBm (analysis/targets/default.yaml)."
+      - text: "QPA9501 vendor S2P and P1dB datasheet limits"
+        sheet: qorvo-qpa9501-datasheet
+        page: 2
+    open_tool: "./run --native tools/kicad_ipc.py show U10 U12 U14 U15"
+    commands:
+      - "./run python3 analysis/33_rf_chain/survey_cascade.py"
+    result:
+      chart:
+        type: bars
+        title: "TX port power and PA headroom: margin to the limit (dB, positive is inside)"
+        rows: [tx_port_power, pa_u14]
+        labels: ["TX port power at U15 (limit: REQ-04 minimum)", "PA U14 headroom to P1dB"]
+        normalise: margin
+        orient: h
+      note: "Typical is {row: tx_port_power.typ} dBm, {expr: row(tx_port_power.limit_val) - row(tx_port_power.typ):.1f} dB short of the {row: tx_port_power.limit_val} dBm line; with every extreme at once the port gets {row: tx_port_power.worst} dBm, {expr: -row(tx_port_power.margin):.1f} dB short (survey cascade; cold, high-gain corners put PA U14 past its compression point instead)."
+    changes: "Replacing the resistive star splitter (6 dB loss) or reducing pad U12 recovers TX margin."
+    findings: [R16, R21]
+    no_follow: "Tracked as design decision (R16) for the schematic change pass."
+
+  # 3. Coupler Z1 & LO Drive
+  - id: lo_drive
+    literal: ["-10 to +10 dBm", "35 µm"]
+    short: "Coupler Z1 & LO"
+    kind: survey
+    title: "Coupler Z1 coupling and mixer U29 LO drive level"
+    rows: [coupler_z1, lo_balun, lo_pad_tx_load]
+    question: >
+      Coupler Z1 taps transmit power to drive the ADL5802 mixer LO input (-10 to +10 dBm required).
+      Does the PCB coupled-line geometry deliver enough LO power across worst-case corners and antenna mismatch?
+    visual:
+      type: image
+      file: "build/m_coupler_geom.png"
+    visual_note: "Coupled-line geometry of Z1 extracted from the KiCad PCB for openEMS and 2D field-solver verification."
+    model: "3D FDTD openEMS simulation (35 µm copper) cross-checked against an independent 2D cross-section field solve (coupler_lines.py)."
+    inputs:
+      - text: "ADL5802 mixer LO interface range (-10 to +10 dBm)"
+        sheet: adi-adl5802-datasheet
+        page: 3
+      - text: "openEMS vs 2D field-solver coupling comparison (sim/coupler_lines.json)."
+    open_tool: "./run --native tools/kicad_ipc.py show Z1 U3 U26 U29"
+    commands:
+      - "./run python3 analysis/33_rf_chain/coupler_lines.py"
+      - "./run python3 analysis/33_rf_chain/survey_cascade.py"
+    result:
+      chart:
+        type: bars
+        title: "Coupler Z1 and the LO drive: margin to the limit (dB, positive is inside)"
+        rows: [coupler_z1, lo_balun, lo_pad_tx_load]
+        labels: ["Coupler Z1 coupling (vs reference)", "LO at the mixer balun (-10 to +10 dBm)", "LO at the pad U3 with a TX load"]
+        normalise: margin
+        orient: h
+      note: "At {fact: z1_cpl}–{fact: z1_thin} dB coupling (weaker than {fact: z1_nominal} dB assumed), LO falls below -10 dBm at low-gain corners and open-port mismatch."
+    changes: "Tightening coupler Z1 spacing or reducing pad U3 restores LO drive; VNA measurement on rev 1 verifies Z1."
+    findings: [R6, R19]
+    no_follow: "Tracked under R6 and R19 for layout / schematic change pass."
+
+  # 4. RX LNA Overload
+  - id: rx_overload
+    short: "RX LNA overload"
+    kind: survey
+    title: "RX LNA (U11, U16) TX-to-RX leakage against +1 dBm abs max"
+    rows: [lna]
+    question: >
+      During continuous FMCW transmit, TX-to-RX antenna leakage hits LNA U11/U16 directly.
+      How much antenna isolation is required to stay below the SKY65404 +1 dBm absolute maximum input?
+    visual:
+      type: image
+      file: "build/m_calc_overload.png"
+    visual_note: "Leakage budget from TX port through antenna isolation placeholder into LNA U11/U16."
+    model: "Worst-case TX output (PA capped at P1dB) minus assumed TX-to-RX isolation range (survey_cascade.py)."
+    inputs:
+      - text: "SKY65404 LNA absolute maximum RF input (+1 dBm enabled)"
+        sheet: skyworks-sky65404-datasheet
+        page: 2
+    open_tool: "./run --native tools/kicad_ipc.py show U11 U16 P1 P2"
+    commands:
+      - "./run python3 analysis/33_rf_chain/survey_cascade.py"
+    result:
+      figure: "build/iso.png"
+      note: "At the low end of the isolation placeholder, LNA input exceeds +1 dBm; ≥{fact: iso_worst} dB TX-to-RX isolation is needed."
+    changes: "Measured antenna-to-antenna S21 isolation replaces the placeholder and sets the actual margin."
+    findings: [R4]
+    no_follow: "Awaits antenna design / isolation measurement (R4)."
+
+  # 5. PA Pin 9 (not evaluated)
+  - id: pa_pin9_card
+    short: "PA pin 9 (floating)"
+    kind: survey
+    title: "PA U14 pin 9 (third-stage supply) has no DC feed"
+    rows: [pa_pin9]
+    question: >
+      Netlist inspection shows PA U14 pin 9 (VCC3) has decoupling capacitors C306/C307 and resistor R305,
+      but no DC connection to the 5 V supply rail.
+    visual:
+      type: kicad
+      file: "build/m_sch_m1.png"
+    visual_note: "KiCad schematic crop of PA U14 bias and supply network."
+    model: "Not evaluated: predicting gain/power with a floating third-stage supply requires an unpublished transistor-level model."
+    inputs:
+      - text: "QPA9501 pin description and EVB schematic"
+        sheet: qorvo-qpa9501-datasheet
+        page: 2
+    open_tool: "./run --native tools/kicad_ipc.py show U14 C306 C307 R305"
+    commands:
+      - "./run python3 analysis/33_rf_chain/tx.py"
+    changes: "Connect pin 9 to the 5 V supply feed in the schematic change pass."
+    findings: [R1]
+    no_follow: "Confirmed schematic bug (R1); no simulation needed."
+
+conclusions:
+  - "TX port power is {expr: -(row(tx_port_power.typ) - row(tx_port_power.limit_val)):.1f} dB short of 24.4 dBm typical ({row: tx_port_power.typ} dBm) and falls to {row: tx_port_power.worst} dBm worst-case (R16)."
+  - "Coupler Z1 is weaker than assumed, dropping mixer LO drive to {row: lo_balun.worst} dBm at worst against the -10 dBm minimum (R6, R19)."
+  - "RX LNA overload requires measured TX-to-RX antenna isolation ≥{fact: iso_worst} dB to stay below +1 dBm abs max (R4)."
+  - "PA U14 pin 9 has no DC feed and must be fixed before fab (R1)."

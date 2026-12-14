@@ -1,0 +1,55 @@
+* ana-04 audit: as-built chirp leakage, worst case at 40 dB isolation, channel A
+.lib LTC2.lib
+V5F v5 0 5
+VA va 0 3.333
+VCMS vcms 0 1.5
+RVCM vcms vcm 4
+C31 vcm 0 2.2e-06
+C30 vcm 0 1e-07
+C41 vcm 0 1e-07
+C13 fp fn 2.2e-09
+C164 pinp pinn 1e-10
+BSP sp v5 V=limit(1.1375*(6.27755*if((time-0.00011*floor(time/0.00011))<0.0001,cos(2*pi*8000*(time-0.00011*floor(time/0.00011))),0)),-5.7375,5.7375)
+RINTP sp mp 127.5
+R54 mp v5 49.9
+R57 mp gp 0.05
+L13 gp fp 2.2e-06
+C16 fp cp 1e-08
+R28 cp xp 1000
+R30 xp qp 10000
+C34 xp qp 5e-12
+XU45B vcm xp qp va 0 LT6231
+R42 qp tp 0.05
+R97 tp pinp 49.9
+C163 pinp 0 1e-10
+RADCP pinp ap 15
+CPARP ap 0 1e-12
+RSWP ap bp 10
+CSMPP bp 0 4e-12
+BSN sn v5 V=limit(-1.1375*(6.27755*if((time-0.00011*floor(time/0.00011))<0.0001,cos(2*pi*8000*(time-0.00011*floor(time/0.00011))),0)),-5.7375,5.7375)
+RINTN sn mn 127.5
+R53 mn v5 49.9
+R58 mn gn 0.05
+L12 gn fn 2.2e-06
+C9 fn cn 1e-08
+R26 cn xn 1000
+R29 xn qn 10000
+C33 xn qn 5e-12
+XU45A vcm xn qn va 0 LT6231
+R41 qn tn 0.05
+R99 tn pinn 49.9
+C165 pinn 0 1e-10
+RADCN pinn an 15
+CPARN an 0 1e-12
+RSWN an bn 10
+CSMPN bn 0 4e-12
+VADC vadc 0 3
+BCHP pinp vadc I=0.026*ln(1+exp((V(pinp,vadc)-0.6)/0.026))/10
+BCLP pinp 0 I=-0.026*ln(1+exp((-V(pinp)-0.6)/0.026))/10
+BCHN pinn vadc I=0.026*ln(1+exp((V(pinn,vadc)-0.6)/0.026))/10
+BCLN pinn 0 I=-0.026*ln(1+exp((-V(pinn)-0.6)/0.026))/10
+.options plotwinsize=0
+.temp 25
+.save V(pinp) V(pinn) V(qp) V(qn) I(BCHP) I(BCHN) I(BCLP) I(BCLN)
+.tran 0 0.00033 0 20n
+.end

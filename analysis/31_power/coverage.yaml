@@ -1,0 +1,984 @@
+# The survey of the power analysis (tools/coverage.py; the schema is `./run --native python3 tools/coverage.py --help`).
+# ana-01 audit, survey stage 1 (2026-12-12): every converter, regulator, inductor, bead, capacitor group, divider, enable
+# network, protection part, connector and every rail at every load, each in one row. The numbers are in sim/survey.json
+# (survey.py), which reads the LTspice circuits of survey_circuits.py (sim/sv_*.cir and .asc, run by survey_ltspice.py)
+# and the committed results of the folder (rail_voltage.py, bucks.py, regulators.py, thermal.py, temperature_audit.py).
+# The corner table (every worst-case factor and placeholder) is sim/survey.json#corners, printed in the writeup.
+survey: normal
+kicad: kicad
+
+subject:
+  title: "The power tree: the 12 V input, the three bucks, the seven linear regulators, every rail and every load on it"
+  parts:
+    - {sheet: "/power/"}                     # converters, regulators, dividers, enable networks, input, LEDs
+    - {on_net: "/power/12V|/power/5V6|/1V0|/3V8|/3V0|/10V|/5V|/1V8|/3V3A|/3V3D|/mixer/5VF|/fpga/adc/3V0|/fpga/usb/1V8|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC|C64-Pad1)\\)"}
+                                             # every part with a pin on a supply rail or a bead-filtered branch of one
+  nets:
+    - {sheet: "/power/"}
+    - {net: "/power/12V|/power/5V6|/1V0|/3V8|/3V0|/10V|/5V|/1V8|/3V3A|/3V3D|/mixer/5VF|/fpga/adc/3V0|/fpga/usb/1V8|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC|C64-Pad1)\\)"}
+
+excluded:
+  - parts: [P5, P7, P8]
+    reason: "ground test points (one pin, on GND), no electrical function"
+  - parts: [{value: "DNP"}]
+    reason: "not fitted (C32, C103, C104, R10, R69)"
+  - nets: [{net: "unconnected-.*"}]
+    reason: "no-connect pins of U21, U22, U24, U25, U50 and U51 (one pin each)"
+
+rows:
+  # ------------------------------------------------------------------ 12 V input
+  - id: con2_hotplug
+    what: "Input jack CON2: the peak at the jack when a live adapter is plugged in"
+    kind: part
+    parts: [CON2]
+    method: simulated
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.con2.typ"}, worst: {data: "sim/survey.json#rows.con2.worst"},
+             corner: "least cable resistance (0.03 ohm) and inductance (0.5 uH), at C64"}
+    limit: {value: 24.0, sheet: cui-pj-102ah-datasheet, page: 1, type: max, kind: "rated input voltage"}
+    unit: V
+    digits: 1
+    finding: P22
+
+  - id: fb11_plugin
+    what: "Input bead FB11: the peak plug-in current through it"
+    kind: part
+    parts: [FB11]
+    method: simulated
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.fb11.typ"}, worst: {data: "sim/survey.json#rows.fb11.worst"},
+             corner: "least cable resistance and inductance"}
+    limit: {value: 4.0, sheet: tdk-mpz2012s101a-datasheet, page: 1, type: max, kind: "rated current (a DC rating: no pulse rating on file)"}
+    unit: A
+    digits: 1
+    finding: P31
+
+  - id: caps_12v
+    what: "12 V capacitors C64 (at the jack), C70, C71, C60, C61, C62 and C89: the peak voltage at hot plug against their rating"
+    kind: part
+    parts: [C64, C70, C71, C60, C61, C62, C89]
+    method: simulated
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.c12.typ"}, worst: {data: "sim/survey.json#rows.c12.worst"},
+             corner: "least cable resistance and inductance, at C64"}
+    limit: {data: "sim/survey.json#rows.c12.lim", type: max, kind: "rated voltage (25 V, CL21 and CL10)"}
+    unit: V
+    digits: 1
+    finding: P4
+
+  - id: jack_node
+    what: "Jack node (CON2, C64, FB11 input): the switching ripple left at the adapter lead, three bucks running"
+    kind: net
+    nets: ["Net-(C64-Pad1)"]
+    method: simulated
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.net_jack.typ"}, worst: {data: "sim/survey.json#rows.net_jack.worst"},
+             corner: "clocks a third of a period apart, trace inductance; the largest of the three cases"}
+    unit: mV
+    digits: 1
+    note: "conducted emission back into the adapter; no limit is set for this board"
+
+  - id: rail_12v
+    what: "12 V rail: the lowest and highest steady input at the converters against their input range"
+    kind: rail
+    nets: ["/power/12V"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_12v.typ"}, worst: {data: "sim/survey.json#rows.rail_12v.worst"},
+             corner: "12 V -5 % with the bead's drop at full load"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_12v.lo"}, hi: {data: "sim/survey.json#rows.rail_12v.hi"},
+            kind: "recommended operating range of the worst pin"}
+    unit: V
+    digits: 2
+    note: "the switching ripple of the shared node (sv_board_12v) is sim/survey.json#rows.ripple_12v; the RMS current of each input capacitor is beside it (P21)"
+
+  - id: leds
+    what: "Power LEDs D1 (3V8), D3 (12 V), D7 (5V6) and their resistors R24, R25, R27: the resistor power against its rating"
+    kind: interface
+    parts: [D1, D3, D7, R24, R25, R27]
+    nets: ["Net-(D1-A)", "Net-(D3-A)", "Net-(D7-A)"]
+    method: calculated
+    evaluation: temperature_audit.py
+    result: {typ: {data: "sim/survey.json#rows.led_r25.typ"}, worst: {data: "sim/survey.json#rows.led_r25.worst"},
+             corner: "R25 on 12 V"}
+    limit: {data: "sim/survey.json#rows.led_r25.lim", type: max, kind: "rated power at 70 C"}
+    unit: W
+    digits: 3
+    finding: T5
+
+  # ------------------------------------------------------------------ U17 1V0 buck
+  - id: u17_loop
+    what: "U17 (LMR51420, 1V0): phase margin of the peak-current-mode loop with L5 33 uH and the derated output capacitance"
+    kind: part
+    parts: [U17]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.u17_loop.typ"}, worst: {data: "sim/survey.json#rows.u17_loop.worst"},
+             corner: "11.4 V, 0.95 MHz, 39.6 uH, least capacitance (assumed no-curve rule), steepest ramp"}
+    limit: {data: "sim/survey.json#pm_rule_deg", type: min, role: reference, kind: "design guidance (45 deg; the sheet gives none), not a limit"}
+    uncertainty: {data: "sim/survey.json#rows.u17_loop.unc"}     # model form: Ridley's simplified model minus the averaged one
+    unit: deg
+    digits: 0
+    finding: P18
+    deep_dive: buck_loop.py      # both models typical and worst, what moves the margin, the inductor and CFF options (sim/buck_loop.json)
+
+  - id: u17_switch
+    what: "U17 switch node and bootstrap (C73): the on-time against the 70 ns minimum"
+    kind: interface
+    parts: [C73]
+    nets: ["Net-(U17-SW)", "Net-(U17-CB)"]
+    method: calculated
+    evaluation: bucks.py
+    result: {typ: {data: "sim/survey.json#rows.u17_ontime.typ"}, worst: {data: "sim/survey.json#rows.u17_ontime.worst"},
+             corner: "12.6 V, 1.25 MHz, local temperature"}
+    limit: {value: 70.0, sheet: ti-lmr51420-datasheet, page: 5, type: min, kind: "minimum on-time"}
+    unit: ns
+    digits: 0
+    finding: P1
+
+  - id: u17_feedback
+    what: "U17 divider R32, R33: the start-up peak of 1V0 (soft-start, three bucks on the shared 12 V)"
+    kind: interface
+    parts: [R32, R33]
+    nets: ["Net-(U17-FB)"]
+    method: behavioural          # the switching board circuit with the behavioural LMR51420 (no vendor model)
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.u17_startup.typ"}, worst: {data: "sim/survey.json#rows.u17_startup.worst"},
+             corner: "clocks staggered, trace inductance"}
+    limit: {data: "sim/survey.json#rows.u17_startup.lim", type: max, kind: "recommended maximum of the worst pin (VCCINT)"}
+    unit: V
+    digits: 3
+    finding: P18                 # a bound: sv_board_12v soft-starts in 1 ms (the sheet's tSS is 3.2 ms minimum); the loop of P18 sets the overshoot
+    deep_dive: buck_loop.py
+
+  - id: l5_peak
+    what: "L5 (33 uH, 1V0): the peak current against its saturation current"
+    kind: part
+    parts: [L5]
+    method: calculated
+    evaluation: bucks.py
+    result: {typ: {data: "sim/survey.json#rows.l5_peak.typ"}, worst: {data: "sim/survey.json#rows.l5_peak.worst"},
+             corner: "maximum load, least inductance"}
+    limit: {value: 3.53, sheet: coilank-aps-series-datasheet, page: 6, type: max, kind: "saturation current"}
+    unit: A
+    digits: 2
+
+  - id: caps_1v0
+    what: "1V0 output capacitors: load step plus ripple against the band left to VCCINT; the worst corner does not settle (the loop oscillates), so its amplitude is not a dip"
+    kind: part
+    parts: [{class: "C", on_net: "/1V0", value: "(?!DNP$).*"}]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.caps_1v0.typ"}}   # worst: none (sim/survey.json#rows.caps_1v0.worst_text)
+    limit: {data: "sim/survey.json#rows.caps_1v0.lim", type: max, kind: "the VCCINT band left after the DC worst case"}
+    unit: mV
+    digits: 1
+    finding: P18                 # the worst corner is the unstable loop of u17_loop: the step oscillates
+    deep_dive: buck_loop.py
+    note: "the worst corner (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest ramp) does not settle: the output swings sim/survey.json#rows.caps_1v0.step_swing_pre_mv mV before the step and sim/survey.json#rows.caps_1v0.step_swing_last_mv mV at the end of its hold (the oscillation of u17_loop), so no dip is given for it; the worst corner that settles is the weakest one-at-a-time corner, a dip of sim/survey.json#rows.caps_1v0.worst_settled_mv mV; the status is judged on the typical dip"
+
+  - id: rail_1v0
+    what: "1V0 rail: the worst supply pin (VCCINT) against its recommended range"
+    kind: rail
+    nets: ["/1V0"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_1v0.typ"}, worst: {data: "sim/survey.json#rows.rail_1v0.worst"},
+             corner: "divider, reference and load at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_1v0.lo"}, hi: {data: "sim/survey.json#rows.rail_1v0.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    deep_dive: rail_voltage.py
+
+  # ------------------------------------------------------------------ U18 3V8 buck
+  - id: u18_loop
+    what: "U18 (LMR51420, 3V8): phase margin of the loop with L6 33 uH and the derated output capacitance"
+    kind: part
+    parts: [U18]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.u18_loop.typ"}, worst: {data: "sim/survey.json#rows.u18_loop.worst"},
+             corner: "11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp"}
+    limit: {data: "sim/survey.json#pm_rule_deg", type: min, role: reference, kind: "design guidance (45 deg; the sheet gives none), not a limit"}
+    uncertainty: {data: "sim/survey.json#rows.u18_loop.unc"}     # model form: Ridley's simplified model minus the averaged one
+    unit: deg
+    digits: 0
+    finding: P18
+    deep_dive: buck_loop.py
+
+  - id: u18_switch
+    what: "U18 switch node and bootstrap (C74): the on-time against the 70 ns minimum"
+    kind: interface
+    parts: [C74]
+    nets: ["Net-(U18-SW)", "Net-(U18-CB)"]
+    method: calculated
+    evaluation: bucks.py
+    result: {typ: {data: "sim/survey.json#rows.u18_ontime.typ"}, worst: {data: "sim/survey.json#rows.u18_ontime.worst"},
+             corner: "12.6 V, 1.25 MHz, local temperature"}
+    limit: {value: 70.0, sheet: ti-lmr51420-datasheet, page: 5, type: min, kind: "minimum on-time"}
+    unit: ns
+    digits: 0
+
+  - id: u18_feedback
+    what: "U18 divider R34, R35: the start-up peak of 3V8"
+    kind: interface
+    parts: [R34, R35]
+    nets: ["Net-(U18-FB)"]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.u18_startup.typ"}, worst: {data: "sim/survey.json#rows.u18_startup.worst"},
+             corner: "clocks staggered, trace inductance"}
+    limit: {data: "sim/survey.json#rows.u18_startup.lim", type: max, kind: "recommended maximum of the worst pin on 3V8"}
+    unit: V
+    digits: 2
+
+  - id: l6_peak
+    what: "L6 (33 uH, 3V8): the peak current against its saturation current"
+    kind: part
+    parts: [L6]
+    method: calculated
+    evaluation: bucks.py
+    result: {typ: {data: "sim/survey.json#rows.l6_peak.typ"}, worst: {data: "sim/survey.json#rows.l6_peak.worst"},
+             corner: "maximum load, least inductance"}
+    limit: {value: 3.53, sheet: coilank-aps-series-datasheet, page: 6, type: max, kind: "saturation current"}
+    unit: A
+    digits: 2
+
+  - id: caps_3v8
+    what: "3V8 output capacitors (C77, C80, C81, C85, C87, C88, C94, C248): the load step plus ripple against the least LDO headroom on 3V8"
+    kind: part
+    parts: [{class: "C", on_net: "/3V8", value: "(?!DNP$).*"}]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.caps_3v8.typ"}}   # worst: none, the worst corner does not settle (sim/survey.json#rows.caps_3v8.worst_text)
+    unit: mV
+    digits: 1
+    finding: P10
+    deep_dive: buck_loop.py      # the dip follows the loop (u18_loop)
+    note: "no limit is left to judge the dip against: the least headroom on 3V8 (U24) is already negative at the worst case (sim/survey.json#rows.caps_3v8.lim, P10); at the typical headroom of U24 the worst settled dip leaves sim/survey.json#rows.caps_3v8.left_at_typ_mv; the worst corner (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest ramp) does not settle (phase margin sim/survey.json#rows.caps_3v8.worst_pm_deg deg): its output still swings sim/survey.json#rows.caps_3v8.step_swing_last_mv mV peak to peak at the end of the 1 ms hold, against sim/survey.json#rows.caps_3v8.step_swing_first_mv mV in the first quarter, so no dip is given for it (the swing falls, as a margin that small gives, with a time constant near 1 ms, longer than the hold); the worst corner that settles is the weakest one-at-a-time corner, a dip of sim/survey.json#rows.caps_3v8.worst_settled_mv mV"
+
+  - id: rail_3v8
+    what: "3V8 rail: the worst supply pin against its recommended range"
+    kind: rail
+    nets: ["/3V8"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_3v8.typ"}, worst: {data: "sim/survey.json#rows.rail_3v8.worst"},
+             corner: "divider, reference and load at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_3v8.lo"}, hi: {data: "sim/survey.json#rows.rail_3v8.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 2
+
+  # ------------------------------------------------------------------ U19 5V6 buck
+  - id: u19_loop
+    what: "U19 (LMR51420, 5V6): phase margin of the loop with L7 33 uH and the derated output capacitance"
+    kind: part
+    parts: [U19]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.u19_loop.typ"}, worst: {data: "sim/survey.json#rows.u19_loop.worst"},
+             corner: "11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest slope ramp"}
+    limit: {data: "sim/survey.json#pm_rule_deg", type: min, role: reference, kind: "design guidance (45 deg; the sheet gives none), not a limit"}
+    uncertainty: {data: "sim/survey.json#rows.u19_loop.unc"}     # model form: Ridley's simplified model minus the averaged one
+    unit: deg
+    digits: 0
+    finding: P18
+    deep_dive: buck_loop.py
+
+  - id: u19_switch
+    what: "U19 switch node and bootstrap (C75): the on-time against the 70 ns minimum"
+    kind: interface
+    parts: [C75]
+    nets: ["Net-(U19-SW)", "Net-(U19-CB)"]
+    method: calculated
+    evaluation: bucks.py
+    result: {typ: {data: "sim/survey.json#rows.u19_ontime.typ"}, worst: {data: "sim/survey.json#rows.u19_ontime.worst"},
+             corner: "12.6 V, 1.25 MHz, local temperature"}
+    limit: {value: 70.0, sheet: ti-lmr51420-datasheet, page: 5, type: min, kind: "minimum on-time"}
+    unit: ns
+    digits: 0
+
+  - id: u19_feedback
+    what: "U19 divider R36, R37: the start-up peak of 5V6"
+    kind: interface
+    parts: [R36, R37]
+    nets: ["Net-(U19-FB)"]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.u19_startup.typ"}, worst: {data: "sim/survey.json#rows.u19_startup.worst"},
+             corner: "clocks staggered, trace inductance"}
+    limit: {data: "sim/survey.json#rows.u19_startup.lim", type: max, kind: "recommended maximum of the worst pin on 5V6 (U22 input)"}
+    unit: V
+    digits: 2
+    finding: P18                 # a bound (1 ms soft start); the loop of P18 sets the overshoot
+    deep_dive: buck_loop.py
+
+  - id: l7_peak
+    what: "L7 (33 uH, 5V6): the peak current against its saturation current"
+    kind: part
+    parts: [L7]
+    method: calculated
+    evaluation: bucks.py
+    result: {typ: {data: "sim/survey.json#rows.l7_peak.typ"}, worst: {data: "sim/survey.json#rows.l7_peak.worst"},
+             corner: "maximum load, least inductance"}
+    limit: {value: 3.53, sheet: coilank-aps-series-datasheet, page: 6, type: max, kind: "saturation current"}
+    unit: A
+    digits: 2
+
+  - id: caps_5v6
+    what: "5V6 output capacitors (C79, C82, C83, C84, C86): the load step plus ripple against U22's headroom"
+    kind: part
+    parts: [{class: "C", on_net: "/power/5V6", value: "(?!DNP$).*"}]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.caps_5v6.typ"}}   # worst: none, the worst corner does not settle (sim/survey.json#rows.caps_5v6.worst_text)
+    unit: mV
+    digits: 1
+    finding: P10
+    deep_dive: buck_loop.py      # the dip follows the loop (u19_loop); the PA's own step is P19
+    note: "no limit is left to judge the dip against: U22's headroom is already negative at the worst case (sim/survey.json#rows.caps_5v6.lim, P10); at the typical headroom of U22 the worst settled dip leaves sim/survey.json#rows.caps_5v6.left_at_typ_mv; the worst corner (11.4 V, 0.95 MHz, 39.6 uH, least capacitance, steepest ramp) does not settle (phase margin sim/survey.json#rows.caps_5v6.worst_pm_deg deg): its output still swings sim/survey.json#rows.caps_5v6.step_swing_last_mv mV peak to peak at the end of the 1 ms hold, against sim/survey.json#rows.caps_5v6.step_swing_first_mv mV in the first quarter, so no dip is given for it (the swing does not fall: a limit cycle); the worst corner that settles is the weakest one-at-a-time corner, a dip of sim/survey.json#rows.caps_5v6.worst_settled_mv mV"
+
+  - id: rail_5v6
+    what: "5V6 rail: U22's input against its operating range"
+    kind: rail
+    nets: ["/power/5V6"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_5v6.typ"}, worst: {data: "sim/survey.json#rows.rail_5v6.worst"},
+             corner: "divider, reference and load at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_5v6.lo"}, hi: {data: "sim/survey.json#rows.rail_5v6.hi"},
+            kind: "operating input range"}
+    unit: V
+    digits: 2
+    deep_dive: rail_voltage.py
+
+  # ------------------------------------------------------------------ linear regulators: the part is the headroom,
+  # the output capacitors the loop, the divider the set point and the load step
+  - id: u22_headroom
+    what: "U22 (LD39200, 5V from 5V6): the lowest input against the highest output plus the sheet's fixed maximum dropout"
+    kind: part
+    parts: [U22]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u22_headroom.typ"}, worst: {data: "sim/survey.json#rows.u22_headroom.worst"},
+             corner: "lowest 5V6, highest set point, PA at its placeholder current"}
+    limit: {data: "sim/survey.json#rows.u22_headroom.lim", type: min, kind: "output plus the fixed maximum dropout (ana-12 rule)"}
+    unit: V
+    digits: 3
+    finding: P10
+
+  - id: caps_5v
+    what: "5V output capacitor C100 with U22: stability of the LD39200 loop with a ceramic (low ESR)"
+    kind: part
+    parts: [{class: "C", on_net: "/5V", ref: "(?!C96$).*", value: "(?!DNP$).*"}]
+    method: not evaluated
+    evaluation: survey_circuits.py
+    reason: &ld39200 "not shown: the behavioural LD39200 loop fitted to Figure 20 scores ST's own stable case (10 uF ceramic, 5 mohm; p1, Figure 27) at 0.7 deg (sim/survey_fit.json ld39200.pm_check20_deg), so it cannot decide pass or fail for the board's ceramics; ST's model or an FAE answer, or a bench load step, settles it"
+    finding: P36
+
+  - id: u22_adj
+    what: "U22 set-point divider R43, R44 and feed-forward C96: the output step for the load step of 5V"
+    kind: interface
+    parts: [R43, R44, C96]
+    nets: ["Net-(U22-ADJ)"]
+    method: not evaluated
+    evaluation: survey_circuits.py
+    reason: &ldstep "the load step comes from the same fitted LD39200 loop that cannot decide its own sheet's stable case (P36), so its ringing is no prediction; the set point the divider makes is the rail row"
+    finding: P36
+
+  - id: rail_5v
+    what: "5V rail (with the bead branches it feeds): the worst supply pin against its recommended range"
+    kind: rail
+    nets: ["/5V"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_5v.typ"}, worst: {data: "sim/survey.json#rows.rail_5v.worst"},
+             corner: "set point, reference and drop at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_5v.lo"}, hi: {data: "sim/survey.json#rows.rail_5v.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    finding: P14
+
+  - id: u23_headroom
+    what: "U23 (LD39200, 1V8 from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
+    kind: part
+    parts: [U23]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u23_headroom.typ"}, worst: {data: "sim/survey.json#rows.u23_headroom.worst"},
+             corner: "lowest 3V8, highest set point"}
+    limit: {data: "sim/survey.json#rows.u23_headroom.lim", type: min, kind: "output plus dropout"}
+    unit: V
+    digits: 3
+
+  - id: caps_1v8
+    what: "1V8 output capacitors (C101 and the FPGA's) with U23: stability of the LD39200 loop (the capacitance is also above the 22 uF of Figure 20)"
+    kind: part
+    parts: [{class: "C", on_net: "/1V8", ref: "(?!C97$).*", value: "(?!DNP$).*"}]
+    method: not evaluated
+    evaluation: survey_circuits.py
+    reason: *ld39200
+    finding: P36                 # ST's model, an FAE statement or a bench load step settles it
+
+  - id: u23_adj
+    what: "U23 set-point divider R45, R46 and feed-forward C97: the output step for the load step of 1V8"
+    kind: interface
+    parts: [R45, R46, C97]
+    nets: ["Net-(U23-ADJ)"]
+    method: not evaluated
+    evaluation: survey_circuits.py
+    reason: *ldstep
+    finding: P36
+
+  - id: rail_1v8
+    what: "1V8 rail: the worst supply pin (VCCAUX) against its recommended range"
+    kind: rail
+    nets: ["/1V8"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_1v8.typ"}, worst: {data: "sim/survey.json#rows.rail_1v8.worst"},
+             corner: "set point at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_1v8.lo"}, hi: {data: "sim/survey.json#rows.rail_1v8.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    finding: P16
+
+  - id: u24_headroom
+    what: "U24 (LD39200, 3V3A from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
+    kind: part
+    parts: [U24]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u24_headroom.typ"}, worst: {data: "sim/survey.json#rows.u24_headroom.worst"},
+             corner: "lowest 3V8, highest set point"}
+    limit: {data: "sim/survey.json#rows.u24_headroom.lim", type: min, kind: "output plus dropout"}
+    unit: V
+    digits: 3
+    finding: P10
+
+  - id: caps_3v3a
+    what: "3V3A output capacitors (C102 and the PLL, amplifier and TX parts') with U24: stability of the LD39200 loop"
+    kind: part
+    parts: [{class: "C", on_net: "/3V3A", ref: "(?!C99$).*", value: "(?!DNP$).*"}]
+    method: not evaluated
+    evaluation: survey_circuits.py
+    reason: *ld39200
+    finding: P36
+
+  - id: u24_adj
+    what: "U24 set-point divider R47, R48 and feed-forward C99: the output step for the load step of 3V3A"
+    kind: interface
+    parts: [R47, R48, C99]
+    nets: ["Net-(U24-ADJ)"]
+    method: not evaluated
+    evaluation: survey_circuits.py
+    reason: *ldstep
+    finding: P36
+
+  - id: rail_3v3a
+    what: "3V3A rail: the worst supply pin (ADF4158 AVDD) against its recommended range"
+    kind: rail
+    nets: ["/3V3A"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_3v3a.typ"}, worst: {data: "sim/survey.json#rows.rail_3v3a.worst"},
+             corner: "set point at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_3v3a.lo"}, hi: {data: "sim/survey.json#rows.rail_3v3a.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    finding: P15
+
+  - id: u25_headroom
+    what: "U25 (LD39200 fixed 3.3 V, 3V3D from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
+    kind: part
+    parts: [U25]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u25_headroom.typ"}, worst: {data: "sim/survey.json#rows.u25_headroom.worst"},
+             corner: "lowest 3V8, highest output"}
+    limit: {data: "sim/survey.json#rows.u25_headroom.lim", type: min, kind: "output plus dropout"}
+    unit: V
+    digits: 3
+    finding: P10                 # -7 mV with the sheet's 250 mV at every load; +158 mV on the typical curve (sim/survey.json#rows.u25_headroom.margin_curve_mv)
+
+  - id: caps_3v3d
+    what: "3V3D capacitors (C106 and every digital part's) with U25: stability of the LD39200 loop (the capacitance is also above the 22 uF of Figure 20)"
+    kind: part
+    parts: [{class: "C", on_net: "/3V3D", value: "(?!DNP$).*"}]
+    method: not evaluated
+    evaluation: survey_circuits.py
+    reason: *ld39200
+    finding: P36
+
+  - id: rail_3v3d
+    what: "3V3D rail: the worst supply pin against its recommended range"
+    kind: rail
+    nets: ["/3V3D"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_3v3d.typ"}, worst: {data: "sim/survey.json#rows.rail_3v3d.worst"},
+             corner: "output tolerance at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_3v3d.lo"}, hi: {data: "sim/survey.json#rows.rail_3v3d.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    deep_dive: rail_voltage.py
+
+  - id: u20_headroom
+    what: "U20 (LP5907-3.0, 3V0 from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
+    kind: part
+    parts: [U20]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u20_headroom.typ"}, worst: {data: "sim/survey.json#rows.u20_headroom.worst"},
+             corner: "lowest 3V8, highest output"}
+    limit: {data: "sim/survey.json#rows.u20_headroom.lim", type: min, kind: "output plus dropout"}
+    unit: V
+    digits: 3
+    finding: P10
+
+  - id: caps_3v0
+    what: "3V0 output capacitor C93 with U20: derated capacitance against the LP5907 window (worse than the loop)"
+    kind: part
+    parts: [{class: "C", on_net: "/3V0", value: "(?!DNP$).*"}]
+    method: calculated
+    evaluation: regulators.py
+    result: {typ: {data: "sim/survey.json#rows.u20_cap.typ"}, worst: {data: "sim/survey.json#rows.u20_cap.worst"},
+             corner: "the end of the derated range nearer the window's edge (here the maximum: cold, high tolerance)"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.u20_cap.lo"}, hi: {data: "sim/survey.json#rows.u20_cap.hi"},
+            kind: "the sheet's stable output-capacitance range (ti-lp5907-datasheet p6)"}
+    unit: uF
+    digits: 2
+    finding: P6
+    note: "phase margin of the behavioural loop (survey_circuits.py) sim/survey.json#rows.u20_loop.typ / .worst deg, above the 45 deg reference; it rests on an assumed margin at the sheet's least COUT"
+
+  - id: rail_3v0
+    what: "3V0 rail (with the bead branches of the RF parts): the worst supply pin against its recommended range"
+    kind: rail
+    nets: ["/3V0"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_3v0.typ"}, worst: {data: "sim/survey.json#rows.rail_3v0.worst"},
+             corner: "output tolerance and bead drop at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_3v0.lo"}, hi: {data: "sim/survey.json#rows.rail_3v0.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    finding: P17
+
+  - id: u39_headroom
+    what: "U39 (LP5907-3.0, the converter's 3V0 from 3V8): input headroom, the sheet's fixed maximum dropout at every load"
+    kind: part
+    parts: [U39]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u39_headroom.typ"}, worst: {data: "sim/survey.json#rows.u39_headroom.worst"},
+             corner: "lowest 3V8, highest output"}
+    limit: {data: "sim/survey.json#rows.u39_headroom.lim", type: min, kind: "output plus dropout"}
+    unit: V
+    digits: 3
+    finding: P10
+
+  - id: caps_adc_3v0
+    what: "Converter 3V0 capacitors with U39: derated capacitance against the LP5907 window (worse than the loop)"
+    kind: part
+    parts: [{class: "C", on_net: "/fpga/adc/3V0", value: "(?!DNP$).*"}]
+    method: calculated
+    evaluation: regulators.py
+    result: {typ: {data: "sim/survey.json#rows.u39_cap.typ"}, worst: {data: "sim/survey.json#rows.u39_cap.worst"},
+             corner: "least capacitance, resting on the assumed rule for capacitors with no DC-bias curve (none of these has one)"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.u39_cap.lo"}, hi: {data: "sim/survey.json#rows.u39_cap.hi"},
+            kind: "the sheet's stable output-capacitance range (ti-lp5907-datasheet p6)"}
+    unit: uF
+    digits: 2
+    finding: P11                 # the verdict rests on the assumed no-curve rule: a DC-bias curve of the parts confirms it
+    note: "phase margin of the behavioural loop sim/survey.json#rows.u39_loop.typ / .worst deg, above the 45 deg reference"
+
+  - id: rail_adc_3v0
+    what: "Converter 3V0 rail: U8's VDD against its recommended range"
+    kind: rail
+    nets: ["/fpga/adc/3V0"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_adc_3v0.typ"}, worst: {data: "sim/survey.json#rows.rail_adc_3v0.worst"},
+             corner: "output tolerance at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_adc_3v0.lo"}, hi: {data: "sim/survey.json#rows.rail_adc_3v0.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+
+  - id: u21_headroom
+    what: "U21 (TPS7A4901, 10V from 12 V): input headroom, the sheet's fixed maximum dropout at every load"
+    kind: part
+    parts: [U21]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u21_headroom.typ"}, worst: {data: "sim/survey.json#rows.u21_headroom.worst"},
+             corner: "lowest 12 V, highest set point"}
+    limit: {data: "sim/survey.json#rows.u21_headroom.lim", type: min, kind: "output plus dropout"}
+    unit: V
+    digits: 3
+    finding: P10                 # +34 mV with the sheet's 600 mV maximum dropout; +509 mV on the typical figure
+
+  - id: caps_10v
+    what: "10V capacitors C98, C21 with U21: derated capacitance against the TPS7A4901 window (worse than the loop)"
+    kind: part
+    parts: [{class: "C", on_net: "/10V", ref: "(?!C309$).*", value: "(?!DNP$).*"}]
+    method: calculated
+    evaluation: regulators.py
+    result: {typ: {data: "sim/survey.json#rows.u21_cap.typ"}, worst: {data: "sim/survey.json#rows.u21_cap.worst"},
+             corner: "least capacitance (10 V of DC bias, hot, low tolerance; the 100 nF part by the assumed no-curve rule)"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.u21_cap.lo"}, hi: {data: "sim/survey.json#rows.u21_cap.hi"},
+            kind: "the sheet's stable output-capacitance range (ti-tps7a49-datasheet p5)"}
+    unit: uF
+    digits: 2
+    finding: P11
+    note: "phase margin of the behavioural loop sim/survey.json#rows.u21_loop.typ / .worst deg (an assumed 45 deg at the sheet's least COUT)"
+
+  - id: u21_feedback
+    what: "U21 divider R306, R307 and feed-forward C309: the output step for the load step of 10V"
+    kind: interface
+    parts: [R306, R307, C309]
+    nets: ["Net-(U21-FB)"]
+    method: behavioural
+    evaluation: survey_circuits.py
+    result: {typ: {data: "sim/survey.json#rows.u21_step.typ"}, worst: {data: "sim/survey.json#rows.u21_step.worst"},
+             corner: "lowest input"}
+    unit: mV
+    digits: 0
+
+  - id: u21_nr
+    what: "U21 noise-reduction and soft-start capacitor C95"
+    kind: interface
+    parts: [C95]
+    nets: ["Net-(U21-NR{slash}SS)"]
+    method: not evaluated
+    reason: "the noise of the 10 V tune-line supply and U21's start-up with 10 nF were not modelled by the survey"
+    finding: P33
+
+  - id: rail_10v
+    what: "10V rail: U7's supply against its recommended range"
+    kind: rail
+    nets: ["/10V"]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.rail_10v.typ"}, worst: {data: "sim/survey.json#rows.rail_10v.worst"},
+             corner: "set point at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail_10v.lo"}, hi: {data: "sim/survey.json#rows.rail_10v.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 2
+
+  - id: supervisors_enable
+    what: "Enable and power-good network of U23 and U25 (R104, R308): the supervisors' release of 1V8 and 3V3D"
+    kind: interface
+    parts: [R104, R308]
+    nets: ["Net-(U23-EN)", "Net-(U23-PG)"]
+    method: not evaluated
+    reason: "the release levels and timing belong to the sequencing analysis (32); the survey of 31 did not recompute them"
+    finding: P26
+
+  # ------------------------------------------------------------------ bead branches and RF bias feeds
+  - id: bead_branches
+    what: "Ferrite-bead branches FB1 to FB8, FB12 to FB14 with their capacitors and the mixer's 5VF: the highest bead current against its rating"
+    kind: interface
+    parts: [{class: "FB", ref: "(?!FB11$).*"}, {class: "C", on_net: "/mixer/5VF|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL)\\)"}]
+    nets: [{net: "/mixer/5VF|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC)\\)"}]
+    method: calculated
+    evaluation: temperature_audit.py
+    result: {typ: {data: "sim/survey.json#rows.beads_current.typ"}, worst: {data: "sim/survey.json#rows.beads_current.worst"},
+             corner: "FB1 line (BLM18PG181SN1D): the highest applied current of the line"}
+    limit: {data: "sim/survey.json#rows.beads_current.lim", type: max, kind: "rated current at the local temperature"}
+    unit: A
+    digits: 3
+    note: "FB4 (BLM18KG221SN1D, the PA bead) has no current rating at temperature on file (T3); the supply-noise filtering of each branch is analysis 35"
+
+  - id: rf_bias_feeds
+    what: "RF bias feeds L1 to L4, R22, R23 and the PA's R302 (judged in the RF chain analysis 33)"
+    kind: part
+    parts: [L1, L2, L3, L4, R22, R23, R302]
+    method: not evaluated
+    reason: "their RF function is analysis 33's; their power (R302) has no rating check on file"
+    finding: T6
+
+  - id: mixer_bias_resistors
+    what: "Mixer IF bias resistors R51 to R54 (49.9 ohm from 5VF) and R49 (VSET)"
+    kind: part
+    parts: [R49, R51, R52, R53, R54]
+    method: not evaluated
+    reason: "the power in R51 to R54 depends on the mixer's IF bias current, not on file"
+    finding: T6
+
+  - id: rail_resistors
+    what: "Pull-ups, straps and links on the rails (R14, R20, R72, R73, R91, R93, R110, R111, R112, R117, R118)"
+    kind: part
+    parts: [R14, R20, R72, R73, R91, R93, R110, R111, R112, R117, R118]
+    method: calculated
+    evaluation: temperature_audit.py
+    note: "each dissipates under 11 mW at 3.3 V (temperature_audit.csv); their logic function is analysis 37's"
+
+  - id: usb_1v8
+    what: "FT2232H internal 1.8 V regulator output and its capacitors C152, C153, C154, C156"
+    kind: interface
+    parts: [C152, C153, C154, C156]
+    nets: ["/fpga/usb/1V8"]
+    method: datasheet
+    evaluation: survey.py
+    note: "made inside U33 from VREGIN (3V3D); the capacitors follow the sheet's reference circuit"
+
+  # ------------------------------------------------------------------ the loads: each part's worst supply pin
+  - id: pin_u30
+    what: "U30 (XC7A100T): the worst supply pin (VCCAUX on 1V8) against its recommended range"
+    kind: part
+    parts: [U30]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.pin_u30.typ"}, worst: {data: "sim/survey.json#rows.pin_u30.worst"},
+             corner: "U23 set point at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u30.lo"}, hi: {data: "sim/survey.json#rows.pin_u30.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    finding: P16
+    note: "its junction at the required 70 C ambient is sim/survey.json#rows.tj_u30 (thermal.py, unchanged)"
+
+  - id: tj_u14
+    what: "U14 (QPA9501 PA): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    parts: [U14]
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u14.typ"}, worst: {data: "sim/survey.json#rows.tj_u14.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u14.lim", type: max, kind: "maximum junction temperature"}
+    unit: C
+    digits: 0
+    out_of_range: "typical and worst are above the thermal model's 175 C range: the row carries the range's edge, the verdict holds and the number is no prediction; the quantity it stands behind is the cooling the PA needs, sim/survey.json#rows.tj_u14.h_required_wm2k W/m2K against the still-air sim/survey.json#rows.tj_u14.h_still_air_wm2k"
+    finding: T1
+    note: "its supply pins (5V via FB4) are inside their range: sim/survey.json#rows.pin_u14"
+
+  # the junctions of the other 12 hot parts of thermal.py: each part's own row is its electrical function, so these rows
+  # name it under `also` (a second aspect, not counted for the one-row rule); all flagged, tied to P9
+  - id: tj_u17
+    what: "U17 (LMR51420 1V0 buck): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U17]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u17.typ"}, worst: {data: "sim/survey.json#rows.tj_u17.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u17.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u17.h_required_wm2k W/m2K"
+
+  - id: tj_u18
+    what: "U18 (LMR51420 3V8 buck): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U18]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u18.typ"}, worst: {data: "sim/survey.json#rows.tj_u18.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u18.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u18.h_required_wm2k W/m2K"
+
+  - id: tj_u19
+    what: "U19 (LMR51420 5V6 buck): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U19]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u19.typ"}, worst: {data: "sim/survey.json#rows.tj_u19.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u19.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u19.h_required_wm2k W/m2K"
+
+  - id: tj_u20
+    what: "U20 (LP5907 3V0): junction temperature at the required 70 C ambient, still air, over its limit already at the typical case"
+    kind: part
+    also: {parts: [U20]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u20.typ"}, worst: {data: "sim/survey.json#rows.tj_u20.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u20.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u20.h_required_wm2k W/m2K"
+
+  - id: tj_u21
+    what: "U21 (TPS7A4901 10V): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U21]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u21.typ"}, worst: {data: "sim/survey.json#rows.tj_u21.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u21.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u21.h_required_wm2k W/m2K"
+
+  - id: tj_u22
+    what: "U22 (LD39200 5V): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U22]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u22.typ"}, worst: {data: "sim/survey.json#rows.tj_u22.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u22.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    out_of_range: "the worst case is above the thermal model's 175 C range: the row carries the range's edge, the verdict holds and the number is no prediction; the cooling it needs is sim/survey.json#rows.tj_u22.h_required_wm2k W/m2K against the still-air sim/survey.json#rows.tj_u22.h_still_air_wm2k"
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u22.h_required_wm2k W/m2K"
+
+  - id: tj_u23
+    what: "U23 (LD39200 1V8): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U23]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u23.typ"}, worst: {data: "sim/survey.json#rows.tj_u23.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u23.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u23.h_required_wm2k W/m2K"
+
+  - id: tj_u24
+    what: "U24 (LD39200 3V3A): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U24]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u24.typ"}, worst: {data: "sim/survey.json#rows.tj_u24.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u24.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u24.h_required_wm2k W/m2K"
+
+  - id: tj_u25
+    what: "U25 (LD39200 3V3D): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U25]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u25.typ"}, worst: {data: "sim/survey.json#rows.tj_u25.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u25.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u25.h_required_wm2k W/m2K"
+
+  - id: tj_u30
+    what: "U30 (XC7A100T FPGA): junction temperature at the required 70 C ambient, still air, over its limit already at the typical case"
+    kind: part
+    also: {parts: [U30]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u30.typ"}, worst: {data: "sim/survey.json#rows.tj_u30.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u30.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    out_of_range: "the worst case is above the thermal model's 175 C range: the row carries the range's edge, the verdict holds and the number is no prediction; the cooling it needs is sim/survey.json#rows.tj_u30.h_required_wm2k W/m2K against the still-air sim/survey.json#rows.tj_u30.h_still_air_wm2k"
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u30.h_required_wm2k W/m2K"
+
+  - id: tj_u39
+    what: "U39 (LP5907 ADC 3V0): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U39]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u39.typ"}, worst: {data: "sim/survey.json#rows.tj_u39.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u39.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u39.h_required_wm2k W/m2K"
+
+  - id: tj_u8
+    what: "U8 (LTC2292 ADC): junction temperature at the required 70 C ambient, still air"
+    kind: part
+    also: {parts: [U8]}
+    method: calculated
+    evaluation: thermal.py
+    result: {typ: {data: "sim/survey.json#rows.tj_u8.typ"}, worst: {data: "sim/survey.json#rows.tj_u8.worst"},
+             corner: "worst board, open still air (computed film coefficient, the worse orientation)"}
+    limit: {data: "sim/survey.json#rows.tj_u8.lim", type: max, kind: "maximum operating junction temperature"}
+    unit: C
+    digits: 0
+    finding: P9
+    note: "the part's electrical function is its own row; this row is its junction (the second aspect, `also`); the cooling it needs is sim/survey.json#rows.tj_u8.h_required_wm2k W/m2K"
+
+  - id: pin_u29
+    what: "U29 (ADL5802 mixer): VPOS on 5VF against its recommended range"
+    kind: part
+    parts: [U29]
+    method: calculated
+    evaluation: rail_voltage.py
+    result: {typ: {data: "sim/survey.json#rows.pin_u29.typ"}, worst: {data: "sim/survey.json#rows.pin_u29.worst"},
+             corner: "U22 set point and FB13 drop at the local temperature"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u29.lo"}, hi: {data: "sim/survey.json#rows.pin_u29.hi"},
+            kind: "recommended operating range"}
+    unit: V
+    digits: 3
+    finding: P14
+
+  # the other loads, one line each: the worst of the part's supply pins (rail_voltage.py) against its recommended range
+  - {id: pin_u1, what: "U1 (ADF4158): the worst of AVDD, DVDD, SDVDD (3V3A) and VP (5V via FB2)", kind: part, parts: [U1], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u1.typ"}, worst: {data: "sim/survey.json#rows.pin_u1.worst"}, corner: "U24 set point at the local temperature"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u1.lo"}, hi: {data: "sim/survey.json#rows.pin_u1.hi"}, kind: "recommended operating range"}, unit: V, digits: 3, finding: P15}
+  - {id: pin_u6, what: "U6 (PL133-37 clock buffer): VDD (3V3D via FB1)", kind: part, parts: [U6], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u6.typ"}, worst: {data: "sim/survey.json#rows.pin_u6.worst"}, corner: "U25 tolerance and bead drop"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u6.lo"}, hi: {data: "sim/survey.json#rows.pin_u6.hi"}, kind: "recommended operating range"}, unit: V, digits: 3}
+  - {id: pin_y2, what: "Y2 (TG2520SMN 40 MHz TCXO): Vcc (3V3D via FB1)", kind: part, parts: [Y2], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_y2.typ"}, worst: {data: "sim/survey.json#rows.pin_y2.worst"}, corner: "U25 tolerance and bead drop"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_y2.lo"}, hi: {data: "sim/survey.json#rows.pin_y2.hi"}, kind: "recommended operating range"}, unit: V, digits: 3}
+  - {id: pin_u7, what: "U7 (TLV172 tune-line amplifier): V+ (10V)", kind: part, parts: [U7], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u7.typ"}, worst: {data: "sim/survey.json#rows.pin_u7.worst"}, corner: "U21 set point"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u7.lo"}, hi: {data: "sim/survey.json#rows.pin_u7.hi"}, kind: "recommended operating range"}, unit: V, digits: 2}
+  - {id: pin_u8, what: "U8 (LTC2292 converter): the worst of VDD (converter 3V0) and OVDD (3V3D)", kind: part, parts: [U8], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u8.typ"}, worst: {data: "sim/survey.json#rows.pin_u8.worst"}, corner: "U39 tolerance"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u8.lo"}, hi: {data: "sim/survey.json#rows.pin_u8.hi"}, kind: "recommended operating range"}, unit: V, digits: 3, deep_dive: rail_voltage.py}
+  - {id: pin_u9, what: "U9 (TRF37A73 gain block, RX1): VCC (3V0 via FB5)", kind: part, parts: [U9], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u9.typ"}, worst: {data: "sim/survey.json#rows.pin_u9.worst"}, corner: "U20 tolerance and bead drop"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u9.lo"}, hi: {data: "sim/survey.json#rows.pin_u9.hi"}, kind: "recommended operating range"}, unit: V, digits: 3, finding: P17}
+  - {id: pin_u13, what: "U13 (TRF37A73 gain block, RX2): VCC (3V0 via FB7)", kind: part, parts: [U13], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u13.typ"}, worst: {data: "sim/survey.json#rows.pin_u13.worst"}, corner: "U20 tolerance and bead drop"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u13.lo"}, hi: {data: "sim/survey.json#rows.pin_u13.hi"}, kind: "recommended operating range"}, unit: V, digits: 3, finding: P17}
+  - {id: pin_u10, what: "U10 (HMC431LP4 VCO): Vcc (3V0 via FB3)", kind: part, parts: [U10], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u10.typ"}, worst: {data: "sim/survey.json#rows.pin_u10.worst"}, corner: "U20 tolerance and bead drop"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u10.lo"}, hi: {data: "sim/survey.json#rows.pin_u10.hi"}, kind: "the sheet's operating range"}, unit: V, digits: 3}
+  - {id: pin_u11, what: "U11 (SKY65404 LNA, RX1): VCC and V_ENABLE (3V0 via FB6)", kind: part, parts: [U11], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u11.typ"}, worst: {data: "sim/survey.json#rows.pin_u11.worst"}, corner: "U20 tolerance and bead drop"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u11.lo"}, hi: {data: "sim/survey.json#rows.pin_u11.hi"}, kind: "recommended operating range"}, unit: V, digits: 3, deep_dive: rail_voltage.py}
+  - {id: pin_u16, what: "U16 (SKY65404 LNA, RX2): VCC and V_ENABLE (3V0 via FB8)", kind: part, parts: [U16], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u16.typ"}, worst: {data: "sim/survey.json#rows.pin_u16.worst"}, corner: "U20 tolerance and bead drop"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u16.lo"}, hi: {data: "sim/survey.json#rows.pin_u16.hi"}, kind: "recommended operating range"}, unit: V, digits: 3, deep_dive: rail_voltage.py}
+  - {id: pin_u32, what: "U32 (93LC46B EEPROM): VCC (3V3D)", kind: part, parts: [U32], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u32.typ"}, worst: {data: "sim/survey.json#rows.pin_u32.worst"}, corner: "U25 tolerance"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u32.lo"}, hi: {data: "sim/survey.json#rows.pin_u32.hi"}, kind: "recommended operating range"}, unit: V, digits: 3}
+  - {id: pin_u33, what: "U33 (FT2232H): the worst of VCCIO, VREGIN, VPHY and VPLL (3V3D, the last two via FB12, FB14)", kind: part, parts: [U33], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u33.typ"}, worst: {data: "sim/survey.json#rows.pin_u33.worst"}, corner: "U25 tolerance"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u33.lo"}, hi: {data: "sim/survey.json#rows.pin_u33.hi"}, kind: "recommended operating range"}, unit: V, digits: 3}
+  - {id: pin_u40, what: "U40 (W25Q128JV flash): VCC (3V3D)", kind: part, parts: [U40], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u40.typ"}, worst: {data: "sim/survey.json#rows.pin_u40.worst"}, corner: "U25 tolerance"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u40.lo"}, hi: {data: "sim/survey.json#rows.pin_u40.hi"}, kind: "recommended operating range"}, unit: V, digits: 3}
+  - {id: pin_u45, what: "U45 (LT6232 IF amplifier): V+ (3V3A)", kind: part, parts: [U45], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u45.typ"}, worst: {data: "sim/survey.json#rows.pin_u45.worst"}, corner: "U24 set point"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u45.lo"}, hi: {data: "sim/survey.json#rows.pin_u45.hi"}, kind: "recommended operating range"}, unit: V, digits: 3, deep_dive: rail_voltage.py}
+  - {id: pin_u50, what: "U50 (TPS3808G09 1V0 supervisor): VDD (3V8) and SENSE (1V0)", kind: part, parts: [U50], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u50.typ"}, worst: {data: "sim/survey.json#rows.pin_u50.worst"}, corner: "U18 set point"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u50.lo"}, hi: {data: "sim/survey.json#rows.pin_u50.hi"}, kind: "recommended operating range"}, unit: V, digits: 3}
+  - {id: pin_u51, what: "U51 (TPS3808G18 1V8 supervisor): VDD (3V8) and SENSE (1V8)", kind: part, parts: [U51], method: calculated, evaluation: rail_voltage.py, result: {typ: {data: "sim/survey.json#rows.pin_u51.typ"}, worst: {data: "sim/survey.json#rows.pin_u51.worst"}, corner: "U18 set point"}, limit: {type: band, lo: {data: "sim/survey.json#rows.pin_u51.lo"}, hi: {data: "sim/survey.json#rows.pin_u51.hi"}, kind: "recommended operating range"}, unit: V, digits: 3}
+
+  # ------------------------------------------------------------------ connectors that draw from a rail
+  - id: j2_header
+    what: "2x8 header J2: what it may draw from 3V3D (pins 13 and 15)"
+    kind: part
+    parts: [J2]
+    method: not evaluated
+    reason: "no current is specified for the header; the analysis carries a 100 mA allowance"
+    finding: P13
+
+  - id: con1_sd
+    what: "SD-card socket CON1: the card's supply from 3V3D (its draw is in the load table, loads.py)"
+    kind: part
+    parts: [CON1]
+    method: calculated
+    evaluation: loads.py
+    note: "the card's current is a line of the 3V3D load; the socket's rated temperature is a line of the temperature audit (T1)"

@@ -1,0 +1,56 @@
+survey: draft
+subject:
+  title: "The fixture amplifier, converter and rail"
+  parts: [{sheet: "/amp/|/adc/|/pwr/"}]
+  nets: [{net: "/IN|/OUT|/3V3A"}]
+rows:
+  - id: amp
+    what: "The amplifier gain"
+    kind: part
+    parts: [U1]
+    method: simulated
+    evaluation: model.py
+    result: {typ: {data: "sim/survey.json#rows.amp.typ"}, worst: {data: "sim/survey.json#rows.amp.worst"}, corner: "low supply"}
+    limit: {data: "sim/survey.json#rows.amp.lim", type: min, kind: "the requirement"}
+    unit: dB
+    digits: 1
+  - id: amp2
+    what: "TX level at the port"
+    kind: part
+    parts: [U2]
+    method: simulated
+    evaluation: model.py
+    result: {typ: {data: "sim/survey.json#rows.amp2.typ"}, worst: {data: "sim/survey.json#rows.amp2.worst"}, corner: "every extreme at once"}
+    limit: {data: "sim/survey.json#rows.amp2.lim", type: min, kind: "the requirement"}
+    unit: dBm
+    digits: 1
+  - id: rail
+    what: "The analog rail"
+    kind: rail
+    nets: ["/3V3A"]
+    method: simulated
+    evaluation: model.py
+    result: {typ: {data: "sim/survey.json#rows.rail.typ"}, worst: {data: "sim/survey.json#rows.rail.worst"}, corner: "low line"}
+    limit: {type: band, lo: {data: "sim/survey.json#rows.rail.lo"}, hi: {data: "sim/survey.json#rows.rail.hi"}, kind: "recommended operating range"}
+    unit: V
+    digits: 2
+  - id: zero
+    what: "Enable pin leakage with the supply off"
+    kind: part
+    parts: [U3]
+    method: calculated
+    evaluation: model.py
+    result: {worst: {data: "sim/survey.json#rows.zero.worst"}, corner: "supply off"}
+    limit: {data: "sim/survey.json#rows.zero.lim", type: max, kind: "the requirement"}
+    unit: V
+    digits: 2
+  - id: dec
+    what: "Bypass capacitor choice"
+    kind: part
+    parts: [C3]
+    method: calculated
+    evaluation: model.py
+    result: {typ: {data: "sim/survey.json#rows.dec.typ"}}
+    status: Decision needed
+    unit: V
+    digits: 1

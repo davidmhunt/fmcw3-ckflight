@@ -1,0 +1,6 @@
+data:
+  - sim/survey.json
+  - sim/curve.json
+inputs:
+  - model.py
+check: python3 model.py --check

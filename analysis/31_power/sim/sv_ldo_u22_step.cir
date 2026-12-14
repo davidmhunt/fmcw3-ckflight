@@ -1,0 +1,29 @@
+* ana-01 audit: U22 (/5V) DC operating point at the typical and lowest input, then the load step to the maximum load
+* behavioural LD39200: DC operating point (the regulator settles from t = 0) at each input and load, then a load step to the maximum load at 300 us
+* -- U22: input, pass device (transconductance, dropout resistance Ron, limit), output capacitance (the net's parts, derated, ESR), load, load step
+V1 vin 0 {vinp}
+Bpass vin out I=max(0,min(min(gp*V(g),(V(vin)-V(out))/ron),ilim))
+Cout out 0 {coutp} Rser={esrp}
+Rload out 0 {rldp}
+Bstep out 0 I=dip*limit((time-t1)/tr,0,1)
+Vinj fbx out 0
+R43 fbx adj 18000
+R44 adj 0 2000
+C96 fbx adj 4.7e-07
+* -- error amplifier (gain gma Rea, pole Rea Cea), gate pole (Rg Cg), reference
+Vref ref 0 0.5
+Bea 0 ea I=gma*(V(ref)-V(adj))
+Rea ea 0 {rea}
+Cea ea 0 {cea}
+Bg gi 0 V=V(ea)
+Rg gi g 1k
+Cg g 0 {cg}
+.step param case 1 2 1
+.param vinp=table(case,1,5.6,2,5.29396)
+.param coutp=4.97e-06
+.param esrp=0.007
+.param rldp=6.75447
+.param gma=0.001 rea=1e+06 cea=4.59904e-09 cg=3.24772e-10 gp=4.935 ron=0.125 ilim=3.5
+.param t1=300u tr=1u dip=0.2175
+.tran 0 600u 0 0.2u
+.end

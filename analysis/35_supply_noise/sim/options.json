@@ -1,0 +1,719 @@
+{
+ "applied": false,
+ "case_text": {
+  "ambient": "worst over tolerance, supply and ambient",
+  "local_worst": "worst with the local temperature",
+  "typ": "typical"
+ },
+ "clock": {
+  "allowed_drop_v": 0.264,
+  "c_clock_typ_f": 1.2e-06,
+  "limited_by": "U6",
+  "max_current_a": 0.00986,
+  "ref_hz_per_v": 24.242424242424,
+  "room_v": {
+   "U6": 0.264,
+   "Y2": 0.574
+  },
+  "variants": [
+   {
+    "allowed_drop_v": 0.264,
+    "band_peak_db": -25.955581062343,
+    "cases": {
+     "ambient": {
+      "f_hz": 1900000.0,
+      "level_v": 2.6762793782433e-07,
+      "ref_phase_rad": 3.414710530454e-12,
+      "ref_sideband_dbc": -235.35352203612
+     },
+     "local_worst": {
+      "f_hz": 1900000.0,
+      "level_v": 2.642325340575e-07,
+      "ref_phase_rad": 3.371387994354e-12,
+      "ref_sideband_dbc": -235.46442519445
+     },
+     "typ": {
+      "f_hz": 2200000.0,
+      "level_v": 1.9199940547419e-08,
+      "ref_phase_rad": 2.1156959280902e-13,
+      "ref_sideband_dbc": -259.51153490917
+     }
+    },
+    "dc_drop_v": null,
+    "delta_db": {
+     "ambient": 0.0,
+     "local_worst": 0.0,
+     "typ": 0.0
+    },
+    "description": "FB1 (BLM18PG181SN1D) from 3V3D",
+    "f_peak_hz": 141253.75446228,
+    "name": "as built",
+    "peak_gain_db": 24.582062753828,
+    "r_ohm": null,
+    "rc_corner_hz": null,
+    "upstream_tap_v": 2.5071233003541e-05,
+    "within_supply_range": null
+   },
+   {
+    "allowed_drop_v": 0.264,
+    "band_peak_db": -25.955581062343,
+    "cases": {
+     "ambient": {
+      "f_hz": 1900000.0,
+      "level_v": 2.6762793782433e-07,
+      "ref_phase_rad": 3.414710530454e-12,
+      "ref_sideband_dbc": -235.35352203612
+     },
+     "local_worst": {
+      "f_hz": 1900000.0,
+      "level_v": 2.642325340575e-07,
+      "ref_phase_rad": 3.371387994354e-12,
+      "ref_sideband_dbc": -235.46442519445
+     },
+     "typ": {
+      "f_hz": 2200000.0,
+      "level_v": 1.9199940547419e-08,
+      "ref_phase_rad": 2.1156959280902e-13,
+      "ref_sideband_dbc": -259.51153490917
+     }
+    },
+    "dc_drop_v": null,
+    "delta_db": {
+     "ambient": 0.0,
+     "local_worst": 0.0,
+     "typ": 0.0
+    },
+    "description": "the same network on a second ideal source: the model cannot tell 3V3A from 3V3D (the other rail's loads are not modelled)",
+    "f_peak_hz": 141253.75446228,
+    "name": "fed from 3V3A, FB1 kept",
+    "peak_gain_db": 24.582062753828,
+    "r_ohm": null,
+    "rc_corner_hz": null,
+    "upstream_tap_v": 2.5071233003541e-05,
+    "within_supply_range": null
+   },
+   {
+    "allowed_drop_v": 0.264,
+    "band_peak_db": -2.3207366931978e-07,
+    "cases": {
+     "ambient": {
+      "f_hz": 1900000.0,
+      "level_v": 2.5071222471185e-05,
+      "ref_phase_rad": 3.1988800601193e-10,
+      "ref_sideband_dbc": -195.92064077715
+     },
+     "local_worst": {
+      "f_hz": 1900000.0,
+      "level_v": 2.4753143111048e-05,
+      "ref_phase_rad": 3.1582957717446e-10,
+      "ref_sideband_dbc": -196.03154393548
+     },
+     "typ": {
+      "f_hz": 2200000.0,
+      "level_v": 6.5580443999555e-06,
+      "ref_phase_rad": 7.2264952065625e-11,
+      "ref_sideband_dbc": -208.84204553446
+     }
+    },
+    "dc_drop_v": 9.86e-09,
+    "delta_db": {
+     "ambient": 39.432881258971,
+     "local_worst": 39.432881258971,
+     "typ": 50.66948937471
+    },
+    "description": "FB1 replaced by a wire",
+    "f_peak_hz": 1000.0,
+    "name": "fed from 3V3A, no bead",
+    "peak_gain_db": -2.8929823996599e-13,
+    "r_ohm": 1e-06,
+    "rc_corner_hz": null,
+    "upstream_tap_v": 2.5071233003541e-05,
+    "within_supply_range": true
+   },
+   {
+    "allowed_drop_v": 0.264,
+    "band_peak_db": -11.33681602024,
+    "cases": {
+     "ambient": {
+      "f_hz": 1900000.0,
+      "level_v": 3.2170623850724e-06,
+      "ref_phase_rad": 4.1047047975406e-11,
+      "ref_sideband_dbc": -213.75496133415
+     },
+     "local_worst": {
+      "f_hz": 1900000.0,
+      "level_v": 3.1762474169895e-06,
+      "ref_phase_rad": 4.0526282832401e-11,
+      "ref_sideband_dbc": -213.86586449248
+     },
+     "typ": {
+      "f_hz": 2200000.0,
+      "level_v": 3.5996083972083e-07,
+      "ref_phase_rad": 3.9665106305326e-12,
+      "ref_sideband_dbc": -234.052427462
+     }
+    },
+    "dc_drop_v": 0.00986,
+    "delta_db": {
+     "ambient": 21.598560701965,
+     "local_worst": 21.598560701965,
+     "typ": 25.459107447173
+    },
+    "description": "FB1 replaced by 1 ohm, C1, C17 and C12 as built",
+    "f_peak_hz": 1000.0,
+    "name": "RC, 1 ohm",
+    "peak_gain_db": -6.8235777298802e-05,
+    "r_ohm": 1.0,
+    "rc_corner_hz": 132629.11924325,
+    "upstream_tap_v": 2.5071233003541e-05,
+    "within_supply_range": true
+   },
+   {
+    "allowed_drop_v": 0.264,
+    "band_peak_db": -17.914421431405,
+    "cases": {
+     "ambient": {
+      "f_hz": 1900000.0,
+      "level_v": 1.4776060470516e-06,
+      "ref_phase_rad": 1.8853027713577e-11,
+      "ref_sideband_dbc": -220.51297779464
+     },
+     "local_worst": {
+      "f_hz": 1900000.0,
+      "level_v": 1.458859614303e-06,
+      "ref_phase_rad": 1.8613838778986e-11,
+      "ref_sideband_dbc": -220.62388095297
+     },
+     "typ": {
+      "f_hz": 2200000.0,
+      "level_v": 1.6416885809037e-07,
+      "ref_phase_rad": 1.8090232296459e-12,
+      "ref_sideband_dbc": -240.87171703996
+     }
+    },
+    "dc_drop_v": 0.021692,
+    "delta_db": {
+     "ambient": 14.840544241484,
+     "local_worst": 14.840544241484,
+     "typ": 18.639817869211
+    },
+    "description": "FB1 replaced by 2.2 ohm, C1, C17 and C12 as built",
+    "f_peak_hz": 1000.0,
+    "name": "RC, 2.2 ohm",
+    "peak_gain_db": -0.00032948888621618,
+    "r_ohm": 2.2,
+    "rc_corner_hz": 60285.963292385,
+    "upstream_tap_v": 2.5071233003541e-05,
+    "within_supply_range": true
+   },
+   {
+    "allowed_drop_v": 0.264,
+    "band_peak_db": -24.448309298307,
+    "cases": {
+     "ambient": {
+      "f_hz": 1900000.0,
+      "level_v": 6.9377414956626e-07,
+      "ref_phase_rad": 8.8519827695854e-12,
+      "ref_sideband_dbc": -227.07978871527
+     },
+     "local_worst": {
+      "f_hz": 1900000.0,
+      "level_v": 6.8497221588205e-07,
+      "ref_phase_rad": 8.7396773956243e-12,
+      "ref_sideband_dbc": -227.1906918736
+     },
+     "typ": {
+      "f_hz": 2200000.0,
+      "level_v": 7.6937738047229e-08,
+      "ref_phase_rad": 8.4779876636065e-13,
+      "ref_sideband_dbc": -247.45474430754
+     }
+    },
+    "dc_drop_v": 0.046342,
+    "delta_db": {
+     "ambient": 8.2737333208472,
+     "local_worst": 8.2737333208472,
+     "typ": 12.056790601632
+    },
+    "description": "FB1 replaced by 4.7 ohm, C1, C17 and C12 as built",
+    "f_peak_hz": 1000.0,
+    "name": "RC, 4.7 ohm",
+    "peak_gain_db": -0.001502058547317,
+    "r_ohm": 4.7,
+    "rc_corner_hz": 28218.961541116,
+    "upstream_tap_v": 2.5071233003541e-05,
+    "within_supply_range": true
+   },
+   {
+    "allowed_drop_v": 0.264,
+    "band_peak_db": -30.992104392696,
+    "cases": {
+     "ambient": {
+      "f_hz": 1900000.0,
+      "level_v": 3.2643298220538e-07,
+      "ref_phase_rad": 4.1650141270224e-12,
+      "ref_sideband_dbc": -233.62827033731
+     },
+     "local_worst": {
+      "f_hz": 1900000.0,
+      "level_v": 3.2229151705638e-07,
+      "ref_phase_rad": 4.1121724664291e-12,
+      "ref_sideband_dbc": -233.73917349564
+     },
+     "typ": {
+      "f_hz": 2200000.0,
+      "level_v": 3.6178919125995e-08,
+      "ref_phase_rad": 3.9866577549306e-13,
+      "ref_sideband_dbc": -254.00842083096
+     }
+    },
+    "dc_drop_v": 0.0986,
+    "delta_db": {
+     "ambient": 1.7252516988125,
+     "local_worst": 1.7252516988125,
+     "typ": 5.5031140782148
+    },
+    "description": "FB1 replaced by 10 ohm, C1, C17 and C12 as built",
+    "f_peak_hz": 1000.0,
+    "name": "RC, 10 ohm",
+    "peak_gain_db": -0.0067923270636232,
+    "r_ohm": 10.0,
+    "rc_corner_hz": 13262.911924325,
+    "upstream_tap_v": 2.5071233003541e-05,
+    "within_supply_range": true
+   },
+   {
+    "allowed_drop_v": 0.264,
+    "band_peak_db": -37.835497652904,
+    "cases": {
+     "ambient": {
+      "f_hz": 1900000.0,
+      "level_v": 1.4844628798936e-07,
+      "ref_phase_rad": 1.8940515213953e-12,
+      "ref_sideband_dbc": -240.47276414588
+     },
+     "local_worst": {
+      "f_hz": 1900000.0,
+      "level_v": 1.4656294542987e-07,
+      "ref_phase_rad": 1.8700216322791e-12,
+      "ref_sideband_dbc": -240.58366730421
+     },
+     "typ": {
+      "f_hz": 2200000.0,
+      "level_v": 1.6448736833659e-08,
+      "ref_phase_rad": 1.8125329844252e-13,
+      "ref_sideband_dbc": -260.8548815414
+     }
+    },
+    "dc_drop_v": 0.21692,
+    "delta_db": {
+     "ambient": -5.1192421097562,
+     "local_worst": -5.1192421097562,
+     "typ": -1.3433466322293
+    },
+    "description": "FB1 replaced by 22 ohm, C1, C17 and C12 as built",
+    "f_peak_hz": 1000.0,
+    "name": "RC, 22 ohm",
+    "peak_gain_db": -0.032769022345753,
+    "r_ohm": 22.0,
+    "rc_corner_hz": 6028.5963292385,
+    "upstream_tap_v": 2.5071233003541e-05,
+    "within_supply_range": true
+   }
+  ]
+ },
+ "fb4": {
+  "net": "Net-(U14-VCC2)",
+  "variants": [
+   {
+    "band_peak_db": -40.64223582147,
+    "f_peak_hz": 63095.734448019,
+    "fb4_dc_ohm": 0.042,
+    "load_step": {
+     "mixer": {
+      "ambient": {
+       "dip_v": -0.097249535500357,
+       "high_v": 5.479900828768,
+       "low_v": 4.6207504644996,
+       "margin_high_v": -0.22990082876797,
+       "margin_low_v": -0.12924953550036,
+       "over_v": 0.35528592074415
+      },
+      "local_worst": {
+       "dip_v": -0.097249535500357,
+       "high_v": 5.409882133529,
+       "low_v": 4.5487504644996,
+       "margin_high_v": -0.15988213352901,
+       "margin_low_v": -0.20124953550036,
+       "over_v": 0.091882133529012
+      },
+      "typ": {
+       "dip_v": -0.054397525152523,
+       "high_v": 5.0501963577403,
+       "low_v": 4.9456024748475,
+       "margin_high_v": 0.1998036422597,
+       "margin_low_v": 0.19560247484748,
+       "over_v": 0.050196357740304
+      }
+     },
+     "pa": {
+      "ambient": {
+       "dip_v": -0.6139085153569,
+       "high_v": 5.7307415599268,
+       "low_v": 4.1239664846431,
+       "margin_high_v": -0.23074155992682,
+       "margin_low_v": 0.9739664846431,
+       "over_v": 0.49374155992682
+      },
+      "local_worst": {
+       "dip_v": -0.6139085153569,
+       "high_v": 5.8117415599268,
+       "low_v": 4.0519664846431,
+       "margin_high_v": -0.31174155992682,
+       "margin_low_v": 0.9019664846431,
+       "over_v": 0.49374155992682
+      },
+      "typ": {
+       "dip_v": -0.39402064498012,
+       "high_v": 5.3054443728978,
+       "low_v": 4.6059793550199,
+       "margin_high_v": 0.1945556271022,
+       "margin_low_v": 1.4559793550199,
+       "over_v": 0.30544437289781
+      }
+     },
+     "rail": {
+      "ambient": {
+       "dip_v": -0.15242506268957,
+       "high_v": 6.0476897473916,
+       "low_v": 5.2221898453343,
+       "margin_high_v": -0.047689747391626,
+       "margin_low_v": 3.9721898453343,
+       "over_v": 0.21374843079677
+      },
+      "local_worst": {
+       "dip_v": -0.15242506268957,
+       "high_v": 6.1372712559263,
+       "low_v": 5.1415377125119,
+       "margin_high_v": -0.13727125592628,
+       "margin_low_v": 3.8915377125119,
+       "over_v": 0.21374843079677
+      },
+      "typ": {
+       "dip_v": -0.058949220291813,
+       "high_v": 5.7099133759036,
+       "low_v": 5.5410507797082,
+       "margin_high_v": 0.29008662409635,
+       "margin_low_v": 4.2910507797082,
+       "over_v": 0.10991337590365
+      }
+     }
+    },
+    "model": "murata/blm18kg221sn1d.mod",
+    "mpn": "BLM18KG221SN1D",
+    "name": "as fitted",
+    "peak_db_vs_zout": {
+     "0": 20.501067249048,
+     "0.01": 18.558132533562,
+     "0.02": 16.964486452373,
+     "0.05": 13.490382474792,
+     "0.1": 9.8801057246,
+     "0.2": 5.692352779736,
+     "0.5": -0.0050378924785002,
+     "1": -0.025275415994913
+    },
+    "peak_gain_db": 20.501067249048,
+    "resonates": true,
+    "tone_v": {
+     "ambient": 4.3337336489492e-08,
+     "local_worst": 4.3439655176399e-08,
+     "typ": 5.1768225782072e-09
+    },
+    "zout_damps_ohm": 0.5
+   },
+   {
+    "band_peak_db": -41.639023057897,
+    "delta_tone_db": {
+     "ambient": -0.99323964889287,
+     "local_worst": -0.99323964889291,
+     "typ": -0.98137869862884
+    },
+    "f_peak_hz": 79432.823472428,
+    "fb4_dc_ohm": 0.055,
+    "load_step": {
+     "mixer": {
+      "ambient": {
+       "dip_v": -0.09647020350315,
+       "high_v": 5.4574963079214,
+       "low_v": 4.6215297964968,
+       "margin_high_v": -0.20749630792139,
+       "margin_low_v": -0.12847020350315,
+       "over_v": 0.33288139989757
+      },
+      "local_worst": {
+       "dip_v": -0.09647020350315,
+       "high_v": 5.4088261604422,
+       "low_v": 4.5495297964968,
+       "margin_high_v": -0.15882616044225,
+       "margin_low_v": -0.20047020350315,
+       "over_v": 0.090826160442248
+      },
+      "typ": {
+       "dip_v": -0.054136303786643,
+       "high_v": 5.0498926006414,
+       "low_v": 4.9458636962134,
+       "margin_high_v": 0.20010739935862,
+       "margin_low_v": 0.19586369621336,
+       "over_v": 0.049892600641384
+      }
+     },
+     "pa": {
+      "ambient": {
+       "dip_v": -0.71038322514329,
+       "high_v": 5.7922201179392,
+       "low_v": 4.0169292748567,
+       "margin_high_v": -0.2922201179392,
+       "margin_low_v": 0.86692927485671,
+       "over_v": 0.5552201179392
+      },
+      "local_worst": {
+       "dip_v": -0.71038322514329,
+       "high_v": 5.8732201179392,
+       "low_v": 3.9449292748567,
+       "margin_high_v": -0.3732201179392,
+       "margin_low_v": 0.79492927485671,
+       "over_v": 0.5552201179392
+      },
+      "typ": {
+       "dip_v": -0.39259483304901,
+       "high_v": 5.2944008210523,
+       "low_v": 4.607405166951,
+       "margin_high_v": 0.20559917894771,
+       "margin_low_v": 1.457405166951,
+       "over_v": 0.29440082105229
+      }
+     },
+     "rail": {
+      "ambient": {
+       "dip_v": -0.14541994526591,
+       "high_v": 6.0469364353494,
+       "low_v": 5.2291949627579,
+       "margin_high_v": -0.046936435349366,
+       "margin_low_v": 3.9791949627579,
+       "over_v": 0.21299511875451
+      },
+      "local_worst": {
+       "dip_v": -0.14541994526591,
+       "high_v": 6.136517943884,
+       "low_v": 5.1485428299356,
+       "margin_high_v": -0.13651794388402,
+       "margin_low_v": 3.8985428299356,
+       "over_v": 0.21299511875451
+      },
+      "typ": {
+       "dip_v": -0.058132946187574,
+       "high_v": 5.7055059366708,
+       "low_v": 5.5418670538124,
+       "margin_high_v": 0.29449406332919,
+       "margin_low_v": 4.2918670538124,
+       "over_v": 0.10550593667081
+      }
+     }
+    },
+    "model": "murata/blm18pg181sn1d.mod",
+    "mpn": "BLM18PG181SN1D",
+    "name": "the part the schematic names",
+    "peak_db_vs_zout": {
+     "0": 20.131297131626,
+     "0.01": 17.860897710087,
+     "0.02": 16.152041948312,
+     "0.05": 12.487954886704,
+     "0.1": 8.7138700012534,
+     "0.2": 4.0762153358413,
+     "0.5": -0.0048404045612648,
+     "1": -0.025114452804308
+    },
+    "peak_gain_db": 20.131297131626,
+    "resonates": true,
+    "tone_v": {
+     "ambient": 3.8654515455244e-08,
+     "local_worst": 3.8745778084302e-08,
+     "typ": 4.6237500180614e-09
+    },
+    "zout_damps_ohm": 0.5
+   }
+  ]
+ },
+ "source": "analysis/35_supply_noise/options.py (ana-05 step 5); paths.py, effects.py, loadstep.py models with one part replaced in memory",
+ "tune": {
+  "floor_dbm": -129.3231336243,
+  "lp2985": {
+   "note": "the sheet has no graph above 1 MHz; the tones at 1.1 and 1.25 MHz hold the 1 MHz reading",
+   "points": [
+    [
+     10.0,
+     -43.5
+    ],
+    [
+     100.0,
+     -44.0
+    ],
+    [
+     1000.0,
+     -45.0
+    ],
+    [
+     4000.0,
+     -43.0
+    ],
+    [
+     10000.0,
+     -38.0
+    ],
+    [
+     25000.0,
+     -25.5
+    ],
+    [
+     40000.0,
+     -30.0
+    ],
+    [
+     60000.0,
+     -28.0
+    ],
+    [
+     90000.0,
+     -26.0
+    ],
+    [
+     200000.0,
+     -31.0
+    ],
+    [
+     270000.0,
+     -37.0
+    ],
+    [
+     350000.0,
+     -44.0
+    ],
+    [
+     500000.0,
+     -40.0
+    ],
+    [
+     800000.0,
+     -31.0
+    ],
+    [
+     1000000.0,
+     -28.0
+    ]
+   ],
+   "src": "ti-lp2985-datasheet Fig. 5-18 p10 and Figs. 5-20, 5-22, 5-24 p11 (legacy chip, 5 V to 3.3 V, lowest load curve), +-3 dB read, +1 dB for the fall at the graph's end; the board runs 12 V to 10 V at 2 mA (not the graph's)",
+   "unc_db": 4.0
+  },
+  "tlv_gain": 2.0,
+  "variants": [
+   {
+    "cases": {
+     "ambient": {
+      "f_hz": 1250000.0,
+      "level_v": 0.0004058108367786,
+      "margin_db": -64.431799321613,
+      "sideband_dbc": -35.333623732341,
+      "spur_antenna_dbm": -64.891334302687,
+      "spur_dbfs": -27.230996392393
+     },
+     "local_worst": {
+      "f_hz": 1250000.0,
+      "level_v": 0.00040909917357161,
+      "margin_db": -64.50189868764,
+      "sideband_dbc": -35.263503800242,
+      "spur_antenna_dbm": -64.82123493666,
+      "spur_dbfs": -27.03007373626
+     },
+     "typ": {
+      "f_hz": 1100000.0,
+      "level_v": 0.00013556497137219,
+      "margin_db": -15.066992250763,
+      "sideband_dbc": -54.688560401827,
+      "spur_antenna_dbm": -114.25614137354,
+      "spur_dbfs": -83.910307019505
+     }
+    },
+    "curve": "ti-tps7a49-datasheet Fig. 18 p9",
+    "name": "as built",
+    "noise_band_hz": [
+     10.0,
+     100000.0
+    ],
+    "noise_phase_dbc": {
+     "typ": -66.804057880497,
+     "worst": -56.973901119667
+    },
+    "noise_phase_rms_rad": {
+     "typ": 0.0004568746966822,
+     "worst": 0.0014167882421709
+    },
+    "noise_src": "ti-tps7a49-datasheet p6: 21.15 uVrms, 10 Hz to 100 kHz, 5 V out, CNR = CFF = 10 nF",
+    "noise_v_rms": 2.115e-05,
+    "regulator": "TPS7A4901"
+   },
+   {
+    "beyond_curve_hz": {
+     "ambient": [],
+     "local_worst": [],
+     "typ": []
+    },
+    "cases": {
+     "ambient": {
+      "delta_db": 6.5473951493359,
+      "f_hz": 1100000.0,
+      "level_v": 0.00086236951905249,
+      "margin_db": -69.869371901674,
+      "sideband_dbc": -28.781755392037,
+      "spur_antenna_dbm": -59.453761722626,
+      "spur_dbfs": -21.102071142879
+     },
+     "local_worst": {
+      "delta_db": 6.547395149336,
+      "f_hz": 1100000.0,
+      "level_v": 0.00086935740888112,
+      "margin_db": -69.939471586704,
+      "sideband_dbc": -28.711562622748,
+      "spur_antenna_dbm": -59.383662037596,
+      "spur_dbfs": -20.897481124184
+     },
+     "typ": {
+      "delta_db": 5.3124823812506,
+      "f_hz": 1100000.0,
+      "level_v": 0.00024990307828049,
+      "margin_db": -20.379474633704,
+      "sideband_dbc": -49.376042636007,
+      "spur_antenna_dbm": -108.9436589906,
+      "spur_dbfs": -78.597824636564
+     }
+    },
+    "curve": "ti-lp2985-datasheet Fig. 5-18 p10 and Figs. 5-20, 5-22, 5-24 p11 (legacy chip, 5 V to 3.3 V, lowest load curve), +-3 dB read, +1 dB for the fall at the graph's end; the board runs 12 V to 10 V at 2 mA (not the graph's)",
+    "name": "LP2985A-10",
+    "noise_band_hz": [
+     300.0,
+     50000.0
+    ],
+    "noise_phase_dbc": {
+     "typ": -63.768499882588,
+     "worst": -53.938343121758
+    },
+    "noise_phase_rms_rad": {
+     "typ": 0.000648,
+     "worst": 0.0020094760939789
+    },
+    "noise_src": "ti-lp2985-datasheet p7: 30 uVrms, 300 Hz to 50 kHz, legacy chip, 3.3 V out, 10 nF bypass, 2.2 uF",
+    "noise_v_rms": 3e-05,
+    "regulator": "LP2985A-10"
+   }
+  ]
+ }
+}

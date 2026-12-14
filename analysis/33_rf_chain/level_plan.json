@@ -1,0 +1,773 @@
+{
+ "ambient_c": {
+  "max": 70,
+  "min": 0,
+  "note": "the requirements' ambient; stages.csv holds the rated range and ana-01's local temperature per stage"
+ },
+ "assumed": {
+  "f_ref_hz": {
+   "value": 700000.0,
+   "why": "beat frequency at which sensitivity is referred (middle of the 0.4 to 1 MHz band between the firmware high-pass and the output Nyquist)"
+  },
+  "leak_delay_s": {
+   "value": 1e-09,
+   "why": "delay of the TX-to-RX leakage path (0.3 m); sets the leakage beat frequency"
+  },
+  "range_strong_m": {
+   "value": 20.0,
+   "why": "range of the nearest strong target; not in the target set"
+  },
+  "rcs_m2": {
+   "value": 1.0,
+   "why": "radar cross section of the target the range is quoted for (a person-sized target); not in the target set"
+  },
+  "rcs_strong_m2": {
+   "value": 100.0,
+   "why": "a large reflector (20 dBsm, a building face or a vehicle broadside); not in the target set"
+  },
+  "snr_detect_db": {
+   "value": 13.0,
+   "why": "SNR needed per range bin for detection; not in the target set"
+  }
+ },
+ "boards": {
+  "2rx": {
+   "beat": {
+    "range_at_adc_nyquist_m": 9993.0819,
+    "range_at_analog_3db_m": 439.1528,
+    "range_at_fir_3db_m": 266.7962,
+    "range_at_fw_hpf_m": 199.8616,
+    "range_at_if_max_m": 999.3082,
+    "range_at_output_nyquist_m": 499.6541,
+    "slope_hz_per_s": 300000000000.0,
+    "status": "fail",
+    "target_max_range": {
+     "beat_hz": 3002076.8568,
+     "range_m": 1500
+    }
+   },
+   "board": "2rx",
+   "if_band": {
+    "adc_clock_hz": 40000000.0,
+    "adc_nyquist_hz": 20000000.0,
+    "analog": {
+     "high_3db_hz": 878913.6294,
+     "low_3db_hz": 14659.805,
+     "passband_gain_db": 19.4279
+    },
+    "analog_gain_at_hz": {
+     "100000.0": 19.4279,
+     "1000000.0": 15.6796,
+     "10000000.0": -23.5386,
+     "15000.0": 16.5194,
+     "2000000.0": 9.1205,
+     "3000000.0": 2.9296,
+     "400000.0": 18.8029
+    },
+    "decimation": 20,
+    "fir_corner_3db_hz": 533961.8462,
+    "fir_gain_db": {
+     "0.0": 2.1701,
+     "100000.0": 5.0982,
+     "1000000.0": 24.0944,
+     "10000000.0": 24.0825,
+     "2000000.0": 24.0839,
+     "500000.0": 20.4376
+    },
+    "folds": {
+     "adc": 24.2155,
+     "analog": 1.1331,
+     "output_nyquist_hz": 1000000.0
+    },
+    "fw_hpf_hz": 400000.0,
+    "output_nyquist_hz": 1000000.0,
+    "output_rate_hz": 2000000.0,
+    "target_if_max_hz": 2000000,
+    "target_sample_rate_hz": 5000000
+   },
+   "lo": {
+    "limits": {
+     "max_dbm": 10.0,
+     "min_dbm": -10.0,
+     "typ_dbm": 0.0
+    },
+    "off": {
+     "drive_at_pa_dbm": -7.07,
+     "margin_low_db": -25.89,
+     "note": "upper bound: PA through gain taken as 0 dB; any real off-state isolation lowers the level further, so the mixer has no usable LO without the PA enabled",
+     "p_mixer_pins_dbm": -35.89,
+     "status": "fail"
+    },
+    "on": {
+     "bound_high": {
+      "drop_pa_out_to_pins_db": 26.39,
+      "linear_overstated": true,
+      "margin_db": -0.12,
+      "margin_high_db": -0.12,
+      "margin_low_db": 20.12,
+      "note": "linear level: the PA is past its 1 dB input point, so the real LO is lower, capped by the PA's saturated power (unpublished); the PA's saturated power or a bench measurement settles the high end",
+      "p_balun_in_dbm": 10.12,
+      "p_mixer_pins_at_pa_op1db_dbm": [
+       3.11,
+       6.61
+      ],
+      "p_mixer_pins_dbm": 10.12,
+      "pa_past_p1db_db": 6.01,
+      "status": "unsettled",
+      "status_linear": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": -6.01,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "bound_high_cold": {
+      "drop_pa_out_to_pins_db": 26.39,
+      "linear_overstated": true,
+      "margin_db": -0.9277,
+      "margin_high_db": -0.9277,
+      "margin_low_db": 20.9277,
+      "note": "linear level: the PA is past its 1 dB input point, so the real LO is lower, capped by the PA's saturated power (unpublished); the PA's saturated power or a bench measurement settles the high end",
+      "p_balun_in_dbm": 10.9277,
+      "p_mixer_pins_at_pa_op1db_dbm": [
+       3.11,
+       6.61
+      ],
+      "p_mixer_pins_dbm": 10.9277,
+      "pa_past_p1db_db": 6.8177,
+      "status": "unsettled",
+      "status_linear": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": -6.8177,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "bound_low": {
+      "margin_db": -8.93,
+      "margin_high_db": 28.93,
+      "margin_low_db": -8.93,
+      "p_balun_in_dbm": -17.77,
+      "p_mixer_pins_dbm": -18.93,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 19.51,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "bound_low_hot": {
+      "margin_db": -11.105,
+      "margin_high_db": 31.105,
+      "margin_low_db": -11.105,
+      "p_balun_in_dbm": -19.945,
+      "p_mixer_pins_dbm": -21.105,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 21.685,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "bound_low_local": {
+      "margin_db": -11.83,
+      "margin_high_db": 31.83,
+      "margin_low_db": -11.83,
+      "p_balun_in_dbm": -20.67,
+      "p_mixer_pins_dbm": -21.83,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 22.41,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "high": {
+      "margin_db": 6.9044,
+      "margin_high_db": 6.9044,
+      "margin_low_db": 13.0956,
+      "p_balun_in_dbm": 3.0956,
+      "p_mixer_pins_dbm": 3.0956,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 1.0144,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "high_cold": {
+      "margin_db": 6.0967,
+      "margin_high_db": 6.0967,
+      "margin_low_db": 13.9033,
+      "p_balun_in_dbm": 3.9033,
+      "p_mixer_pins_dbm": 3.9033,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 0.2067,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "low": {
+      "margin_db": -1.1675,
+      "margin_high_db": 21.1675,
+      "margin_low_db": -1.1675,
+      "p_balun_in_dbm": -10.0075,
+      "p_mixer_pins_dbm": -11.1675,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 11.7475,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "low_hot": {
+      "margin_db": -3.3425,
+      "margin_high_db": 23.3425,
+      "margin_low_db": -3.3425,
+      "p_balun_in_dbm": -12.1825,
+      "p_mixer_pins_dbm": -13.3425,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 13.9225,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "low_local": {
+      "margin_db": -4.0675,
+      "margin_high_db": 24.0675,
+      "margin_low_db": -4.0675,
+      "p_balun_in_dbm": -12.9075,
+      "p_mixer_pins_dbm": -14.0675,
+      "status": "fail",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 14.6475,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     },
+     "typ": {
+      "margin_db": 6.11,
+      "margin_high_db": 13.89,
+      "margin_low_db": 6.11,
+      "p_balun_in_dbm": -3.06,
+      "p_mixer_pins_dbm": -3.89,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 9.07,
+       "refdes": "U14",
+       "stage": "pa"
+      }
+     }
+    },
+    "status": "fail",
+    "status_typ": "pass",
+    "three_cases": {
+     "typical": {
+      "corner": "typ",
+      "margin_db": 6.11,
+      "status": "pass",
+      "value_dbm": -3.89
+     },
+     "worst_ambient": {
+      "corner": "bound_low_hot",
+      "margin_db": -11.105,
+      "status": "fail",
+      "value_dbm": -21.105
+     },
+     "worst_local": {
+      "corner": "bound_low_local",
+      "margin_db": -11.83,
+      "status": "fail",
+      "value_dbm": -21.83
+     }
+    }
+   },
+   "pll": {
+    "corners": {
+     "bound_high": {
+      "margin_db": 1.52,
+      "margin_high_db": 1.52,
+      "margin_low_db": 8.48,
+      "rfin_dbm": -1.52,
+      "status": "marginal"
+     },
+     "bound_high_cold": {
+      "margin_db": 1.5585,
+      "margin_high_db": 1.5585,
+      "margin_low_db": 8.4415,
+      "rfin_dbm": -1.5585,
+      "status": "marginal"
+     },
+     "bound_low": {
+      "margin_db": 0.32,
+      "margin_high_db": 9.68,
+      "margin_low_db": 0.32,
+      "rfin_dbm": -9.68,
+      "status": "marginal"
+     },
+     "bound_low_hot": {
+      "margin_db": 0.02,
+      "margin_high_db": 9.98,
+      "margin_low_db": 0.02,
+      "rfin_dbm": -9.98,
+      "status": "marginal"
+     },
+     "bound_low_local": {
+      "margin_db": -0.08,
+      "margin_high_db": 10.08,
+      "margin_low_db": -0.08,
+      "rfin_dbm": -10.08,
+      "status": "fail"
+     },
+     "high": {
+      "margin_db": 4.0144,
+      "margin_high_db": 4.0144,
+      "margin_low_db": 5.9856,
+      "rfin_dbm": -4.0144,
+      "status": "pass"
+     },
+     "high_cold": {
+      "margin_db": 4.0528,
+      "margin_high_db": 4.0528,
+      "margin_low_db": 5.9472,
+      "rfin_dbm": -4.0528,
+      "status": "pass"
+     },
+     "low": {
+      "margin_db": 2.7526,
+      "margin_high_db": 7.2474,
+      "margin_low_db": 2.7526,
+      "rfin_dbm": -7.2474,
+      "status": "marginal"
+     },
+     "low_hot": {
+      "margin_db": 2.4526,
+      "margin_high_db": 7.5474,
+      "margin_low_db": 2.4526,
+      "rfin_dbm": -7.5474,
+      "status": "marginal"
+     },
+     "low_local": {
+      "margin_db": 2.3526,
+      "margin_high_db": 7.6474,
+      "margin_low_db": 2.3526,
+      "rfin_dbm": -7.6474,
+      "status": "marginal"
+     },
+     "typ": {
+      "margin_db": 4.15,
+      "margin_high_db": 4.15,
+      "margin_low_db": 5.85,
+      "rfin_dbm": -4.15,
+      "status": "pass"
+     }
+    },
+    "limits": {
+     "max_dbm": 0.0,
+     "min_dbm": -10.0
+    },
+    "status": "fail",
+    "status_typ": "pass",
+    "termination_option": {
+     "corners": {
+      "bound_high": {
+       "margin_db": 2.545,
+       "margin_low_db": 2.545,
+       "rfin_dbm": -7.455,
+       "status": "marginal"
+      },
+      "bound_high_cold": {
+       "margin_db": 2.5065,
+       "margin_low_db": 2.5065,
+       "rfin_dbm": -7.4935,
+       "status": "marginal"
+      },
+      "bound_low": {
+       "margin_db": -5.615,
+       "margin_low_db": -5.615,
+       "rfin_dbm": -15.615,
+       "status": "fail"
+      },
+      "bound_low_hot": {
+       "margin_db": -5.915,
+       "margin_low_db": -5.915,
+       "rfin_dbm": -15.915,
+       "status": "fail"
+      },
+      "bound_low_local": {
+       "margin_db": -6.015,
+       "margin_low_db": -6.015,
+       "rfin_dbm": -16.015,
+       "status": "fail"
+      },
+      "high": {
+       "margin_db": 0.0506,
+       "margin_low_db": 0.0506,
+       "rfin_dbm": -9.9494,
+       "status": "marginal"
+      },
+      "high_cold": {
+       "margin_db": 0.0122,
+       "margin_low_db": 0.0122,
+       "rfin_dbm": -9.9878,
+       "status": "marginal"
+      },
+      "low": {
+       "margin_db": -3.1824,
+       "margin_low_db": -3.1824,
+       "rfin_dbm": -13.1824,
+       "status": "fail"
+      },
+      "low_hot": {
+       "margin_db": -3.4824,
+       "margin_low_db": -3.4824,
+       "rfin_dbm": -13.4824,
+       "status": "fail"
+      },
+      "low_local": {
+       "margin_db": -3.5824,
+       "margin_low_db": -3.5824,
+       "rfin_dbm": -13.5824,
+       "status": "fail"
+      },
+      "typ": {
+       "margin_db": -0.085,
+       "margin_low_db": -0.085,
+       "rfin_dbm": -10.085,
+       "status": "fail"
+      }
+     },
+     "drive_penalty_bias_only_db": 5.7278,
+     "drive_penalty_db": 5.935,
+     "r_term_ohm": 51.0,
+     "status": "fail"
+    },
+    "three_cases": {
+     "typical": {
+      "corner": "typ",
+      "margin_db": 4.15,
+      "status": "pass",
+      "value_dbm": -4.15
+     },
+     "worst_ambient": {
+      "corner": "bound_low_hot",
+      "margin_db": 0.02,
+      "status": "marginal",
+      "value_dbm": -9.98
+     },
+     "worst_local": {
+      "corner": "bound_low_local",
+      "margin_db": -0.08,
+      "status": "fail",
+      "value_dbm": -10.08
+     }
+    }
+   },
+   "pll_pfd": {
+    "code_comment_limit_hz": 32000000.0,
+    "exceeds": true,
+    "limit_hz": 32000000.0,
+    "n_now": 145.0,
+    "option_r_counter": {
+     "icp_headroom_db": 0.5606,
+     "icp_max_ma": 5.0,
+     "icp_needed_for_same_loop_gain_ma": 9.375,
+     "icp_now_ma": 4.6875,
+     "inband_phase_noise_delta_db": 3.0103,
+     "loop_gain_ratio": 0.5,
+     "n": 290.0,
+     "pfd_hz": 20000000.0,
+     "r_counter": 2
+    },
+    "over_by_hz": 8000000.0,
+    "pfd_hz": 40000000.0,
+    "r_counter": 1,
+    "ref_hz": 40000000.0,
+    "status": "fail"
+   },
+   "rx": {
+    "rx_p1": {
+     "compression": {
+      "basis": "TX leakage at the target set isolation",
+      "isolation_db": 40,
+      "isolation_for_3db_margin_db": 40.8,
+      "limiting": {
+       "antenna_dbm": -13.4,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      },
+      "status": "marginal",
+      "strong_min_range_m": 7.5386,
+      "strong_target": {
+       "antenna_dbm": -13.4,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     },
+     "if_chain": {
+      "core_gain_db": -2.27,
+      "emf_scale": 0.499
+     },
+     "leakage": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 19.6131,
+      "adc_peak_v": 0.1046,
+      "adc_status": "pass",
+      "beat_hz": 300.0,
+      "p_antenna_dbm": -15.6,
+      "p_if_dbm": 4.9,
+      "p_mixer_in_dbm": 7.17,
+      "status": "marginal",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 2.2,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     },
+     "nf": {
+      "adc_excess_factor": 193.8758,
+      "as_built_with_folding_db": 14.5728,
+      "if_amp_excess_factor": 357.9553,
+      "rf_gain_to_mixer_input_db": 22.77,
+      "to_mixer_input_db": 1.4624,
+      "to_mixer_output_db": 1.782,
+      "with_if_amp_and_adc_db": 6.4576
+     },
+     "sensitivity": {
+      "as_built": {
+       "max_range_m": 896.0815,
+       "min_signal_dbm": -116.4023,
+       "nf_db": 14.5728,
+       "noise_floor_dbm": -129.4023,
+       "snr_at_target_range_db": 4.0502
+      },
+      "bin_hz": 1000.0,
+      "ideal_filter": {
+       "max_range_m": 1429.6484,
+       "min_signal_dbm": -124.5176,
+       "nf_db": 6.4576,
+       "noise_floor_dbm": -137.5176,
+       "snr_at_target_range_db": 12.1655
+      },
+      "rcs_m2": 1.0,
+      "rf_only": {
+       "max_range_m": 1871.197,
+       "min_signal_dbm": -129.1932,
+       "nf_db": 1.782,
+       "noise_floor_dbm": -142.1932,
+       "snr_at_target_range_db": 16.8411
+      },
+      "snr_detect_db": 13.0,
+      "tx_dbm": 24.4
+     },
+     "strong": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 0.8803,
+      "adc_peak_v": 0.9036,
+      "adc_status": "marginal",
+      "beat_hz": 40027.6914,
+      "p_antenna_dbm": -30.3496,
+      "p_if_dbm": -9.8496,
+      "p_mixer_in_dbm": -7.5796,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 16.9496,
+       "refdes": "U9",
+       "stage": "p1_gain"
+      }
+     }
+    },
+    "rx_p2": {
+     "compression": {
+      "basis": "TX leakage at the target set isolation",
+      "isolation_db": 40,
+      "isolation_for_3db_margin_db": 40.8,
+      "limiting": {
+       "antenna_dbm": -13.4,
+       "refdes": "U13",
+       "stage": "p2_gain"
+      },
+      "status": "marginal",
+      "strong_min_range_m": 7.5386,
+      "strong_target": {
+       "antenna_dbm": -13.4,
+       "refdes": "U13",
+       "stage": "p2_gain"
+      }
+     },
+     "if_chain": {
+      "core_gain_db": -2.27,
+      "emf_scale": 0.499
+     },
+     "leakage": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 19.6131,
+      "adc_peak_v": 0.1046,
+      "adc_status": "pass",
+      "beat_hz": 300.0,
+      "p_antenna_dbm": -15.6,
+      "p_if_dbm": 4.9,
+      "p_mixer_in_dbm": 7.17,
+      "status": "marginal",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 2.2,
+       "refdes": "U13",
+       "stage": "p2_gain"
+      }
+     },
+     "nf": {
+      "adc_excess_factor": 193.8758,
+      "as_built_with_folding_db": 14.5728,
+      "if_amp_excess_factor": 357.9553,
+      "rf_gain_to_mixer_input_db": 22.77,
+      "to_mixer_input_db": 1.4624,
+      "to_mixer_output_db": 1.782,
+      "with_if_amp_and_adc_db": 6.4576
+     },
+     "sensitivity": {
+      "as_built": {
+       "max_range_m": 896.0815,
+       "min_signal_dbm": -116.4023,
+       "nf_db": 14.5728,
+       "noise_floor_dbm": -129.4023,
+       "snr_at_target_range_db": 4.0502
+      },
+      "bin_hz": 1000.0,
+      "ideal_filter": {
+       "max_range_m": 1429.6484,
+       "min_signal_dbm": -124.5176,
+       "nf_db": 6.4576,
+       "noise_floor_dbm": -137.5176,
+       "snr_at_target_range_db": 12.1655
+      },
+      "rcs_m2": 1.0,
+      "rf_only": {
+       "max_range_m": 1871.197,
+       "min_signal_dbm": -129.1932,
+       "nf_db": 1.782,
+       "noise_floor_dbm": -142.1932,
+       "snr_at_target_range_db": 16.8411
+      },
+      "snr_detect_db": 13.0,
+      "tx_dbm": 24.4
+     },
+     "strong": {
+      "adc_fs_peak_v": 1.0,
+      "adc_margin_db": 0.8803,
+      "adc_peak_v": 0.9036,
+      "adc_status": "marginal",
+      "beat_hz": 40027.6914,
+      "p_antenna_dbm": -30.3496,
+      "p_if_dbm": -9.8496,
+      "p_mixer_in_dbm": -7.5796,
+      "status": "pass",
+      "worst": {
+       "kind": "compression",
+       "margin_db": 16.9496,
+       "refdes": "U13",
+       "stage": "p2_gain"
+      }
+     }
+    }
+   },
+   "tx": {
+    "bound_high_cold_sma_dbm": 37.1777,
+    "bound_high_sma_dbm": 36.37,
+    "bound_low_hot_sma_dbm": 8.315,
+    "bound_low_local_sma_dbm": 7.59,
+    "bound_low_sma_dbm": 10.49,
+    "high_cold_sma_dbm": 30.1533,
+    "high_sma_dbm": 29.3456,
+    "low_hot_sma_dbm": 16.0775,
+    "low_local_sma_dbm": 15.3525,
+    "low_sma_dbm": 18.2525,
+    "pa_in_dbm": -7.07,
+    "pa_margin_p1db_db": {
+     "bound_high": -6.01,
+     "bound_high_cold": -6.8177,
+     "bound_low": 19.51,
+     "bound_low_hot": 21.685,
+     "bound_low_local": 22.41,
+     "high": 1.0144,
+     "high_cold": 0.2067,
+     "low": 11.7475,
+     "low_hot": 13.9225,
+     "low_local": 14.6475,
+     "typ": 9.07
+    },
+    "pa_out_dbm": 24.93,
+    "reaches_target": true,
+    "shortfall_db": -0.03,
+    "status_pa": "fail",
+    "target_dbm": 24.4,
+    "three_cases": {
+     "typical": {
+      "corner": "typ",
+      "margin_db": 0.03,
+      "status": "marginal",
+      "value_dbm": 24.43
+     },
+     "worst_ambient": {
+      "corner": "bound_low_hot",
+      "margin_db": -16.085,
+      "status": "fail",
+      "value_dbm": 8.315
+     },
+     "worst_local": {
+      "corner": "bound_low_local",
+      "margin_db": -16.81,
+      "status": "fail",
+      "value_dbm": 7.59
+     }
+    },
+    "typ_sma_dbm": 24.43,
+    "used_dbm": 24.4
+   }
+  }
+ },
+ "description": "target set 'default' (0 of 23 values assumed, 4 open, 1 derived)",
+ "margin_ok_db": 3.0,
+ "mixer_balun_addback_db": 0.73,
+ "target_set": "default",
+ "targets": {
+  "ambient_goal_max_c": 85,
+  "ambient_goal_min_c": -40,
+  "ambient_max_c": 70,
+  "ambient_min_c": 0,
+  "antenna_gain_dbi": 18,
+  "board_growth_mm": 20,
+  "board_quantity": 3,
+  "chirp_bandwidth_hz": 300000000,
+  "chirp_duration_s": 0.001,
+  "freq_max_ghz": 5.9,
+  "freq_min_ghz": 5.6,
+  "if_max_hz": 2000000,
+  "if_max_stretch_hz": 3000000,
+  "if_min_hz": 20000,
+  "max_range_m": 1500,
+  "platform_speed_ms": 15,
+  "sample_rate_hz": 5000000,
+  "supply_current_goal_a": 3,
+  "supply_current_report_a": 5,
+  "supply_nominal_v": 12,
+  "supply_tolerance_pct": 5,
+  "tx_power_dbm": 24.4,
+  "tx_rx_isolation_db": 40
+ }
+}

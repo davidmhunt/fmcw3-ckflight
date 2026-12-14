@@ -1,0 +1,28 @@
+* ana-01 audit: U20 (/3V0) DC operating point at the typical and lowest input, then the load step to the maximum load
+* behavioural LP5907: DC operating point (the regulator settles from t = 0) at each input and load, then a load step to the maximum load at 300 us
+* -- U20: input, pass device (transconductance, dropout resistance Ron, limit), output capacitance (the net's parts, derated, ESR), load, load step
+V1 vin 0 {vinp}
+Bpass vin out I=max(0,min(min(gp*V(g),(V(vin)-V(out))/ron),ilim))
+Cout out 0 {coutp} Rser={esrp}
+Rload out 0 {rldp}
+Bstep out 0 I=dip*limit((time-t1)/tr,0,1)
+Vinj fbx out 0
+Rdt20 fbx adj 150000
+Rdb20 adj 0 100000
+* -- error amplifier (gain gma Rea, pole Rea Cea), gate pole (Rg Cg), reference
+Vref ref 0 1.2
+Bea 0 ea I=gma*(V(ref)-V(adj))
+Rea ea 0 {rea}
+Cea ea 0 {cea}
+Bg gi 0 V=V(ea)
+Rg gi g 1k
+Cg g 0 {cg}
+.step param case 1 2 1
+.param vinp=table(case,1,3.80856,2,3.60908)
+.param coutp=7.37e-06
+.param esrp=0.007
+.param rldp=18.3374
+.param gma=0.001 rea=15562.5 cea=1.02268e-17 cg=1.1245e-10 gp=1 ron=1 ilim=0.375
+.param t1=300u tr=1u dip=0.0364
+.tran 0 600u 0 0.2u
+.end

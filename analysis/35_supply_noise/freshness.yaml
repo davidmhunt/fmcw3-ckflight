@@ -1,0 +1,75 @@
+# Read by tools/build_report.py before it builds: the report and deck are not built from data older than what computes it.
+#
+# data:    the files the models write (the committed results the report and deck read; the LTspice results
+#          paths_sim.json, loadstep_sim.json, if_supply.json and tune_board.json are written by the simulator stage, not by run.py;
+#          they are not listed as data: the tests and each script's --check compare them; the survey and the deep dives are run.py's)
+# inputs:  what they are computed from: the model sources, the datasheet constants, the targets and limits, the committed outputs of
+#          other analyses (ana-01 buck, regulator, current and temperature data; ana-03 overload and receive path; ana-04 noise
+#          and IF model), the vendor models. The schematic is not listed: the netlist test and each model's --check catch a change.
+# check:   every model in memory, its own checks, and a comparison with the committed files; writes nothing.
+#          The fix for a stale answer is the one command `./run --native python3 analysis/35_supply_noise/run.py`, which rewrites the files.
+data:
+  - sim/sources.json
+  - sim/paths.json
+  - sim/paths_cases.json
+  - sim/paths_*.cir
+  - sim/paths_*.asc
+  - sim/sn_e2.asy
+  - sim/effects.json
+  - sim/loadstep.json
+  - sim/loadstep_cases.json
+  - sim/loadstep_*.cir
+  - sim/loadstep_*.asc
+  - sim/compare.json
+  - sim/options.json
+  - sim/survey.json
+  - sim/fmcw_td.json
+  - sim/deep_dives.json
+inputs:
+  - supplydata.py
+  - sources.py
+  - paths.py
+  - effects.py
+  - loadstep.py
+  - compare.py
+  - options.py
+  - survey.py
+  - fmcw_td.py
+  - deep_dives.py
+  - tune_board.py
+  - data/corners.yaml
+  - sim/tune_board.json
+  - sim/if_supply.json
+  - ../targets/*.yaml
+  - ../../tools/limits.py
+  - ../../tools/targets.py
+  - ../../tools/analysis_kit.py
+  - ../../tools/whatif.py
+  - ../../tools/asc_draw.py
+  - ../20_adc_2rx_apply/psrr.py
+  - ../30_requirements/capability.py
+  - ../31_power/netlist.py
+  - ../31_power/bucks.py
+  - ../31_power/regulators.py
+  - ../31_power/input12v.py
+  - ../31_power/rail_voltage.csv
+  - ../31_power/local_temperature.csv
+  - ../31_power/temperature_audit.csv
+  - ../31_power/dcbias_cl21a106.csv
+  - ../31_power/sim/bucks.json
+  - ../31_power/sim/regulators.json
+  - ../31_power/sim/currents.json
+  - ../31_power/sim/input12v.json
+  - ../33_rf_chain/overload.json
+  - ../33_rf_chain/rx_path.json
+  - ../33_rf_chain/sim/survey_cascade.json
+  - ../34_if_adc/rf_inputs.py
+  - ../34_if_adc/ifdata.py
+  - ../34_if_adc/if_model.py
+  - ../34_if_adc/sim/noise.json
+  - ../34_if_adc/data/corners.yaml
+  - ../31_power/sim/survey_ltspice.json
+  - ../31_power/sim/sv_board_12v.cir
+  - ../31_power/sim/sv_buck_u19_step.cir
+  - ../31_power/sim/survey.json
+check: python3 analysis/35_supply_noise/run.py --check

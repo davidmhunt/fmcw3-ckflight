@@ -1,0 +1,64 @@
+{
+ "cases": {
+  "gain_blocks": {
+   "difference_db": 0.00258,
+   "f_axis_hz": [
+    244.140625,
+    -244.140625
+   ],
+   "f_beat_hz": 8056.640625,
+   "f_hz": 1100000.0,
+   "f_tone_snapped_hz": 1100097.65625,
+   "kind": "am",
+   "leak_dbm": -7.462,
+   "m": 1.71356808222e-06,
+   "slope_hz_per_s": 8000000000000.0,
+   "spur_antenna_dbm_closed": -128.80457263,
+   "spur_antenna_dbm_td": -128.801992913,
+   "spur_dbc_closed": -121.34257263,
+   "spur_dbc_td": -121.33999291,
+   "tau_s": 1e-09
+  },
+  "tune": {
+   "beta": 0.0344977039894,
+   "difference_db": 0.0,
+   "f_axis_hz": [
+    244.140625,
+    -244.140625
+   ],
+   "f_beat_hz": 80078.125,
+   "f_hz": 1250000.0,
+   "f_tone_snapped_hz": 1250000.0,
+   "kind": "fm",
+   "leak_dbm": -7.462,
+   "slope_hz_per_s": 8000000000000.0,
+   "spur_antenna_dbm_closed": -64.8212349367,
+   "spur_antenna_dbm_td": -64.8212509461,
+   "spur_dbc_closed": -57.3592349367,
+   "spur_dbc_td": -57.3592348726,
+   "tau_s": 1.00069e-08
+  },
+  "vco": {
+   "beta": 3.84860287956e-07,
+   "difference_db": 0.007869,
+   "f_axis_hz": [
+    244.140625,
+    -244.140625
+   ],
+   "f_beat_hz": 80078.125,
+   "f_hz": 950000.0,
+   "f_tone_snapped_hz": 949951.171875,
+   "kind": "fm",
+   "leak_dbm": -7.462,
+   "slope_hz_per_s": 8000000000000.0,
+   "spur_antenna_dbm_closed": -166.254214835,
+   "spur_antenna_dbm_td": -166.246345856,
+   "spur_dbc_closed": -158.792214835,
+   "spur_dbc_td": -158.784345854,
+   "tau_s": 1.00069e-08
+  }
+ },
+ "fs_hz": 64000000.0,
+ "n": 262144,
+ "source": "analysis/35_supply_noise/fmcw_td.py (behavioural time-domain FMCW beat, numpy)"
+}

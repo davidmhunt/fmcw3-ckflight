@@ -1,0 +1,80 @@
+* ana-03 audit survey: DC operating points of the RF chain's bias networks (bias_dc.py writes this file)
+* board reference designators; a part's pin is a current sink of its datasheet current; k=0 typical, k=1 worst
+.param k=0
+.param v3_t=3 v3_w=2.94 v3={v3_t+k*(v3_w-v3_t)}
+.param v5_t=5 v5_w=4.7 v5={v5_t+k*(v5_w-v5_t)}
+.param rfb_t=0.055 rfb_w=0.09 rfb={rfb_t+k*(rfb_w-rfb_t)}
+.param rfb4_t=0.042 rfb4_w=0.05 rfb4={rfb4_t+k*(rfb4_w-rfb4_t)}
+.param rch_t=0.081 rch_w=0.1 rch={rch_t+k*(rch_w-rch_t)}
+.param ivco_t=0.027 ivco_w=0.034 ivco={ivco_t+k*(ivco_w-ivco_t)}
+.param ipa1_t=0.02 ipa1_w=0.04 ipa1={ipa1_t+k*(ipa1_w-ipa1_t)}
+.param ipa23_t=0.5 ipa23_w=0.61 ipa23={ipa23_t+k*(ipa23_w-ipa23_t)}
+.param itrf_t=0.0526 itrf_w=0.0556 itrf={itrf_t+k*(itrf_w-itrf_t)}
+.param ilna_t=0.011 ilna_w=0.015 ilna={ilna_t+k*(ilna_w-ilna_t)}
+.param ien_t=0.0023 ien_w=0.003 ien={ien_t+k*(ien_w-ien_t)}
+.param imix_t=0.22 imix_w=0.3 imix={imix_t+k*(imix_w-imix_t)}
+.param ileg_t=0.045 ileg_w=0.045 ileg={ileg_t+k*(ileg_w-ileg_t)}
+.param voh_t=3.3 voh_w=2.4 voh={voh_t+k*(voh_w-voh_t)}
+.param r302=27
+.param r22=100
+.param r49=2000
+.param rvset=675
+.param vdiodes=1.4
+.param r51=49.9
+.param rint=100
+.param r300=1000
+.param r301=1000
+.param ipaen=0.0001
+.model LEDR D(Is=1e-20 N=1.8)
+* vco: VCO U10 supply
+V3V0a rail_vco 0 {v3}
+RFB3 rail_vco u10_vcc {rfb}
+C26 u10_vcc 0 10u
+C28 u10_vcc 0 10n
+IU10 u10_vcc 0 {ivco}
+* pa: PA U14 supplies
+V5Va rail_pa 0 {v5}
+RFB4 rail_pa u14_vcc2 {rfb4}
+C302 u14_vcc2 0 100n
+C303 u14_vcc2 0 10u
+C304 u14_vcc2 c304_mid 220p
+R303 c304_mid 0 2
+IU14_23 u14_vcc2 0 {ipa23}
+R302 u14_vcc2 u14_vcc1 {r302}
+C301 u14_vcc1 0 100n
+IU14_1 u14_vcc1 0 {ipa1}
+* gain: Gain block U9 supply (U13 the same)
+V3V0b rail_gb 0 {v3}
+RFB5 rail_gb u9_vcc {rfb}
+C44 u9_vcc 0 10p
+C179 u9_vcc 0 10n
+C180 u9_vcc 0 100p
+RL1 u9_vcc u9_rfout {rch}
+IU9 u9_rfout 0 {itrf}
+* lna: LNA U11 supply and enable (U16 the same)
+V3V0c rail_lna 0 {v3}
+RFB6 rail_lna c49_node {rfb}
+C49 c49_node 0 100n
+RL2 c49_node u11_vcc {rch}
+IU11 u11_vcc 0 {ilna}
+R22 c49_node u11_ven {r22}
+IU11_EN u11_ven 0 {ien}
+* mixer: Mixer U29 supply and VSET
+V5Vb rail_mix 0 {v5}
+RFB13 rail_mix mix_5vf {rfb}
+C162 mix_5vf 0 10u
+IU29 mix_5vf 0 {imix}
+R49 mix_5vf u29_vset {r49}
+RU29_VSET u29_vset ru29_vset_mid {rvset}
+VU29_D ru29_vset_mid 0 {vdiodes}
+R51 mix_5vf if1p {r51}
+RU29_INT if1p mix_5vf {rint}
+IU29_OP if1p 0 {ileg}
+* paen: PA enable /PA_EN
+VFPGA pa_en 0 {voh}
+R300 pa_en 0 {r300}
+D5 pa_en d5_k LEDR
+R301 d5_k 0 {r301}
+IU14_EN pa_en 0 {ipaen}
+.op
+.end

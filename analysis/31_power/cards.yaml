@@ -1,0 +1,2024 @@
+# Evidence cards for analysis/31_power: every row of coverage.yaml (rails, regulators, converter loops, thermal, 12 V input), the deep
+# dives behind the flagged rows and the tables and anchors behind them. Numbers come from coverage.yaml, sim/*.json (including the
+# tracked sim/survey_tables.json written by survey.py --tables), the tracked CSVs and the stored LTspice runs under build/, never from
+# the old flow's build outputs.
+# Rebuild: ./run --native python3 analysis/31_power/crops.py   (the KiCad crops and the power tree, build/crops/)
+#          ./run --native uv run python tools/render_cards.py analysis/31_power/cards.yaml
+analysis: analysis/31_power
+title: "Power tree (2-RX): input, regulators, rails, junctions"
+subtitle: "Prepared by: David Hunt"
+slice_only: false
+corners_source: "sim/survey.json#corners"
+names: ["12 V", "5 V", "3 V", "10V", "5V", "12V", "5.6 V", "3.3 V", "3.8 V", "1.0 V", "1.8 V", "3.0 V", "10 V"]
+literal: ["11.4 to 12.6 V", "5 %", "4.7–10 µH", "500 kHz", "11.4–12.6 V", "20 to 50 mohm", "10 uF", "25 V", "24 V", "70 ns", "33 µH", "1.1 MHz"]
+
+summary: >
+  Every supply of the 2-RX board is judged row by row against datasheet limits: the 12 V input and its hot plug, the three LMR51420
+  buck loops, their on-time and inductor currents, the seven linear regulators' headroom and output capacitance, every rail voltage
+  at the pins of the parts it feeds, and the junction temperature of every regulator, the PA, the FPGA and the converter. The case set
+  of the headline numbers is the worst-case board at its local temperature ({data: sim/survey.json#case}); each card names the case it plots.
+
+context:
+  in_scope: "The 12 V input (CON2, C64, FB11, the 12 V ceramics), the buck converters U17 (1V0), U18 (3V8) and U19 (5V6), the linear regulators U20 to U25, U39 and U21, every rail at the pins it feeds, the supervisors' enable network, the beads and resistors on the rails, and the junction temperature of every regulator, the PA U14, the FPGA U30 and the converter U8."
+  out_of_scope: "Power-up and power-down order (analysis 32), supply noise and ripple into the RF and ADC parts (analysis 35), RF levels (analysis 33)."
+  conditions:
+    - "Input supply 11.4 to 12.6 V (12 V plus or minus 5 %, requirement REQ-06); ambient 0 to 70 C required, -40 to 85 C as goal."
+    - "Local board heating from the thermal model: a typical and a worst board, still air (no enclosure set)."
+    - "Adapter lead {expr: data(sim/input12v.json#hot_plug.assumptions.l_uh.0):.1f} to {expr: data(sim/input12v.json#hot_plug.assumptions.l_uh.2):.1f} µH, {expr: data(sim/input12v.json#hot_plug.assumptions.r_ohm.0):.2f} to {expr: data(sim/input12v.json#hot_plug.assumptions.r_ohm.3):.2f} ohm (nine assumed leads; no lead is on file)."
+  system_figure: "build/crops/system.png"
+  system_caption: "Power tree of the 2-RX board. U18 (3V8) feeds U20, U39, U23, U24 and U25; U19 (5V6) feeds U22. Loads from sim/loads.json and sim/regulators.json."
+
+decisions: [{findings: [P4, P22, P31]}, {findings: [P2, P18]}, P1, {findings: [P9, T1]}, P10, {findings: [P14, P15, P16, P17]}, {findings: [P36, P11]}, {findings: [T2, T4, T5]}, P13]
+proposed_changes: [{findings: [P4, P22, P31]}, {findings: [P2, P18]}, P1, {findings: [P9, T1]}, P10, {findings: [P14, P15, P16, P17]}, {findings: [P36, P11]}, {findings: [T2, T4, T5]}, P13]
+
+short_labels:
+  con2_hotplug: CON2 peak voltage
+  fb11_plugin: FB11 plug-in current
+  caps_12v: 12 V capacitors' peak
+  jack_node: Ripple at the jack
+  rail_12v: 12 V rail range
+  leds: Power LED resistors
+  u17_loop: U17 phase margin
+  u17_switch: U17 on-time
+  u17_feedback: 1V0 start-up peak
+  l5_peak: L5 peak current
+  caps_1v0: 1V0 load step
+  rail_1v0: 1V0 rail at VCCINT
+  u18_loop: U18 phase margin
+  u18_switch: U18 on-time
+  u18_feedback: 3V8 start-up peak
+  l6_peak: L6 peak current
+  caps_3v8: 3V8 load step
+  rail_3v8: 3V8 rail
+  u19_loop: U19 phase margin
+  u19_switch: U19 on-time
+  u19_feedback: 5V6 start-up peak
+  l7_peak: L7 peak current
+  caps_5v6: 5V6 load step
+  rail_5v6: 5V6 rail at U22
+  u22_headroom: U22 headroom
+  caps_5v: 5V capacitor, U22 stability
+  u22_adj: U22 divider step
+  rail_5v: 5V rail
+  u23_headroom: U23 headroom
+  caps_1v8: 1V8 capacitors, U23 stability
+  u23_adj: U23 divider step
+  rail_1v8: 1V8 rail
+  u24_headroom: U24 headroom
+  caps_3v3a: 3V3A capacitors, U24
+  u24_adj: U24 divider step
+  rail_3v3a: 3V3A rail
+  u25_headroom: U25 headroom
+  caps_3v3d: 3V3D capacitors, U25
+  rail_3v3d: 3V3D rail
+  u20_headroom: U20 headroom
+  caps_3v0: 3V0 capacitor, U20
+  rail_3v0: 3V0 rail
+  u39_headroom: U39 headroom
+  caps_adc_3v0: ADC 3V0 capacitors, U39
+  rail_adc_3v0: ADC 3V0 rail
+  u21_headroom: U21 headroom
+  caps_10v: 10V capacitors, U21
+  u21_feedback: U21 divider step
+  u21_nr: U21 noise-reduction C95
+  rail_10v: 10V rail
+  supervisors_enable: Enable network U23, U25
+  bead_branches: Bead branch currents
+  rf_bias_feeds: RF bias feeds
+  mixer_bias_resistors: Mixer bias resistors
+  rail_resistors: Pull-ups on the rails
+  usb_1v8: FT2232H internal 1V8
+  pin_u30: U30 VCCAUX
+  tj_u14: U14 PA junction
+  tj_u17: U17 junction
+  tj_u18: U18 junction
+  tj_u19: U19 junction
+  tj_u20: U20 junction
+  tj_u21: U21 junction
+  tj_u22: U22 junction
+  tj_u23: U23 junction
+  tj_u24: U24 junction
+  tj_u25: U25 junction
+  tj_u30: U30 FPGA junction
+  tj_u39: U39 junction
+  tj_u8: U8 ADC junction
+  pin_u29: U29 mixer VPOS
+  pin_u1: U1 PLL supplies
+  pin_u6: U6 clock buffer VDD
+  pin_y2: Y2 TCXO Vcc
+  pin_u7: U7 amplifier V+
+  pin_u8: U8 ADC supplies
+  pin_u9: U9 gain block VCC
+  pin_u13: U13 gain block VCC
+  pin_u10: U10 VCO Vcc
+  pin_u11: U11 LNA VCC
+  pin_u16: U16 LNA VCC
+  pin_u32: U32 EEPROM VCC
+  pin_u33: U33 FT2232H supplies
+  pin_u40: U40 flash VCC
+  pin_u45: U45 IF amplifier V+
+  pin_u50: U50 supervisor
+  pin_u51: U51 supervisor
+  j2_header: J2 header load
+  con1_sd: SD socket supply
+
+cards:
+- id: corner_table
+  short: Corner set
+  kind: table
+  title: The corner factors every card refers to
+  question: Which factors are varied, over what range, and where does each come from?
+  visual:
+    type: table
+    data: sim/survey.json#corners
+    columns:
+    - {key: parameter, label: Parameter}
+    - {key: range, label: Range}
+    - {key: source, label: Source}
+    note: From sim/survey.json (corners, written by survey.py); the rows each factor is used in are on the cards that name it.
+  model: A list of the factors; each row's own card names the factors that apply to it.
+  inputs:
+  - {text: LMR51420 operating ranges, sheet: ti-lmr51420-datasheet, page: 5}
+  commands: &id010 [./run --native python3 analysis/31_power/survey.py]
+  no_follow: A reference table.
+- id: limits_table
+  literal: [11.4 to 12.6 V, 0 to 70 C]
+  short: Limits used
+  kind: table
+  title: Limits used, with source and type
+  question: Which limit is each row judged against, from which sheet and page, and is it a sheet figure, a rule of this analysis or design guidance?
+  visual:
+    type: table
+    data: sim/survey_tables.json#limits
+    columns:
+    - {key: row, label: Row}
+    - {key: item, label: Item}
+    - {key: limit, label: Limit}
+    - {key: kind, label: What it is}
+    - {key: source, label: Source}
+    note: From sim/survey_tables.json (survey.py --tables). A source "computed in survey.py" is a limit derived from sheet figures, as the text says; "design guidance" is not a sheet
+      figure.
+  model: Every limit of coverage.yaml with the sheet and page it is read from.
+  inputs:
+  - {text: 'Requirement ranges: 12 V input 11.4 to 12.6 V, ambient 0 to 70 C (limits.yaml)'}
+  commands: [./run --native python3 analysis/31_power/survey.py, ./run --native python3 analysis/31_power/survey.py --tables]
+  no_follow: A reference table.
+- id: worst_table
+  short: Worst case of each result
+  kind: table
+  title: The worst case of each result, with its corner and its limit
+  question: For each result row, what are the typical and worst values, at which corner, and against which limit?
+  visual:
+    type: table
+    data: sim/survey_tables.json#worst
+    columns:
+    - {key: row, label: Row}
+    - {key: typ, label: Typical}
+    - {key: worst, label: Worst, default: '-'}
+    - {key: unit, label: Unit}
+    - {key: corner, label: Worst case (corner), default: the case set of the row}
+    - {key: limit, label: Limit}
+    note: From sim/survey_tables.json (survey.py --tables), written from coverage.yaml; the corner text is the row's own. Rail and pin rows are the worst board at its local temperature.
+  model: The worst case of each row as evaluated by coverage.py; this table adds nothing to the rows.
+  inputs:
+  - {text: 'Limits: see the limits table'}
+  commands: [./run --native python3 analysis/31_power/survey.py, ./run --native python3 analysis/31_power/survey.py --tables]
+  no_follow: A reference table; each result is judged on its own card.
+- id: anchors_table
+  short: Model against datasheet and hand
+  kind: table
+  title: 'Anchors: the models against datasheet figures and hand estimates'
+  question: Where a model can be compared with a datasheet figure or a hand estimate, how far apart are they, and which one is the record?
+  visual:
+    type: table
+    data: sim/survey_tables.json#anchors
+    columns:
+    - {key: check, label: Check}
+    - {key: model, label: Model}
+    - {key: reference, label: Datasheet or hand}
+    - {key: source, label: Source}
+    - {key: shows, label: What it shows}
+    note: From sim/survey_tables.json (survey.py --tables). Where a simulation and a hand value differ the record is the one the row uses (coverage.yaml); the other is the check.
+  model: The anchor runs are in survey_ltspice.json (LTspice) and survey_fit.json (the fitted Python models); the hand figures are written in survey.py --tables.
+  inputs:
+  - {text: 'LMR51420 load step, Figure 9-6', sheet: ti-lmr51420-datasheet, page: 20}
+  - {text: LD39200 Figure 20, sheet: st-ld39200-datasheet, page: 13}
+  commands: [./run --native python3 analysis/31_power/survey.py, ./run --native python3 analysis/31_power/survey.py --tables]
+  no_follow: A reference table.
+- id: power_budget
+  short: Buck power budget
+  kind: table
+  title: Buck converter rail current & inductor budget
+  question: |
+    Summary of the three buck converter rails (1V0, 3V8, 5V6) from sim/loads.json and sim/bucks.json: typical and worst-case DC load currents, inductor ripple at 1.1 MHz, peak currents, and copper losses.
+  visual:
+    type: table
+    title: Buck rail loads and peak currents (1.1 MHz, 33 µH)
+    headers: [Rail (Ref), Vout (V), DC Typ (A), DC Max (A), Ripple p-p (A), Peak Worst (A), Cu Loss Max (W)]
+    rows:
+    - [1V0 (U17 / L5), '{data: sim/loads.json#rails.1V0.vout_v:.3f}', '{data: sim/loads.json#rails.1V0.dc_typ_a:.3f}', '{data: sim/loads.json#rails.1V0.dc_max_a:.3f}', '{data: sim/loads.json#rails.1V0.ripple_pp_a.1.1
+        MHz:.3f}', '{data: sim/loads.json#rails.1V0.peak_max_a.1.1 MHz:.3f}', '{data: sim/loads.json#rails.1V0.copper_loss_max_w:.3f}']
+    - [3V8 (U18 / L6), '{data: sim/loads.json#rails.3V8.vout_v:.3f}', '{data: sim/loads.json#rails.3V8.dc_typ_a:.3f}', '{data: sim/loads.json#rails.3V8.dc_max_a:.3f}', '{data: sim/loads.json#rails.3V8.ripple_pp_a.1.1
+        MHz:.3f}', '{data: sim/loads.json#rails.3V8.peak_max_a.1.1 MHz:.3f}', '{data: sim/loads.json#rails.3V8.copper_loss_max_w:.3f}']
+    - [5V6 (U19 / L7), '{data: sim/loads.json#rails.5V6.vout_v:.3f}', '{data: sim/loads.json#rails.5V6.dc_typ_a:.3f}', '{data: sim/loads.json#rails.5V6.dc_max_a:.3f}', '{data: sim/loads.json#rails.5V6.ripple_pp_a.1.1
+        MHz:.3f}', '{data: sim/loads.json#rails.5V6.peak_max_a.1.1 MHz:.3f}', '{data: sim/loads.json#rails.5V6.copper_loss_max_w:.3f}']
+    note: All values read live from analysis/31_power/sim/loads.json.
+  model: Calculated rail current rollup from KiCad netlist consumers and regulator efficiencies (loads.py).
+  inputs:
+  - {text: 'Per-consumer current rollup (sim/loads.json, sim/consumers.json).'}
+  - {text: LMR51420 switching frequency & limits, sheet: ti-lmr51420-datasheet, page: 5}
+  commands: [./run python3 analysis/31_power/loads.py --show]
+  no_follow: Feeds the per-converter loop, on-time, and peak-current cards below.
+- id: hotplug
+  literal: [25 V, 10 µF]
+  short: Hot plug (12 V)
+  kind: survey
+  title: Hot plug at the 12 V jack (CON2, C64, FB11 and the 12 V ceramics)
+  rows: [con2_hotplug, fb11_plugin, caps_12v]
+  question: |
+    Plugging a live 12 V adapter into CON2 charges ceramic capacitors through the inductance of the adapter lead. Because ceramic capacitance falls steeply with DC voltage, the ring rises past twice the supply; there is no TVS or bulk electrolytic on the board. This simulation checks the first peak voltage at C64/CON2 and the inrush current through ferrite bead FB11.
+  visual:
+    type: asc
+    file: sim/sv_hotplug_fb11.asc
+    value_subs:
+    - ['^\{ktr\*', trace L (case)*, true]
+    - [^MPZ2012, '', false]
+  visual_note: |
+    All 12 V ceramic capacitors (C64, C65, C68, C73, C74, C76, C78, C80, C82, C84, C89) are modelled individually with their DC-bias charge tables. Values marked * are stepped across 9 assumed adapter leads.
+  model: |
+    LTspice transient (sv_hotplug_fb11.cir) over 9 assumed adapter leads ({expr: data(sim/input12v.json#hot_plug.assumptions.l_uh.0):.1f}–{expr: data(sim/input12v.json#hot_plug.assumptions.l_uh.2):.1f} µH, {expr: data(sim/input12v.json#hot_plug.assumptions.r_ohm.0):.2f}–{expr: data(sim/input12v.json#hot_plug.assumptions.r_ohm.3):.2f} Ω), TDK's small-signal SPICE model for FB11, and Samsung's DC-bias charge table for each 10 µF ceramic.
+  inputs:
+  - {text: DC-bias curve of 10 µF 25 V ceramics (dcbias_cl21a106.csv)}
+  - {text: CON2 barrel jack 24 V rating, sheet: cui-pj-102ah-datasheet, page: 1}
+  - {text: FB11 MPZ2012S101AT000 4 A DC rating, sheet: tdk-mpz2012s101a-datasheet, page: 2}
+  corners: [Adapter cable (placeholder), 12 V trace inductance (placeholder)]
+  open_tool: ./run --sim-gui ltspice analysis/31_power/sim/sv_hotplug_fb11.asc
+  commands: [./run python3 analysis/31_power/survey_circuits.py, ./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py, ./run python3 analysis/31_power/survey.py]
+  netlist: sim/sv_hotplug_fb11.cir
+  result:
+    chart:
+      type: bars
+      title: 'First peak at C64 for the nine assumed leads (worst case: the highest bar)'
+      orient: v
+      categories:
+        cir: sim/sv_hotplug_fb11.cir
+        template: |-
+          {lc*1e6:.1f} µH
+          {rc:.2f} Ω
+      category_label: assumed adapter lead (inductance, resistance)
+      value_axis: {label: first peak at C64, unit: V}
+      series:
+      - {label: 'whole input, FB11 as TDK''s model (the survey''s circuit of record)', role: worst, kind: bar, fmt: .1f, values: sim/survey_ltspice.json#circuits.sv_hotplug_fb11.meas.vpk_con}
+      limit: {row: con2_hotplug, label: 'jack rating {text} {unit}'}
+    note: 'Typical is the central assumed lead ({expr: data(sim/input12v.json#hot_plug.assumptions.l_central_uh):.1f} µH, {expr: data(sim/input12v.json#hot_plug.assumptions.r_central_ohm):.2f}
+      Ω): {row: con2_hotplug.typ:.1f} V; worst is the highest peak over all nine leads: {row: con2_hotplug.worst:.1f} V, against {row: con2_hotplug.limit}. Margin {row: con2_hotplug.margin:.1f}
+      V ({row: con2_hotplug.margin_rel:.0f} %). FB11 carries {row: fb11_plugin.worst:.1f} A against {row: fb11_plugin.limit}; the 25 V ceramics see {row: caps_12v.worst:.1f} V.'
+  changes: Measuring the real adapter lead narrows the estimate; a 24 V TVS or bulk electrolytic at CON2 closes the gap.
+  findings: [P22, P31, P4]
+  deep: hotplug_dd
+- id: hotplug_dd
+  short: Hot plug brackets
+  kind: deep_dive
+  title: 'Deep dive: hot plug bracketed by FB11 saturation'
+  raised_by: [con2_hotplug, fb11_plugin, caps_12v]
+  question: |
+    TDK's bead model is small-signal and does not saturate at tens of amperes. This deep dive brackets the peak between an open bead (C64 alone) and a fully shorted/saturated bead, plus an energy bound independent of lead data.
+  visual: {type: asc, file: sim/hotplug_jack.asc}
+  visual2: {type: asc, file: sim/hotplug_input.asc}
+  visual_note: 'Top: jack node alone (bead open). Bottom: whole 12 V input with bead shorted (saturated).'
+  model: LTspice transient of both bracket circuits over the same 9 leads + lossless energy bound (input12v.py).
+  inputs:
+  - {text: Same 9 assumed adapter leads and DC-bias curve as the survey.}
+  - {text: 'Energy bound: lossless transfer from lead inductance to ceramic charge curve (sim/input12v.json).'}
+  corners: [Adapter cable (placeholder)]
+  open_tool: ./run --sim-gui ltspice analysis/31_power/sim/hotplug_jack.asc
+  commands: [./run python3 analysis/31_power/input12v.py && ./run python3 analysis/31_power/hotplug_circuit.py]
+  netlists: [sim/hotplug_jack.cir, sim/hotplug_input.cir]
+  result:
+    chart:
+      type: bars
+      title: 'The same nine leads in three circuits: the bead''s state brackets the peak'
+      categories:
+        cir: sim/sv_hotplug_fb11.cir
+        template: |-
+          {lc*1e6:.1f} µH
+          {rc:.2f} Ω
+      category_label: assumed adapter lead (inductance, resistance)
+      value_axis: {label: first peak at C64, unit: V}
+      orient: v
+      series:
+      - label: 'C64 alone, bead open (jack node: the local bound)'
+        role: worst
+        kind: marker
+        marker: s
+        label_pos: left
+        values:
+          data: sim/hotplug_ltspice.json#rows
+          where: {circuit: jack}
+          field: ltspice_v
+          match:
+            l_uh: {cir: sim/sv_hotplug_fb11.cir, param: lc, scale: 1000000.0}
+            r_ohm: {cir: sim/sv_hotplug_fb11.cir, param: rc}
+      - {label: 'whole input, FB11 as TDK''s model (the survey''s circuit of record)', role: typical, kind: marker, marker: o, values: sim/survey_ltspice.json#circuits.sv_hotplug_fb11.meas.vpk_con}
+      - label: whole input, bead shorted (a saturated bead)
+        role: other
+        kind: marker
+        marker: ^
+        label_pos: below
+        values:
+          data: sim/hotplug_ltspice.json#rows
+          where: {circuit: input}
+          field: ltspice_v
+          match:
+            l_uh: {cir: sim/sv_hotplug_fb11.cir, param: lc, scale: 1000000.0}
+            r_ohm: {cir: sim/sv_hotplug_fb11.cir, param: rc}
+      limits:
+      - {row: con2_hotplug, label: 'jack rating {text} {unit}'}
+      - {value: sim/input12v.json#hot_plug.headline.bound_v, label: 'lossless bound {v:.1f} V (zero lead resistance)', style: dotted, colour: reference}
+    note: Across every lead, the survey bead model sits cleanly between bead-shorted and bead-open.
+  moved: |
+    Central lead survey value {row: con2_hotplug.typ} V (bead model) sits inside the bracket from bead shorted to bead open, with a lossless energy bound of {data: sim/input12v.json#hot_plug.headline.bound_v:.1f} V regardless of lead.
+  dd_verdict: |
+    Gap is unchanged: every bracket at the central lead exceeds CON2's 24 V rating; ~{data: sim/input12v.json#hot_plug.headline.r_for_24v_ohm:.2f} Ω in series or a 24 V TVS is needed to hold 24 V.
+  changes: Scope capture across C64 on plug-in or adding a protection part settles the verdict.
+  findings: [P22, P31, P4]
+  no_follow: 'No further deep dive: only a measurement or protection part removes the remaining spread.'
+- id: input_caps_dd
+  literal: [25 V, 4.7 uF, 2.2 uF, 12.6 V, 10 uF, 2 uF]
+  short: 12 V capacitance
+  kind: deep_dive
+  title: 'Deep dive: the 12 V rail capacitance with the derating of the 25 V ceramics'
+  raised_by: [caps_12v]
+  question: The input capacitors of the converters are 25 V ceramics that lose most of their capacitance at 12 V. Does the 12 V rail keep the capacitance the sheets recommend for the
+    three bucks and U21?
+  visual:
+    type: formula
+    title: Capacitance of a ceramic at 12 V of bias
+    equations: ['$C(V) = C_{nom}\,(1 - tol)\,\left(1 - loss(V_{bias})\right)$']
+    notes: ['Loss from the DC-bias curve of the CL21A106 10 uF 25 V part (dcbias_cl21a106.csv). The recommendation per converter: LMR51420 4.7 uF or more, X5R or X7R, rated above twice
+        the maximum input; TPS7A4901 2.2 uF.']
+  model: 'input12v.py: each converter''s local capacitors at their distance on the 12 V rail, derated by the curve; the rail total with the jack capacitor against the sum of the recommendations.'
+  inputs:
+  - {text: LMR51420 input capacitor recommendation, sheet: ti-lmr51420-datasheet, page: 19}
+  - {text: TPS7A4901 input capacitor, sheet: ti-tps7a49-datasheet, page: 5}
+  - {text: DC-bias curve of the CL21A106 10 uF 25 V ceramic (dcbias_cl21a106.csv)}
+  corners: [12 V input, Buck output capacitance, Capacitor with no DC-bias curve]
+  commands: [./run --native python3 analysis/31_power/input12v.py]
+  result:
+    chart:
+      title: Local input capacitance of each converter and the rail total against the recommendation
+      cols: 2
+      widths: [1.4, 1]
+      panels:
+      - type: bars
+        title: Local derated capacitance per converter
+        orient: v
+        fmt: .2f
+        categories: [U17, U18, U19, U21]
+        value_axis: {label: derated capacitance at 12 V, unit: uF}
+        series:
+        - label: typical
+          role: typical
+          kind: bar
+          fmt: .2f
+          values: [sim/input12v.json#input_capacitance.consumers.U17.typ_uF, sim/input12v.json#input_capacitance.consumers.U18.typ_uF, sim/input12v.json#input_capacitance.consumers.U19.typ_uF,
+            sim/input12v.json#input_capacitance.consumers.U21.typ_uF]
+        - label: least (worst case)
+          role: worst
+          kind: bar
+          fmt: .2f
+          values: [sim/input12v.json#input_capacitance.consumers.U17.min_shown_uF, sim/input12v.json#input_capacitance.consumers.U18.min_shown_uF, sim/input12v.json#input_capacitance.consumers.U19.min_shown_uF,
+            sim/input12v.json#input_capacitance.consumers.U21.min_shown_uF]
+        limits:
+        - {value: sim/input12v.json#input_capacitance.consumers.U17.recommendation_uF, label: 'LMR51420 recommends {v:.1f} uF or more', source: sim/input12v.json#input_capacitance.consumers.U17.recommendation_uF}
+      - type: bars
+        title: Whole rail with the jack capacitor
+        orient: v
+        fmt: .1f
+        categories: [12 V rail]
+        value_axis: {label: derated capacitance, unit: uF}
+        series:
+        - label: typical
+          role: typical
+          kind: bar
+          fmt: .1f
+          values: [sim/input12v.json#input_capacitance.all_consumers.rail_typ_with_jack_uF]
+        - label: least (worst case)
+          role: worst
+          kind: bar
+          fmt: .1f
+          values: [sim/input12v.json#input_capacitance.all_consumers.rail_worst_with_jack_uF]
+        limits:
+        - {value: sim/input12v.json#input_capacitance.all_consumers.recommended_total_uF, label: 'sum of the recommendations {v:.1f} uF', source: sim/input12v.json#input_capacitance.all_consumers.recommended_total_uF}
+    note: 'The claim that each 25 V ceramic acts as about 2 uF at 12 V gives {data: sim/input12v.json#input_capacitance.claim_check.typ_uF_each_at_12v:.2f} uF typical and {data: sim/input12v.json#input_capacitance.claim_check.min_uF_each_at_12p6v:.2f}
+      uF at 12.6 V.'
+  moved: 'Row caps_12v is judged on the peak voltage of the hot plug ({row: caps_12v.worst:.1f} V against the 25 V rating); the capacitance on this card is the cause of the ring and
+    of the converter input ripple.'
+  dd_verdict: 'The rail keeps {data: sim/input12v.json#input_capacitance.all_consumers.rail_worst_with_jack_uF:.1f} uF at the worst case against {data: sim/input12v.json#input_capacitance.all_consumers.recommended_total_uF:.1f}
+    uF recommended, so the ripple and ring are larger than with the recommended parts.'
+  findings: [P4]
+- id: rail_12v_card
+  short: 12 V rail
+  kind: survey
+  title: 'The 12 V rail at the three bucks and U21: lowest and highest steady input'
+  rows: [rail_12v]
+  question: Does the 12 V rail, at the pins of U17, U18, U19 and U21 and at the 10V regulator, stay inside the supply range of the parts it feeds, at the lowest and highest input of
+    the requirement?
+  visual: {type: kicad, file: build/crops/jack.png}
+  visual_note: CON2, the bead FB11 and the jack capacitor C64 on the power sheet; the bucks and U21 take the 12 V rail behind FB11.
+  model: 'Hand calculation of rail_voltage.py: the input range of the requirement less the drop of FB11 at the full load current, at the local temperature of the worst board. No simulation:
+    the range is set by the requirement and the bead.'
+  inputs:
+  - {text: LMR51420 input voltage range, sheet: ti-lmr51420-datasheet, page: 4}
+  - {text: TPS7A4901 input voltage range, sheet: ti-tps7a49-datasheet, page: 5}
+  - {text: '12 V input range of the requirement (REQ-06), limits.yaml'}
+  corners: [12 V input, Regulator loads, Local temperature]
+  commands: &id002 [./run --native python3 analysis/31_power/rail_voltage.py]
+  result:
+    chart:
+      type: bars
+      title: '12 V rail at the supply pins against the sheets'' ranges (worst case: lowest and highest input)'
+      rows: [rail_12v]
+      orient: v
+      value_axis: {label: voltage at the supply pin, unit: V}
+      labels: [12 V rail]
+    note: 'rail_12v: {row: rail_12v.status}; {row: rail_12v.worst} {row: rail_12v.unit} against {row: rail_12v.limit}, margin {row: rail_12v.margin:.3g} ({row: rail_12v.margin_rel:.0f}
+      %).'
+  no_follow: 'Meets: the rail is far inside the 4.5 to 36 V of the bucks.'
+  literal: [4.5 to 36 V]
+- id: board12v
+  literal: [1.6 ms]
+  short: 12 V node switching
+  kind: survey
+  title: Shared 12 V node with all three bucks switching
+  rows: [jack_node, u17_feedback, u18_feedback, u19_feedback]
+  question: |
+    The three LMR51420 bucks draw pulsed current from one 12 V bus and soft-start together. This circuit checks switching ripple pushed back to the jack and start-up overshoot on 1V0, 3V8, and 5V6 against their loads' max ratings.
+  visual:
+    type: asc
+    file: sim/sv_board_12v.asc
+    y_window: [1800, 3600]
+    value_subs:
+    - ['^\{ktr\*', trace L (case)*, true]
+    - [^MPZ2012, '', false]
+  visual_note: Shows the 12 V input bus and U17 (U18/U19 are drawn identically in sv_board_12v.asc).
+  model: Behavioural cycle-by-cycle LTspice switching transient (1.6 ms) with 70 ns blanking and fitted error amp.
+  inputs:
+  - {text: LMR51420 soft-start and Figure 9-6 load-step fit, sheet: ti-lmr51420-datasheet, page: 20}
+  - {text: Rail load limits from sim/rail_voltage.json.}
+  corners: [Converter clock phase, 12 V trace inductance (placeholder), LMR51420 network (fitted)]
+  open_tool: ./run --sim-gui ltspice analysis/31_power/sim/sv_board_12v.asc
+  commands: [./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py]
+  netlist: sim/sv_board_12v.cir
+  result:
+    chart:
+      title: Start-up peaks of the three bucks and the ripple left at the jack
+      cols: 2
+      panels:
+      - type: waveform
+        title: U17 1V0 output at start-up
+        raw: build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw
+        trace: V(o17)
+        colour: by_step
+        step_labels: {cir: sim/sv_board_12v.cir, template: 'case {n}: trace {ktr:.1f} nH/mm, U18 clock offset {ph18*1e9:.0f} ns'}
+        x: {label: time, unit: ms, scale: 1000}
+        y: {label: U17 output, unit: V}
+        highlight:
+          worst: {rule: max_peak, value: sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o17, label: 'worst start-up peak {v:.3f} V (case {step})'}
+        check: {value: sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o17}
+        limit: {row: u17_feedback, label: 'limit {text} {unit}'}
+        legend: true
+      - type: waveform
+        title: U18 3V8 output at start-up
+        raw: build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw
+        trace: V(o18)
+        colour: by_step
+        step_labels: {cir: sim/sv_board_12v.cir, template: 'case {n}: trace {ktr:.1f} nH/mm, U18 clock offset {ph18*1e9:.0f} ns'}
+        x: {label: time, unit: ms, scale: 1000}
+        y: {label: U18 output, unit: V}
+        highlight:
+          worst: {rule: max_peak, value: sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o18, label: 'worst start-up peak {v:.3f} V (case {step})'}
+        check: {value: sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o18}
+        limit: {row: u18_feedback, label: 'limit {text} {unit}'}
+        legend: false
+      - type: waveform
+        title: U19 5V6 output at start-up
+        raw: build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw
+        trace: V(o19)
+        colour: by_step
+        step_labels: {cir: sim/sv_board_12v.cir, template: 'case {n}: trace {ktr:.1f} nH/mm, U18 clock offset {ph18*1e9:.0f} ns'}
+        x: {label: time, unit: ms, scale: 1000}
+        y: {label: U19 output, unit: V}
+        highlight:
+          worst: {rule: max_peak, value: sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o19, label: 'worst start-up peak {v:.3f} V (case {step})'}
+        check: {value: sim/survey_ltspice.json#circuits.sv_board_12v.meas.vmax_o19}
+        limit: {row: u19_feedback, label: 'limit {text} {unit}'}
+        legend: false
+      - type: waveform
+        title: Ripple left at the jack (adapter lead), steady state
+        raw: build/survey_ltspice/out_sv_board_12v/sv_board_12v.raw
+        trace: V(con)
+        detrend: mean
+        colour: by_step
+        step_labels: {cir: sim/sv_board_12v.cir, template: 'case {n}'}
+        x:
+          label: time from the start of the window
+          unit: µs
+          scale: 1000000
+          window: ['1.400e-3', '1.405e-3']
+          zero: window
+        y: {label: V(con) minus its mean, unit: mV, scale: 1000}
+        highlight:
+          worst: {rule: max_pp, value: sim/survey_ltspice.json#circuits.sv_board_12v.meas.rip_con, label: 'largest peak-to-peak {v:.2f} mV (case {step})'}
+        annotate: false
+    note: 'Top/left: start-up peaks of U17–U19. Bottom-right: steady-state ripple at CON2.'
+  changes: A slower soft-start (datasheet nominal) or retuned loop lowers overshoot; scope capture on rev 1 settles it.
+  findings: [P18]
+  deep: buckloop_dd
+- id: leds
+  short: Power LEDs
+  kind: survey
+  title: 'LED resistors D1, D3, D7 (R24, R25, R27): power against the resistor rating at 70 C'
+  rows: [leds]
+  question: Does each LED series resistor stay within its rated power at the required ambient, with the heating of the board?
+  visual: {type: kicad, file: build/crops/leds.png}
+  model: 'Calculated in temperature_audit.py: supply voltage less the LED drop over the resistor, the power in the resistor against its rating derated to the local temperature.'
+  inputs:
+  - {text: Resistor power rating and derating from the JLC attribute of each line (no sheet on file)}
+  - {text: '12 V input range of the requirement (REQ-06), limits.yaml'}
+  corners: [12 V input, Local temperature]
+  commands: [./run --native python3 analysis/31_power/temperature_audit.py]
+  result:
+    chart:
+      type: bars
+      title: 'Power in the LED resistors against the rated power at 70 C (worst case row: R25 on 12 V)'
+      rows: [leds]
+      orient: v
+      value_axis: {label: resistor power, unit: W}
+      labels: [LED resistors]
+      limit: {row: leds, label: 'rated power {text} {unit}'}
+    note: 'leds: {row: leds.status}; {row: leds.worst} {row: leds.unit} against {row: leds.limit}, margin {row: leds.margin:.3g} ({row: leds.margin_rel:.0f} %).'
+  changes: A larger resistance for R25 or a larger package (decision on parts rated narrower than the ambient, T2).
+  findings: [T5]
+- id: loop_u17
+  short: U17 loop (1.0 V)
+  kind: survey
+  title: U17 (1.0 V) loop stability and load step
+  rows: [u17_loop, caps_1v0]
+  question: |
+    U17 uses a 33 µH inductor (far above datasheet Eq. 11). In peak-current-mode control, large inductance flattens the current ramp and degrades phase margin. This checks AC loop phase margin and transient load-step dip.
+  visual:
+    type: asc
+    file: sim/sv_buck_u17_loop.asc
+    moves:
+    - [1900, 2400, 1000, -448]
+  visual_note: Board parts L5, R32, R33 with lumped derated Cout; Vinj opens the loop for AC analysis.
+  model: Averaged peak-current-mode LMR51420 model in LTspice AC + transient (agrees with Python analytic model).
+  inputs:
+  - {text: LMR51420 Equation 11 inductor sizing, sheet: ti-lmr51420-datasheet, page: 18}
+  - {text: APS0650 inductor tolerance ±20 %, sheet: coilank-aps-series-datasheet, page: 2}
+  corners: [12 V input, LMR51420 switching frequency, Buck inductor, Buck output capacitance, LMR51420 slope ramp (placeholder)]
+  open_tool: ./run --sim-gui ltspice analysis/31_power/sim/sv_buck_u17_loop.asc
+  commands: [./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py]
+  netlists: [sim/sv_buck_u17_loop.cir, sim/sv_buck_u17_step.cir]
+  result:
+    chart:
+      title: U17 (1V0) loop gain, phase margin and load step
+      widths: [2.2, 1]
+      panels:
+      - type: bode
+        gain_title: U17 loop gain, eight corners
+        raw: build/survey_ltspice/out_sv_buck_u17_loop/sv_buck_u17_loop.raw
+        response: -V(out)/V(fbx)
+        x:
+          label: frequency
+          unit: Hz
+          range: [100, 1000000]
+        y:
+          range: [-60, 60]
+        phase_axis:
+          range: [-60, 200]
+        highlight:
+          typical: {index: 0, label: 'typical: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB'}
+          worst: {from: sim/survey_ltspice.json#circuits.sv_buck_u17_loop.steps.*.pm_deg, pick: argmin, label: 'worst: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f}
+              dB (corner {step} of 8)'}
+          others_label: the other corners
+        check: {pm_deg: sim/survey_ltspice.json#circuits.sv_buck_u17_loop.steps.*.pm_deg, fc_hz: sim/survey_ltspice.json#circuits.sv_buck_u17_loop.steps.*.fc_hz}
+        pm_limit: {value: sim/survey.json#pm_rule_deg, label: '{v:.0f} deg reference (guidance)', source: sim/survey.json#pm_rule_deg}
+      - type: waveform
+        title: Load step, typical to maximum load
+        raw: build/survey_ltspice/out_sv_buck_u17_step/sv_buck_u17_step.raw
+        trace: V(out)
+        use_steps: [0, 1]
+        baseline: {data: sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.v_before_step}
+        x:
+          label: time from the load step
+          unit: ms
+          scale: 1000
+          zero: {cir: sim/sv_buck_u17_step.cir, param: t1}
+          window:
+          - {cir: sim/sv_buck_u17_step.cir, param: t1, offset: -0.0001}
+          - {cir: sim/sv_buck_u17_step.cir, param: t2, offset: 0.0003}
+        y: {label: 1V0 output minus its value before the step, unit: mV, scale: 1000, focus: typical}
+        mark: dip
+        highlight:
+          typical:
+            index: 0
+            value: {data: sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv, scale: 0.001}
+            label: 'typical corner: step deviation alone {v:.1f} mV (the row adds ripple)'
+          worst:
+            index: 1
+            value: {data: sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.dev1_abs_mv, scale: 0.001}
+            label: 'worst-margin corner: step deviation {v:.0f} mV'
+            settled: sim/survey_ltspice.json#circuits.sv_buck_u17_step.steps.*.settled
+            unsettled_label: 'worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)'
+        annotate: false
+        legend_at: below
+        limit: {row: caps_1v0, label: 'band left {text} {unit}', scale: -1, optional: true}
+    note: Worst corner has negative phase margin and oscillates in the load-step transient.
+  changes: Bench load step or Bode plot on rev 1 replaces the behavioural model; smaller L5 + Cff restores margin.
+  findings: [P18]
+  deep: buckloop_dd
+- id: loop_u18
+  short: U18 loop (3.8 V)
+  kind: survey
+  title: U18 (3.8 V) loop stability and load step
+  rows: [u18_loop, caps_3v8]
+  question: |
+    Same 33 µH loop stability and load-step check on U18 (3.8 V rail feeding downstream LDOs).
+  visual:
+    type: asc
+    file: sim/sv_buck_u18_loop.asc
+    moves:
+    - [1900, 2400, 1000, -448]
+  visual_note: Board parts L6, R34, R35 with lumped derated Cout.
+  model: Averaged peak-current-mode LMR51420 model in LTspice AC + transient.
+  inputs:
+  - {text: LMR51420 Equation 11 inductor sizing, sheet: ti-lmr51420-datasheet, page: 18}
+  corners: [12 V input, LMR51420 switching frequency, Buck inductor, Buck output capacitance, LMR51420 slope ramp (placeholder)]
+  open_tool: ./run --sim-gui ltspice analysis/31_power/sim/sv_buck_u18_loop.asc
+  commands: [./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py]
+  netlists: [sim/sv_buck_u18_loop.cir, sim/sv_buck_u18_step.cir]
+  result:
+    chart:
+      title: U18 (3V8) loop gain, phase margin and load step
+      widths: [2.2, 1]
+      panels:
+      - type: bode
+        gain_title: U18 loop gain, eight corners
+        raw: build/survey_ltspice/out_sv_buck_u18_loop/sv_buck_u18_loop.raw
+        response: -V(out)/V(fbx)
+        x:
+          label: frequency
+          unit: Hz
+          range: [100, 1000000]
+        y:
+          range: [-60, 60]
+        phase_axis:
+          range: [-60, 200]
+        highlight:
+          typical: {index: 0, label: 'typical: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB'}
+          worst: {from: sim/survey_ltspice.json#circuits.sv_buck_u18_loop.steps.*.pm_deg, pick: argmin, label: 'worst: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f}
+              dB (corner {step} of 8)'}
+          others_label: the other corners
+        check: {pm_deg: sim/survey_ltspice.json#circuits.sv_buck_u18_loop.steps.*.pm_deg, fc_hz: sim/survey_ltspice.json#circuits.sv_buck_u18_loop.steps.*.fc_hz}
+        pm_limit: {value: sim/survey.json#pm_rule_deg, label: '{v:.0f} deg reference (guidance)', source: sim/survey.json#pm_rule_deg}
+      - type: waveform
+        title: Load step, typical to maximum load
+        raw: build/survey_ltspice/out_sv_buck_u18_step/sv_buck_u18_step.raw
+        trace: V(out)
+        use_steps: [0, 1]
+        baseline: {data: sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.v_before_step}
+        x:
+          label: time from the load step
+          unit: ms
+          scale: 1000
+          zero: {cir: sim/sv_buck_u18_step.cir, param: t1}
+          window:
+          - {cir: sim/sv_buck_u18_step.cir, param: t1, offset: -0.0001}
+          - {cir: sim/sv_buck_u18_step.cir, param: t2, offset: 0.0003}
+        y: {label: 3V8 output minus its value before the step, unit: mV, scale: 1000, focus: typical}
+        mark: dip
+        highlight:
+          typical:
+            index: 0
+            value: {data: sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv, scale: 0.001}
+            label: 'typical corner: step deviation alone {v:.1f} mV (the row adds ripple)'
+          worst:
+            index: 1
+            value: {data: sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.dev1_abs_mv, scale: 0.001}
+            label: 'worst-margin corner: step deviation {v:.0f} mV'
+            settled: sim/survey_ltspice.json#circuits.sv_buck_u18_step.steps.*.settled
+            unsettled_label: 'worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)'
+        annotate: false
+        legend_at: below
+        limit: {row: caps_3v8, label: 'band left {text} {unit}', scale: -1, optional: true}
+  changes: Bench load step / Bode plot on rev 1; inductor and feed-forward capacitor options evaluated in deep dive.
+  findings: [P18, P10]
+  deep: buckloop_dd
+- id: loop_u19
+  short: U19 loop (5.6 V)
+  kind: survey
+  title: U19 (5.6 V) loop stability and load step
+  rows: [u19_loop, caps_5v6]
+  question: |
+    Same 33 µH loop stability and load-step check on U19 (5.6 V rail feeding the 5 V PA regulator U22).
+  visual:
+    type: asc
+    file: sim/sv_buck_u19_loop.asc
+    moves:
+    - [1900, 2400, 1000, -448]
+  visual_note: Board parts L7, R36, R37 with lumped derated Cout.
+  model: Averaged peak-current-mode LMR51420 model in LTspice AC + transient.
+  inputs:
+  - {text: LMR51420 Equation 11 inductor sizing, sheet: ti-lmr51420-datasheet, page: 18}
+  corners: [12 V input, LMR51420 switching frequency, Buck inductor, Buck output capacitance, LMR51420 slope ramp (placeholder)]
+  open_tool: ./run --sim-gui ltspice analysis/31_power/sim/sv_buck_u19_loop.asc
+  commands: [./run --sim xvfb-run -a python3 analysis/31_power/survey_ltspice.py]
+  netlists: [sim/sv_buck_u19_loop.cir, sim/sv_buck_u19_step.cir]
+  result:
+    chart:
+      title: U19 (5V6) loop gain, phase margin and load step
+      widths: [2.2, 1]
+      panels:
+      - type: bode
+        gain_title: U19 loop gain, eight corners
+        raw: build/survey_ltspice/out_sv_buck_u19_loop/sv_buck_u19_loop.raw
+        response: -V(out)/V(fbx)
+        x:
+          label: frequency
+          unit: Hz
+          range: [100, 1000000]
+        y:
+          range: [-60, 60]
+        phase_axis:
+          range: [-60, 200]
+        highlight:
+          typical: {index: 0, label: 'typical: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f} dB'}
+          worst: {from: sim/survey_ltspice.json#circuits.sv_buck_u19_loop.steps.*.pm_deg, pick: argmin, label: 'worst: phase margin {pm:.1f} deg at {fc:.0f} Hz, gain margin {gm:.1f}
+              dB (corner {step} of 8)'}
+          others_label: the other corners
+        check: {pm_deg: sim/survey_ltspice.json#circuits.sv_buck_u19_loop.steps.*.pm_deg, fc_hz: sim/survey_ltspice.json#circuits.sv_buck_u19_loop.steps.*.fc_hz}
+        pm_limit: {value: sim/survey.json#pm_rule_deg, label: '{v:.0f} deg reference (guidance)', source: sim/survey.json#pm_rule_deg}
+      - type: waveform
+        title: Load step, typical to maximum load
+        raw: build/survey_ltspice/out_sv_buck_u19_step/sv_buck_u19_step.raw
+        trace: V(out)
+        use_steps: [0, 1]
+        baseline: {data: sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.v_before_step}
+        x:
+          label: time from the load step
+          unit: ms
+          scale: 1000
+          zero: {cir: sim/sv_buck_u19_step.cir, param: t1}
+          window:
+          - {cir: sim/sv_buck_u19_step.cir, param: t1, offset: -0.0001}
+          - {cir: sim/sv_buck_u19_step.cir, param: t2, offset: 0.0003}
+        y: {label: 5V6 output minus its value before the step, unit: mV, scale: 1000, focus: typical}
+        mark: dip
+        highlight:
+          typical:
+            index: 0
+            value: {data: sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv, scale: 0.001}
+            label: 'typical corner: step deviation alone {v:.1f} mV (the row adds ripple)'
+          worst:
+            index: 1
+            value: {data: sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.dev1_abs_mv, scale: 0.001}
+            label: 'worst-margin corner: step deviation {v:.0f} mV'
+            settled: sim/survey_ltspice.json#circuits.sv_buck_u19_step.steps.*.settled
+            unsettled_label: 'worst-margin corner: does not settle (swing of {v:.0f} mV, not a step deviation)'
+        annotate: false
+        legend_at: below
+        limit: {row: caps_5v6, label: 'band left {text} {unit}', scale: -1, optional: true}
+  changes: Bench load step / Bode plot on rev 1; inductor and feed-forward capacitor options evaluated in deep dive.
+  findings: [P18, P10]
+  deep: buckloop_dd
+- id: buckloop_dd
+  literal: [60 deg, 20%, 12.6 V, 1.25 MHz, 4.7–10 µH]
+  short: Buck loop deep dive
+  kind: deep_dive
+  title: 'Deep dive: buck loop phase margin & inductor / Cff options'
+  raised_by: [u17_loop, u18_loop, u19_loop, caps_1v0, caps_3v8, caps_5v6, u17_feedback, u19_feedback]
+  question: |
+    All three loops fall below the {data: sim/survey.json#pm_rule_deg:.0f} deg reference in the averaged model. This deep dive cross-checks against Ridley's independent loop model across all 243 corners and evaluates smaller inductors and feed-forward capacitors.
+  visual:
+    type: formula
+    title: Two independent loop models over 243 corners
+    equations: ['averaged: $d = \dfrac{V_c/R_i - i_L - V_{out}T_s/2L}{T_s(S_e - V_{out}/2L)}$', 'Ridley: $T(s) = g_m \beta Z_c(s)\,\dfrac{K(1 + s C R_{esr})}{(1 + s/\omega_p)(1 + s/\omega_n
+        Q + s^2/\omega_n^2)}$']
+    notes: ['Grid: VIN (11.4/12/12.6 V) × fsw (0.95/1.1/1.25 MHz) × L (±20%) × Cout (min/typ/max) × slope factor (0.5/0.75/1.0)', 'Options tested: Eq. 11 inductor (4.7–10 µH) and smallest
+        E6 feed-forward capacitor reaching 60 deg typical']
+  visual_note: Evaluated in Python (buck_loop.py); no changes applied to the board.
+  model: Calculated across 243 corners per converter in both averaged and Ridley models.
+  inputs:
+  - {text: LMR51420 Equation 11 inductor recommendation, sheet: ti-lmr51420-datasheet, page: 18}
+  - {text: APS0650 inductor table, sheet: coilank-aps-series-datasheet, page: 6}
+  corners: [LMR51420 slope ramp (placeholder), Buck output capacitance]
+  commands: [./run python3 analysis/31_power/buck_loop.py --show, ./run python3 analysis/31_power/buck_loop.py --set L5..L7=4.7u]
+  result:
+    chart:
+      title: 'Phase margin by model and option (dots: typical and worst case, labelled typical / worst, deg)'
+      cols: 3
+      size: [16, 4.6]
+      wspace: 0.95
+      panels:
+      - type: bars
+        style: dumbbell
+        orient: h
+        fmt: .0f
+        title: 'U17 ({data: sim/buck_loop.json#bucks.U17.rail})'
+        value_axis:
+          label: phase margin
+          unit: deg
+          range: [-20, 100]
+        items:
+        - {label: '{data: sim/buck_loop.json#bucks.U17.fitted.l_uh:.0f} µH today, averaged model', typ: sim/buck_loop.json#bucks.U17.fitted.pm_typ_avg, worst: sim/buck_loop.json#bucks.U17.fitted.pm_worst_avg}
+        - {label: '{data: sim/buck_loop.json#bucks.U17.fitted.l_uh:.0f} µH today, Ridley''s model', typ: sim/buck_loop.json#bucks.U17.fitted.pm_typ_ridley, worst: sim/buck_loop.json#bucks.U17.fitted.pm_worst_ridley}
+        - {label: 'option: {data: sim/buck_loop.json#bucks.U17.options.inductor.l_uh:.1f} µH', typ: sim/buck_loop.json#bucks.U17.options.inductor.pm_typ_avg, worst: sim/buck_loop.json#bucks.U17.options.inductor.pm_worst_avg}
+        - {label: 'option: CFF {data: sim/buck_loop.json#bucks.U17.options.cff.cff_pf:.0f} pF', typ: sim/buck_loop.json#bucks.U17.options.cff.pm_typ_avg, worst: sim/buck_loop.json#bucks.U17.options.cff.pm_worst_avg}
+        - {label: 'option: both ({data: sim/buck_loop.json#bucks.U17.options.both.l_uh:.1f} µH, {data: sim/buck_loop.json#bucks.U17.options.both.cff_pf:.0f} pF)', typ: sim/buck_loop.json#bucks.U17.options.both.pm_typ_avg,
+          worst: sim/buck_loop.json#bucks.U17.options.both.pm_worst_avg}
+        limit: {value: sim/buck_loop.json#rule_deg, label: '{v:.0f} deg reference', source: sim/buck_loop.json#rule_deg}
+      - type: bars
+        style: dumbbell
+        orient: h
+        fmt: .0f
+        title: 'U18 ({data: sim/buck_loop.json#bucks.U18.rail})'
+        value_axis:
+          label: phase margin
+          unit: deg
+          range: [-20, 100]
+        items:
+        - {label: '{data: sim/buck_loop.json#bucks.U18.fitted.l_uh:.0f} µH today, averaged model', typ: sim/buck_loop.json#bucks.U18.fitted.pm_typ_avg, worst: sim/buck_loop.json#bucks.U18.fitted.pm_worst_avg}
+        - {label: '{data: sim/buck_loop.json#bucks.U18.fitted.l_uh:.0f} µH today, Ridley''s model', typ: sim/buck_loop.json#bucks.U18.fitted.pm_typ_ridley, worst: sim/buck_loop.json#bucks.U18.fitted.pm_worst_ridley}
+        - {label: 'option: {data: sim/buck_loop.json#bucks.U18.options.inductor.l_uh:.1f} µH', typ: sim/buck_loop.json#bucks.U18.options.inductor.pm_typ_avg, worst: sim/buck_loop.json#bucks.U18.options.inductor.pm_worst_avg}
+        - {label: 'option: CFF {data: sim/buck_loop.json#bucks.U18.options.cff.cff_pf:.0f} pF', typ: sim/buck_loop.json#bucks.U18.options.cff.pm_typ_avg, worst: sim/buck_loop.json#bucks.U18.options.cff.pm_worst_avg}
+        - {label: 'option: both ({data: sim/buck_loop.json#bucks.U18.options.both.l_uh:.1f} µH, {data: sim/buck_loop.json#bucks.U18.options.both.cff_pf:.0f} pF)', typ: sim/buck_loop.json#bucks.U18.options.both.pm_typ_avg,
+          worst: sim/buck_loop.json#bucks.U18.options.both.pm_worst_avg}
+        limit: {value: sim/buck_loop.json#rule_deg, label: '{v:.0f} deg reference', source: sim/buck_loop.json#rule_deg}
+      - type: bars
+        style: dumbbell
+        orient: h
+        fmt: .0f
+        title: 'U19 ({data: sim/buck_loop.json#bucks.U19.rail})'
+        value_axis:
+          label: phase margin
+          unit: deg
+          range: [-20, 100]
+        items:
+        - {label: '{data: sim/buck_loop.json#bucks.U19.fitted.l_uh:.0f} µH today, averaged model', typ: sim/buck_loop.json#bucks.U19.fitted.pm_typ_avg, worst: sim/buck_loop.json#bucks.U19.fitted.pm_worst_avg}
+        - {label: '{data: sim/buck_loop.json#bucks.U19.fitted.l_uh:.0f} µH today, Ridley''s model', typ: sim/buck_loop.json#bucks.U19.fitted.pm_typ_ridley, worst: sim/buck_loop.json#bucks.U19.fitted.pm_worst_ridley}
+        - {label: 'option: {data: sim/buck_loop.json#bucks.U19.options.inductor.l_uh:.1f} µH', typ: sim/buck_loop.json#bucks.U19.options.inductor.pm_typ_avg, worst: sim/buck_loop.json#bucks.U19.options.inductor.pm_worst_avg}
+        - {label: 'option: CFF {data: sim/buck_loop.json#bucks.U19.options.cff.cff_pf:.0f} pF', typ: sim/buck_loop.json#bucks.U19.options.cff.pm_typ_avg, worst: sim/buck_loop.json#bucks.U19.options.cff.pm_worst_avg}
+        - {label: 'option: both ({data: sim/buck_loop.json#bucks.U19.options.both.l_uh:.1f} µH, {data: sim/buck_loop.json#bucks.U19.options.both.cff_pf:.0f} pF)', typ: sim/buck_loop.json#bucks.U19.options.both.pm_typ_avg,
+          worst: sim/buck_loop.json#bucks.U19.options.both.pm_worst_avg}
+        limit: {value: sim/buck_loop.json#rule_deg, label: '{v:.0f} deg reference', source: sim/buck_loop.json#rule_deg}
+  moved: |
+    U17 averaged typical {data: sim/buck_loop.json#bucks.U17.fitted.pm_typ_avg:.1f} deg vs Ridley {data: sim/buck_loop.json#bucks.U17.fitted.pm_typ_ridley:.1f} deg; the spread defines the model-form uncertainty.
+  dd_verdict: |
+    Below reference minimum is unchanged even in Ridley's kinder model; combining the Eq. 11 inductor + Cff lifts U17 to {data: sim/buck_loop.json#bucks.U17.options.both.pm_typ_avg:.0f} deg typical ({data: sim/buck_loop.json#bucks.U17.options.both.pm_worst_avg:.0f} deg worst).
+  changes: Bench load step or Bode measurement on rev 1, then select inductor & Cff.
+  findings: [P18, P2]
+  no_follow: 'No further deep dive: a bench measurement settles it.'
+- id: ontime
+  short: Switch on-time
+  kind: survey
+  title: Switch on-time of the three bucks
+  rows: [u17_switch, u18_switch, u19_switch]
+  question: |
+    Converting 12 V down to 1.0 V at 1.1 MHz requires a very short switch on-time. Below the controller's minimum on-time (70 ns typical), the LMR51420 folds back switching frequency, raising core-rail ripple.
+  visual:
+    type: formula
+    title: Buck switch on-time (LMR51420 Eq. 4–7, p. 13)
+    equations: ['$t_{on} = \dfrac{V_{out}}{V_{IN}\, f_{sw}} \quad \text{vs.} \quad t_{on,min} = 70\text{ ns (typ)}$']
+    notes: ['Worst corner: VIN max = {data: sim/bucks.json#vin_v.max:.1f} V, fsw max = 1.25 MHz, lowest Vout over divider & local temp', 'U17 Vout min = {data: sim/bucks.json#rails.1V0.vout_v.min:.4f}
+        V; typical = {data: sim/bucks.json#rails.1V0.vout_v.typ:.3f} V']
+  visual_note: 'Board parts: feedback dividers R32/R33 (U17), R34/R35 (U18), R36/R37 (U19).'
+  model: Calculated (bucks.py) across input voltage, switching frequency, Vfb tolerance, and local thermal corners.
+  inputs:
+  - {text: LMR51420 tON_MIN = 70 ns (typical only), sheet: ti-lmr51420-datasheet, page: 5}
+  corners: [12 V input, LMR51420 switching frequency, Local temperature]
+  commands: [./run python3 analysis/31_power/bucks.py --show]
+  result:
+    chart:
+      title: 'On-time of the three bucks over the input voltage: typical and worst case against the 70 ns minimum'
+      cols: 3
+      panels:
+      - type: xy
+        title: 'U17 (1V0): on-time against input voltage'
+        x: {label: input voltage, unit: V}
+        y: {label: switch on-time, unit: ns}
+        series:
+        - {x: sim/survey_tables.json#ontime.U17.vin_v, y: sim/survey_tables.json#ontime.U17.typ_ns, label: 'typical output, 1.1 MHz', role: typical, style: line}
+        - {x: sim/survey_tables.json#ontime.U17.vin_v, y: sim/survey_tables.json#ontime.U17.worst_ns, label: 'worst: lowest output, 1.25 MHz', role: worst, style: line}
+        limit: {value: sim/survey_tables.json#ontime.U17.min_ns, label: '{v:.0f} ns minimum on-time (typical)', source: sim/survey_tables.json#ontime.U17.min_ns}
+        marks:
+        - role: typical
+          x: sim/survey_tables.json#ontime.U17.vin_typ_v
+          y: {expr: row(u17_switch.typ)}
+          label: 'typical at 12 V: {y:.0f} ns'
+          offset: [20, 10]
+        - role: worst
+          x: sim/survey_tables.json#ontime.U17.vin_max_v
+          y: {expr: row(u17_switch.worst)}
+          label: 'worst at 12.6 V: {y:.0f} ns'
+          offset: [25, -35]
+      - type: xy
+        title: 'U18 (3V8): on-time against input voltage'
+        x: {label: input voltage, unit: V}
+        y: {label: switch on-time, unit: ns}
+        series:
+        - {x: sim/survey_tables.json#ontime.U18.vin_v, y: sim/survey_tables.json#ontime.U18.typ_ns, label: 'typical output, 1.1 MHz', role: typical, style: line}
+        - {x: sim/survey_tables.json#ontime.U18.vin_v, y: sim/survey_tables.json#ontime.U18.worst_ns, label: 'worst: lowest output, 1.25 MHz', role: worst, style: line}
+        limit: {value: sim/survey_tables.json#ontime.U18.min_ns, label: '{v:.0f} ns minimum on-time (typical)', source: sim/survey_tables.json#ontime.U18.min_ns}
+        marks:
+        - role: typical
+          x: sim/survey_tables.json#ontime.U18.vin_typ_v
+          y: {expr: row(u18_switch.typ)}
+          label: 'typical at 12 V: {y:.0f} ns'
+          offset: [20, 10]
+        - role: worst
+          x: sim/survey_tables.json#ontime.U18.vin_max_v
+          y: {expr: row(u18_switch.worst)}
+          label: 'worst at 12.6 V: {y:.0f} ns'
+          offset: [25, -35]
+      - type: xy
+        title: 'U19 (5V6): on-time against input voltage'
+        x: {label: input voltage, unit: V}
+        y: {label: switch on-time, unit: ns}
+        series:
+        - {x: sim/survey_tables.json#ontime.U19.vin_v, y: sim/survey_tables.json#ontime.U19.typ_ns, label: 'typical output, 1.1 MHz', role: typical, style: line}
+        - {x: sim/survey_tables.json#ontime.U19.vin_v, y: sim/survey_tables.json#ontime.U19.worst_ns, label: 'worst: lowest output, 1.25 MHz', role: worst, style: line}
+        limit: {value: sim/survey_tables.json#ontime.U19.min_ns, label: '{v:.0f} ns minimum on-time (typical)', source: sim/survey_tables.json#ontime.U19.min_ns}
+        marks:
+        - role: typical
+          x: sim/survey_tables.json#ontime.U19.vin_typ_v
+          y: {expr: row(u19_switch.typ)}
+          label: 'typical at 12 V: {y:.0f} ns'
+          offset: [20, 10]
+        - role: worst
+          x: sim/survey_tables.json#ontime.U19.vin_max_v
+          y: {expr: row(u19_switch.worst)}
+          label: 'worst at 12.6 V: {y:.0f} ns'
+          offset: [25, -35]
+    note: 'Plotted: t on = Vout / (Vin fsw) for the typical output voltage and 1.1 MHz, and for the lowest output voltage and 1.25 MHz (the rows'' worst case, local-worst board). Typical
+      {row: u17_switch.typ:.0f}, {row: u18_switch.typ:.0f}, {row: u19_switch.typ:.0f} ns; worst {row: u17_switch.worst:.0f}, {row: u18_switch.worst:.0f}, {row: u19_switch.worst:.0f}
+      ns, against {row: u17_switch.limit}.'
+  changes: U17 alone is affected; switch to the 500 kHz variant or feed U17 from 5V6 (see deep dive).
+  findings: [P1]
+  deep: ontime_dd
+  literal: [12.6 V, 1.25 MHz, 500 kHz]
+- id: ontime_dd
+  short: U17 on-time deep dive
+  kind: deep_dive
+  title: 'Deep dive: U17 fold-back boundary and design options'
+  raised_by: [u17_switch]
+  question: |
+    Maps where frequency fold-back begins across input voltage and frequency, separates the hot-board effect, and evaluates the 500 kHz variant and 5V6-fed options.
+  visual:
+    type: formula
+    title: Fold-back onset voltage
+    equations: ['$V_{IN,\text{foldback}} = \dfrac{V_{out}}{f_{sw} \cdot t_{on,min}}$']
+    notes: ['Worst-case fold-back begins at {data: sim/bucks.json#rails.1V0.on_time.vin_foldback_worst_v:.2f} V (inside the 11.4–12.6 V range)', 'Options: LMR51420XFDDCR (500 kHz) or
+        feeding U17 from 5V6']
+  model: Calculated over input/frequency grid and options in bucks.py.
+  inputs:
+  - {text: LMR51420XFDDCR 500 kHz variant, sheet: ti-lmr51420-datasheet, page: 3}
+  corners: [Local temperature]
+  commands: [./run python3 analysis/31_power/bucks.py --show]
+  result:
+    chart:
+      title: U17 on-time against the minimum, and the options
+      widths: [2.2, 1]
+      panels:
+      - type: xy
+        title: U17 on-time against input voltage (the grid of bucks.py)
+        x: {label: input voltage, unit: V}
+        y: {label: U17 on-time, unit: ns, scale: 1000000000}
+        series:
+        - points: {data: sim/bucks.json#rails.1V0.on_time.t_on_grid_s, key: 'VIN ([0-9.]+) V, fsw ([0-9.]+) MHz', x: 1, group: 2}
+          label: typical output, fsw {g} MHz
+        limit: {value: sim/bucks.json#rails.1V0.on_time.t_on_min_s, label: '{v:.0f} ns minimum on-time', source: sim/bucks.json#rails.1V0.on_time.t_on_min_s}
+        marks:
+        - role: typical
+          x: sim/bucks.json#rails.1V0.on_time.vin_foldback_v.typ
+          y: limit
+          label: typical fold-back at {x:.2f} V
+          offset: [-190, 22]
+        - role: worst
+          x: sim/bucks.json#rails.1V0.on_time.vin_foldback_worst_v
+          y: limit
+          label: fold-back starts at {x:.2f} V (worst)
+          offset: [-10, -32]
+      - type: bars
+        title: Options (evaluated, not applied)
+        orient: v
+        fmt: .0f
+        value_axis: {label: worst-case on-time, unit: ns}
+        items:
+        - label: board today
+          worst: {data: sim/bucks.json#rails.1V0.on_time.t_on_worst_s, scale: 1000000000}
+        - label: 500 kHz variant
+          role: other
+          worst: {data: sim/bucks.json#options.1V0.variant_500khz.33 uH.on_time.t_on_worst_s, scale: 1000000000}
+        - label: fed from 5V6
+          role: other
+          worst: {data: sim/bucks.json#options.1V0.fed_from_5v6.u17.33 uH.on_time.t_on_worst_s, scale: 1000000000}
+        limit: {value: sim/bucks.json#rails.1V0.on_time.t_on_min_s, scale: 1000000000, label: '{v:.0f} ns minimum', source: sim/bucks.json#rails.1V0.on_time.t_on_min_s}
+  moved: |
+    Survey worst {row: u17_switch.worst} ns (hot board) vs ambient-only: hot-board divider TC accounts for a small drop, putting fold-back onset at {data: sim/bucks.json#rails.1V0.on_time.vin_foldback_worst_v:.2f} V.
+  dd_verdict: Gap is unchanged at worst case; both the 500 kHz variant and 5V6-fed options clear the limit with wide margin.
+  changes: Accept fold-back or select one of the two options at respin.
+  findings: [P1]
+  no_follow: 'No further deep dive: design decision.'
+  literal: [500 kHz, 11.4–12.6 V]
+- id: peak
+  literal: [20 %, 40 %, 33 µH]
+  short: Inductor peak
+  kind: survey
+  title: Inductor peak current against saturation
+  rows: [l5_peak, l6_peak, l7_peak]
+  question: 'Checks whether the worst-case peak current in L5, L6 or L7 approaches the saturation rating of {row: l5_peak.limit_val:.2f} A. With 33 µH the ripple is small, so the peak
+    stays close to the DC load current.'
+  visual:
+    type: formula
+    title: Inductor peak current (LMR51420 Eq. 10, p. 18)
+    equations: ['$I_{pk} = I_{load} + \dfrac{\Delta I_L}{2}, \qquad \Delta I_L = \dfrac{V_{out}(V_{IN}-V_{out})}{V_{IN}\,L\,f_{sw}}$']
+    notes: ['L = 33 µH ±20 %; saturation current Isat = {row: l5_peak.limit_val:.2f} A (typical, 40 % inductance drop)']
+  model: Calculated (bucks.py) with worst-case load and ripple, compared against switching start-up peak.
+  inputs:
+  - {text: 'APS0650M330A saturation current {row: l5_peak.limit_val:.2f} A', sheet: coilank-aps-series-datasheet, page: 6}
+  corners: [Buck inductor, Regulator loads]
+  commands: [./run python3 analysis/31_power/bucks.py --show]
+  result:
+    chart:
+      type: bars
+      title: Inductor peak current against saturation
+      rows: [l5_peak, l6_peak, l7_peak]
+      labels: ['L5 (U17, 1V0)', 'L6 (U18, 3V8)', 'L7 (U19, 5V6)']
+      value_axis: {label: inductor peak current, unit: A}
+      orient: v
+      extra:
+      - {label: start-up peak in the switching board circuit, role: other, kind: marker, marker: D, values: 'sim/survey.json#rows.{id}.startup_peak_sim_a'}
+      limit: {row: l5_peak, label: 'saturation current {text} {unit}'}
+  changes: 'Wide margin in normal operation; fault-current saturation (above {row: l5_peak.limit_val:.2f} A against {data: sim/bucks.json#lmr.ilim.max:.1f} A Ilim) is tracked under P2.'
+  no_follow: 'All three inductors meet with at least {expr: min(row(l5_peak.margin_rel), row(l6_peak.margin_rel), row(l7_peak.margin_rel)):.0f} % margin.'
+- id: headroom_ld
+  short: LD39200 headroom
+  kind: survey
+  title: Input headroom of the LD39200 regulators U22 to U25
+  rows: [u22_headroom, u23_headroom, u24_headroom, u25_headroom]
+  question: Is the lowest input of each LD39200 above its highest output plus the sheet's maximum dropout, at the worst case?
+  visual:
+    type: formula
+    title: Input headroom of a linear regulator
+    equations: ['$V_{in,min} \geq V_{out,max} + V_{DO}$']
+    notes: ['V in min: the lowest input, the buck output less its tolerance at the local-worst board. V out max: the highest set point over tolerance. V DO: the sheet maximum dropout
+        at the rated current, the same at every load (the sheets print no maximum at a lighter load).']
+  model: 'Hand calculation of survey.py from regulators.json: lowest input (the buck output less its tolerance) against the highest set point plus the dropout the sheet gives at the
+    rated current. Dropout is not scaled to the load (the sheets print no maximum at a lighter load).'
+  inputs:
+  - {text: LD39200 dropout voltage, sheet: st-ld39200-datasheet, page: 6}
+  - {text: 'LD39200 dropout against temperature (typical curves, Figures 9 and 10)', sheet: st-ld39200-datasheet, page: 11}
+  corners: [12 V input, Regulator loads, LDO dropout, Local temperature]
+  commands: &id001 [./run --native python3 analysis/31_power/regulators.py]
+  result:
+    chart:
+      type: bars
+      title: 'Lowest input minus the input the output needs, local-worst board (positive: inside)'
+      rows: [u22_headroom, u23_headroom, u24_headroom, u25_headroom]
+      labels: [U22 (5V), U23 (1V8), U24 (3V3A), U25 (3V3D)]
+      normalise: margin
+      orient: v
+      value_axis: {label: margin, unit: V}
+    note: 'u22_headroom: {row: u22_headroom.status}; {row: u22_headroom.worst} {row: u22_headroom.unit} against {row: u22_headroom.limit}, margin {row: u22_headroom.margin:.3g} ({row:
+      u22_headroom.margin_rel:.0f} %). u23_headroom: {row: u23_headroom.status}; {row: u23_headroom.worst} {row: u23_headroom.unit} against {row: u23_headroom.limit}, margin {row: u23_headroom.margin:.3g}
+      ({row: u23_headroom.margin_rel:.0f} %). u24_headroom: {row: u24_headroom.status}; {row: u24_headroom.worst} {row: u24_headroom.unit} against {row: u24_headroom.limit}, margin {row:
+      u24_headroom.margin:.3g} ({row: u24_headroom.margin_rel:.0f} %). u25_headroom: {row: u25_headroom.status}; {row: u25_headroom.worst} {row: u25_headroom.unit} against {row: u25_headroom.limit},
+      margin {row: u25_headroom.margin:.3g} ({row: u25_headroom.margin_rel:.0f} %).'
+  changes: Raise the 5V6 or 3V8 buck output with its divider, lower the set point, a regulator with less dropout, or accept (P10).
+  findings: [P10]
+  deep: headroom_dd
+- id: headroom_lp
+  short: LP5907 and U21 headroom
+  kind: survey
+  title: Input headroom of U20, U39 (LP5907) and U21 (TPS7A4901)
+  rows: [u20_headroom, u39_headroom, u21_headroom]
+  question: Is the lowest input of U20, U39 and U21 above the highest output plus the sheet's dropout, at the worst case?
+  visual:
+    type: formula
+    title: Input headroom of a linear regulator
+    equations: ['$V_{in,min} \geq V_{out,max} + V_{DO}$']
+    notes: ['V in min: the lowest input, the buck output less its tolerance at the local-worst board. V out max: the highest set point over tolerance. V DO: the sheet maximum dropout
+        at the rated current, the same at every load (the sheets print no maximum at a lighter load).']
+  model: Hand calculation of survey.py from regulators.json, as for the LD39200s; the dropout is the sheet's maximum at the rated current.
+  inputs:
+  - {text: LP5907 dropout voltage, sheet: ti-lp5907-datasheet, page: 5}
+  - {text: TPS7A4901 dropout voltage, sheet: ti-tps7a49-datasheet, page: 6}
+  corners: [12 V input, Regulator loads, LDO dropout, Local temperature]
+  commands: *id001
+  result:
+    chart:
+      type: bars
+      title: 'Lowest input against the input the output needs, local-worst board (positive margin: inside)'
+      rows: [u20_headroom, u39_headroom, u21_headroom]
+      labels: [U20 (3V0), U39 (ADC 3V0), U21 (10V)]
+      normalise: margin
+      orient: v
+      value_axis: {label: lowest input minus needed input, unit: V}
+    note: 'u20_headroom: {row: u20_headroom.status}; {row: u20_headroom.worst} {row: u20_headroom.unit} against {row: u20_headroom.limit}, margin {row: u20_headroom.margin:.3g} ({row:
+      u20_headroom.margin_rel:.0f} %). u39_headroom: {row: u39_headroom.status}; {row: u39_headroom.worst} {row: u39_headroom.unit} against {row: u39_headroom.limit}, margin {row: u39_headroom.margin:.3g}
+      ({row: u39_headroom.margin_rel:.0f} %). u21_headroom: {row: u21_headroom.status}; {row: u21_headroom.worst} {row: u21_headroom.unit} against {row: u21_headroom.limit}, margin {row:
+      u21_headroom.margin:.3g} ({row: u21_headroom.margin_rel:.0f} %).'
+  changes: The margin is a bound for a lightly loaded regulator; the sheet curves give more room (see the headroom deep dive).
+  findings: [P10]
+  deep: headroom_dd
+- id: headroom_dd
+  short: 'Headroom: bound and curve'
+  kind: deep_dive
+  title: 'Deep dive: the headroom bound of every linear regulator, with the sheet''s typical curve beside it'
+  raised_by: [u22_headroom, u23_headroom, u24_headroom, u25_headroom, u20_headroom, u39_headroom, u21_headroom]
+  question: The headroom rows use the sheet's maximum dropout at the rated current for every load, which bounds a lightly loaded regulator. How far does the sheet's typical curve, where
+    there is one, move the margin?
+  visual:
+    type: formula
+    title: Headroom margin
+    equations: ['$m = V_{in,min} - \left(V_{out,max} + V_{DO}\right)$']
+    notes: ['V in min: the lowest input (buck output less its tolerance at the local-worst board). V out max: the highest set point. V DO: the sheet''s maximum dropout at its rated current
+        (the record), or the typical dropout read from the sheet''s curve at 125 C (LD39200 Figures 9 and 10, TPS7A4901 at 10 mA).']
+  model: 'regulators.py: the record margin uses the sheet''s fixed maximum dropout; the curve margin uses the printed typical curve, which the sheet gives only for the LD39200 (at 1
+    A and above) and the TPS7A4901. LP5907 has no curve in the model.'
+  inputs:
+  - {text: 'LD39200 dropout, maximum and typical curves', sheet: st-ld39200-datasheet, page: 11}
+  - {text: TPS7A4901 dropout, sheet: ti-tps7a49-datasheet, page: 6}
+  - {text: LP5907 dropout, sheet: ti-lp5907-datasheet, page: 5}
+  corners: [12 V input, Regulator loads, LDO dropout, Local temperature]
+  commands: *id001
+  result:
+    chart:
+      type: bars
+      title: 'Headroom margin of each regulator, worst board (positive: inside)'
+      orient: v
+      categories: [U22, U23, U24, U25, U21]
+      value_axis: {label: lowest input minus needed input, unit: mV}
+      series:
+      - label: 'record: the sheet''s maximum dropout'
+        role: worst
+        kind: bar
+        fmt: .0f
+        values: [sim/survey.json#rows.u22_headroom.margin_mv, sim/survey.json#rows.u23_headroom.margin_mv, sim/survey.json#rows.u24_headroom.margin_mv, sim/survey.json#rows.u25_headroom.margin_mv,
+          sim/survey.json#rows.u21_headroom.margin_mv]
+      - label: the sheet's typical curve at 125 C, where it has one
+        role: typical
+        kind: marker
+        marker: o
+        fmt: .0f
+        values: [sim/survey.json#rows.u22_headroom.margin_curve_mv, sim/survey.json#rows.u23_headroom.margin_curve_mv, sim/survey.json#rows.u24_headroom.margin_curve_mv, sim/survey.json#rows.u25_headroom.margin_curve_mv,
+          sim/survey.json#rows.u21_headroom.margin_curve_mv]
+    note: U20 and U39 (LP5907) have no dropout curve in the model; their record margin is on the headroom card.
+  moved: The record margins of U22, U24 and U25 are negative; with the sheet's curve U22 and U24 stay negative and U25 turns positive.
+  dd_verdict: 'The status of each row follows the record (the sheet''s maximum dropout): U22, U24 and U25 have no headroom at the worst case. The curve shows what a lightly loaded regulator
+    would keep; it is not the limit.'
+  findings: [P10]
+  literal: [10 mA, 1 A]
+- id: ld39200_stab
+  short: LD39200 output capacitors
+  kind: survey
+  title: 'LD39200 regulators U22 to U25: stability with the board''s ceramic output capacitors'
+  rows: [caps_5v, caps_1v8, caps_3v3a, caps_3v3d]
+  question: Are U22, U23, U24 and U25 stable with the ceramic capacitors the board has at their outputs and with the feed-forward capacitor on the divider? ST gives a stable area (Figure
+    20) for the output capacitance and ESR but no model.
+  visual: {type: asc, file: sim/sv_ldo_u22_loop.asc}
+  visual_note: U22 shown (U23, U24, U25 are drawn identically with their own capacitors). The pass device and error amplifier are behavioural poles fitted to Figure 20; blue parts are
+    the board's.
+  model: Behavioural LDO loop in LTspice, fitted to the lower edge of the stable area of datasheet Figure 20 (five points) with a placeholder test condition; the fit cannot decide pass
+    or fail, because it scores ST's own stable case near zero phase margin.
+  inputs:
+  - {text: 'ST LD39200 Figure 20: stable area of output capacitance against ESR', sheet: st-ld39200-datasheet, page: 13}
+  - {text: 'ST LD39200 stable with a 10 uF ceramic capacitor, Figure 27', sheet: st-ld39200-datasheet, page: 14}
+  corners: [Capacitor ESR (per part), LD39200 Figure 20 test condition (placeholder), Buck output capacitance]
+  commands: [./run --native python3 analysis/31_power/survey_circuits.py --fit]
+  result: {note: 'No number: {row: caps_5v.status} for caps_5v, caps_1v8, caps_3v3a and caps_3v3d. The fitted model reaches {data: sim/survey_fit.json#ld39200.pm_check20_deg:.2f} deg
+      at ST''s own stable case, so no pass or fail follows from it. The board''s points against Figure 20 are on the deep dive.'}
+  changes: ST's simulation model or an FAE answer, a bench load step, series resistance or a tantalum or polymer part, or another regulator (P36).
+  findings: [P36]
+  deep: ld39200_dd
+  netlist: sim/sv_ldo_u22_loop.cir
+  open_tool: ./run --sim-gui ltspice analysis/31_power/sim/sv_ldo_u22_loop.asc
+- id: ld39200_adj
+  short: LD39200 dividers
+  kind: survey
+  title: 'LD39200 regulators U22 to U24: the feed-forward capacitor on the divider'
+  rows: [u22_adj, u23_adj, u24_adj]
+  question: Is the loop of U22, U23 and U24 still stable with the feed-forward capacitor across the top divider resistor (C96 on U22)? The sheet gives no model for it.
+  visual: {type: asc, file: sim/sv_ldo_u22_loop.asc}
+  visual_note: U22 shown (U23, U24, U25 are drawn identically with their own capacitors). The pass device and error amplifier are behavioural poles fitted to Figure 20; blue parts are
+    the board's.
+  model: Behavioural LDO loop in LTspice, fitted to the lower edge of the stable area of datasheet Figure 20 (five points) with a placeholder test condition; the fit cannot decide pass
+    or fail, because it scores ST's own stable case near zero phase margin.
+  inputs:
+  - {text: 'ST LD39200 Figure 20: stable area of output capacitance against ESR', sheet: st-ld39200-datasheet, page: 13}
+  - {text: 'ST LD39200 stable with a 10 uF ceramic capacitor, Figure 27', sheet: st-ld39200-datasheet, page: 14}
+  corners: [Capacitor ESR (per part), LD39200 Figure 20 test condition (placeholder), Buck output capacitance]
+  commands: [./run --native python3 analysis/31_power/survey_circuits.py --fit]
+  result: {note: 'No number: {row: u22_adj.status} for u22_adj, u23_adj and u24_adj. The fitted model reaches {data: sim/survey_fit.json#ld39200.pm_check20_deg:.2f} deg at ST''s own
+      stable case, so no pass or fail follows from it. The board''s points against Figure 20 are on the deep dive.'}
+  changes: ST's simulation model or an FAE answer, a bench load step, series resistance or a tantalum or polymer part, or another regulator (P36).
+  findings: [P36]
+  deep: ld39200_dd
+  netlist: sim/sv_ldo_u22_loop.cir
+  open_tool: ./run --sim-gui ltspice analysis/31_power/sim/sv_ldo_u22_loop.asc
+- id: ld39200_dd
+  short: LD39200 Figure 20
+  kind: deep_dive
+  title: 'Deep dive: the board''s output capacitors against ST''s stable area (Figure 20)'
+  raised_by: [caps_5v, caps_1v8, caps_3v3a, caps_3v3d, u22_adj, u23_adj, u24_adj]
+  question: ST prints a stable area of output capacitance against ESR (Figure 20) and no model. Where do the board's output capacitors (minimum, typical and maximum derated capacitance,
+    ESR of the part plus the plane) fall against the lower edge of that area, and does the fitted model tell stable from unstable?
+  visual: {type: asc, file: sim/sv_ldo_u22_loop.asc}
+  visual_note: U22 shown; the pass device and error amplifier are behavioural poles fitted to Figure 20.
+  model: The five points of the lower edge of the stable area were read from the figure (reading error about 10 %); the loop model of survey_circuits.py is fitted to them and run at
+    the board's capacitance and ESR corners (U22 to U25). The model is compared with the sheet's own stable case (10 uF, 5 mohm).
+  inputs:
+  - {text: 'ST LD39200 Figure 20: shaded stable area, COUT 1 to 22 uF, ESR from the lower edge to about 3.3 ohm', sheet: st-ld39200-datasheet, page: 13}
+  - {text: 'ST LD39200 stable with a 10 uF ceramic, Figure 27', sheet: st-ld39200-datasheet, page: 14}
+  corners: [Capacitor ESR (per part), LD39200 Figure 20 test condition (placeholder), Buck output capacitance]
+  commands: [./run --native python3 analysis/31_power/survey_circuits.py --fit, ./run --native python3 analysis/31_power/survey.py --tables]
+  result:
+    chart:
+      title: Output capacitance and ESR of U22 to U25 against the lower edge of the stable area
+      cols: 2
+      widths: [1.6, 1]
+      panels:
+      - type: xy
+        title: Board corners against the lower edge of Figure 20
+        x: {label: output capacitance, unit: uF, log: true}
+        y: {label: ESR, unit: ohm, log: true}
+        marks:
+        - role: typical
+          x: sim/survey_tables.json#ld39200.sheet_case.c_uf
+          y: sim/survey_tables.json#ld39200.sheet_case.esr_ohm
+          label: 'ST''s stable case: {x:.0f} uF, {y:.3f} ohm'
+          offset: [10, 25]
+        series:
+        - {x: sim/survey_tables.json#ld39200.edge.c_uf, y: sim/survey_tables.json#ld39200.edge.esr_ohm, label: lower edge of the stable area (read from Figure 20), role: worst, style: both}
+        - {x: sim/survey_tables.json#ld39200.board.U22.c_uf, y: sim/survey_tables.json#ld39200.board.U22.esr_ohm, label: 'U22: minimum, typical, maximum', role: other, style: marker}
+        - {x: sim/survey_tables.json#ld39200.board.U23.c_uf, y: sim/survey_tables.json#ld39200.board.U23.esr_ohm, label: 'U23: minimum, typical, maximum', role: other, style: marker}
+        - {x: sim/survey_tables.json#ld39200.board.U24.c_uf, y: sim/survey_tables.json#ld39200.board.U24.esr_ohm, label: 'U24: minimum, typical, maximum', role: other, style: marker}
+        - {x: sim/survey_tables.json#ld39200.board.U25.c_uf, y: sim/survey_tables.json#ld39200.board.U25.esr_ohm, label: 'U25: minimum, typical, maximum', role: other, style: marker}
+      - type: bars
+        title: 'Fitted model: phase margin on the edge and at the stable case'
+        orient: v
+        fmt: .1f
+        value_axis: {label: model phase margin, unit: deg}
+        categories: [edge 1, edge 2, edge 3, edge 4, edge 5, ST's stable case]
+        series:
+        - label: fitted model
+          role: worst
+          kind: bar
+          fmt: .1f
+          values: [sim/survey_fit.json#ld39200.pm_on_edge_deg, sim/survey_fit.json#ld39200.pm_check20_deg]
+    note: The board corners lie on the stable side of the read edge only where the points are above it; the model scores ST's own stable case near zero phase margin, so it cannot decide
+      pass or fail.
+  moved: 'Rows u22_adj, u23_adj, u24_adj, caps_5v, caps_1v8, caps_3v3a and caps_3v3d carry no number: Not checked yet. The sheet text and the plot disagree for ceramics: {data: sim/regulators.json#regulators.U22.capacitance.esr_note}'
+  dd_verdict: 'The status stays Not checked yet: the model is fitted to the edge and scores ST''s own stable case at {data: sim/survey_fit.json#ld39200.pm_check20_deg:.2f} deg, rms {data:
+    sim/survey_fit.json#ld39200.rms_deg:.2f} deg on the edge points, so it cannot separate stable from unstable.'
+  changes: ST's model or an FAE answer; a bench load step on each output (P36).
+  findings: [P36]
+  literal: [10 %, 10 uF, 5 mohm]
+- id: lp5907_caps
+  literal: [0.7 to 10 uF, 10 uF]
+  short: LP5907 output capacitors
+  kind: survey
+  title: 'LP5907 regulators U20 and U39: derated output capacitance against the sheet''s window'
+  rows: [caps_3v0, caps_adc_3v0]
+  question: Does the capacitance at the output of U20 and of U39, after derating for DC bias, tolerance and class, stay inside the 0.7 to 10 uF window the LP5907 sheet gives for stability?
+  visual: {type: kicad, file: build/crops/u20.png}
+  model: 'Hand calculation of regulators.py: each capacitor at the output (and its derating by the DC-bias curve where one is on file, else the assumed rule for capacitors with no curve)
+    summed at the minimum and maximum.'
+  inputs:
+  - {text: LP5907 output capacitance window and ESR, sheet: ti-lp5907-datasheet, page: 6}
+  - {text: DC-bias curve of the CL21A106 10 uF 25 V ceramic (dcbias_cl21a106.csv)}
+  corners: [Buck output capacitance, Capacitor with no DC-bias curve, Local temperature]
+  commands: *id001
+  result:
+    chart:
+      type: bars
+      title: 'Derated output capacitance of U20 and U39 against the 0.7 to 10 uF window (worst case: the end nearer the window edge)'
+      rows: [caps_3v0, caps_adc_3v0]
+      orient: v
+      value_axis: {label: derated capacitance, unit: uF}
+      labels: [U20 (3V0), U39 (ADC 3V0)]
+    note: 'caps_3v0: {row: caps_3v0.status}; {row: caps_3v0.worst} {row: caps_3v0.unit} against {row: caps_3v0.limit}, margin {row: caps_3v0.margin:.3g} ({row: caps_3v0.margin_rel:.0f}
+      %). caps_adc_3v0: {row: caps_adc_3v0.status}; {row: caps_adc_3v0.worst} {row: caps_adc_3v0.unit} against {row: caps_adc_3v0.limit}, margin {row: caps_adc_3v0.margin:.3g} ({row:
+      caps_adc_3v0.margin_rel:.0f} %).'
+  changes: A DC-bias curve for U39's capacitors would replace the assumed rule (P6, P11).
+  findings: [P6, P11]
+- id: u21_card
+  literal: [2.2 to 10 uF, 10 uF 25 V]
+  short: U21 (10V)
+  kind: survey
+  title: 'U21 (TPS7A4901, 10V): output capacitance, divider and noise-reduction capacitor'
+  rows: [caps_10v, u21_feedback, u21_nr]
+  question: Is the derated output capacitance of U21 inside the sheet's 2.2 to 10 uF stability window, and are the divider and the noise-reduction capacitor C95 safe?
+  visual: {type: kicad, file: build/crops/u21.png}
+  model: 'caps_10v by hand (regulators.py): C98 loses most of its capacitance at 10 V of bias; u21_feedback is a behavioural step of the divider''s feed-forward capacitor C309 at the
+    lowest input; u21_nr (C95, noise and soft start) is not evaluated.'
+  inputs:
+  - {text: TPS7A4901 output capacitance window and ESR, sheet: ti-tps7a49-datasheet, page: 5}
+  - {text: DC-bias curve of the CL21A106 10 uF 25 V ceramic (dcbias_cl21a106.csv)}
+  corners: [Buck output capacitance, Capacitor with no DC-bias curve, LP5907 / TPS7A4901 phase margin at the least COUT (placeholder), Local temperature]
+  commands: *id001
+  result:
+    chart:
+      type: bars
+      title: 'U21 derated output capacitance against the 2.2 to 10 uF window (worst case: least capacitance)'
+      rows: [caps_10v]
+      orient: v
+      value_axis: {label: derated capacitance, unit: uF}
+      labels: [U21 (10V)]
+    note: 'caps_10v: {row: caps_10v.status}; {row: caps_10v.worst} {row: caps_10v.unit} against {row: caps_10v.limit}, margin {row: caps_10v.margin:.3g} ({row: caps_10v.margin_rel:.0f}
+      %). u21_feedback: {row: u21_feedback.status}; worst {row: u21_feedback.worst} {row: u21_feedback.unit}, no limit applies. u21_nr: {row: u21_nr.status}, no number.'
+  changes: One more 10 uF 25 V ceramic at U21 (P11); a bench check of the U21 step and of C95.
+  findings: [P11, P33]
+  deep: u21_dd
+- id: u21_dd
+  short: U21 capacitor options
+  kind: deep_dive
+  title: 'Deep dive: U21 output capacitance with one, two or three more 10 uF ceramics'
+  raised_by: [caps_10v]
+  question: U21 has too little derated capacitance (C98 keeps a fraction of its value at 10 V). What does each added 10 uF 25 V ceramic give, against the 2.2 to 10 uF window?
+  visual:
+    type: formula
+    title: Derated capacitance at the output
+    equations: ['$C_{min} = \sum_k C_{nom,k}\,(1 - tol_k)\,\left(1 - loss_k(V_{bias})\right)$']
+    notes: [Loss at 10 V of DC bias from the CL21A106 curve (dcbias_cl21a106.csv); the 100 nF part has no curve (assumed rule). The maximum uses the nominal plus tolerance at the least
+        bias loss.]
+  model: 'regulators.py options: the same derating with the fitted 10 uF part added once, twice and three times; evaluated, not applied.'
+  inputs:
+  - {text: TPS7A4901 output capacitance window, sheet: ti-tps7a49-datasheet, page: 5}
+  - {text: DC-bias curve of the CL21A106 10 uF 25 V ceramic (dcbias_cl21a106.csv)}
+  corners: [Buck output capacitance, Capacitor with no DC-bias curve, Local temperature]
+  commands: *id001
+  result:
+    chart:
+      type: bars
+      title: 'U21 derated output capacitance: as built and with parts added (not applied)'
+      orient: v
+      categories: [as built, +1 x 10 uF, +2 x 10 uF, +3 x 10 uF]
+      value_axis: {label: derated capacitance, unit: uF}
+      series:
+      - label: least derated capacitance (worst case)
+        role: worst
+        kind: bar
+        fmt: .2f
+        values: [sim/regulators.json#regulators.U21.capacitance.c_min_shown_uF, sim/regulators.json#options.U21.+1 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_min_shown_uF, sim/regulators.json#options.U21.+2
+            x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_min_shown_uF, sim/regulators.json#options.U21.+3 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_min_shown_uF]
+      - label: greatest capacitance
+        role: other
+        kind: marker
+        marker: o
+        values: [sim/regulators.json#regulators.U21.capacitance.c_max_uF, sim/regulators.json#options.U21.+1 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_max_uF, sim/regulators.json#options.U21.+2
+            x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_max_uF, sim/regulators.json#options.U21.+3 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_max_uF]
+    limits:
+    - {row: caps_10v, label: 'sheet window {text} {unit}'}
+  moved: 'As built the least derated capacitance is {row: caps_10v.worst:.2f} uF against {row: caps_10v.lo:.1f} uF minimum.'
+  dd_verdict: 'Adding one part gives {data: sim/regulators.json#options.U21.+1 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_min_shown_uF:.2f} to {data: sim/regulators.json#options.U21.+1
+    x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_max_uF:.1f} uF, two parts {data: sim/regulators.json#options.U21.+2 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_min_shown_uF:.2f} to {data:
+    sim/regulators.json#options.U21.+2 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_max_uF:.2f} uF (inside the window), three parts {data: sim/regulators.json#options.U21.+3 x 10 uF 25
+    V X5R 0805 (CL21A106KAYNNNE).c_min_shown_uF:.2f} to {data: sim/regulators.json#options.U21.+3 x 10 uF 25 V X5R 0805 (CL21A106KAYNNNE).c_max_uF:.1f} uF (above the maximum).'
+  findings: [P11]
+  literal: [100 nF, 10 uF, 2.2 to 10 uF]
+- id: rails_bucks
+  short: 1V0, 3V8, 5V6 rails
+  kind: survey
+  title: 'Buck rails at their worst supply pin: 1V0, 3V8 and 5V6'
+  rows: &id003 [rail_1v0, rail_3v8, rail_5v6]
+  question: Does each buck output stay inside the recommended supply range of the worst part it feeds (VCCINT of the FPGA on 1V0, the LD39200 input on 5V6)?
+  visual: {type: kicad, file: build/crops/bucks.png}
+  model: 'Hand calculation of rail_voltage.py: the regulator output over its set-point tolerance (divider, reference, ADJ current), the supply, the load and the bead drop to the pin,
+    at the local temperature of the worst board (dividers clamped at their rated maximum), against the recommended range of the part.'
+  inputs:
+  - {text: Artix-7 VCCINT range, sheet: amd-ds181-artix7-datasheet, page: 2}
+  - {text: TPS3808 VDD range (the lowest-rated pin on 3V8), sheet: ti-tps3808-datasheet, page: 5}
+  - {text: LD39200 input range, sheet: st-ld39200-datasheet, page: 6}
+  corners: [Local temperature, Regulator loads, 12 V input]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Worst-case voltage at the supply pin minus the nearer end of the recommended range (local-worst board; negative: outside)'
+      rows: *id003
+      orient: v
+      value_axis: {label: margin to the recommended range, unit: V}
+      labels: [1V0 (U30 VCCINT), 3V8, 5V6 (U22 input)]
+      normalise: margin
+    note: 'rail_1v0: {row: rail_1v0.status}; {row: rail_1v0.worst} {row: rail_1v0.unit} against {row: rail_1v0.limit}, margin {row: rail_1v0.margin:.3g} ({row: rail_1v0.margin_rel:.0f}
+      %). rail_3v8: {row: rail_3v8.status}; {row: rail_3v8.worst} {row: rail_3v8.unit} against {row: rail_3v8.limit}, margin {row: rail_3v8.margin:.3g} ({row: rail_3v8.margin_rel:.0f}
+      %). rail_5v6: {row: rail_5v6.status}; {row: rail_5v6.worst} {row: rail_5v6.unit} against {row: rail_5v6.limit}, margin {row: rail_5v6.margin:.3g} ({row: rail_5v6.margin_rel:.0f}
+      %).'
+  deep: rail_ladder_dd
+- id: rails_1v8
+  literal: [1.71 to 1.89 V]
+  short: 1V8 rail
+  kind: survey
+  title: 1V8 (U23) at the FPGA U30
+  rows: &id004 [rail_1v8, pin_u30]
+  question: Does the 1V8 output of U23 stay inside the 1.71 to 1.89 V of VCCAUX and VCCADC of the FPGA at the worst case?
+  visual: {type: kicad, file: build/crops/u23.png}
+  model: 'Hand calculation of rail_voltage.py: the regulator output over its set-point tolerance (divider, reference, ADJ current), the supply, the load and the bead drop to the pin,
+    at the local temperature of the worst board (dividers clamped at their rated maximum), against the recommended range of the part.'
+  inputs:
+  - {text: Artix-7 VCCAUX and VCCADC range, sheet: amd-ds181-artix7-datasheet, page: 2}
+  corners: [Local temperature, Regulator loads]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Worst-case voltage at the supply pin minus the nearer end of the recommended range (local-worst board; negative: outside)'
+      rows: *id004
+      orient: v
+      value_axis: {label: margin to the recommended range, unit: V}
+      labels: [1V8 rail, U30 VCCAUX / VCCADC]
+      normalise: margin
+    note: 'rail_1v8: {row: rail_1v8.status}; {row: rail_1v8.worst} {row: rail_1v8.unit} against {row: rail_1v8.limit}, margin {row: rail_1v8.margin:.3g} ({row: rail_1v8.margin_rel:.0f}
+      %). pin_u30: {row: pin_u30.status}; {row: pin_u30.worst} {row: pin_u30.unit} against {row: pin_u30.limit}, margin {row: pin_u30.margin:.3g} ({row: pin_u30.margin_rel:.0f} %).'
+  findings: [P16]
+  deep: rail_ladder_dd
+- id: rails_5v
+  literal: [4.75 to 5.25 V]
+  short: 5V rail
+  kind: survey
+  title: 5V (U22) at U29, U14 and U1
+  rows: &id005 [rail_5v, pin_u29]
+  question: Does the 5V output of U22, with the drop of its bead FB13, stay inside the ADL5802 mixer supply range of 4.75 to 5.25 V?
+  visual: {type: kicad, file: build/crops/u22.png}
+  visual2: {type: kicad, file: build/crops/u29.png}
+  model: 'Hand calculation of rail_voltage.py: the regulator output over its set-point tolerance (divider, reference, ADJ current), the supply, the load and the bead drop to the pin,
+    at the local temperature of the worst board (dividers clamped at their rated maximum), against the recommended range of the part.'
+  inputs:
+  - {text: ADL5802 supply range, sheet: adi-adl5802-datasheet, page: 3}
+  - {text: QPA9501 supply range, sheet: qorvo-qpa9501-datasheet, page: 2}
+  corners: [Local temperature, Regulator loads]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Worst-case voltage at the supply pin minus the nearer end of the recommended range (local-worst board; negative: outside)'
+      rows: *id005
+      orient: v
+      value_axis: {label: margin to the recommended range, unit: V}
+      labels: [5V rail, U29 VPOS (behind FB13)]
+      normalise: margin
+    note: 'rail_5v: {row: rail_5v.status}; {row: rail_5v.worst} {row: rail_5v.unit} against {row: rail_5v.limit}, margin {row: rail_5v.margin:.3g} ({row: rail_5v.margin_rel:.0f} %).
+      pin_u29: {row: pin_u29.status}; {row: pin_u29.worst} {row: pin_u29.unit} against {row: pin_u29.limit}, margin {row: pin_u29.margin:.3g} ({row: pin_u29.margin_rel:.0f} %).'
+  findings: [P14]
+  deep: rail_ladder_dd
+- id: rails_3v3a
+  literal: [2.7 to 3.3 V]
+  short: 3V3A rail
+  kind: survey
+  title: 3V3A (U24) at U1 and U45
+  rows: &id006 [rail_3v3a, pin_u1, pin_u45]
+  question: Does the 3V3A output of U24 stay inside the ADF4158 supply range (2.7 to 3.3 V) and the LT6232 supply range?
+  visual: {type: kicad, file: build/crops/u24.png}
+  visual2: {type: kicad, file: build/crops/u1.png}
+  model: 'Hand calculation of rail_voltage.py: the regulator output over its set-point tolerance (divider, reference, ADJ current), the supply, the load and the bead drop to the pin,
+    at the local temperature of the worst board (dividers clamped at their rated maximum), against the recommended range of the part.'
+  inputs:
+  - {text: ADF4158 supply range, sheet: adi-adf4158-datasheet, page: 4}
+  - {text: LT6232 supply range, sheet: adi-lt6232-datasheet, page: 1}
+  corners: [Local temperature, Regulator loads]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Worst-case voltage at the supply pin minus the nearer end of the recommended range (local-worst board; negative: outside)'
+      rows: *id006
+      orient: v
+      value_axis: {label: margin to the recommended range, unit: V}
+      labels: [3V3A rail, 'U1 AVDD, DVDD, SDVDD', U45 V+]
+      normalise: margin
+    note: 'rail_3v3a: {row: rail_3v3a.status}; {row: rail_3v3a.worst} {row: rail_3v3a.unit} against {row: rail_3v3a.limit}, margin {row: rail_3v3a.margin:.3g} ({row: rail_3v3a.margin_rel:.0f}
+      %). pin_u1: {row: pin_u1.status}; {row: pin_u1.worst} {row: pin_u1.unit} against {row: pin_u1.limit}, margin {row: pin_u1.margin:.3g} ({row: pin_u1.margin_rel:.0f} %). pin_u45:
+      {row: pin_u45.status}; {row: pin_u45.worst} {row: pin_u45.unit} against {row: pin_u45.limit}, margin {row: pin_u45.margin:.3g} ({row: pin_u45.margin_rel:.0f} %).'
+  findings: [P15]
+  deep: rail_ladder_dd
+- id: rails_3v3d
+  short: 3V3D rail
+  kind: survey
+  title: 3V3D (U25) at U30, U8, U6, Y2, U32, U33 and U40
+  rows: &id007 [rail_3v3d, pin_u6, pin_y2, pin_u32, pin_u33, pin_u40]
+  question: Does the fixed 3.3 V output of U25 stay inside the supply range of every part on 3V3D?
+  visual: {type: kicad, file: build/crops/u25.png}
+  visual2: {type: kicad, file: build/crops/u6.png}
+  model: 'Hand calculation of rail_voltage.py: the regulator output over its set-point tolerance (divider, reference, ADJ current), the supply, the load and the bead drop to the pin,
+    at the local temperature of the worst board (dividers clamped at their rated maximum), against the recommended range of the part.'
+  inputs:
+  - {text: Artix-7 VCCO range, sheet: amd-ds181-artix7-datasheet, page: 2}
+  - {text: PL133-37 supply range, sheet: microchip-pl133-37-datasheet, page: 1}
+  - {text: TG2520SMN supply range, sheet: epson-tg2520smn-datasheet, page: 1}
+  - {text: 93LC46B supply range, sheet: microchip-93lc46b-datasheet, page: 1}
+  - {text: FT2232H supply range, sheet: ftdi-ft2232h-datasheet, page: 47}
+  - {text: W25Q128JV supply range, sheet: winbond-w25q128jv-datasheet, page: 61}
+  corners: [Local temperature, Regulator loads]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Worst-case voltage at the supply pin minus the nearer end of the recommended range (local-worst board; negative: outside)'
+      rows: *id007
+      orient: v
+      value_axis: {label: margin to the recommended range, unit: V}
+      labels: [3V3D rail, U6 VDD, Y2 Vcc, U32 VCC, U33 supplies, U40 VCC]
+      normalise: margin
+    note: 'rail_3v3d: {row: rail_3v3d.status}; {row: rail_3v3d.worst} {row: rail_3v3d.unit} against {row: rail_3v3d.limit}, margin {row: rail_3v3d.margin:.3g} ({row: rail_3v3d.margin_rel:.0f}
+      %). pin_u6: {row: pin_u6.status}; {row: pin_u6.worst} {row: pin_u6.unit} against {row: pin_u6.limit}, margin {row: pin_u6.margin:.3g} ({row: pin_u6.margin_rel:.0f} %). pin_y2:
+      {row: pin_y2.status}; {row: pin_y2.worst} {row: pin_y2.unit} against {row: pin_y2.limit}, margin {row: pin_y2.margin:.3g} ({row: pin_y2.margin_rel:.0f} %). pin_u32: {row: pin_u32.status};
+      {row: pin_u32.worst} {row: pin_u32.unit} against {row: pin_u32.limit}, margin {row: pin_u32.margin:.3g} ({row: pin_u32.margin_rel:.0f} %). pin_u33: {row: pin_u33.status}; {row:
+      pin_u33.worst} {row: pin_u33.unit} against {row: pin_u33.limit}, margin {row: pin_u33.margin:.3g} ({row: pin_u33.margin_rel:.0f} %). pin_u40: {row: pin_u40.status}; {row: pin_u40.worst}
+      {row: pin_u40.unit} against {row: pin_u40.limit}, margin {row: pin_u40.margin:.3g} ({row: pin_u40.margin_rel:.0f} %).'
+  deep: rail_ladder_dd
+- id: rails_3v0
+  short: 3V0 rail
+  kind: survey
+  title: 3V0 (U20) at U9, U13, U10, U11 and U16
+  rows: &id008 [rail_3v0, pin_u9, pin_u13, pin_u10, pin_u11, pin_u16]
+  question: Does the 3V0 output of U20, with the drop of the beads of the RF parts, stay inside the supply range of the gain blocks, the VCO and the LNAs?
+  visual: {type: kicad, file: build/crops/u20.png}
+  visual2: {type: kicad, file: build/crops/u9.png}
+  model: 'Hand calculation of rail_voltage.py: the regulator output over its set-point tolerance (divider, reference, ADJ current), the supply, the load and the bead drop to the pin,
+    at the local temperature of the worst board (dividers clamped at their rated maximum), against the recommended range of the part.'
+  inputs:
+  - {text: TRF37A73 supply range, sheet: ti-trf37a73-datasheet, page: 4}
+  - {text: HMC431LP4 supply range, sheet: adi-hmc431lp4-datasheet, page: 3}
+  - {text: SKY65404-31 supply range, sheet: skyworks-sky65404-datasheet, page: 2}
+  corners: [Local temperature, Regulator loads]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Worst-case voltage at the supply pin minus the nearer end of the recommended range (local-worst board; negative: outside)'
+      rows: *id008
+      orient: v
+      value_axis: {label: margin to the recommended range, unit: V}
+      labels: [3V0 rail, U9 VCC, U13 VCC, U10 Vcc, U11 VCC, U16 VCC]
+      normalise: margin
+    note: 'rail_3v0: {row: rail_3v0.status}; {row: rail_3v0.worst} {row: rail_3v0.unit} against {row: rail_3v0.limit}, margin {row: rail_3v0.margin:.3g} ({row: rail_3v0.margin_rel:.0f}
+      %). pin_u9: {row: pin_u9.status}; {row: pin_u9.worst} {row: pin_u9.unit} against {row: pin_u9.limit}, margin {row: pin_u9.margin:.3g} ({row: pin_u9.margin_rel:.0f} %). pin_u13:
+      {row: pin_u13.status}; {row: pin_u13.worst} {row: pin_u13.unit} against {row: pin_u13.limit}, margin {row: pin_u13.margin:.3g} ({row: pin_u13.margin_rel:.0f} %). pin_u10: {row:
+      pin_u10.status}; {row: pin_u10.worst} {row: pin_u10.unit} against {row: pin_u10.limit}, margin {row: pin_u10.margin:.3g} ({row: pin_u10.margin_rel:.0f} %). pin_u11: {row: pin_u11.status};
+      {row: pin_u11.worst} {row: pin_u11.unit} against {row: pin_u11.limit}, margin {row: pin_u11.margin:.3g} ({row: pin_u11.margin_rel:.0f} %). pin_u16: {row: pin_u16.status}; {row:
+      pin_u16.worst} {row: pin_u16.unit} against {row: pin_u16.limit}, margin {row: pin_u16.margin:.3g} ({row: pin_u16.margin_rel:.0f} %).'
+  findings: [P17]
+  deep: rail_ladder_dd
+- id: rails_adc
+  short: ADC 3V0 and 10V rails
+  kind: survey
+  title: Converter 3V0 (U39) at U8 and 10V (U21) at U7
+  rows: &id009 [rail_adc_3v0, pin_u8, rail_10v, pin_u7]
+  question: Do the converter 3V0 rail and the 10V rail stay inside the supply range of the LTC2292 and of the TLV172 tune-line amplifier?
+  visual: {type: kicad, file: build/crops/u39.png}
+  visual2: {type: kicad, file: build/crops/u7.png}
+  model: 'Hand calculation of rail_voltage.py: the regulator output over its set-point tolerance (divider, reference, ADJ current), the supply, the load and the bead drop to the pin,
+    at the local temperature of the worst board (dividers clamped at their rated maximum), against the recommended range of the part.'
+  inputs:
+  - {text: LTC2292 supply range, sheet: adi-ltc2293-2292-2291-datasheet, page: 5}
+  - {text: TLV172 supply range, sheet: ti-tlv172-datasheet, page: 7}
+  corners: [Local temperature, Regulator loads]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Worst-case voltage at the supply pin minus the nearer end of the recommended range (local-worst board; negative: outside)'
+      rows: *id009
+      orient: v
+      value_axis: {label: margin to the recommended range, unit: V}
+      labels: [ADC 3V0 rail, U8 supplies, 10V rail, U7 V+]
+      normalise: margin
+    note: 'rail_adc_3v0: {row: rail_adc_3v0.status}; {row: rail_adc_3v0.worst} {row: rail_adc_3v0.unit} against {row: rail_adc_3v0.limit}, margin {row: rail_adc_3v0.margin:.3g} ({row:
+      rail_adc_3v0.margin_rel:.0f} %). pin_u8: {row: pin_u8.status}; {row: pin_u8.worst} {row: pin_u8.unit} against {row: pin_u8.limit}, margin {row: pin_u8.margin:.3g} ({row: pin_u8.margin_rel:.0f}
+      %). rail_10v: {row: rail_10v.status}; {row: rail_10v.worst} {row: rail_10v.unit} against {row: rail_10v.limit}, margin {row: rail_10v.margin:.3g} ({row: rail_10v.margin_rel:.0f}
+      %). pin_u7: {row: pin_u7.status}; {row: pin_u7.worst} {row: pin_u7.unit} against {row: pin_u7.limit}, margin {row: pin_u7.margin:.3g} ({row: pin_u7.margin_rel:.0f} %).'
+  deep: rail_ladder_dd
+- id: rail_ladder_dd
+  short: Rail margin by case
+  kind: deep_dive
+  title: 'Deep dive: how the rail margins of the flagged rails move with the temperature case'
+  raised_by: [rail_1v0, rail_5v6, rail_3v3d, rail_5v, rail_1v8, rail_3v3a, rail_3v0, pin_u8, pin_u11, pin_u16, pin_u45]
+  question: The rail rows are judged on the local-worst board. How much of each margin is the set point and tolerance alone (ambient only), how much the local heating of a typical board,
+    and how much the worst board?
+  visual:
+    type: formula
+    title: Margin of a rail at a pin
+    equations: ['$m = \min\left(V_{min} - V_{rec,min},\; V_{rec,max} - V_{max}\right)$']
+    notes: ['V min and V max: the lowest and highest voltage at the pin over the tolerances of the set point (divider, reference, ADJ current), the supply and the load, for the temperature
+        case named. V rec: the recommended range of the part (limits table). A negative margin means the pin leaves its range.']
+  model: 'rail_voltage.py: the same calculation for three temperature cases: ambient only (0 to 70 C, dividers at ambient), the typical board at its local temperature, the worst board
+    at its local temperature with the dividers'' resistance clamped at their rated maximum. The worst row of each rail or part is the one the card judges.'
+  inputs:
+  - {text: Recommended ranges of each part (see the limits table)}
+  - {text: 'Divider resistors R43, R44, R45, R46, R47, R48 temperature coefficient and tolerance (netlist, part list)'}
+  corners: [Local temperature, Regulator loads]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Margin to the nearer end of the recommended range, by temperature case (negative: outside)'
+      categories: [1V0, 5V6, 3V3D, 5V, 1V8, 3V3A, 3V0, U8, U11, U16, U45]
+      orient: v
+      value_axis: {label: margin to the recommended range, unit: V}
+      series:
+      - label: ambient only (set point, tolerance, supply, load)
+        role: typical
+        kind: bar
+        values:
+        - {expr: 'min(data(sim/rail_voltage.json#rows.5.cases.ambient.min) - data(sim/rail_voltage.json#rows.5.rec.min), data(sim/rail_voltage.json#rows.5.rec.max) - data(sim/rail_voltage.json#rows.5.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.14.cases.ambient.min) - data(sim/rail_voltage.json#rows.14.rec.min), data(sim/rail_voltage.json#rows.14.rec.max) - data(sim/rail_voltage.json#rows.14.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.30.cases.ambient.min) - data(sim/rail_voltage.json#rows.30.rec.min), data(sim/rail_voltage.json#rows.30.rec.max) - data(sim/rail_voltage.json#rows.30.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.15.cases.ambient.min) - data(sim/rail_voltage.json#rows.15.rec.min), data(sim/rail_voltage.json#rows.15.rec.max) - data(sim/rail_voltage.json#rows.15.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.26.cases.ambient.min) - data(sim/rail_voltage.json#rows.26.rec.min), data(sim/rail_voltage.json#rows.26.rec.max) - data(sim/rail_voltage.json#rows.26.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.28.cases.ambient.min) - data(sim/rail_voltage.json#rows.28.rec.min), data(sim/rail_voltage.json#rows.28.rec.max) - data(sim/rail_voltage.json#rows.28.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.18.cases.ambient.min) - data(sim/rail_voltage.json#rows.18.rec.min), data(sim/rail_voltage.json#rows.18.rec.max) - data(sim/rail_voltage.json#rows.18.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.31.cases.ambient.min) - data(sim/rail_voltage.json#rows.31.rec.min), data(sim/rail_voltage.json#rows.31.rec.max) - data(sim/rail_voltage.json#rows.31.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.21.cases.ambient.min) - data(sim/rail_voltage.json#rows.21.rec.min), data(sim/rail_voltage.json#rows.21.rec.max) - data(sim/rail_voltage.json#rows.21.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.22.cases.ambient.min) - data(sim/rail_voltage.json#rows.22.rec.min), data(sim/rail_voltage.json#rows.22.rec.max) - data(sim/rail_voltage.json#rows.22.cases.ambient.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.29.cases.ambient.min) - data(sim/rail_voltage.json#rows.29.rec.min), data(sim/rail_voltage.json#rows.29.rec.max) - data(sim/rail_voltage.json#rows.29.cases.ambient.max))'}
+        fmt: .2f
+      - label: typical board at its local temperature
+        role: other
+        kind: bar
+        values:
+        - {expr: 'min(data(sim/rail_voltage.json#rows.5.cases.local_typ.min) - data(sim/rail_voltage.json#rows.5.rec.min), data(sim/rail_voltage.json#rows.5.rec.max) - data(sim/rail_voltage.json#rows.5.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.14.cases.local_typ.min) - data(sim/rail_voltage.json#rows.14.rec.min), data(sim/rail_voltage.json#rows.14.rec.max) - data(sim/rail_voltage.json#rows.14.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.30.cases.local_typ.min) - data(sim/rail_voltage.json#rows.30.rec.min), data(sim/rail_voltage.json#rows.30.rec.max) - data(sim/rail_voltage.json#rows.30.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.15.cases.local_typ.min) - data(sim/rail_voltage.json#rows.15.rec.min), data(sim/rail_voltage.json#rows.15.rec.max) - data(sim/rail_voltage.json#rows.15.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.26.cases.local_typ.min) - data(sim/rail_voltage.json#rows.26.rec.min), data(sim/rail_voltage.json#rows.26.rec.max) - data(sim/rail_voltage.json#rows.26.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.28.cases.local_typ.min) - data(sim/rail_voltage.json#rows.28.rec.min), data(sim/rail_voltage.json#rows.28.rec.max) - data(sim/rail_voltage.json#rows.28.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.18.cases.local_typ.min) - data(sim/rail_voltage.json#rows.18.rec.min), data(sim/rail_voltage.json#rows.18.rec.max) - data(sim/rail_voltage.json#rows.18.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.31.cases.local_typ.min) - data(sim/rail_voltage.json#rows.31.rec.min), data(sim/rail_voltage.json#rows.31.rec.max) - data(sim/rail_voltage.json#rows.31.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.21.cases.local_typ.min) - data(sim/rail_voltage.json#rows.21.rec.min), data(sim/rail_voltage.json#rows.21.rec.max) - data(sim/rail_voltage.json#rows.21.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.22.cases.local_typ.min) - data(sim/rail_voltage.json#rows.22.rec.min), data(sim/rail_voltage.json#rows.22.rec.max) - data(sim/rail_voltage.json#rows.22.cases.local_typ.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.29.cases.local_typ.min) - data(sim/rail_voltage.json#rows.29.rec.min), data(sim/rail_voltage.json#rows.29.rec.max) - data(sim/rail_voltage.json#rows.29.cases.local_typ.max))'}
+        fmt: .2f
+      - label: worst board at its local temperature (the row)
+        role: worst
+        kind: bar
+        values:
+        - {expr: 'min(data(sim/rail_voltage.json#rows.5.cases.local_worst.min) - data(sim/rail_voltage.json#rows.5.rec.min), data(sim/rail_voltage.json#rows.5.rec.max) - data(sim/rail_voltage.json#rows.5.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.14.cases.local_worst.min) - data(sim/rail_voltage.json#rows.14.rec.min), data(sim/rail_voltage.json#rows.14.rec.max) - data(sim/rail_voltage.json#rows.14.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.30.cases.local_worst.min) - data(sim/rail_voltage.json#rows.30.rec.min), data(sim/rail_voltage.json#rows.30.rec.max) - data(sim/rail_voltage.json#rows.30.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.15.cases.local_worst.min) - data(sim/rail_voltage.json#rows.15.rec.min), data(sim/rail_voltage.json#rows.15.rec.max) - data(sim/rail_voltage.json#rows.15.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.26.cases.local_worst.min) - data(sim/rail_voltage.json#rows.26.rec.min), data(sim/rail_voltage.json#rows.26.rec.max) - data(sim/rail_voltage.json#rows.26.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.28.cases.local_worst.min) - data(sim/rail_voltage.json#rows.28.rec.min), data(sim/rail_voltage.json#rows.28.rec.max) - data(sim/rail_voltage.json#rows.28.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.18.cases.local_worst.min) - data(sim/rail_voltage.json#rows.18.rec.min), data(sim/rail_voltage.json#rows.18.rec.max) - data(sim/rail_voltage.json#rows.18.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.31.cases.local_worst.min) - data(sim/rail_voltage.json#rows.31.rec.min), data(sim/rail_voltage.json#rows.31.rec.max) - data(sim/rail_voltage.json#rows.31.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.21.cases.local_worst.min) - data(sim/rail_voltage.json#rows.21.rec.min), data(sim/rail_voltage.json#rows.21.rec.max) - data(sim/rail_voltage.json#rows.21.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.22.cases.local_worst.min) - data(sim/rail_voltage.json#rows.22.rec.min), data(sim/rail_voltage.json#rows.22.rec.max) - data(sim/rail_voltage.json#rows.22.cases.local_worst.max))'}
+        - {expr: 'min(data(sim/rail_voltage.json#rows.29.cases.local_worst.min) - data(sim/rail_voltage.json#rows.29.rec.min), data(sim/rail_voltage.json#rows.29.rec.max) - data(sim/rail_voltage.json#rows.29.cases.local_worst.max))'}
+        fmt: .2f
+      limit: {value: sim/survey.json#pm_rule_deg, scale: 0, label: edge of the recommended range (zero margin)}
+    note: Where ambient-only and local temperature give different signs the row's status depends on the board's heating; the case set of each row is the worst board at its local temperature.
+  moved: The margins of the rows on the cards are the worst board at its local temperature; the ambient-only and typical-board margins above are for comparison.
+  dd_verdict: The status of each row follows from the worst-board margin on the chart; rows that are marginal (small negative or small positive) change sign between the cases and depend
+    on the heating.
+  findings: [P14, P15, P16, P17]
+- id: supervisors
+  short: Supervisors U50, U51
+  kind: survey
+  title: Enable and power-good network of U23 and U25; supervisors U50 and U51
+  rows: [supervisors_enable, pin_u50, pin_u51]
+  question: Do the supply pins of the supervisors U50 and U51 stay inside their range, and is the enable network of U23 and U25 (R104, R308) judged?
+  visual: {type: kicad, file: build/crops/supervisors.png}
+  model: 'pin rows: hand calculation of rail_voltage.py for the supervisor pins on 3V8; supervisors_enable is not evaluated here: the enable order and release levels are analysis 32
+    (u50_release, u51_release).'
+  inputs:
+  - {text: TPS3808 supply range, sheet: ti-tps3808-datasheet, page: 5}
+  corners: [Local temperature]
+  commands: *id002
+  result:
+    chart:
+      type: bars
+      title: 'Worst-case supply of U50 and U51 minus the nearer end of their range (negative: outside)'
+      rows: [pin_u50, pin_u51]
+      orient: v
+      value_axis: {label: margin to the range, unit: V}
+      labels: [U50 VDD, U51 VDD]
+      normalise: margin
+    note: 'pin_u50: {row: pin_u50.status}; {row: pin_u50.worst} {row: pin_u50.unit} against {row: pin_u50.limit}, margin {row: pin_u50.margin:.3g} ({row: pin_u50.margin_rel:.0f} %).
+      pin_u51: {row: pin_u51.status}; {row: pin_u51.worst} {row: pin_u51.unit} against {row: pin_u51.limit}, margin {row: pin_u51.margin:.3g} ({row: pin_u51.margin_rel:.0f} %). supervisors_enable:
+      {row: supervisors_enable.status}, no number here; the release margin is analysis 32.'
+  findings: [P26]
+- id: beads
+  short: Bead branches
+  kind: survey
+  title: 'Ferrite-bead branches FB1 to FB8 and FB12 to FB14: current against the rating at the local temperature'
+  rows: [bead_branches]
+  question: Does each bead carry less than its rated current at the local temperature of its board position?
+  visual:
+    type: formula
+    title: Bead rating at the local temperature
+    equations: ['$I_{branch} \leq I_{rated}(T_{local})$']
+    notes: ['I branch: the load current of each bead branch (sim/loads.json). I rated: the bead sheet or JLC rating, derated to the local temperature of the bead (temperature_audit.csv).']
+  model: 'Calculated in temperature_audit.py: each branch current from loads.json against the bead rating derated to the local temperature.'
+  inputs:
+  - {text: 'Murata and TDK bead ratings (derating curves) from the sheets on file, per line'}
+  - {text: Branch currents (sim/loads.json)}
+  corners: [Regulator loads, Local temperature]
+  commands: [./run --native python3 analysis/31_power/temperature_audit.py]
+  result:
+    chart:
+      type: bars
+      title: 'Highest branch current against the bead rating (worst case: the FB1 line)'
+      rows: [bead_branches]
+      orient: v
+      value_axis: {label: bead current, unit: A}
+      labels: [bead branches]
+      limit: {row: bead_branches, label: 'rated current {text} {unit}'}
+    note: 'bead_branches: {row: bead_branches.status}; {row: bead_branches.worst} {row: bead_branches.unit} against {row: bead_branches.limit}, margin {row: bead_branches.margin:.3g}
+      ({row: bead_branches.margin_rel:.0f} %).'
+  no_follow: Meets. The FB4 bead has no rating at temperature on file (T3).
+- id: unknown_currents
+  short: Currents not known
+  kind: survey
+  title: RF bias feeds, mixer bias resistors and the header J2
+  rows: [rf_bias_feeds, mixer_bias_resistors, j2_header]
+  question: Which supply-side parts have a current that no sheet or measurement gives, so that no limit can be tested?
+  visual: {type: kicad, file: build/crops/j2.png}
+  model: 'None: the rows are not evaluated. They wait for data: the bias current of the RF feeds L1 to L4, R22, R23 and the PA''s R302; the IF bias of R51 to R54; the load of J2 on 3V3D.'
+  inputs:
+  - {text: 'Allowance for J2 on 3V3D, carried in loads.json and not set by the user'}
+  corners: []
+  commands: [./run --native python3 analysis/31_power/currents.py --show]
+  result: {note: 'No number: {row: rf_bias_feeds.status}, {row: mixer_bias_resistors.status}, {row: j2_header.status}. Each waits for a measurement, a sheet value or a figure from the
+      user.'}
+  changes: Measure the bias currents on the first board; the user sets the J2 load (P13).
+  findings: [T6, P13]
+- id: misc_power
+  short: Pull-ups, USB, SD
+  kind: survey
+  title: Pull-ups on the rails, the FT2232H internal 1.8 V and the SD-card socket
+  rows: [rail_resistors, usb_1v8, con1_sd]
+  question: Do the small items on the rails (pull-ups and links, the FT2232H internal regulator output, the SD-card supply) need a check?
+  visual: {type: kicad, file: build/crops/con1.png}
+  model: 'Information rows: the pull-ups are listed by temperature_audit.py, the FT2232H 1.8 V output and its capacitor come from the sheet, the SD supply from loads.py.'
+  inputs:
+  - {text: FT2232H internal 1.8 V regulator, sheet: ftdi-ft2232h-datasheet, page: 47}
+  corners: []
+  commands: *id010
+  result: {note: 'Information only: {row: rail_resistors.status}, {row: usb_1v8.status}, {row: con1_sd.status}. No limit is tested.'}
+  no_follow: Information rows; no limit applies.
+- id: thermal_bucks
+  short: 'Junctions: bucks'
+  kind: survey
+  title: Junction temperature of U17, U18 and U19 (LMR51420)
+  rows: &id011 [tj_u17, tj_u18, tj_u19]
+  question: Does each LMR51420 stay below its 150 C junction limit at the required 70 C ambient in still air?
+  visual: &id012
+    type: formula
+    title: Junction temperature on the board plate (thermal.py)
+    equations: ['$T_{plate,i} = T_a + \dfrac{P_{board}}{2hA} + \sum_{j\neq i} P_j\, z(r_{ij}) + P_i\left(R_{plane,i} - \dfrac{1}{2hA}\right)$', '$T_{J,i} = T_{plate,i} + P_i\,\theta_i$']
+    notes: ['Ta: the 70 C required ambient. h: film coefficient of open still air at the board''s own rise (typical {data: sim/thermal.json#board_rise.typ.h:.1f}, worst {data: sim/thermal.json#board_rise.worst.h:.2f}
+        W/m2K). A: the board area. P: dissipation of each part (sim/thermal.json powers). theta: the part''s own path to the plate (the sheet''s theta JC, theta JB or theta JA corrected).']
+  model: 'Board-copper model (thermal.py, plate_physics.py): every dissipation on one circular plate of the board''s area, the film coefficient of open still air, the package term of
+    each part from its sheet. The ambient is the required maximum; the case is the worst board with the computed still-air film coefficient.'
+  inputs:
+  - {text: Junction limits per part (see the limits table)}
+  - {text: Dissipation per part (sim/thermal.json powers; QPA9501 at its placeholder floor current)}
+  corners: [Board dissipation (thermal worst case), 'Film coefficient, open still air', Enclosure or forced air (placeholder), Regulator loads]
+  commands: &id013 [./run --native python3 analysis/31_power/thermal.py]
+  result:
+    chart:
+      type: bars
+      title: 'Junction temperature at 70 C ambient, still air, against the junction limit (worst case: worst board)'
+      rows: *id011
+      orient: v
+      value_axis: {label: junction temperature, unit: C}
+      labels: [U17, U18, U19]
+      limit: {row: tj_u17, label: 'junction limit {text} {unit}'}
+    note: 'tj_u17: {row: tj_u17.status}; {row: tj_u17.worst} {row: tj_u17.unit} against {row: tj_u17.limit}, margin {row: tj_u17.margin:.3g} ({row: tj_u17.margin_rel:.0f} %). tj_u18:
+      {row: tj_u18.status}; {row: tj_u18.worst} {row: tj_u18.unit} against {row: tj_u18.limit}, margin {row: tj_u18.margin:.3g} ({row: tj_u18.margin_rel:.0f} %). tj_u19: {row: tj_u19.status};
+      {row: tj_u19.worst} {row: tj_u19.unit} against {row: tj_u19.limit}, margin {row: tj_u19.margin:.3g} ({row: tj_u19.margin_rel:.0f} %).'
+  findings: [P9]
+  deep: cooling_dd
+- id: thermal_regs
+  short: 'Junctions: U20, U21, U39'
+  kind: survey
+  title: Junction temperature of U20, U21 and U39
+  rows: &id014 [tj_u20, tj_u21, tj_u39]
+  question: Does each of U20, U21 and U39 stay below its junction limit at 70 C ambient in still air?
+  visual: *id012
+  model: 'Board-copper model (thermal.py, plate_physics.py): every dissipation on one circular plate of the board''s area, the film coefficient of open still air, the package term of
+    each part from its sheet. The ambient is the required maximum; the case is the worst board with the computed still-air film coefficient.'
+  inputs:
+  - {text: Junction limits per part (see the limits table)}
+  - {text: Dissipation per part (sim/thermal.json powers; QPA9501 at its placeholder floor current)}
+  corners: [Board dissipation (thermal worst case), 'Film coefficient, open still air', Enclosure or forced air (placeholder), Regulator loads]
+  commands: *id013
+  result:
+    chart:
+      type: bars
+      title: 'Junction temperature at 70 C ambient, still air, against the junction limit (worst case: worst board)'
+      rows: *id014
+      orient: v
+      value_axis: {label: junction temperature, unit: C}
+      labels: [U20, U21, U39]
+      limit: {row: tj_u20, label: 'junction limit {text} {unit}'}
+    note: 'tj_u20: {row: tj_u20.status}; {row: tj_u20.worst} {row: tj_u20.unit} against {row: tj_u20.limit}, margin {row: tj_u20.margin:.3g} ({row: tj_u20.margin_rel:.0f} %). tj_u21:
+      {row: tj_u21.status}; {row: tj_u21.worst} {row: tj_u21.unit} against {row: tj_u21.limit}, margin {row: tj_u21.margin:.3g} ({row: tj_u21.margin_rel:.0f} %). tj_u39: {row: tj_u39.status};
+      {row: tj_u39.worst} {row: tj_u39.unit} against {row: tj_u39.limit}, margin {row: tj_u39.margin:.3g} ({row: tj_u39.margin_rel:.0f} %).'
+  findings: [P9]
+  deep: cooling_dd
+- id: thermal_ld
+  short: 'Junctions: LD39200'
+  kind: survey
+  title: Junction temperature of the LD39200 regulators U22 to U25
+  rows: &id015 [tj_u22, tj_u23, tj_u24, tj_u25]
+  question: Does each LD39200 stay below its junction limit at 70 C ambient in still air?
+  visual: *id012
+  model: 'Board-copper model (thermal.py, plate_physics.py): every dissipation on one circular plate of the board''s area, the film coefficient of open still air, the package term of
+    each part from its sheet. The ambient is the required maximum; the case is the worst board with the computed still-air film coefficient.'
+  inputs:
+  - {text: Junction limits per part (see the limits table)}
+  - {text: Dissipation per part (sim/thermal.json powers; QPA9501 at its placeholder floor current)}
+  corners: [Board dissipation (thermal worst case), 'Film coefficient, open still air', Enclosure or forced air (placeholder), Regulator loads]
+  commands: *id013
+  result:
+    chart:
+      type: bars
+      title: 'Junction temperature at 70 C ambient, still air, against the junction limit (worst case: worst board)'
+      rows: *id015
+      orient: v
+      value_axis: {label: junction temperature, unit: C}
+      labels: [U22, U23, U24, U25]
+      limit: {row: tj_u22, label: 'junction limit {text} {unit}'}
+    note: 'tj_u22: {row: tj_u22.status}; {row: tj_u22.worst} {row: tj_u22.unit} against {row: tj_u22.limit}, margin {row: tj_u22.margin:.3g} ({row: tj_u22.margin_rel:.0f} %). tj_u23:
+      {row: tj_u23.status}; {row: tj_u23.worst} {row: tj_u23.unit} against {row: tj_u23.limit}, margin {row: tj_u23.margin:.3g} ({row: tj_u23.margin_rel:.0f} %). tj_u24: {row: tj_u24.status};
+      {row: tj_u24.worst} {row: tj_u24.unit} against {row: tj_u24.limit}, margin {row: tj_u24.margin:.3g} ({row: tj_u24.margin_rel:.0f} %). tj_u25: {row: tj_u25.status}; {row: tj_u25.worst}
+      {row: tj_u25.unit} against {row: tj_u25.limit}, margin {row: tj_u25.margin:.3g} ({row: tj_u25.margin_rel:.0f} %).'
+  findings: [P9]
+  deep: cooling_dd
+- id: thermal_big
+  short: 'Junctions: PA, FPGA, ADC'
+  kind: survey
+  title: Junction temperature of the PA U14, the FPGA U30 and the converter U8
+  rows: [tj_u14, tj_u30, tj_u8]
+  question: Does the PA, the FPGA or the converter stay below its junction limit at 70 C ambient in still air?
+  visual: *id012
+  model: Board-copper model (thermal.py, plate_physics.py) as on the regulator cards; the PA dissipation rests on the QPA9501 supply current at its 22 dBm floor, since the sheet gives
+    none at the required power.
+  inputs:
+  - {text: QPA9501 junction limit and supply current, sheet: qorvo-qpa9501-datasheet, page: 2}
+  - {text: Artix-7 junction limit, sheet: amd-ds181-artix7-datasheet, page: 3}
+  - {text: LTC2292 junction limit, sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+  corners: [Board dissipation (thermal worst case), 'Film coefficient, open still air', Enclosure or forced air (placeholder), Regulator loads]
+  commands: *id013
+  result:
+    chart:
+      type: bars
+      title: 'Margin to the junction limit at 70 C ambient, still air (worst case: worst board; negative: over the limit)'
+      rows: [tj_u14, tj_u30, tj_u8]
+      orient: v
+      value_axis: {label: margin to the junction limit, unit: C}
+      labels: [U14 PA, U30 FPGA, U8 ADC]
+      normalise: margin
+    note: 'tj_u14: {row: tj_u14.status}; {row: tj_u14.worst} {row: tj_u14.unit} against {row: tj_u14.limit}, margin {row: tj_u14.margin:.3g} ({row: tj_u14.margin_rel:.0f} %). tj_u30:
+      {row: tj_u30.status}; {row: tj_u30.worst} {row: tj_u30.unit} against {row: tj_u30.limit}, margin {row: tj_u30.margin:.3g} ({row: tj_u30.margin_rel:.0f} %). tj_u8: {row: tj_u8.status};
+      {row: tj_u8.worst} {row: tj_u8.unit} against {row: tj_u8.limit}, margin {row: tj_u8.margin:.3g} ({row: tj_u8.margin_rel:.0f} %).'
+  findings: [T1, P9, P12]
+  deep: cooling_dd
+  literal: [22 dBm]
+- id: cooling_dd
+  literal: [70 C, 22 dBm]
+  short: Cooling needed
+  kind: deep_dive
+  title: 'Deep dive: the film coefficient each hot part needs at 70 C, and the PA current'
+  raised_by: [tj_u14, tj_u17, tj_u18, tj_u19, tj_u20, tj_u21, tj_u22, tj_u23, tj_u24, tj_u25, tj_u30, tj_u39, tj_u8]
+  question: In still air the junction limits are exceeded. What film coefficient (cooling) would each part need to hold its limit at the 70 C ambient, how does that compare with open
+    still air, and what PA supply current does the PA's junction limit allow?
+  visual: *id012
+  model: 'thermal.py: the film coefficient h is solved so that each part''s junction temperature equals its limit with the others at the same h; open still air gives the computed h of
+    the board (typical and worst). The PA line is the junction temperature against the supply current assumed (QPA9501 at its 22 dBm floor), linear in the sheet''s thermal terms.'
+  inputs:
+  - {text: Junction limits (see the limits table)}
+  - {text: 'QPA9501 supply current at 22 dBm: no figure at the required power, so the floor carries', sheet: qorvo-qpa9501-datasheet, page: 2}
+  corners: [Board dissipation (thermal worst case), 'Film coefficient, open still air', Enclosure or forced air (placeholder), Regulator loads]
+  commands: [./run --native python3 analysis/31_power/thermal.py, ./run --native python3 analysis/31_power/survey.py --tables]
+  result:
+    chart:
+      title: Cooling needed for each part against what still air gives, and the PA junction against its supply current
+      cols: 2
+      widths: [1.7, 1]
+      panels:
+      - type: bars
+        title: Film coefficient needed to hold the junction limit at 70 C
+        orient: v
+        fmt: .0f
+        categories: [U14, U17, U18, U19, U20, U21, U22, U23, U24, U25, U30, U39, U8]
+        value_axis: {label: film coefficient needed, unit: W/m2K, log: true}
+        series:
+        - label: needed (solved per part)
+          role: worst
+          kind: bar
+          fmt: .0f
+          values: [sim/thermal.json#cooling.U14.h_required, sim/thermal.json#cooling.U17.h_required, sim/thermal.json#cooling.U18.h_required, sim/thermal.json#cooling.U19.h_required,
+            sim/thermal.json#cooling.U20.h_required, sim/thermal.json#cooling.U21.h_required, sim/thermal.json#cooling.U22.h_required, sim/thermal.json#cooling.U23.h_required, sim/thermal.json#cooling.U24.h_required,
+            sim/thermal.json#cooling.U25.h_required, sim/thermal.json#cooling.U30.h_required, sim/thermal.json#cooling.U39.h_required, sim/thermal.json#cooling.U8.h_required]
+        limits:
+        - {value: sim/thermal.json#board_rise.worst.h, label: 'open still air, worst board {v:.1f} W/m2K', source: sim/thermal.json#board_rise.worst.h}
+      - type: xy
+        title: PA junction against the supply current assumed
+        x: {label: PA supply current, unit: mA}
+        y: {label: PA junction temperature, unit: C}
+        series:
+        - {x: sim/survey_tables.json#pa_curve.current_ma, y: sim/survey_tables.json#pa_curve.tj_c, label: 'worst board, still air', role: worst, style: line}
+        limits:
+        - {value: sim/survey_tables.json#pa_curve.limit_c, label: 'PA junction limit {v:.0f} C', source: sim/survey_tables.json#pa_curve.limit_c, axis: y}
+        marks:
+        - role: worst
+          x: sim/survey_tables.json#pa_curve.floor_ma
+          y: {expr: row(tj_u14.worst)}
+          label: 'floor current {x:.0f} mA: {y:.0f} C'
+          offset: [-130, 10]
+        - role: typical
+          x: sim/survey_tables.json#pa_curve.limit_ma
+          y: sim/survey_tables.json#pa_curve.limit_c
+          label: limit reached at {x:.0f} mA
+          offset: [10, -30]
+    note: 'Open still air gives {data: sim/thermal.json#board_rise.typ.h:.1f} W/m2K on the typical board and {data: sim/thermal.json#board_rise.worst.h:.2f} on the worst board; the PA
+      needs {data: sim/thermal.json#cooling.U14.h_required:.0f} and the FPGA {data: sim/thermal.json#cooling.U30.h_required:.0f}.'
+  moved: 'The status of the junction rows is the worst board in open still air: {row: tj_u14.worst:.0f} C for the PA against {row: tj_u14.limit_val:.0f} C. The PA current at the required
+    power is not in its sheet, so its junction is a lower bound.'
+  dd_verdict: Gap follows because every part needs more cooling than still air gives; the regulators and converters need a modest airflow, the FPGA and the PA a heat path.
+  findings: [P9, T1, P12]
+- id: changes_table
+  literal: [W/m2K]
+  short: What changed
+  kind: table
+  title: What changed since the earlier analysis of the 12 V input, heating and headroom
+  question: Which earlier numbers does this survey replace, and by what?
+  visual:
+    type: table
+    headers: [Item, Earlier number, Number now, Why it changed]
+    rows:
+    - ['Hot plug at the jack, central lead (V)', '{data: sim/input12v.json#hot_plug.headline.estimate_central_v:.1f} (one node, bead model)', '{row: con2_hotplug.typ:.1f} (whole network,
+        LTspice)', 'The whole 12 V network is simulated, with every ceramic on its charge table.']
+    - ['Hot plug at the jack, upper figure (V)', '{data: sim/input12v.json#hot_plug.headline.bound_v:.1f} (lossless bound)', '{row: con2_hotplug.worst:.1f} (highest of nine leads)',
+      The row's worst case is the highest peak of the nine simulated leads; the lossless bound stays as the energy limit.]
+    - [Film coefficient of the board (W/m2K), '{data: sim/thermal.json#inputs.h_sens.0:.0f} and {data: sim/thermal.json#inputs.h_sens.1:.0f} (assumed sensitivities)', '{data: sim/thermal.json#board_rise.typ.h:.1f}
+        typical, {data: sim/thermal.json#board_rise.worst.h:.2f} worst (computed)', Open still air is computed from the plate correlations and radiation at the board's own rise.]
+    - ['U22 input headroom, margin (mV)', '{expr: data(sim/regulators.json#regulators.U22.headroom.cases.ambient.margin_v)*1000:.0f} (ambient only)', '{expr: row(u22_headroom.margin)*1000:.0f}
+        (worst board, local temperature)', The local temperature of the board is added and the dropout is the sheet's maximum at every load.]
+    note: Every number is read from the data files named in the table; no earlier number is typed.
+  model: Differences between the earlier analysis (input12v.json one-node estimate, assumed film coefficients, ambient-only headroom) and the survey rows.
+  inputs:
+  - {text: 'Hot-plug circuits, thermal model, regulator headroom: see the cards of the rows'}
+  commands: *id010
+  no_follow: A reference table.
+- id: audit_table
+  short: Ratings audit
+  kind: table
+  title: 'Ratings audit: parts outside their rated temperature range'
+  question: How many BOM lines are outside their rated temperature range at the required ambient alone, at their typical local temperature and at their worst local temperature, and which
+    lines are the flagged ones?
+  visual:
+    type: table
+    data: sim/survey_tables.json#audit_classes
+    columns:
+    - {key: cls, label: Class}
+    - {key: lines, label: BOM lines}
+    - {key: parts, label: Parts}
+    - {key: outside_ambient, label: Outside at 70 C ambient}
+    - {key: outside_typ, label: 'Outside, typical board'}
+    - {key: outside_worst, label: 'Outside, worst board'}
+    - {key: jlc_only, label: Rating from JLC only}
+    note: From sim/survey_tables.json (audit_classes), counted from temperature_audit.csv. Ambient is 0 to 70 C; typical and worst use the local temperature of the board in open still
+      air.
+  model: 'temperature_audit.py: each BOM line''s rated temperature range (sheet, else the JLC attribute) against the ambient alone and the local temperature of its position; the CSV
+    is the record.'
+  inputs:
+  - {text: 'Rated temperature range of each line: the sheet on file, else the JLC attribute (temperature_audit.csv)'}
+  commands: [./run --native python3 analysis/31_power/temperature_audit.py]
+  no_follow: A reference table; the flagged lines carry findings T1 to T5.
+  visual2:
+    type: table
+    data: sim/survey_tables.json#audit_outside
+    columns:
+    - {key: finding, label: Finding}
+    - {key: part, label: Line}
+    - {key: mpn, label: Part}
+    - {key: rating, label: Rating}
+    - {key: note, label: Note}
+    max_rows: 12
+
+conclusions:
+  - 'Gap P22, P31, P4: con2_hotplug {row: con2_hotplug.worst:.1f} {row: con2_hotplug.unit} against {row: con2_hotplug.limit}; fb11_plugin {row: fb11_plugin.worst:.1f} {row: fb11_plugin.unit} against {row: fb11_plugin.limit}; caps_12v {row: caps_12v.worst:.1f} {row: caps_12v.unit} against {row: caps_12v.limit}.'
+  - 'Below reference minimum P18: typical phase margin of {row: u17_loop.typ:.0f}, {row: u18_loop.typ:.0f}, {row: u19_loop.typ:.0f} deg (worst {row: u17_loop.worst:.1f}, {row: u18_loop.worst:.1f}, {row: u19_loop.worst:.1f} deg) in u17_loop, u18_loop, u19_loop; Gap P18: caps_1v0; Marginal P18: u17_feedback, u19_feedback.'
+  - 'Gap P1: u17_switch {row: u17_switch.worst:.0f} {row: u17_switch.unit} against {row: u17_switch.limit}; U18 and U19 meet.'
+  - 'Gap P10: u22_headroom {row: u22_headroom.margin:.2f} V, u24_headroom {row: u24_headroom.margin:.2f} V, u25_headroom {row: u25_headroom.margin:.3f} V; Marginal P10: u20_headroom, u39_headroom, u21_headroom.'
+  - 'Gap P11: caps_10v {row: caps_10v.worst:.2f} {row: caps_10v.unit} against {row: caps_10v.limit}; Marginal P11: caps_adc_3v0; Marginal P6: caps_3v0.'
+  - 'Gap P14, P15, P16, P17: rail_5v {row: rail_5v.worst:.2f} V, rail_1v8 {row: rail_1v8.worst:.2f} V, rail_3v3a {row: rail_3v3a.worst:.2f} V, rail_3v0 {row: rail_3v0.worst:.2f} V and the pins pin_u29, pin_u1, pin_u30, pin_u9, pin_u13 outside their ranges.'
+  - 'Marginal, no finding: rail_1v0, rail_5v6, rail_3v3d, pin_u8, pin_u11, pin_u16, pin_u45 (inside their ranges by a small margin; see the rail margin deep dive).'
+  - 'Gap T5: leds {row: leds.worst:.3f} {row: leds.unit} against {row: leds.limit}.'
+  - 'Gap P9, T1: all 13 junction rows (tj_u14, tj_u17, tj_u18, tj_u19, tj_u20, tj_u21, tj_u22, tj_u23, tj_u24, tj_u25, tj_u30, tj_u39, tj_u8); PA {row: tj_u14.worst:.0f} C, FPGA {row: tj_u30.worst:.0f} C.'
+  - 'Not checked yet: caps_5v (P36), u22_adj (P36), caps_1v8 (P36), u23_adj (P36), caps_3v3a (P36), u24_adj (P36), caps_3v3d (P36), u21_nr (P33), supervisors_enable (P26), rf_bias_feeds (T6), mixer_bias_resistors (T6), j2_header (P13).'

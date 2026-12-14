@@ -1,0 +1,258 @@
+# Written by figures.py from sim/*.json; edit figures.py, not this file.
+template: reports/templates/CPSL@Duke_Template.pptx
+targets: false
+slides:
+- layout: title
+  title: 2-RX ADC change to the AD9238BSTZ-65 (Rev A)
+  subtitle: Power budget, A1 and A2 routing study and input check; every placement, pin map and route is a proposal
+  subtitle_pt: 22
+- layout: bullet
+  title: Result at a glance
+  bullets:
+  - 'Power: U39 (LP5907-3.0) carries 194.7 mA typical and 235.7 mA at the bound against 250 mA (94.3 %); today 95.2 mA. Tj of U39 is 122.1 C at 85 C ambient (125 C limit).'
+  - 'Routing: A1 routed 48 of 50 nets without a layout change (open: /3V3D). A2 routed 61 of 73; every data net routed in: A1, A2m, A2m flexible; A2m flexible (67 of 71) leaves /3V3D, /ADC2-, /fpga/adc/3V0 open.'
+  - 'Input: settling 0.5 LSB class (0.127 LSB non-linear), common mode 1.545 V, dynamic range 0.44 dB below the LTC2292 after decimation.'
+  - 'Open for you: A1 or A2, and the U39 option. Nothing under kicad/ or kicad-1rx/ was changed.'
+  note: Every number is from a datasheet on file (manifest id and page) or from the scripts of analysis/16_adc_2rx (sim/*.json).
+- layout: table
+  title: 'Power: load and margin of every rail'
+  table: power_rails.csv
+  widths:
+  - 3.19
+  - 1.32
+  - 2.44
+  - 2.44
+  - 1.32
+  - 1.69
+  size: 10
+  max_h: 4.9
+  note: AD9238 AVDD 191.7 mA typical (575 mW read from the p.13 Fig. 26 graph at 40 MSPS), 232.7 mA bound (p.4 maximum). DRVDD at 12.93 pF routed load. VCM dividers 3.0 mA on 3V0.
+  sources: adi-ad9238-datasheet p.4, p.13, p.18; ti-lp5907-datasheet p.4, p.5; sim/power.json
+- layout: table
+  title: 'Power: junction temperatures'
+  table: thermal.csv
+  widths:
+  - 3.6
+  - 1.5
+  - 1.8
+  - 1.8
+  - 1.8
+  - 1.5
+  size: 10
+  max_h: 3.6
+  note: U8 dissipation counts all AVDD and DRVDD power. AD9238 junction 54 C/W (p.7).
+  sources: adi-ad9238-datasheet p.7; ti-lp5907-datasheet; sim/power.json thermal
+- layout: table
+  title: 'Power: U39 options, JLC stock first'
+  table: u39_options.csv
+  widths:
+  - 2.16
+  - 0.83
+  - 0.75
+  - 2.5
+  - 2.5
+  - 0.83
+  - 1.83
+  - 1.0
+  size: 8
+  max_h: 4.8
+  note: No Basic or Preferred LDO fits; all are Extended. RT9013 from its datasheet on file; ME6211 noise and PSRR are from the JLC listing until its datasheet is saved (docs/user-fetch.md).
+  sources: sim/power.json u39_options; ti-lp5907-datasheet p.5; ti-tlv755p-datasheet p.5, p.6; richtek-rt9013-datasheet p.2, p.3, p.4, p.7
+- layout: figure
+  title: A1 routes on today's board (proposal)
+  figure: route_a1_layers.png
+  note: A1 routed 48 of 50; longest 18.4 mm (D9_A).
+  sources: analysis/16_adc_2rx/sim/route.json run a1; Freerouting 2.5.0
+- layout: figure
+  title: A2 routing, as is (proposal)
+  figure: route_a2_layers.png
+  note: 'A2 routed 61 of 73; open: /fpga/ADC_OE1, /fpga/ADC_OE2, /fpga/ADC_SHDN1, /fpga/ADC_SHDN2, /fpga/D3, /fpga/D6, /fpga/DA5, /fpga/DA6, /fpga/DA7, /fpga/adc/3V0, /fpga/adc/REFLB.'
+  sources: analysis/16_adc_2rx/sim/route.json run a2
+- layout: figure
+  title: A2m with the flexible placement (proposal)
+  figure: route_a2mf_layers.png
+  note: '6 parts moved (5 existing board parts), listed in the report. 67 of 71; open: /3V3D, /ADC2-, /fpga/adc/3V0.'
+  sources: analysis/16_adc_2rx/sim/route.json run a2mf
+- layout: table
+  title: 'Routing: every run'
+  table: route_runs.csv
+  widths:
+  - 1.42
+  - 1.33
+  - 2.84
+  - 1.42
+  - 1.14
+  - 0.85
+  - 1.61
+  - 0.85
+  - 0.95
+  size: 9
+  max_h: 3.6
+  note: 'Freerouting 2.5.0, optimizer off, existing copper locked. Signal vias (no GND): new signal vias, and in brackets those with no GND via within 1 mm. The GND open item is a setup artifact (two pours of the scratch copy). DRC: new items against the 2-RX baseline.'
+  sources: analysis/16_adc_2rx/sim/route.json
+- layout: table
+  title: 'Routing: new DRC violations per run'
+  table: route_drc.csv
+  widths:
+  - 1.29
+  - 1.98
+  - 4.17
+  - 1.49
+  - 1.29
+  - 1.49
+  - 0.69
+  size: 9
+  max_h: 3.4
+  note: 'New = not in the DRC of kicad/ (2-RX baseline); mask bridges and library warnings are compared as totals (baseline 200 bridges). Shorts: 0 over the five runs. Before routing, 24 dangling tracks and 3 vias left by the LTC2292 removal (/ADC1+ (1), /ADC1- (2), /ADC2+ (9), /ADC2- (1), /ADC_CLK (3), /ADC_VCMA (5), /ADC_VCMB (6)) were removed from every scratch board.'
+  sources: analysis/16_adc_2rx/sim/route.json drc.new_by_type, plan.dangling_removed
+- layout: table
+  title: 'Flexible placement: parts moved (proposal)'
+  table: flex_moves.csv
+  widths:
+  - 1.0
+  - 1.0
+  - 3.6
+  - 3.6
+  - 3.0
+  size: 9
+  max_h: 4.0
+  note: A proposal for A2 and A2m; the input-network resistors move toward the U45 jumpers, the DRVDD caps under U8.
+  sources: analysis/16_adc_2rx/route.py FLEX_V3; sim/route.json plan.flex_changes
+- layout: table
+  title: 'Flexible placement: the iterations'
+  table: flex_iterations.csv
+  widths:
+  - 0.87
+  - 3.88
+  - 1.65
+  - 0.97
+  - 0.97
+  - 4.07
+  size: 8
+  max_h: 4.4
+  note: Iteration 3 is the one in use (rerun on the cleaned boards); the others were routed before the cleanup and are kept for the record.
+  sources: analysis/16_adc_2rx/sim/route_iterations.json
+- layout: table
+  title: Run-to-run spread (identical input, two samples)
+  table: route_repeat.csv
+  widths:
+  - 1.3
+  - 3.4
+  - 3.4
+  - 1.3
+  - 1.3
+  - 1.5
+  size: 9
+  max_h: 3.6
+  note: 'Freerouting is not deterministic: completion differs by up to 9 nets between samples (A2: 61 and 70 of 73); A1 clock skew 130.8 and 100.0 ps.'
+  sources: analysis/16_adc_2rx/sim/route_iterations.json repeat_cleaned
+- layout: table
+  title: 'Routing: what is left open and why'
+  table: route_open.csv
+  widths:
+  - 1.77
+  - 2.36
+  - 8.27
+  size: 9
+  max_h: 4.6
+  note: Supply and analog links are manual jobs for the real layout; the study's router leaves pour-to-pad links on L3 where no AVDD pour exists.
+  sources: sim/route.json unrouted_why
+- layout: figure
+  title: Routed length per output
+  figure: route_lengths.png
+  note: Grey is ADC pin to series resistor, colour is resistor to U30 ball.
+  sources: sim/route.json paths
+- layout: figure
+  title: Proposed pin map on the U30 ball grid
+  figure: route_pinmap.png
+  note: Port A on bank 35 (VCCO 3V3D) free I/O; every ball is a proposal for par-16 and the firmware constraints.
+  sources: datasheets/files/amd/xc7a100tftg256pkg.txt; sim/route.json
+- layout: table
+  title: Rules and whether each run meets them
+  table: rules.csv
+  widths:
+  - 2.67
+  - 2.48
+  - 2.48
+  - 2.48
+  - 2.29
+  size: 9
+  max_h: 4.4
+  note: No IBIS model is on file, so the 1 ns edge is an assumption.
+  sources: adi-ad9238-datasheet p.6, p.17, p.19, p.23, p.34; sim/route.json
+- layout: table
+  title: 'Keep-out: data nets to the clock and analog inputs'
+  table: keepout.csv
+  widths:
+  - 1.6
+  - 2.4
+  - 3.0
+  - 1.6
+  - 2.4
+  - 1.0
+  size: 10
+  max_h: 3.4
+  note: Criterion 0.254 mm edge to edge (2 x 0.127 mm, the 3W rule of thumb; a study criterion, not a datasheet number).
+  sources: sim/route.json keepout; adi-ad9238-datasheet p.17 (qualitative only)
+- layout: figure
+  title: 'Input stage: settling and noise'
+  figure: adc_input_settling_noise.png
+  note: 44 LTspice runs; one channel reproduces analysis 11 to 0.001 LSB.
+  sources: analysis/16_adc_2rx/sim/adc_input.json
+- layout: table
+  title: Input check against the LTC2292
+  table: input.csv
+  widths:
+  - 4.3
+  - 1.66
+  - 2.34
+  - 4.1
+  size: 9
+  max_h: 4.6
+  note: Both datasheets define SNR relative to the signal, so 70.3 dBc at -0.5 dBFS is 70.8 dBFS. On analysis 11's reading the loss is 0.18 dB (the temporary deck's 0.18).
+  sources: adi-ad9238-datasheet p.4, p.5, p.15, p.16; adi-ltc2293-2292-2291-datasheet p.3, p.15
+- layout: table
+  title: Decisions left to you
+  table: decisions.csv
+  widths:
+  - 1.55
+  - 4.26
+  - 6.59
+  size: 10
+  max_h: 4.4
+  note: The recommendation is labelled as such; the choice is yours.
+  sources: this analysis
+- layout: bullet
+  title: Firmware impact (read only)
+  bullets:
+  - 'A1: one 12-bit bus on today''s balls L2 ... E2; adc.vhd keeps its rising and falling edge capture; DFS high keeps two''s complement. Check which AD9238 channel lands on which edge. CLK_A, CLK_B and MUX_SELECT need length matching (100 ps).'
+  - 'A2: both ports captured on the rising edge, so adc.vhd takes two buses; twelve new constraints in pinout.xdc (F3 F4 E3 E5 D1 D3 D4 D5 C1 C3 C4 A2); OEB and PDWN stay on B2, P1, B1, N2, or share B2 and B1 (A2m frees N2 and P1).'
+  - 'Either option: the ADC clock stays a shared 40 MHz source, not an FPGA port. Source: docs/directives/fnd-01.md, firmware survey.'
+  note: The firmware repo is read only in this goal; these are proposals.
+- layout: table
+  title: What par-16 will change
+  table: changes.csv
+  widths:
+  - 7.75
+  - 4.65
+  size: 11
+  max_h: 3.6
+  note: par-16 applies the schematic change; placement and routing of the real board stay yours.
+  sources: this analysis
+- layout: steps
+  title: How to reproduce
+  steps:
+  - n: 1
+    head: Rebuild this report and deck
+    cmd: ./run tools/build_report.py analysis/16_adc_2rx
+    why: Runs figures.py on the stored sim/*.json (route.json, adc_input.json, power.json) and writes reports/16_adc_2rx.pdf, .pptx, _ppt.pdf; no simulator needed.
+  - n: 2
+    head: Rerun the input-stage simulation (LTspice through spicelib)
+    cmd: ./run --sim sh -c "xvfb-run -a python3 -u analysis/16_adc_2rx/adc_input.py --sim"
+    why: Then adc_input.py --check writes sim/adc_input.json. The routing study is ./run --native python3 -I analysis/16_adc_2rx/route.py (Freerouting); power.py is the power model.
+  - n: 3
+    head: 'Open it in a GUI: no LTspice schematic is kept (Known gaps)'
+    cmd: ./run uv run pytest tests/test_par15_adc.py -q
+    why: 'The netlist is generated in adc_input.py, so there is no .asc to open; the routed boards open in the KiCad PCB Editor. Runbook: analysis/16_adc_2rx/README.md.'
+  sources:
+  - analysis/16_adc_2rx/README.md

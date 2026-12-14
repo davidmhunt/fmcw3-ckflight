@@ -3,8 +3,12 @@
 
 usage: build_all.py [--targets NAME] [--check] [--out DIR] [--analysis-root DIR]
 
+An analysis whose deck.yaml has `archive: true` is built into <out>/archive/ (build_report.py).
+An analysis whose deck.yaml has `fallback: true` (a record of a design that is not the board) is not built here.
+
 Built files (report PDF, deck .pptx and deck PDF NN_name_ppt.pdf) are never committed
-(reports/*.pdf and *.pptx are gitignored); run this to recreate them. --check validates every analysis and builds nothing. Exit 1 if any fails.
+(reports/*.pdf and *.pptx are gitignored); run this to recreate them. --check validates every analysis and builds nothing, and lists
+any built report older than the last commit of its analysis (from reports/NN_name.build.json; a note, not a failure). Exit 1 if any fails.
 Run through ./run so pandoc and LaTeX are available.
 """
 from __future__ import annotations
@@ -14,6 +18,8 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_report as br  # noqa: E402
 
@@ -21,10 +27,18 @@ REPO = Path(__file__).resolve().parent.parent
 _NAME = re.compile(r"^\d{2}_")
 
 
+def is_fallback(adir: Path) -> bool:
+    """True when deck.yaml has `fallback: true`: a record of a design that is not the board
+    (par-20, the AD9238 apply report). build_all.py leaves it out; build_report.py still builds it."""
+    data = yaml.safe_load((adir / "deck.yaml").read_text())
+    return bool(isinstance(data, dict) and data.get("fallback") is True)
+
+
 def find_analyses(root: Path) -> list[Path]:
-    """analysis/NN_*/ directories that contain a deck.yaml, sorted by name."""
+    """analysis/NN_*/ directories that contain a deck.yaml (not `fallback: true`), sorted by name."""
     return sorted(d for d in root.iterdir()
-                  if d.is_dir() and _NAME.match(d.name) and (d / "deck.yaml").is_file())
+                  if d.is_dir() and _NAME.match(d.name) and (d / "deck.yaml").is_file()
+                  and not is_fallback(d))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -50,6 +64,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(e.code, file=sys.stderr)
         if rc:
             failed.append(d.name)
+    if a.check:
+        old = [(d.name, br.stamp_problem(d, br.output_dir(d, Path(a.out)))) for d in dirs]
+        old = [(n, why) for n, why in old if why]
+        if old:
+            print("built reports older than their analysis (a note, not a failure):", file=sys.stderr)
+            for n, why in old:
+                print(f"  {n}: {why}", file=sys.stderr)
     if failed:
         print(f"failed: {', '.join(failed)}", file=sys.stderr)
         return 1

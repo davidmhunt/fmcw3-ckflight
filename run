@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # ./run [--docker|--native|--sim] <cmd...>   (--sim: the fmcw3-sim image, see docker/Dockerfile.sim)
+# ./run --sim-batch <cmd...>                 (fmcw3-sim with a virtual display, no desktop: the command runs under
+#                                              `xvfb-run -a`, which LTspice under Wine needs in a batch run)
 # ./run --sim-gui [--print] <cmd...>         (fmcw3-sim with an X11 display on your desktop;
 #                                              `ltspice [file]` starts LTspice under Wine)
 # Runs a command in the pinned fmcw3-tools container (repo mounted at /work, caller's uid,
@@ -12,16 +14,19 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 mode=auto
 gui=0
+batch=0
 print_only=0
 case "${1:-}" in
   --docker) mode=docker; shift ;;
   --native) mode=native; shift ;;
   --sim) mode=sim; shift ;;
+  --sim-batch) mode=sim; batch=1; shift ;;
   --sim-gui)
     mode=sim; gui=1; shift
     if [ "${1:-}" = --print ]; then print_only=1; shift; fi ;;
   -h|--help|"")
     echo "usage: ./run [--docker|--native|--sim] <cmd...>" >&2
+    echo "       ./run --sim-batch <cmd...>" >&2
     echo "       ./run --sim-gui [--print] <cmd...> | ltspice [file]" >&2
     [ -n "${1:-}" ] && exit 0
     exit 2 ;;
@@ -60,10 +65,32 @@ if [ "$print_only" = 0 ] && ! docker image inspect "$IMAGE" >/dev/null 2>&1; the
   docker build -t "$IMAGE" -f "${DOCKERFILE:-$ROOT/docker/Dockerfile}" "$ROOT/docker" >&2
 fi
 
+# The uv cache and virtualenv live in a named volume per image, so `./run uv run ...` does not reinstall its
+# packages in every container. The volume is created on first use and made world-writable (the container runs
+# as the caller's uid); uv keeps the environment in step with uv.lock, so a changed lock file still updates it.
+UVVOL="$IMAGE-uv"
+if [ "$print_only" = 0 ] && ! docker volume inspect "$UVVOL" >/dev/null 2>&1; then
+  docker volume create "$UVVOL" >/dev/null
+  docker run --rm -u 0:0 -v "$UVVOL:/uvenv" "$IMAGE" chmod 1777 /uvenv >/dev/null 2>&1 || true
+fi
 args=(--rm -u "$(id -u):$(id -g)" -v "$ROOT:/work" -w /work
+      -v "$UVVOL:/uvenv" -e UV_CACHE_DIR=/uvenv/cache -e UV_PROJECT_ENVIRONMENT=/uvenv/venv
       -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/work)
+# In a git worktree, .git is a file pointing at a directory outside the mount; mount that
+# common git dir read-only at the same path so git (log, archive, ...) works in /work.
+if [ -f "$ROOT/.git" ]; then
+  gcommon=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
+  [ -n "$gcommon" ] && [ -d "$gcommon" ] && args+=(-v "$gcommon:$gcommon:ro")
+fi
 [ -f "$ROOT/.env" ] && args+=(--env-file "$ROOT/.env")
 [ -t 0 ] && [ -t 1 ] && args+=(-it)
+
+if [ "$batch" = 1 ]; then
+  # A batch run needs a display for Wine, and `xvfb-run` given as the command itself hangs (it would be the container's
+  # process 1, and no command is started); under `sh -c`, without `exec`, the shell is process 1 and it works. The wrapped
+  # command's own arguments pass through untouched ("$@").
+  set -- sh -c 'xvfb-run -a "$@"' sh "$@"
+fi
 
 if [ "$gui" = 0 ]; then
   exec docker run "${args[@]}" "$IMAGE" "$@"

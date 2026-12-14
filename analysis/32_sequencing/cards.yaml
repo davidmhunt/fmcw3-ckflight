@@ -1,0 +1,2768 @@
+# Evidence cards for analysis/32_sequencing: every row of coverage.yaml, the deep dives behind the flagged rows and the
+# checks behind them. Numbers come from coverage.yaml, sim/*.json and the committed netlists, never from the old build outputs.
+# Rebuild: ./run --native python3 analysis/32_sequencing/crops.py   (the KiCad crops, build/crops/)
+#          ./run --native uv run python tools/render_cards.py analysis/32_sequencing/cards.yaml
+analysis: analysis/32_sequencing
+title: "Power sequencing (2-RX): every rail, regulator and rail-to-rail pin at power-up, removal and 12 V loss"
+subtitle: "Prepared by: David Hunt"
+slice_only: false
+corners_source: "sim/survey.json#corners"
+names: ["12 V", "5 V", "3 V", "10V", "5V"]
+literal: ["-0.3 V", "100 nF", "470 nF", "50 ms"]
+
+summary: >
+  How the rails of the 2-RX board come up and go down, and whether every pin that joins two rails stays inside its limit
+  while the other rail is down. All {data: sim/survey.json#cases} survey cases of the tree model (typical, eight power corners,
+  local temperature, wall switch-off) are judged row by row against datasheet limits; each flagged row has a deep dive.
+
+context:
+  in_scope: "Every supply rail with its regulator, enable, soft start and divider; every part with a pin on a rail; every signal net between rails; power-up, power-down and 12 V removal (survey rows of coverage.yaml)."
+  out_of_scope: "The hot-plug peak at CON2 (analysis 31), supply ripple and noise (analysis 35), RF levels (analysis 33)."
+  conditions:
+    - "12 V applied in {data: sim/facts.json#asm_tr12_ms.value:.1f} ms and removed at once at {data: sim/facts.json#asm_t_off_ms.value:.0f} ms (assumed; one 12 V level)."
+    - "{data: sim/facts.json#n_cases_main.value:.0f} corner cases as built: eight power corners x IF off or full scale x U39 two ways, and {data: sim/facts.json#n_cases_sup.value:.0f} supervisor-end cases; the survey adds the local-temperature and wall-switch-off cases."
+    - "The ADC clamp diodes, the 12 V rise, the adapter capacitance and the MUXOUT state are assumed (placeholders listed in the corner table)."
+
+decisions: [P3, {findings: [P24, P32]}, P26]
+proposed_changes: [P3, {findings: [P24, P32]}, P27]
+
+short_labels:
+  rail_12v: "12 V overshoot"
+  rail_5v6: "5V6 overshoot"
+  rail_3v8: "3V8 overshoot"
+  rail_1v0: "1V0 ramp"
+  rail_1v8: "1V8 ramp"
+  rail_3v3d: "3V3D ramp"
+  rail_3v3a: "3V3A overshoot"
+  rail_3v0: "3V0 overshoot"
+  rail_3v0rf: "3V0 RF overshoot"
+  rail_5v: "5V overshoot"
+  rail_5vf: "5VF overshoot"
+  rail_10v: "10V overshoot"
+  rail_usb1v8: "FT2232H 1V8"
+  u17_startup: "U17 start-up"
+  u18_startup: "U18 start-up"
+  u19_startup: "U19 start-up"
+  u21_reverse: "U21 OUT above IN"
+  u21_softstart: "U21 soft start"
+  u22_adj: "U22 ADJ at removal"
+  u23_adj: "U23 ADJ at removal"
+  u24_adj: "U24 ADJ at removal"
+  u25_current: "U25 current"
+  u51_release: "U51 release"
+  u50_release: "U50 release"
+  ldo_out_in: "LP5907 OUT above IN"
+  power_caps: "Rail discharge"
+  power_misc: "Power sheet LEDs, beads"
+  u30_vcco_vccaux: "VCCO minus VCCAUX"
+  u8_ovdd: "U8 OVDD above VDD"
+  u1_vp: "U1 VP below AVDD"
+  u45_vcm: "U45 on VCM"
+  u29_enbl: "U29 ENBL"
+  u14_pa_en: "U14 PA_EN"
+  u7_cp: "U7 CP current"
+  u10_vtune: "U10 VTUNE"
+  u6_clocks: "U6 CLK1 into REFIN"
+  rf_same_rail: "RF amplifiers on 3V0 RF"
+  usb_parts: "USB parts"
+  flash: "Flash ready"
+  i_fpga_adf: "FPGA into U1"
+  i_adf_refin: "U6 into REFIN"
+  i_adf_muxout: "MUXOUT into FPGA"
+  i_cp_tune: "CP to VTUNE"
+  i_vcm: "VCM into U45"
+  i_mixer_if: "Mixer IF coupling"
+  i_adc_analog: "ADC analog pins"
+  i_adc_clock: "ADC clock pins"
+  i_adc_control: "ADC control pins"
+  i_pa_en: "PA_EN and DET"
+  i_mix_enbl: "Mixer ENBL, VSET"
+  i_usb: "USB VBUS into U33"
+  i_fpga_same_rail: "FPGA nets on 3V3D"
+  i_analog_same_rail: "Same-rail analog nets"
+
+cards:
+  # ============================================================================================ order requirements
+  - id: order_requirements
+    literal: ["90 %", "10 %"]
+    short: "Order requirements"
+    kind: table
+    title: "Power-up and power-down order the parts ask for, with the margin of each"
+    question: >
+      Which order do the FPGA, the LTC2292 and the ADF4158 need between their rails, what does the board's enable chain give
+      today, and by how much (FPGA rails: later rail 90 % time minus earlier rail 90 % time, ms; pin rules: margin to the limit, V)?
+    visual:
+      type: table
+      data: "sim/survey.json#orders"
+      columns:
+        - {key: requirement, label: "Requirement"}
+        - {key: source, label: "Source"}
+        - {key: enforced_by, label: "What holds it today"}
+        - {key: margin_worst, label: "Worst margin", fmt: "+.2f"}
+        - {key: margin_typ, label: "Typical margin", fmt: "+.2f", default: "-"}
+        - {key: unit, label: "Unit"}
+        - {key: verdict, label: "Verdict"}
+      note: "From sim/survey.json (orders, survey.py): the FPGA rules over the survey cases, the pin rules from the survey rows they are judged on."
+    model: "The survey runs of the tree model: each FPGA rail's 90 % time (of nominal) at power-up and its fall to 10 % at 12 V removal; the LTC2292, ADF4158 and VCCO - VCCAUX rules are the numbers of their survey rows."
+    inputs:
+      - {text: "Artix-7 power sequence recommendation and VCCO - VCCAUX limit", sheet: amd-ds181-artix7-datasheet, page: 8}
+      - {text: "LTC2292 pin voltage limit, inputs at most VDD + 0.3 V", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+      - {text: "ADF4158 VP to VDD and digital I/O limits", sheet: adi-adf4158-datasheet, page: 7}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    no_follow: "A rule table: the rows it leads to are judged on the cards that follow."
+
+  # ============================================================================================ rail overshoot
+  - id: rails_bucks
+    literal: ["25 V", "7 V", "6 V"]
+    short: "12 V, 5V6, 3V8 overshoot"
+    kind: survey
+    title: "Start-up overshoot of 12 V, 5V6 and 3V8 against the headroom to the lowest rating on each rail"
+    rows: [rail_12v, rail_5v6, rail_3v8]
+    question: >
+      Does any of the three rails fed from the jack overshoot at start-up past the lowest absolute maximum of a part on it
+      (25 V capacitors on 12 V, U22's 7 V input on 5V6, the LP5907's 6 V input on 3V8)?
+    visual:
+      type: kicad
+      file: build/crops/bucks.png
+    visual_note: "The three bucks U17 (1V0), U18 (3V8) and U19 (5V6) on the power sheet. The simulated tree of these parts, with the 12 V source and its removal switch, is the LTspice circuit powerup_asbuilt.asc (open it with the command below)."
+    model: >
+      LTspice transient of the whole tree (powerup_asbuilt.cir), one run per case; the peak of each rail above its final value is
+      taken per case and the worst is kept. Behavioural bucks (analysis 31 anchors) and regulators, since no vendor model exists. The
+      headroom is the lowest absolute maximum of a part on the rail, as a percent of the rail's final value.
+    inputs:
+      - {text: "12 V capacitors CL21A106 rated 25 V", sheet: dk-cl21a106kaynnne, page: 1}
+      - {text: "LMR51420 soft start 3.2 / 4.0 / 5.4 ms", sheet: ti-lmr51420-datasheet, page: 5}
+    corners: [tss, uvlo, capk, temp, tr12, u39]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_asbuilt.asc"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs"
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "Start-up of 12 V, 5V6 and 3V8 (worst case and typical case of the survey) against the lowest rating on each rail"
+        cols: 2
+        panels:
+          - type: waveform
+            title: "12 V: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_12v.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_12v.cases.*.v12"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              typical: {index: 0, label: "typical, {data: sim/survey_traces.json#traces.over_12v.cases.typ.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_12v.cases.*.measured.peak_v"}}
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_12v.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_12v.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_12v.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_12v.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_12v.abs_src"}
+          - type: waveform
+            title: "5V6: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_5v6.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_5v6.cases.*.v5v6"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              typical: {index: 0, label: "typical, {data: sim/survey_traces.json#traces.over_5v6.cases.typ.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_5v6.cases.*.measured.peak_v"}}
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_5v6.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_5v6.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_5v6.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_5v6.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_5v6.abs_src"}
+          - type: waveform
+            title: "3V8: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_3v8.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_3v8.cases.*.v3v8"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              typical: {index: 0, label: "typical, {data: sim/survey_traces.json#traces.over_3v8.cases.typ.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v8.cases.*.measured.peak_v"}}
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_3v8.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v8.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_3v8.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_3v8.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_3v8.abs_src"}
+          - type: bars
+            title: "Worst start-up overshoot against the headroom of each rail (percent of the final value)"
+            rows: [rail_12v, rail_5v6, rail_3v8]
+            labels: ["12 V", "5V6", "3V8"]
+            orient: h
+      note: "Worst overshoot {row: rail_12v.worst:.2f} % on 12 V, {row: rail_5v6.worst:.2f} % on 5V6 and {row: rail_3v8.worst:.2f} % on 3V8; the least headroom left is {expr: min(row(rail_12v.margin), row(rail_5v6.margin), row(rail_3v8.margin)):.1f} points."
+    changes: "None: every rail stays far inside its rating."
+    no_follow: "All three meet with at least 24 points to spare."
+
+  - id: rails_regulated
+    literal: ["11 V", "3.5 V", "4 V", "5.5 V", "5.8 V"]
+    short: "Regulated rails overshoot"
+    kind: survey
+    title: "Start-up overshoot of 5V, 5VF, 3V3A, 3V0, 3V0 RF and 10V against each rail's lowest rating"
+    rows: [rail_5v, rail_5vf, rail_3v3a, rail_3v0, rail_3v0rf, rail_10v]
+    question: >
+      Do the rails made by the LD39200, LP5907 and TPS7A4901 regulators overshoot past the lowest absolute maximum of a part
+      on them (ADF4158 VP 5.8 V, ADL5802 5.5 V, ADF4158 4 V, LTC2292 4 V, HMC431 3.5 V, HMC431 VTUNE 11 V)?
+    visual:
+      type: kicad
+      file: build/crops/ldo_trio.png
+    visual2:
+      type: kicad
+      file: build/crops/u20.png
+    visual_note: "Top: U22 (5V), U23 (1V8) and U24 (3V3A) with their bypass capacitors on the power sheet. Bottom: U20 (3V0 RF). The 5VF, 3V0 and 10V regulators are on the card of their own start-up (U21 on the card of the U21 reverse row, U39 on the ADC sheet)."
+    model: >
+      The same tree runs as the card above; each regulator is a behavioural model fitted to its datasheet start-up figure
+      (LD39200 Figure 23, TPS7A4901 Figure 20). The 10V row uses the TPS7A4901 model whose soft-start capacitor C95 sets the rise.
+    inputs:
+      - {text: "ADF4158 VP and VDD limits", sheet: adi-adf4158-datasheet, page: 7}
+      - {text: "HMC431 VTUNE 0 to +11 V", sheet: adi-hmc431lp4-datasheet, page: 3}
+      - {text: "LD39200 start-up, Figure 23", sheet: st-ld39200-datasheet, page: 13}
+    corners: [vadj, rdiv, capk, temp, ton, u39]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_asbuilt.asc"
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "Start-up of 5V, 5VF, 3V3A, 3V0, 3V0 RF and 10V (worst case and typical case of the survey) against the lowest rating on each rail"
+        cols: 3
+        panels:
+          - type: waveform
+            title: "5V: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_5v.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_5v.cases.*.v5v"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              typical: {index: 0, label: "typical, {data: sim/survey_traces.json#traces.over_5v.cases.typ.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_5v.cases.*.measured.peak_v"}}
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_5v.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_5v.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_5v.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_5v.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_5v.abs_src"}
+          - type: waveform
+            title: "5VF: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_5vf.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_5vf.cases.*.v5f"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              typical: {index: 0, label: "typical, {data: sim/survey_traces.json#traces.over_5vf.cases.typ.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_5vf.cases.*.measured.peak_v"}}
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_5vf.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_5vf.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_5vf.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_5vf.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_5vf.abs_src"}
+          - type: waveform
+            title: "3V3A: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_3v3a.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_3v3a.cases.*.v3v3a"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_3v3a.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v3a.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_3v3a.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_3v3a.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_3v3a.abs_src"}
+          - type: waveform
+            title: "3V0: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_3v0.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_3v0.cases.*.v3v0"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              typical: {index: 0, label: "typical, {data: sim/survey_traces.json#traces.over_3v0.cases.typ.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v0.cases.*.measured.peak_v"}}
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_3v0.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v0.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_3v0.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_3v0.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_3v0.abs_src"}
+          - type: waveform
+            title: "3V0 RF: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.v3v0r"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              typical: {index: 0, label: "typical, {data: sim/survey_traces.json#traces.over_3v0rf.cases.typ.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.measured.peak_v"}}
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_3v0rf.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_3v0rf.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_3v0rf.abs_src"}
+          - type: waveform
+            title: "10V: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_10v.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_10v.cases.*.v10"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_10v.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_10v.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_10v.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_10v.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_10v.abs_src"}
+          - type: bars
+            title: "Worst start-up overshoot against the headroom of each rail (percent of the final value)"
+            rows: [rail_5v, rail_5vf, rail_3v3a, rail_3v0, rail_3v0rf, rail_10v]
+            labels: ["5V", "5VF", "3V3A", "3V0", "3V0 RF", "10V"]
+            orient: h
+      note: "No regulated rail overshoots by more than {expr: max(row(rail_5v.worst), row(rail_5vf.worst), row(rail_3v3a.worst), row(rail_3v0.worst), row(rail_3v0rf.worst), row(rail_10v.worst)):.2f} %; the least headroom left is {expr: min(row(rail_5v.margin), row(rail_5vf.margin), row(rail_3v3a.margin), row(rail_3v0.margin), row(rail_3v0rf.margin), row(rail_10v.margin)):.1f} points."
+    changes: "None."
+    no_follow: "All six meet."
+
+  # ============================================================================================ FPGA ramps
+  - id: ramp_1v8
+    literal: ["0.2 to 50 ms", "470 nF", "100 nF", "1 % to 90 %", "1 %", "50 ms", "57.3 ms", "90 %"]
+    short: "1V0 and 1V8 ramps"
+    kind: survey
+    title: "1V0 and 1V8 ramp time (1 % to 90 %) against DS181 Table 7"
+    rows: [rail_1v0, rail_1v8]
+    question: >
+      The Artix-7 wants VCCINT (1V0) and VCCAUX (1V8) to ramp from 1 % to 90 % in 0.2 to 50 ms. U17 (LMR51420) makes 1V0 with
+      its own soft start. U23 (LD39200 adjustable) makes 1V8, and its 470 nF bypass capacitor C97 from OUT to ADJ is charged through
+      R45, which slows the rise. Does either rail stay inside the window over the corners?
+    visual:
+      type: kicad
+      file: build/crops/u23_divider.png
+    visual2:
+      type: kicad
+      file: build/crops/u17_u50.png
+    visual_note: "Top: U23 (1V8) with its divider R45, R46 and the bypass capacitor C97 on the power sheet, boxed in red. Bottom: U17 (1V0) and its supervisor U50, whose reset releases U23's enable. The simulated tree of these parts is the LTspice circuit powerup_asbuilt.asc (open it with the command below)."
+    model: >
+      LTspice transient of the whole tree per case. The ramp is measured on the output between 1 % and 90 % of the nominal rail
+      voltage, as DS181 Table 7 reads it (from GND to 90 % of VCCINT or VCCAUX, the supply's nominal value).
+      The 1V8 start-up is the LD39200 model fitted to Figure 23 with the bypass capacitor and divider of the board, checked against
+      Figure 24 (deep dives below). The slowest case is local-temperature typical (R45 at its rated temperature); the local-worst
+      case, where the dividers sit above their rating, is shown beside the row, not as its worst.
+    inputs:
+      - {text: "DS181 Table 7: ramp time 0.2 to 50 ms", sheet: amd-ds181-artix7-datasheet, page: 9}
+      - {text: "LD39200 start-up curves, Figures 23 and 24", sheet: st-ld39200-datasheet, page: 13}
+      - {text: "LD39200 VADJ 0.5 V plus or minus 2 %, IADJ", sheet: st-ld39200-datasheet, page: 6}
+      - {text: "LMR51420 soft start 3.2 / 4.0 / 5.4 ms", sheet: ti-lmr51420-datasheet, page: 5}
+      - {text: "C97 CL05A474 470 nF X5R 0402", sheet: dk-cl05a474kp5nnnc, page: 2}
+    corners: [tss, vadj, iadj, rdiv, cbyp, capk, temp, sup, von, u39]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_asbuilt.asc"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs"
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "1V0 and 1V8 ramps: stored worst and typical case against the 50 ms window of DS181 Table 7"
+        cols: 3
+        widths: [1.3, 1.3, 1]
+        panels:
+          - type: xy
+            title: "1V0 ramp, 1 % to 90 % of nominal"
+            x: {label: "time after 12 V is applied", unit: ms, range: [-3, 75]}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.t7_1v0.cases.typ.t_ms"}, y: {data: "sim/survey_traces.json#traces.t7_1v0.cases.typ.v1v0"}, label: "typical, {data: sim/survey_traces.json#traces.t7_1v0.cases.typ.case}", colour: typical}
+              - {x: {data: "sim/survey_traces.json#traces.t7_1v0.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.t7_1v0.cases.worst.v1v0"}, label: "worst, {data: sim/survey_traces.json#traces.t7_1v0.cases.worst.case}", colour: worst}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.t7_1v0.cases.worst.measured.t01_ms"}, y: {expr: "0.01*data(sim/survey_traces.json#traces.t7_1v0.cases.worst.measured.nominal_v)"}, label: "worst 1 %: {x:.4g} ms", offset: [30, 12]}
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.t7_1v0.cases.worst.measured.t90_nom_ms"}, y: {expr: "0.9*data(sim/survey_traces.json#traces.t7_1v0.cases.worst.measured.nominal_v)"}, label: "worst 90 %: {x:.4g} ms", offset: [-20, -70]}
+              - {role: typical, x: {data: "sim/survey_traces.json#traces.t7_1v0.cases.typ.measured.t01_ms"}, y: {expr: "0.01*data(sim/survey_traces.json#traces.t7_1v0.cases.typ.measured.nominal_v)"}, label: "typ 1 %: {x:.4g} ms", offset: [30, 48]}
+              - {role: typical, x: {data: "sim/survey_traces.json#traces.t7_1v0.cases.typ.measured.t90_nom_ms"}, y: {expr: "0.9*data(sim/survey_traces.json#traces.t7_1v0.cases.typ.measured.nominal_v)"}, label: "typ 90 %: {x:.4g} ms", offset: [-125, -40]}
+            limits:
+              - {value: {expr: "data(sim/survey_traces.json#traces.t7_1v0.cases.worst.measured.t01_ms) + row(rail_1v0.limit_val)"}, axis: x, label: "latest 90 % for the worst case: {v:.1f} ms", style: dashed}
+          - type: xy
+            title: "1V8 ramp, 1 % to 90 % of nominal"
+            x: {label: "time after 12 V is applied", unit: ms}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.t7_1v8.cases.typ.t_ms"}, y: {data: "sim/survey_traces.json#traces.t7_1v8.cases.typ.v1v8"}, label: "typical, {data: sim/survey_traces.json#traces.t7_1v8.cases.typ.case}", colour: typical}
+              - {x: {data: "sim/survey_traces.json#traces.t7_1v8.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.t7_1v8.cases.worst.v1v8"}, label: "worst, {data: sim/survey_traces.json#traces.t7_1v8.cases.worst.case}", colour: worst}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.t7_1v8.cases.worst.measured.t01_ms"}, y: {expr: "0.01*data(sim/survey_traces.json#traces.t7_1v8.cases.worst.measured.nominal_v)"}, label: "worst 1 %: {x:.4g} ms", offset: [30, 12]}
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.t7_1v8.cases.worst.measured.t90_nom_ms"}, y: {expr: "0.9*data(sim/survey_traces.json#traces.t7_1v8.cases.worst.measured.nominal_v)"}, label: "worst 90 %: {x:.4g} ms", offset: [-20, -70]}
+              - {role: typical, x: {data: "sim/survey_traces.json#traces.t7_1v8.cases.typ.measured.t01_ms"}, y: {expr: "0.01*data(sim/survey_traces.json#traces.t7_1v8.cases.typ.measured.nominal_v)"}, label: "typ 1 %: {x:.4g} ms", offset: [30, 48]}
+              - {role: typical, x: {data: "sim/survey_traces.json#traces.t7_1v8.cases.typ.measured.t90_nom_ms"}, y: {expr: "0.9*data(sim/survey_traces.json#traces.t7_1v8.cases.typ.measured.nominal_v)"}, label: "typ 90 %: {x:.4g} ms", offset: [-125, -40]}
+            limits:
+              - {value: {expr: "data(sim/survey_traces.json#traces.t7_1v8.cases.worst.measured.t01_ms) + row(rail_1v8.limit_val)"}, axis: x, label: "latest 90 % for the worst case: {v:.1f} ms", style: dashed}
+          - type: bars
+            title: "Ramp time, typical and worst, against 50 ms"
+            rows: [rail_1v0, rail_1v8]
+            labels: ["1V0 (limit 50 ms max)", "1V8 (limit 50 ms max)"]
+            normalise: percent
+            orient: h
+      note: "1V0 ramps in {row: rail_1v0.typ:.2f} ms typical and {row: rail_1v0.worst:.2f} ms worst, {row: rail_1v0.margin:.1f} ms inside the limit. 1V8 ramps in {row: rail_1v8.typ:.1f} ms typical and {row: rail_1v8.worst:.1f} ms worst, {expr: -row(rail_1v8.margin):.1f} ms ({expr: -row(rail_1v8.margin_rel):.0f} %) over the limit; it is 57.3 ms at the ambient range alone and {data: sim/survey.json#rows.t7_1v8.local_worst:.1f} ms on the local-worst board, where the dividers are above their rating (not judged)."
+    changes: "C97 at 100 nF puts 1V8 inside the window with margin (deep dive below; finding P3 holds the decision)."
+    findings: [P3]
+    deep: c97_options_dd
+
+  - id: c97_options_dd
+    literal: ["100 nF", "470 nF", "0.2 to 50 ms", "1 %", "50 ms", "90 %"]
+    short: "C97 options"
+    kind: deep_dive
+    title: "Deep dive: which bypass capacitor value brings the 1V8 ramp inside 50 ms"
+    raised_by: [rail_1v8]
+    question: >
+      Would a 100 nF bypass capacitor on U22, U23 or U24 (alone or all three) bring the 1V8 ramp inside the window, and what else
+      does it change? The same tree is rerun with each option at every power corner and supervisor end.
+    visual:
+      type: asc
+      file: sim/ldo_u23.asc
+    visual_note: "U23 alone with R45, R46 and C97 as on the board; the option changes only the value of C97 (or C96, C99 on the other two)."
+    model: >
+      The hand time of each network (t = tau ln((Vf - VREF) / (Vf - V)), tau = R1 x CBYP) first, then the whole tree with the
+      option applied at the power corners ({data: sim/facts.json#n_cases_opt.value:.0f} cases per option, options.py). The capacitor
+      carries the same tolerance, class and DC-bias bound as the fitted part.
+    inputs:
+      - {text: "LD39200 bypass capacitor and divider relation, Figure 24 conditions", sheet: st-ld39200-datasheet, page: 13}
+      - {text: "DS181 Table 7 ramp time", sheet: amd-ds181-artix7-datasheet, page: 9}
+    corners: [cbyp, tss, vadj, rdiv, temp, sup]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_u23.asc"
+    commands:
+      - "./run --native python3 analysis/32_sequencing/options.py --print"
+    netlist: sim/ldo_u23.cir
+    result:
+      chart:
+        type: bars
+        title: "1V8 ramp over the corners for each bypass option, local-worst board (marker: slowest and fastest)"
+        categories: ["as built", "C97 smaller", "C96 smaller", "C99 smaller", "all three smaller"]
+        category_label: "option"
+        value_axis: {label: "1V8 ramp, 1 % to 90 %", unit: ms}
+        orient: v
+        series:
+          - label: "slowest corner"
+            role: worst
+            kind: marker
+            marker: o
+            values:
+              - {data: "sim/facts.json#opt_base_ramp_1v8_hi_ms.value"}
+              - {data: "sim/facts.json#opt_c97_ramp_1v8_hi_ms.value"}
+              - {data: "sim/facts.json#opt_c96_ramp_1v8_hi_ms.value"}
+              - {data: "sim/facts.json#opt_c99_ramp_1v8_hi_ms.value"}
+              - {data: "sim/facts.json#opt_all3_ramp_1v8_hi_ms.value"}
+          - label: "fastest corner"
+            role: typical
+            kind: marker
+            marker: s
+            values:
+              - {data: "sim/facts.json#opt_base_ramp_1v8_lo_ms.value"}
+              - {data: "sim/facts.json#opt_c97_ramp_1v8_lo_ms.value"}
+              - {data: "sim/facts.json#opt_c96_ramp_1v8_lo_ms.value"}
+              - {data: "sim/facts.json#opt_c99_ramp_1v8_lo_ms.value"}
+              - {data: "sim/facts.json#opt_all3_ramp_1v8_lo_ms.value"}
+        limits:
+          - {value: "sim/facts.json#lim_ramp_hi_ms.value", label: "DS181 limit {v:.0f} ms", source: "amd-ds181-artix7-datasheet p.9"}
+      note: "Only C97 sets a rail with a ramp limit: with C97 at 100 nF the 1V8 ramp is {data: sim/facts.json#opt_c97_ramp_1v8_lo_ms.value:.1f} to {data: sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms on the local-worst board. C96 and C99 change the 5V and 3V3A rise, which have no limit, and leave 1V8 at {data: sim/facts.json#opt_c96_ramp_1v8_hi_ms.value:.1f} ms."
+    moved: "Both option ranges in the chart are on the local-worst board (dividers above their rating), so they bound the rated board. As built the slowest 1V8 ramp is {data: sim/facts.json#opt_base_ramp_1v8_hi_ms.value:.1f} ms on the local-worst board and {row: rail_1v8.worst:.1f} ms on the local-typical board (the survey row's, over the limit). With C97 at 100 nF it falls to {data: sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms on the local-worst board, {expr: data(sim/facts.json#lim_ramp_hi_ms.value) - data(sim/facts.json#opt_c97_ramp_1v8_hi_ms.value):.1f} ms inside the limit; by hand the 90 % time on the local-typical board falls from {data: sim/facts.json#hand_base_u23_t90_slow_local_typ_ms.value:.1f} to {data: sim/facts.json#hand_c97_u23_t90_slow_local_typ_ms.value:.1f} ms (slow corner) and from {data: sim/facts.json#hand_base_u23_t90_fast_local_typ_ms.value:.1f} to {data: sim/facts.json#hand_c97_u23_t90_fast_local_typ_ms.value:.1f} ms (fast corner)."
+    dd_verdict: "C97 at 100 nF closes the gap with {expr: data(sim/facts.json#lim_ramp_hi_ms.value) - data(sim/facts.json#opt_c97_ramp_1v8_hi_ms.value):.1f} ms to spare at the slowest corner; the 1V8 noise corner moves from {data: sim/facts.json#noise_corner_base_hz.value:.1f} Hz to {data: sim/facts.json#noise_corner_c97_hz.value:.1f} Hz, to be checked in analysis 35."
+    changes: "Decision P3: C97 from 470 nF to 100 nF."
+    findings: [P3]
+    no_follow: "The decision and the noise check belong to the change pass and analysis 35."
+
+  - id: u23_startup_dd
+    literal: ["470 nF", "50 ms", "1 %", "90 %"]
+    short: "U23 start-up by hand"
+    kind: deep_dive
+    title: "Deep dive: U23's 1V8 rise by hand and in LTspice at the fast, typical and slow corner"
+    raised_by: [rail_1v8]
+    question: >
+      The bypass capacitor C97 is charged through the upper divider resistor R45, so the output cannot rise faster than the
+      time constant R45 x C97 allows. Does the LTspice rise of U23 alone agree with that hand time at each corner, and where is 90 %?
+    visual:
+      type: formula
+      title: "Hand solution for the LD39200 with a bypass capacitor (C97 across R45, loop holds ADJ on VREF)"
+      equations:
+        - "$C \\frac{dV_{out}}{dt} + \\frac{V_{out} - V_{REF}}{R_1} = \\frac{V_{REF}}{R_2} + I_{ADJ}$"
+        - "$V_{out}(t) = V_f - (V_f - V_{REF})\\,e^{-t/\\tau},\\quad V_f = V_{REF}(1 + R_1/R_2) + I_{ADJ} R_1,\\quad \\tau = R_1 C_{byp}$"
+        - "$t(V) = \\tau \\ln\\frac{V_f - V_{REF}}{V_f - V}$"
+      notes:
+        - "U23: R1 = R45 = {data: sim/facts.json#hand_base_u23_rtop_ohm.value:.0f} ohm; tau = {data: sim/facts.json#hand_base_u23_tau_fast_ms.value:.1f} / {data: sim/facts.json#hand_base_u23_tau_typ_ms.value:.1f} / {data: sim/facts.json#hand_base_u23_tau_slow_ms.value:.1f} ms (fast / typical / slow, local-worst board)"
+        - "90 % of 1V8 by hand, local-typical board (the row's): {data: sim/facts.json#hand_base_u23_t90_fast_local_typ_ms.value:.1f} / {data: sim/facts.json#hand_base_u23_t90_typ_ms.value:.1f} / {data: sim/facts.json#hand_base_u23_t90_slow_local_typ_ms.value:.1f} ms (fast / typical / slow)"
+        - "90 % by hand, local-worst board (dividers above their rating, the LTspice runs' board, not judged): {data: sim/facts.json#hand_base_u23_t90_fast_ms.value:.1f} / {data: sim/facts.json#hand_base_u23_t90_slow_ms.value:.1f} ms (fast / slow)"
+    visual2:
+      type: asc
+      file: sim/ldo_u23.asc
+    visual_note: "Top: the equations the hand time comes from. Bottom: the LTspice circuit run for the same regulator alone (U23, R45, R46, C97)."
+    model: >
+      The hand time of startup.py (one equation, three capacitances) against LTspice runs of U23 alone with the same R45, R46 and
+      C97 at their fast, typical and slow corners (every sign of the resistors, the reference and the ADJ current; C97 from the
+      bounded minimum to its maximum).
+    inputs:
+      - {text: "LD39200 VADJ 0.5 V, IADJ 100 nA typical (no maximum on the sheet)", sheet: st-ld39200-datasheet, page: 6}
+      - {text: "LD39200 reference start-up fitted from Figure 23", sheet: st-ld39200-datasheet, page: 13}
+      - {text: "C97 CL05A474 470 nF X5R, DC-bias bounded", sheet: dk-cl05a474kp5nnnc, page: 2}
+    corners: [vadj, iadj, rdiv, cbyp, temp]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_u23.asc"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/startup.py"
+    netlist: sim/ldo_u23.cir
+    result:
+      chart:
+        title: "U23 output from enable at the three corners, and 90 % time by hand and in LTspice"
+        cols: 2
+        widths: [1.5, 1]
+        panels:
+          - type: waveform
+            title: "LTspice rise of 1V8 (U23 alone)"
+            samples:
+              x: {data: "sim/startup.json#board.U23.*.trace_t_ms"}
+              y: {data: "sim/startup.json#board.U23.*.trace_v"}
+            step_labels: ["fast corner", "typical corner", "slow corner"]
+            colour: by_step
+            x: {label: "time from enable", unit: ms}
+            y: {label: "1V8 output", unit: V}
+            check: {value: "sim/startup.json#board.U23.*.v_end", tol: 0.02}
+            legend: true
+          - type: bars
+            title: "Time to 90 % of 1V8 (the LTspice runs and the local-worst hand time are on the local-worst board)"
+            categories: ["fast", "typical", "slow"]
+            value_axis: {label: "time to 90 %", unit: ms}
+            orient: v
+            series:
+              - label: "by hand, local-typical board (the row's)"
+                role: typical
+                kind: bar
+                values:
+                  - {data: "sim/facts.json#hand_base_u23_t90_fast_local_typ_ms.value"}
+                  - {data: "sim/facts.json#hand_base_u23_t90_typ_ms.value"}
+                  - {data: "sim/facts.json#hand_base_u23_t90_slow_local_typ_ms.value"}
+              - label: "by hand, local-worst board (not judged)"
+                role: other
+                kind: bar
+                values:
+                  - {data: "sim/facts.json#hand_base_u23_t90_fast_ms.value"}
+                  - {data: "sim/facts.json#hand_base_u23_t90_typ_ms.value"}
+                  - {data: "sim/facts.json#hand_base_u23_t90_slow_ms.value"}
+              - label: "LTspice, local-worst board"
+                role: worst
+                kind: bar
+                values: {data: "sim/startup.json#board.U23.*.t90_ms"}
+            limits:
+              - {value: "sim/facts.json#lim_ramp_hi_ms.value", label: "ramp limit {v:.0f} ms (from 1 % to 90 %)", source: "amd-ds181-artix7-datasheet p.9"}
+      note: "On the local-typical board (the row's) the slow corner reaches 90 % at {data: sim/facts.json#hand_base_u23_t90_slow_local_typ_ms.value:.1f} ms by hand and the fast corner at {data: sim/facts.json#hand_base_u23_t90_fast_local_typ_ms.value:.1f} ms. The LTspice runs are on the local-worst board (dividers above their rating): the slow corner reaches 90 % at {data: sim/startup.json#board.U23.slow.t90_ms:.1f} ms against {data: sim/facts.json#hand_base_u23_t90_slow_ms.value:.1f} ms by hand on that board; typical {data: sim/startup.json#board.U23.typ.t90_ms:.1f} and {data: sim/facts.json#hand_base_u23_t90_typ_ms.value:.1f} ms."
+    moved: "On the same (local-worst) board the hand time and LTspice agree within {expr: abs(data(sim/startup.json#board.U23.slow.t90_ms) - data(sim/facts.json#hand_base_u23_t90_slow_ms.value)):.1f} ms at the slow corner; this checks the model, it does not change the row."
+    dd_verdict: "The rise is set by R45 x C97, so the slow corner on the local-typical board ({data: sim/facts.json#hand_base_u23_t90_slow_local_typ_ms.value:.1f} ms to 90 % by hand) is past the limit's 50 ms even before the 1 % start offset; the row's {row: rail_1v8.worst:.1f} ms is the same mechanism with the tolerances of the tree."
+    findings: [P3]
+    no_follow: "A check of the model; the decision is on the C97 card."
+
+  - id: fig24_anchor_dd
+    literal: ["56.7 ms", "10 kohm", "3.3 V", "470 nF", "56 kohm", "90 %", "1 ms"]
+    short: "Model against Figure 24"
+    kind: deep_dive
+    title: "Deep dive: the bypass-capacitor model against the LD39200 datasheet's Figure 24"
+    raised_by: [rail_1v8]
+    question: >
+      Figure 24 of the LD39200 sheet is the vendor's only start-up curve with a bypass capacitor. Does the model that predicts
+      the 1V8 ramp reproduce it when run with the sheet's own divider and capacitor?
+    visual:
+      type: asc
+      file: sim/ldo_fig24.asc
+    visual_note: "The model run for the datasheet's example: R1 = 56 kohm, R2 = 10 kohm, CBYP 470 nF, 3.3 V output."
+    model: "The same LD39ADJ behavioural model as U23, with the divider and capacitor of Figure 24 (ldo_fig24.cir); the figure is read from ld39200_fig24.csv and compared point by point and at 90 %."
+    inputs:
+      - {text: "LD39200 Figure 24 start-up with bypass capacitor and its noise-test divider", sheet: st-ld39200-datasheet, page: 13}
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_fig24.asc"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/startup.py"
+      - "./run --native python3 analysis/32_sequencing/read_fig24.py"
+    netlist: sim/ldo_fig24.cir
+    result:
+      chart:
+        type: xy
+        title: "Figure 24 of the datasheet and the model"
+        x: {label: time, unit: ms}
+        y: {label: "output", unit: V}
+        series:
+          - {x: {csv: ld39200_fig24.csv, col: t_ms}, y: {csv: ld39200_fig24.csv, col: vout_v}, label: "datasheet Figure 24 (read points)", style: both, colour: other}
+          - {x: {data: "sim/startup.json#fig24.trace_t_ms"}, y: {data: "sim/startup.json#fig24.trace_v"}, label: "model", colour: typical}
+        marks:
+          - {role: worst, x: {data: "sim/facts.json#fig24_hand_ms.value"}, y: {expr: "0.9*data(sim/startup.json#fig24.v_end)"}, label: "90 % by hand {x:.1f} ms", offset: [-90, -30]}
+      table:
+        headers: ["Anchor", "Time to 90 %", "Difference from the figure"]
+        rows:
+          - ["Figure 24 of the datasheet (read from the curve)", "{data: sim/facts.json#fig24_figure_ms.value:.2f} ms", "-"]
+          - ["Hand equation (tau = R1 x CBYP)", "{data: sim/facts.json#fig24_hand_ms.value:.2f} ms", "{expr: data(sim/facts.json#fig24_hand_ms.value) - data(sim/facts.json#fig24_figure_ms.value):+.2f} ms"]
+          - ["LTspice model", "{data: sim/facts.json#fig24_model_ms.value:.2f} ms", "{expr: data(sim/facts.json#fig24_model_ms.value) - data(sim/facts.json#fig24_figure_ms.value):+.2f} ms"]
+        note: "Anchor and validity range: the model reproduces the one vendor curve with a bypass capacitor. It is not validated over the corners; 12 V applied in about 1 ms, one 12 V level, typical loads and behavioural bucks bound its range."
+      note: "Figure 24 reaches 90 % at {data: sim/facts.json#fig24_figure_ms.value:.1f} ms; the model at {data: sim/facts.json#fig24_model_ms.value:.1f} ms and the hand equation at {data: sim/facts.json#fig24_hand_ms.value:.1f} ms; rms difference over the curve {data: sim/facts.json#fig24_rms_mv.value:.0f} mV."
+    moved: "The model reproduces the vendor curve within {expr: abs(data(sim/facts.json#fig24_model_ms.value) - data(sim/facts.json#fig24_figure_ms.value)):.2f} ms at 90 %. This is the anchor of the 1V8 ramp numbers; it is a reproduction of one curve, not a validation over the corners."
+    dd_verdict: "The model is believable for the rise time as a function of R and C; the part spread (no figure on the sheet) stays an assumption."
+    findings: [P3]
+    no_follow: "A model check; no further question."
+
+  - id: ramp_3v3d
+    literal: ["0.2 ms", "3.5 A", "0.18 ms", "1 %", "3.3 V", "90 %"]
+    short: "3V3D ramp, U25 current"
+    kind: survey
+    title: "3V3D (VCCO) ramp time against DS181 Table 7 and the current U25 must give"
+    rows: [rail_3v3d, u25_current]
+    question: >
+      U25 is a fixed-output LD39200 with no ADJ pin, so no bypass capacitor slows its start. Its own start-up (Figure 23, 0.18 ms to
+      90 %) then sets the 3V3D ramp, which DS181 Table 7 wants at least 0.2 ms from 1 % to 90 %. Does the ramp reach 0.2 ms, and can
+      U25 give the current that Figure 23's slope asks of it into the board's capacitance (3.5 A short-circuit current)?
+    visual:
+      type: asc
+      file: sim/ldo_fig23.asc
+    visual_note: "The model of U25 run at Figure 23's own conditions (fixed 3.3 V output). The board's 3V3D capacitance and load are added in the tree runs."
+    model: >
+      The tree model carries U25 as the LD39200 fitted to Figure 23 (td, tau of the reference); no spread is published, so every
+      corner has the same start-up and the ramp varies only through the loading by capacitance. The fit is a reproduction of one
+      curve, not an independent check. The current is the steepest slope of each run into that run's own capacitance plus the 3V3D load.
+    inputs:
+      - {text: "DS181 Table 7: ramp time at least 0.2 ms", sheet: amd-ds181-artix7-datasheet, page: 9}
+      - {text: "LD39200 start-up curve, Figure 23", sheet: st-ld39200-datasheet, page: 13}
+      - {text: "LD39200 short-circuit current 3.5 A typical (no minimum on the sheet)", sheet: st-ld39200-datasheet, page: 7}
+    corners: [ld_t90, tss, capk, loads, sup]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_fig23.asc"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/startup.py"
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    netlist: sim/ldo_fig23.cir
+    result:
+      chart:
+        title: "Figure 23 against the model, the 3V3D ramp (worst case and typical case of the survey) and the two rows against their limits"
+        cols: 2
+        panels:
+          - type: xy
+            title: "LD39200 start-up, Figure 23 and the model"
+            x: {label: time, unit: ms, range: [0, 0.4]}
+            y: {label: "3.3 V output", unit: V}
+            series:
+              - {x: {csv: ld39200_fig23.csv, col: t_us, scale: 0.001}, y: {csv: ld39200_fig23.csv, col: vout_v}, label: "datasheet Figure 23 (read points)", style: both, colour: other}
+              - {x: {data: "sim/startup.json#fig23.trace_t_ms"}, y: {data: "sim/startup.json#fig23.trace_v"}, label: "model", colour: typical}
+          - type: xy
+            title: "3V3D, worst case ramp, 1 % to 90 % of nominal"
+            x: {label: "time after 12 V is applied", unit: ms}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.t7_3v3d_fast.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.t7_3v3d_fast.cases.worst.v3v3d"}, label: "worst, {data: sim/survey_traces.json#traces.t7_3v3d_fast.cases.worst.case}", colour: worst}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.t7_3v3d_fast.cases.worst.measured.t01_ms"}, y: {expr: "0.01*data(sim/survey_traces.json#traces.t7_3v3d_fast.cases.worst.measured.nominal_v)"}, label: "worst 1 %: {x:.4g} ms", offset: [30, 12]}
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.t7_3v3d_fast.cases.worst.measured.t90_nom_ms"}, y: {expr: "0.9*data(sim/survey_traces.json#traces.t7_3v3d_fast.cases.worst.measured.nominal_v)"}, label: "worst 90 %: {x:.4g} ms", offset: [-20, -70]}
+            limits:
+              - {value: {expr: "data(sim/survey_traces.json#traces.t7_3v3d_fast.cases.worst.measured.t01_ms) + row(rail_3v3d.limit_val)"}, axis: x, label: "earliest allowed 90 %: {v:.3f} ms", style: dashed}
+          - type: bars
+            title: "3V3D ramp, 1 % to 90 %"
+            rows: [rail_3v3d]
+            labels: ["3V3D ramp (limit: at least 0.2 ms)"]
+            orient: v
+          - type: bars
+            title: "U25 current"
+            rows: [u25_current]
+            labels: ["U25 current (limit: 3.5 A)"]
+            orient: v
+      note: "The ramp is {row: rail_3v3d.typ:.3f} ms typical and {row: rail_3v3d.worst:.3f} ms worst, {expr: -row(rail_3v3d.margin):.3f} ms ({expr: -row(rail_3v3d.margin_rel):.0f} %) under the minimum. U25 gives {row: u25_current.typ:.2f} A typical and {row: u25_current.worst:.2f} A worst against the limit, {row: u25_current.margin:.2f} A ({expr: row(u25_current.margin_rel):.0f} %) to spare, so Figure 23 transfers to the board with little room."
+    changes: "Accept and measure 3V3D at the first power-up, or use an adjustable regulator with a bypass capacitor as on 1V8 (the user's decision, P23)."
+    findings: [P23]
+    deep: u25_fig23_dd
+
+  - id: u25_fig23_dd
+    literal: ["3.5 A", "0.2 ms", "1 %", "90 %"]
+    short: "3V3D ramp by hand"
+    kind: deep_dive
+    title: "Deep dive: the 3V3D ramp and U25's current by hand, from Figure 23 and the board capacitance"
+    raised_by: [rail_3v3d, u25_current]
+    question: >
+      The ramp is set by Figure 23's own start-up. By hand: what ramp does the fit give, and what current does U25 need to follow it
+      into the minimum, typical and maximum capacitance, with and without the FPGA's power-on current?
+    visual:
+      type: formula
+      title: "3V3D by hand"
+      equations:
+        - "$t_{ramp} = t_{90} - t_{01},\\quad I_{cap} = C\\,\\frac{dV}{dt},\\quad I_{needed} = I_{cap} + I_{load}$"
+        - "$I_{available} = I_{SC} - I_{load}\\quad(\\text{the sheet gives } I_{SC} = 3.5\\ A\\ \\text{typical only})$"
+      notes:
+        - "Figure 23 fit: 1 % at {data: sim/timing.json#ramp_3v3d.cases.typ.t01_ms:.4f} ms, 90 % at {data: sim/timing.json#ramp_3v3d.cases.typ.t90_ms:.3f} ms, ramp {data: sim/timing.json#ramp_3v3d.cases.typ.ramp_ms:.3f} ms"
+        - "3V3D capacitance {data: sim/timing.json#ramp_3v3d.cases.min.c_uF:.1f} / {data: sim/timing.json#ramp_3v3d.cases.typ.c_uF:.1f} / {data: sim/timing.json#ramp_3v3d.cases.max.c_uF:.1f} uF (minimum / typical / maximum), load {data: sim/timing.json#ramp_3v3d.cases.typ.load_a:.3f} A, {data: sim/timing.json#ramp_3v3d.cases.typ_pon.load_a:.3f} A with the FPGA power-on current"
+    visual2:
+      type: asc
+      file: sim/ldo_fig23.asc
+    visual_note: "Top: the arithmetic. Bottom: the circuit the Figure 23 fit is run in."
+    model: "The hand engine of timing.py (ramp_3v3d) for six cases (three capacitances, with and without the power-on load), beside the tree model's own range of the same ramp."
+    inputs:
+      - {text: "LD39200 Figure 23 (0.18 ms to 90 %)", sheet: st-ld39200-datasheet, page: 13}
+      - {text: "LD39200 short-circuit current 3.5 A typical", sheet: st-ld39200-datasheet, page: 7}
+      - {text: "FPGA power-on current, Table 6 (XC7A100T)", sheet: amd-ds181-artix7-datasheet, page: 8}
+    corners: [ld_t90, capk, loads]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/timing.py --show"
+    netlist: sim/ldo_fig23.cir
+    result:
+      chart:
+        title: "By-hand ramp and capacitor current for six cases"
+        cols: 2
+        panels:
+          - type: bars
+            title: "3V3D ramp by hand"
+            categories: ["min C", "min C, power-on", "typ C", "typ C, power-on", "max C", "max C, power-on"]
+            value_axis: {label: "ramp, 1 % to 90 %", unit: ms}
+            orient: v
+            series:
+              - label: "by hand"
+                role: typical
+                kind: marker
+                marker: s
+                values: {data: "sim/timing.json#ramp_3v3d.cases.*.ramp_ms"}
+            limits:
+              - {row: rail_3v3d, label: "DS181 minimum {text} {unit}"}
+          - type: bars
+            title: "Current into the capacitor and what U25 can give"
+            categories: ["min C", "min C, power-on", "typ C", "typ C, power-on", "max C", "max C, power-on"]
+            value_axis: {label: current, unit: A}
+            orient: v
+            series:
+              - label: "needed to follow Figure 23"
+                role: worst
+                kind: marker
+                marker: o
+                values: {data: "sim/timing.json#ramp_3v3d.cases.*.i_cap_peak_a"}
+              - label: "available (3.5 A less the load)"
+                role: typical
+                kind: marker
+                marker: s
+                values: {data: "sim/timing.json#ramp_3v3d.cases.*.i_avail_a"}
+      note: "By hand the ramp is {data: sim/timing.json#ramp_3v3d.cases.typ.ramp_ms:.3f} ms in every case, against {data: sim/facts.json#ramp_3v3d_none_lo_ms.value:.3f} to {data: sim/facts.json#ramp_3v3d_none_hi_ms.value:.3f} ms in the tree. With the typical capacitance Figure 23's slope would need {data: sim/timing.json#ramp_3v3d.cases.typ.i_cap_peak_a:.2f} A at its steepest point against {data: sim/timing.json#ramp_3v3d.cases.typ.i_avail_a:.2f} A available, and {data: sim/timing.json#ramp_3v3d.cases.max.i_cap_peak_a:.2f} A with the maximum capacitance: the regulator would limit current for {data: sim/timing.json#ramp_3v3d.cases.max.t_ilim_binds_ms:.3f} ms."
+    moved: "The hand ramp {data: sim/timing.json#ramp_3v3d.cases.typ.ramp_ms:.3f} ms is {expr: row(rail_3v3d.limit_val) - data(sim/timing.json#ramp_3v3d.cases.typ.ramp_ms):.3f} ms under the minimum, as the tree's {row: rail_3v3d.typ:.3f} ms. Current limiting would slow the ramp by at most {data: sim/facts.json#ramp_3v3d_max_tilim_ms.value:.3f} ms."
+    dd_verdict: "Both calculations leave 3V3D under 0.2 ms at every corner; the tree's U25 current ({row: u25_current.worst:.2f} A) and the hand peak of the fit ({data: sim/timing.json#ramp_3v3d.cases.max.i_cap_peak_a:.2f} A at the maximum capacitance) differ in definition (the tree takes the steepest slope of its own run, the hand number the peak of the fit), and the sheet gives no spread, so a scope reading settles the real ramp."
+    findings: [P23]
+    no_follow: "The decision is P23's; a scope capture at bring-up settles the real ramp."
+
+  # ============================================================================================ buck start-up anchors
+  - id: buck_startup
+    literal: ["5.4 ms"]
+    short: "Buck start-up overshoot"
+    kind: survey
+    title: "Start-up overshoot of U17, U18, U19 (LMR51420 with L5, L6, L7) from analysis 31's averaged models"
+    rows: [u17_startup, u18_startup, u19_startup]
+    question: >
+      Each LMR51420 buck rises under its own soft start. Does the output overshoot at the end of the soft start past the lowest
+      rating of the loads on it, across the 3.2, 4.0 and 5.4 ms soft-start times?
+    visual:
+      type: asc
+      file: ../31_power/sim/sv_buck_u17_step.asc
+    visual_note: "U17 with L5, R32, R33 and its derated output capacitance, in analysis 31's averaged peak-current-mode model; U18 and U19 are the same circuit with L6, R34, R35 and L7, R36, R37."
+    model: >
+      Analysis 31's start-up runs of the averaged models (sim/survey_anchors.json) at the three soft-start times; the overshoot of
+      each output above its final value is taken at every tSS and the worst is the row.
+    inputs:
+      - {text: "LMR51420 soft start 3.2 / 4.0 / 5.4 ms and UVLO", sheet: ti-lmr51420-datasheet, page: 5}
+      - {text: "LMR51420 Figure 9-4: start-up with the default soft start", sheet: ti-lmr51420-datasheet, page: 20}
+    corners: [tss, tssk]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/survey.py --anchors"
+    result:
+      chart:
+        type: bars
+        title: "Start-up overshoot of each buck against the headroom of its rail (percent of the final value)"
+        rows: [u17_startup, u18_startup, u19_startup]
+        labels: ["U17, 1V0", "U18, 3V8", "U19, 5V6"]
+        orient: h
+      note: "The overshoot is {row: u17_startup.worst:.2f} % on 1V0, {row: u18_startup.worst:.2f} % on 3V8 and {row: u19_startup.worst:.2f} % on 5V6; the least headroom left is {expr: min(row(u17_startup.margin), row(u18_startup.margin), row(u19_startup.margin)):.1f} points (1V0, whose smallest rating is the FPGA's)."
+    changes: "None."
+    no_follow: "All three meet; the tree's own buck overshoot is on the rails card."
+
+  # ============================================================================================ U21 (10V)
+  - id: u21_regulator
+    literal: ["10 nF", "0.3 V", "+0.3 V", "0.3 ms", "10 %", "90 %"]
+    short: "U21 start, reverse"
+    kind: survey
+    title: "U21 (TPS7A4901, 10V): soft start against Figure 20, and OUT above IN at 12 V removal"
+    rows: [u21_softstart, u21_reverse]
+    question: >
+      Does the soft-start model of U21 (C95 10 nF, R306, R307, C309) reproduce Figure 20 of its sheet, and when 12 V is removed
+      and 10V is held up by its capacitors, how far does OUT stay above IN against the +0.3 V the sheet allows?
+    visual:
+      type: kicad
+      file: build/crops/u21.png
+    visual2:
+      type: asc
+      file: sim/tps_u21.asc
+    visual_note: "Top: U21 and its soft-start and divider parts as on the power sheet. Bottom: the circuit simulated for the soft-start check (U21, R306, R307, C309, C95 at Figure 20's conditions)."
+    model: >
+      The TPS7A4901 model of the tree (reference ramped exponentially with tau fitted to Figure 20, scaled with C95), first run at
+      Figure 20's own conditions and compared with the figure and with analysis 31's U21 model; then the tree at 12 V removal for
+      OUT minus IN. The sheet draws no body diode and states no reverse current, so the model of record has no reverse path.
+    inputs:
+      - {text: "TPS7A4901 soft start Figure 20; equation 1 for tSS", sheet: ti-tps7a49-datasheet, page: 10}
+      - {text: "TPS7A4901 OUT to IN limit -36 to +0.3 V", sheet: ti-tps7a49-datasheet, page: 5}
+    corners: [tssk, u21_body, temp, capk, sup, u39]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/tps_u21.asc"
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    netlist: sim/tps_u21.cir
+    result:
+      chart:
+        title: "Soft start: model against the figure; OUT above IN at removal, trace and row"
+        cols: 3
+        panels:
+          - type: bars
+            title: "U21 10 % to 90 % ramp"
+            categories: ["sheet, Figure 20", "model at Figure 20", "board tree (typical)", "analysis 31 model"]
+            value_axis: {label: ramp, unit: ms}
+            orient: v
+            series:
+              - label: ramp
+                role: typical
+                kind: bar
+                values:
+                  - {data: "sim/survey.json#anchors.u21.sheet_fig20_ramp_10_90_ms"}
+                  - {data: "sim/survey.json#anchors.u21.model_fig20_ramp_ms"}
+                  - {data: "sim/survey.json#anchors.u21.tree_ramp_ms.typ"}
+                  - {data: "sim/survey.json#anchors.u21.model31_ramp_ms.typ"}
+          - type: bars
+            title: "OUT above IN at 12 V removal"
+            rows: [u21_reverse]
+            labels: ["OUT minus IN (limit +0.3 V)"]
+            orient: v
+          - type: xy
+            title: "10V against 12 V + 0.3 V at 12 V removal (worst case)"
+            x: {label: "time after 12 V is removed", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.d10v_over_12v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d10v_over_12v.cases.worst.v10"}, label: "10V (OUT)", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.d10v_over_12v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d10v_over_12v.cases.worst.v12", offset: 0.3}, label: "limit: 12 V + 0.3 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.d10v_over_12v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d10v_over_12v.cases.worst.v12"}, label: "12 V (IN)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.d10v_over_12v.cases.worst.measured.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d10v_over_12v.cases.worst.measured.v_drv"}, label: "worst: {y:.2f} V at {x:.1f} ms", offset: [-70, -45]}
+      note: "At Figure 20's conditions the model ramps in {data: sim/survey.json#anchors.u21.model_fig20_ramp_ms:.2f} ms against the figure's {data: sim/survey.json#anchors.u21.sheet_fig20_ramp_10_90_ms:.2f} ms, a difference of {row: u21_softstart.worst:.2f} ms against the {row: u21_softstart.limit_val:.1f} ms agreement criterion (the two readings of the figure are good to plus or minus 0.3 ms each). At removal OUT stays {row: u21_reverse.typ:.2f} V above IN typical and {row: u21_reverse.worst:.2f} V worst, {expr: -row(u21_reverse.margin):.2f} V past the limit."
+    changes: "A reverse diode OUT to IN, a bleed on 10V, or a question to TI are the options in P39; the user decides."
+    findings: [P39]
+    deep: u21_body_dd
+
+  - id: u21_body_dd
+    literal: ["0.3 V", "0.3 ohm", "1 mA"]
+    short: "U21 body-diode case"
+    kind: deep_dive
+    title: "Deep dive: U21 with an assumed body diode OUT to IN"
+    raised_by: [u21_reverse]
+    question: >
+      The sheet shows only a pass device between IN and OUT. If a body diode existed, OUT could not stay more than a diode drop above
+      IN, but current would flow back into 12 V. How far above IN does OUT stay, and what current and charge flow?
+    visual:
+      type: asc
+      file: sim/powerup_asbuilt.asc
+      y_window: [3696, 4176]
+    visual_note: "U21 in the tree: C95 and R306 set the reference, C309 across R306, the 10V capacitor and its load. The body diode is added to the netlist for the u21body cases (Is 10 pA, Rs 0.3 ohm, assumed)."
+    model: "The tree with and without a diode OUT to IN (seqdata.U21_BODY, assumed), at the ambient range, 25 C nominal and the wall-switch-off cases."
+    inputs:
+      - {text: "TPS7A4901 OUT to IN limit; the sheet draws a pass device only (p.12)", sheet: ti-tps7a49-datasheet, page: 12}
+      - {text: "TPS7A4901 absolute maximum table", sheet: ti-tps7a49-datasheet, page: 5}
+    corners: [u21_body, adapter, temp, capk, sup]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "OUT above IN, with no reverse path and with an assumed body diode"
+        cols: 2
+        panels:
+          - type: bars
+            title: "OUT minus IN at 12 V removal"
+            categories: ["no reverse path (model of record)", "body diode (assumed)"]
+            value_axis: {label: "OUT minus IN", unit: V}
+            orient: v
+            series:
+              - label: "worst case"
+                role: worst
+                kind: marker
+                marker: o
+                values:
+                  - {row: u21_reverse.worst}
+                  - {data: "sim/survey.json#rows.u21_body.d10v_over_12v_down_max_v"}
+            limits:
+              - {row: u21_reverse, label: "limit {text} {unit}"}
+          - type: bars
+            title: "Current into 12 V through the diode"
+            categories: ["peak (nominal parts, 25 C)"]
+            value_axis: {label: current, unit: mA}
+            orient: v
+            series:
+              - {label: "peak current", role: worst, kind: bar, values: {data: "sim/survey.json#rows.u21_body.peak_ma"}}
+      note: "With a body diode OUT stays at most {data: sim/survey.json#rows.u21_body.d10v_over_12v_down_max_v:.2f} V above IN, but {data: sim/survey.json#rows.u21_body.peak_ma:.0f} mA flow into 12 V at the peak, {data: sim/survey.json#rows.u21_body.charge_uc:.0f} uC in all (ambient range), and more than 1 mA for up to {data: sim/survey.json#rows.u21_body.t_over_1ma_ms:.1f} ms with the adapter switched off at the wall."
+    moved: "Without a reverse path OUT is {row: u21_reverse.worst:.2f} V above IN; with a body diode {data: sim/survey.json#rows.u21_body.d10v_over_12v_down_max_v:.2f} V, {expr: data(sim/survey.json#rows.u21_body.d10v_over_12v_down_max_v) - row(u21_reverse.limit_val):.2f} V over the limit, with a current the sheet does not rate."
+    dd_verdict: "The status of the row stays Gap: the sheet states neither a reverse current nor a diode, so the pass-through current of {data: sim/survey.json#rows.u21_body.peak_ma:.0f} mA cannot be judged. The question to TI is in finding P39."
+    findings: [P39]
+    no_follow: "Needs a vendor answer; no further simulation settles it."
+
+  # ============================================================================================ LD39200 ADJ at removal
+  - id: adj_removal
+    literal: ["0.3 V", "-0.3 V"]
+    short: "ADJ pins at removal"
+    kind: survey
+    title: "U22, U23, U24 (LD39200) ADJ pins below ground at 12 V removal against -0.3 V"
+    rows: [u22_adj, u23_adj, u24_adj]
+    question: >
+      When 12 V is removed the output of each adjustable LD39200 falls and its bypass capacitor (C96, C97, C99, OUT to ADJ)
+      pulls ADJ below ground. Does ADJ stay above the -0.3 V absolute minimum?
+    visual:
+      type: kicad
+      file: build/crops/ldo_trio.png
+    visual2:
+      type: asc
+      file: sim/ldo_u23.asc
+    visual_note: "Top: the three regulators with their dividers and bypass capacitors on the power sheet. Bottom: the model of one of them (U23 with R45, R46, C97) and the diode DadjU23 that stands for the pin's protection (assumed); the whole tree is powerup_asbuilt.asc."
+    model: >
+      The tree at 12 V removal with the ADJ pin clamped by an assumed ESD diode (the sheet shows none, so the excursion without it
+      is larger: deep dive). The minimum ADJ voltage is the worst over the corner set.
+    inputs:
+      - {text: "LD39200 VADJ absolute maximum -0.3 to 2 V", sheet: st-ld39200-datasheet, page: 5}
+      - {text: "LD39200 reference 0.5 V, IADJ", sheet: st-ld39200-datasheet, page: 6}
+    corners: [cbyp, rdiv, capk, sup, u39, adapter]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_asbuilt.asc"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/powerup.py --jobs 3"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "ADJ of U22, U23 and U24 at 12 V removal (worst case of the survey, assumed protection diode in the tree) and the time spent below -0.3 V"
+        cols: 2
+        panels:
+          - type: waveform
+            title: "U22 (5V): ADJ at 12 V removal (worst case)"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.adj_u22.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.adj_u22.cases.*.adj22"}
+            x: {label: "time after 12 V is removed", unit: ms, zero: 150}
+            y: {label: "ADJ voltage", unit: V}
+            highlight:
+              worst: {index: 0, label: "worst, {data: sim/survey_traces.json#traces.adj_u22.cases.worst.case}: dip {v:.3f} V", value: {data: "sim/survey_traces.json#traces.adj_u22.cases.*.measured.min_v"}}
+            mark: dip
+            check: {value: {data: "sim/survey_traces.json#traces.adj_u22.cases.*.measured.min_v"}, tol: 0.005}
+            limits:
+              - {row: u22_adj, label: "absolute minimum {text} {unit}"}
+          - type: waveform
+            title: "U23 (1V8): ADJ at 12 V removal (worst case)"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.adj_u23.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.adj_u23.cases.*.adj23"}
+            x: {label: "time after 12 V is removed", unit: ms, zero: 150}
+            y: {label: "ADJ voltage", unit: V}
+            highlight:
+              worst: {index: 0, label: "worst, {data: sim/survey_traces.json#traces.adj_u23.cases.worst.case}: dip {v:.3f} V", value: {data: "sim/survey_traces.json#traces.adj_u23.cases.*.measured.min_v"}}
+            mark: dip
+            check: {value: {data: "sim/survey_traces.json#traces.adj_u23.cases.*.measured.min_v"}, tol: 0.005}
+            limits:
+              - {row: u23_adj, label: "absolute minimum {text} {unit}"}
+          - type: waveform
+            title: "U24 (3V3A): ADJ at 12 V removal (worst case)"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.adj_u24.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.adj_u24.cases.*.adj24"}
+            x: {label: "time after 12 V is removed", unit: ms, zero: 150}
+            y: {label: "ADJ voltage", unit: V}
+            highlight:
+              worst: {index: 0, label: "worst, {data: sim/survey_traces.json#traces.adj_u24.cases.worst.case}: dip {v:.3f} V", value: {data: "sim/survey_traces.json#traces.adj_u24.cases.*.measured.min_v"}}
+            mark: dip
+            check: {value: {data: "sim/survey_traces.json#traces.adj_u24.cases.*.measured.min_v"}, tol: 0.005}
+            limits:
+              - {row: u24_adj, label: "absolute minimum {text} {unit}"}
+          - type: bars
+            title: "Time below the limit"
+            categories: ["U22", "U23", "U24"]
+            value_axis: {label: "time below -0.3 V", unit: ms}
+            orient: v
+            series:
+              - label: "worst case"
+                role: worst
+                kind: bar
+                values:
+                  - {data: "sim/facts.json#adj_u22_below_us.value", scale: 0.001}
+                  - {data: "sim/facts.json#adj_u23_below_us.value", scale: 0.001}
+                  - {data: "sim/facts.json#adj_u24_below_us.value", scale: 0.001}
+      note: "ADJ falls to {row: u22_adj.worst:.2f} V (U22), {row: u23_adj.worst:.2f} V (U23) and {row: u24_adj.worst:.2f} V (U24), up to {expr: -min(row(u22_adj.margin), row(u23_adj.margin), row(u24_adj.margin)):.2f} V past the limit, for up to {expr: max(data(sim/facts.json#adj_u22_below_us.value), data(sim/facts.json#adj_u23_below_us.value), data(sim/facts.json#adj_u24_below_us.value))/1000:.1f} ms, through an assumed protection diode carrying up to {expr: max(data(sim/facts.json#adj_u22_clamp_ma.value), data(sim/facts.json#adj_u23_clamp_ma.value), data(sim/facts.json#adj_u24_clamp_ma.value)):.2f} mA."
+    changes: "Ask ST whether ADJ is clamped; a Schottky from ground to each ADJ, or a smaller bypass capacitor, are the options in P27."
+    findings: [P27]
+    deep: adj_clamp_dd
+
+  - id: adj_clamp_dd
+    literal: ["-0.3 V"]
+    short: "ADJ with and without a clamp"
+    kind: deep_dive
+    title: "Deep dive: how far ADJ would fall with no clamp, and the current an assumed clamp carries"
+    raised_by: [u22_adj, u23_adj, u24_adj]
+    question: >
+      The sheet shows no diode on ADJ. If there is none, the bypass capacitor drives ADJ down by the full fall of the output. How far
+      below ground would ADJ go, and what current does the assumed protection diode carry?
+    visual:
+      type: formula
+      title: "ADJ at removal: the capacitor couples the fall of OUT into ADJ"
+      equations:
+        - "$\\Delta V_{ADJ} \\approx -\\frac{dV_{out}}{dt}\\, R_1 C_{byp} \\quad(\\text{no clamp: } V_{ADJ} = V_{REF} - \\Delta V_{out}\\ \\text{while the capacitor holds its charge})$"
+        - "$I_{clamp} \\approx C_{byp}\\,\\frac{dV_{out}}{dt}\\quad(\\text{when a diode holds ADJ a diode drop below ground})$"
+      notes:
+        - "Output fall rates: U22 {data: sim/timing.json#adj_below_gnd.regs.U22.fall_v_per_ms:.1f} V/ms, U23 {data: sim/timing.json#adj_below_gnd.regs.U23.fall_v_per_ms:.2f} V/ms, U24 {data: sim/timing.json#adj_below_gnd.regs.U24.fall_v_per_ms:.2f} V/ms; all three bypass capacitors {data: sim/timing.json#adj_below_gnd.regs.U22.cbyp_nF:.0f} nF."
+    visual2:
+      type: asc
+      file: sim/powerup_asbuilt.asc
+      y_window: [4576, 5104]
+    visual_note: "Top: the relation used (timing.py adj_below_gnd). Bottom: U22 with R43, R44, C96 in the tree."
+    model: "The hand relation of timing.py with the output fall rate read from the tree, against the tree's own minimum with the assumed diode."
+    inputs:
+      - {text: "LD39200 VADJ absolute minimum -0.3 V; no ADJ diode drawn", sheet: st-ld39200-datasheet, page: 5}
+    corners: [cbyp, capk, adapter]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/timing.py"
+    result:
+      chart:
+        type: bars
+        title: "Lowest ADJ voltage with no clamp (hand) and with the assumed diode (tree)"
+        categories: ["U22", "U23", "U24"]
+        value_axis: {label: "lowest ADJ voltage", unit: V}
+        orient: v
+        series:
+          - label: "no clamp (hand)"
+            role: worst
+            kind: marker
+            marker: o
+            values: {data: "sim/timing.json#adj_below_gnd.regs.*.vadj_min_noclamp_v"}
+          - label: "assumed diode (tree)"
+            role: typical
+            kind: marker
+            marker: s
+            values:
+              - {row: u22_adj.worst}
+              - {row: u23_adj.worst}
+              - {row: u24_adj.worst}
+        limits:
+          - {row: u22_adj, label: "absolute minimum {text} {unit}"}
+      note: "Without a clamp ADJ would fall to {data: sim/timing.json#adj_below_gnd.regs.U22.vadj_min_noclamp_v:.1f} V (U22), {data: sim/timing.json#adj_below_gnd.regs.U23.vadj_min_noclamp_v:.1f} V (U23) and {data: sim/timing.json#adj_below_gnd.regs.U24.vadj_min_noclamp_v:.1f} V (U24); an assumed diode holds it near {row: u22_adj.worst:.2f} V and carries up to {data: sim/timing.json#adj_below_gnd.regs.U22.i_clamp_peak_ma:.1f} mA (hand, U22)."
+    moved: "The excursion past the limit is {expr: -row(u22_adj.margin):.2f} V with the assumed diode and {expr: data(sim/timing.json#adj_below_gnd.regs.U22.vadj_min_noclamp_v) - row(u22_adj.limit_val):.1f} V without any (U22)."
+    dd_verdict: "Both ways ADJ goes below the limit at every removal; the diode only bounds how far. The sheet gives no clamp current rating, so which case holds is a question to ST."
+    findings: [P27]
+    no_follow: "A vendor answer settles it."
+
+  # ============================================================================================ supervisors
+  - id: supervisors
+    literal: ["20 ms", "150 ms"]
+    short: "U50 and U51 release"
+    kind: survey
+    title: "Supervisors U50 (1V0) and U51 (1V8): the release level against the final rail"
+    rows: [u50_release, u51_release]
+    question: >
+      TPS3808 supervisors hold U23's and U25's enables low until their rail is up. If the highest release level of a supervisor is
+      above the lowest final value of its rail, the next regulator never enables. Does 1V0 clear U50, and 1V8 clear U51?
+    visual:
+      type: kicad
+      file: build/crops/u50_enable.png
+    visual2:
+      type: kicad
+      file: build/crops/u51_enable.png
+    visual_note: "U50 watches 1V0 and enables U23 through R308; U51 watches 1V8 and enables U25 through R104 (with U23's PG)."
+    model: >
+      Hand calculation of timing.py. The release level is the threshold at its highest tolerance and hysteresis; the final value is
+      VREF (1 + R1/R2) + IADJ R1 over every sign of the tolerances, at three board temperature conditions. The simulation confirms
+      the order; the margin is a calculation, since LTspice has the thresholds as parameters only.
+    inputs:
+      - {text: "TPS3808 VIT 0.84 V (G09) and 1.67 V (G18), +-1.5 %", sheet: ti-tps3808-datasheet, page: 3}
+      - {text: "TPS3808 hysteresis and delay", sheet: ti-tps3808-datasheet, page: 6}
+      - {text: "LD39200 VADJ 0.5 V plus or minus 2 %, IADJ 100 nA typical", sheet: st-ld39200-datasheet, page: 6}
+    corners: [sup, vadj, iadj, rdiv, temp]
+    open_tool: "./run --native tools/kicad_ipc.py show U50 U51 U23 U25"
+    commands:
+      - "./run --native python3 analysis/32_sequencing/timing.py --show"
+    result:
+      chart:
+        type: bars
+        title: "Lowest final rail minus the supervisor's highest release level (positive: the supervisor releases)"
+        categories: ["U50 on 1V0", "U51 on 1V8"]
+        value_axis: {label: "lowest final rail minus highest release level", unit: mV}
+        orient: v
+        series:
+          - label: "margin on the local-typical board (the rows' headline)"
+            role: typical
+            kind: bar
+            values:
+              - {expr: "row(u50_release.margin)*1000"}
+              - {expr: "row(u51_release.margin)*1000"}
+      note: "U50 releases with {row: u50_release.margin:.3f} V ({row: u50_release.margin_rel:.0f} %) to spare. U51's highest release level is {row: u51_release.limit_val:.4f} V and the lowest final 1V8 is {row: u51_release.worst:.4f} V by hand at the dividers' local typical temperature (the number of record), a margin of {expr: row(u51_release.margin)*1000:.1f} mV against an uncertainty of {data: sim/facts.json#u51_iadj_shift_mv.value:.1f} mV from the ADJ current, whose maximum the sheet does not give. The tree run gives {data: sim/survey.json#rows.u51_release.tree.v_at_removal:.4f} V at 150 ms, but that is a truncated transient still rising {data: sim/survey.json#rows.u51_release.tree.slope_end_mv_per_ms:.2f} mV/ms; its asymptote is {data: sim/survey.json#rows.u51_release.tree.v_asymptote:.4f} V, {expr: -data(sim/survey.json#rows.u51_release.tree.asymptote_minus_hand_mv):.1f} mV below the hand value (the model's reference scale {expr: -data(sim/survey.json#rows.u51_release.tree.model_ref_scale_mv):.2f} mV and loop error {expr: -data(sim/survey.json#rows.u51_release.tree.model_loop_mv):.2f} mV); both numbers are in the deep dive."
+    changes: "Raise 1V8 a little, use a lower-threshold supervisor for U51, or accept and check on the first boards (P26)."
+    findings: [P26]
+    deep: u51_margin_dd
+
+  - id: u51_margin_dd
+    literal: ["1.67 V", "100 nA", "150 ms"]
+    short: "U51 margin by condition"
+    kind: deep_dive
+    title: "Deep dive: U51's release margin on each board condition, with and without the ADJ current"
+    raised_by: [u51_release]
+    question: >
+      The release margin is a few millivolts. How does it move with the temperature of the dividers (ambient only, the local
+      typical board, the local worst board above the dividers' rating) and with the ADJ current, which has no published maximum?
+    visual:
+      type: formula
+      title: "U51 release level and the lowest final 1V8"
+      equations:
+        - "$V_{release,max} = V_{IT}\\,(1 + 0.015)\\,(1 + 0.025) = 1.67\\ V \\times 1.015 \\times 1.025$"
+        - "$V_{1V8,min} = V_{REF}\\left(1 + \\frac{R_{45}}{R_{46}}\\right) + I_{ADJ}\\,R_{45}\\quad(\\text{every sign of } R,\\ V_{REF},\\ I_{ADJ};\\ \\text{board hot})$"
+        - "$\\text{margin} = V_{1V8,min} - V_{release,max}$"
+      notes:
+        - "Highest release level {data: sim/timing.json#u51_margin.release_max_v:.4f} V; the corners are in the table below"
+    visual2:
+      type: table
+      headers: ["Board condition", "Divider temperature", "Lowest final 1V8", "Margin", "Margin with IADJ = 0", "Comes up"]
+      rows:
+        - ["Ambient only (70 C)", "{data: sim/timing.json#u51_margin.cases.ambient.t1_c:.0f} C", "{data: sim/timing.json#u51_margin.cases.ambient.vf_min_v:.4f} V", "{data: sim/timing.json#u51_margin.cases.ambient.margin_mv:+.1f} mV", "{data: sim/timing.json#u51_margin.cases.ambient.margin_no_iadj_mv:+.1f} mV", "{data: sim/timing.json#u51_margin.cases.ambient.comes_up}"]
+        - ["Local typical board", "{data: sim/timing.json#u51_margin.cases.local_typ.t1_c:.1f} C", "{data: sim/timing.json#u51_margin.cases.local_typ.vf_min_v:.4f} V", "{data: sim/timing.json#u51_margin.cases.local_typ.margin_mv:+.1f} mV", "{data: sim/timing.json#u51_margin.cases.local_typ.margin_no_iadj_mv:+.1f} mV", "{data: sim/timing.json#u51_margin.cases.local_typ.comes_up}"]
+        - ["Local worst board (above rating)", "{data: sim/timing.json#u51_margin.cases.local_worst.t1_c:.0f} C", "{data: sim/timing.json#u51_margin.cases.local_worst.vf_min_v:.4f} V", "{data: sim/timing.json#u51_margin.cases.local_worst.margin_mv:+.1f} mV", "{data: sim/timing.json#u51_margin.cases.local_worst.margin_no_iadj_mv:+.1f} mV", "{data: sim/timing.json#u51_margin.cases.local_worst.comes_up}"]
+      note: "From sim/timing.json (u51_margin)."
+    visual_note: "Top: the two levels compared. Bottom: the worst corner of each board condition."
+    model: "The hand engine of timing.py over 256 sign combinations of the tolerances for each condition; the local-worst board has the dividers above their 155 C rating and is reported, not judged."
+    inputs:
+      - {text: "TPS3808 VIT +-1.5 %, hysteresis up to 2.5 %", sheet: ti-tps3808-datasheet, page: 6}
+      - {text: "LD39200 VADJ plus or minus 2 %, IADJ typical 100 nA only", sheet: st-ld39200-datasheet, page: 6}
+    corners: [sup, vadj, iadj, rdiv, temp]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/timing.py"
+    result:
+      chart:
+        title: "U51 release margin: by board condition, and the hand value against the tree run"
+        cols: 2
+        panels:
+          - type: bars
+            title: "U51 release margin on each board condition"
+            categories: ["ambient only", "local typical", "local worst (above rating)"]
+            value_axis: {label: "lowest final 1V8 minus release level", unit: mV}
+            orient: v
+            series:
+              - label: "ADJ current at its typical value"
+                role: worst
+                kind: bar
+                values:
+                  - {data: "sim/facts.json#u51_margin_ambient_mv.value"}
+                  - {data: "sim/facts.json#u51_margin_local_typ_mv.value"}
+                  - {data: "sim/facts.json#u51_margin_local_worst_mv.value"}
+              - label: "ADJ current zero"
+                role: typical
+                kind: bar
+                values:
+                  - {data: "sim/facts.json#u51_margin_ambient_no_iadj_mv.value"}
+                  - {data: "sim/facts.json#u51_margin_local_typ_no_iadj_mv.value"}
+                  - {data: "sim/facts.json#u51_margin_local_worst_no_iadj_mv.value"}
+          - type: bars
+            title: "Hand value of record against the tree run (local-typical board)"
+            categories: ["hand (record)", "tree asymptote", "tree at 150 ms (truncated)"]
+            value_axis: {label: "lowest final 1V8 minus release level", unit: mV}
+            orient: v
+            series:
+              - label: "margin"
+                role: typical
+                kind: bar
+                values:
+                  - {expr: "(data(sim/survey.json#rows.u51_release.worst) - data(sim/survey.json#rows.u51_release.lim))*1000"}
+                  - {expr: "(data(sim/survey.json#rows.u51_release.tree.v_asymptote) - data(sim/survey.json#rows.u51_release.lim))*1000"}
+                  - {expr: "(data(sim/survey.json#rows.u51_release.tree.v_at_removal) - data(sim/survey.json#rows.u51_release.lim))*1000"}
+      note: "Reconciliation of two numbers on the local-typical board: the hand value {data: sim/survey.json#rows.u51_release.worst:.4f} V (margin {data: sim/facts.json#u51_margin_local_typ_mv.value:+.1f} mV) is the record; the tree run ends at {data: sim/survey.json#rows.u51_release.tree.v_at_removal:.4f} V at 150 ms, which is not a steady state (still rising {data: sim/survey.json#rows.u51_release.tree.slope_end_mv_per_ms:.2f} mV/ms), and its asymptote {data: sim/survey.json#rows.u51_release.tree.v_asymptote:.4f} V is {expr: -data(sim/survey.json#rows.u51_release.tree.asymptote_minus_hand_mv):.1f} mV below the hand value (reference scale {expr: -data(sim/survey.json#rows.u51_release.tree.model_ref_scale_mv):.2f} mV, loop error {expr: -data(sim/survey.json#rows.u51_release.tree.model_loop_mv):.2f} mV). The margin is {data: sim/facts.json#u51_margin_local_typ_mv.value:+.1f} mV on the local typical board, which is the row's headline, {data: sim/facts.json#u51_margin_ambient_mv.value:+.1f} mV at ambient only and {data: sim/facts.json#u51_margin_local_worst_mv.value:+.1f} mV on the local worst board. The ADJ current moves it by {data: sim/facts.json#u51_iadj_shift_mv.value:.1f} mV."
+    moved: "The headline already takes the ADJ current at its 100 nA typical value, in the direction that lowers 1V8; with no ADJ current the local typical margin is {data: sim/facts.json#u51_margin_local_typ_no_iadj_mv.value:+.1f} mV, and each further 100 nA would take another {data: sim/facts.json#u51_iadj_shift_mv.value:.1f} mV, since the sheet gives no maximum. The number is Marginal because it is about as small as that uncertainty."
+    dd_verdict: "On the local worst board the margin is negative ({data: sim/facts.json#u51_margin_local_worst_mv.value:+.1f} mV) and 3V3D would not come up in {data: sim/facts.json#never_up_none.value:.0f} of {data: sim/facts.json#n_cases_main.value:.0f} cases; that board condition is above the dividers' rating and is not the row's judgement. The decision is P26's."
+    findings: [P26]
+    no_follow: "A bring-up reading of the release, or a divider change, settles it."
+
+  # ============================================================================================ removal: LP5907, falls, order
+  - id: ldo_lp5907
+    literal: ["0.3 V"]
+    short: "LP5907 OUT above IN"
+    kind: survey
+    title: "U20 and U39 (LP5907, 3V0 RF and 3V0): VOUT above VIN at 12 V removal against VIN + 0.3 V"
+    rows: [ldo_out_in]
+    question: >
+      Both LP5907 regulators run from 3V8. When 3V8 falls, can a load or a clamp keep their output above their input by more than the
+      0.3 V the sheet allows? The ADC clamp diodes could back-feed 3V0 from the pins.
+    visual:
+      type: asc
+      file: sim/powerup_asbuilt.asc
+      y_window: [6176, 7136]
+    visual_note: "U20 (3V0 RF) and U39 (3V0, the LTC2292's VDD) from 3V8. Bldl20 and Bldl39 stand for the TI model's sink, which a non-sinking case switches off; Dbody is the body diode of each."
+    model: "The tree at removal with U39 as the vendor's TI model (it sinks current) and as a non-sinking regulator; the largest 3V0 minus 3V8 over every case is the row."
+    inputs:
+      - {text: "LP5907 VOUT limit, note 2: VIN + 0.3 V", sheet: ti-lp5907-datasheet, page: 4}
+    corners: [u39, ton, temp, adapter]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_asbuilt.asc"
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "3V0 against 3V8 + 0.3 V (the trace of the worst case) and the largest difference"
+        cols: 2
+        panels:
+          - type: xy
+            title: "3V0 against 3V8 + 0.3 V (worst case)"
+            x: {label: "time after 12 V is applied", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.d3v0_over_3v8.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d3v0_over_3v8.cases.worst.v3v0"}, label: "3V0 (VOUT)", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.d3v0_over_3v8.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d3v0_over_3v8.cases.worst.v3v8", offset: 0.3}, label: "limit: 3V8 + 0.3 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.d3v0_over_3v8.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d3v0_over_3v8.cases.worst.v3v8"}, label: "3V8 (VIN)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.d3v0_over_3v8.cases.worst.measured.t_ms"}, y: {data: "sim/survey_traces.json#traces.d3v0_over_3v8.cases.worst.measured.v_drv"}, label: "worst: {y:.2f} V at {x:.2f} ms", offset: [-70, -45]}
+          - type: bars
+            title: "Largest VOUT minus VIN of the two LP5907 at removal"
+            rows: [ldo_out_in]
+            labels: ["3V0 minus 3V8"]
+            orient: v
+      note: "3V0 stays at or below 3V8 at every instant: the largest difference is {row: ldo_out_in.worst:.2f} V against the {row: ldo_out_in.limit_val:.1f} V limit, {row: ldo_out_in.margin:.2f} V to spare. The same holds with the clamp diodes of all fix sets (3V0 minus 3V8 at most {data: sim/uncovered.json#worst.all.v3v0_minus_v3v8_max_v:.2f} V)."
+    changes: "None."
+    no_follow: "Meets with the full 0.3 V of margin."
+
+  - id: removal_falls
+    literal: ["10 %", "1000 uF"]
+    short: "Rail discharge at removal"
+    kind: survey
+    title: "How fast each rail falls after 12 V is removed"
+    rows: [power_caps]
+    question: >
+      The capacitors on the rails (bulk and decoupling on every sheet) set how long each rail stays up after 12 V is removed.
+      What is the slowest fall to 10 % of any rail against the fall of 12 V, and in what order do the FPGA rails fall?
+    visual:
+      type: asc
+      file: sim/powerup_asbuilt.asc
+      y_window: [3296, 3696]
+    visual_note: "The 12 V source Vs with Rs12, the removal switch S12 (opens at the removal time), the input capacitance C12 and its load."
+    model: "The tree at removal (12 V removed at once at {data: sim/facts.json#asm_t_off_ms.value:.0f} ms), each rail's fall time to 10 % taken per case; the slowest is over the cases including a 1000 uF adapter left on 12 V (assumed)."
+    inputs:
+      - {text: "Rail capacitances: the netlist's capacitors with their derated values", sheet: dk-cl21a106kaynnne, page: 1}
+    corners: [capk, adapter, loads, u39, temp]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_asbuilt.asc"
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "Rails after 12 V is removed: the slowest 3V8 fall, the order of the FPGA rails, and every fall time to 10 %"
+        cols: 3
+        widths: [1.2, 1.2, 1]
+        panels:
+          - type: xy
+            title: "Stored trace, both bucks slow, regulators slow, adapter capacitance none"
+            x: {label: "time after 12 V is removed", unit: ms, range: [0, 10]}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v12"}, label: "12 V", colour: neutral}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v1v0"}, label: "1V0", colour: worst}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v1v8"}, label: "1V8", colour: typical}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v3d"}, label: "3V3D", colour: other}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v0"}, label: "3V0", colour: reference}
+          - type: bars
+            title: "Time for each rail to fall to 10 %, typical and worst"
+            categories: ["12 V", "5V6", "3V8", "5V", "3V0", "3V3A", "3V3D", "1V8", "1V0", "10V"]
+            value_axis: {label: "fall to 10 %", unit: ms}
+            orient: h
+            series:
+              - label: "typical"
+                role: typical
+                kind: bar
+                values:
+                  - {data: "sim/survey.json#rows.fall_12v.typ"}
+                  - {data: "sim/survey.json#rows.fall_5v6.typ"}
+                  - {data: "sim/survey.json#rows.fall_3v8.typ"}
+                  - {data: "sim/survey.json#rows.fall_5v.typ"}
+                  - {data: "sim/survey.json#rows.fall_3v0.typ"}
+                  - {data: "sim/survey.json#rows.fall_3v3a.typ"}
+                  - {data: "sim/survey.json#rows.fall_3v3d.typ"}
+                  - {data: "sim/survey.json#rows.fall_1v8.typ"}
+                  - {data: "sim/survey.json#rows.fall_1v0.typ"}
+                  - {data: "sim/survey.json#rows.fall_10v.typ"}
+              - label: "worst"
+                role: worst
+                kind: bar
+                values:
+                  - {data: "sim/survey.json#rows.fall_12v.worst"}
+                  - {data: "sim/survey.json#rows.fall_5v6.worst"}
+                  - {data: "sim/survey.json#rows.fall_3v8.worst"}
+                  - {data: "sim/survey.json#rows.fall_5v.worst"}
+                  - {data: "sim/survey.json#rows.fall_3v0.worst"}
+                  - {data: "sim/survey.json#rows.fall_3v3a.worst"}
+                  - {data: "sim/survey.json#rows.fall_3v3d.worst"}
+                  - {data: "sim/survey.json#rows.fall_1v8.worst"}
+                  - {data: "sim/survey.json#rows.fall_1v0.worst"}
+                  - {data: "sim/survey.json#rows.fall_10v.worst"}
+          - type: xy
+            title: "3V8 after 12 V is removed (typical and worst case)"
+            x: {label: "time after 12 V is removed", unit: ms}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.fall_3v8.cases.typ.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.fall_3v8.cases.typ.v3v8"}, label: "typical, {data: sim/survey_traces.json#traces.fall_3v8.cases.typ.case}", colour: typical}
+              - {x: {data: "sim/survey_traces.json#traces.fall_3v8.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.fall_3v8.cases.worst.v3v8"}, label: "worst, {data: sim/survey_traces.json#traces.fall_3v8.cases.worst.case}", colour: worst}
+            marks:
+              - {role: typical, x: {data: "sim/survey_traces.json#traces.fall_3v8.cases.typ.measured.fall_10_ms"}, y: {expr: "0.1*data(sim/survey_traces.json#traces.fall_3v8.cases.typ.measured.nominal_v)"}, label: "typical 10 %: {x:.1f} ms", offset: [-90, 40]}
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.fall_3v8.cases.worst.measured.fall_10_ms"}, y: {expr: "0.1*data(sim/survey_traces.json#traces.fall_3v8.cases.worst.measured.nominal_v)"}, label: "worst 10 %: {x:.1f} ms", offset: [-90, 70]}
+      note: "The row has no limit. The slowest fall on the 3V8 rail is {row: power_caps.worst:.1f} ms, against {data: sim/survey.json#rows.fall_12v.worst:.1f} ms for 12 V; with an adapter's capacitance left on 12 V every rail takes {expr: data(sim/survey.json#rows.fall_1v0.worst) - data(sim/survey.json#rows.fall_12v.worst):.1f} ms or more longer than 12 V does (1V0). The order in which the FPGA rails fall is judged in the deep dive."
+    changes: "None for this row; the order is P25."
+    findings: [P25]
+    deep: removal_order_dd
+
+  - id: removal_order_dd
+    literal: ["2.625 V", "10 %"]
+    short: "FPGA removal order"
+    kind: deep_dive
+    title: "Deep dive: 1V0 falls before 1V8 and 3V3D at every 12 V removal"
+    raised_by: [power_caps, u30_vcco_vccaux]
+    question: >
+      DS181 asks the rails to go down in the reverse of the power-up order, so that the I/Os are held 3-stated while the core is up.
+      In the 12 V-removal runs, how long do 1V8 and 3V3D stay up after 1V0 has fallen, how many cases are in the wrong order, and
+      how far does VCCO stay above VCCAUX?
+    visual:
+      type: kicad
+      file: build/crops/u17_u50.png
+    visual2:
+      type: kicad
+      file: build/crops/u23_divider.png
+    visual_note: "Top: U17 (1V0) and its supervisor U50. Bottom: U23 (1V8). No enable acts at removal: an enable chain acts only after its source rail has fallen below the enable threshold."
+    model: "The tree at 12 V removal over the corner set: the time from 1V0 at 10 % to 1V8 (and 3V3D) at 10 %, counted per case; as built and with the three fixes (which do not change the order)."
+    inputs:
+      - {text: "DS181 power-off recommendation (reverse of the power-on order)", sheet: amd-ds181-artix7-datasheet, page: 8}
+      - {text: "VCCO minus VCCAUX at most 2.625 V", sheet: amd-ds181-artix7-datasheet, page: 8}
+    corners: [capk, adapter, u39, temp, sup]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/powerup.py --jobs 3"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "How long 1V8 and 3V3D stay up after 1V0 has fallen"
+        cols: 2
+        panels:
+          - type: bars
+            title: "Longest time up after 1V0 has fallen"
+            categories: ["1V8 after 1V0", "3V3D after 1V0"]
+            value_axis: {label: "time up after 1V0 at 10 %", unit: ms}
+            orient: v
+            series:
+              - label: "as built"
+                role: worst
+                kind: bar
+                values:
+                  - {data: "sim/facts.json#off_1v8_after_1v0_none_ms.value"}
+                  - {data: "sim/facts.json#off_3v3d_after_1v0_none_ms.value"}
+              - label: "divider and diodes"
+                role: typical
+                kind: bar
+                values:
+                  - {data: "sim/facts.json#off_1v8_after_1v0_chosen_ms.value"}
+                  - {data: "sim/facts.json#off_3v3d_after_1v0_chosen_ms.value"}
+          - type: bars
+            title: "VCCO minus VCCAUX at removal"
+            rows: [u30_vcco_vccaux]
+            labels: ["VCCO minus VCCAUX (limit 2.625 V)"]
+            orient: v
+      note: "1V8 stays up {data: sim/facts.json#off_1v8_after_1v0_none_ms.value:.1f} ms longer than 1V0 in {data: sim/facts.json#n_off_1v8_after_1v0_none.value:.0f} of {data: sim/facts.json#n_cases_main.value:.0f} cases; 3V3D stays up {data: sim/facts.json#off_3v3d_after_1v0_none_ms.value:.1f} ms longer in {data: sim/facts.json#n_off_3v3d_after_1v0_none.value:.0f} of the {data: sim/facts.json#n_all_up_none.value:.0f} cases where it came up. VCCO minus VCCAUX peaks at {row: u30_vcco_vccaux.worst:.2f} V, {row: u30_vcco_vccaux.margin:.2f} V under the limit."
+    moved: "The three fixes change the time by {expr: data(sim/facts.json#off_1v8_after_1v0_none_ms.value) - data(sim/facts.json#off_1v8_after_1v0_chosen_ms.value):.2f} ms; no corner reverses the order."
+    dd_verdict: "The recommended power-off order is not met at any removal ({data: sim/facts.json#n_off_bad_none.value:.0f} of {data: sim/facts.json#n_cases_main.value:.0f} cases), and no circuit on the board can force it at a sudden loss of 12 V; the hard limit, VCCO minus VCCAUX, is met."
+    findings: [P25]
+    no_follow: "A hold-up capacitor on 3V3D is the option; the choice is the user's (P25)."
+
+  - id: fpga_vcco_vccaux
+    literal: ["2.625 V", "300 ms"]
+    short: "VCCO minus VCCAUX"
+    kind: survey
+    title: "U30 (XC7A100T): VCCO minus VCCAUX against 2.625 V"
+    rows: [u30_vcco_vccaux]
+    question: >
+      While VCCO (3V3D) is above VCCAUX (1V8) by more than 2.625 V for longer than the time the sheet allows, the FPGA ages. Does the
+      difference of the two rails stay under that level over the corner set?
+    visual:
+      type: kicad
+      file: build/crops/u23_divider.png
+    visual2:
+      type: kicad
+      file: build/crops/u25.png
+    visual_note: "Top: U23 (1V8) on the power sheet. Bottom: U25 (3V3D). U50 and U51 order them: see the supervisor card."
+    model: "The tree over all cases, the largest of 3V3D minus 1V8 in each; the sheet gives a time limit (300 ms at 125 C), the model gives a level: a level under the limit needs no time."
+    inputs:
+      - {text: "VCCO minus VCCAUX at most 2.625 V, lifetime requirement", sheet: amd-ds181-artix7-datasheet, page: 8}
+    corners: [sup, tss, ld_t90, u39, temp]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/powerup.py --jobs 3"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "3V3D against 1V8 + 2.625 V (worst case) and the largest difference"
+        cols: 2
+        panels:
+          - type: xy
+            title: "3V3D (VCCO) against 1V8 (VCCAUX) + 2.625 V, worst case"
+            x: {label: "time after 12 V is applied", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.vcco_vccaux.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.vcco_vccaux.cases.worst.v3v3d"}, label: "3V3D (VCCO), {data: sim/survey_traces.json#traces.vcco_vccaux.cases.worst.case}", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.vcco_vccaux.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.vcco_vccaux.cases.worst.v1v8"}, label: "1V8 (VCCAUX), {data: sim/survey_traces.json#traces.vcco_vccaux.cases.worst.case}", colour: typical}
+              - {x: {data: "sim/survey_traces.json#traces.vcco_vccaux.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.vcco_vccaux.cases.worst.v1v8", offset: 2.625}, label: "limit: 1V8 + 2.625 V", colour: reference}
+          - type: bars
+            title: "Largest VCCO minus VCCAUX"
+            rows: [u30_vcco_vccaux]
+            labels: ["VCCO minus VCCAUX"]
+            orient: v
+      note: "VCCO exceeds VCCAUX by at most {row: u30_vcco_vccaux.worst:.2f} V, {row: u30_vcco_vccaux.margin:.2f} V ({row: u30_vcco_vccaux.margin_rel:.0f} %) under the limit, and never for any time above it ({data: sim/facts.json#vcco_vccaux_above_none_ms.value:.0f} ms)."
+    changes: "None."
+    no_follow: "Meets with {row: u30_vcco_vccaux.margin:.2f} V to spare."
+
+  - id: flash_ready
+    literal: ["10 ms", "20 us"]
+    short: "Flash ready"
+    kind: survey
+    title: "U40 (W25Q128JV, 3V3D): ready before the FPGA reads it"
+    rows: [flash]
+    question: >
+      The FPGA starts reading the configuration flash after its power-on reset TPOR (10 ms minimum). Is the flash ready (VCC at its
+      level plus its tVSL of 20 us) before that?
+    visual:
+      type: kicad
+      file: build/crops/flash.png
+    visual2:
+      type: formula
+      title: "Flash ready time"
+      equations:
+        - "$t_{ready} = t_{ramp,3V3D} + t_{VSL}\\qquad t_{ready} < T_{POR}$"
+      notes:
+        - "Slowest 3V3D ramp {data: sim/facts.json#ramp_3v3d_none_hi_ms.value:.3f} ms plus tVSL = 20 us gives {row: flash.worst:.3f} ms"
+    visual_note: "Top: U40 on the configuration sheet. Bottom: the one-line calculation (the numbers come from the 3V3D ramp and the flash sheet)."
+    model: "Hand calculation of uncovered.py: 3V3D's slowest ramp plus the flash's tVSL against the FPGA's TPOR."
+    inputs:
+      - {text: "W25Q128JV VCC to first command tVSL = 20 us", sheet: winbond-w25q128jv-datasheet, page: 62}
+      - {text: "XC7A100T power-on reset TPOR 10 ms minimum", sheet: amd-ds181-artix7-datasheet, page: 58}
+    corners: [ld_t90]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/uncovered.py"
+    result:
+      chart:
+        type: bars
+        title: "Time from 3V3D start to a ready flash, against the FPGA's power-on reset"
+        rows: [flash]
+        labels: ["flash ready (limit: before TPOR)"]
+        orient: v
+      note: "The flash is ready {row: flash.worst:.2f} ms after 3V3D starts, {row: flash.margin:.2f} ms ({row: flash.margin_rel:.0f} %) before the FPGA may read it."
+    changes: "None."
+    no_follow: "Meets."
+
+  - id: no_own_level
+    short: "No level of their own"
+    kind: survey
+    title: "Power-sheet LEDs and beads, and the FT2232H's own 1V8: no sequencing rule applies"
+    rows: [power_misc, rail_usb1v8]
+    question: >
+      Do the LEDs D1, D3, D7 with R24, R25, R27, the beads and the jack, and the FT2232H's internal 1V8, have a level of their own
+      that a sequencing rule covers?
+    visual:
+      type: kicad
+      file: build/crops/power_misc.png
+    visual_note: "The LEDs and their resistors on the power sheet. The FT2232H's 1V8 (VREGOUT to VCORE) is made inside U33 from 3V3D."
+    model: "Netlist and datasheet reading only: each item has one pin on a rail and no other rail joins it, so it follows the rail it hangs on."
+    inputs:
+      - {text: "FT2232H VREGOUT: internal 1V8 regulator from VCCIO", sheet: ftdi-ft2232h-datasheet, page: 47}
+    commands:
+      - "./run --native python3 tools/coverage.py analysis/32_sequencing --show"
+    result:
+      table:
+        headers: ["Item", "What it is", "Why no rule applies"]
+        rows:
+          - ["D1, D3, D7 with R24, R25, R27", "LEDs on the power sheet", "each hangs on one rail and ground; ratings are analysis 31's"]
+          - ["FB11, CON2", "12 V bead and jack", "the hot-plug current and voltage are analysis 31's"]
+          - ["U33 1V8 (VREGOUT, VCORE)", "FT2232H internal regulator", "made from 3V3D inside the part, so it follows 3V3D with no order of its own"]
+      note: "Both rows are Information: nothing is simulated because nothing joins another rail."
+    changes: "None."
+    no_follow: "No level and no limit."
+
+  # ============================================================================================ ADC (LTC2292) pins
+  - id: adc_pins
+    literal: ["0.3 V", "40 ohm"]
+    short: "ADC pins vs VDD + 0.3 V"
+    kind: survey
+    title: "LTC2292 (U8) analog, clock and control pins against VDD + 0.3 V while 3V0 is down"
+    rows: [i_adc_analog, i_adc_clock, i_adc_control]
+    question: >
+      The LTC2292 runs on 3V0 (U39). Its analog inputs are driven by U45 from 3V3A, its clock by U6 and its enable pins by the
+      FPGA from 3V3D. At power-up the other rails come up before 3V0, and at removal 3V0 falls first. Does any pin go above
+      VDD + 0.3 V (the absolute maximum), and for how long?
+    visual:
+      type: kicad
+      file: build/crops/adc.png
+    visual_note: "Top: U8 (LTC2292) and U39 (3V0) on the ADC sheet: the pins judged are the analog inputs, CLKA and CLKB, and OEA, OEB, SHDNA, SHDNB. The analog inputs are driven by U45 on the opamp sheet through R41 and R99 from 3V3A. The simulated tree with the converter's clamp diodes is powerup_asbuilt.asc."
+    model: >
+      The tree transient over every case, with the converter's internal clamp diodes assumed (Note 3 says the pins are clamped by
+      internal diodes and gives no current against voltage), as weak, typical and strong diodes. The margin of a pin is VDD + 0.3 V
+      minus the pin voltage; the sign of the over-voltage holds for all three diode models, its size does not.
+    inputs:
+      - {text: "LTC2292 pin voltage limit, inputs at most VDD + 0.3 V (Table: absolute maximum ratings)", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+      - {text: "Note 3: clamped by internal diodes; latch-up test 100 mA on the analog inputs", sheet: adi-ltc2293-2292-2291-datasheet, page: 5}
+      - {text: "FPGA input pull-up current IRPU 90 to 330 uA", sheet: amd-ds181-artix7-datasheet, page: 3}
+    corners: [tss, if, clamp, u39, sup, drv, tr12]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_asbuilt.asc"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/port.py --jobs 3"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      chart:
+        title: "LTC2292 pins against VDD + 0.3 V: the worst case of each pin group (as built) and the margin of each row"
+        cols: 2
+        panels:
+          - type: xy
+            title: "Analog input AINA- against 3V0 + 0.3 V at power-up (worst case)"
+            x: {label: "time after 12 V is applied", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.port_analog_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.port_analog_up.cases.worst.pinna"}, label: "AINA- pin", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.port_analog_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.port_analog_up.cases.worst.v3v0", offset: 0.3}, label: "limit: 3V0 + 0.3 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.port_analog_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.port_analog_up.cases.worst.v3v0"}, label: "3V0 (VDD)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.port_analog_up.cases.worst.measured.t_ms"}, y: {data: "sim/survey_traces.json#traces.port_analog_up.cases.worst.measured.v_pin"}, label: "worst: {y:.2f} V at {x:.2f} ms", offset: [30, -30]}
+          - type: xy
+            title: "CLKA against 3V0 + 0.3 V at removal (worst case)"
+            x: {label: "time after 12 V is removed", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.port_clock_down.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.port_clock_down.cases.worst.clk"}, label: "CLKA pin", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.port_clock_down.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.port_clock_down.cases.worst.v3v0", offset: 0.3}, label: "limit: 3V0 + 0.3 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.port_clock_down.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.port_clock_down.cases.worst.v3v0"}, label: "3V0 (VDD)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.port_clock_down.cases.worst.measured.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.port_clock_down.cases.worst.measured.v_pin"}, label: "worst: {y:.2f} V at {x:.1f} ms", offset: [30, -30]}
+          - type: xy
+            title: "OEA, driven high, against 3V0 + 0.3 V at removal (worst case)"
+            x: {label: "time after 12 V is removed", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.ctl_driven.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.ctl_driven.cases.worst.oea"}, label: "OEA pin (driven)", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.ctl_driven.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.ctl_driven.cases.worst.v3v0", offset: 0.3}, label: "limit: 3V0 + 0.3 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.ctl_driven.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.ctl_driven.cases.worst.v3v0"}, label: "3V0 (VDD)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.ctl_driven.cases.worst.measured.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.ctl_driven.cases.worst.measured.v_pin"}, label: "worst: {y:.2f} V at {x:.1f} ms", offset: [30, -30]}
+          - type: bars
+            title: "Margin inside VDD + 0.3 V"
+            rows: [i_adc_analog, i_adc_clock, i_adc_control]
+            labels: ["analog, power-up", "clock, removal", "control, removal"]
+            normalise: margin
+            orient: h
+      note: "The analog pins end {expr: -row(i_adc_analog.margin):.2f} V over at power-up and the clock pins {expr: -row(i_adc_clock.margin):.2f} V over at removal. The control pins end {expr: -row(i_adc_control.typ):.2f} V over when pulled up and {expr: -row(i_adc_control.worst):.2f} V over when driven high through an assumed 40 ohm output, {data: sim/survey.json#rows.ctl_driven.driven_i_ma:.0f} mA into the clamp. Analog pins stay over for {data: sim/facts.json#pin_ainpa_up_tover_none_us.value:.0f} us at power-up and {data: sim/facts.json#pin_ainpa_down_tover_none_us.value:.0f} us at removal; the clamp current as built is {data: sim/facts.json#pin_ainpa_up_i_none_ma.value:.0f} mA (analog, power-up), {data: sim/facts.json#pin_clka_down_i_none_ma.value:.0f} mA (clock, removal) against no rating. The stored traces are the slow-corner case, so their over-voltage differs a little from the worst-case rows."
+    changes: "The three 1-RX fixes (clock divider, BAT54C clamps, enables from 3V0) are sized in the deep dives below (P24, N4, N5, N6, P32)."
+    findings: [N4, N5, N6, P24, P32]
+    deep: adc_fixes_dd
+
+  - id: adc_fixes_dd
+    literal: ["0.3 V", "68 ohm", "680 ohm"]
+    short: "Fixes: margin per fix set"
+    kind: deep_dive
+    title: "Deep dive: what each 1-RX fix leaves at the ADC pins, alone and together"
+    raised_by: [i_adc_analog, i_adc_clock, i_adc_control]
+    question: >
+      Which of the clock divider (F3a), the BAT54C clamps (F4e) and the enables from 3V0 close which pin group, at power-up and at
+      removal, and what do all three together leave?
+    visual:
+      type: asc
+      file: sim/port_all_case.asc
+      y_window: [10520, 10968]
+      scale: 0.0078
+      font: 10
+    visual2:
+      type: asc
+      file: sim/port_all_case.asc
+      y_window: [5688, 6216]
+    visual_note: "Top: the clock divider (R15 68 ohm, shunt R309 680 ohm) and the BAT54C clamps to 3V0 on the ADC clock pins (the control pins carry the same clamps, in the strip below it in the schematic). Bottom: U24 with its enable from 3V0 (R310)."
+    model: "The tree with each fix set added to the netlist ({data: sim/facts.json#n_cases_port_none.value:.0f} to {data: sim/facts.json#n_cases_port_all.value:.0f} cases per set, port.py); the worst margin of each pin group over the cases."
+    inputs:
+      - {text: "BAT54C forward characteristic, 200 mA continuous rating", sheet: nexperia-bat54-datasheet, page: 2}
+      - {text: "BAT54C capacitance and leakage", sheet: nexperia-bat54-datasheet, page: 3}
+      - {text: "LTC2292 pin limit VDD + 0.3 V", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+      - {text: "LD39200 enable threshold 0.5 to 1.2 V", sheet: st-ld39200-datasheet, page: 7}
+    corners: [clamp, if, sup, u39, drv]
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/port_all_case.asc"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/port.py --jobs 3"
+    netlist: sim/port_all_case.cir
+    result:
+      chart:
+        title: "Worst margin inside VDD + 0.3 V per fix set (positive is inside; below zero is over)"
+        cols: 2
+        panels:
+          - type: bars
+            title: "12 V applied"
+            categories: ["built", "divider", "diodes", "enables", "div+dio", "all 3"]
+            value_axis: {label: "margin inside VDD + 0.3 V", unit: V}
+            orient: v
+            series:
+              - label: "analog inputs"
+                role: worst
+                kind: bar
+                labelled: false
+                values: [{data: "sim/facts.json#port_none_analog_up_margin_v.value"}, {data: "sim/facts.json#port_f3a_analog_up_margin_v.value"}, {data: "sim/facts.json#port_f4e_analog_up_margin_v.value"}, {data: "sim/facts.json#port_en_analog_up_margin_v.value"}, {data: "sim/facts.json#port_chosen_analog_up_margin_v.value"}, {data: "sim/facts.json#port_all_analog_up_margin_v.value"}]
+              - label: "clock and MUX"
+                role: typical
+                kind: bar
+                labelled: false
+                values: [{data: "sim/facts.json#port_none_clock_up_margin_v.value"}, {data: "sim/facts.json#port_f3a_clock_up_margin_v.value"}, {data: "sim/facts.json#port_f4e_clock_up_margin_v.value"}, {data: "sim/facts.json#port_en_clock_up_margin_v.value"}, {data: "sim/facts.json#port_chosen_clock_up_margin_v.value"}, {data: "sim/facts.json#port_all_clock_up_margin_v.value"}]
+              - label: "enable and shutdown"
+                role: other
+                kind: bar
+                labelled: false
+                values: [{data: "sim/facts.json#port_none_control_up_margin_v.value"}, {data: "sim/facts.json#port_f3a_control_up_margin_v.value"}, {data: "sim/facts.json#port_f4e_control_up_margin_v.value"}, {data: "sim/facts.json#port_en_control_up_margin_v.value"}, {data: "sim/facts.json#port_chosen_control_up_margin_v.value"}, {data: "sim/facts.json#port_all_control_up_margin_v.value"}]
+          - type: bars
+            title: "12 V removed"
+            categories: ["built", "divider", "diodes", "enables", "div+dio", "all 3"]
+            value_axis: {label: "margin inside VDD + 0.3 V", unit: V}
+            orient: v
+            series:
+              - label: "analog inputs"
+                role: worst
+                kind: bar
+                labelled: false
+                values: [{data: "sim/facts.json#port_none_analog_down_margin_v.value"}, {data: "sim/facts.json#port_f3a_analog_down_margin_v.value"}, {data: "sim/facts.json#port_f4e_analog_down_margin_v.value"}, {data: "sim/facts.json#port_en_analog_down_margin_v.value"}, {data: "sim/facts.json#port_chosen_analog_down_margin_v.value"}, {data: "sim/facts.json#port_all_analog_down_margin_v.value"}]
+              - label: "clock and MUX"
+                role: typical
+                kind: bar
+                labelled: false
+                values: [{data: "sim/facts.json#port_none_clock_down_margin_v.value"}, {data: "sim/facts.json#port_f3a_clock_down_margin_v.value"}, {data: "sim/facts.json#port_f4e_clock_down_margin_v.value"}, {data: "sim/facts.json#port_en_clock_down_margin_v.value"}, {data: "sim/facts.json#port_chosen_clock_down_margin_v.value"}, {data: "sim/facts.json#port_all_clock_down_margin_v.value"}]
+              - label: "enable and shutdown"
+                role: other
+                kind: bar
+                labelled: false
+                values: [{data: "sim/facts.json#port_none_control_down_margin_v.value"}, {data: "sim/facts.json#port_f3a_control_down_margin_v.value"}, {data: "sim/facts.json#port_f4e_control_down_margin_v.value"}, {data: "sim/facts.json#port_en_control_down_margin_v.value"}, {data: "sim/facts.json#port_chosen_control_down_margin_v.value"}, {data: "sim/facts.json#port_all_control_down_margin_v.value"}]
+      note: "As built the analog pins sit {data: sim/facts.json#port_none_analog_up_margin_v.value:+.2f} V from the limit at power-up and {data: sim/facts.json#port_none_analog_down_margin_v.value:+.2f} V at removal. The enables close power-up ({data: sim/facts.json#port_en_analog_up_margin_v.value:+.2f} V) and leave removal unchanged. The clamp diodes bring removal to {data: sim/facts.json#port_f4e_analog_down_margin_v.value:+.2f} V (analog) and {data: sim/facts.json#port_f4e_clock_down_margin_v.value:+.2f} V (clock). With all three: {data: sim/facts.json#port_all_analog_up_margin_v.value:+.2f} V at power-up and {data: sim/facts.json#port_all_analog_down_margin_v.value:+.2f} V (analog), {data: sim/facts.json#port_all_clock_down_margin_v.value:+.2f} V (clock) at removal."
+    moved: "Removal over-voltage on the analog pins falls from {expr: -data(sim/facts.json#port_none_analog_down_margin_v.value):.2f} V to {expr: -data(sim/facts.json#port_all_analog_down_margin_v.value):.2f} V with all three fixes (a diode drop is left); power-up goes from {expr: -data(sim/facts.json#port_none_analog_up_margin_v.value):.2f} V over to {data: sim/facts.json#port_all_analog_up_margin_v.value:.2f} V inside."
+    dd_verdict: "The fixes close power-up and every enable pin; at removal the clamp diodes leave a diode drop ({expr: -data(sim/facts.json#port_all_analog_down_margin_v.value):.2f} V analog, {expr: -data(sim/facts.json#port_all_clock_down_margin_v.value):.2f} V clock) above the limit with almost no current: whether that is allowed is not on the sheet (P24). The three fixes and their side effects (diode capacitance moves the IF input pole from {data: sim/facts.json#bat_fdm_mhz.value:.2f} to {data: sim/facts.json#bat_fdm_with_mhz.value:.2f} MHz) are the decision of P24 and P32."
+    findings: [N4, N5, N6, P24, P32]
+    no_follow: "The decision is the user's; the clamp-current criterion, the leftover and the clock and enable details are in the deep dives that follow."
+
+  - id: adc_enable_dd
+    literal: ["0.09 ms", "10 kohm"]
+    short: "Enables from 3V0"
+    kind: deep_dive
+    title: "Deep dive: when 3V3A starts relative to 3V0, as built and with U24 and U23 enabled from 3V0"
+    raised_by: [i_adc_analog]
+    question: >
+      At power-up U45's supply 3V3A starts before 3V0 reaches its enable level, so the IF amplifier drives the converter's inputs
+      before the converter has a supply. How does moving the enables of U24 and U23 to 3V0 change the order?
+    visual:
+      type: asc
+      file: sim/port_all_case.asc
+      y_window: [5688, 6216]
+    visual_note: "U24 with EN fed from 3V0 through the new 10 kohm R310 (the board has R308 and the U24 enable on 3V8); the same section as built is in the survey card's tree."
+    model: "The tree as built and with the enables from 3V0 (port.py, sets none and en); the start of 3V3A minus the moment 3V0 reaches its enable level, over the cases."
+    inputs:
+      - {text: "LD39200 enable threshold 0.5 to 1.2 V", sheet: st-ld39200-datasheet, page: 7}
+    corners: [von, sup, tss, u39]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/port.py --jobs 3"
+    netlist: sim/port_all_case.cir
+    result:
+      chart:
+        type: bars
+        title: "3V3A start minus 3V0 at its enable level (negative: the IF amplifier is up first)"
+        categories: ["as built", "enables from 3V0"]
+        value_axis: {label: "3V3A start minus 3V0 enable", unit: ms}
+        orient: v
+        series:
+          - label: "earliest case"
+            role: typical
+            kind: marker
+            marker: s
+            values: [{data: "sim/facts.json#port_none_en_start_lo_ms.value"}, {data: "sim/facts.json#port_en_en_start_lo_ms.value"}]
+          - label: "latest case"
+            role: worst
+            kind: marker
+            marker: o
+            values: [{data: "sim/facts.json#port_none_en_start_hi_ms.value"}, {data: "sim/facts.json#port_en_en_start_hi_ms.value"}]
+      note: "As built 3V3A starts {data: sim/facts.json#port_none_en_start_lo_ms.value:.2f} to {data: sim/facts.json#port_none_en_start_hi_ms.value:.2f} ms relative to 3V0; with the enables from 3V0 it starts {data: sim/facts.json#port_en_en_start_lo_ms.value:.2f} to {data: sim/facts.json#port_en_en_start_hi_ms.value:.2f} ms after. A fault on 3V0 then also turns off 3V3A, 1V8 and 3V3D."
+    moved: "The analog power-up margin moves from {data: sim/facts.json#port_none_analog_up_margin_v.value:+.2f} V to {data: sim/facts.json#port_en_analog_up_margin_v.value:+.2f} V."
+    dd_verdict: "The enable fix closes the power-up over-voltage and leaves removal unchanged ({data: sim/facts.json#port_en_analog_down_margin_v.value:+.2f} V), so it is not enough alone (N6)."
+    findings: [N6, P32]
+    no_follow: "A schematic change decision (U24 enable split from 3V8, R308 moved)."
+
+  - id: adc_clamp_dd
+    literal: ["10 mA", "100 mA", "200 mA"]
+    short: "Clamp current and criterion"
+    kind: deep_dive
+    title: "Deep dive: the clamp current into the ADC and the criterion it is judged against"
+    raised_by: [i_adc_analog, i_adc_clock, i_adc_control]
+    question: >
+      The LTC2292 sheet gives its internal clamp diodes no continuous current rating (100 mA is a latch-up test on the analog
+      inputs). How much current flows as built, and with the BAT54C clamps, against the proposed 10 mA (the FPGA's recommended input
+      current) and the latch-up test?
+    visual:
+      type: asc
+      file: sim/port_all_case.asc
+      y_window: [7960, 8600]
+      scale: 0.0078
+      font: 10
+    visual_note: "One IF channel with the BAT54C clamp (DBAT) to 3V0 at the converter pin."
+    model: "Clamp current of the analog pin in the tree runs per fix set, from the same port.py cases (current into the assumed internal diode as built; into the BAT54C with the fixes)."
+    inputs:
+      - {text: "Note 3 and the latch-up test current", sheet: adi-ltc2293-2292-2291-datasheet, page: 5}
+      - {text: "BAT54C 200 mA continuous", sheet: nexperia-bat54-datasheet, page: 2}
+      - {text: "FPGA recommended input current, Table 2", sheet: amd-ds181-artix7-datasheet, page: 3}
+    corners: [clamp, if, drv]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/port.py --jobs 3"
+    netlist: sim/port_all_case.cir
+    result:
+      chart:
+        title: "Clamp current of each pin group as built, and of an analog pin per fix set"
+        cols: 2
+        panels:
+          - type: bars
+            title: "As built, per pin group"
+            categories: ["analog, power-up", "analog, removal", "clock, removal", "enable, removal"]
+            value_axis: {label: "clamp current", unit: mA}
+            orient: v
+            series:
+              - label: "as built"
+                role: worst
+                kind: bar
+                values: [{data: "sim/facts.json#port_none_analog_up_i_ma.value"}, {data: "sim/facts.json#port_none_analog_down_i_ma.value"}, {data: "sim/facts.json#port_none_clock_down_i_ma.value"}, {data: "sim/facts.json#port_none_control_down_i_ma.value"}]
+            limits:
+              - {value: "sim/facts.json#lim_clamp_proposed_ma.value", label: "proposed criterion {v:.0f} mA", source: "amd-ds181-artix7-datasheet p.3", style: dashed}
+              - {value: "sim/facts.json#lim_clamp_latchup_ma.value", label: "latch-up test {v:.0f} mA (not a rating)", source: "adi-ltc2293-2292-2291-datasheet p.5", style: dotted}
+          - type: bars
+            title: "Analog pin per fix set"
+            categories: ["built", "diodes", "div+dio", "all 3"]
+            value_axis: {label: "clamp current, analog pin", unit: mA}
+            orient: v
+            series:
+              - label: "12 V applied"
+                role: typical
+                kind: bar
+                values: [{data: "sim/facts.json#port_none_analog_up_i_ma.value"}, {data: "sim/facts.json#port_f4e_analog_up_i_ma.value"}, {data: "sim/facts.json#port_chosen_analog_up_i_ma.value"}, {data: "sim/facts.json#port_all_analog_up_i_ma.value"}]
+              - label: "12 V removed"
+                role: worst
+                kind: bar
+                values: [{data: "sim/facts.json#port_none_analog_down_i_ma.value"}, {data: "sim/facts.json#port_f4e_analog_down_i_ma.value"}, {data: "sim/facts.json#port_chosen_analog_down_i_ma.value"}, {data: "sim/facts.json#port_all_analog_down_i_ma.value"}]
+            limits:
+              - {value: "sim/facts.json#lim_clamp_proposed_ma.value", label: "proposed criterion {v:.0f} mA", source: "amd-ds181-artix7-datasheet p.3", style: dashed}
+      note: "As built the analog pin carries {data: sim/facts.json#port_none_analog_up_i_ma.value:.1f} mA at power-up and {data: sim/facts.json#port_none_analog_down_i_ma.value:.1f} mA at removal, the clock {data: sim/facts.json#port_none_clock_down_i_ma.value:.1f} mA, the enable pins {data: sim/facts.json#port_none_control_down_i_ma.value:.2f} mA. With the clamp diodes the ADC's own diodes carry under {data: sim/facts.json#port_all_analog_up_i_ma.value:.0e} mA; the BAT54C carry up to {data: sim/facts.json#port_f4e_bat_down_ma.value:.0f} mA ({data: sim/facts.json#lim_bat_if_ma.value:.0f} mA continuous rating)."
+    moved: "Against the proposed criterion, analog and clock fail as built ({data: sim/facts.json#port_none_clock_down_i_ma.value:.1f} mA over {data: sim/facts.json#lim_clamp_proposed_ma.value:.0f} mA) and every pin passes with the clamp diodes."
+    dd_verdict: "No criterion is on file, so the as-built current can be bracketed and not judged; with the clamp diodes the current moves into a part rated {data: sim/facts.json#lim_bat_if_ma.value:.0f} mA, with {expr: data(sim/facts.json#lim_bat_if_ma.value) - data(sim/facts.json#port_f4e_bat_down_ma.value):.0f} mA to spare. The criterion is the user's decision (P24)."
+    findings: [P24, N5]
+    no_follow: "The criterion is a decision; a vendor rating would replace the proposal."
+
+  - id: adc_leftover_dd
+    literal: ["0.3 V"]
+    short: "What the fixes leave at removal"
+    kind: deep_dive
+    title: "Deep dive: the over-voltage the fixes leave at removal, over the diode models"
+    raised_by: [i_adc_analog, i_adc_clock]
+    question: >
+      With all three fixes the analog and clock pins still end a diode drop over VDD + 0.3 V at removal. How large is that, and how
+      much does it depend on the assumed diodes (the BAT54C weakest and strongest, the ADC's internal diode weakest and strongest)?
+    visual:
+      type: asc
+      file: sim/port_all_case.asc
+      y_window: [7960, 8600]
+      scale: 0.0078
+      font: 10
+    visual_note: "The same IF channel with its clamp; the sweep changes the diode models only."
+    model: "The all-fixes tree with the BAT54C at the two ends of its datasheet curves and the ADC's internal diode weak and strong (powerup.py sweeps)."
+    inputs:
+      - {text: "BAT54C forward curves (typical, weak and strong ends)", sheet: nexperia-bat54-datasheet, page: 3}
+    corners: [clamp]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/powerup.py --jobs 3"
+    result:
+      chart:
+        type: bars
+        title: "Over the limit at removal with all three fixes (positive: over VDD + 0.3 V)"
+        categories: ["typical", "BAT54C weakest", "BAT54C strongest", "ADC diode weakest", "ADC diode strongest"]
+        value_axis: {label: "over VDD + 0.3 V", unit: V}
+        orient: v
+        series:
+          - label: "analog inputs"
+            role: worst
+            kind: bar
+            values:
+              - {expr: "-data(sim/facts.json#port_all_analog_down_margin_v.value)"}
+              - {data: "sim/facts.json#left_bat_weak_analog_down_v.value"}
+              - {data: "sim/facts.json#left_bat_strong_analog_down_v.value"}
+              - {data: "sim/facts.json#left_clamp_weak_analog_down_v.value"}
+              - {data: "sim/facts.json#left_clamp_strong_analog_down_v.value"}
+          - label: "clock and MUX"
+            role: typical
+            kind: bar
+            values:
+              - {expr: "-data(sim/facts.json#port_all_clock_down_margin_v.value)"}
+              - {data: "sim/facts.json#left_bat_weak_clock_down_v.value"}
+              - {data: "sim/facts.json#left_bat_strong_clock_down_v.value"}
+              - {data: "sim/facts.json#left_clamp_weak_clock_down_v.value"}
+              - {data: "sim/facts.json#left_clamp_strong_clock_down_v.value"}
+      note: "With typical diodes {expr: -data(sim/facts.json#port_all_analog_down_margin_v.value):.2f} V (analog) and {expr: -data(sim/facts.json#port_all_clock_down_margin_v.value):.2f} V (clock) are left over. The BAT54C spread alone gives {data: sim/facts.json#left_bat_strong_analog_down_v.value:+.2f} to {data: sim/facts.json#left_bat_weak_analog_down_v.value:+.2f} V (analog), which spans the limit."
+    moved: "{expr: -data(sim/facts.json#port_none_analog_down_margin_v.value):.2f} V over as built falls to {expr: -data(sim/facts.json#port_all_analog_down_margin_v.value):.2f} V."
+    dd_verdict: "Because the diode spread spans the limit (from {data: sim/facts.json#left_bat_strong_analog_down_v.value:+.2f} to {data: sim/facts.json#left_bat_weak_analog_down_v.value:+.2f} V), whether the pins end inside or over depends on the diode, which the sheet does not settle; a question to Analog Devices is the option in P24."
+    findings: [P24, N5]
+    no_follow: "A vendor answer or a lower-drop clamp settles it."
+
+  - id: adc_clock_dd
+    literal: ["5 ns", "2 %", "5 %", "0.3 V", "20 ohm", "68 ohm", "680 ohm"]
+    short: "Clock divider (F3a)"
+    kind: deep_dive
+    title: "Deep dive: the clock high level against VDD + 0.3 V, as built and with the divider"
+    raised_by: [i_adc_clock]
+    question: >
+      U6 drives the converter's clock pins to 3V3D while the pins' limit is 3V0 + 0.3 V: at the nominal supplies they sit at the
+      limit in steady state. How far over are they at supply tolerances of plus or minus 2 % and plus or minus 5 %, and what does the 68 ohm / 680 ohm divider do?
+    visual:
+      type: asc
+      file: sim/port_all_case.asc
+      y_window: [10520, 10968]
+      scale: 0.0078
+      font: 10
+    visual_note: "U6's output (Bclks with its 20 ohm source), R15 (68 ohm in the fix) and the shunt R309 (680 ohm) into the clock pins, with the clamp diodes."
+    model: "Steady-state clock high level from U6's output source resistance and the divider, at the supply bands (port.py steady); the shortest pulse against the converter's 5 ns minimum."
+    inputs:
+      - {text: "PL133-37 output drive and source resistance", sheet: microchip-pl133-37-datasheet, page: 3}
+      - {text: "LTC2292 clock pin limit VDD + 0.3 V and minimum pulse 5 ns", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+    corners: [clamp, u39]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/port.py --jobs 3"
+    result:
+      chart:
+        type: bars
+        title: "Clock high level inside VDD + 0.3 V (positive is inside)"
+        categories: ["as built", "divider", "divider and diode"]
+        value_axis: {label: "margin inside VDD + 0.3 V", unit: V}
+        orient: v
+        series:
+          - label: "supplies nominal"
+            role: typical
+            kind: bar
+            values: [{data: "sim/facts.json#clk_before_nom_margin_v.value"}, {data: "sim/facts.json#clk_f3a_nom_margin_v.value"}, {data: "sim/facts.json#clk_f3a_bat_nom_margin_v.value"}]
+          - label: "supplies plus or minus 2 %"
+            role: other
+            kind: bar
+            values: [{data: "sim/facts.json#clk_before_2pct_margin_v.value"}, {data: "sim/facts.json#clk_f3a_2pct_margin_v.value"}, {data: "sim/facts.json#clk_f3a_bat_2pct_margin_v.value"}]
+          - label: "supplies plus or minus 5 %"
+            role: worst
+            kind: bar
+            values: [{data: "sim/facts.json#clk_before_5pct_margin_v.value"}, {data: "sim/facts.json#clk_f3a_5pct_margin_v.value"}, {data: "sim/facts.json#clk_f3a_bat_5pct_margin_v.value"}]
+      note: "As built the clock is {data: sim/facts.json#clk_before_nom_margin_v.value:+.2f} V from the limit at nominal supplies, {data: sim/facts.json#clk_before_2pct_margin_v.value:+.2f} V at plus or minus 2 % and {data: sim/facts.json#clk_before_5pct_margin_v.value:+.2f} V at plus or minus 5 %. With the divider the high level is {data: sim/facts.json#clk_f3a_hi_min_v.value:.2f} to {data: sim/facts.json#clk_f3a_hi_max_v.value:.2f} V, margin {data: sim/facts.json#clk_f3a_2pct_margin_v.value:+.2f} V at plus or minus 2 % and {data: sim/facts.json#clk_f3a_5pct_margin_v.value:+.2f} V at plus or minus 5 %; the shortest pulse is {data: sim/facts.json#clk_f3a_pw_min_ns.value:.1f} ns and U6 then drives {data: sim/facts.json#clk_u6_ma.value:.1f} mA."
+    moved: "The plus or minus 5 % margin goes from {data: sim/facts.json#clk_before_5pct_margin_v.value:+.2f} V to {data: sim/facts.json#clk_f3a_5pct_margin_v.value:+.2f} V."
+    dd_verdict: "The divider puts the clock inside the limit in steady state at plus or minus 5 % supplies, thin ({data: sim/facts.json#clk_f3a_5pct_margin_v.value:+.2f} V); it does not help at removal, where the clock pin stays at 3V3D while 3V0 falls (N4)."
+    findings: [N4, P32]
+    no_follow: "A decision (N4); the divider is one value change and one resistor."
+
+  # ============================================================================================ OVDD above VDD
+  - id: adc_ovdd
+    literal: ["0.3 V", "+0.3 V", "0.5 V"]
+    short: "U8 OVDD above VDD"
+    kind: survey
+    title: "U8 (LTC2292): OVDD (3V3D) above VDD (3V0) at 12 V removal"
+    rows: [u8_ovdd]
+    question: >
+      OVDD, the output supply of the LTC2292, is on 3V3D, which stays up while VDD (3V0) falls at removal. The absolute maximum table
+      is stated at OVDD = VDD, and the sheet gives no rating for OVDD above VDD. How far above VDD does OVDD get, and for how long?
+    visual:
+      type: kicad
+      file: build/crops/adc.png
+    visual_note: "U8 and its supply regulator U39 on the ADC sheet: OVDD (pins 32 and 49) is on 3V3D, VDD (pins 7, 10, 18, 63) on 3V0."
+    model: "The tree at removal over every case (uncovered.py --runs, {data: sim/uncovered.json#worst.none.cases:.0f} cases as built); the largest OVDD minus VDD."
+    inputs:
+      - {text: "LTC2292 absolute maximum table, stated at OVDD = VDD", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+    corners: [u39, sup, capk, adapter]
+    open_tool: "./run --native tools/kicad_ipc.py show U8 U39"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/uncovered.py --runs --jobs 3"
+    result:
+      chart:
+        title: "OVDD above VDD at removal: the worst case and the largest difference"
+        cols: 2
+        panels:
+          - type: xy
+            title: "3V3D (OVDD) against 3V0 (VDD) + 0.3 V at removal (worst case)"
+            x: {label: "time after 12 V is removed", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_3v0.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_3v0.cases.worst.v3v3d"}, label: "3V3D (OVDD)", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_3v0.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_3v0.cases.worst.v3v0", offset: 0.3}, label: "reference: 3V0 + 0.3 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_3v0.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_3v0.cases.worst.v3v0"}, label: "3V0 (VDD)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.d3v3d_over_3v0.cases.worst.measured.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_3v0.cases.worst.measured.v_drv"}, label: "worst: {y:.2f} V at {x:.1f} ms", offset: [-70, -45]}
+          - type: bars
+            title: "OVDD minus VDD"
+            rows: [u8_ovdd]
+            labels: ["OVDD minus VDD"]
+            orient: v
+      note: "OVDD stays {row: u8_ovdd.typ:.2f} V above VDD typical and {row: u8_ovdd.worst:.2f} V worst, {expr: -row(u8_ovdd.margin):.2f} V past the +0.3 V reference level of the table, above 0.5 V for {data: sim/uncovered.json#worst.none.ovdd_above_vdd_05_down_ms:.1f} ms. The table is stated at OVDD = VDD, so no rating applies; the row is judged against the nearest figure on the sheet."
+    changes: "Ask ADI whether OVDD may exceed VDD with VDD down, or feed OVDD from 3V0 (P29)."
+    findings: [P29]
+    deep: ovdd_dd
+
+  - id: ovdd_dd
+    literal: ["0.5 V"]
+    short: "OVDD, with the fixes"
+    kind: deep_dive
+    title: "Deep dive: OVDD above VDD with and without the three fixes"
+    raised_by: [u8_ovdd]
+    question: >
+      Do the clamp diodes, the clock divider or the enable change help OVDD above VDD? The fixes limit the pins, not the OVDD
+      supply pin.
+    visual:
+      type: asc
+      file: sim/port_all_case.asc
+      y_window: [6680, 7176]
+    visual_note: "U39 (3V0) in the all-fixes tree; OVDD is the 3V3D supply of the converter and is not in this section."
+    model: "uncovered.py --runs: the tree with no fix, the chosen fix set and all three fixes, {data: sim/uncovered.json#worst.none.cases:.0f} cases each."
+    inputs:
+      - {text: "LTC2292 absolute maximum table at OVDD = VDD", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+    corners: [u39, sup, capk]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/uncovered.py --runs --jobs 3"
+    result:
+      chart:
+        title: "OVDD above VDD at removal per fix set"
+        cols: 2
+        panels:
+          - type: bars
+            title: "Largest OVDD minus VDD"
+            categories: ["as built", "divider and diodes", "all three"]
+            value_axis: {label: "OVDD minus VDD", unit: V}
+            orient: v
+            series:
+              - label: "worst case"
+                role: worst
+                kind: bar
+                values: [{data: "sim/uncovered.json#worst.none.ovdd_minus_vdd_down_max_v"}, {data: "sim/uncovered.json#worst.chosen.ovdd_minus_vdd_down_max_v"}, {data: "sim/uncovered.json#worst.all.ovdd_minus_vdd_down_max_v"}]
+            limits:
+              - {row: u8_ovdd, label: "table reference {text} {unit}"}
+          - type: bars
+            title: "Time above 0.5 V"
+            categories: ["as built", "divider and diodes", "all three"]
+            value_axis: {label: "time OVDD is 0.5 V above VDD", unit: ms}
+            orient: v
+            series:
+              - label: "worst case"
+                role: worst
+                kind: bar
+                values: [{data: "sim/uncovered.json#worst.none.ovdd_above_vdd_05_down_ms"}, {data: "sim/uncovered.json#worst.chosen.ovdd_above_vdd_05_down_ms"}, {data: "sim/uncovered.json#worst.all.ovdd_above_vdd_05_down_ms"}]
+      note: "OVDD minus VDD peaks at {data: sim/uncovered.json#worst.none.ovdd_minus_vdd_down_max_v:.2f} V as built and {data: sim/uncovered.json#worst.all.ovdd_minus_vdd_down_max_v:.2f} V with all three fixes; in steady state it is {data: sim/uncovered.json#worst.none.ovdd_minus_vdd_steady_v:.2f} V (the 3V3D and 3V0 set points). At power-up VDD is {data: sim/uncovered.json#worst.none.vdd_minus_ovdd_up_max_v:.2f} V above OVDD at most."
+    moved: "None of the fixes moves it: {data: sim/uncovered.json#worst.none.ovdd_minus_vdd_down_max_v:.3f} V against {data: sim/uncovered.json#worst.all.ovdd_minus_vdd_down_max_v:.3f} V."
+    dd_verdict: "Gap stays: the fixes do not touch OVDD; feeding OVDD from 3V0, or a rating from ADI, is the only way to resolve it (P29)."
+    findings: [P29]
+    no_follow: "A vendor answer or a circuit change; the choice is the user's."
+
+  # ============================================================================================ ADF4158 and PA at removal
+  - id: pll_removal
+    literal: ["0.3 V"]
+    short: "Pins of U1 at removal"
+    kind: survey
+    title: "ADF4158 (U1): FPGA and U6 pins above AVDD, and VP below AVDD, at 12 V removal"
+    rows: [i_fpga_adf, i_adf_refin, u6_clocks, u1_vp]
+    question: >
+      At removal 3V3A falls before 3V3D, so the FPGA (CE, DATA, LE, TXDATA, CLK) and U6 (through R16 into REFIN) keep driving the
+      ADF4158 while its AVDD is falling; and with a wall-switched adapter 5V (VP) falls below AVDD. Does any pin go above VDD + 0.3 V,
+      or VP below VDD - 0.3 V?
+    visual:
+      type: kicad
+      file: build/crops/pll_pins.png
+    visual2:
+      type: kicad
+      file: build/crops/fpga_r130.png
+    visual_note: "Top left: U1 (ADF4158) and the ferrite FB2 on the TX sheet. Top right: U6 (PL133-37) and Y2 on the clock sheet; CLK1 goes through R16 to REFIN. Bottom: R130 on the FPGA sheet, between the FPGA pin and U1 CLK (the FPGA drives it from 3V3D)."
+    model: "The tree at removal over the survey cases (62), with the FPGA pins high (pull-ups or driven) and U6 running; the overshoot is the driver voltage minus AVDD, judged against AVDD + 0.3 V. Nominal parts at 25 C are the worst inside the ratings."
+    inputs:
+      - {text: "ADF4158 absolute maximum: digital I/O and REFIN to GND -0.3 V to VDD + 0.3 V; VP to VDD -0.3 V", sheet: adi-adf4158-datasheet, page: 7}
+      - {text: "FPGA pin pull-up current IRPU 90 to 330 uA", sheet: amd-ds181-artix7-datasheet, page: 3}
+    corners: [adapter, drv, temp, u39, capk, sup]
+    open_tool: "./run --native tools/kicad_ipc.py show U1 U6 Y2"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs"
+    result:
+      chart:
+        title: "Pins of U1 at removal: the worst case of the driver pins and of VP, and each row against its limit"
+        cols: 3
+        widths: [1.2, 1.2, 1]
+        panels:
+          - type: xy
+            title: "3V3D drive against 3V3A + 0.3 V"
+            x: {label: "time after 12 V is removed", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_3v3a_down.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_3v3a_down.cases.worst.v3v3d"}, label: "3V3D (driver)", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_3v3a_down.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_3v3a_down.cases.worst.v3v3a", offset: 0.3}, label: "limit: 3V3A + 0.3 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_3v3a_down.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_3v3a_down.cases.worst.v3v3a"}, label: "3V3A (AVDD)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.d3v3d_over_3v3a_down.cases.worst.measured.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_3v3a_down.cases.worst.measured.v_drv"}, label: "worst: {y:.2f} V at {x:.1f} ms", offset: [-70, -45]}
+          - type: xy
+            title: "3V3A against 5V + 0.3 V (wall switch-off)"
+            x: {label: "time after 12 V is removed", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.d3v3a_over_5v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3a_over_5v.cases.worst.v3v3a"}, label: "3V3A", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3a_over_5v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3a_over_5v.cases.worst.v5v", offset: 0.3}, label: "limit: 5V + 0.3 V (VP not below AVDD - 0.3 V)", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3a_over_5v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3a_over_5v.cases.worst.v5v"}, label: "5V (VP)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.d3v3a_over_5v.cases.worst.measured.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3a_over_5v.cases.worst.measured.v_drv"}, label: "worst: {y:.2f} V at {x:.1f} ms", offset: [-70, -45]}
+          - type: bars
+            title: "Above the limit reference (limit 0.3 V)"
+            rows: [i_fpga_adf, i_adf_refin, u6_clocks, u1_vp]
+            labels: ["FPGA into U1", "U6 into REFIN", "U6 CLK1 (survey)", "VP below AVDD"]
+            orient: h
+      note: "The drivers sit {row: i_fpga_adf.worst:.2f} V above AVDD, {expr: -row(i_fpga_adf.margin):.2f} V past the limit, for up to {data: sim/survey.json#rows.d3v3d_over_3v3a.t_above_ms:.1f} ms. VP falls {row: u1_vp.worst:.2f} V below AVDD with a wall-switched adapter, {expr: -row(u1_vp.margin):.2f} V past the limit. At power-up 3V3D comes after 3V3A, so the driver is not above AVDD then."
+    changes: "Series resistors on the five logic inputs and REFIN, feeding 3V3A to fall after 3V3D, a Schottky from AVDD to VP, or a question to Analog Devices are the options in P37 and P38."
+    findings: [P37, P38]
+    deep: removal_pairs_dd
+
+  - id: removal_pairs_dd
+    literal: ["0.3 V"]
+    short: "Rail pairs at removal"
+    kind: deep_dive
+    title: "Deep dive: the three rail pairs that cross at removal (3V3D over 3V3A, 3V3A over 5V, 3V3D over 5V)"
+    raised_by: [i_fpga_adf, u1_vp, i_pa_en]
+    question: >
+      Which rail pairs invert at 12 V removal, how far, and for how long? 3V3A and 5V fall before 3V3D because they have the shorter
+      discharge; the FPGA and U6 then keep driving pins of the parts on the earlier rails.
+    visual:
+      type: table
+      headers: ["Pair (driver over receiver)", "Receiver limit", "Over the limit", "Time above the limit"]
+      rows:
+        - ["3V3D over 3V3A (FPGA, U6 into U1)", "AVDD + 0.3 V", "{data: sim/survey.json#rows.d3v3d_over_3v3a.over_v:.2f} V", "{data: sim/survey.json#rows.d3v3d_over_3v3a.t_above_ms:.1f} ms"]
+        - ["3V3A over 5V (U1 VP)", "VP not below VDD - 0.3 V", "{data: sim/survey.json#rows.d3v3a_over_5v.over_v:.2f} V", "{data: sim/survey.json#rows.d3v3a_over_5v.t_above_ms:.1f} ms"]
+        - ["3V3D over 5V (PA_EN into U14)", "control high at most VCC1", "{data: sim/survey.json#rows.d3v3d_over_5v.over_v:.2f} V", "{data: sim/survey.json#rows.d3v3d_over_5v.t_above_ms:.1f} ms"]
+      note: "From sim/survey.json (rows d3v3d_over_3v3a, d3v3a_over_5v, d3v3d_over_5v), nominal parts at 25 C, adapter switched off at the wall where stated."
+    visual_note: "The three pairs with their receiver limits; the circuit of each is on the cards of the rows."
+    model: "The pair rows of survey.py: the larger of the driver minus the receiver rail minus the limit offset, per case, and the time it stays positive."
+    inputs:
+      - {text: "ADF4158 digital I/O and VP limits", sheet: adi-adf4158-datasheet, page: 7}
+      - {text: "TQP5525 recommended control voltage at most VCC1", sheet: qorvo-tqp5525-datasheet, page: 2}
+    corners: [adapter, drv, temp, u39]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    result:
+      chart:
+        title: "Rail pairs that cross at removal"
+        cols: 2
+        panels:
+          - type: bars
+            title: "Past the receiver's limit"
+            categories: ["3V3D over 3V3A", "3V3A over 5V", "3V3D over 5V"]
+            value_axis: {label: "past the limit", unit: V}
+            orient: v
+            series:
+              - label: "nominal parts, 25 C"
+                role: worst
+                kind: bar
+                values: [{data: "sim/survey.json#rows.d3v3d_over_3v3a.over_v"}, {data: "sim/survey.json#rows.d3v3a_over_5v.over_v"}, {data: "sim/survey.json#rows.d3v3d_over_5v.over_v"}]
+          - type: bars
+            title: "Time above the limit"
+            categories: ["3V3D over 3V3A", "3V3A over 5V", "3V3D over 5V"]
+            value_axis: {label: "time above", unit: ms}
+            orient: v
+            series:
+              - label: "nominal parts, 25 C"
+                role: typical
+                kind: bar
+                values: [{data: "sim/survey.json#rows.d3v3d_over_3v3a.t_above_ms"}, {data: "sim/survey.json#rows.d3v3a_over_5v.t_above_ms"}, {data: "sim/survey.json#rows.d3v3d_over_5v.t_above_ms"}]
+      note: "All three pairs invert in every case. The PA_EN pair stays inverted longest because 5V falls in about {data: sim/survey.json#rows.fall_5v.worst:.0f} ms while 3V3D carries on to {data: sim/survey.json#rows.fall_3v3d.worst:.0f} ms."
+    moved: "The pairs are not changed by the 1-RX fixes; they are new findings of the survey (P37, P38, P41)."
+    dd_verdict: "Each pair is a Gap on its own card; whether a pin takes a driver above its supply with its own supply down is not on the three sheets, so the options are series resistors, a changed fall order or a vendor answer."
+    findings: [P37, P38, P41]
+    no_follow: "Decisions of P37, P38 and P41."
+
+  - id: pa_enable
+    literal: ["0.55 V", "0.25 to 0.38 V"]
+    short: "PA_EN and DET"
+    kind: survey
+    title: "U14 (TQP5525): PA_EN above the PA supply at removal, and the detector back into the FPGA"
+    rows: [u14_pa_en, i_pa_en]
+    question: >
+      The PA's control input PA_EN is driven from the FPGA (3V3D) while the PA supply 5V falls first at removal. The sheet gives a
+      recommended limit (control high at most VCC1) and no absolute maximum for PA_EN. How far above VCC1 does PA_EN stay, and
+      for how long?
+    visual:
+      type: kicad
+      file: build/crops/u14.png
+    visual_note: "U14 on the TX sheet with its PA_EN input and the DET output back to the FPGA through R18."
+    model: "The tree at removal with PA_EN high (survey.py): 3V3D minus 5V per case; the limit is the recommended operating level, not an absolute maximum."
+    inputs:
+      - {text: "TQP5525 control voltage high at most VCC1 (recommended operating)", sheet: qorvo-tqp5525-datasheet, page: 2}
+      - {text: "TQP5525 DET with no RF 0.25 to 0.38 V", sheet: qorvo-tqp5525-datasheet, page: 3}
+    corners: [adapter, drv, temp, u39]
+    open_tool: "./run --native tools/kicad_ipc.py show U14 R300 R301 R18 D5"
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    result:
+      chart:
+        title: "PA_EN above VCC1 at removal: the worst case and the rows against their limit"
+        cols: 2
+        panels:
+          - type: xy
+            title: "PA_EN (3V3D) against 5V (VCC1) at removal, adapter switched off at the wall (worst case)"
+            x: {label: "time after 12 V is removed", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_5v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_5v.cases.worst.v3v3d"}, label: "3V3D (PA_EN driver)", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_5v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_5v.cases.worst.v5v", offset: 0}, label: "limit: 5V (VCC1)", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3d_over_5v.cases.worst.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_5v.cases.worst.v5v"}, label: "5V (VCC1)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.d3v3d_over_5v.cases.worst.measured.t_ms", offset: -150}, y: {data: "sim/survey_traces.json#traces.d3v3d_over_5v.cases.worst.measured.v_drv"}, label: "worst: {y:.2f} V at {x:.1f} ms", offset: [-70, -45]}
+          - type: bars
+            title: "PA_EN above VCC1 at removal (limit: not above VCC1)"
+            rows: [u14_pa_en, i_pa_en]
+            labels: ["PA_EN above VCC1 (part)", "PA_EN above VCC1 (interface)"]
+            orient: v
+      note: "PA_EN stays {row: u14_pa_en.worst:.2f} V above VCC1 for up to {data: sim/survey.json#rows.d3v3d_over_5v.t_above_ms:.0f} ms with a wall-switched adapter. The detector output DET with no RF is 0.25 to 0.38 V (sheet), far inside what the FPGA input takes."
+    changes: "Ask Qorvo for PA_EN's rating, a series resistor, or firmware that drops PA_EN on a power-fail signal (P41)."
+    findings: [P41]
+    deep: removal_pairs_dd
+
+  - id: adf_muxout
+    literal: ["0.55 V", "10 ms"]
+    short: "MUXOUT before VCCO"
+    kind: survey
+    title: "U1 MUXOUT (3V3A) into FPGA bank 35 pin K3 while VCCO is still down at power-up"
+    rows: [i_adf_muxout]
+    question: >
+      3V3A is up tens of milliseconds before 3V3D (VCCO of bank 35). If MUXOUT drives high before the ADF4158 is programmed, it
+      drives K3 above VCCO by more than the 0.55 V the FPGA allows. The sheet gives no power-on state for MUXOUT.
+    visual:
+      type: kicad
+      file: build/crops/u1.png
+    visual_note: "U1 on the TX sheet: MUXOUT goes to /ADF_MUXOUT and FPGA pin K3."
+    model: "The tree at power-up with MUXOUT at DVDD (the worse state, judged) and at 0 (low or three-state: no drive), 3V3D at its latest; the pin voltage above VCCO per case."
+    inputs:
+      - {text: "DS181 absolute maximum: I/O to VCCO + 0.55 V", sheet: amd-ds181-artix7-datasheet, page: 1}
+      - {text: "ADF4158 MUXOUT set by register R0 bits M4 to M1; initialisation after power-up", sheet: adi-adf4158-datasheet, page: 12}
+    corners: [muxout, sup, tss, ld_t90]
+    open_tool: "./run --native tools/kicad_ipc.py show U1 U30"
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs"
+    result:
+      chart:
+        title: "MUXOUT above VCCO at power-up: the worst case and the row against its limit"
+        cols: 2
+        panels:
+          - type: xy
+            title: "3V3A (MUXOUT driver) against 3V3D + 0.55 V at power-up (worst case)"
+            x: {label: "time after 12 V is applied", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.d3v3a_over_3v3d_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d3v3a_over_3v3d_up.cases.worst.v3v3a"}, label: "3V3A (MUXOUT high)", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3a_over_3v3d_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d3v3a_over_3v3d_up.cases.worst.v3v3d", offset: 0.55}, label: "limit: VCCO + 0.55 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.d3v3a_over_3v3d_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d3v3a_over_3v3d_up.cases.worst.v3v3d"}, label: "3V3D (VCCO)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.d3v3a_over_3v3d_up.cases.worst.measured.t_ms"}, y: {data: "sim/survey_traces.json#traces.d3v3a_over_3v3d_up.cases.worst.measured.v_drv"}, label: "worst: {y:.2f} V at {x:.1f} ms", offset: [-100, -40]}
+          - type: bars
+            title: "MUXOUT above the limit reference"
+            rows: [i_adf_muxout]
+            labels: ["K3 pin voltage (limit 0.55 V above VCCO)"]
+            orient: v
+      note: "With MUXOUT high the pin reaches {row: i_adf_muxout.worst:.2f} V above VCCO ({row: i_adf_muxout.typ:.2f} V typical), {expr: -row(i_adf_muxout.margin):.2f} V past the limit, for up to {data: sim/survey.json#rows.d3v3a_over_3v3d.t_above_ms:.0f} ms. With MUXOUT low or three-state nothing drives the pin."
+    changes: "A scope on /ADF_MUXOUT at the first power-up settles the state; a series resistor into the pin limits the current (P40)."
+    findings: [P40]
+    deep: muxout_dd
+
+  - id: muxout_dd
+    literal: ["0.55 V"]
+    short: "MUXOUT by board condition"
+    kind: deep_dive
+    title: "Deep dive: MUXOUT above VCCO on each board condition"
+    raised_by: [i_adf_muxout]
+    question: "How much does the MUXOUT over-voltage depend on the temperature condition of the board, and does any condition bring it inside the limit?"
+    visual:
+      type: kicad
+      file: build/crops/u1.png
+    visual_note: "U1 (ADF4158) on the TX sheet: MUXOUT goes to /ADF_MUXOUT and, on the FPGA sheet, to pin K3 of U30 (bank 35)."
+    model: "The same cases, grouped by board condition: ambient range, local typical and local worst (above the dividers' rating, not judged)."
+    inputs:
+      - {text: "I/O to VCCO + 0.55 V", sheet: amd-ds181-artix7-datasheet, page: 1}
+    corners: [muxout, temp]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    result:
+      chart:
+        type: bars
+        title: "K3 voltage above VCCO per board condition (MUXOUT high)"
+        categories: ["typical", "ambient range", "local typical", "local worst (not judged)"]
+        value_axis: {label: "K3 minus VCCO", unit: V}
+        orient: v
+        series:
+          - label: "worst case of the condition"
+            role: worst
+            kind: marker
+            marker: o
+            values:
+              - {data: "sim/survey.json#rows.d3v3a_over_3v3d.typ"}
+              - {data: "sim/survey.json#rows.d3v3a_over_3v3d.ambient"}
+              - {data: "sim/survey.json#rows.d3v3a_over_3v3d.local_typ"}
+              - {data: "sim/survey.json#rows.d3v3a_over_3v3d.local_worst"}
+        limits:
+          - {row: i_adf_muxout, label: "limit above VCCO {text} {unit}"}
+      note: "Every board condition is {expr: row(i_adf_muxout.worst) - row(i_adf_muxout.limit_val):.1f} V or more over the limit; the temperature moves it by {expr: data(sim/survey.json#rows.d3v3a_over_3v3d.local_worst) - data(sim/survey.json#rows.d3v3a_over_3v3d.typ):.2f} V."
+    moved: "No board condition moves the result across the limit."
+    dd_verdict: "The Gap holds if MUXOUT is high before programming; the state itself is the unknown, so a bench reading settles it (P40)."
+    findings: [P40]
+    no_follow: "A bench reading settles the state."
+
+  # ============================================================================================ RF and mixer rows
+  - id: mixer_enbl
+    literal: ["5.5 V"]
+    short: "U29 ENBL and VSET"
+    kind: survey
+    title: "U29 (ADL5802): ENBL from the FPGA (3V3D) and VSET from 5VF against 5.5 V"
+    rows: [u29_enbl, i_mix_enbl]
+    question: >
+      The FPGA drives U29's ENBL pin from 3V3D, and VSET is fed from 5VF through R49. Can either pin go above the 5.5 V absolute
+      maximum the sheet gives?
+    visual:
+      type: kicad
+      file: build/crops/u29.png
+    visual_note: "U29 on the mixer sheet with its ENBL from the FPGA and VSET through R49."
+    model: "Netlist and rail check: the highest 3V3D over the corner set and the FPGA's own VCCO absolute maximum, against the sheet's 5.5 V. Nothing on these pins is above 3V3D."
+    inputs:
+      - {text: "ADL5802 ENBL and VSET absolute maximum 5.5 V", sheet: adi-adl5802-datasheet, page: 5}
+      - {text: "VCCO absolute maximum 3.6 V", sheet: amd-ds181-artix7-datasheet, page: 1}
+    corners: [sup, tss, ld_t90]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    result:
+      chart:
+        title: "3V3D against the ADL5802 ENBL absolute maximum, and the rows"
+        cols: 2
+        panels:
+          - type: waveform
+            title: "3V3D (ENBL driver) against 5.5 V, worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.final_3v3d.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.final_3v3d.cases.*.v3v3d"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.final_3v3d.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.final_3v3d.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.final_3v3d.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {row: u29_enbl, label: "ENBL absolute maximum {text} {unit}"}
+          - type: bars
+            title: "Highest voltage on ENBL against the ADL5802 absolute maximum"
+            rows: [u29_enbl, i_mix_enbl]
+            labels: ["ENBL, tree 3V3D", "ENBL, VCCO at its maximum"]
+            orient: v
+      note: "ENBL sees at most {row: u29_enbl.typ:.2f} V in the tree and {row: i_mix_enbl.worst:.1f} V with VCCO at its absolute maximum, {row: i_mix_enbl.margin:.1f} V under the {row: i_mix_enbl.limit_val:.1f} V limit. The state of ENBL during configuration is a separate item (P30)."
+    changes: "None."
+    no_follow: "Meets; the configuration state is P30."
+
+  - id: cp_vtune
+    literal: ["0.5 V", "10 mA", "11 V"]
+    short: "CP, U7, VTUNE"
+    kind: survey
+    title: "U1 charge-pump output into U7 (TLV172) and U10 VTUNE"
+    rows: [u7_cp, u10_vtune, i_cp_tune]
+    question: >
+      CP (up to VP, 5V) reaches U7's IN+ while 10V is still low at power-up; the sheet allows a transient beyond (V+) + 0.5 V as
+      long as the input current is at most 10 mA. How much current flows? And U7 drives U10's VTUNE from 10V: does the steady 10V,
+      with its tolerance and ripple, stay under the 11 V absolute maximum?
+    visual:
+      type: kicad
+      file: build/crops/u7.png
+    visual_note: "U1 CP, U7 and its output network R5, R6, R7 into U10 VTUNE."
+    model: "The tree at power-up with 5V before 10V gives the CP over-voltage and the current into the input diode of U7; the 10V set point is a hand calculation of the divider (analysis 31) with the ripple bound at the tune line (analysis 35)."
+    inputs:
+      - {text: "TLV172 input current note 2: at most 10 mA when beyond (V+) + 0.5 V", sheet: ti-tlv172-datasheet, page: 7}
+      - {text: "HMC431 Vtune 0 to 11 V absolute maximum", sheet: adi-hmc431lp4-datasheet, page: 3}
+      - {text: "TPS7A4901 VFB 1.185 V +-2.5 %", sheet: ti-tps7a49-datasheet, page: 5}
+    corners: [temp, tss, sup, rdiv, vadj]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    result:
+      chart:
+        title: "CP into U7 and VTUNE: the 5V against 10V trace, the current into U7 and the 10V set point"
+        cols: 3
+        panels:
+          - type: xy
+            title: "CP supply 5V against 10V + 0.5 V at power-up (worst case)"
+            x: {label: "time after 12 V is applied", unit: ms}
+            y: {label: "voltage", unit: V}
+            series:
+              - {x: {data: "sim/survey_traces.json#traces.d5v_over_10v_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d5v_over_10v_up.cases.worst.v5v"}, label: "5V (CP driver)", colour: worst}
+              - {x: {data: "sim/survey_traces.json#traces.d5v_over_10v_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d5v_over_10v_up.cases.worst.v10", offset: 0.5}, label: "limit: 10V + 0.5 V", colour: reference}
+              - {x: {data: "sim/survey_traces.json#traces.d5v_over_10v_up.cases.worst.t_ms"}, y: {data: "sim/survey_traces.json#traces.d5v_over_10v_up.cases.worst.v10"}, label: "10V (U7 supply)", colour: typical}
+            marks:
+              - {role: worst, x: {data: "sim/survey_traces.json#traces.d5v_over_10v_up.cases.worst.measured.t_ms"}, y: {data: "sim/survey_traces.json#traces.d5v_over_10v_up.cases.worst.measured.v_drv"}, label: "worst: {y:.2f} V at {x:.2f} ms", offset: [-70, -45]}
+          - type: bars
+            title: "Current into U7 IN+"
+            rows: [u7_cp]
+            labels: ["CP into U7 (limit 10 mA)"]
+            orient: v
+          - type: bars
+            title: "VTUNE: 10V set point against the 11 V absolute maximum"
+            categories: ["typical", "worst"]
+            value_axis: {label: "10V", unit: V, range: [0, 13]}
+            orient: h
+            series:
+              - label: "10V"
+                role: worst
+                kind: bar
+                values:
+                  - {row: u10_vtune.typ}
+                  - {row: u10_vtune.worst}
+            limits:
+              - {row: u10_vtune, label: "VTUNE maximum {text} {unit}"}
+      note: "In the worst case {row: u7_cp.worst:.2f} mA flows into U7 against the {row: u7_cp.limit_val:.0f} mA of note 2 ({row: u7_cp.margin:.1f} mA to spare). 10V is {row: u10_vtune.typ:.2f} V at its set point and up to {row: u10_vtune.worst:.2f} V with the tolerances of the reference, R306 and R307 and the ripple, {row: u10_vtune.margin:.2f} V ({row: u10_vtune.margin_rel:.1f} %) under 11 V, which is Marginal. The row that follows the voltage of CP over 10V (i_cp_tune) is {row: i_cp_tune.worst:.2f} V."
+    changes: "None proposed in the register."
+    deep: vtune_dd
+
+  - id: vtune_dd
+    literal: ["11 V", "1 %", "1.185 V", "150 kΩ", "2.5 %", "20 kΩ"]
+    short: "10V set point by hand"
+    kind: deep_dive
+    title: "Deep dive: the 10V set point from the sheets, with tolerance and ripple"
+    raised_by: [u10_vtune]
+    question: "From U21's reference and the divider R306, R307, how high is 10V at its tolerances, and how much ripple adds at the tune line?"
+    visual:
+      type: formula
+      title: "10V set point"
+      equations:
+        - "$V_{10V} = V_{FB}\\left(1 + \\frac{R_{306}}{R_{307}}\\right)\\quad V_{FB} = 1.185\\ V \\pm 2.5\\ \\%,\\ R_{306} = 150\\ k\\Omega,\\ R_{307} = 20\\ k\\Omega\\ (\\pm 1\\ \\%)$"
+        - "$V_{10V,max} = V_{set,max} + \\Delta V_{ripple}$"
+      notes:
+        - "Set point {data: sim/survey.json#rows.v10_setpoint.typ_set_v:.3f} V typical, {data: sim/survey.json#rows.v10_setpoint.set_local_typ_v:.3f} V at the extremes (local typical temperature); ripple bound {data: sim/survey.json#rows.v10_setpoint.ripple_bound_v:.3f} V (typical ripple {data: sim/survey.json#rows.v10_setpoint.ripple_typ_v:.4f} V)"
+    visual_note: "The expression and the numbers behind the row; the check in tests/test_sequencing_survey.py recomputes it from the sheets."
+    model: "Hand calculation, recomputed from the sheet values in a test."
+    inputs:
+      - {text: "TPS7A4901 VFB 1.185 V +-2.5 %", sheet: ti-tps7a49-datasheet, page: 5}
+      - {text: "HMC431 Vtune absolute maximum 11 V", sheet: adi-hmc431lp4-datasheet, page: 3}
+    corners: [vadj, rdiv, temp]
+    commands:
+      - "./run uv run pytest tests/test_sequencing_survey.py -q -k vtune"
+    result:
+      chart:
+        type: bars
+        title: "10V set point, with the ripple bound, against the 11 V absolute maximum"
+        categories: ["typical", "extremes (local typical)", "extremes plus ripple bound"]
+        value_axis: {label: "10V", unit: V, range: [0, 13]}
+        orient: h
+        series:
+          - label: "10V"
+            role: typical
+            kind: bar
+            values:
+              - {data: "sim/survey.json#rows.v10_setpoint.typ_set_v"}
+              - {data: "sim/survey.json#rows.v10_setpoint.set_local_typ_v"}
+              - {data: "sim/survey.json#rows.v10_setpoint.worst"}
+        limits:
+          - {row: u10_vtune, label: "absolute maximum {text} {unit}"}
+      note: "Typical {data: sim/survey.json#rows.v10_setpoint.typ_set_v:.2f} V; at the extremes {data: sim/survey.json#rows.v10_setpoint.set_local_typ_v:.2f} V; with the ripple bound {data: sim/survey.json#rows.v10_setpoint.worst:.2f} V."
+    moved: "The ripple bound adds {data: sim/survey.json#rows.v10_setpoint.ripple_bound_v:.3f} V to the extreme set point."
+    dd_verdict: "The worst case is {row: u10_vtune.margin:.2f} V under the limit. That is Marginal by the margin rule of the coverage, not a violation; the voltage reference and the 1 % resistors are the inputs that set it."
+    no_follow: "Marginal by the coverage rule; no change is on record."
+
+  - id: rf_rails
+    literal: ["3.5 V"]
+    short: "RF parts on 3V0 RF"
+    kind: survey
+    title: "U9, U13 (TRF37A73) and U11, U16 (SKY65404) on 3V0 RF: supply overshoot"
+    rows: [rf_same_rail]
+    question: "These parts have every pin on 3V0 RF (their enables come from their own VCC through R22, R23), so no level comes from another rail. How far does 3V0 RF overshoot at start-up against the lowest absolute maximum on it (HMC431 Vcc 3.5 V)?"
+    visual:
+      type: kicad
+      file: build/crops/u29.png
+    visual2:
+      type: asc
+      file: sim/powerup_asbuilt.asc
+      y_window: [6176, 6640]
+    visual_note: "Top: the mixer-sheet crop with the RF-side supplies (U29 shown for context). Bottom: U20 (3V0 RF) and its load in the tree."
+    model: "The tree over the corner set: the largest overshoot of 3V0 RF above its final value, as a percent of the final value, against the headroom to 3.5 V."
+    inputs:
+      - {text: "HMC431 Vcc +3.5 V absolute maximum", sheet: adi-hmc431lp4-datasheet, page: 3}
+    corners: [tss, ld_t90, temp, sup]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs"
+    result:
+      chart:
+        title: "3V0 RF start-up against 3.5 V, and the headroom"
+        cols: 2
+        panels:
+          - type: waveform
+            title: "3V0 RF: start-up, typical and worst case"
+            samples:
+              x: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.t_ms"}
+              y: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.v3v0r"}
+            x: {label: "time after 12 V is applied", unit: ms, zero: 0}
+            y: {label: "rail voltage", unit: V}
+            highlight:
+              typical: {index: 0, label: "typical, {data: sim/survey_traces.json#traces.over_3v0rf.cases.typ.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.measured.peak_v"}}
+              worst: {index: 1, label: "worst, {data: sim/survey_traces.json#traces.over_3v0rf.cases.worst.case}: peak {v:.3f} V", value: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.measured.peak_v"}}
+            mark: peak
+            check: {value: {data: "sim/survey_traces.json#traces.over_3v0rf.cases.*.measured.peak_v"}, tol: 0.005}
+            limits:
+              - {value: "sim/survey.json#rows.over_3v0rf.abs_max_v", label: "lowest absolute maximum {v:.1f} V", source: "sim/survey.json#rows.over_3v0rf.abs_src"}
+          - type: bars
+            title: "3V0 RF overshoot against the headroom to 3.5 V"
+            rows: [rf_same_rail]
+            labels: ["3V0 RF overshoot"]
+            orient: v
+      note: "The overshoot is {row: rf_same_rail.worst:.3f} % worst against {row: rf_same_rail.limit_val:.1f} % of headroom to 3.5 V."
+    changes: "None."
+    no_follow: "Meets."
+
+  - id: mixer_if
+    literal: ["40 mA", "1 kohm"]
+    short: "Mixer IF coupling"
+    kind: survey
+    title: "Mixer IF outputs into U45's inputs: the current the 5V ramp couples in"
+    rows: [i_mixer_if]
+    question: "The IF outputs are pulled to 5VF through R51 to R54 and AC-coupled by C9, C16, C37, C38 into U45's 1 kohm inputs. How much current does the fastest 5V ramp push into U45 while 3V3A is still low?"
+    visual:
+      type: kicad
+      file: build/crops/mixer_if.png
+    visual_note: "One IF channel: R51 to R54 to 5VF, the coupling capacitors and U45's input resistor."
+    model: "Hand calculation from the 5V ramp slope and the coupling capacitance, against the LT6232 input current absolute maximum; the tree's 5V ramp gives the slope."
+    inputs:
+      - {text: "LT6232 input current at most 40 mA", sheet: adi-lt6232-datasheet, page: 2}
+    corners: [tss, capk, sup]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    result:
+      chart:
+        type: bars
+        title: "Peak coupled current against the LT6232 input current limit"
+        rows: [i_mixer_if]
+        labels: ["coupled current"]
+        orient: v
+      note: "The ramp couples {row: i_mixer_if.typ:.4f} mA typical and {row: i_mixer_if.worst:.4f} mA worst; the sheet allows {row: i_mixer_if.limit_val:.0f} mA."
+    changes: "None."
+    no_follow: "Meets."
+
+  - id: same_rail_nets
+    literal: ["0.55 V", "0.3 V"]
+    short: "Nets on their own rail"
+    kind: survey
+    title: "FPGA nets and analog nets that stay on one rail"
+    rows: [i_fpga_same_rail, i_analog_same_rail]
+    question: "For every FPGA net whose other end is on 3V3D, and for the nets of one part on its own rail, can a pin voltage exceed its rail by more than the absolute maximum?"
+    visual:
+      type: kicad
+      file: build/crops/fpga_u30.png
+    visual_note: "FPGA U30; the other nets are on the sheets of U8, U45 and U1."
+    model: "Netlist check: both ends of each net are on the same rail, so the difference is zero by construction; the J2 header and JTAG pads leave the board and are the user's wiring."
+    inputs:
+      - {text: "I/O at most VCCO + 0.55 V", sheet: amd-ds181-artix7-datasheet, page: 1}
+      - {text: "LTC2292 pins at most VDD + 0.3 V", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    result:
+      table:
+        headers: ["Group", "Highest difference", "Limit"]
+        rows:
+          - ["FPGA nets, both ends on 3V3D", "{row: i_fpga_same_rail.worst:.2f} V", "{row: i_fpga_same_rail.limit_val:.2f} V"]
+          - ["Analog nets on their own rail", "{row: i_analog_same_rail.worst:.2f} V", "{row: i_analog_same_rail.limit_val:.2f} V"]
+      note: "Both ends of every net share a rail, so the difference is {row: i_fpga_same_rail.worst:.2f} V."
+    changes: "None."
+    no_follow: "Meets by construction; the header and JTAG wiring are the user's."
+
+  # ============================================================================================ USB
+  - id: usb_bridge
+    literal: ["0.5 V", "10 kohm", "4.7 kohm"]
+    short: "USB back-power"
+    kind: survey
+    title: "J1 VBUS into U33 (FT2232H) BCBUS7 with 12 V and 3V3D off"
+    rows: [usb_parts, i_usb]
+    question: "With USB plugged in and 12 V off, VBUS reaches U33's BCBUS7 pin through R82 (4.7 kohm) and R83 (10 kohm) while its VCCIO (3V3D) is 0. The sheet allows VCCIO + 0.5 V. How high does the pin go and what current flows back into the board?"
+    visual:
+      type: kicad
+      file: build/crops/usb.png
+    visual2:
+      type: formula
+      title: "VBUS divider into BCBUS7"
+      equations:
+        - "$V_{th} = V_{BUS}\\,\\frac{R_{83}}{R_{82}+R_{83}},\\quad R_{th} = R_{82} \\parallel R_{83}$"
+        - "$I = \\frac{V_{th} - V_{pin}}{R_{th}}$"
+      notes:
+        - "Thevenin voltage {data: sim/facts.json#usb_vth_lo_v.value:.2f} to {data: sim/facts.json#usb_vth_hi_v.value:.2f} V, Rth {data: sim/facts.json#usb_rth_kohm.value:.2f} kohm, back-power current {data: sim/facts.json#usb_i_ma.value:.2f} mA"
+    visual_note: "Top: U33 and its VBUS sense on the USB sheet. Bottom: the Thevenin equivalent used."
+    model: "Hand calculation of the divider into the pin with the sheet's limit (uncovered.py); row usb_parts records the current that reaches 3V3D."
+    inputs:
+      - {text: "FT2232H I/O at most VCCIO + 0.5 V, VCCIO at 0", sheet: ftdi-ft2232h-datasheet, page: 47}
+    corners: [adapter]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/uncovered.py"
+    result:
+      chart:
+        type: bars
+        title: "BCBUS7 voltage against VCCIO + 0.5 V with VCCIO at 0"
+        rows: [i_usb]
+        labels: ["BCBUS7"]
+        orient: v
+      note: "BCBUS7 is held {row: i_usb.worst:.2f} V above VCCIO, {expr: -row(i_usb.margin):.2f} V past the limit, with {data: sim/facts.json#usb_i_ma.value:.2f} mA flowing into the part ({data: sim/facts.json#usb_load_lo_ma.value:.2f} to {data: sim/facts.json#usb_load_hi_ma.value:.2f} mA of that into the board's loads). Row usb_parts is Information: {row: usb_parts.worst:.2f} mA at most reaches 3V3D through R82, and no sheet gives a limit for it."
+    changes: "A series resistor or a diode in VBUS, or firmware that does not drive the pin, are the options in P28."
+    findings: [P28]
+    deep: usb_backpower_dd
+
+  - id: usb_backpower_dd
+    literal: ["0.5 V", "3.2 kΩ", "3.4 V", "4.75 to 5.25 V"]
+    short: "USB back-power by hand"
+    kind: deep_dive
+    title: "Deep dive: VBUS back-power into the FT2232H, by hand"
+    raised_by: [i_usb, usb_parts]
+    question: "What current does the VBUS divider push into BCBUS7's ESD structure, and what does it do to U33's internal rails?"
+    visual:
+      type: formula
+      title: "Back-power by hand"
+      equations:
+        - "$V_{th} = 5\\,\\frac{10}{4.7+10} \\approx 3.4\\ V\\ ),\\quad R_{th} = 3.2\\ k\\Omega$"
+        - "$I_{pin} \\approx \\frac{V_{th} - V_{diode}}{R_{th}}$"
+      notes:
+        - "Thevenin range {data: sim/facts.json#usb_vth_lo_v.value:.2f} to {data: sim/facts.json#usb_vth_hi_v.value:.2f} V; current {data: sim/facts.json#usb_i_ma.value:.2f} mA"
+    visual_note: "The expression behind the numbers."
+    model: "Hand calculation: pin current through the Thevenin source into the clamp; the part's rating for this case is not on the sheet."
+    inputs:
+      - {text: "FT2232H absolute maximum table", sheet: ftdi-ft2232h-datasheet, page: 47}
+    corners: [adapter]
+    commands:
+      - "./run --native python3 analysis/32_sequencing/uncovered.py"
+    result:
+      chart:
+        type: bars
+        title: "Thevenin voltage of the VBUS divider (range) against the limit"
+        categories: ["lowest VBUS", "highest VBUS"]
+        value_axis: {label: "voltage at BCBUS7 (open)", unit: V}
+        orient: v
+        series:
+          - label: "open-circuit voltage"
+            role: worst
+            kind: bar
+            values: [{data: "sim/facts.json#usb_vth_lo_v.value"}, {data: "sim/facts.json#usb_vth_hi_v.value"}]
+        limits:
+          - {row: i_usb, label: "limit {text} {unit} above VCCIO"}
+      note: "The divider's open-circuit voltage is {data: sim/facts.json#usb_vth_lo_v.value:.2f} to {data: sim/facts.json#usb_vth_hi_v.value:.2f} V, {expr: data(sim/facts.json#usb_vth_lo_v.value) - row(i_usb.limit_val):.1f} V or more above the limit; the current is {data: sim/facts.json#usb_i_ma.value:.2f} mA."
+    moved: "The current is {data: sim/facts.json#usb_i_ma.value:.2f} mA, set by Rth, not by the clamp."
+    dd_verdict: "The sheet gives no clamp current rating, so {data: sim/facts.json#usb_i_ma.value:.2f} mA cannot be judged: the status stays Gap and the question goes to FTDI (P28)."
+    findings: [P28]
+    no_follow: "A vendor answer or a series change; the user's decision."
+
+  # ============================================================================================ not evaluated
+  - id: not_evaluated
+    literal: ["0.3 V"]
+    short: "VCMA/VCMB, not evaluated"
+    kind: survey
+    title: "U8 VCMA and VCMB (3V0) into U45's + inputs (3V3A) at power-up: not evaluated"
+    rows: [u45_vcm, i_vcm]
+    question: "U8's common-mode outputs VCMA and VCMB drive U45's + inputs while 3V3A is still low at power-up. Is there a limit to judge them against?"
+    visual:
+      type: asc
+      file: sim/powerup_asbuilt.asc
+      y_window: [7136, 7536]
+    visual2:
+      type: kicad
+      file: build/crops/u45.png
+    visual_note: "Top: VCMA and VCMB with R49-style dividers and U45's + inputs in the tree. Bottom: U45 on the power-sheet crop."
+    model: "The tree gives the over-drive; it is clamped by the input diodes of the vendor model, so its size is not a result. The LT6232 sheet has no input-voltage rating and the LTC2292 sheet no VCM current figure, so there is nothing to judge against."
+    inputs:
+      - {text: "LT6232 input specifications: no input-voltage absolute maximum", sheet: adi-lt6232-datasheet, page: 2}
+      - {text: "LTC2292 VCM output: no current figure for driving a load", sheet: adi-ltc2293-2292-2291-datasheet, page: 5}
+    corners: [tss, u39, temp]
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/survey.py --runs"
+    result:
+      chart:
+        type: bars
+        title: "Simulated VCM over-drive of U45's + inputs (clamped by the model; not judged)"
+        categories: ["typical", "ambient range", "local typical"]
+        value_axis: {label: "VCM above 3V3A", unit: V}
+        orient: v
+        series:
+          - label: "simulated over-drive"
+            role: other
+            kind: bar
+            values:
+              - {data: "sim/survey.json#rows.dvcm_over_3v3a.typ"}
+              - {data: "sim/survey.json#rows.dvcm_over_3v3a.ambient"}
+              - {data: "sim/survey.json#rows.dvcm_over_3v3a.local_typ"}
+      note: "The model gives {data: sim/survey.json#rows.dvcm_over_3v3a.worst:.2f} V above 3V3A at most. No limit exists, so the rows are Not checked yet; the reason is in the coverage."
+    changes: "Ask ADI and TI, or measure on the first board (P24)."
+    findings: [P24]
+    no_follow: "Needs a vendor figure."
+
+  # ============================================================================================ open items, tables
+  - id: open_items
+    literal: ["5 A", "0.5 uH", "1 uH", "2 uH"]
+    short: "Items that wait for data"
+    kind: table
+    title: "Items the survey leaves to other findings: plug-in current, brown-out, configuration state of the RF enables"
+    question: "Which checks does this analysis not judge, and what number does it give for each?"
+    visual:
+      type: table
+      headers: ["Item", "Number from this analysis", "Why it waits"]
+      rows:
+        - ["Plug-in current into C-input (P31)", "{data: sim/facts.json#inrush_1p0uh_a.value:.0f} A at 1 uH ({data: sim/facts.json#inrush_0p5uh_a.value:.0f} A at 0.5 uH, {data: sim/facts.json#inrush_2p0uh_a.value:.0f} A at 2 uH), {data: sim/facts.json#inrush_mj.value:.1f} mJ", "lossless bound; CON2's continuous rating is {data: sim/facts.json#inrush_con2_a.value:.0f} A and the sheet gives no peak rating"]
+        - ["Brown-out trip (supervisors)", "U50 trips at {data: sim/facts.json#bo_u50_vit_min_v.value:.2f} V, U51 at {data: sim/facts.json#bo_u51_vit_min_v.value:.2f} V", "a dip is simulated only as the removal case; the residual rail voltage is {data: sim/facts.json#bo_v_residual_v.value:.2f} V"]
+        - ["RF enables before configuration (P30)", "not simulated", "the FPGA's pin state during configuration is not in this model"]
+        - ["USB back-power (P28)", "{data: sim/facts.json#usb_i_ma.value:.2f} mA", "no clamp current rating on the FT2232H sheet"]
+      note: "From sim/facts.json (uncovered.py) and the cards for the rows concerned."
+    model: "Hand calculation of uncovered.py and the removal case; no new simulation."
+    inputs:
+      - {text: "CON2 connector continuous rating", sheet: ftdi-ft2232h-datasheet, page: 1}
+      - {text: "TPS3808 VIT 0.84 V and 1.67 V, hysteresis", sheet: ti-tps3808-datasheet, page: 3}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/uncovered.py"
+    no_follow: "These are decisions of P28, P30 and P31, not rows of the coverage."
+
+  - id: corner_table
+    short: "Corner set"
+    kind: table
+    title: "The 23 corner factors every card refers to"
+    question: "Which factors are varied, over what range, and where does each come from?"
+    visual:
+      type: table
+      data: "sim/survey.json#corners"
+      columns:
+        - {key: key, label: "Key"}
+        - {key: parameter, label: "Parameter"}
+        - {key: range, label: "Range"}
+        - {key: source, label: "Source"}
+        - {key: used_in, label: "Used in"}
+      note: "From sim/survey.json (corners)."
+    model: "A list of the factors; each row's own card gives its corner keys."
+    inputs:
+      - {text: "Soft start, regulators and supervisors: sources as listed in the table", sheet: ti-lmr51420-datasheet, page: 5}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py"
+    no_follow: "A reference table."
+
+  - id: fixes_table
+    short: "Fixes evaluated"
+    kind: table
+    title: "The 1-RX fixes carried to the 2-RX, with their status"
+    question: "Which fixes were evaluated, for which finding, and what is their status?"
+    visual:
+      type: table
+      csv: port_rows.csv
+      columns: [row, finding, fix, board, status]
+      note: "From port_rows.csv (port.py). Status text is the record's own."
+    model: "The rows of port.py: each fix with its schematic change, margin with and without it, and side effects (the full text is in port_rows.csv)."
+    inputs:
+      - {text: "BAT54C curves and ratings", sheet: nexperia-bat54-datasheet, page: 2}
+      - {text: "LTC2292 pin limits", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/port.py --jobs 3"
+    no_follow: "The decision is the user's (P24, P32)."
+
+  # ============================================================================================ system pictures
+  - id: system_chain
+    literal: ["1 ms"]
+    short: "Enable chain and rail timing"
+    kind: table
+    title: "System picture: the enable chain as built, and the power-up and 12 V removal timing of every rail"
+    question: >
+      Which rail enables which, and in what order do the rails rise when 12 V is applied and fall when it is removed (slow power
+      corner, no fix applied)?
+    visual:
+      type: image
+      file: build/crops/system.png
+      note: "Drawn from the netlist export (deck_system.py, crops.py): power arrows, enable and reset arrows (U50 reset enables U23, U51 reset holds U25, U39 and U24 enable on 3V8) and the ADC pins driven from other rails."
+    model: "The tree model of the board as built (powerup.py through traces.py), run at the slow power corner, U39 as the TI model, IF off, supervisors at their typical delays, no fix; 12 V applied in about 1 ms and removed at once (assumed)."
+    inputs:
+      - {text: "Artix-7 power sequence recommendation: 1V0, then 1V8, then 3V3D", sheet: amd-ds181-artix7-datasheet, page: 8}
+    result:
+      chart:
+        type: panels
+        title: "All rails at power-up ({data: sim/traces.json#roles.rails_up}) and at removal ({data: sim/traces.json#roles.down})"
+        cols: 2
+        panels:
+          - type: xy
+            title: "Power-up: every rail, time after 12 V is applied"
+            x: {label: time, unit: ms}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v12"}, label: "12 V", colour: "#6b7280"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v3v8"}, label: "3V8", colour: "#7c3aed"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v1v0"}, label: "1V0", colour: "#c62828"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v1v8"}, label: "1V8", colour: "#1565c0"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v3v3d"}, label: "3V3D", colour: "#2e7d32"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v3v0"}, label: "3V0", colour: "#ef6c00"}
+              - {x: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.t_ms"}, y: {data: "sim/traces.json#cases.u17s_u18s_ldos_if0_ti_none.rails.v3v3a"}, label: "3V3A", colour: "#00838f"}
+          - type: xy
+            title: "12 V removal: every rail, time after removal"
+            x: {label: time, unit: ms}
+            y: {label: "rail voltage", unit: V}
+            series:
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v12"}, label: "12 V", colour: "#6b7280"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v8"}, label: "3V8", colour: "#7c3aed"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v1v0"}, label: "1V0", colour: "#c62828"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v1v8"}, label: "1V8", colour: "#1565c0"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v3d"}, label: "3V3D", colour: "#2e7d32"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v0"}, label: "3V0", colour: "#ef6c00"}
+              - {x: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.t_ms", offset: -150}, y: {data: "sim/traces.json#cases.supE_u17s_u18s_ldos_if0_ti_none.down.v3v3a"}, label: "3V3A", colour: "#00838f"}
+      note: "Power-up: 1V0 first, then 1V8 (held by U50 and its slow ramp), then 3V3D (held by U51); 3V3A rises before 3V0. Removal: 1V0 falls first and 1V8 stays up {data: sim/facts.json#off_1v8_after_1v0_none_ms.value:.1f} ms longer in the worst case. Cases: {data: sim/traces.json#roles.rails_up} (power-up), {data: sim/traces.json#roles.down} (removal)."
+    commands:
+      - "./run --sim-batch python3 -u analysis/32_sequencing/traces.py"
+      - "./run --native python3 analysis/32_sequencing/crops.py --only system"
+    no_follow: "A system picture: the rows it concerns are judged on the cards that follow."
+
+  - id: corners_worst_table
+    short: "Worst case of each result"
+    kind: table
+    title: "Corners: the worst case of each result"
+    question: "Which corner of the 48 cases gives the worst value of each result, and what is it against?"
+    visual:
+      type: table
+      data: "sim/survey_tables.json#worst"
+      columns:
+        - {key: result, label: "Result"}
+        - {key: corner, label: "Worst case (corner)"}
+        - {key: value, label: "Value", fmt: ".3g"}
+        - {key: unit, label: "Unit"}
+        - {key: against, label: "Against"}
+        - {key: board, label: "Board"}
+      note: "From sim/survey_tables.json (survey.py --tables): the worst_* cases of sim/facts.json, tags read as words by survey.corner_words. The slow corner is worst for the ramps and the removal order, the fast corner for the short ramps; the supervisor ends move only the releases."
+    model: "The worst case over the 48 as-built cases of sim/powerup.json for each result; the 1V8 ramps here are on the local-worst board (dividers above their rating), while the survey row judges the local-typical board."
+    inputs:
+      - {text: "Ramp window and VCCO - VCCAUX limit", sheet: amd-ds181-artix7-datasheet, page: 9}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py --tables"
+    no_follow: "A reference table; each result is judged on its own card."
+
+  - id: limits_table
+    short: "Limits used"
+    kind: table
+    title: "Limits used, with source and type"
+    question: "Which limits does the analysis judge against, from which sheet and page, and of what type (absolute maximum, specification, recommendation)?"
+    visual:
+      type: table
+      data: "sim/survey_tables.json#limits"
+      columns:
+        - {key: limit, label: "Limit"}
+        - {key: value, label: "Value"}
+        - {key: unit, label: "Unit"}
+        - {key: source, label: "Source"}
+        - {key: status, label: "Status"}
+        - {key: type, label: "Type"}
+      note: "From sim/survey_tables.json (limits.table). A recommendation is not a rating; an open limit has no datasheet number."
+    model: "limits.py: every limit with the datasheet page it is read from; a limit with no number is marked open."
+    inputs:
+      - {text: "Artix-7 power-on order, ramp times and VCCO - VCCAUX", sheet: amd-ds181-artix7-datasheet, page: 9}
+      - {text: "LTC2292 absolute maximum and pin limits", sheet: adi-ltc2293-2292-2291-datasheet, page: 2}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py --tables"
+    no_follow: "A reference table."
+
+  - id: corrections_table
+    short: "Earlier numbers that change"
+    kind: table
+    title: "Earlier power-up numbers that change on the 2-RX"
+    question: "Which statements of the single-receiver analysis are replaced by the 2-RX numbers, and what were they?"
+    visual:
+      type: table
+      data: "sim/survey_tables.json#corrections"
+      columns:
+        - {key: row, label: "Row of the change record"}
+        - {key: statement, label: "Statement (single-receiver analysis)"}
+        - {key: was, label: "Was"}
+        - {key: now, label: "Now on the 2-RX"}
+      note: "From sim/survey_tables.json (survey.py), which reads the correction note of docs/board-changes.md (2026-12-09)."
+    model: "The correction note of docs/board-changes.md, a record of the change from the 1-RX analysis to the 2-RX one."
+    inputs:
+      - {text: "LD39200 Figure 24 start-up with bypass capacitor", sheet: st-ld39200-datasheet, page: 13}
+    commands:
+      - "./run --native python3 analysis/32_sequencing/survey.py --tables"
+    no_follow: "A record of corrections."
+
+conclusions:
+  - "Gap P3 (rail_1v8): 1V8 ramps {row: rail_1v8.typ:.1f} ms typical, {row: rail_1v8.worst:.1f} ms worst (local-typical board) against 50 ms; C97 at 100 nF gives {data: sim/facts.json#opt_c97_ramp_1v8_lo_ms.value:.1f} to {data: sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms (local-worst board)."
+  - "Gap P23 (rail_3v3d), Marginal P23 (u25_current): 3V3D ramps in {row: rail_3v3d.worst:.3f} ms against {row: rail_3v3d.limit_val:.1f} ms minimum; U25 gives {row: u25_current.worst:.2f} A of {row: u25_current.limit_val:.1f} A."
+  - "Marginal P26 (u51_release): release margin {data: sim/facts.json#u51_margin_local_typ_mv.value:+.1f} mV (local typical), {data: sim/facts.json#u51_margin_local_worst_mv.value:+.1f} mV above the dividers' rating."
+  - "Gap P27 (u22_adj, u23_adj, u24_adj): ADJ falls to {expr: min(row(u22_adj.worst), row(u23_adj.worst), row(u24_adj.worst)):.2f} V at removal against {row: u22_adj.limit_val:.1f} V."
+  - "Gap P39 (u21_reverse): 10V OUT stays {row: u21_reverse.worst:.2f} V above IN at removal against {row: u21_reverse.limit_val:.1f} V."
+  - "Gap N5, N4, N6 (i_adc_analog, i_adc_clock, i_adc_control): LTC2292 pins end {expr: -row(i_adc_analog.margin):.2f} V (analog, power-up), {expr: -row(i_adc_clock.margin):.2f} V (clock, removal), {expr: -row(i_adc_control.margin):.2f} V (control) over VDD + {data: sim/facts.json#lim_pin_over_v.value:.1f} V; the fixes leave {expr: -data(sim/facts.json#port_all_analog_down_margin_v.value):.2f} V (P24, P32)."
+  - "Gap P29 (u8_ovdd): OVDD stays {row: u8_ovdd.worst:.2f} V above VDD at removal against {row: u8_ovdd.limit_val:.1f} V."
+  - "Gap P37 (u6_clocks, i_fpga_adf, i_adf_refin): the drivers sit {row: i_fpga_adf.worst:.2f} V above AVDD at removal; Gap P38 (u1_vp): VP falls {row: u1_vp.worst:.2f} V below AVDD."
+  - "Gap P41 (u14_pa_en, i_pa_en): PA_EN stays {row: u14_pa_en.worst:.2f} V above VCC1 at removal."
+  - "Gap P40 (i_adf_muxout): MUXOUT high takes K3 {row: i_adf_muxout.worst:.2f} V above VCCO against {row: i_adf_muxout.limit_val:.2f} V."
+  - "Gap P28 (i_usb): VBUS holds BCBUS7 {row: i_usb.worst:.2f} V above VCCIO with 12 V off, against {row: i_usb.limit_val:.1f} V."
+  - "Marginal, no finding (u10_vtune): 10V reaches {row: u10_vtune.worst:.2f} V of the {row: u10_vtune.limit_val:.0f} V VTUNE maximum."

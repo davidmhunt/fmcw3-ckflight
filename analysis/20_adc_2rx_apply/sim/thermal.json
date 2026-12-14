@@ -1,0 +1,1111 @@
+{
+ "board_flag": {
+  "max": {
+   "p12_W": 13.591,
+   "rise_C": {
+    "10": 137.2,
+    "15": 91.5,
+    "20": 68.6
+   }
+  },
+  "typ": {
+   "p12_W": 8.12,
+   "rise_C": {
+    "10": 82.0,
+    "15": 54.7,
+    "20": 41.0
+   }
+  }
+ },
+ "handoff": {
+  "case": "bound PD, 85 C ambient, L2+L5 plate, h 10 W/m^2 K, thetaJB 64.4 C/W, GND lead only",
+  "fewest_vias": {
+   "ok": true,
+   "pour_mm2": 25.0,
+   "r_lead_C_W": 24.6,
+   "theta_C_W": 132.0,
+   "tj85_C": 112.1,
+   "tj85_with_u8_today_C": 119.2,
+   "vias": 0
+  },
+  "grid": [
+   {
+    "ok": false,
+    "pour_mm2": 0.0,
+    "r_lead_C_W": 585.7,
+    "theta_C_W": 693.2,
+    "tj85_C": 227.0,
+    "tj85_with_u8_today_C": 234.2,
+    "vias": 0
+   },
+   {
+    "ok": true,
+    "pour_mm2": 0.0,
+    "r_lead_C_W": 26.2,
+    "theta_C_W": 133.7,
+    "tj85_C": 112.4,
+    "tj85_with_u8_today_C": 119.5,
+    "vias": 1
+   },
+   {
+    "ok": true,
+    "pour_mm2": 0.0,
+    "r_lead_C_W": 13.4,
+    "theta_C_W": 120.9,
+    "tj85_C": 109.8,
+    "tj85_with_u8_today_C": 116.9,
+    "vias": 2
+   },
+   {
+    "ok": true,
+    "pour_mm2": 0.0,
+    "r_lead_C_W": 9.0,
+    "theta_C_W": 116.5,
+    "tj85_C": 108.9,
+    "tj85_with_u8_today_C": 116.0,
+    "vias": 3
+   },
+   {
+    "ok": true,
+    "pour_mm2": 0.0,
+    "r_lead_C_W": 6.8,
+    "theta_C_W": 114.3,
+    "tj85_C": 108.4,
+    "tj85_with_u8_today_C": 115.5,
+    "vias": 4
+   },
+   {
+    "ok": true,
+    "pour_mm2": 0.0,
+    "r_lead_C_W": 4.5,
+    "theta_C_W": 112.0,
+    "tj85_C": 108.0,
+    "tj85_with_u8_today_C": 115.1,
+    "vias": 6
+   },
+   {
+    "ok": false,
+    "pour_mm2": 10.0,
+    "r_lead_C_W": 41.4,
+    "theta_C_W": 148.9,
+    "tj85_C": 115.5,
+    "tj85_with_u8_today_C": 122.6,
+    "vias": 0
+   },
+   {
+    "ok": true,
+    "pour_mm2": 10.0,
+    "r_lead_C_W": 16.5,
+    "theta_C_W": 124.0,
+    "tj85_C": 110.4,
+    "tj85_with_u8_today_C": 117.5,
+    "vias": 1
+   },
+   {
+    "ok": true,
+    "pour_mm2": 10.0,
+    "r_lead_C_W": 10.3,
+    "theta_C_W": 117.8,
+    "tj85_C": 109.1,
+    "tj85_with_u8_today_C": 116.3,
+    "vias": 2
+   },
+   {
+    "ok": true,
+    "pour_mm2": 10.0,
+    "r_lead_C_W": 7.5,
+    "theta_C_W": 115.0,
+    "tj85_C": 108.6,
+    "tj85_with_u8_today_C": 115.7,
+    "vias": 3
+   },
+   {
+    "ok": true,
+    "pour_mm2": 10.0,
+    "r_lead_C_W": 5.9,
+    "theta_C_W": 113.4,
+    "tj85_C": 108.2,
+    "tj85_with_u8_today_C": 115.4,
+    "vias": 4
+   },
+   {
+    "ok": true,
+    "pour_mm2": 10.0,
+    "r_lead_C_W": 4.1,
+    "theta_C_W": 111.6,
+    "tj85_C": 107.9,
+    "tj85_with_u8_today_C": 115.0,
+    "vias": 6
+   },
+   {
+    "ok": true,
+    "pour_mm2": 25.0,
+    "r_lead_C_W": 24.6,
+    "theta_C_W": 132.0,
+    "tj85_C": 112.1,
+    "tj85_with_u8_today_C": 119.2,
+    "vias": 0
+   },
+   {
+    "ok": true,
+    "pour_mm2": 25.0,
+    "r_lead_C_W": 13.0,
+    "theta_C_W": 120.5,
+    "tj85_C": 109.7,
+    "tj85_with_u8_today_C": 116.8,
+    "vias": 1
+   },
+   {
+    "ok": true,
+    "pour_mm2": 25.0,
+    "r_lead_C_W": 8.8,
+    "theta_C_W": 116.3,
+    "tj85_C": 108.8,
+    "tj85_with_u8_today_C": 116.0,
+    "vias": 2
+   },
+   {
+    "ok": true,
+    "pour_mm2": 25.0,
+    "r_lead_C_W": 6.7,
+    "theta_C_W": 114.2,
+    "tj85_C": 108.4,
+    "tj85_with_u8_today_C": 115.5,
+    "vias": 3
+   },
+   {
+    "ok": true,
+    "pour_mm2": 25.0,
+    "r_lead_C_W": 5.4,
+    "theta_C_W": 112.9,
+    "tj85_C": 108.1,
+    "tj85_with_u8_today_C": 115.3,
+    "vias": 4
+   },
+   {
+    "ok": true,
+    "pour_mm2": 25.0,
+    "r_lead_C_W": 3.9,
+    "theta_C_W": 111.3,
+    "tj85_C": 107.8,
+    "tj85_with_u8_today_C": 114.9,
+    "vias": 6
+   },
+   {
+    "ok": true,
+    "pour_mm2": 50.0,
+    "r_lead_C_W": 19.9,
+    "theta_C_W": 127.4,
+    "tj85_C": 111.1,
+    "tj85_with_u8_today_C": 118.2,
+    "vias": 0
+   },
+   {
+    "ok": true,
+    "pour_mm2": 50.0,
+    "r_lead_C_W": 11.5,
+    "theta_C_W": 119.0,
+    "tj85_C": 109.4,
+    "tj85_with_u8_today_C": 116.5,
+    "vias": 1
+   },
+   {
+    "ok": true,
+    "pour_mm2": 50.0,
+    "r_lead_C_W": 8.1,
+    "theta_C_W": 115.6,
+    "tj85_C": 108.7,
+    "tj85_with_u8_today_C": 115.8,
+    "vias": 2
+   },
+   {
+    "ok": true,
+    "pour_mm2": 50.0,
+    "r_lead_C_W": 6.3,
+    "theta_C_W": 113.8,
+    "tj85_C": 108.3,
+    "tj85_with_u8_today_C": 115.4,
+    "vias": 3
+   },
+   {
+    "ok": true,
+    "pour_mm2": 50.0,
+    "r_lead_C_W": 5.1,
+    "theta_C_W": 112.6,
+    "tj85_C": 108.1,
+    "tj85_with_u8_today_C": 115.2,
+    "vias": 4
+   },
+   {
+    "ok": true,
+    "pour_mm2": 50.0,
+    "r_lead_C_W": 3.7,
+    "theta_C_W": 111.2,
+    "tj85_C": 107.8,
+    "tj85_with_u8_today_C": 114.9,
+    "vias": 6
+   },
+   {
+    "ok": true,
+    "pour_mm2": 100.0,
+    "r_lead_C_W": 18.3,
+    "theta_C_W": 125.8,
+    "tj85_C": 110.8,
+    "tj85_with_u8_today_C": 117.9,
+    "vias": 0
+   },
+   {
+    "ok": true,
+    "pour_mm2": 100.0,
+    "r_lead_C_W": 11.0,
+    "theta_C_W": 118.5,
+    "tj85_C": 109.3,
+    "tj85_with_u8_today_C": 116.4,
+    "vias": 1
+   },
+   {
+    "ok": true,
+    "pour_mm2": 100.0,
+    "r_lead_C_W": 7.8,
+    "theta_C_W": 115.3,
+    "tj85_C": 108.6,
+    "tj85_with_u8_today_C": 115.8,
+    "vias": 2
+   },
+   {
+    "ok": true,
+    "pour_mm2": 100.0,
+    "r_lead_C_W": 6.1,
+    "theta_C_W": 113.6,
+    "tj85_C": 108.3,
+    "tj85_with_u8_today_C": 115.4,
+    "vias": 3
+   },
+   {
+    "ok": true,
+    "pour_mm2": 100.0,
+    "r_lead_C_W": 5.0,
+    "theta_C_W": 112.5,
+    "tj85_C": 108.0,
+    "tj85_with_u8_today_C": 115.2,
+    "vias": 4
+   },
+   {
+    "ok": true,
+    "pour_mm2": 100.0,
+    "r_lead_C_W": 3.7,
+    "theta_C_W": 111.1,
+    "tj85_C": 107.8,
+    "tj85_with_u8_today_C": 114.9,
+    "vias": 6
+   },
+   {
+    "ok": true,
+    "pour_mm2": 200.0,
+    "r_lead_C_W": 17.9,
+    "theta_C_W": 125.4,
+    "tj85_C": 110.7,
+    "tj85_with_u8_today_C": 117.8,
+    "vias": 0
+   },
+   {
+    "ok": true,
+    "pour_mm2": 200.0,
+    "r_lead_C_W": 10.8,
+    "theta_C_W": 118.3,
+    "tj85_C": 109.2,
+    "tj85_with_u8_today_C": 116.4,
+    "vias": 1
+   },
+   {
+    "ok": true,
+    "pour_mm2": 200.0,
+    "r_lead_C_W": 7.8,
+    "theta_C_W": 115.3,
+    "tj85_C": 108.6,
+    "tj85_with_u8_today_C": 115.7,
+    "vias": 2
+   },
+   {
+    "ok": true,
+    "pour_mm2": 200.0,
+    "r_lead_C_W": 6.1,
+    "theta_C_W": 113.5,
+    "tj85_C": 108.3,
+    "tj85_with_u8_today_C": 115.4,
+    "vias": 3
+   },
+   {
+    "ok": true,
+    "pour_mm2": 200.0,
+    "r_lead_C_W": 5.0,
+    "theta_C_W": 112.5,
+    "tj85_C": 108.0,
+    "tj85_with_u8_today_C": 115.2,
+    "vias": 4
+   },
+   {
+    "ok": true,
+    "pour_mm2": 200.0,
+    "r_lead_C_W": 3.6,
+    "theta_C_W": 111.1,
+    "tj85_C": 107.8,
+    "tj85_with_u8_today_C": 114.9,
+    "vias": 6
+   }
+  ],
+  "proposal": {
+   "ok": true,
+   "pour_mm2": 0.0,
+   "r_lead_C_W": 13.4,
+   "theta_C_W": 120.9,
+   "tj85_C": 109.8,
+   "tj85_with_u8_today_C": 116.9,
+   "vias": 2
+  },
+  "target_C": 115.0,
+  "u8_distance_for_5C_mm": 11.0,
+  "via_R_C_W": 27.5,
+  "via_note": "0.254 mm drill, 18 um barrel, F.Cu to In1.Cu (L2 GND), next to the pin-2 pad"
+ },
+ "inputs": {
+  "geom": "analysis/20_adc_2rx_apply/sim/thermal_geom.json",
+  "h_W_m2K": 10.0,
+  "h_sens": [
+   7.0,
+   15.0
+  ],
+  "k_cu": 385.0,
+  "k_fr4": 0.3,
+  "margin_C": 10.0,
+  "plate_b_mm": 39.7,
+  "power": "analysis/16_adc_2rx/sim/power.json",
+  "sources": {
+   "AD9238": {
+    "lead_tip_mm": [
+     9.0,
+     "adi-ad9238-datasheet",
+     45,
+     "ST-64-1 LQFP 9.00 mm lead tip to tip, 7.00 mm body"
+    ],
+    "theta_ja": [
+     54.0,
+     "adi-ad9238-datasheet",
+     7,
+     "64-lead LQFP thetaJA 54 C/W, 4-layer board, still air, EIA/JESD51-7"
+    ],
+    "tj_limit": [
+     150.0,
+     "adi-ad9238-datasheet",
+     7,
+     "junction temperature 150 C (absolute maximum); operating -40 to +85 C"
+    ]
+   },
+   "RT9013": {
+    "iq_uA": [
+     25.0,
+     50.0,
+     "richtek-rt9013-datasheet",
+     3,
+     "IQ 25 typ / 50 max uA (VEN = 5 V, IOUT = 0 mA)"
+    ],
+    "pd_formula": [
+     "richtek-rt9013-datasheet",
+     8,
+     "PD = (VIN - VOUT) x IOUT + VIN x IQ"
+    ],
+    "theta_ja": [
+     250.0,
+     "richtek-rt9013-datasheet",
+     3,
+     "SOT-23-5 thetaJA 250 C/W, JEDEC 51-3 low effective thermal conductivity board (Note 2, p.4; single-layer, p.9)"
+    ],
+    "theta_jc": [
+     25.0,
+     "richtek-rt9013-datasheet",
+     3,
+     "SOT-23-5 thetaJC 25 C/W"
+    ],
+    "tj_limit": [
+     125.0,
+     "richtek-rt9013-datasheet",
+     3,
+     "recommended operating junction temperature -40 to 125 C (150 C absolute maximum)"
+    ],
+    "vout_tol": [
+     0.02,
+     "richtek-rt9013-datasheet",
+     3,
+     "output voltage accuracy -2 / +2 % (IOUT 10 mA)"
+    ]
+   },
+   "evm": {
+    "psi_jb": [
+     67.8,
+     "ti-tlv755p-datasheet",
+     5,
+     "DBV psiJB 67.8 C/W on the TI EVM"
+    ],
+    "theta_ja": [
+     100.8,
+     "ti-tlv755p-datasheet",
+     5,
+     "DBV RthetaJA 100.8 C/W on the TI EVM"
+    ]
+   },
+   "highK": {
+    "LP5907": [
+     193.4,
+     "ti-lp5907-datasheet",
+     5,
+     "DBV (SOT-23) RthetaJA 193.4 C/W"
+    ],
+    "TLV755P": [
+     231.1,
+     "ti-tlv755p-datasheet",
+     5,
+     "DBV (SOT-23-5) RthetaJA 231.1 C/W, JEDEC 2s2p, no vias to internal plane"
+    ]
+   },
+   "jedec_highk": {
+    "l_mm": 114.3,
+    "plane_um": [
+     35.0,
+     35.0
+    ],
+    "src": "JEDEC JESD51-7: 76.2 x 114.3 mm, 1.6 mm FR-4, two 1 oz internal planes",
+    "w_mm": 76.2
+   },
+   "theta_jb": {
+    "LP5907": [
+     45.8,
+     "ti-lp5907-datasheet",
+     5,
+     "DBV RthetaJB 45.8 C/W"
+    ],
+    "TLV755P": [
+     64.4,
+     "ti-tlv755p-datasheet",
+     5,
+     "DBV RthetaJB 64.4 C/W (JEDEC)"
+    ]
+   }
+  },
+  "theta_jb_C_W": 64.4,
+  "u39_source_a_mm": 1.0,
+  "u8_source_a_mm": 5.08,
+  "u8_u39_mm": 8.43,
+  "via_plating_um": 18.0
+ },
+ "method": "(each Tj is reported at 25 C and 85 C ambient; limits 125 C for U39, recommended operating TJ, p.3, and\n150 C for U8, absolute maximum junction temperature, adi-ad9238-datasheet p.7):\n  A  datasheet thetaJA. RT9013 SOT-23-5 250 C/W, measured on the JEDEC 51-3 low effective conductivity\n     (single-layer) board (p.3 Note 2, p.9). AD9238 LQFP 54 C/W on a 4-layer board in still air per EIA/JESD51-7\n     (p.7 Table 5 note 1).\n  B  JEDEC high-K (JESD51-7, 2s2p) figure. Richtek gives none for the RT9013, so the high-K thetaJA of two\n     pin-compatible SOT-23-5 (DBV) LDOs on file stand in: TLV755P 231.1 C/W (ti-tlv755p-datasheet p.5, \"2s2p, no vias\n     to internal plane\") and LP5907 193.4 C/W (ti-lp5907-datasheet p.5). The AD9238 figure is already a JESD51-7\n     4-layer figure.\n  C  the 2-RX copper, a thermal resistance network (the method of TI SPRA953 \"Semiconductor and IC Package Thermal\n     Metrics\", the application note the TLV755P and LP5907 thermal tables cite: junction-to-board thetaJB in series\n     with the board to ambient), with the board part computed from the 2-RX copper as read from kicad/fmcw3.kicad_pcb:\n       thetaJA(2-RX) = thetaJB + R_leads + R_plane\n       thetaJB   RT9013 gives none (only thetaJC 25 C/W, p.3); the larger DBV thetaJB on file stands in:\n                 TLV755P 64.4 C/W (p.5; LP5907 45.8 C/W, p.5).\n       R_leads   lead pads to the GND planes, in parallel per pad: each same-net via (copper track from the pad, then\n                 the plated barrel down to its plane: L = length, A = pi (r^2 - (r - t_plating)^2), R = L / (k A)) and\n                 the pad and track copper conducting straight down through the prepreg to the L2 GND plane\n                 (R = d / (k_FR4 A)). A /3V8 or 3V0 via lands on its L3 pour, which couples to L2 GND through the\n                 0.1016 mm core over the pour's area. Two cases: GND lead only (pin 2, the verdict: Richtek does not\n                 say which lead carries the die pad) and all leads.\n       R_plane   heat spreading in the GND copper to the air: a circular plate (radius b, the board area's\n                 equivalent radius, insulated edge) with conductance k t (the copper of the GND fills), losing heat on\n                 both faces with a film coefficient h, fed by a disc of radius a. This is the annular fin of\n                 Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, sec. 3.6.3 (Bessel solution,\n                 m = sqrt(2 h / (k t))):\n                   R = [K0(ma) I1(mb) + I0(ma) K1(mb)] / [2 pi k t m a (I1(mb) K1(ma) - I1(ma) K1(mb))]\n                 Two copper cases: L2 + L5 planes only (conservative) and every GND fill weighted by its filled area\n                 over the board area (F.Cu, In1..In4, B.Cu GND fills).\n       h         10 W/m^2 K: still-air free convection plus radiation from solder mask (Incropera Table 1.1 gives\n                 2-25 W/m^2 K for free convection of gases; radiation 4 eps sigma T^3 is 6 to 9 W/m^2 K at 25 to 85 C\n                 for eps 0.9). Sensitivity at 7 and 15 W/m^2 K.\n       U8 <-> U39 the same plate's temperature field at the other part (source at the centre, insulated edge):\n                 dT(r) = P / (2 pi k t) [K0(m r) + K1(m b) / I1(m b) I0(m r)], r = today's U8 to U39 distance,\n                 less the plate's average rise P / (2 h pi b^2) (the board flag below holds every part's average).\n     Cross-check: TI's TLV755 EVM (ti-tlv755p-datasheet p.5) measures thetaJA 100.8 C/W and psiJB 67.8 C/W for the\n     DBV package, a board part of about 33 C/W, the order R_leads + R_plane should have on a board with planes.\n     AD9238: thetaJA(2-RX) = 54 + R_plane(2-RX) - R_plane(JESD51-7), the JESD51-7 high-K board being 76.2 x 114.3 mm\n     with two 1 oz (35 um) internal planes (JEDEC JESD51-7), a = the LQFP lead-tip square's equivalent radius\n     (9 mm tip to tip, adi-ad9238-datasheet p.45 ST-64-1).\n  D  board temperature budget (SPRA953's psiJB use): Tj = T_board + psiJB x PD, psiJB 67.8 C/W (TLV755P EVM, the\n     larger of the DBV values on file): the highest board temperature next to U39 that keeps Tj <= 125 C.\n  The whole board's own heating (power.json p12_W, 8.1 W typical, 13.6 W bound, on 104 x 48 mm) is not part of the\n  \"ambient\" of methods A-C; it is reported as a flag (P / (2 A h)) because in still air it is larger than U39's\n  own rise.",
+ "plates": {
+  "L2+L5": {
+   "by_h": {
+    "10": {
+     "r_plane_u39_C_W": 43.09,
+     "r_plane_u8_C_W": 25.31,
+     "r_plane_u8_jedec_C_W": 14.84,
+     "u39": {
+      "max": {
+       "from_u8_C": 7.1,
+       "theta_all_leads_C_W": 114.1,
+       "theta_gnd_lead_C_W": 128.4,
+       "tj_all_leads_C": {
+        "25": 48.4,
+        "85": 108.4
+       },
+       "tj_gnd_lead_C": {
+        "25": 51.3,
+        "85": 111.3
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 58.4,
+        "85": 118.4
+       }
+      },
+      "typ": {
+       "from_u8_C": 5.2,
+       "theta_all_leads_C_W": 114.1,
+       "theta_gnd_lead_C_W": 128.4,
+       "tj_all_leads_C": {
+        "25": 43.0,
+        "85": 103.0
+       },
+       "tj_gnd_lead_C": {
+        "25": 45.2,
+        "85": 105.2
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 50.4,
+        "85": 110.4
+       }
+      }
+     },
+     "u39_board_part_C_W": 64.0,
+     "u8": {
+      "max": {
+       "from_u39_C": 1.7,
+       "theta_C_W": 64.5,
+       "tj_C": {
+        "25": 79.4,
+        "85": 139.4
+       },
+       "tj_with_u39_C": {
+        "25": 81.2,
+        "85": 141.2
+       }
+      },
+      "typ": {
+       "from_u39_C": 1.3,
+       "theta_C_W": 64.5,
+       "tj_C": {
+        "25": 64.5,
+        "85": 124.5
+       },
+       "tj_with_u39_C": {
+        "25": 65.8,
+        "85": 125.8
+       }
+      }
+     },
+     "z_mutual_C_W": 8.44
+    },
+    "15": {
+     "r_plane_u39_C_W": 39.01,
+     "r_plane_u8_C_W": 21.42,
+     "r_plane_u8_jedec_C_W": 12.67,
+     "u39": {
+      "max": {
+       "from_u8_C": 6.7,
+       "theta_all_leads_C_W": 110.0,
+       "theta_gnd_lead_C_W": 124.3,
+       "tj_all_leads_C": {
+        "25": 47.5,
+        "85": 107.5
+       },
+       "tj_gnd_lead_C": {
+        "25": 50.5,
+        "85": 110.5
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 57.2,
+        "85": 117.2
+       }
+      },
+      "typ": {
+       "from_u8_C": 4.9,
+       "theta_all_leads_C_W": 110.0,
+       "theta_gnd_lead_C_W": 124.3,
+       "tj_all_leads_C": {
+        "25": 42.3,
+        "85": 102.3
+       },
+       "tj_gnd_lead_C": {
+        "25": 44.6,
+        "85": 104.6
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 49.4,
+        "85": 109.4
+       }
+      }
+     },
+     "u39_board_part_C_W": 59.9,
+     "u8": {
+      "max": {
+       "from_u39_C": 1.6,
+       "theta_C_W": 62.8,
+       "tj_C": {
+        "25": 78.0,
+        "85": 138.0
+       },
+       "tj_with_u39_C": {
+        "25": 79.6,
+        "85": 139.6
+       }
+      },
+      "typ": {
+       "from_u39_C": 1.2,
+       "theta_C_W": 62.8,
+       "tj_C": {
+        "25": 63.4,
+        "85": 123.4
+       },
+       "tj_with_u39_C": {
+        "25": 64.7,
+        "85": 124.7
+       }
+      }
+     },
+     "z_mutual_C_W": 7.92
+    },
+    "7": {
+     "r_plane_u39_C_W": 47.88,
+     "r_plane_u8_C_W": 30.01,
+     "r_plane_u8_jedec_C_W": 17.48,
+     "u39": {
+      "max": {
+       "from_u8_C": 7.4,
+       "theta_all_leads_C_W": 118.9,
+       "theta_gnd_lead_C_W": 133.2,
+       "tj_all_leads_C": {
+        "25": 49.4,
+        "85": 109.4
+       },
+       "tj_gnd_lead_C": {
+        "25": 52.3,
+        "85": 112.3
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 59.7,
+        "85": 119.7
+       }
+      },
+      "typ": {
+       "from_u8_C": 5.4,
+       "theta_all_leads_C_W": 118.9,
+       "theta_gnd_lead_C_W": 133.2,
+       "tj_all_leads_C": {
+        "25": 43.7,
+        "85": 103.7
+       },
+       "tj_gnd_lead_C": {
+        "25": 46.0,
+        "85": 106.0
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 51.4,
+        "85": 111.4
+       }
+      }
+     },
+     "u39_board_part_C_W": 68.8,
+     "u8": {
+      "max": {
+       "from_u39_C": 1.8,
+       "theta_C_W": 66.5,
+       "tj_C": {
+        "25": 81.2,
+        "85": 141.2
+       },
+       "tj_with_u39_C": {
+        "25": 83.0,
+        "85": 143.0
+       }
+      },
+      "typ": {
+       "from_u39_C": 1.4,
+       "theta_C_W": 66.5,
+       "tj_C": {
+        "25": 65.8,
+        "85": 125.8
+       },
+       "tj_with_u39_C": {
+        "25": 67.1,
+        "85": 127.1
+       }
+      }
+     },
+     "z_mutual_C_W": 8.78
+    }
+   },
+   "note": "the two GND planes only (conservative)",
+   "t_um": 35.0
+  },
+  "all GND fills": {
+   "by_h": {
+    "10": {
+     "r_plane_u39_C_W": 21.92,
+     "r_plane_u8_C_W": 15.73,
+     "r_plane_u8_jedec_C_W": 14.84,
+     "u39": {
+      "max": {
+       "from_u8_C": 2.7,
+       "theta_all_leads_C_W": 92.9,
+       "theta_gnd_lead_C_W": 107.2,
+       "tj_all_leads_C": {
+        "25": 44.0,
+        "85": 104.0
+       },
+       "tj_gnd_lead_C": {
+        "25": 47.0,
+        "85": 107.0
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 49.7,
+        "85": 109.7
+       }
+      },
+      "typ": {
+       "from_u8_C": 2.0,
+       "theta_all_leads_C_W": 92.9,
+       "theta_gnd_lead_C_W": 107.2,
+       "tj_all_leads_C": {
+        "25": 39.6,
+        "85": 99.6
+       },
+       "tj_gnd_lead_C": {
+        "25": 41.9,
+        "85": 101.9
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 43.9,
+        "85": 103.9
+       }
+      }
+     },
+     "u39_board_part_C_W": 42.8,
+     "u8": {
+      "max": {
+       "from_u39_C": 0.7,
+       "theta_C_W": 54.9,
+       "tj_C": {
+        "25": 71.4,
+        "85": 131.4
+       },
+       "tj_with_u39_C": {
+        "25": 72.0,
+        "85": 132.0
+       }
+      },
+      "typ": {
+       "from_u39_C": 0.5,
+       "theta_C_W": 54.9,
+       "tj_C": {
+        "25": 58.6,
+        "85": 118.6
+       },
+       "tj_with_u39_C": {
+        "25": 59.1,
+        "85": 119.1
+       }
+      }
+     },
+     "z_mutual_C_W": 3.2
+    },
+    "15": {
+     "r_plane_u39_C_W": 18.45,
+     "r_plane_u8_C_W": 12.24,
+     "r_plane_u8_jedec_C_W": 12.67,
+     "u39": {
+      "max": {
+       "from_u8_C": 2.6,
+       "theta_all_leads_C_W": 89.5,
+       "theta_gnd_lead_C_W": 103.8,
+       "tj_all_leads_C": {
+        "25": 43.3,
+        "85": 103.3
+       },
+       "tj_gnd_lead_C": {
+        "25": 46.3,
+        "85": 106.3
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 48.9,
+        "85": 108.9
+       }
+      },
+      "typ": {
+       "from_u8_C": 1.9,
+       "theta_all_leads_C_W": 89.5,
+       "theta_gnd_lead_C_W": 103.8,
+       "tj_all_leads_C": {
+        "25": 39.1,
+        "85": 99.1
+       },
+       "tj_gnd_lead_C": {
+        "25": 41.3,
+        "85": 101.3
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 43.3,
+        "85": 103.3
+       }
+      }
+     },
+     "u39_board_part_C_W": 39.4,
+     "u8": {
+      "max": {
+       "from_u39_C": 0.6,
+       "theta_C_W": 53.6,
+       "tj_C": {
+        "25": 70.2,
+        "85": 130.2
+       },
+       "tj_with_u39_C": {
+        "25": 70.9,
+        "85": 130.9
+       }
+      },
+      "typ": {
+       "from_u39_C": 0.5,
+       "theta_C_W": 53.6,
+       "tj_C": {
+        "25": 57.8,
+        "85": 117.8
+       },
+       "tj_with_u39_C": {
+        "25": 58.3,
+        "85": 118.3
+       }
+      }
+     },
+     "z_mutual_C_W": 3.12
+    },
+    "7": {
+     "r_plane_u39_C_W": 26.31,
+     "r_plane_u8_C_W": 20.17,
+     "r_plane_u8_jedec_C_W": 17.48,
+     "u39": {
+      "max": {
+       "from_u8_C": 2.7,
+       "theta_all_leads_C_W": 97.3,
+       "theta_gnd_lead_C_W": 111.6,
+       "tj_all_leads_C": {
+        "25": 44.9,
+        "85": 104.9
+       },
+       "tj_gnd_lead_C": {
+        "25": 47.9,
+        "85": 107.9
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 50.6,
+        "85": 110.6
+       }
+      },
+      "typ": {
+       "from_u8_C": 2.0,
+       "theta_all_leads_C_W": 97.3,
+       "theta_gnd_lead_C_W": 111.6,
+       "tj_all_leads_C": {
+        "25": 40.3,
+        "85": 100.3
+       },
+       "tj_gnd_lead_C": {
+        "25": 42.6,
+        "85": 102.6
+       },
+       "tj_gnd_lead_with_u8_C": {
+        "25": 44.6,
+        "85": 104.6
+       }
+      }
+     },
+     "u39_board_part_C_W": 47.2,
+     "u8": {
+      "max": {
+       "from_u39_C": 0.7,
+       "theta_C_W": 56.7,
+       "tj_C": {
+        "25": 72.9,
+        "85": 132.9
+       },
+       "tj_with_u39_C": {
+        "25": 73.5,
+        "85": 133.5
+       }
+      },
+      "typ": {
+       "from_u39_C": 0.5,
+       "theta_C_W": 56.7,
+       "tj_C": {
+        "25": 59.7,
+        "85": 119.7
+       },
+       "tj_with_u39_C": {
+        "25": 60.2,
+        "85": 120.2
+       }
+      }
+     },
+     "z_mutual_C_W": 3.25
+    }
+   },
+   "note": "every GND fill, copper thickness weighted by filled area / board area",
+   "t_um": 100.85
+  }
+ },
+ "step": "par-16 step 2",
+ "u39": {
+  "A_datasheet": {
+   "max": {
+    "theta_C_W": 250.0,
+    "tj_C": {
+     "25": 76.2,
+     "85": 136.2
+    }
+   },
+   "typ": {
+    "theta_C_W": 250.0,
+    "tj_C": {
+     "25": 64.4,
+     "85": 124.4
+    }
+   }
+  },
+  "B_jedec_highk": {
+   "LP5907": {
+    "max": {
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 64.6,
+      "85": 124.6
+     }
+    },
+    "typ": {
+     "theta_C_W": 193.4,
+     "tj_C": {
+      "25": 55.5,
+      "85": 115.5
+     }
+    }
+   },
+   "TLV755P": {
+    "max": {
+     "theta_C_W": 231.1,
+     "tj_C": {
+      "25": 72.4,
+      "85": 132.4
+     }
+    },
+    "typ": {
+     "theta_C_W": 231.1,
+     "tj_C": {
+      "25": 61.4,
+      "85": 121.4
+     }
+    }
+   }
+  },
+  "D_board_budget": {
+   "max": {
+    "psi_jb_C_W": 67.8,
+    "t_board_max_C": 111.1,
+    "t_board_max_with_margin_C": 101.1
+   },
+   "typ": {
+    "psi_jb_C_W": 67.8,
+    "t_board_max_C": 114.3,
+    "t_board_max_with_margin_C": 104.3
+   }
+  },
+  "evm_cross_check": {
+   "evm_board_part_C_W": 33.0,
+   "model_board_part_C_W": 64.0
+  },
+  "leads": {
+   "1": {
+    "R_C_W": 36.92,
+    "net": "/3V8",
+    "paths": [
+     {
+      "R_C_W": 48.8,
+      "kind": "3 vias to the L3 /3V8 pour (384.4 mm^2), then the core to L2 GND"
+     },
+     {
+      "R_C_W": 151.7,
+      "kind": "pad (0.63 mm^2) and its F.Cu track and fill within 5 mm (1.83 mm^2) through the prepreg to L2"
+     }
+    ]
+   },
+   "2": {
+    "R_C_W": 20.93,
+    "net": "GND",
+    "paths": [
+     {
+      "R_C_W": 57.8,
+      "d_mm": 0.777,
+      "kind": "via to L2 GND"
+     },
+     {
+      "R_C_W": 245.2,
+      "d_mm": 2.336,
+      "kind": "via to L2 GND"
+     },
+     {
+      "R_C_W": 308.0,
+      "d_mm": 2.858,
+      "kind": "via to L2 GND"
+     },
+     {
+      "R_C_W": 43.2,
+      "kind": "pad (0.63 mm^2) and its F.Cu track and fill within 5 mm (9.41 mm^2) through the prepreg to L2"
+     }
+    ]
+   },
+   "3": {
+    "R_C_W": 35.85,
+    "net": "/3V8",
+    "paths": [
+     {
+      "R_C_W": 52.2,
+      "kind": "3 vias to the L3 /3V8 pour (384.4 mm^2), then the core to L2 GND"
+     },
+     {
+      "R_C_W": 114.5,
+      "kind": "pad (0.63 mm^2) and its F.Cu track and fill within 5 mm (2.66 mm^2) through the prepreg to L2"
+     }
+    ]
+   },
+   "5": {
+    "R_C_W": 20.59,
+    "net": "/fpga/adc/3V0",
+    "paths": [
+     {
+      "R_C_W": 32.5,
+      "kind": "4 vias to the L3 /fpga/adc/3V0 pour (60.3 mm^2), then the core to L2 GND"
+     },
+     {
+      "R_C_W": 56.2,
+      "kind": "pad (0.75 mm^2) and its F.Cu track and fill within 5 mm (6.39 mm^2) through the prepreg to L2"
+     }
+    ]
+   }
+  },
+  "limit_C": 125.0,
+  "part": "RT9013-30GB(Z00), SOT-23-5, LCSC C130823",
+  "pd": {
+   "max": {
+    "iout_mA": 235.7,
+    "iq_uA": 50.0,
+    "pd_W": 0.2049,
+    "vin_V": 3.8086,
+    "vout_V": 2.94
+   },
+   "typ": {
+    "iout_mA": 194.7,
+    "iq_uA": 25.0,
+    "pd_W": 0.1575,
+    "vin_V": 3.8086,
+    "vout_V": 3.0
+   }
+  },
+  "r_lead_all_C_W": 6.61,
+  "r_lead_gnd_C_W": 20.93
+ },
+ "u8": {
+  "A_datasheet": {
+   "max": {
+    "theta_C_W": 54.0,
+    "tj_C": {
+     "25": 70.6,
+     "85": 130.6
+    }
+   },
+   "typ": {
+    "theta_C_W": 54.0,
+    "tj_C": {
+     "25": 58.1,
+     "85": 118.1
+    }
+   }
+  },
+  "limit_C": 150.0,
+  "part": "AD9238BSTZ-65, LQFP-64 7x7, no exposed pad",
+  "pd_W": {
+   "max": 0.8446,
+   "typ": 0.6126
+  }
+ }
+}

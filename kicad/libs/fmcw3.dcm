@@ -6,4 +6,16 @@ K CONN SD
 F http://portal.fciconnect.com/Comergent//fci/drawing/10067847.pdf
 $ENDCMP
 #
+$CMP AD9238
+D Dual 12-bit 20/40/65 MSPS 3 V ADC, 64-lead LQFP 7x7 mm (ST-64-1)
+K ADC
+F https://www.analog.com/media/en/technical-documentation/data-sheets/AD9238.pdf
+$ENDCMP
+#
+$CMP RT9013
+D 500 mA low-noise LDO, 3.0 V (RT9013-30), SOT-23-5
+K LDO
+F https://www.richtek.com/Products/Linear%20Regulators/Single%20Output%20Linear%20Regulator/RT9013?sc_lang=en
+$ENDCMP
+#
 #End Doc Library

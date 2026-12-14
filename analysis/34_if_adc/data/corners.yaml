@@ -1,0 +1,369 @@
+# The one corner table of the IF chain and ADC survey (analysis audit 2026-12-12, rule "One corner table holds every
+# worst-case factor"). Every factor the models of this folder vary, every placeholder they take and every figure they inherit
+# from another analysis is a row here; tests/test_if_adc_survey.py reads each row's `code` (a module attribute or a data key)
+# and fails when the code and the table disagree, or when a model varies a factor that is not a row.
+# kind: factor (a varied parameter with its datasheet or board range), placeholder (an open input with the range it is given;
+# the user's to set), inherited (a figure taken from another analysis and the spread it brings).
+# typ / lo / hi are in `unit`; `worst` names the end that is worst for each effect, searched on the effect in the unit of its limit.
+factors:
+  t_amb_c:
+    what: "ambient temperature"
+    kind: factor
+    unit: C
+    typ: 25
+    lo: 0
+    hi: 70
+    source: "analysis/targets/default.yaml ambient_min_c, ambient_max_c (REQ-05)"
+    code: "targets:ambient_min_c,ambient_max_c"
+    worst: "searched: both ends in every envelope (if_model.envelope); hot for the gain spread of the passives"
+  t_local_c:
+    what: "local temperature of the IF passives (channel A), clamped at each part's rating"
+    kind: inherited
+    unit: C
+    typ: 25
+    lo: 0.0
+    hi: 142.8
+    source: "analysis/31_power/local_temperature.csv t_local_min_c, t_local_max_c (ana-01 audit); clamped at temperature_audit.csv rated_max_c"
+    code: "local_temps"
+    worst: "hot: the widest tempco excursion (the third case of every gain envelope)"
+  r_tol:
+    what: "resistor tolerance (0402WGF, letter F)"
+    kind: factor
+    unit: "%"
+    typ: 0
+    lo: -1
+    hi: 1
+    source: "dk-0402wgf1001tce (Uniroyal code letter F = +-1 %); if_model.R_TOL"
+    code: "if_model.R_TOL.F"
+    worst: "searched per group (rin, rf, pull, rser) for each check"
+  r_tcr_ppm:
+    what: "resistor temperature coefficient"
+    kind: factor
+    unit: "ppm/C"
+    typ: 0
+    lo: -100
+    hi: 100
+    source: "dk-0402wgf499jtce p6 (+-100 ppm/C); if_model.TCR_R_PPM"
+    code: "if_model.TCR_R_PPM"
+    worst: "in the direction of the group's sign"
+  c_tol_g:
+    what: "C0G tolerance, letter G (C13, C36: the IF filter capacitors)"
+    kind: factor
+    unit: "%"
+    typ: 0
+    lo: -2
+    hi: 2
+    source: "dk-grm1555c1h222ga01d; if_model.C_TOL_LETTER"
+    code: "if_model.C_TOL_LETTER.G"
+    worst: "searched (cdiff group)"
+  c_tol_j:
+    what: "C0G tolerance, letter J (DC blocks, ADC pin capacitors)"
+    kind: factor
+    unit: "%"
+    typ: 0
+    lo: -5
+    hi: 5
+    source: "dk-0402cg101j500nt p5; if_model.C_TOL_LETTER"
+    code: "if_model.C_TOL_LETTER.J"
+    worst: "searched (cdc, cg, cx groups)"
+  c_tol_c_pf:
+    what: "C0G tolerance, letter C, absolute (C33, C34, C39, C40: 5 pF feedback)"
+    kind: factor
+    unit: pF
+    typ: 0
+    lo: -0.25
+    hi: 0.25
+    source: "dk-0402cg5r0c500nt p5 (+-0.25 pF)"
+    code: "tolerance_C"
+    worst: "searched (cf group)"
+  c_tc_ppm:
+    what: "C0G temperature coefficient"
+    kind: factor
+    unit: "ppm/C"
+    typ: 0
+    lo: -30
+    hi: 30
+    source: "dk-0402cg101j500nt p5 (0 +- 30 ppm/C); if_model.TCC_C0G_PPM"
+    code: "if_model.TCC_C0G_PPM"
+    worst: "in the direction of the group's sign"
+  l_tol:
+    what: "inductor tolerance (L12 to L15, CMI201209U2R2KT, K)"
+    kind: factor
+    unit: "%"
+    typ: 0
+    lo: -10
+    hi: 10
+    source: "dk-cmi201209u2r2kt p3; if_model.L_TOL (no tempco on the sheet: finding I11)"
+    code: "if_model.L_TOL"
+    worst: "searched (l group); the largest share of the channel phase spread at 2 MHz"
+  r_int_leg_ohm:
+    what: "mixer IF port internal resistance per leg"
+    kind: factor
+    unit: ohm
+    typ: 127.5
+    lo: 100.0
+    hi: 132.5
+    source: "adi-adl5802-datasheet p10 Fig 23 (255 +- 10 ohm differential) and p24 (100 ohm); if_model.R_INT_LEG_*"
+    code: "if_model.R_INT_LEG_TYP,R_INT_LEG_LOW,R_INT_LEG_HIGH"
+    worst: "searched (rint group)"
+  lt_avol:
+    what: "U45 open-loop gain at 3.3 V"
+    kind: factor
+    unit: "V/V"
+    typ: 32000
+    lo: 16500
+    hi: 32000
+    source: "adi-lt6232-datasheet p3 (typ 32, min 16.5 V/mV at 3.3 V, RL 1 k)"
+    code: "if_model.LT_AVOL_TYP,LT_AVOL_MIN"
+    worst: "low for gain error (nodal model only; LTspice uses the vendor model)"
+  vcm_v:
+    what: "LTC2292 VCM output (the bias of U45's + inputs and of the converter's common mode)"
+    kind: factor
+    unit: V
+    typ: 1.5
+    lo: 1.475
+    hi: 1.525
+    source: "adi-ltc2293-2292-2291-datasheet p4"
+    code: "adc_numbers:vcm_v,vcm_min_v,vcm_max_v"
+    worst: "high for the pin maximum under overdrive and the common mode; low for U45's input range"
+  va_v:
+    what: "3V3A at U45 (the amplifier's rail and its output limit)"
+    kind: inherited
+    unit: V
+    typ: 3.333
+    lo: 3.185
+    hi: 3.487
+    source: "analysis/31_power/rail_voltage.csv row 3V3A,U24,U45 (typ, ambient min and max; the local extremes 3.142 to 3.535 V are in sim/survey.json)"
+    code: "rail:3V3A,U45"
+    worst: "high for the pin voltage under overdrive (the output saturates at the rail); low for the swing and the recommended supply"
+  vdd_v:
+    what: "3V0 at U8 (from U39): VDD, the reference of every input absolute maximum"
+    kind: inherited
+    unit: V
+    typ: 3.0
+    lo: 2.94
+    hi: 3.06
+    source: "analysis/31_power/rail_voltage.csv row ADC 3V0,U39,U8"
+    code: "rail:ADC 3V0,U8"
+    worst: "low for every input absolute maximum (VDD + 0.3 V)"
+  ovdd_v:
+    what: "3V3D at U8 OVDD and at the FPGA banks (VCCO): the level of CLK, OE, SHDN driven into U8"
+    kind: inherited
+    unit: V
+    typ: 3.3
+    lo: 3.234
+    hi: 3.366
+    source: "analysis/31_power/rail_voltage.csv row 3V3D,U25,U8"
+    code: "rail:3V3D,U8"
+    worst: "high against U8's input absolute maximum and OVDD's 3.6 V"
+  adc_snr_dbc:
+    what: "LTC2292 SNR (the converter's noise)"
+    kind: factor
+    unit: dBc
+    typ: 71.4
+    lo: 69.6
+    hi: 71.4
+    source: "adi-ltc2293-2292-2291-datasheet p3 (typ 71.4 at 5 MHz, min 69.6 at 20 MHz)"
+    code: "adc_numbers:snr_dbc,snr_min_dbc"
+    worst: "low for noise and range"
+  ron_ohm:
+    what: "sampling-switch on-resistance of U8 (in no sheet, finding I6)"
+    kind: placeholder
+    unit: ohm
+    typ: 10
+    lo: 10
+    hi: 200
+    source: "assumed (adc_numbers.RON_ASSUMED_OHM, RON_SWEEP_OHM)"
+    code: "adc_numbers.RON_ASSUMED_OHM,RON_SWEEP_OHM"
+    worst: "high for settling"
+  i_leg_a:
+    what: "mixer IF leg current: the class-A bound of the leakage the mixer can deliver"
+    kind: factor
+    unit: A
+    typ: 0.045
+    lo: 0.045
+    hi: 0.045
+    source: "adi-adl5802-datasheet p26 (chokes must carry at least 45 mA per leg); rxdata.ADL_LEG_DC_MA"
+    code: "large_signal.I_LEG_A"
+    worst: "an upper bound (less clipping ahead of the IF network): worst for overload"
+  clamp_knee_v:
+    what: "U8 input protection knee (assumed, no model on the sheet, finding P24)"
+    kind: placeholder
+    unit: V
+    typ: 0.6
+    lo: 0.6
+    hi: 0.6
+    source: "assumed; the sheet gives the absolute maximum (VDD + 0.3 V, p2) and 100 mA latch-up immunity (Note 3)"
+    code: "large_signal.CLAMP_KNEE_V"
+    worst: "the pin voltage under overdrive is set by U45's rail, not the clamp, at this knee (clamp current 0.18 mA)"
+  pad_pf:
+    what: "capacitance of a bridged solder jumper with its probe pad (assumed)"
+    kind: placeholder
+    unit: pF
+    typ: 1.0
+    lo: 1.0
+    hi: 5.0
+    source: "assumed (no part data); survey.py PAD_PF"
+    code: "survey.PAD_PF"
+    worst: "high: the lowest pole on the mixer-output node"
+  mode_edges:
+    what: "MODE pin decision points (assumed midway between the four levels the sheet names)"
+    kind: placeholder
+    unit: "x VDD"
+    typ: 0.667
+    lo: 0.5
+    hi: 0.833
+    source: "adi-ltc2293-2292-2291-datasheet p12 names GND, 1/3, 2/3 VDD and VDD, no thresholds; survey.MODE_EDGES"
+    code: "survey.MODE_EDGES"
+    worst: "the nearer edge"
+  # ---------------------------------------------------------------- inherited from ana-03 (rf_inputs.py names each key)
+  tx_dbm:
+    what: "TX power at the TX SMA"
+    kind: inherited
+    unit: dBm
+    typ: 23.641
+    lo: 7.034
+    hi: 32.538
+    source: "analysis/33_rf_chain/sim/survey_cascade.json summary tx_typ_5p8_dbm, tx_low_local_min_dbm, tx_high_max_dbm (7.757 at the ambient low)"
+    code: "rf_inputs.tx"
+    worst: "high for headroom and leakage, low for range"
+  g_front_db:
+    what: "receive gain, antenna port to the mixer RF pins (worse of the two channels at each end)"
+    kind: inherited
+    unit: dB
+    typ: 23.075
+    lo: 17.063
+    hi: 27.418
+    source: "survey_cascade.json summary rx1_gain_typ_5p8_db, min(rx1, rx2 gain_low_min_db), max(rx1, rx2 gain_high_max_db)"
+    code: "rf_inputs.front_end:gain_db"
+    worst: "high for headroom and leakage, low for noise and range"
+  nf_front_db:
+    what: "receive noise figure, antenna port to the mixer RF pins"
+    kind: inherited
+    unit: dB
+    typ: 1.605
+    lo: 1.605
+    hi: 2.395
+    source: "survey_cascade.json summary rx1_nf_fe_typ_db, max(rx1, rx2 nf_fe_worst_db)"
+    code: "rf_inputs.front_end:nf_db"
+    worst: "high for noise and range"
+  g_mixer_core_db:
+    what: "mixer conversion gain into its 200 ohm reference"
+    kind: inherited
+    unit: dB
+    typ: -2.27
+    lo: -2.69
+    hi: -0.0208
+    source: "analysis/33_rf_chain/rx_path.json paths.rx_p2 (typ, temp_low, tol_high)"
+    code: "rx_path:g_core_db"
+    worst: "high for headroom, low for range"
+  nf_mixer_ssb_db:
+    what: "mixer SSB noise figure"
+    kind: inherited
+    unit: dB
+    typ: 13.27
+    lo: 11.9238
+    hi: 18.47
+    source: "analysis/33_rf_chain/rx_path.json paths.rx_p2 nf_core_ssb_db (typ, tol_high, tol_low)"
+    code: "rx_path:nf_core_ssb_db"
+    worst: "high for noise and range"
+  leak_delay_ns:
+    what: "TX-to-RX leakage path delay (assumed by ana-03: board 0.1 m to a 3 m cable)"
+    kind: inherited
+    unit: ns
+    typ: 1.0
+    lo: 0.3336
+    hi: 10.0069
+    source: "analysis/33_rf_chain/overload.json handover.delay_ns"
+    code: "overload:delay_ns"
+    worst: "long for the steady leakage (higher beat, less high-pass rejection); every delay for the restart step (it passes at the passband gain)"
+  # ---------------------------------------------------------------- placeholders of the target set (the user's link budget)
+  tx_rx_isolation_db:
+    what: "isolation from the TX port to an RX port through the antennas"
+    kind: placeholder
+    unit: dB
+    typ: 40.0
+    lo: 30.0
+    hi: 60.0
+    source: "analysis/targets/default.yaml performance.tx_rx_isolation_db (open, placeholder 40 dB); range as analysis 33's corner table"
+    code: "targets:tx_rx_isolation_db"
+    worst: "low for leakage and the restart step (dB for dB)"
+  antenna_gain_dbi:
+    what: "antenna gain, each"
+    kind: placeholder
+    unit: dBi
+    typ: 18.0
+    lo: 10.0
+    hi: 24.0
+    source: "analysis/targets/default.yaml performance.antenna_gain_dbi (open); range as analysis 33's corner table"
+    code: "targets:antenna_gain_dbi"
+    worst: "high for the strongest return (headroom), low for range"
+  rcs_m2:
+    what: "target cross-section of the headroom and range checks"
+    kind: placeholder
+    unit: "m^2"
+    typ: 1.0
+    lo: 0.1
+    hi: 10.0
+    source: "range_model.RCS_M2 (level_plan.ASSUMED rcs_m2); range given here"
+    code: "range_model.RCS_M2"
+    worst: "large for headroom, small for range"
+  near_range_m:
+    what: "range of the nearest target of the headroom check"
+    kind: placeholder
+    unit: m
+    typ: 10.0
+    lo: 10.0
+    hi: 1000.0
+    source: "headroom.RANGES_M (the table's first entry)"
+    code: "headroom.RANGES_M"
+    worst: "near"
+  chirp_duration_s:
+    what: "ramp time (target set; the as-built firmware uses 100 us)"
+    kind: placeholder
+    unit: s
+    typ: 0.001
+    lo: 0.0001
+    hi: 0.002
+    source: "analysis/targets/default.yaml chirp_duration_s (open); range_model.RAMPS_S; docs/firmware-asbuilt.md (100 us)"
+    code: "targets:chirp_duration_s"
+    worst: "short for the restart (a larger share of the ramp spoiled) and the beat of a near target; long for the range at the band top"
+  chirp_bandwidth_hz:
+    what: "chirp bandwidth (target set; the as-built firmware uses 800 MHz)"
+    kind: placeholder
+    unit: Hz
+    typ: 300000000.0
+    lo: 300000000.0
+    hi: 800000000.0
+    source: "analysis/targets/default.yaml chirp_bandwidth_hz; docs/firmware-asbuilt.md"
+    code: "targets:chirp_bandwidth_hz"
+    worst: "wide for the leakage beat"
+  snr_detect_db:
+    what: "detection SNR of the range check"
+    kind: placeholder
+    unit: dB
+    typ: 13.0
+    lo: 10.0
+    hi: 16.0
+    source: "range_model.SNR_DETECT_DB (level_plan.ASSUMED); range given here"
+    code: "range_model.SNR_DETECT_DB"
+    worst: "high for range"
+# Each headline and the combination that forms its worst case (the spread typical to worst, split into the share inherited
+# from ana-03 and this analysis's own: sim/survey.json headlines, computed by survey.py and tested):
+headlines:
+  headroom_10m: "tx_dbm hi + g_front_db hi + g_mixer_core_db hi (inherited) with the IF gain envelope hi at the local temperature (own); rcs_m2 typ, near_range_m lo, antenna_gain_dbi typ"
+  leakage_target_set: "tx_dbm hi + g_front_db hi + g_mixer_core_db hi + leak_delay_ns (searched, lands on hi) (inherited), the IF envelope hi (own); tx_rx_isolation_db typ; the typical at leak_delay_ns typ"
+  range_bandlimited: "tx_dbm lo, g_front_db lo, nf_front_db hi, g_mixer_core_db lo, nf_mixer_ssb_db hi (inherited); the IF envelope lo, the IF noise corner, adc_snr_dbc lo (own)"
+  nf_100khz: "nf_front_db hi, g_front_db lo, nf_mixer_ssb_db hi, g_mixer_core_db lo (inherited); the IF noise corner and gain envelope lo, adc_snr_dbc lo (own)"
+  restart_samples: "tx_dbm hi + g_front_db hi + g_mixer_core_db hi, every leak_delay_ns, tx_rx_isolation_db typ, the as-built chirp (100 us, 10 us gap, PA off in the gap), va_v typ, vdd_v typ"
+  pin_overdrive: "va_v hi, vcm_v hi, vdd_v lo, i_leg_a (bound), a +32 dBFS tone"
+# The split of each headline's spread (ana-04 audit, stage 2; sim/survey.json headlines, sim/range.json split): typical, the
+# stacked worst (with the local temperature), "own alone" (the RF chain at ana-03's typical, this analysis's factors at their
+# worst) and "inherited alone" (ana-03's worst: TX 7.0 dBm, receive gain to the mixer output 14.4 dB, every reflection at its
+# worst phase; the IF chain and converter typical). tests/test_if_adc_survey.py compares this table with the data.
+split:
+  headroom_10m_db: {typ: 8.4, worst: -8.0, own_alone: 7.5, inherited_alone: -7.1, inherited_share: 15.5, own_share: 0.9}
+  leakage_target_set_dbfs: {typ: -17.9, worst: 18.5, own_alone: -16.8, inherited_alone: 17.4, inherited_share: 35.3, own_share: 1.1, typ_delay_ns: 1.0, worst_delay_ns: 10.0, case_10ns_typ: 1.9, note: "typical at the table typical delay (1.0 ns); the 10 ns case is a named case; the worst is the search over the delays, landing on 10 ns; the inherited share is 15.5 dB of TX and receive gain and 19.8 dB of delay"}
+  range_bandlimited_m: {typ: 940, worst: 310, own_alone: 890, inherited_alone: 330}
+  range_as_built_m: {typ: 500, worst: none, own_alone: 500, inherited_alone: none, note: "none: no range from the window's bottom (270 m) reaches 13 dB"}
+  nf_100khz_db: {typ: 6.8, worst: 11.7, own_alone: 7.2, inherited_alone: 11.0}

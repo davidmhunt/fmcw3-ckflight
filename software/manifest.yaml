@@ -22,3 +22,26 @@ entries:
   sha256: ''
   licence: TI software licence (free with a TI account); not redistributed here
   commit: 'no'
+- id: freerouting-cli-2.5.0-linux-x64
+  kind: tool
+  title: Freerouting v2.5.0 (2026-10-05) standalone Linux x86-64 command-line build, bundled runtime,
+    no system Java; installed in the fmcw3-tools image but not used, as it crashes on this board (GraalVM
+    "SerializationConstructorAccessor class not found" in BoardSnapshotManager); freerouting-2.5.0-jar
+    replaces it
+  url: https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-cli-2.5.0-linux-x64.tar.gz
+  access: direct
+  file: software/files/freerouting/freerouting-cli-2.5.0-linux-x64.tar.gz
+  sha256: 64a957a9ef2a2fbde6ab2001bb32800f5ba34f9fd15575e363512934b870d63a
+  licence: GPLv3 (Freerouting); not redistributed here
+  commit: 'no'
+- id: freerouting-2.5.0-jar
+  kind: tool
+  title: Freerouting v2.5.0 (2026-10-05) executable jar, needs Java 25 (class file 69); the par-15 routing
+    study router, run on OpenJDK 25 in the fmcw3-tools container (the native CLI build crashes on this
+    board)
+  url: https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar
+  access: direct
+  file: software/files/freerouting/freerouting-2.5.0.jar
+  sha256: f6f51bb02245e8e717f9359bd260cc9c5c0b1bc0acc8b7cb2cd5b8ffeb5de3c7
+  licence: GPLv3 (Freerouting); not redistributed here
+  commit: 'no'

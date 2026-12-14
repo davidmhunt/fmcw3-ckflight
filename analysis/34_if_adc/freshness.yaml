@@ -1,0 +1,62 @@
+# Read by tools/build_report.py before it builds: the report and deck are not built from data that is older than what computes it,
+# or that a model's own check rejects. A stale build stops (or, with --allow-stale, is stamped STALE).
+#
+# data:    the files the models write (the committed results the report and deck read)
+# inputs:  what they are computed from: the model sources and the datasheet constants, the targets and limits, the committed
+#          outputs of the other analyses (the receive path and TX of ana-03, the buck converters and the local temperature of
+#          ana-01), the decimator coefficient files and the LTspice runner. The schematic is not listed: a change to the netlist is
+#          caught by the check below (each model reads it again), without the false alarm of KiCad rewriting an unchanged sheet.
+# check:   every model in memory, its own checks, and a comparison with the committed files; writes nothing.
+#          The fix for a stale answer is the one command `./run --native python3 analysis/34_if_adc/run.py`, which rewrites the files;
+#          when the circuit itself changed, the LTspice stage first (README, "Simulations and models").
+data:
+  - sim/if_sim.json
+  - sim/if_chain.json
+  - sim/if_chain.net
+  - sim/if_chain.asc
+  - sim/if_settle.cir
+  - sim/if_settle.asc
+  - sim/settle_sw.asy
+  - sim/noise.json
+  - sim/decimator.json
+  - sim/range.json
+  - sim/headroom.json
+  - sim/options.json
+  - sim/large_signal.json
+  - sim/survey.json
+  - sim/restart_options.json
+  - sim/loop_gain.json
+inputs:
+  - loop_gain.py
+  - restart_options.py
+  - large_signal.py
+  - survey.py
+  - ../../tools/whatif.py
+  - data/corners.yaml
+  - adc_numbers.py
+  - if_model.py
+  - if_cases.py
+  - adc_input_sim.py
+  - if_chain.py
+  - noise.py
+  - decimator.py
+  - range_model.py
+  - headroom.py
+  - options.py
+  - data/*.coe
+  - ../targets/*.yaml
+  - ../../tools/limits.py
+  - ../../tools/targets.py
+  - ../../tools/analysis_kit.py
+  - ../../tools/asc_draw.py
+  - ../33_rf_chain/data/fir_hpf_400khz_gain16.coe
+  - rf_inputs.py
+  - ../33_rf_chain/rxdata.py
+  - ../33_rf_chain/sim/survey_cascade.json
+  - ../33_rf_chain/rx_path.json
+  - ../33_rf_chain/overload.json
+  - ../31_power/netlist.py
+  - ../31_power/rail_voltage.csv
+  - ../31_power/local_temperature.csv
+  - ../31_power/sim/bucks.json
+check: python3 analysis/34_if_adc/run.py --check

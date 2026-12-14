@@ -1,0 +1,478 @@
+# The one corner table of the RF-chain survey (analysis audit 2026-12-12, rule "One corner table holds every worst-case
+# factor"). Every factor the survey models vary (survey_cascade.py, bias_dc.py, coupler_lines.py) is a row here, read
+# by its id; tests/test_rf_survey.py fails when a model uses a factor that is not a row, or a row no model uses.
+# kind: factor (a varied parameter with its datasheet or board range), placeholder (an open input with the range it is
+# given: placeholder, the user's to set; the deck lists them once, review.yaml inputs), inherited (a figure taken from
+# another analysis and the spread it brings).
+# typ / lo / hi are in `unit`; `worst` says which end is worst for which effect (the search is done on the effect).
+factors:
+  freq_ghz:
+    what: "RF frequency of the chirp: the band every check is judged over"
+    kind: factor
+    unit: GHz
+    typ: 5.8
+    lo: 5.6
+    hi: 5.9
+    source: "REQ-01, 5.60 to 5.90 GHz (analysis/targets/default.yaml); judged band of record (controller decision of the ana-03 audit, 2026-12-12)"
+    worst: "searched over the band for every level"
+  freq_info_ghz:
+    what: "RF frequency: the wider sweep shown beside the judged band as information"
+    kind: factor
+    unit: GHz
+    typ: 5.8
+    lo: 5.4
+    hi: 6.0
+    source: "the survey band of the audit brief (5.4 to 6.0 GHz); information only, no check is judged on it"
+    worst: "the same search, reported in the summary_info block of sim/survey_cascade.json"
+  t_amb_c:
+    what: "ambient temperature"
+    kind: factor
+    unit: C
+    typ: 25
+    lo: 0
+    hi: 70
+    source: "analysis/targets/default.yaml (REQ-05 ambient)"
+    worst: "hot for TX power and LO (PA and VCO curves), cold for overload"
+  t_local_c:
+    what: "local temperature of the RF parts (the curves stop at 85 C)"
+    kind: inherited
+    unit: C
+    typ: 25
+    lo: 0
+    hi: 85
+    source: "analysis/31_power local_temperature.csv (ana-01), clamped at the 85 C end of the PA and VCO curves (txdata.py)"
+    worst: "hot for TX power and LO"
+  vco_pout_dbm:
+    what: "VCO U10 output power into 50 ohm"
+    kind: factor
+    unit: dBm
+    typ: 2.0
+    lo: -1.0
+    hi: 2.0
+    source: "adi-hmc431lp4-datasheet p1 Power Output min -1, typ +2 dBm (no maximum: the typical is the high end, R17)"
+    worst: "low for TX, LO and PLL minima"
+  vco_gamma:
+    what: "VCO U10 output reflection, magnitude (any phase)"
+    kind: factor
+    unit: "|G|"
+    typ: 0.0
+    lo: 0.0
+    hi: 0.501
+    source: "adi-hmc431lp4-datasheet p1 Output Return Loss 6 dB typ (a typical used as the bound, splitter.py)"
+    worst: "searched over 24 phases"
+  split_esl_nh:
+    what: "series inductance of each 0402 star resistor R9, R11, R12"
+    kind: placeholder
+    unit: nH
+    typ: 0.3
+    lo: 0.0
+    hi: 0.5
+    source: "assumed 0402 thin-film resistor ESL (no figure in dk-0402wgf169jtce); the audit's quick solve used 0.4 nH"
+    worst: "searched at both ends"
+  pll_gamma:
+    what: "ADF4158 U1 RFINA reflection, magnitude (any phase)"
+    kind: placeholder
+    unit: "|G|"
+    typ: 0.0
+    lo: 0.0
+    hi: 1.0
+    source: "unpublished (finding R10): any passive load; typical taken as matched, as the stage table does"
+    worst: "searched over 24 phases"
+  yat_loss_db:
+    what: "TX pad U12 YAT-3A+ attenuation"
+    kind: factor
+    unit: dB
+    typ: 2.98
+    lo: 2.5
+    hi: 3.5
+    source: "minicircuits-yat-3a-datasheet p2, 5-15 GHz: min 2.5, typ 2.98, max 3.5 dB"
+    worst: "high for TX and LO minima"
+  yat_vswr:
+    what: "TX pad U12 VSWR (phase 0 or 180 degrees)"
+    kind: factor
+    unit: ":1"
+    typ: 1.20
+    lo: 1.20
+    hi: 1.7
+    source: "minicircuits-yat-3a-datasheet p2, 5-15 GHz: VSWR typ 1.20, max 1.7"
+    worst: "searched at both phases"
+  dcblock_esl_nh:
+    what: "ESL of the 10 pF and 18 pF DC blocks (stand-in RLC of passives.py)"
+    kind: factor
+    unit: nH
+    typ: 0.421
+    lo: 0.244
+    hi: 0.421
+    source: "passives.json models.standin (Murata 220 pF / 10 nF 0402 C0G files; no file for the parts themselves)"
+    worst: "the stand-in at its higher ESL (more loss below series resonance)"
+  pa_gain_db:
+    what: "PA U14 QPA9501 small-signal gain at 5.8 GHz (the vendor S2P scaled to it)"
+    kind: factor
+    unit: dB
+    typ: 30.94
+    lo: 29.5
+    hi: 36.0
+    source: "qorvo-qpa9501-sparams S21 30.94 dB at 5.8 GHz (the survey's typical); qorvo-qpa9501-datasheet p2: min 29.5, typ 32, max 36 dB"
+    worst: "low for TX and LO minima, high for overload and LO maxima"
+  pa_gain_table_db:
+    what: "PA U14 table typical (the dB cascade's typical): the spread between sources of a typical"
+    kind: factor
+    unit: dB
+    typ: 32.0
+    lo: 30.94
+    hi: 32.0
+    source: "qorvo-qpa9501-datasheet p2 typ 32 dB; the graph 31.5 dB (txdata.py PA_GAIN_T_DB); the S2P 30.94 dB"
+    worst: "carried as the typical's uncertainty"
+  pa_vcc_v:
+    what: "PA U14 supply pin voltage"
+    kind: inherited
+    unit: V
+    typ: 5.0
+    lo: 4.05
+    hi: 5.81
+    source: "analysis/35_supply_noise/sim/loadstep.json nodes.pa.cases.local_worst (low_v 4.05 V dip at PA enable, high_v 5.81 V); static 4.74 to 5.24 V"
+    worst: "low for the PA's compression point (behavioural, no curve against VCC is published), high against the 5.5 V recommended maximum"
+  pa_p1db_dbm:
+    what: "PA U14 output 1 dB compression point at 5.8 GHz, 5 V"
+    kind: factor
+    unit: dBm
+    typ: 33.0
+    lo: 29.5
+    hi: 33.0
+    source: "qorvo-qpa9501-datasheet p2: P1dB min 29.5, typ 33 dBm at 5800 MHz, VCC 5 V (no maximum)"
+    worst: "low for the compression check (pa_u14); the high end (33 dBm, no maximum is published) caps the PA output in the high-side corner of survey_cascade.py: the linear network would put it 5 dB past that point, so the TX and LO maxima are taken with the PA held at 33 dBm"
+  pa_gain_temp_db:
+    what: "PA U14 gain change against 25 C (the typical curve of the sheet, applied to every corner)"
+    kind: factor
+    unit: dB
+    typ: 0.0
+    lo: -2.5
+    hi: 0.846
+    curve_c: {-40: 2.2, 25: 0.0, 85: -2.5}
+    source: "txdata.py PA_GAIN_T_DB (qorvo-qpa9501-datasheet p5 Wideband Gain vs. Frequency at 5.8 GHz: 33.7 / 31.5 / 29.0 dB at -40 / 25 / 85 C, read +-0.3 dB) less its 25 C value; lo at 85 C (the local clamp), hi at 0 C (the cold ambient), -1.875 dB at 70 C; piecewise linear between the points"
+    worst: "hot for TX and LO minima, cold for the maxima"
+  vco_pout_temp_db:
+    what: "VCO U10 output power change against 25 C, taken constant over the band"
+    kind: factor
+    unit: dB
+    typ: 0.0
+    lo: -0.4
+    hi: 0.0
+    curve_c: {-40: -0.1, 25: 0.0, 85: -0.4}
+    source: "txdata.py VCO_P_T_DELTA_DB (adi-hmc431lp4-datasheet p2 Output Power vs. Tuning Voltage, read at 3 to 4 V tune, 5.7 to 5.85 GHz, +-0.3 dB); -0.3 dB at 70 C, -0.04 dB at 0 C. Taken constant over 5.6 to 5.9 GHz: the graph is read near 5.8 GHz only, not digitised against tuning voltage"
+    worst: "hot for TX, LO and PLL minima"
+  pa_knee_v:
+    what: "knee voltage of the behavioural PA compression scaling P1dB(V) = P1dB(5 V) + 20 log10((V - Vk) / (5 - Vk))"
+    kind: placeholder
+    unit: V
+    typ: 0.3
+    lo: 0.0
+    hi: 0.6
+    source: "assumed for a GaAs HBT output stage; the QPA9501 sheet has no curve against VCC"
+    worst: "high (more compression loss at the low supply)"
+  z1_model:
+    what: "coupler Z1 coupling at 5.8 GHz: the openEMS run of record (35 um copper), with its mesh spread and the pour"
+    kind: factor
+    unit: dB
+    typ: 18.145
+    lo: 17.645
+    hi: 18.917
+    source: "sim/coupler_lines.json record_5p8: openEMS case cu35 18.145 dB (data/coupler_sim.json; the 2D solve gives 18.62); lo: less the 0.5 dB mesh spread (coupler.json); hi: plus the mesh spread and the 0.272 dB of the pour (2D, one-sided; the as-drawn pour run is not taken, record_5p8.pour_as_drawn_note)"
+    worst: "weak coupling (hi) for the LO minimum, strong (lo) for the LO and PLL maxima"
+  z1_copper_mm:
+    what: "copper thickness of the coupler Z1 strips in the 2D cross-section solve (coupler_lines.py)"
+    kind: factor
+    unit: mm
+    typ: 0.035
+    lo: 0.0
+    hi: 0.035
+    source: "JLC06161H-3313 1 oz outer copper (35 um, the geometry of record); 0 the zero-thickness strips of the openEMS case bare"
+    worst: "35 um couples about 2.5 dB more strongly than zero thickness (coupler_lines.json sensitivity_5p8)"
+  z1_mesh_db:
+    what: "mesh spread of the openEMS coupling of Z1 at 5.8 GHz (three mesh steps)"
+    kind: factor
+    unit: dB
+    typ: 0.0
+    lo: -0.5
+    hi: 0.5
+    source: "coupler.json uncertainty.mesh_spread_coupling_db_5p8, 0.48 dB taken as 0.5 (0.18, 0.12 and 0.09 mm meshes of the case bare)"
+    worst: "the ends of z1_model (with the pour's one-sided 0.27 dB on the weak side)"
+  r17_esl_nh:
+    what: "series inductance of the isolated-port load R17 (0402)"
+    kind: placeholder
+    unit: nH
+    typ: 0.3
+    lo: 0.0
+    hi: 0.5
+    source: "assumed 0402 resistor ESL (no figure in dk-0402wgf499jtce)"
+    worst: "searched at both ends"
+  ant_tx_gamma:
+    what: "load on the TX port U15 (the antenna or the bench), magnitude (any phase)"
+    kind: placeholder
+    unit: "|G|"
+    typ: 0.0
+    lo: 0.0
+    hi: 1.0
+    source: "the user's antenna (open); 0.333 (VSWR 2, return loss 9.5 dB) as the antenna placeholder, 1.0 an open SMA on the bench"
+    worst: "searched over 24 phases at 0.333 and 1.0"
+  pat_loss_db:
+    what: "LO pad U3 PAT1220 attenuation"
+    kind: factor
+    unit: dB
+    typ: 6.0
+    lo: 5.7
+    hi: 6.3
+    source: "pat1220-attenuator-datasheet p1 tolerance +-0.3 dB, p4 graph 6.0 dB"
+    worst: "high for the LO minimum"
+  pat_vswr:
+    what: "LO pad U3 VSWR (phase 0 or 180 degrees)"
+    kind: factor
+    unit: ":1"
+    typ: 1.1
+    lo: 1.1
+    hi: 1.3
+    source: "pat1220-attenuator-datasheet p1 VSWR < 1.3 (no typical: 1.1 assumed)"
+    worst: "searched at both phases"
+  balun_extra_db:
+    what: "balun U26, U27, U28 loss above the vendor S3P sample"
+    kind: factor
+    unit: dB
+    typ: 0.0
+    lo: 0.0
+    hi: 0.27
+    source: "johanson-5400bl15b050-sparams 0.73 dB power sum at 5.8 GHz; johanson-5400bl15b0050001e-datasheet p1 insertion loss 1.0 dB max"
+    worst: "high for the LO and receive minima"
+  balun_leg_ohm:
+    what: "load on each balanced leg of the balun (half the mixer's differential input)"
+    kind: placeholder
+    unit: ohm
+    typ: 25.0
+    lo: 25.0
+    hi: 50.0
+    source: "adi-adl5802-datasheet p3: RF and LO input impedance 50 ohm (differential, so 25 ohm a leg); the S3P is measured with 50 ohm on every port, the balun datasheet says balanced 50 ohm"
+    worst: "searched at both ends"
+  mixer_rl_db:
+    what: "mixer U29 RF and LO port return loss (no minimum published)"
+    kind: placeholder
+    unit: dB
+    typ: 18.0
+    lo: 10.0
+    hi: 18.0
+    source: "adi-adl5802-datasheet p3 Return Loss 18 dB typ (RF and LO); 10 dB assumed as the poor end"
+    worst: "searched at both ends, real phase of either sign"
+  lna_gain_db:
+    what: "LNA U11, U16 SKY65404-31 gain"
+    kind: factor
+    unit: dB
+    typ: 13.0
+    lo: 11.0
+    hi: 16.0
+    source: "skyworks-sky65404-datasheet p3 Table 4: min 11, typ 13, max 16 dB (4.9 to 5.9 GHz)"
+    worst: "low for the receive gain, high for overload"
+  lna_nf_db:
+    what: "LNA noise figure"
+    kind: factor
+    unit: dB
+    typ: 1.0
+    lo: 0.8
+    hi: 1.5
+    source: "skyworks-sky65404-datasheet p3 Table 4: 0.8 / 1.0 / 1.5 dB"
+    worst: "high"
+  trf_nf_db:
+    what: "gain block U9, U13 noise figure at 5.8 GHz over temperature"
+    kind: factor
+    unit: dB
+    typ: 5.7
+    lo: 5.15
+    hi: 6.25
+    source: "rxdata.py TRF_NF_T_DB (ti-trf37a73-datasheet p7 Fig. 8: 5.15 / 5.7 / 6.25 dB at -40 / 25 / 85 C)"
+    worst: "high"
+  lna_rl_db:
+    what: "LNA input and output return loss (phase unknown, 4 phases searched)"
+    kind: factor
+    unit: dB
+    typ: 10.0
+    lo: 6.0
+    hi: 10.0
+    source: "skyworks-sky65404-datasheet p3 Table 4: S11, S22 typ -10, max -6 dB"
+    worst: "6 dB, searched over phase"
+  lna_s12_db:
+    what: "LNA reverse isolation"
+    kind: factor
+    unit: dB
+    typ: 26.0
+    lo: 20.0
+    hi: 26.0
+    source: "skyworks-sky65404-datasheet p3 Table 4: S12 typ -26, max -20 dB"
+    worst: "20 dB"
+  trf_gain_delta_db:
+    what: "gain block U9, U13 TRF37A73 change from its S2P (temperature to 85 C and the 3.0 V rail)"
+    kind: factor
+    unit: dB
+    typ: 0.0
+    lo: -0.85
+    hi: 0.4
+    source: "rxdata.py TRF_GAIN_T_DB (-0.7 dB at 85 C, +0.4 at -40 C) plus TRF_D_GAIN_DB at 2.94 V (-0.15 dB)"
+    worst: "low for the receive gain"
+  rail_3v0_v:
+    what: "the 3.0 V rail at the RF parts (VCO, LNAs, gain blocks)"
+    kind: inherited
+    unit: V
+    typ: 3.0
+    lo: 2.94
+    hi: 3.06
+    source: "analysis/31_power/rail_voltage.csv (3V0 rows, local worst)"
+    worst: "low against the TRF37A73 3.0 V minimum (P17)"
+  rail_5v_v:
+    what: "the 5 V rail at the PA and the mixer (static, before the PA's load step)"
+    kind: inherited
+    unit: V
+    typ: 5.0
+    lo: 4.70
+    hi: 5.318
+    source: "analysis/31_power/rail_voltage.csv (5V rows, local worst)"
+    worst: "both ends against the ADL5802 4.75 to 5.25 V (P14)"
+  bead_dcr_ohm:
+    what: "DC resistance of the BLM18PG181SN1D supply beads (FB3, FB5 to FB8, FB13)"
+    kind: factor
+    unit: ohm
+    typ: 0.055
+    lo: 0.055
+    hi: 0.09
+    source: "murata-blm18pg181sn1d-spice R4 0.055 ohm; murata-blm18pg181sn1d-datasheet p1 DC resistance 0.09 ohm max"
+    worst: "high for the pin voltage"
+  fb4_dcr_ohm:
+    what: "DC resistance of the PA bead FB4 (BLM18KG221SN1D)"
+    kind: factor
+    unit: ohm
+    typ: 0.042
+    lo: 0.042
+    hi: 0.05
+    source: "murata-blm18kg221sn1d-spice R4 0.042 ohm; murata-blm18pg181sn1d-datasheet (the BLM18 family sheet) p1 BLM18KG221SN1D 0.050 ohm max"
+    worst: "high for the pin voltage"
+  choke_dcr_ohm:
+    what: "DC resistance of the gain-block choke L1, L3 (LQW15AN9N9J80D) and the LNA supply inductor L2, L4 (MLG1005S0N6BT000)"
+    kind: factor
+    unit: ohm
+    typ: 0.081
+    lo: 0.081
+    hi: 0.10
+    source: "dk-lqw15an9n9j80d: 0.081 ohm max; dk-mlg1005s0n6bt000: 0.10 ohm max (no typical: the maximum is used)"
+    worst: "high"
+  vco_icc_ma:
+    what: "VCO U10 supply current"
+    kind: factor
+    unit: mA
+    typ: 27.0
+    lo: 19.0
+    hi: 34.0
+    source: "adi-hmc431lp4-datasheet p1 Icc 27 mA at 3.0 V; Typical Supply Current vs. Vcc: 19 / 27 / 34 mA at 2.75 / 3.0 / 3.25 V"
+    worst: "high for the bead drop"
+  pa_icc_ma:
+    what: "PA U14 total supply current with RF"
+    kind: factor
+    unit: mA
+    typ: 520.0
+    lo: 250.0
+    hi: 650.0
+    source: "qorvo-qpa9501-datasheet p2: Icc 450 / 520 / 650 mA at Pout 22 dBm; Icq 250 / 350 / 450 mA (the current at 24.4 dBm is unpublished, P12)"
+    worst: "high for the drop"
+  pa_i_vcc1_ma:
+    what: "share of the PA current taken by the first stage through R302 (27 ohm)"
+    kind: placeholder
+    unit: mA
+    typ: 20.0
+    lo: 10.0
+    hi: 40.0
+    source: "unpublished: the QPA9501 sheet gives the total only; the 27 ohm of the evaluation board ('only for 5 V operation') implies a first stage of tens of mA"
+    worst: "high for the VCC1 drop and R302's dissipation"
+  trf_icc_ma:
+    what: "gain block U9, U13 supply current"
+    kind: factor
+    unit: mA
+    typ: 52.6
+    lo: 52.6
+    hi: 55.6
+    source: "rxdata.py TRF_ICC_MA (ti-trf37a73-datasheet p7 Fig. 9: 52.6 mA at 3.0 V, 55.6 mA at 3.45 V)"
+    worst: "high"
+  lna_icc_ma:
+    what: "LNA U11, U16 drain current"
+    kind: factor
+    unit: mA
+    typ: 11.0
+    lo: 10.0
+    hi: 15.0
+    source: "skyworks-sky65404-datasheet p3 Table 4: 10 / 11 / 15 mA at V_ENABLE 3 V"
+    worst: "high"
+  lna_ien_ma:
+    what: "LNA V_ENABLE input current (through R22, R23 100 ohm)"
+    kind: factor
+    unit: mA
+    typ: 2.3
+    lo: 2.3
+    hi: 3.0
+    source: "skyworks-sky65404-datasheet p3 Table 4: IEN_HIGH typ 2.3, max 3.0 mA at V_ENABLE 3 V"
+    worst: "high for the drop across the 100 ohm"
+  mixer_icc_ma:
+    what: "mixer U29 supply current"
+    kind: factor
+    unit: mA
+    typ: 220.0
+    lo: 220.0
+    hi: 300.0
+    source: "rxdata.py ADL_ISUPPLY_MA (adi-adl5802-datasheet p3: 220 typ, 300 max at VSET 4 V)"
+    worst: "high"
+  mixer_leg_ma:
+    what: "DC current of each mixer IF output leg, shared by R51 to R54 and the 100 ohm inside U29"
+    kind: factor
+    unit: mA
+    typ: 45.0
+    lo: 45.0
+    hi: 45.0
+    source: "rxdata.py ADL_LEG_DC_MA (adi-adl5802-datasheet p26: the chokes must carry at least 45 mA a leg)"
+    worst: "the published figure (no range)"
+  fpga_voh_v:
+    what: "FPGA output high level driving /PA_EN (bank 3.3 V)"
+    kind: factor
+    unit: V
+    typ: 3.3
+    lo: 2.4
+    hi: 3.3
+    source: "amd-ds181-artix7-datasheet LVCMOS33 VOH min 2.4 V (VCCO - 0.4 at the rated current); typical the bank supply"
+    worst: "low against the PA's 1.8 V enable threshold"
+  mixer_vset_v:
+    what: "mixer VSET pin voltage (set by R49 against the pin's internal network)"
+    kind: placeholder
+    unit: V
+    typ: 3.5
+    lo: 2.0
+    hi: 5.0
+    source: "unpublished (finding R11): the span the datasheet plots (rxdata.py ADL_VSET_SPAN_V)"
+    worst: "searched over the span"
+  tx_rx_isolation_db:
+    what: "isolation from the TX port to an RX port through the antennas"
+    kind: placeholder
+    unit: dB
+    typ: 40.0
+    lo: 30.0
+    hi: 60.0
+    source: "analysis/targets/default.yaml performance.tx_rx_isolation_db (open, placeholder 40 dB); range given here 30 to 60 dB"
+    worst: "low for overload"
+  antenna_gain_dbi:
+    what: "antenna gain (the user's link budget; this analysis carries it only into the level plan's target return)"
+    kind: placeholder
+    unit: dBi
+    typ: 18.0
+    lo: 10.0
+    hi: 24.0
+    source: "analysis/targets/default.yaml performance.antenna_gain_dbi (open, placeholder 18 dBi); range given here"
+    worst: "high for the strongest target return"
+  max_range_m:
+    what: "target range of the level plan's receive level"
+    kind: placeholder
+    unit: m
+    typ: 1500
+    lo: 1
+    hi: 1500
+    source: "analysis/targets/default.yaml performance.max_range_m (open, placeholder)"
+    worst: "near for the strongest return, far for the weakest"

@@ -1,0 +1,2187 @@
+{
+ "source": "analysis/34_if_adc/decimator.py",
+ "fw_commit": "cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5",
+ "firmware_files": {
+  "coefficient_file": [
+   "FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci",
+   15
+  ],
+  "decimation_rate": [
+   "FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci",
+   21
+  ],
+  "coefficient_width": [
+   "FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci",
+   35
+  ],
+  "no_fir_valid_every_20": [
+   "FMCW3.srcs/sources_1/new/adc.vhd",
+   130
+  ],
+  "fir_instances": [
+   "FMCW3.srcs/sources_1/new/adc.vhd",
+   103
+  ],
+  "filter_design": [
+   "fir_generator.py",
+   9
+  ]
+ },
+ "allowance_db": 0.5,
+ "limits": {
+  "alias_rejection_db": [
+   17.586725,
+   15.156345
+  ],
+  "alias_stopband_edge_hz": [
+   3000000.0,
+   5000000.0
+  ]
+ },
+ "requirement": {
+  "as built 2 MSPS": {
+   "fs_out_hz": 2000000.0,
+   "w_hz": 1000000.0,
+   "ratio": 20,
+   "stop_edge_hz": 1000000.0,
+   "typical": {
+    "flat_no_credit_db": 21.923281,
+    "flat_with_credit_db": 14.099514,
+    "bands": [
+     {
+      "k": 1,
+      "lo_hz": 1000000.0,
+      "hi_hz": 3000000.0,
+      "density_ratio_db": -3.236147,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 2,
+      "lo_hz": 3000000.0,
+      "hi_hz": 5000000.0,
+      "density_ratio_db": -6.7323128,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 3,
+      "lo_hz": 5000000.0,
+      "hi_hz": 7000000.0,
+      "density_ratio_db": -8.2187549,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 4,
+      "lo_hz": 7000000.0,
+      "hi_hz": 9000000.0,
+      "density_ratio_db": -9.0226931,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 5,
+      "lo_hz": 9000000.0,
+      "hi_hz": 11000000.0,
+      "density_ratio_db": -9.4658538,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 6,
+      "lo_hz": 11000000.0,
+      "hi_hz": 13000000.0,
+      "density_ratio_db": -9.7189366,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 7,
+      "lo_hz": 13000000.0,
+      "hi_hz": 15000000.0,
+      "density_ratio_db": -9.8669893,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 8,
+      "lo_hz": 15000000.0,
+      "hi_hz": 17000000.0,
+      "density_ratio_db": -9.9533476,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 9,
+      "lo_hz": 17000000.0,
+      "hi_hz": 19000000.0,
+      "density_ratio_db": -9.9991097,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 10,
+      "lo_hz": 19000000.0,
+      "hi_hz": 20000000.0,
+      "density_ratio_db": -10.013511,
+      "width_ratio": 1.0204082
+     }
+    ],
+    "image_weight": 3.1360064,
+    "allowance_db": 0.5
+   },
+   "worst over tolerance": {
+    "flat_no_credit_db": 21.923281,
+    "flat_with_credit_db": 11.166913,
+    "bands": [
+     {
+      "k": 1,
+      "lo_hz": 1000000.0,
+      "hi_hz": 3000000.0,
+      "density_ratio_db": -4.2976807,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 2,
+      "lo_hz": 3000000.0,
+      "hi_hz": 5000000.0,
+      "density_ratio_db": -10.652399,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 3,
+      "lo_hz": 5000000.0,
+      "hi_hz": 7000000.0,
+      "density_ratio_db": -12.497069,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 4,
+      "lo_hz": 7000000.0,
+      "hi_hz": 9000000.0,
+      "density_ratio_db": -13.256894,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 5,
+      "lo_hz": 9000000.0,
+      "hi_hz": 11000000.0,
+      "density_ratio_db": -13.651503,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 6,
+      "lo_hz": 11000000.0,
+      "hi_hz": 13000000.0,
+      "density_ratio_db": -13.874986,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 7,
+      "lo_hz": 13000000.0,
+      "hi_hz": 15000000.0,
+      "density_ratio_db": -14.0063,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 8,
+      "lo_hz": 15000000.0,
+      "hi_hz": 17000000.0,
+      "density_ratio_db": -14.083279,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 9,
+      "lo_hz": 17000000.0,
+      "hi_hz": 19000000.0,
+      "density_ratio_db": -14.124172,
+      "width_ratio": 2.0408163
+     },
+     {
+      "k": 10,
+      "lo_hz": 19000000.0,
+      "hi_hz": 20000000.0,
+      "density_ratio_db": -14.137045,
+      "width_ratio": 1.0204082
+     }
+    ],
+    "image_weight": 1.5963086,
+    "allowance_db": 0.5
+   }
+  },
+  "required 5 MSPS": {
+   "fs_out_hz": 5000000,
+   "w_hz": 2000000,
+   "ratio": 8,
+   "stop_edge_hz": 3000000,
+   "typical": {
+    "flat_no_credit_db": 17.586725,
+    "flat_with_credit_db": 9.6427844,
+    "bands": [
+     {
+      "k": 1,
+      "lo_hz": 3000000,
+      "hi_hz": 7000000,
+      "density_ratio_db": -6.4639863,
+      "width_ratio": 2.020202
+     },
+     {
+      "k": 2,
+      "lo_hz": 8000000,
+      "hi_hz": 12000000,
+      "density_ratio_db": -8.491766,
+      "width_ratio": 2.020202
+     },
+     {
+      "k": 3,
+      "lo_hz": 13000000,
+      "hi_hz": 17000000,
+      "density_ratio_db": -8.9622474,
+      "width_ratio": 2.020202
+     },
+     {
+      "k": 4,
+      "lo_hz": 18000000,
+      "hi_hz": 20000000.0,
+      "density_ratio_db": -9.0622578,
+      "width_ratio": 1.010101
+     }
+    ],
+    "image_weight": 1.1238386,
+    "allowance_db": 0.5
+   },
+   "worst over tolerance": {
+    "flat_no_credit_db": 17.586725,
+    "flat_with_credit_db": 5.7042949,
+    "bands": [
+     {
+      "k": 1,
+      "lo_hz": 3000000,
+      "hi_hz": 7000000,
+      "density_ratio_db": -10.34868,
+      "width_ratio": 2.020202
+     },
+     {
+      "k": 2,
+      "lo_hz": 8000000,
+      "hi_hz": 12000000,
+      "density_ratio_db": -12.500465,
+      "width_ratio": 2.020202
+     },
+     {
+      "k": 3,
+      "lo_hz": 13000000,
+      "hi_hz": 17000000,
+      "density_ratio_db": -12.916787,
+      "width_ratio": 2.020202
+     },
+     {
+      "k": 4,
+      "lo_hz": 18000000,
+      "hi_hz": 20000000.0,
+      "density_ratio_db": -13.006042,
+      "width_ratio": 1.010101
+     }
+    ],
+    "image_weight": 0.45379009,
+    "allowance_db": 0.5
+   }
+  },
+  "stretch 8 MSPS": {
+   "fs_out_hz": 8000000.0,
+   "w_hz": 3000000,
+   "ratio": 5,
+   "stop_edge_hz": 5000000.0,
+   "typical": {
+    "flat_no_credit_db": 15.156345,
+    "flat_with_credit_db": 7.7013084,
+    "bands": [
+     {
+      "k": 1,
+      "lo_hz": 5000000.0,
+      "hi_hz": 11000000.0,
+      "density_ratio_db": -6.9826535,
+      "width_ratio": 2.0134228
+     },
+     {
+      "k": 2,
+      "lo_hz": 13000000.0,
+      "hi_hz": 19000000.0,
+      "density_ratio_db": -8.051064,
+      "width_ratio": 2.0134228
+     }
+    ],
+    "image_weight": 0.71871442,
+    "allowance_db": 0.5
+   },
+   "worst over tolerance": {
+    "flat_no_credit_db": 15.156345,
+    "flat_with_credit_db": 4.0021456,
+    "bands": [
+     {
+      "k": 1,
+      "lo_hz": 5000000.0,
+      "hi_hz": 11000000.0,
+      "density_ratio_db": -10.728428,
+      "width_ratio": 2.0134228
+     },
+     {
+      "k": 2,
+      "lo_hz": 13000000.0,
+      "hi_hz": 19000000.0,
+      "density_ratio_db": -11.691335,
+      "width_ratio": 2.0134228
+     }
+    ],
+    "image_weight": 0.30664796,
+    "allowance_db": 0.5
+   }
+  }
+ },
+ "filters": {
+  "as built (fir_hpf_400khz_gain16, 121 taps)": {
+   "rate": "as built 2 MSPS",
+   "taps": 121,
+   "decimation": 20,
+   "metrics": {
+    "taps": 121,
+    "pass_ripple_db": 10.892198,
+    "pass_droop_at_w_db": 3.2074737,
+    "stop_rejection_db": -3.2129735,
+    "stop_edge_hz": 1000000.0,
+    "dc_gain_db": 2.1700582
+   },
+   "stop_weight": null,
+   "meets_flat_requirement": false,
+   "meets_credit_requirement": false,
+   "stop_rejection_by_image_band_db": [
+    {
+     "k": 1,
+     "lo_hz": 1000000.0,
+     "hi_hz": 3000000.0,
+     "min_rejection_db": -3.2129735
+    },
+    {
+     "k": 2,
+     "lo_hz": 3000000.0,
+     "hi_hz": 5000000.0,
+     "min_rejection_db": -3.2012533
+    },
+    {
+     "k": 3,
+     "lo_hz": 5000000.0,
+     "hi_hz": 7000000.0,
+     "min_rejection_db": -3.1985355
+    },
+    {
+     "k": 4,
+     "lo_hz": 7000000.0,
+     "hi_hz": 9000000.0,
+     "min_rejection_db": -3.1972438
+    },
+    {
+     "k": 5,
+     "lo_hz": 9000000.0,
+     "hi_hz": 11000000.0,
+     "min_rejection_db": -3.1965125
+    },
+    {
+     "k": 6,
+     "lo_hz": 11000000.0,
+     "hi_hz": 13000000.0,
+     "min_rejection_db": -3.196065
+    },
+    {
+     "k": 7,
+     "lo_hz": 13000000.0,
+     "hi_hz": 15000000.0,
+     "min_rejection_db": -3.1957755
+    },
+    {
+     "k": 8,
+     "lo_hz": 15000000.0,
+     "hi_hz": 17000000.0,
+     "min_rejection_db": -3.1955948
+    },
+    {
+     "k": 9,
+     "lo_hz": 17000000.0,
+     "hi_hz": 19000000.0,
+     "min_rejection_db": -3.1954858
+    },
+    {
+     "k": 10,
+     "lo_hz": 19000000.0,
+     "hi_hz": 20000000.0,
+     "min_rejection_db": -3.1954415
+    }
+   ],
+   "excess_noise_db": {
+    "typical": {
+     "integrated_db": 17.331604,
+     "worst_point_db": 27.685368,
+     "worst_point_hz": 20000.0
+    },
+    "worst over tolerance": {
+     "integrated_db": 14.23187,
+     "worst_point_db": 24.744106,
+     "worst_point_hz": 20000.0
+    }
+   },
+   "passes_noise_allowance": false
+  },
+  "fir20.coe at 2 MSPS (120 taps)": {
+   "rate": "as built 2 MSPS",
+   "taps": 120,
+   "decimation": 20,
+   "metrics": {
+    "taps": 120,
+    "pass_ripple_db": 4.758433,
+    "pass_droop_at_w_db": -8.4134791,
+    "stop_rejection_db": 8.4134791,
+    "stop_edge_hz": 1000000.0,
+    "dc_gain_db": 12.931659
+   },
+   "stop_weight": null,
+   "meets_flat_requirement": false,
+   "meets_credit_requirement": false,
+   "stop_rejection_by_image_band_db": [
+    {
+     "k": 1,
+     "lo_hz": 1000000.0,
+     "hi_hz": 3000000.0,
+     "min_rejection_db": 8.4134791
+    },
+    {
+     "k": 2,
+     "lo_hz": 3000000.0,
+     "hi_hz": 5000000.0,
+     "min_rejection_db": 40.492738
+    },
+    {
+     "k": 3,
+     "lo_hz": 5000000.0,
+     "hi_hz": 7000000.0,
+     "min_rejection_db": 40.487438
+    },
+    {
+     "k": 4,
+     "lo_hz": 7000000.0,
+     "hi_hz": 9000000.0,
+     "min_rejection_db": 40.491082
+    },
+    {
+     "k": 5,
+     "lo_hz": 9000000.0,
+     "hi_hz": 11000000.0,
+     "min_rejection_db": 40.48245
+    },
+    {
+     "k": 6,
+     "lo_hz": 11000000.0,
+     "hi_hz": 13000000.0,
+     "min_rejection_db": 40.486007
+    },
+    {
+     "k": 7,
+     "lo_hz": 13000000.0,
+     "hi_hz": 15000000.0,
+     "min_rejection_db": 40.495382
+    },
+    {
+     "k": 8,
+     "lo_hz": 15000000.0,
+     "hi_hz": 17000000.0,
+     "min_rejection_db": 40.485286
+    },
+    {
+     "k": 9,
+     "lo_hz": 17000000.0,
+     "hi_hz": 19000000.0,
+     "min_rejection_db": 40.495257
+    },
+    {
+     "k": 10,
+     "lo_hz": 19000000.0,
+     "hi_hz": 20000000.0,
+     "min_rejection_db": 40.483787
+    }
+   ],
+   "excess_noise_db": {
+    "typical": {
+     "integrated_db": 0.11726466,
+     "worst_point_db": 2.4691543,
+     "worst_point_hz": 990000.0
+    },
+    "worst over tolerance": {
+     "integrated_db": 0.11817743,
+     "worst_point_db": 2.4651244,
+     "worst_point_hz": 990000.0
+    }
+   },
+   "passes_noise_allowance": true
+  },
+  "fir20.coe at the required rate": {
+   "rate": "required 5 MSPS",
+   "taps": 120,
+   "decimation": 8,
+   "metrics": {
+    "taps": 120,
+    "pass_ripple_db": 40.632979,
+    "pass_droop_at_w_db": -58.667864,
+    "stop_rejection_db": 37.485393,
+    "stop_edge_hz": 3000000,
+    "dc_gain_db": 12.931659
+   },
+   "stop_weight": null,
+   "meets_flat_requirement": true,
+   "meets_credit_requirement": true,
+   "stop_rejection_by_image_band_db": [
+    {
+     "k": 1,
+     "lo_hz": 3000000,
+     "hi_hz": 7000000,
+     "min_rejection_db": 37.490381
+    },
+    {
+     "k": 2,
+     "lo_hz": 8000000,
+     "hi_hz": 12000000,
+     "min_rejection_db": 37.485393
+    },
+    {
+     "k": 3,
+     "lo_hz": 13000000,
+     "hi_hz": 17000000,
+     "min_rejection_db": 37.488229
+    },
+    {
+     "k": 4,
+     "lo_hz": 18000000,
+     "hi_hz": 20000000.0,
+     "min_rejection_db": 37.48673
+    }
+   ],
+   "excess_noise_db": {
+    "typical": {
+     "integrated_db": 13.884149,
+     "worst_point_db": 36.241878,
+     "worst_point_hz": 1700000.0
+    },
+    "worst over tolerance": {
+     "integrated_db": 10.256217,
+     "worst_point_db": 33.040577,
+     "worst_point_hz": 1700000.0
+    }
+   },
+   "passes_noise_allowance": false
+  },
+  "candidate, required rate": {
+   "rate": "required 5 MSPS",
+   "taps": 59,
+   "decimation": 8,
+   "metrics": {
+    "taps": 59,
+    "pass_ripple_db": 0.23435379,
+    "pass_droop_at_w_db": -0.34395327,
+    "stop_rejection_db": 21.003256,
+    "stop_edge_hz": 3000000,
+    "dc_gain_db": 9.5319556e-05
+   },
+   "stop_weight": 1,
+   "meets_flat_requirement": true,
+   "meets_credit_requirement": true,
+   "stop_rejection_by_image_band_db": [
+    {
+     "k": 1,
+     "lo_hz": 3000000,
+     "hi_hz": 7000000,
+     "min_rejection_db": 21.003256
+    },
+    {
+     "k": 2,
+     "lo_hz": 8000000,
+     "hi_hz": 12000000,
+     "min_rejection_db": 50.716132
+    },
+    {
+     "k": 3,
+     "lo_hz": 13000000,
+     "hi_hz": 17000000,
+     "min_rejection_db": 57.900988
+    },
+    {
+     "k": 4,
+     "lo_hz": 18000000,
+     "hi_hz": 20000000.0,
+     "min_rejection_db": 60.064301
+    }
+   ],
+   "excess_noise_db": {
+    "typical": {
+     "integrated_db": 0.0005628235,
+     "worst_point_db": 0.023638802,
+     "worst_point_hz": 2000000.0
+    },
+    "worst over tolerance": {
+     "integrated_db": 0.00026064735,
+     "worst_point_db": 0.015727938,
+     "worst_point_hz": 2000000.0
+    }
+   },
+   "passes_noise_allowance": true
+  },
+  "candidate, stretch rate": {
+   "rate": "stretch 8 MSPS",
+   "taps": 31,
+   "decimation": 5,
+   "metrics": {
+    "taps": 31,
+    "pass_ripple_db": 0.24928989,
+    "pass_droop_at_w_db": -0.36943575,
+    "stop_rejection_db": 20.696418,
+    "stop_edge_hz": 5000000.0,
+    "dc_gain_db": 0.00024166757
+   },
+   "stop_weight": 1,
+   "meets_flat_requirement": true,
+   "meets_credit_requirement": true,
+   "stop_rejection_by_image_band_db": [
+    {
+     "k": 1,
+     "lo_hz": 5000000.0,
+     "hi_hz": 11000000.0,
+     "min_rejection_db": 20.696418
+    },
+    {
+     "k": 2,
+     "lo_hz": 13000000.0,
+     "hi_hz": 19000000.0,
+     "min_rejection_db": 42.687347
+    }
+   ],
+   "excess_noise_db": {
+    "typical": {
+     "integrated_db": 0.00070298245,
+     "worst_point_db": 0.025562889,
+     "worst_point_hz": 3000000.0
+    },
+    "worst over tolerance": {
+     "integrated_db": 0.00029522954,
+     "worst_point_db": 0.020477091,
+     "worst_point_hz": 3000000.0
+    }
+   },
+   "passes_noise_allowance": true
+  }
+ },
+ "candidate_coefficients": {
+  "required 5 MSPS": {
+   "file": "analysis/34_if_adc/data/fir_lp_5msps_x8.coe",
+   "taps": 59,
+   "coefficients_float": [
+    -0.0018519311,
+    -0.003428554,
+    -0.0044352879,
+    -0.0045877842,
+    -0.0037078638,
+    -0.0017882973,
+    0.0009816116,
+    0.0042077216,
+    0.0073375666,
+    0.0097281024,
+    0.010758423,
+    0.0099403027,
+    0.0070395343,
+    0.0021551935,
+    -0.0042293746,
+    -0.011268902,
+    -0.017824064,
+    -0.022601664,
+    -0.02431965,
+    -0.021905964,
+    -0.01467099,
+    -0.0024573272,
+    0.014289775,
+    0.034515258,
+    0.056647577,
+    0.078752671,
+    0.098761345,
+    0.11470905,
+    0.12498641,
+    0.12853423,
+    0.12498641,
+    0.11470905,
+    0.098761345,
+    0.078752671,
+    0.056647577,
+    0.034515258,
+    0.014289775,
+    -0.0024573272,
+    -0.01467099,
+    -0.021905964,
+    -0.02431965,
+    -0.022601664,
+    -0.017824064,
+    -0.011268902,
+    -0.0042293746,
+    0.0021551935,
+    0.0070395343,
+    0.0099403027,
+    0.010758423,
+    0.0097281024,
+    0.0073375666,
+    0.0042077216,
+    0.0009816116,
+    -0.0017882973,
+    -0.0037078638,
+    -0.0045877842,
+    -0.0044352879,
+    -0.003428554,
+    -0.0018519311
+   ]
+  },
+  "stretch 8 MSPS": {
+   "file": "analysis/34_if_adc/data/fir_lp_8msps_x5.coe",
+   "taps": 31,
+   "coefficients_float": [
+    -0.0040875105,
+    0.0011228571,
+    0.0077615638,
+    0.012627308,
+    0.012124455,
+    0.0041199168,
+    -0.010264545,
+    -0.026040362,
+    -0.035333291,
+    -0.030032893,
+    -0.0050690093,
+    0.038830785,
+    0.094324502,
+    0.14899492,
+    0.1890494,
+    0.2037438,
+    0.1890494,
+    0.14899492,
+    0.094324502,
+    0.038830785,
+    -0.0050690093,
+    -0.030032893,
+    -0.035333291,
+    -0.026040362,
+    -0.010264545,
+    0.0041199168,
+    0.012124455,
+    0.012627308,
+    0.0077615638,
+    0.0011228571,
+    -0.0040875105
+   ]
+  }
+ },
+ "tones": {
+  "fold_back": {
+   "vout_min_v": 0.98139256,
+   "vout_max_v": 1.0353056,
+   "vin_v": 12.6,
+   "t_on_min_s": 7e-08,
+   "f_hz": [
+    1112690.0,
+    1142857.1,
+    1173815.9
+   ],
+   "starts_above_vin_v": {
+    "typ": 13.09,
+    "fsw_max": 11.52,
+    "worst": 11.14
+   },
+   "note": "t_on_min is the sheet's typical 70 ns (p5, no min or max); the frequency settles at Vout/(Vin t_on_min) above the fold-back voltage (ti-lmr51420 p13 eq. 4 and 6); with the input at most 12.6 V it stays within the sheet's own 0.95 to 1.25 MHz"
+  },
+  "fsw_hz": {
+   "label": "1.1 MHz",
+   "max": 1250000.0,
+   "min": 950000.0,
+   "src": "p5 fSW2(CCM) 0.95 / 1.1 / 1.25 MHz",
+   "typ": 1100000.0
+  },
+  "rows": [
+   {
+    "case": "fsw min",
+    "harmonic": 1,
+    "f_hz": 950000.0,
+    "analog_gain_db": -0.15888114,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 950000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.0,
+       "fir20.coe at 2 MSPS (120 taps)": 0.0
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 950000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 950000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw min",
+    "harmonic": 2,
+    "f_hz": 1900000.0,
+    "analog_gain_db": -5.3183188,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 100000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 18.974799,
+       "fir20.coe at 2 MSPS (120 taps)": -42.840225
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1900000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1900000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw min",
+    "harmonic": 3,
+    "f_hz": 2850000.0,
+    "analog_gain_db": -11.696512,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 850000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.18735316,
+       "fir20.coe at 2 MSPS (120 taps)": -40.408619
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2150000.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -2.2130034,
+       "candidate, required rate": -12.787673
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2850000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw min",
+    "harmonic": 4,
+    "f_hz": 3800000.0,
+    "analog_gain_db": -17.558313,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 200000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 13.808676,
+       "fir20.coe at 2 MSPS (120 taps)": -41.601382
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1200000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -13.539722,
+       "candidate, required rate": -46.135475
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3800000.0,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw min",
+    "harmonic": 5,
+    "f_hz": 4750000.0,
+    "analog_gain_db": -22.647421,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 750000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.60611269,
+       "fir20.coe at 2 MSPS (120 taps)": -40.322366
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 250000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -40.96192,
+       "candidate, required rate": -40.797478
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3250000.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -13.603741
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw min",
+    "harmonic": 6,
+    "f_hz": 5700000.0,
+    "analog_gain_db": -27.101434,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 300000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 9.3733891,
+       "fir20.coe at 2 MSPS (120 taps)": -42.11208
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 700000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -42.074452,
+       "candidate, required rate": -67.861941
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2300000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -31.064349
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw min",
+    "harmonic": 7,
+    "f_hz": 6650000.0,
+    "analog_gain_db": -31.060288,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 650000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 1.4090794,
+       "fir20.coe at 2 MSPS (120 taps)": -46.379393
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1650000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.50496987,
+       "candidate, required rate": -47.671719
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1350000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -40.05109
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw min",
+    "harmonic": 8,
+    "f_hz": 7600000.0,
+    "analog_gain_db": -34.633794,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 400000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 6.0398925,
+       "fir20.coe at 2 MSPS (120 taps)": -61.968841
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2400000.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -19.174118,
+       "candidate, required rate": -55.659541
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 400000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -48.062613
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw typ",
+    "harmonic": 1,
+    "f_hz": 1100000.0,
+    "analog_gain_db": -0.67628619,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 900000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.086268715,
+       "fir20.coe at 2 MSPS (120 taps)": -11.515463
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1100000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1100000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw typ",
+    "harmonic": 2,
+    "f_hz": 2200000.0,
+    "analog_gain_db": -7.3216496,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 200000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 13.8252,
+       "fir20.coe at 2 MSPS (120 taps)": -42.418504
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2200000.0,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2200000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw typ",
+    "harmonic": 3,
+    "f_hz": 3300000.0,
+    "analog_gain_db": -14.571731,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 700000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.94774164,
+       "fir20.coe at 2 MSPS (120 taps)": -51.156844
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1700000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": 29.460359,
+       "candidate, required rate": -33.778329
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3300000.0,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw typ",
+    "harmonic": 4,
+    "f_hz": 4400000.0,
+    "analog_gain_db": -20.853931,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 400000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 6.0342828,
+       "fir20.coe at 2 MSPS (120 taps)": -41.416803
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 600000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -41.744645,
+       "candidate, required rate": -58.077194
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3600000.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -6.6671039
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw typ",
+    "harmonic": 5,
+    "f_hz": 5500000.0,
+    "analog_gain_db": -26.21271,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 500000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 3.647145,
+       "fir20.coe at 2 MSPS (120 taps)": -44.337324
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 500000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -44.337324,
+       "candidate, required rate": -46.047174
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2500000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -36.716868
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw typ",
+    "harmonic": 6,
+    "f_hz": 6600000.0,
+    "analog_gain_db": -30.865414,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 600000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 1.9975219,
+       "fir20.coe at 2 MSPS (120 taps)": -59.652186
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1600000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -17.260803,
+       "candidate, required rate": -48.045646
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1400000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -42.431124
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw typ",
+    "harmonic": 7,
+    "f_hz": 7700000.0,
+    "analog_gain_db": -34.987458,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 300000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 9.3739497,
+       "fir20.coe at 2 MSPS (120 taps)": -42.334231
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2300000.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": 42.063464,
+       "candidate, required rate": -65.929891
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 300000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -81.94176
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw typ",
+    "harmonic": 8,
+    "f_hz": 8800000.0,
+    "analog_gain_db": -38.710994,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 800000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.35309949,
+       "fir20.coe at 2 MSPS (120 taps)": -39.980828
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1200000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -13.488852,
+       "candidate, required rate": -53.870294
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 800000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -45.602755
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw max",
+    "harmonic": 1,
+    "f_hz": 1250000.0,
+    "analog_gain_db": -1.3434857,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 750000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.59763277,
+       "fir20.coe at 2 MSPS (120 taps)": -40.332274
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1250000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1250000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw max",
+    "harmonic": 2,
+    "f_hz": 2500000.0,
+    "analog_gain_db": -9.3590626,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 500000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 3.6326096,
+       "fir20.coe at 2 MSPS (120 taps)": -42.265461
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2500000.0,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2500000.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw max",
+    "harmonic": 3,
+    "f_hz": 3750000.0,
+    "analog_gain_db": -17.26714,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 250000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 11.449336,
+       "fir20.coe at 2 MSPS (120 taps)": -40.9896
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1250000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -0.017771705,
+       "candidate, required rate": -72.998861
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3750000.0,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw max",
+    "harmonic": 4,
+    "f_hz": 5000000.0,
+    "analog_gain_db": -23.877174,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 1000000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": -0.016922895,
+       "fir20.coe at 2 MSPS (120 taps)": -35.356143
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 0.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -44.420609,
+       "candidate, required rate": -59.304742
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3000000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -20.326983
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw max",
+    "harmonic": 5,
+    "f_hz": 6250000.0,
+    "analog_gain_db": -29.445707,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 250000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 11.457374,
+       "fir20.coe at 2 MSPS (120 taps)": -71.565119
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1250000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -30.593291,
+       "candidate, required rate": -53.300465
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1750000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -37.516446
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw max",
+    "harmonic": 6,
+    "f_hz": 7500000.0,
+    "analog_gain_db": -34.269916,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 500000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 3.6457315,
+       "fir20.coe at 2 MSPS (120 taps)": -44.032796
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2500000.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -1.7673354,
+       "candidate, required rate": -47.33439
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 500000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -42.155358
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw max",
+    "harmonic": 7,
+    "f_hz": 8750000.0,
+    "analog_gain_db": -38.551043,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 750000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.60389326,
+       "fir20.coe at 2 MSPS (120 taps)": -40.372901
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1250000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -0.04062727,
+       "candidate, required rate": -52.689686
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 750000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -43.585597
+      }
+     }
+    }
+   },
+   {
+    "case": "fsw max",
+    "harmonic": 8,
+    "f_hz": 10000000.0,
+    "analog_gain_db": -42.42577,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 0.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 21.877193,
+       "fir20.coe at 2 MSPS (120 taps)": -45.944677
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 0.0,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -45.944677,
+       "candidate, required rate": -54.097187
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2000000.0,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -44.201238
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back low",
+    "harmonic": 1,
+    "f_hz": 1112690.0,
+    "analog_gain_db": -0.72721924,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 887310.02,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.10658712,
+       "fir20.coe at 2 MSPS (120 taps)": -13.096646
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1112690.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1112690.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back low",
+    "harmonic": 2,
+    "f_hz": 2225380.0,
+    "analog_gain_db": -7.4938083,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 225379.97,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 12.58695,
+       "fir20.coe at 2 MSPS (120 taps)": -44.244775
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2225380.0,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2225380.0,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back low",
+    "harmonic": 3,
+    "f_hz": 3338069.9,
+    "analog_gain_db": -14.805877,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 661930.05,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 1.2899308,
+       "fir20.coe at 2 MSPS (120 taps)": -45.313091
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1661930.1,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": 3.7040271,
+       "candidate, required rate": -32.276922
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3338069.9,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back low",
+    "harmonic": 4,
+    "f_hz": 4450759.9,
+    "analog_gain_db": -21.120998,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 450759.93,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 4.7114308,
+       "fir20.coe at 2 MSPS (120 taps)": -41.73394
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 549240.07,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -41.941394,
+       "candidate, required rate": -48.225766
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3549240.1,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -7.5767192
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back low",
+    "harmonic": 5,
+    "f_hz": 5563449.9,
+    "analog_gain_db": -26.494591,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 436550.09,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 5.0668959,
+       "fir20.coe at 2 MSPS (120 taps)": -54.758662
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 563449.91,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -55.012872,
+       "candidate, required rate": -49.256113
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2436550.1,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -33.813009
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back low",
+    "harmonic": 6,
+    "f_hz": 6676139.9,
+    "analog_gain_db": -31.162411,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 676139.9,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 1.1546706,
+       "fir20.coe at 2 MSPS (120 taps)": -43.721623
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1676139.9,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": 9.1101455,
+       "candidate, required rate": -47.674366
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1323860.1,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -39.103359
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back low",
+    "harmonic": 7,
+    "f_hz": 7788829.9,
+    "analog_gain_db": -35.303899,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 211170.12,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 13.260029,
+       "fir20.coe at 2 MSPS (120 taps)": -41.368144
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2211170.1,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": 1.7379904,
+       "candidate, required rate": -54.460672
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 211170.12,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -49.895114
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back low",
+    "harmonic": 8,
+    "f_hz": 8901519.9,
+    "analog_gain_db": -39.0422,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 901519.86,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.06996972,
+       "fir20.coe at 2 MSPS (120 taps)": -48.299457
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1098480.1,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -36.979558,
+       "candidate, required rate": -58.978225
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 901519.86,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -52.70637
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back high",
+    "harmonic": 1,
+    "f_hz": 1173815.9,
+    "analog_gain_db": -0.9856273,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 826184.1,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.2548508,
+       "fir20.coe at 2 MSPS (120 taps)": -21.787097
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1173815.9,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1173815.9,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back high",
+    "harmonic": 2,
+    "f_hz": 2347631.8,
+    "analog_gain_db": -8.3251562,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 347631.8,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 7.6513382,
+       "fir20.coe at 2 MSPS (120 taps)": -47.970124
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2347631.8,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "fir20.coe at the required rate": 0.0,
+       "candidate, required rate": 0.0
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2347631.8,
+      "in_band": true,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back high",
+    "harmonic": 3,
+    "f_hz": 3521447.7,
+    "analog_gain_db": -15.920399,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 478552.3,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 4.0937784,
+       "fir20.coe at 2 MSPS (120 taps)": -45.210006
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1478552.3,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": 2.9312303,
+       "candidate, required rate": -32.824199
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3521447.7,
+      "in_band": false,
+      "folds": false,
+      "filters_db": {
+       "candidate, stretch rate": 0.0
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back high",
+    "harmonic": 4,
+    "f_hz": 4695263.6,
+    "analog_gain_db": -22.374116,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 695263.6,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.99008288,
+       "fir20.coe at 2 MSPS (120 taps)": -42.402911
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 304736.4,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -42.400702,
+       "candidate, required rate": -40.309336
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 3304736.4,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -12.387858
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back high",
+    "harmonic": 5,
+    "f_hz": 5869079.5,
+    "analog_gain_db": -27.84073,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 130920.5,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 17.395217,
+       "fir20.coe at 2 MSPS (120 taps)": -47.9343
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 869079.5,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -44.501399,
+       "candidate, required rate": -47.396998
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 2130920.5,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -30.576906
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back high",
+    "harmonic": 6,
+    "f_hz": 7042895.4,
+    "analog_gain_db": -32.57938,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 957104.6,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 0.0030636642,
+       "fir20.coe at 2 MSPS (120 taps)": -35.105101
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 2042895.4,
+      "in_band": false,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": 5.0684051,
+       "candidate, required rate": -63.969865
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 957104.6,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -34.625944
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back high",
+    "harmonic": 7,
+    "f_hz": 8216711.3,
+    "analog_gain_db": -36.780178,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 216711.3,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 12.994685,
+       "fir20.coe at 2 MSPS (120 taps)": -49.086743
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 1783288.7,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -6.1988857,
+       "candidate, required rate": -56.529097
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 216711.3,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -37.710987
+      }
+     }
+    }
+   },
+   {
+    "case": "U17 fold-back high",
+    "harmonic": 8,
+    "f_hz": 9390527.2,
+    "analog_gain_db": -40.577978,
+    "rates": {
+     "as built 2 MSPS": {
+      "lands_hz": 609472.81,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "as built (fir_hpf_400khz_gain16, 121 taps)": 1.8783,
+       "fir20.coe at 2 MSPS (120 taps)": -42.209482
+      }
+     },
+     "required 5 MSPS": {
+      "lands_hz": 609472.81,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "fir20.coe at the required rate": -42.209482,
+       "candidate, required rate": -53.625351
+      }
+     },
+     "stretch 8 MSPS": {
+      "lands_hz": 1390527.2,
+      "in_band": true,
+      "folds": true,
+      "filters_db": {
+       "candidate, stretch rate": -40.504473
+      }
+     }
+    }
+   }
+  ],
+  "analog_reference_hz": 100000.0
+ },
+ "analog_flatness_db": {
+  "typ_20kHz_to_if_max_pp": 7.65353,
+  "typ_at_if_max_re_100kHz": -7.6477996,
+  "limit_pm_db": 1.0,
+  "note": "the analog response alone is outside the +-1 dB flatness limit (step 5); the filter is designed flat"
+ },
+ "rates": {
+  "as built 2 MSPS": {
+   "fs_out_hz": 2000000.0,
+   "w_hz": 1000000.0,
+   "ratio": 20
+  },
+  "required 5 MSPS": {
+   "fs_out_hz": 5000000,
+   "w_hz": 2000000,
+   "ratio": 8
+  },
+  "stretch 8 MSPS": {
+   "fs_out_hz": 8000000.0,
+   "w_hz": 3000000,
+   "ratio": 5
+  }
+ },
+ "validity": "noise shape: mixer and IF stage follow the analog gain, ADC flat (noise.py); the allowance is split over image bands by their noise weight; the tone amplitude is not computed here (ana-05)"
+}

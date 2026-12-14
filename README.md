@@ -54,13 +54,20 @@ ERC/DRC clean; see `checks/README.md`.
 
 ## Roadmap
 
-Goals live in `docs/goals/`:
+The plan of record is `PLAN.md` and today's state is `STATUS.md`. Goals live in `docs/goals/`, in
+the order they run:
 
-- `foundation`: clean layout, repeatable environment, report pipeline.
-- `parts`: BOM with DigiKey and JLCPCB availability, and datasheets.
-- `rf-review`: RF level plan and 50 ohm impedance review.
-- `layout-review`: ERC/DRC triage, layout checks, testability and bring-up plan.
-- `sim-spurs`: supply-noise, IF and PLL simulation and the spur frequency plan.
+- `foundation`: clean layout, repeatable environment, report pipeline (done).
+- `parts`: BOM with DigiKey and JLCPCB availability, datasheets, sourcing, and the schematic
+  baseline of both boards.
+- `rf-review`: RF level plan and 50 ohm impedance review, first pass.
+- `analysis`: the agreed requirements, then one reproducible analysis per subsystem (power,
+  sequencing, RF chain, IF and ADC, supply noise, clock and PLL, FPGA I/O, spurs) and the design
+  review.
+- `layout-review`: ERC/DRC triage, layout and impedance checks, testability and bring-up plan.
+- `changes` (not planned yet): the schematic changes accepted at each design review.
+- `build`: the outline resize and layout once per board, post-layout checks, ordering BOMs and
+  fab packages.
 
 ## Upstream and licence
 

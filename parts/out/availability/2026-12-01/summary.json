@@ -1,0 +1,44 @@
+{
+  "jlc_database_date": "2026-12-01",
+  "digikey": "live, cached under parts/cache/digikey/",
+  "boards": 3,
+  "spares": 2,
+  "lines": 179,
+  "counts": {
+    "no-spare": 1,
+    "low-margin": 1,
+    "unknown": 2,
+    "ok": 165,
+    "no part": 10
+  },
+  "counts_by_board": {
+    "1rx": {
+      "no-spare": 1,
+      "unknown": 1,
+      "ok": 87,
+      "no part": 5
+    },
+    "2rx": {
+      "low-margin": 1,
+      "unknown": 1,
+      "ok": 78,
+      "no part": 5
+    }
+  },
+  "cannot_build": 0,
+  "no_spare": 1,
+  "low_margin": 1,
+  "unknown": 2,
+  "ok": 165,
+  "shared_parts": 73,
+  "shared_counts": {
+    "low-margin": 1,
+    "unknown": 1,
+    "ok": 71
+  },
+  "shared_low": 1,
+  "previous_snapshot": "2026-11-25",
+  "changes_since_previous": 30,
+  "lag_note": "The JLC database is a daily snapshot that can lag the live site: check every flagged JLC line on the JLC page (pre-order status is not in the database).",
+  "snapshot": "2026-12-01"
+}

@@ -1,0 +1,273 @@
+# Declarative evidence-card manifest for analysis/32_sequencing (3rd cross-analysis proof: ZERO custom Python!).
+# Demonstrates: sequencing check table (CSV with auto status chips), .asc schematics, KiCad crops, timing/ramp plots, and deep dives.
+analysis: analysis/32_sequencing
+title: "Power sequencing (2-RX): ramps, supervisor release, and pin limits"
+subtitle: "Prepared by: David Hunt"
+slice_only: true
+literal: ["12 V", "470 nF", "100 nF", "50 ms", "0–70 °C", "5 %", "0.3 V", "-0.3 V"]
+corners_source: "sim/survey.json#corners"
+
+summary: >
+  Cross-analysis proof-of-concept slice of analysis/32_sequencing built with zero custom Python code—reading
+  coverage.yaml, build/checks.csv, sim/*.asc/.cir, and existing build figures directly. Covers the sequencing
+  check summary table, FPGA rail ramp times (1V0, 1V8, 3V3D), U51 supervisor release margin, LTC2292 ADC pin
+  clamp limits during power-up/removal, and LD39200 ADJ pins going below ground on 12 V removal.
+
+context:
+  in_scope: "All supply rails, regulators, supervisors (U50, U51), and cross-rail IC interfaces on the 2-RX board during power-up, steady state, and 12 V removal."
+  out_of_scope: "Hot-plug ringing at CON2 (analysis 31) and AC supply ripple coupling into RF/IF (analysis 35)."
+  conditions:
+    - "48-case corner sweep: 0–70 °C ambient + local board temperature, ±5 % 12 V input, fast/slow soft-start and regulator tolerances."
+    - "Both sudden 12 V unplug and slow wall-adapter decay evaluated."
+  system_figure: "build/system.png"
+  system_caption: "2-RX power-sequencing enable chain and supervisor topology."
+
+# Decisions and proposed changes are held by the findings register (analysis/30_requirements/findings_register.yaml,
+# fields `decision` and `proposed_change`); the manifest lists finding ids, `{findings: [...]}` for one entry spanning several.
+proposed_changes: [P3, {findings: [P24, P32]}, P27]
+decisions: [P3, {findings: [P24, P32]}, P26]
+
+short_labels:
+  rail_1v0: "1V0 ramp (DS181)"
+  rail_1v8: "1V8 ramp (DS181)"
+  rail_3v3d: "3V3D fast ramp"
+  u50_release: "U50 (1V0) release"
+  u51_release: "U51 (1V8) release"
+  i_adc_analog: "ADC analog pins"
+  i_adc_clock: "ADC clock pins"
+  i_adc_control: "ADC control pins"
+  u22_adj: "U22 ADJ at removal"
+  u23_adj: "U23 ADJ at removal"
+  u24_adj: "U24 ADJ at removal"
+
+groups:
+  - name: "FPGA ramps"
+    rows: [rail_1v0, rail_1v8, rail_3v3d]
+  - name: "Supervisors"
+    rows: [u50_release, u51_release]
+  - name: "ADC pin limits"
+    rows: [i_adc_analog, i_adc_clock, i_adc_control]
+  - name: "LD39200 ADJ"
+    rows: [u22_adj, u23_adj, u24_adj]
+
+cards:
+  # 1. Sequencing Checks Summary Table Card (loaded directly from build/checks.csv!)
+  - id: seq_summary_table
+    short: "Sequencing checks table"
+    kind: table
+    title: "Power-up and 12 V removal sequencing checks summary"
+    question: >
+      Complete summary of the 16 power-up, steady-state, and 12 V removal sequencing checks across 48 corners
+      (FPGA order, DS181 Table 7 ramp times, supervisor release, LTC2292 ADC pin limits, and LD39200 ADJ pins).
+    visual:
+      type: table
+      csv: "build/checks.csv"
+      status_col: "Result"
+      note: "Loaded directly from analysis/32_sequencing/build/checks.csv (status chips auto-styled)."
+    model: "Full power-tree LTspice transient model (powerup.py) across 48 tolerance, temperature, and fall-rate corners."
+    inputs:
+      - text: "Artix-7 DS181 power-on sequence and Table 7 ramp limits (0.2–50 ms)"
+        sheet: amd-ds181-artix7-datasheet
+        page: 9
+      - text: "LTC2292 absolute maximum pin voltage (VDD + 0.3 V)"
+        sheet: adi-ltc2292-datasheet
+        page: 2
+      - text: "TPS3808 supervisor threshold and delay"
+        sheet: ti-tps3808-datasheet
+        page: 3
+    commands:
+      - "./run python3 analysis/32_sequencing/survey.py"
+    no_follow: "Key failing and marginal groups are detailed in the evidence cards below."
+
+  # 2. FPGA Rail Ramp Times (1V0, 1V8, 3V3D)
+  - id: fpga_ramps
+    literal: ["0.2 to 50 ms"]
+    short: "FPGA rail ramps"
+    kind: survey
+    title: "FPGA rail ramp times (1V0, 1V8, 3V3D) vs DS181 Table 7"
+    rows: [rail_1v0, rail_1v8, rail_3v3d]
+    question: >
+      Artix-7 DS181 Table 7 requires VCCINT (1V0), VCCAUX (1V8), and VCCO (3V3D) to ramp within 0.2 to 50 ms.
+      U23 (1V8) has a 470 nF bypass capacitor C97 from OUT to ADJ that slows its start-up, while U25 (3V3D) has no
+      external bypass cap and ramps very quickly.
+    visual:
+      type: asc
+      file: sim/ldo_u23.asc
+    visual_note: "The diagram is the U23 (1V8) excerpt of the full power-tree netlist (sim/powerup_case.cir, 48 cases): C97 (470 nF) charging through R45/R46. The 1V0 and 3V3D ramps come from the same full-tree run, not from this excerpt."
+    model: "Behavioural LTspice transient of the full power tree (48 cases; netlist sim/powerup_case.cir, the circuit of sim/powerup_case.asc), anchored against LD39200 Figure 23 & 24."
+    corners: [tss, uvlo, vadj, iadj, rdiv, cbyp, capk, temp, sup, von]
+    inputs:
+      - text: "Artix-7 DS181 Table 7 ramp specification (0.2–50 ms)"
+        sheet: amd-ds181-artix7-datasheet
+        page: 9
+      - text: "ST LD39200 start-up curves (Figures 23 and 24)"
+        sheet: st-ld39200-datasheet
+        page: 14
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_u23.asc"
+    commands:
+      - "./run python3 analysis/32_sequencing/survey.py"
+    netlist: sim/ldo_u23.cir
+    result:
+      chart:
+        type: bars
+        title: "FPGA rail ramp time against the DS181 Table 7 window (margin as % of each row's limit)"
+        rows: [rail_1v0, rail_1v8, rail_3v3d]
+        labels: ["1V0 ramp (limit {row: rail_1v0.limit_val} ms max)", "1V8 ramp (limit {row: rail_1v8.limit_val} ms max)", "3V3D ramp (limit {row: rail_3v3d.limit_val} ms min)"]
+        normalise: percent
+        orient: h
+      note: "1V0 meets easily ({fact: ramp_1v0} ms); 1V8 reaches {fact: ramp_1v8_hi} ms at rated temp ({fact: ramp_1v8_over_pct} % over 50 ms); 3V3D sits at {expr: fact(ramp_3v3d_lo):.2f}–{expr: fact(ramp_3v3d_hi):.2f} ms (fitted to Fig. 23, no datasheet spread)."
+    changes: "Reducing C97 to 100 nF brings 1V8 inside 50 ms (see deep dive); a bench capture on rev 1 settles 3V3D's real ramp."
+    findings: [P3, P23]
+    deep: c97_options_dd
+
+  # 2b. Deep Dive: C97 = 100 nF options
+  - id: c97_options_dd
+    short: "C97 ramp options"
+    kind: deep_dive
+    title: "Deep dive: sizing C97 to bring 1V8 inside the 50 ms ramp limit"
+    raised_by: [rail_1v8]
+    question: >
+      Evaluates changing C97 (and optionally C96/C99) from 470 nF to 100 nF across all 48 corners to check 1V8 ramp
+      compliance and side effects on U51 release margin and sequencing order.
+    visual:
+      type: image
+      file: "build/m_calc_options.png"
+    visual_note: "Summary of the C97=100 nF option model and corner sweep."
+    model: "Full 48-case LTspice re-run with C97 = 100 nF (options.py)."
+    inputs:
+      - text: "LD39200 soft-start RC relation (C97 charging through R45)"
+        sheet: st-ld39200-datasheet
+        page: 14
+    commands:
+      - "./run python3 analysis/32_sequencing/options.py"
+    result:
+      figure: "build/options.png"
+      note: "C97 = 100 nF drops 1V8 ramp from {fact: ramp_1v8_lo_bound}–{fact: ramp_1v8_hi} ms down to {fact: c97_ramp_lo}–{fact: c97_ramp_hi} ms across all corners."
+    moved: "1V8 worst-case ramp drops from {row: rail_1v8.worst} ms (Gap) to {fact: c97_ramp_hi} ms (Meets with {expr: (row(rail_1v8.limit_val) - fact(c97_ramp_hi)) / row(rail_1v8.limit_val) * 100:.0f} % margin); U51 release margin is unchanged."
+    dd_verdict: "C97 = 100 nF closes P3 cleanly; C96 and C99 do not feed the FPGA and need not change."
+    changes: "Accept C97 = 100 nF in the schematic change pass (verify 1V8 noise corner shift in 35_supply_noise)."
+    findings: [P3]
+    no_follow: "No further deep dive: design decision for ana-09."
+
+  # 3. Supervisors U50 & U51 Release Margin
+  - id: supervisors
+    short: "U50 / U51 release"
+    kind: survey
+    title: "Supervisor U50 (1V0) and U51 (1V8) release threshold margin"
+    rows: [u50_release, u51_release]
+    question: >
+      TPS3808 supervisors U50 and U51 sequence the downstream rails. If U51's upper release threshold exceeds the
+      lowest steady-state 1V8 rail voltage across divider, VADJ, and temperature tolerances, 3V3D never enables.
+    visual:
+      type: kicad
+      file: "build/m_sch_m3_U51.png"
+    visual_note: "KiCad schematic crop of U51 (TPS3808G18) monitoring 1V8 and driving U25 (3V3D) enable."
+    model: "Worst-case tolerance stack and 48-case tree simulation (survey.py)."
+    inputs:
+      - text: "TPS3808G18 VIT+ threshold accuracy and hysteresis"
+        sheet: ti-tps3808-datasheet
+        page: 3
+    open_tool: "./run --native tools/kicad_ipc.py show U50 U51 U23 U25"
+    commands:
+      - "./run python3 analysis/32_sequencing/survey.py"
+    result:
+      figure: "build/u51.png"
+      note: "Margin is {fact: u51_lt_mv} mV at rated divider temperature (±{fact: u51_iadj_mv} mV ADJ-current uncertainty), falling to {fact: u51_lw_mv} mV only above divider rating."
+    changes: "Tightening R45/R46 or bumping nominal 1V8 slightly increases U51 release margin."
+    findings: [P26]
+    no_follow: "Tracked as design decision (P26)."
+
+  # 4. ADC LTC2292 Pin Limits
+  - id: adc_pins
+    short: "LTC2292 ADC pins"
+    kind: survey
+    title: "LTC2292 ADC analog, clock, and control pins vs VDD + 0.3 V"
+    rows: [i_adc_analog, i_adc_clock, i_adc_control]
+    question: >
+      The LTC2292 (U8) runs on 3V0 (U39) while its clock (U6) and control signals run on 3V3D (U25) and its analog
+      inputs come from U45 on 3V3A. Do any pins exceed the VDD + 0.3 V absolute maximum during power-up, steady state,
+      or sudden 12 V removal?
+    visual:
+      type: image
+      file: "build/system.png"
+    visual_note: "Power-sequencing enable chain showing how 3V0, 3V3A, and 3V3D interact at U8."
+    model: "48-case LTspice transient of the full power tree + BAT54C / clamp-current models (powerup.py, survey.py)."
+    inputs:
+      - text: "LTC2292 absolute maximum pin voltage (VDD + 0.3 V) and Note 3 latch-up test"
+        sheet: adi-ltc2292-datasheet
+        page: 2
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/powerup_asbuilt.asc"
+    commands:
+      - "./run python3 analysis/32_sequencing/survey.py"
+    netlist: sim/powerup_asbuilt.cir
+    result:
+      figure: "build/pins.png"
+      note: "As built, analog pins exceed VDD + 0.3 V by up to {fact: ain_up_over} V at power-up and {fact: ain_dn_over} V at removal; clock exceeds VDD + 0.3 V even in steady state."
+    changes: "Porting the three 1-RX fixes (CLK divider F3a, BAT54C clamps F4e, 3V0 enable order) eliminates steady-state violation and drops removal peak to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V (see deep dive)."
+    findings: [P24, P32]
+    deep: adc_fixes_dd
+
+  # 4b. Deep Dive: Ported 1-RX Sequencing Fixes
+  - id: adc_fixes_dd
+    short: "Ported ADC fixes"
+    kind: deep_dive
+    title: "Deep dive: porting F3a, F4e, and 3V0 enable order to 2-RX"
+    raised_by: [i_adc_analog, i_adc_clock, i_adc_control]
+    question: >
+      Quantifies how much margin the three carried-over 1-RX fixes recover on the 2-RX LTC2292 board across diode
+      models and removal corners.
+    visual:
+      type: asc
+      file: sim/port_all_case.asc
+    visual_note: "Committed LTspice test circuit with F3a, F4e (BAT54C), and 3V0 enable order applied."
+    model: "LTspice transient across diode forward-voltage models and 12 V removal corners (port.py)."
+    inputs:
+      - text: "LTC2292 absolute maximum pin limit (VDD + 0.3 V)"
+        sheet: adi-ltc2292-datasheet
+        page: 2
+    open_tool: "./run --sim-gui ltspice analysis/32_sequencing/sim/port_all_case.asc"
+    commands:
+      - "./run python3 analysis/32_sequencing/port.py"
+    netlist: sim/port_all_case.cir
+    result:
+      figure: "build/clamp.png"
+      note: "With all three fixes, worst-case removal overshoot drops from ~{fact: ain_dn_over} V to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V ({expr: min(data(sim/facts.json#left_bat_strong_analog_down_v.value), data(sim/facts.json#left_bat_strong_clock_down_v.value)):+.2f} to {expr: max(data(sim/facts.json#left_bat_weak_analog_down_v.value), data(sim/facts.json#left_bat_weak_clock_down_v.value)):+.2f} V across diode models)."
+    moved: "Removal over-voltage drops from {fact: ain_dn_over} V (Gap) to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V (Marginal); steady-state clock violation is eliminated."
+    dd_verdict: "Fixes close steady-state and power-up gaps and reduce removal overshoot to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V (within diode model spread)."
+    changes: "Accept the three fixes in the schematic change pass."
+    findings: [P24, P32]
+    no_follow: "No further deep dive: ready for schematic change pass."
+
+  # 5. LD39200 ADJ Pins at 12 V Removal
+  - id: ldo_adj_removal
+    short: "LD39200 ADJ pins"
+    kind: survey
+    title: "LD39200 (U22, U23, U24) ADJ pins pulled below -0.3 V at 12 V removal"
+    rows: [u22_adj, u23_adj, u24_adj]
+    question: >
+      When 12 V is removed, the 470 nF bypass capacitors (C96, C97, C99) connected from OUT to ADJ pull the ADJ pin
+      negative as the output rail collapses faster than the capacitor discharges. Does ADJ violate the -0.3 V abs max?
+    visual:
+      type: image
+      file: "build/timing_down.png"
+    visual_note: "Power-down rail collapse waveforms after sudden 12 V removal."
+    model: "LTspice transient of the full power tree at 12 V removal (survey.py)."
+    inputs:
+      - text: "ST LD39200 absolute maximum ADJ pin voltage (-0.3 V)"
+        sheet: st-ld39200-datasheet
+        page: 5
+    open_tool: "./run --native tools/kicad_ipc.py show U22 U23 U24 C96 C97 C99"
+    commands:
+      - "./run python3 analysis/32_sequencing/survey.py"
+    result:
+      figure: "build/adj.png"
+      note: "ADJ drops to {expr: min(row(u22_adj.worst), row(u23_adj.worst), row(u24_adj.worst)):.2f} V at worst case, {expr: -min(row(u22_adj.margin), row(u23_adj.margin), row(u24_adj.margin)):.2f} V past the -0.3 V absolute maximum."
+    changes: "Smaller bypass cap (e.g., C97 = 100 nF) or Schottky clamp from GND to ADJ limits negative excursion."
+    findings: [P27]
+    no_follow: "Tracked as design decision (P27)."
+
+conclusions:
+  - "1V8 ramp reaches {row: rail_1v8.worst} ms against the 50 ms DS181 Table 7 limit; C97 = 100 nF brings it to {fact: c97_ramp_lo}–{fact: c97_ramp_hi} ms (P3)."
+  - "U51 release margin is Marginal ({fact: u51_lt_mv} mV at rated divider temp; {fact: u51_lw_mv} mV above rating) (P26)."
+  - "LTC2292 ADC pins exceed VDD + 0.3 V as built; porting fixes F3a, F4e, and 3V0 enable order reduces removal peak to {expr: -min(data(sim/facts.json#port_all_analog_down_margin_v.value), data(sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V (P24, P32)."
+  - "LD39200 ADJ pins pull down to {expr: min(row(u22_adj.worst), row(u23_adj.worst), row(u24_adj.worst)):.2f} V on 12 V removal against the -0.3 V absolute maximum (P27)."

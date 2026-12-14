@@ -1,0 +1,489 @@
+{
+ "isolation_db": {
+  "assumed": "PLACEHOLDER of the target set: 40 dB is the headline, 30 dB is stated beside every leakage-borne row; the verdicts of rows tune, vco, gain_blocks, lnas, pa_supply and mixer_am are conditional on it",
+  "code": "targets:tx_rx_isolation_db",
+  "hi": 60.0,
+  "kind": "placeholder",
+  "lo": 30.0,
+  "source": "analysis/34_if_adc/data/corners.yaml tx_rx_isolation_db (read by survey.corners), from analysis/targets/default.yaml (open, placeholder 40 dB)",
+  "typ": 40.0,
+  "unit": "dB",
+  "what": "isolation from the TX port to an RX port through the antennas",
+  "worst": "low (every leakage-borne spur moves dB for dB); the headlines are at the typical 40 dB as in analysis 34, the low end is stated beside them"
+ },
+ "lt_split": [
+  0.0,
+  1.0
+ ],
+ "reference_floor_dbm": -129.323133624,
+ "rows": {
+  "adc_ovdd": {
+   "lim": 3.6,
+   "ripple_pk_v": 0.009025071233,
+   "typ": 3.30125655805,
+   "unit": "V",
+   "worst": 3.37502507123
+  },
+  "adc_supply": {
+   "corner": {
+    "case": "local_worst",
+    "f_hz": 6250000.0,
+    "f_out_hz": 1250000.0,
+    "gain_corner": "low",
+    "p_fs_dbm": -22.3211381265,
+    "v_ripple_v": 5.12494768301e-06
+   },
+   "lim": -129.323133624,
+   "margin_db": -1.19578422463,
+   "typ": -148.961867283,
+   "worst": -128.1273494
+  },
+  "buck_1v0": {
+   "board_sim_pp_mv": [
+    0.0694990158081,
+    0.0694990158081,
+    0.0753402709961
+   ],
+   "dc_worst_v": 1.043,
+   "lim": 14.0,
+   "lim_text": "twice the band left between the highest DC (analysis 31, local worst) and the VCCINT maximum",
+   "model_worst_mv": 0.251499425307,
+   "typ": 0.143440107044,
+   "unit": "mV p-p",
+   "worst": 0.251499425307
+  },
+  "buck_3v8": {
+   "board_sim_pp_mv": [
+    0.244379043579,
+    0.23078918457,
+    0.230073928833
+   ],
+   "model_worst_mv": 0.509600141749,
+   "typ": 0.251328946232,
+   "unit": "mV p-p",
+   "worst": 0.509600141749
+  },
+  "buck_5v6": {
+   "board_sim_pp_mv": [
+    0.470638275146,
+    0.495910644531,
+    0.458240509033
+   ],
+   "model_worst_mv": 1.2177256226,
+   "typ": 0.584765662006,
+   "unit": "mV p-p",
+   "worst": 1.2177256226
+  },
+  "clock": {
+   "typ": 0.0191999405474,
+   "unit": "uV",
+   "with_load_step_uv": 96.0723168294,
+   "worst": 0.267627937824
+  },
+  "digital_3v3d": {
+   "at_clock_mv": 0.0960723168294,
+   "at_vphy_mv": 0.0225223340626,
+   "iload_ma": {
+    "assumed": "ASSUMPTION: a 50 mA typical and 300 mA largest current step of the 3V3D loads; no FPGA design current profile exists. Rows digital_3v3d and adc_ovdd (its step term) rest on it",
+    "code": "survey:SENS.fpga_iload_ma",
+    "hi": 300,
+    "kind": "placeholder",
+    "lo": 10,
+    "source": "assumed (no FPGA design current profile; analysis 31 currents.json holds averages only); survey.SENS",
+    "typ": 50,
+    "unit": "mA",
+    "what": "current step of the 3V3D digital loads (FPGA I/O banks, FT2232H, flash): unknown, ASSUMED",
+    "worst": "high"
+   },
+   "note": "behavioural: R_hf of the LD39200 times an assumed load step; the buck ripple at the rail is ldo_u25",
+   "typ": 1.25,
+   "unit": "mV",
+   "worst": 9.0,
+   "zout_ohm": {
+    "code": "loadstep:r_hf_ohm",
+    "hi": 0.03,
+    "kind": "inherited",
+    "lo": 0.025,
+    "source": "loadstep.py R_hf (st-ld39200-datasheet Fig. 26 p14: 50 mV for 1.99 A), +20 % reading error",
+    "typ": 0.025,
+    "unit": "ohm",
+    "what": "LD39200 closed-loop output impedance at high frequency (fitted to one scope picture for U22, the same part)",
+    "worst": "high"
+   }
+  },
+  "gain_blocks": {
+   "corner": {
+    "case": "local_worst",
+    "f_hz": 1100000.0,
+    "isolation_db": 40.0,
+    "sens_db_per_v": 0.56,
+    "tx_dbm": 32.538,
+    "v_v": 2.65786649325e-05
+   },
+   "lim": -129.323133624,
+   "margin_db": -0.518560994556,
+   "sens_row": "trf37a73_db_per_v",
+   "td_dbm": -128.801992913,
+   "td_difference_db": 0.00258,
+   "typ": -159.928832045,
+   "v_typ_v": 3.49015149527e-06,
+   "v_worst_v": 2.65786649325e-05,
+   "what": "TRF37A73 gain against VCC (AM of the leakage)",
+   "worst": -128.80457263,
+   "worst_iso_low": -118.80457263
+  },
+  "ifamp": {
+   "corner": {
+    "case": "local_worst",
+    "end": "hi",
+    "f_hz": 2500000.0,
+    "f_out_hz": 2500000.0,
+    "gain_corner": "low",
+    "p_fs_dbm": -13.2864594107,
+    "v_ripple_v": 1.42108733104e-05
+   },
+   "curve_model_worst": -122.912206197,
+   "lim": -129.323133624,
+   "ltspice_at_1p1mhz": {
+    "cm": 0.0822418521151,
+    "diff": 0.00178110333703,
+    "leg": 0.0822418521151
+   },
+   "margin_db": -3.3138346384,
+   "typ": -178.539059079,
+   "worst": -126.009298986
+  },
+  "jack": {
+   "attenuation_db": -31.0678598829,
+   "typ": 0.571250915527,
+   "unit": "mV p-p",
+   "worst": 0.718116760254
+  },
+  "ldo_u20": {
+   "note": "the largest at any pin behind the regulator's beads (the regulator's own output is ideal in the model)",
+   "typ": 3.49015149527,
+   "unit": "uV",
+   "worst": 26.5786649325
+  },
+  "ldo_u21": {
+   "typ": 135.564971372,
+   "unit": "uV",
+   "worst": 420.314372281
+  },
+  "ldo_u22": {
+   "note": "the largest at any pin behind the regulator's beads (the regulator's own output is ideal in the model)",
+   "typ": 0.305669630588,
+   "unit": "uV",
+   "worst": 14.7831632852
+  },
+  "ldo_u23": {
+   "dc_typ_v": 1.834,
+   "dc_worst_v": 1.94,
+   "lim_hi_v": 1.89,
+   "typ": 6.55805298615,
+   "typ_v_total": 1.83400655805,
+   "unit": "uV",
+   "worst": 25.0712330035,
+   "worst_v_total": 1.94002507123
+  },
+  "ldo_u24": {
+   "typ": 6.55805298615,
+   "unit": "uV",
+   "worst": 25.0712330035
+  },
+  "ldo_u25": {
+   "typ": 6.55805298615,
+   "unit": "uV",
+   "worst": 25.0712330035
+  },
+  "ldo_u39": {
+   "typ": 1.17273085983,
+   "unit": "uV",
+   "worst": 5.2244837514
+  },
+  "lnas": {
+   "corner": {
+    "case": "local_worst",
+    "f_hz": 950000.0,
+    "isolation_db": 40.0,
+    "sens_db_per_v": 1.32,
+    "tx_dbm": 32.538,
+    "v_v": 2.92662572341e-06
+   },
+   "lim": -129.323133624,
+   "margin_db": 11.1970404557,
+   "sens_row": "sky65404_db_per_v",
+   "typ": -184.520689443,
+   "v_typ_v": 2.05708107473e-07,
+   "v_worst_v": 2.92662572341e-06,
+   "what": "SKY65404 gain against VCC (AM, assumed sensitivity)",
+   "worst": -140.52017408,
+   "worst_iso_low": -130.52017408
+  },
+  "mixer_am": {
+   "corner": {
+    "case": "local_worst",
+    "f_hz": 6250000.0,
+    "isolation_db": 40.0,
+    "sens_db_per_v": 0.1,
+    "tx_dbm": 32.538,
+    "v_v": 4.04236067008e-08
+   },
+   "lim": -129.323133624,
+   "margin_db": 70.8031615934,
+   "sens_row": "adl5802_db_per_v",
+   "typ": -236.678873221,
+   "v_typ_v": 4.18597054722e-09,
+   "v_worst_v": 4.04236067008e-08,
+   "what": "ADL5802 conversion gain against VPOS and VSET",
+   "worst": -200.126295218,
+   "worst_iso_low": -190.126295218
+  },
+  "mixer_pullups": {
+   "corner": {
+    "case": "local_worst",
+    "end": "hi",
+    "f_hz": 6250000.0,
+    "f_out_hz": 1250000.0,
+    "gain_corner": "low",
+    "p_fs_dbm": -22.3211381265,
+    "v_ripple_v": 4.04236067008e-08
+   },
+   "lim": -129.323133624,
+   "ltspice_typ": -220.217044565,
+   "ltspice_worst": -191.668593779,
+   "margin_db": 62.3454601545,
+   "r49_ohm": 2000.0,
+   "typ": -211.339911958,
+   "vset_term": {
+    "hi": 0.3992,
+    "typ": 0.0
+   },
+   "worst": -191.668593779
+  },
+  "node_12v": {
+   "board_sim_n12_pp_mv": [
+    25.0778198242,
+    14.29271698,
+    25.6795883179
+   ],
+   "board_sim_u21_pin_pp_mv": [
+    26.2718200684,
+    105.019569397,
+    40.5626296997
+   ],
+   "model_in_phase_pp_mv": 12.5545630305,
+   "ratio_model_to_sim_db": -6.00976352751,
+   "typ": 12.5545630305,
+   "unit": "mV p-p",
+   "worst": 105.019569397
+  },
+  "pa_step": {
+   "lim": -129.323133624,
+   "margin_db": -75.0498946441,
+   "typ": -75.116192034,
+   "worst": -54.2732389802
+  },
+  "pa_step_rails": {
+   "nodes": {
+    "mixer": {
+     "net": "/mixer/5VF"
+    },
+    "pa": {
+     "net": "Net-(U14-VCC2)"
+    },
+    "rail": {
+     "net": "/power/5V6"
+    },
+    "reg": {
+     "net": "/5V"
+    },
+    "vp": {
+     "net": "Net-(U1-VP)"
+    }
+   }
+  },
+  "pa_supply": {
+   "corner": {
+    "case": "local_worst",
+    "f_hz": 950000.0,
+    "isolation_db": 40.0,
+    "sens_db_per_v": 1.74,
+    "tx_dbm": 32.538,
+    "v_v": 4.34396551764e-08
+   },
+   "lim": -129.323133624,
+   "margin_db": 45.3671504405,
+   "sens_row": "tqp5525_db_per_v",
+   "typ": -212.389213403,
+   "v_typ_v": 5.17682257821e-09,
+   "v_worst_v": 4.34396551764e-08,
+   "what": "TQP5525 gain against VCC (AM of the TX)",
+   "worst": -174.690284065,
+   "worst_iso_low": -164.690284065
+  },
+  "pll_avdd": {
+   "typ": 6.55805298615,
+   "unit": "uV",
+   "worst": 25.0712330035
+  },
+  "pll_vp": {
+   "typ": 0.305669630588,
+   "unit": "uV",
+   "worst": 14.7831632852
+  },
+  "sup_u50": {
+   "lim": 0.8526,
+   "ripple_pk_v": 0.000125749712654,
+   "typ": 1.00792827995,
+   "unit": "V",
+   "worst": 0.974874250287
+  },
+  "sup_u51": {
+   "lim": 1.69505,
+   "ripple_pk_v": 2.50712330035e-05,
+   "typ": 1.83399344195,
+   "unit": "V",
+   "worst": 1.73397492877
+  },
+  "tune": {
+   "board_sim": {
+    "model_v_10v_v": 0.000409099173572,
+    "spur_dbm": -52.0432184958,
+    "u21_gain_worst": 0.0339220448269,
+    "u21_input_pp_v": [
+     0.0262718200684,
+     0.105019569397,
+     0.0405626296997
+    ],
+    "v_10v_v": 0.00178123927039
+   },
+   "corner": {
+    "beta": 0.0344977039894,
+    "case": "local_worst",
+    "f_hz": 1250000.0,
+    "isolation_db": 40.0,
+    "k_hz_per_v": 149600000.0,
+    "tau_s": 1.00069e-08,
+    "tx_dbm": 32.538,
+    "u7_shift_db": 7.0,
+    "v_v": 0.000409099173572
+   },
+   "effects_py_worst": -64.8212349367,
+   "lim": -129.323133624,
+   "margin_db": -64.5018986876,
+   "td_dbm": -64.8212509461,
+   "td_difference_db": -1.6e-05,
+   "typ": -114.256141374,
+   "uncertainty_db": 5.06807081184,
+   "worst": -64.8212349367,
+   "worst_iso_low": -54.8212349367
+  },
+  "usb_phy": {
+   "typ": 0.00333734112391,
+   "unit": "uV",
+   "with_load_step_uv": 22.5223340626,
+   "worst": 0.0627402983409
+  },
+  "vco": {
+   "am_worst_dbm": -188.602687133,
+   "corner": {
+    "beta": 3.84860287956e-07,
+    "case": "local_worst",
+    "f_hz": 950000.0,
+    "isolation_db": 40.0,
+    "k_hz_per_v": 24000000.0,
+    "tau_s": 1.00069e-08,
+    "tx_dbm": 32.538,
+    "v_v": 1.52340530649e-08
+   },
+   "effects_py_worst": -166.253768519,
+   "lim": -129.323133624,
+   "margin_db": 36.9306348944,
+   "td_dbm": -166.246345856,
+   "td_difference_db": 0.007423,
+   "typ": -218.603280881,
+   "worst": -166.253768519,
+   "worst_iso_low": -156.253768519
+  }
+ },
+ "sens": {
+  "adl5802": [
+   0.04,
+   0.1
+  ],
+  "adl5802_ipos_leg": [
+   0.0,
+   0.008
+  ],
+  "fpga_iload_ma": [
+   50.0,
+   300.0
+  ],
+  "hmc431_am": [
+   0.1,
+   1.0
+  ],
+  "sky65404": [
+   0.33,
+   1.32
+  ],
+  "tqp5525": [
+   0.53,
+   1.74
+  ],
+  "trf37a73": [
+   0.33,
+   0.56
+  ]
+ },
+ "sheet": {
+  "ds181_vccaux": {
+   "page": 2,
+   "sheet": "amd-ds181-artix7-datasheet",
+   "value": [
+    1.71,
+    1.89
+   ],
+   "what": "VCCAUX, VCCADC 1.71 to 1.89 V"
+  },
+  "ds181_vccint": {
+   "page": 2,
+   "sheet": "amd-ds181-artix7-datasheet",
+   "value": [
+    0.95,
+    1.05
+   ],
+   "what": "VCCINT, VCCBRAM 0.95 to 1.05 V (-1 speed grade)"
+  },
+  "ltc2292_ovdd_max": {
+   "page": 5,
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "value": 3.6,
+   "what": "OVDD 0.5 to 3.6 V"
+  },
+  "tps3808_g09_vit": {
+   "page": 3,
+   "sheet": "ti-tps3808-datasheet",
+   "value": 0.84,
+   "what": "TPS3808G09 threshold 0.84 V (Table 4-1)"
+  },
+  "tps3808_g18_vit": {
+   "page": 3,
+   "sheet": "ti-tps3808-datasheet",
+   "value": 1.67,
+   "what": "TPS3808G18 threshold 1.67 V (Table 4-1)"
+  },
+  "tps3808_vit_acc": {
+   "page": 6,
+   "sheet": "ti-tps3808-datasheet",
+   "value": 0.015,
+   "what": "threshold accuracy +-1.5 % (VIT <= 3.3 V)"
+  }
+ },
+ "source": "analysis/35_supply_noise/survey.py (ana-05 audit, stage 1)",
+ "tx_dbm": {
+  "high": 32.538,
+  "typ": 23.641
+ }
+}

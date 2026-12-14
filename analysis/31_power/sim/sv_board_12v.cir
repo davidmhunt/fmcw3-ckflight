@@ -1,0 +1,125 @@
+* ana-01 audit: the three LMR51420 bucks switching on the shared 12 V node with every 12 V capacitor (sv_board_12v)
+* case 1: one 12 V node (ktr 0), clocks in phase; case 2: 0.7 nH/mm of trace, in phase; case 3: trace, clocks a third of a period apart (free-running converters drift between the two)
+* the TDK bead model is .include'd from datasheets/files/tdk/mpz2012s101at000_p.mod (fetched by tools/fetch_sources.py; TDK's terms forbid copying it here)
+* -- 12 V input: adapter (V1), cable (assumed, input12v.ASSUME), C64 at CON2, the bead FB11 (TDK model), C70 C71
+V1 adp 0 PWL(0 0 100u 12)
+Lcable adp a 1e-06
+Rcable a con 0.1
+C64 con 0 1.88e-06 Rser=0.005
+XFB11 con n12 MPZ2012S101AT000_p
+C70 n12 0 1.88e-06 Rser=0.005
+C71 n12 0 1.88e-06 Rser=0.005
+* -- 12 V rail along the board: trace inductance (ktr nH/mm x the x-distance), each converter's input capacitor and input current, U21's input
+Ltr17 n12 n17 {ktr*1.2112e-08+1p} Rser=1m
+C60 n17 0 1.88e-06 Rser=0.005
+Bin17 n17 0 I=V(qd17)*I(L5)
+Ltr18 n17 n18 {ktr*1.5858e-08+1p} Rser=1m
+C61 n18 0 1.88e-06 Rser=0.005
+Bin18 n18 0 I=V(qd18)*I(L6)
+Ltr19 n18 n19 {ktr*1.5122e-08+1p} Rser=1m
+C62 n19 0 1.88e-06 Rser=0.005
+Bin19 n19 0 I=V(qd19)*I(L7)
+Ltr21 n19 n21 {ktr*1.1188e-08+1p} Rser=1m
+C89 n21 0 1e-06 Rser=0.005
+RinU21 n21 0 6455.08
+* -- U17 1V0 buck, power stage: switch (q), RDS(on), L5 33 uH (DCR max), output capacitance (typical, derated), load (typical), divider R32 R33
+Bsw17 sw17 0 V=V(qd17)*V(n17)
+Rds17 sw17 swx17 0.095
+L5 swx17 o17 33u Rser=0.178
+Co17 o17 0 0.000177766 Rser=0.0025
+Rl17 o17 0 2.77681
+R32 o17 fb17 68000
+R33 fb17 0 100000
+* -- U17 control: soft-start reference, error amplifier and network, clock (70 ns blanking = tON_MIN), slope ramp, peak-current latch
+Vref17 ref17 0 PWL(0 0 0.001 0.6)
+Bea17 0 comp17 I=gm*(V(ref17)-V(fb17))
+Ro17 comp17 0 {ro}
+Rc17 comp17 cc17 {rc}
+Cc17 cc17 0 {cc}
+Cp17 comp17 0 {cp}
+Vclk17 clk17 0 PULSE(0 1 {ph17} 2n 2n 7e-08 9.09091e-07)
+Vramp17 ramp17 0 PULSE(0 0.997783 {ph17} 9.01091e-07 4n 0 9.09091e-07)
+Bq17 q17 0 V=if(V(clk17)>0.5&(V(qd17)>0.5|V(comp17)>I(L5)*ri+V(ramp17)),1,if(I(L5)*ri+V(ramp17)>V(comp17),0,if(I(L5)>ilim,0,if(V(qd17)>0.5,1,0)))) tripdv=0.5 tripdt=1n
+Rq17 q17 qd17 1k
+Cq17 qd17 0 1p
+* -- U18 3V8 buck, power stage: switch (q), RDS(on), L6 33 uH (DCR max), output capacitance (typical, derated), load (typical), divider R34 R35
+Bsw18 sw18 0 V=V(qd18)*V(n18)
+Rds18 sw18 swx18 0.095
+L6 swx18 o18 33u Rser=0.178
+Co18 o18 0 5.02991e-05 Rser=0.002625
+Rl18 o18 0 7.87577
+R34 o18 fb18 100000
+R35 fb18 0 18700
+* -- U18 control: soft-start reference, error amplifier and network, clock (70 ns blanking = tON_MIN), slope ramp, peak-current latch
+Vref18 ref18 0 PWL(0 0 0.001 0.6)
+Bea18 0 comp18 I=gm*(V(ref18)-V(fb18))
+Ro18 comp18 0 {ro}
+Rc18 comp18 cc18 {rc}
+Cc18 cc18 0 {cc}
+Cp18 comp18 0 {cp}
+Vclk18 clk18 0 PULSE(0 1 {ph18} 2n 2n 7e-08 9.09091e-07)
+Vramp18 ramp18 0 PULSE(0 0.997783 {ph18} 9.01091e-07 4n 0 9.09091e-07)
+Bq18 q18 0 V=if(V(clk18)>0.5&(V(qd18)>0.5|V(comp18)>I(L6)*ri+V(ramp18)),1,if(I(L6)*ri+V(ramp18)>V(comp18),0,if(I(L6)>ilim,0,if(V(qd18)>0.5,1,0)))) tripdv=0.5 tripdt=1n
+Rq18 q18 qd18 1k
+Cq18 qd18 0 1p
+* -- U19 5V6 buck, power stage: switch (q), RDS(on), L7 33 uH (DCR max), output capacitance (typical, derated), load (typical), divider R36 R37
+Bsw19 sw19 0 V=V(qd19)*V(n19)
+Rds19 sw19 swx19 0.095
+L7 swx19 o19 33u Rser=0.178
+Co19 o19 0 2.225e-05 Rser=0.003
+Rl19 o19 0 7.5188
+R36 o19 fb19 100000
+R37 fb19 0 12000
+* -- U19 control: soft-start reference, error amplifier and network, clock (70 ns blanking = tON_MIN), slope ramp, peak-current latch
+Vref19 ref19 0 PWL(0 0 0.001 0.6)
+Bea19 0 comp19 I=gm*(V(ref19)-V(fb19))
+Ro19 comp19 0 {ro}
+Rc19 comp19 cc19 {rc}
+Cc19 cc19 0 {cc}
+Cp19 comp19 0 {cp}
+Vclk19 clk19 0 PULSE(0 1 {ph19} 2n 2n 7e-08 9.09091e-07)
+Vramp19 ramp19 0 PULSE(0 0.997783 {ph19} 9.01091e-07 4n 0 9.09091e-07)
+Bq19 q19 0 V=if(V(clk19)>0.5&(V(qd19)>0.5|V(comp19)>I(L7)*ri+V(ramp19)),1,if(I(L7)*ri+V(ramp19)>V(comp19),0,if(I(L7)>ilim,0,if(V(qd19)>0.5,1,0)))) tripdv=0.5 tripdt=1n
+Rq19 q19 qd19 1k
+Cq19 qd19 0 1p
+.include mpz2012s101at000_p.mod
+.step param case 1 3 1
+.param ktr=table(case,1,0,2,0.7,3,0.7)
+.param ph17=table(case,1,0,2,0,3,0)
+.param ph18=table(case,1,0,2,0,3,3.0303e-07)
+.param ph19=table(case,1,0,2,0,3,6.06061e-07)
+.param gm=0.001 ri=1 ro=462963 rc=20709.4 cc=5.86331e-10 cp=3.07407e-11 ilim=3.5
+.save V(o17) V(o18) V(o19) I(L5) I(L6) I(L7) V(con) V(n12) V(n17) V(n18) V(n19) V(n21) I(C64) I(C70) I(C71) I(C60) I(C61) I(C62) I(C89) I(Lcable)
+.meas TRAN rip_o17 PP V(o17) FROM 1.4m TO 1.6m
+.meas TRAN ripi_17 PP I(L5) FROM 1.4m TO 1.6m
+.meas TRAN avg_o17 AVG V(o17) FROM 1.4m TO 1.6m
+.meas TRAN vmax_o17 MAX V(o17) FROM 0 TO 1.6m
+.meas TRAN ipk_17 MAX I(L5) FROM 0 TO 1.6m
+.meas TRAN t90_o17 WHEN V(o17)=0.9072 RISE=1
+.meas TRAN rip_o18 PP V(o18) FROM 1.4m TO 1.6m
+.meas TRAN ripi_18 PP I(L6) FROM 1.4m TO 1.6m
+.meas TRAN avg_o18 AVG V(o18) FROM 1.4m TO 1.6m
+.meas TRAN vmax_o18 MAX V(o18) FROM 0 TO 1.6m
+.meas TRAN ipk_18 MAX I(L6) FROM 0 TO 1.6m
+.meas TRAN t90_o18 WHEN V(o18)=3.4277 RISE=1
+.meas TRAN rip_o19 PP V(o19) FROM 1.4m TO 1.6m
+.meas TRAN ripi_19 PP I(L7) FROM 1.4m TO 1.6m
+.meas TRAN avg_o19 AVG V(o19) FROM 1.4m TO 1.6m
+.meas TRAN vmax_o19 MAX V(o19) FROM 0 TO 1.6m
+.meas TRAN ipk_19 MAX I(L7) FROM 0 TO 1.6m
+.meas TRAN t90_o19 WHEN V(o19)=5.04 RISE=1
+.meas TRAN rip_con PP V(con) FROM 1.4m TO 1.6m
+.meas TRAN rip_n12 PP V(n12) FROM 1.4m TO 1.6m
+.meas TRAN rip_n17 PP V(n17) FROM 1.4m TO 1.6m
+.meas TRAN rip_n18 PP V(n18) FROM 1.4m TO 1.6m
+.meas TRAN rip_n19 PP V(n19) FROM 1.4m TO 1.6m
+.meas TRAN rip_n21 PP V(n21) FROM 1.4m TO 1.6m
+.meas TRAN irms_C64 RMS I(C64) FROM 1.4m TO 1.6m
+.meas TRAN irms_C70 RMS I(C70) FROM 1.4m TO 1.6m
+.meas TRAN irms_C71 RMS I(C71) FROM 1.4m TO 1.6m
+.meas TRAN irms_C60 RMS I(C60) FROM 1.4m TO 1.6m
+.meas TRAN irms_C61 RMS I(C61) FROM 1.4m TO 1.6m
+.meas TRAN irms_C62 RMS I(C62) FROM 1.4m TO 1.6m
+.meas TRAN irms_C89 RMS I(C89) FROM 1.4m TO 1.6m
+.tran 0 1.6m 0 20n uic
+.end

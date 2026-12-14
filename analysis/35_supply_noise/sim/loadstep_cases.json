@@ -1,0 +1,85 @@
+{
+ "cases": {
+  "typ": {
+   "corner": {
+    "bead": 1.0,
+    "cap": {
+     "mixer": "typ",
+     "pa": "typ",
+     "rail": "typ",
+     "reg": "typ",
+     "vp": "typ"
+    },
+    "edge": 1e-07,
+    "esl": 5.3212939636637e-10,
+    "esr": 0.0054772255750517,
+    "fsw": 1100000.0,
+    "ncyc": 8,
+    "rdc": 0.001,
+    "rhf": 0.025125628140704,
+    "state": "regulated",
+    "tau_r": 4e-05
+   },
+   "i_pa_a": 0.52,
+   "sha": "f494395a595d0851"
+  },
+  "worst_dropout": {
+   "corner": {
+    "bead": 1.25,
+    "cap": {
+     "mixer": "min",
+     "pa": "min",
+     "rail": "min",
+     "reg": "min",
+     "vp": "min"
+    },
+    "edge": 1e-07,
+    "esl": 3.5475293091091e-10,
+    "esr": 0.003,
+    "fsw": 950000.0,
+    "ncyc": 8,
+    "rdc": 0.004,
+    "rhf": 0.025125628140704,
+    "state": "dropout",
+    "tau_r": 4e-05
+   },
+   "i_pa_a": 0.65,
+   "sha": "c5da767dd5c929c4"
+  },
+  "worst_regulated": {
+   "corner": {
+    "bead": 1.25,
+    "cap": {
+     "mixer": "min",
+     "pa": "min",
+     "rail": "min",
+     "reg": "min",
+     "vp": "min"
+    },
+    "edge": 1e-07,
+    "esl": 7.0950586182182e-10,
+    "esr": 0.003,
+    "fsw": 950000.0,
+    "ncyc": 8,
+    "rdc": 0.004,
+    "rhf": 0.025125628140704,
+    "state": "regulated",
+    "tau_r": 2e-05
+   },
+   "i_pa_a": 0.65,
+   "sha": "6f6052066bfb237e"
+  }
+ },
+ "meta": {
+  "nodes": [
+   "power_5v6",
+   "5v",
+   "mixer_5vf",
+   "net_u14_vcc2",
+   "net_u1_vp"
+  ],
+  "period_s": 0.00011,
+  "samples": 4096,
+  "start_periods": 11
+ }
+}

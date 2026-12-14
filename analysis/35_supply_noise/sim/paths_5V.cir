@@ -1,0 +1,54 @@
+* ana-05 5V typical corner
+* every R, L, C is named for the part it stands for; EREG is the regulator's supply-rejection curve
+C79x5 power_5v6 c79x5_a 2.225e-05
+RC79x5 c79x5_a c79x5_b 0.00109545
+LC79x5 c79x5_b 0 1.06426e-10 Rser=0
+IINJ 0 power_5v6 AC 1
+EREG 5v 0 FREQ {V(power_5v6)} = (1,-66,0) (1000,-66,0) (10000,-63.5,0) (20000,-63,0) (100000,-47.5,0) (200000,-45.5,0) (600000,-43.5,0) (1e+06,-41,0) (1.25e+06,-41,0) (1.3e+06,0,0) (1e+10,0,0)
+C6x1 net_u1_vp c6x1_a 1e-07
+RC6x1 c6x1_a c6x1_b 0.00547723
+LC6x1 c6x1_b 0 5.32129e-10 Rser=0
+C7x1 net_u1_vp c7x1_a 1e-11
+RC7x1 c7x1_a c7x1_b 0.00547723
+LC7x1 c7x1_b 0 5.32129e-10 Rser=0
+C108x7 mixer_5vf c108x7_a 7e-07
+RC108x7 c108x7_a c108x7_b 0.000782461
+LC108x7 c108x7_b 0 7.60185e-11 Rser=0
+C117x3 mixer_5vf c117x3_a 3e-10
+RC117x3 c117x3_a c117x3_b 0.00182574
+LC117x3 c117x3_b 0 1.77376e-10 Rser=0
+C162x1 mixer_5vf c162x1_a 4.97e-06
+RC162x1 c162x1_a c162x1_b 0.00547723
+LC162x1 c162x1_b 0 5.32129e-10 Rser=0
+C302x1 net_u14_vcc2 c302x1_a 1e-07
+RC302x1 c302x1_a c302x1_b 0.00547723
+LC302x1 c302x1_b 0 5.32129e-10 Rser=0
+C303x1 net_u14_vcc2 c303x1_a 4.97e-06
+RC303x1 c303x1_a c303x1_b 0.00547723
+LC303x1 c303x1_b 0 5.32129e-10 Rser=0
+RFB2_1 5v fb2_1 49.51
+LFB2_1 5v fb2_1 9.643e-07 Rser=0
+CFB2_1 5v fb2_2 5.236e-13
+RFB2_2 fb2_1 fb2_2 136.3
+LFB2_2 fb2_1 fb2_2 2.258e-07 Rser=0
+RFB2_3 fb2_2 fb2_3 41.88
+LFB2_3 fb2_2 fb2_3 2.175e-07 Rser=0
+RFB2_4 fb2_3 net_u1_vp 0.055
+RFB13_1 5v fb13_1 49.51
+LFB13_1 5v fb13_1 9.643e-07 Rser=0
+CFB13_1 5v fb13_2 5.236e-13
+RFB13_2 fb13_1 fb13_2 136.3
+LFB13_2 fb13_1 fb13_2 2.258e-07 Rser=0
+RFB13_3 fb13_2 fb13_3 41.88
+LFB13_3 fb13_2 fb13_3 2.175e-07 Rser=0
+RFB13_4 fb13_3 mixer_5vf 0.055
+RFB4_1 5v fb4_1 191.3
+LFB4_1 5v fb4_1 3.873e-07 Rser=0
+CFB4_1 5v fb4_2 1.069e-12
+RFB4_2 fb4_1 fb4_2 49.07
+LFB4_2 fb4_1 fb4_2 7.577e-07 Rser=0
+RFB4_3 fb4_2 fb4_3 17.85
+LFB4_3 fb4_2 fb4_3 1.089e-07 Rser=0
+RFB4_4 fb4_3 net_u14_vcc2 0.042
+.ac dec 40 1k 100Meg
+.end

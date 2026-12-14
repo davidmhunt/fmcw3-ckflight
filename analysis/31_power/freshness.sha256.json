@@ -1,0 +1,28 @@
+{
+ "inputs": {
+  "analysis/31_power/buck_loop.py": "f90d92a9e6f5398a491a37a6d2ab1fa950e30b24a3c7aa507d910ca37fb2a1ea",
+  "analysis/31_power/bucks.py": "e6736638b81d2f4d9917592521ff4a2afffa85586fa125c5cadeb865c4a10e39",
+  "analysis/31_power/consumers.py": "ab7bc2528a94ec44c73609035bb353553cd3494948d8f08673f674cc43a14fa1",
+  "analysis/31_power/currents.py": "6ab0bcf5831a027fdecefed4db02fb58dd881a63e0c0db8876e6715e43b4240f",
+  "analysis/31_power/datasheet.py": "2d6a57e1dffcea7b5df130464c1061e90181e54488028a09ac648ba593a984b1",
+  "analysis/31_power/hotplug_circuit.py": "0d2876ea9cc0a0c7e4dbb825ef9b4703f1e192bc2684124c9836069da8a4f6ff",
+  "analysis/31_power/hotplug_ltspice.py": "f92f1295fbeafd7dde620409e136cff4a7ac6689db7b1ebce69162ed2ba20742",
+  "analysis/31_power/input12v.py": "cccfe82795a31a57bc0db9cb79d0e2b292f3df844ccf2ee4b4ab00e146897e9f",
+  "analysis/31_power/loads.py": "1960416a8144d58b7db642d14ef58f1695b026908bc6e9976c4261cd6822e636",
+  "analysis/31_power/netlist.py": "19c3726ce97f7c82aecc48ad9a32d882111cca9d7fed1e27f5bb0bc5506391a7",
+  "analysis/31_power/plate_physics.py": "fdd8c5b8ed5b74c95d8a6b3539e71c0f0dac15a39f24084413beb8e4ab54d097",
+  "analysis/31_power/rail_voltage.py": "b635049e0cb2b190bb28d54a815b12f60f23187b87f5b9edd6f7191436b4c162",
+  "analysis/31_power/regulators.py": "36af02e0328eb9a03b2aa5a18fd7906e55bcc557223b53399b37a3b2770c4ed7",
+  "analysis/31_power/survey.py": "77912dea576ef58ed8b136274b3b4ba6ce27817b221a850e8a6211c98f1cdf18",
+  "analysis/31_power/survey_circuits.py": "0721d56c29909931f749d9b260605c3ae406be8d50fd810e795bf930b056075d",
+  "analysis/31_power/survey_ltspice.py": "f37b38328bbe4dfc60419d28b0f2d05bf2b050829f0b36d729e5a6ed7b5a680d",
+  "analysis/31_power/survey_spice.py": "59fa16c5e7e62edb1df7eaf0f0a631268cae79e59c54658f1d52a162b1e8bbd4",
+  "analysis/31_power/temperature_audit.py": "c13cdb75279398bf90e9b385af0d4e0859cdf2d657fd28a0c5f3f3d9f9e2f92d",
+  "analysis/31_power/thermal.py": "570086e408d0093aa0edfc02791f4ddb5246076b817d7635525736e4ee91cdc1",
+  "analysis/31_power/vccint.py": "227c2e38aafec7b72641fc55e1cef12be44abb4e45b7c3f4ed0fd56482204eed",
+  "analysis/targets/default.yaml": "0536b5403f96fa1ac0edf8ed29a30ee3a0cbebe289338222c5500604b4a281bb",
+  "analysis/targets/limits.yaml": "9f12b9f01c969dd1811920ca6446b1ec54c1450d3d8d51ae02f85c3f0d0c32f2",
+  "tools/limits.py": "0b0e2408f6d75faf091794abd13eee8cfed8957d97c012db59bd5ec4ddb700c4",
+  "tools/targets.py": "c231ec5b079026afd26706a696308629827c4f20a46cbf8ac6581be9a5932748"
+ }
+}

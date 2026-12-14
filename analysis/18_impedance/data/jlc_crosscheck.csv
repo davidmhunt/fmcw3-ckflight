@@ -1,0 +1,9 @@
+type,target_ohm,gap_mm,jlc_width_mm,zcalc_width_mm,difference_mm,exceeds_0p01_mm,zcalc_z0_at_jlc_width_ohm
+coplanar,50,0.15,0.1349,0.1993,0.0644,True,62.15
+coplanar,50,0.2,0.142,0.2082,0.0662,True,62.26
+coplanar,50,0.25,0.1494,0.2134,0.064,True,61.58
+coplanar,50,0.3,0.1494,0.2169,0.0675,True,62.27
+coplanar,50,0.5,0.1494,0.2248,0.0754,True,63.84
+microstrip,45,,0.1857,0.2207,0.035,True,49.7
+microstrip,50,,0.1509,0.1837,0.0328,True,55.57
+microstrip,55,,0.1201,0.1539,0.0338,True,62.19

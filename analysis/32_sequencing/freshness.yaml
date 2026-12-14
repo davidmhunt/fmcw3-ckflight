@@ -1,0 +1,73 @@
+# Read by tools/build_report.py before it builds: the report and deck are not built from data older than what computes it.
+#
+# data:    the files the runs write (the committed results the report and deck read)
+# inputs:  what they are computed from: the model sources, the datasheet constants, the local temperatures and loads of
+#          analysis/31_power. The schematic is not listed (KiCad rewrites unchanged sheets): the check below exports it again
+#          and compares the board facts with sim/startup_inputs.json.
+# check:   `startup.py --inputs --check` (the board facts against the export of kicad/, writes nothing), `timing.py --check`
+#          and the facts against the stored runs (run.py --check).
+# rerun:   the whole set in the sim image (about 15 minutes cold); the native `startup.py --inputs` comes first when the
+#          board facts are stale.
+data:
+  - sim/startup_inputs.json
+  - sim/startup.json
+  - sim/powerup.json
+  - sim/options.json
+  - sim/port.json
+  - sim/timing.json
+  - sim/facts.json
+  - sim/netlist.json
+  - sim/ltspice_readback.json
+  - sim/uncovered.json
+  - sim/traces.json
+  - sim/survey_runs.json
+  - sim/survey_anchors.json
+  - sim/survey.json
+  - sim/survey_traces.json
+  - sim/survey_tables.json
+  - port_rows.csv
+# sequence.csv and fixes.csv (sequence.py) are the 1-RX order map of analysis/15_rx1_powerup, kept here only as its record:
+# the 2-RX order table is sim/survey.json#orders (2026-12-13 audit A1), so they are not data of this analysis.
+# The model scripts, listed by name: figures.py and the deck_*.py modules only draw the report and deck from the data, so a
+# change to them does not make the data stale (as analysis/31_power lists its models).
+inputs:
+  - bat54c.py
+  - chosen_sim.py
+  - circuits.py
+  - limits.py
+  - options.py
+  - passcheck.py
+  - port.py
+  - port_rows.py
+  - powerup.py
+  - powerup_board.py
+  - powerup_sim.py
+  - read_fig24.py
+  - run.py
+  - seqdata.py
+  - sequence.py
+  - simcache.py
+  - startup.py
+  - survey.py
+  - timing.py
+  - traces.py
+  - uncovered.py
+  - verdicts.py
+  - bat54c_curves.csv
+  - ld39200_fig23.csv
+  - ld39200_fig24.csv
+  - tps7a49_fig20.csv
+  - ../31_power/local_temperature.csv
+  - ../31_power/sim/currents.json
+  - ../31_power/datasheet.py
+  - ../31_power/dcbias_cl21a106.csv
+  - ../31_power/sim/sv_buck_u17_step.cir
+  - ../31_power/sim/sv_buck_u18_step.cir
+  - ../31_power/sim/sv_buck_u19_step.cir
+  - ../31_power/sim/sv_ldo_u21_step.cir
+  - ../31_power/sim/regulators.json
+  - ../31_power/sim/bucks.json
+  - coverage.yaml
+  - ../35_supply_noise/sim/effects.json
+check: python3 analysis/32_sequencing/run.py --check
+rerun: --sim-batch python3 -u analysis/32_sequencing/run.py --full

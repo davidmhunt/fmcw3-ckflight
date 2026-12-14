@@ -1,0 +1,48 @@
+{
+ "source": "analysis/34_if_adc/loop_gain.py",
+ "rule_deg": 45.0,
+ "corners": {
+  "typ": {
+   "signs": null,
+   "temp_c": 25.0,
+   "va_v": 3.333,
+   "crossover_hz": 48638579.59416321,
+   "phase_margin_deg": 85.16435679310041,
+   "gain_margin_db": 17.895644247964274,
+   "dc_loop_gain_db": 145.52392106227524
+  },
+  "low": {
+   "signs": {
+    "cf": 1,
+    "cg": 1,
+    "cx": 1,
+    "rf": -1,
+    "rin": 1
+   },
+   "temp_c": 70.0,
+   "va_v": 3.185,
+   "crossover_hz": 48821356.89947283,
+   "phase_margin_deg": 83.75808799419204,
+   "gain_margin_db": 17.89693010020639,
+   "dc_loop_gain_db": 145.52298297189503
+  },
+  "high": {
+   "signs": {
+    "cf": -1,
+    "cg": -1,
+    "cx": -1,
+    "rf": 1,
+    "rin": -1
+   },
+   "temp_c": 0.0,
+   "va_v": 3.487,
+   "crossover_hz": 48380392.06284153,
+   "phase_margin_deg": 86.6821042674691,
+   "gain_margin_db": 17.8938933988668,
+   "dc_loop_gain_db": 145.5248499979069
+  }
+ },
+ "worst_phase_margin_deg": 83.75808799419204,
+ "ltspice_runs": 0,
+ "cache_hits": 3
+}

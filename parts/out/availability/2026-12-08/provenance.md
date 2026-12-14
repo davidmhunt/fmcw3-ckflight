@@ -1,0 +1,8 @@
+- command: parts/availability_report.py --refresh
+- snapshot: 2026-12-08
+- JLC database file date: 2026-12-08 (daily snapshot, can lag the live site)
+- DigiKey: live, cached under parts/cache/digikey/
+- checked: 2026-12-08, between 15:40 and 15:46 -05:00 (JLC database downloaded and DigiKey queried live in that window; `parts/watch.py` run at 15:46 -05:00 on the same database)
+- boards: 3, spares: 2 per non-Basic line
+- previous snapshot: 2026-12-01
+- The JLC database is a daily snapshot that can lag the live site: check every flagged JLC line on the JLC page (pre-order status is not in the database).

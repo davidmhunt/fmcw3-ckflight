@@ -1,0 +1,45 @@
+* ana-01 audit: U18 (3V8) start-up and load step (typical to maximum load), typical, worst-margin and weakest one-at-a-time corners
+* averaged peak-current-mode model of the LMR51420 (survey_circuits.py docstring): fitted to ti-lmr51420-datasheet Figure 9-6 (p20); gm, Ri scales; Ro, Rc, Cc fitted; Cp, KS assumed
+* start-up over the soft start (Vref ramp, tSS p5), then the load step dip at t1 and back at t2
+* -- power stage: VIN, averaged switch, L6, output capacitance (derated sum of the net's capacitors), load
+V1 vin 0 {vinp}
+Bsw sw 0 V=V(d)*V(vin)
+L6 sw out {lp} Rser={dcrp}
+Cout out 0 {coutp} Rser={esrp}
+Rload out 0 {rldp}
+Bstep out 0 I=dip*(limit((time-t1)/tr,0,1)-limit((time-t2)/tr,0,1))
+Vinj fbx out 0
+R34 fbx fb {rtp}
+R35 fb 0 {rbp}
+* -- error amplifier (gm) and its network Ro, Rc + Cc, Cp; reference with soft start
+Vref ref 0 PWL(0 0 {tss} 0.6)
+Bea 0 comp I=gm*(V(ref)-V(fb))
+Ro comp 0 {ro}
+Rc comp cc {rc}
+Cc cc 0 {cc}
+Cp comp 0 {cp}
+* -- sampling double pole at fsw/2 (Ridley) and the peak-current modulator with slope compensation
+Bfh fhi 0 V=V(comp)
+Rf fhi fha {rf}
+Lf fha fh {lf}
+Cf fh 0 {cf}
+Bd d 0 V=limit((min(V(fh)/ri,ilim)-I(L6)-V(out)*ts/(2*lp))/(ts*(se-V(out)/(2*lp))),0,dmax)
+.step param case 1 3 1
+.param vinp=table(case,1,12,2,11.4,3,12)
+.param vop=3.80856
+.param lp=table(case,1,3.3e-05,2,3.96e-05,3,3.3e-05)
+.param coutp=table(case,1,5.02991e-05,2,3.84788e-05,3,5.02991e-05)
+.param fswp=table(case,1,1.1e+06,2,950000,3,1.1e+06)
+.param ksp=table(case,1,0.75,2,1,3,1)
+.param serefp=1.46341e+06
+.param rtp=100000
+.param rbp=18700
+.param esrp=0.002625
+.param rldp=7.87577
+.param dcrp=0.273
+.param gm=0.001 ri=1 ro=462963 rc=20709.4 cc=5.86331e-10 cp=3.07407e-11 ilim=3.5 dmax=0.95
+.param ts=1/fswp se=ksp*serefp d0=vop/vinp mc=1+se/((vinp-vop)/lp) qp=1/(pi*(mc*(1-d0)-0.5))
+.param cf=1n lf=1/((pi*fswp)**2*cf) rf=sqrt(lf/cf)/qp
+.param tss=0.004 t1=0.0055 t2=0.0065 tr=1e-06 dip=0.700466
+.tran 0 0.0069 0 2e-07
+.end

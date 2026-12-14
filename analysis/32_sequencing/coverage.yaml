@@ -1,0 +1,622 @@
+# The survey of the sequencing analysis (tools/coverage.py; the schema is `./run --native python3 tools/coverage.py --help`).
+# ana-02 audit, survey stage 1 (2026-12-12): every supply rail, every regulator with its enable, power-good, soft-start and
+# divider network, every part with a pin on a rail, and every signal net of those parts, at power-up, power-down and 12 V
+# removal. The numbers are in sim/survey.json (survey.py), built from the tree model of powerup.py over the survey's cases (the
+# count is `cases` of sim/survey.json: typical, the eight power corners at 0 to 70 C ambient, at the local temperature typical and
+# worst, U39 as both models, the slow fall of a wall-switched adapter, and the U21 body-diode variant; sim/survey_runs.json), the anchors of sim/survey_anchors.json (analysis/31_power's
+# own buck and U21 models at start-up) and the committed results of the folder (sim/facts.json, sim/uncovered.json).
+# A row's worst is over the typical, ambient and local-typical cases: in the local-worst case the LD39200 dividers sit above
+# their 155 C rating (raw local temperature, clamped), so a result found only there is reported beside the row
+# (survey.json `local_worst`, the writeup's corner table), not as its worst.
+# The corner table (every worst-case factor and placeholder) is sim/survey.json#corners, printed in the writeup.
+survey: normal
+kicad: kicad
+
+subject:
+  title: "Power-up, power-down and 12 V removal: every rail, every regulator with its enable and soft start, every part on a rail and every signal net between them"
+  parts:
+    - {sheet: "/power/"}                     # converters, regulators, supervisors, dividers, soft-start and enable networks
+    - {class: "U|Y", on_net: "/power/12V|/power/5V6|/1V0|/3V8|/3V0|/10V|/5V|/1V8|/3V3A|/3V3D|/mixer/5VF|/fpga/adc/3V0|/fpga/usb/1V8|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC)\\)"}
+                                             # every part with a pin on a rail or a bead branch of one (the levels' sources and receivers)
+    - {class: "C", on_net: "/power/12V|/power/5V6|/1V0|/3V8|/3V0|/10V|/5V|/1V8|/3V3A|/3V3D|/mixer/5VF|/fpga/adc/3V0|/fpga/usb/1V8|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC)\\)"}
+                                             # every capacitor on a rail: the ramp and the discharge at removal
+  nets:
+    - {net: "/power/12V|/power/5V6|/1V0|/3V8|/3V0|/10V|/5V|/1V8|/3V3A|/3V3D|/mixer/5VF|/fpga/adc/3V0|/fpga/usb/1V8|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC|C64-Pad1)\\)"}
+    - {of_part: "U\\d+"}                     # every signal net of an integrated part: the pins that see a level
+    - {sheet: "/power/"}
+
+# Every exclusion below was reviewed in the ana-02 audit fix (2026-12-12): an item is left out only when nothing happens to it
+# at power-up, power-down or 12 V removal that a limit covers. Each reason says why, per group.
+excluded:
+  - parts: [P5, P7, P8]
+    reason: "ground test points: one pin, on GND; no level ever moves on them"
+  - parts: [{value: "DNP"}]
+    reason: "not fitted (C32, C103, C104): absent from the board, so they hold no charge and join no rails"
+  - nets: [{net: "unconnected-.*"}]
+    reason: "no-connect pins (one pin each: 102 unused FPGA pins, 16 converter data and NC pins, 13 FT2232H, the CT pins of U50 and U51 left open for the 20 ms delay that their rows use, U1 SW2, the unused PG and DNC pins of U21, U22, U24, U25): no other part is joined, so no level from another rail reaches them"
+  - nets: [{net: "GND"}]
+    reason: "the ground reference of every level: every row's voltages are taken to it"
+  - nets: [{net: "Net-\\((JP\\d+-[AB]|U14-RFOUT|U15-Pad1|U3-Pad2|U12-RF-IN|U12-RF-OUT|U26-OUT[NP]|U27-OUT[NP]|U28-OUT[NP])\\)"}, {net: "/RF[12]|/LO"}]
+    reason: "nets between parts with no supply pin (solder jumpers JP5 to JP12, baluns U26 to U28, attenuator U12, coupler Z1, SMA U15) and the PA output into them: no supply drives them, so no sequencing level appears; the RF they carry once running is analysis 33's"
+  - nets: [{net: "Net-\\((U1-RFIN[AB]|U9-RF(IN|OUT)|U13-RF(IN|OUT)|U11-RF_(IN|OUT)|U16-RF_(IN|OUT)|U10-RFOUT|U14-RFIN|U29-(LOI[NP]|RF[12][+-]))\\)"}]
+    reason: "RF paths AC-coupled by series capacitors (C8, C11, C42, C46, C52, C55, C300, C109 to C114) or joining two parts on the same rail: a DC level of another rail cannot pass a series capacitor, and a rail's ramp couples only R C dV/dt into the 50 ohm pin (at most 50 ohm x 100 pF x 3 V / 0.1 ms = 0.15 mV for the fastest RF rail), so no pin limit is approached at power-up or removal; the RF drive at start-up is analysis 33's"
+
+rows:
+  # =================================================================================== rails: the start-up overshoot against the headroom
+  - id: rail_12v
+    what: "12 V input (jack node, FB11, the bucks' and U21's input): its overshoot at the 1 ms plug-in edge of the tree, against the headroom to its 25 V capacitors"
+    kind: rail
+    nets: ["/power/12V", "Net-(C64-Pad1)"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_12v.typ"}, worst: {data: "sim/survey.json#rows.over_12v.worst"}, corner: {data: "sim/survey.json#rows.over_12v.corner"}}
+    limit: {data: "sim/survey.json#rows.over_12v.lim", type: max, kind: "headroom to the lowest absolute maximum on the rail (25 V capacitors)"}
+    unit: "%"
+    digits: 2
+    note: "the hot-plug peak with a real lead is analysis 31's (P22); the fall after removal is sim/survey.json#rows.fall_12v"
+  - id: rail_5v6
+    what: "5V6 (U19): start-up overshoot against the headroom to U22's 7 V input"
+    kind: rail
+    nets: ["/power/5V6"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_5v6.typ"}, worst: {data: "sim/survey.json#rows.over_5v6.worst"}, corner: {data: "sim/survey.json#rows.over_5v6.corner"}}
+    limit: {data: "sim/survey.json#rows.over_5v6.lim", type: max, kind: "headroom to the lowest absolute maximum on the rail"}
+    unit: "%"
+    digits: 2
+  - id: rail_3v8
+    what: "3V8 (U18): start-up overshoot, including the step when U25 starts, against the headroom to the LP5907's 6 V input"
+    kind: rail
+    nets: ["/3V8"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_3v8.typ"}, worst: {data: "sim/survey.json#rows.over_3v8.worst"}, corner: {data: "sim/survey.json#rows.over_3v8.corner"}}
+    limit: {data: "sim/survey.json#rows.over_3v8.lim", type: max, kind: "headroom to the lowest absolute maximum on the rail"}
+    unit: "%"
+    digits: 2
+    note: "its largest drop while rising is sim/survey.json#rows.mono_3v8 (the U25 start), not a rule of its loads"
+  - id: rail_1v0
+    what: "1V0 (VCCINT, VCCBRAM): ramp time 1 % to 90 % of nominal against DS181 Table 7 (50 ms)"
+    kind: rail
+    nets: ["/1V0"]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.t7_1v0.typ"}, worst: {data: "sim/survey.json#rows.t7_1v0.worst"}, corner: {data: "sim/survey.json#rows.t7_1v0.corner"}}
+    limit: {value: 50.0, sheet: amd-ds181-artix7-datasheet, page: 9, type: max, kind: "specification (Table 7 ramp time)"}
+    unit: ms
+    digits: 2
+    note: "the fast end is sim/survey.json#rows.t7_1v0.fast (above 0.2 ms); monotonic in the tree and in analysis 31's averaged buck (anchors)"
+  - id: rail_1v8
+    what: "1V8 (VCCAUX, VCCADC): ramp time 1 % to 90 % of nominal against DS181 Table 7 (50 ms)"
+    kind: rail
+    nets: ["/1V8"]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.t7_1v8.typ"}, worst: {data: "sim/survey.json#rows.t7_1v8.worst"}, corner: {data: "sim/survey.json#rows.t7_1v8.corner"}}
+    limit: {value: 50.0, sheet: amd-ds181-artix7-datasheet, page: 9, type: max, kind: "specification (Table 7 ramp time)"}
+    unit: ms
+    digits: 1
+    finding: P3
+    note: "to 90 % of its own final value the same runs give sim/survey.json#rows.ramp_1v8 (10 % to 90 %)"
+  - id: rail_3v3d
+    what: "3V3D (VCCO of all five banks, U8 OVDD, U33, U40, U6): fastest ramp 1 % to 90 % against DS181 Table 7 (0.2 ms minimum)"
+    kind: rail
+    nets: ["/3V3D", "Net-(U6-VDD)", "Net-(U33-VPHY)", "Net-(U33-VPLL)"]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.t7_3v3d.typ"}, worst: {data: "sim/survey.json#rows.t7_3v3d.fast.worst"}, corner: {data: "sim/survey.json#rows.t7_3v3d.fast.corner"}}
+    limit: {value: 0.2, sheet: amd-ds181-artix7-datasheet, page: 9, type: min, kind: "specification (Table 7 ramp time)"}
+    unit: ms
+    digits: 3
+    finding: P23
+    note: "method: the tree's U25 is fitted to Figure 23, not validated: the digitised figure is the only start-up curve, so the test test_3v3d_ramp_by_hand_from_figure_23 checks the model against the curve it was fitted to (a reproduction, not an independent check); no spread is published"
+  - id: rail_3v3a
+    what: "3V3A (U1 AVDD, U45): start-up overshoot against the headroom to the ADF4158's 4 V"
+    kind: rail
+    nets: ["/3V3A"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_3v3a.typ"}, worst: {data: "sim/survey.json#rows.over_3v3a.worst"}, corner: {data: "sim/survey.json#rows.over_3v3a.corner"}}
+    limit: {data: "sim/survey.json#rows.over_3v3a.lim", type: max, kind: "headroom to the lowest absolute maximum on the rail"}
+    unit: "%"
+    digits: 2
+    note: "its order against 5V, 3V3D and 3V0 is judged in the interface rows"
+  - id: rail_3v0
+    what: "3V0 of the converter (U39 to U8 VDD): start-up overshoot against the headroom to the LTC2292's 4 V"
+    kind: rail
+    nets: ["/fpga/adc/3V0"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_3v0.typ"}, worst: {data: "sim/survey.json#rows.over_3v0.worst"}, corner: {data: "sim/survey.json#rows.over_3v0.corner"}}
+    limit: {data: "sim/survey.json#rows.over_3v0.lim", type: max, kind: "headroom to the lowest absolute maximum on the rail"}
+    unit: "%"
+    digits: 2
+  - id: rail_3v0rf
+    what: "3V0 of the RF parts (U20 to U10, U9, U13, U11, U16 through FB3, FB5 to FB8): start-up overshoot against the HMC431's 3.5 V"
+    kind: rail
+    nets: ["/3V0", "Net-(U10-VCC)", "Net-(U9-VCC)", "Net-(C49-Pad1)", "Net-(U13-VCC)", "Net-(C58-Pad1)", "Net-(U11-VCC)", "Net-(U16-VCC)"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_3v0rf.typ"}, worst: {data: "sim/survey.json#rows.over_3v0rf.worst"}, corner: {data: "sim/survey.json#rows.over_3v0rf.corner"}}
+    limit: {data: "sim/survey.json#rows.over_3v0rf.lim", type: max, kind: "headroom to the lowest absolute maximum on the rail"}
+    unit: "%"
+    digits: 2
+  - id: rail_5v
+    what: "5V (U22 to U1 VP through FB2, the PA through FB4): start-up overshoot against the ADF4158's 5.8 V VP"
+    kind: rail
+    nets: ["/5V", "Net-(U1-VP)", "Net-(U14-VCC2)"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_5v.typ"}, worst: {data: "sim/survey.json#rows.over_5v.worst"}, corner: {data: "sim/survey.json#rows.over_5v.corner"}}
+    limit: {data: "sim/survey.json#rows.over_5v.lim", type: max, kind: "headroom to the lowest absolute maximum on the rail"}
+    unit: "%"
+    digits: 2
+  - id: rail_5vf
+    what: "5VF (5V through FB13 to the mixer U29): start-up overshoot against the ADL5802's 5.5 V (FB13 a short in the model)"
+    kind: rail
+    nets: ["/mixer/5VF"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_5vf.typ"}, worst: {data: "sim/survey.json#rows.over_5vf.worst"}, corner: {data: "sim/survey.json#rows.over_5vf.corner"}}
+    limit: {data: "sim/survey.json#rows.over_5vf.lim", type: max, kind: "headroom to the lowest absolute maximum on the rail"}
+    unit: "%"
+    digits: 2
+  - id: rail_10v
+    what: "10V (U21 to U7, whose output drives U10 VTUNE): start-up overshoot against the headroom to the 11 V VTUNE rating"
+    kind: rail
+    nets: ["/10V"]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_10v.typ"}, worst: {data: "sim/survey.json#rows.over_10v.worst"}, corner: {data: "sim/survey.json#rows.over_10v.corner"}}
+    limit: {data: "sim/survey.json#rows.over_10v.lim", type: max, kind: "headroom to the lowest absolute maximum the rail reaches (VTUNE through U7)"}
+    unit: "%"
+    digits: 3
+  - id: rail_usb1v8
+    what: "U33's own 1V8 (VREGOUT to VCORE): made inside the FT2232H from 3V3D, so it follows 3V3D with no order of its own"
+    kind: rail
+    nets: ["/fpga/usb/1V8"]
+    method: datasheet
+    evaluation: survey.py
+    note: "no external sequencing rule applies; the FT2232H's own regulator"
+
+  # =================================================================================== converters and regulators with their networks
+  - id: u17_startup
+    what: "U17 (LMR51420, 1V0) with L5, R32, R33, C73: start-up overshoot of analysis 31's averaged model (L, C, loop) over the sheet's soft start, against the rail's headroom"
+    kind: interface
+    parts: [U17, L5, R32, R33, C73]
+    nets: ["Net-(U17-SW)", "Net-(U17-CB)", "Net-(U17-FB)"]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey_anchors.json#buck.U17_tss3.2.overshoot_pct"}, worst: {data: "sim/survey.json#anchors.buck.U17.model31_over_pct"}, corner: {data: "sim/survey.json#anchors.buck.U17.over_corner"}}
+    limit: {data: "sim/survey.json#rows.over_1v0.lim", type: max, kind: "headroom to VCCINT's 1.1 V absolute maximum"}
+    unit: "%"
+    digits: 2
+    note: "ramp 10 to 90 % equals the tree's within 0.01 ms at each tSS (anchors); the sheet's Figure 9-4 rises linearly, monotonic"
+  - id: u18_startup
+    what: "U18 (LMR51420, 3V8) with L6, R34, R35, C74: start-up overshoot of analysis 31's averaged model against the rail's headroom"
+    kind: interface
+    parts: [U18, L6, R34, R35, C74]
+    nets: ["Net-(U18-SW)", "Net-(U18-CB)", "Net-(U18-FB)"]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey_anchors.json#buck.U18_tss3.2.overshoot_pct"}, worst: {data: "sim/survey.json#anchors.buck.U18.model31_over_pct"}, corner: {data: "sim/survey.json#anchors.buck.U18.over_corner"}}
+    limit: {data: "sim/survey.json#rows.over_3v8.lim", type: max, kind: "headroom to the LP5907's 6 V input"}
+    unit: "%"
+    digits: 2
+  - id: u19_startup
+    what: "U19 (LMR51420, 5V6) with L7, R36, R37, C75: start-up overshoot of analysis 31's averaged model against the rail's headroom"
+    kind: interface
+    parts: [U19, L7, R36, R37, C75]
+    nets: ["Net-(U19-SW)", "Net-(U19-CB)", "Net-(U19-FB)"]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey_anchors.json#buck.U19_tss3.2.overshoot_pct"}, worst: {data: "sim/survey.json#anchors.buck.U19.model31_over_pct"}, corner: {data: "sim/survey.json#anchors.buck.U19.over_corner"}}
+    limit: {data: "sim/survey.json#rows.over_5v6.lim", type: max, kind: "headroom to the LD39200's 7 V input"}
+    unit: "%"
+    digits: 2
+  - id: u21_reverse
+    what: "U21 (TPS7A4901): OUT above IN at 12 V removal (12 V falls in about 10 ms, 10V holds for 25 to 33 ms) against the sheet's OUT-to-IN +0.3 V"
+    kind: part
+    parts: [U21]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d10v_over_12v.typ"}, worst: {data: "sim/survey.json#rows.d10v_over_12v.worst"}, corner: {data: "sim/survey.json#rows.d10v_over_12v.corner"}}
+    limit: {value: 0.3, sheet: ti-tps7a49-datasheet, page: 5, type: max, kind: "absolute maximum (OUT pin to IN pin)"}
+    unit: V
+    digits: 2
+    finding: P39
+    note: "the sheet states no reverse current and draws no body diode (p12), so the model of record has no reverse path; with an assumed body diode (seqdata.U21_BODY) OUT stays sim/survey.json#rows.u21_body.d10v_over_12v_down_max_v above IN and sim/survey.json#rows.u21_body.peak_ma mA flow into 12 V (deep dive: survey.py, the u21body cases)"
+  - id: u21_softstart
+    what: "U21's soft-start network C95 (10 nF), R306, R307, C309: the model at Figure 20's own conditions (FB on OUT, no divider, no feed-forward capacitor, the same 10 nF), its 10 % to 90 % ramp against the figure's (the absolute difference); the board's 10V, with R306, R307 and C309, against analysis 31's U21 model"
+    kind: interface
+    parts: [C95, R306, R307, C309]
+    nets: ["Net-(U21-FB)", "Net-(U21-NR{slash}SS)"]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#anchors.u21.model_fig20_minus_sheet_ms"}, worst: {data: "sim/survey.json#anchors.u21.model_fig20_minus_sheet_ms"}, corner: "typical only (Figure 20 is one typical curve, drawn with no divider and no C309); the board's 10V lags it: C309 (10 nF across R306, 1.5 ms with it) is in the tree and the U21 bench, and the tree's 10 % to 90 % agrees with analysis 31's U21 model and with the hand formula worked in the tests"}
+    limit: {value: 0.6, sheet: ti-tps7a49-datasheet, page: 10, type: max, kind: "agreement criterion: the difference of two readings of Figure 20, +-0.3 ms each (the model may differ from the figure by no more than the reading error)"}
+    unit: ms
+    digits: 2
+    deep_dive: startup.py
+    note: "ana-02 audit fix: the reference is now exponential with tau = Figure 20's fit scaled with C95 (startup.fit_fig20, tps7a49_fig20.csv; fitted, not validated: the figure is the only start-up curve); the model at the figure's conditions sim/survey.json#anchors.u21.model_fig20_ramp_ms against the figure's sim/survey.json#anchors.u21.sheet_fig20_ramp_10_90_ms; equation 1's 14 ms (p12) is where the curve ends. Before: a linear ramp over 14 ms, 11.2 ms 10 to 90 %. Audit review fix (2026-12-13): C309 added to the tree and sim/tps_u21.cir; the tree's 10V (typical, slow, fast) is sim/survey.json#anchors.u21.tree_ramp_ms, no longer compared with the figure"
+  - id: u22_adj
+    what: "U22 (LD39200, 5V) with R43, R44, C96: ADJ below ground at 12 V removal against -0.3 V"
+    kind: interface
+    parts: [U22, R43, R44, C96]
+    nets: ["Net-(U22-ADJ)"]
+    method: behavioural
+    evaluation: powerup.py
+    result: {worst: {data: "sim/facts.json#adj_u22_min_v.value"}, corner: {data: "sim/survey.json#rows.adj_u22.corner"}}
+    limit: {value: -0.3, sheet: st-ld39200-datasheet, page: 5, type: min, kind: "absolute maximum (VADJ -0.3 to 2 V)"}
+    unit: V
+    digits: 2
+    finding: P27
+  - id: u23_adj
+    what: "U23 (LD39200, 1V8) with R45, R46, C97 and its enable from U50: ADJ below ground at 12 V removal against -0.3 V"
+    kind: interface
+    parts: [U23, R45, R46, C97, R308]
+    nets: ["Net-(U23-ADJ)", "Net-(U23-EN)"]
+    method: behavioural
+    evaluation: powerup.py
+    result: {worst: {data: "sim/facts.json#adj_u23_min_v.value"}, corner: {data: "sim/survey.json#rows.adj_u23.corner"}}
+    limit: {value: -0.3, sheet: st-ld39200-datasheet, page: 5, type: min, kind: "absolute maximum (VADJ -0.3 to 2 V)"}
+    unit: V
+    digits: 2
+    finding: P27
+  - id: u24_adj
+    what: "U24 (LD39200, 3V3A) with R47, R48, C99: ADJ below ground at 12 V removal against -0.3 V"
+    kind: interface
+    parts: [U24, R47, R48, C99]
+    nets: ["Net-(U24-ADJ)"]
+    method: behavioural
+    evaluation: powerup.py
+    result: {worst: {data: "sim/facts.json#adj_u24_min_v.value"}, corner: {data: "sim/survey.json#rows.adj_u24.corner"}}
+    limit: {value: -0.3, sheet: st-ld39200-datasheet, page: 5, type: min, kind: "absolute maximum (VADJ -0.3 to 2 V)"}
+    unit: V
+    digits: 2
+    finding: P27
+  - id: u25_current
+    what: "U25 (LD39200 fixed, 3V3D): the current it must give to follow Figure 23 into the board's capacitance, against its 3.5 A current limit (if under it, Figure 23 transfers to the board)"
+    kind: part
+    parts: [U25]
+    method: behavioural
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u25_current.typ"}, worst: {data: "sim/survey.json#rows.u25_current.worst"}, corner: {data: "sim/survey.json#rows.u25_current.corner"}}
+    limit: {value: 3.5, sheet: st-ld39200-datasheet, page: 7, type: max, kind: "characteristic (ISC 3.5 A typical; no minimum on the sheet)"}
+    unit: A
+    digits: 2
+    finding: P23
+    note: "Figure 23's own steepest slope (the digitised points, not the fit) into the largest capacitance gives sim/survey.json#rows.u25_current.fig23_i_cmax_a"
+  - id: u51_release
+    what: "U51 (TPS3808G18) holding U25's enable (with U23's PG and R104): the lowest final 1V8 against U51's highest release level"
+    kind: interface
+    parts: [U51, R104]
+    nets: ["Net-(U23-PG)"]
+    method: calculated
+    evaluation: timing.py
+    result: {typ: {data: "sim/survey.json#rows.u51_release.typ"}, worst: {data: "sim/survey.json#rows.u51_release.worst"}, corner: {data: "sim/survey.json#rows.u51_release.corner"}}
+    limit: {data: "sim/survey.json#rows.u51_release.lim", type: min, kind: "the supervisor's highest release level (VIT +1.5 %, VHYS 2.5 %)"}
+    unit: V
+    digits: 4
+    finding: P26
+  - id: u50_release
+    what: "U50 (TPS3808G09) holding U23's enable until 1V0 is up: 1V0's final value against U50's highest release level"
+    kind: part
+    parts: [U50]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.u50_release.typ"}, worst: {data: "sim/survey.json#rows.u50_release.worst"}, corner: {data: "sim/survey.json#rows.u50_release.corner"}}
+    limit: {data: "sim/survey.json#rows.u50_release.lim", type: min, kind: "the supervisor's highest release level (VIT 0.84 V +1.5 %, VHYS 2.5 %: ti-tps3808-datasheet p6; timing.u50_release)"}
+    unit: V
+    digits: 4
+    note: "the lowest 1V0 is analysis 31's U17 set point at its lowest (VFB and the divider varied by hand at each temperature case); the tree holds U17 at its nominal set point in every run (sim/survey.json#rows.u50_release.tree_final_v), so its final 1V0 is not the corner (2026-12-13 audit A3)"
+  - id: ldo_out_in
+    what: "U20 and U39 (LP5907, 3V0 RF and converter): VOUT above VIN at removal against VIN + 0.3 V"
+    kind: part
+    parts: [U20, U39]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d3v0_over_3v8.typ"}, worst: {data: "sim/survey.json#rows.d3v0_over_3v8.worst"}, corner: {data: "sim/survey.json#rows.d3v0_over_3v8.corner"}}
+    limit: {value: 0.3, sheet: ti-lp5907-datasheet, page: 4, type: max, kind: "absolute maximum (VOUT, note 2)"}
+    unit: V
+    digits: 2
+  - id: power_caps
+    what: "Capacitors on the rails (bulk and decoupling across every sheet): their discharge sets each rail's fall at removal; the slowest fall to 10 % against the 12 V fall"
+    kind: part
+    parts: [C64, {class: "C", ref: "(?!C(73|74|75|95|96|97|99|309)$)C\\d+", on_net: "/power/12V|/power/5V6|/1V0|/3V8|/3V0|/10V|/5V|/1V8|/3V3A|/3V3D|/mixer/5VF|/fpga/adc/3V0|/fpga/usb/1V8|Net-\\((U6-VDD|U1-VP|U10-VCC|U14-VCC2|U9-VCC|C49-Pad1|U13-VCC|C58-Pad1|U33-VPHY|U33-VPLL|U11-VCC|U16-VCC)\\)"}]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.fall_3v8.typ"}, worst: {data: "sim/survey.json#rows.fall_3v8.worst"}, corner: {data: "sim/survey.json#rows.fall_3v8.corner"}}
+    unit: ms
+    digits: 1
+    note: "each rail's fall is sim/survey.json#rows.fall_*; the order of the FPGA rails at removal is P25"
+  - id: power_misc
+    what: "The rest of the power sheet: the LEDs D1, D3, D7 with R24, R25, R27, the beads, the jack: no level of their own beyond the rails"
+    kind: interface
+    nets: [{net: "Net-\\(D[137]-A\\)"}]
+    parts: [{sheet: "/power/", class: "R|D|L|FB|CON", ref: "(?!(L5|L6|L7|R32|R33|R34|R35|R36|R37|R43|R44|R45|R46|R47|R48|R104|R306|R307|R308)$).*"}]
+    method: calculated
+    evaluation: survey.py
+    note: "R24, R25, R27 with D1, D3, D7 (rating: analysis 31); FB11 and CON2 (analysis 31 hot plug)"
+
+  # =================================================================================== parts on the rails and their pins
+  - id: u30_vcco_vccaux
+    what: "U30 (XC7A100T): VCCO minus VCCAUX against 2.625 V (DS181 p8)"
+    kind: part
+    parts: [U30]
+    method: simulated
+    evaluation: powerup.py
+    result: {worst: {data: "sim/facts.json#vcco_minus_vccaux_max_none_v.value"}, corner: {data: "sim/survey.json#rows.vcco_vccaux.corner"}}
+    limit: {value: 2.625, sheet: amd-ds181-artix7-datasheet, page: 8, type: max, kind: "lifetime requirement (time above it per cycle)"}
+    unit: V
+    digits: 2
+  - id: u8_ovdd
+    what: "U8 (LTC2292): OVDD (3V3D) above VDD (3V0) at removal; its absolute maximum table is stated at OVDD = VDD"
+    kind: part
+    parts: [U8]
+    method: simulated
+    evaluation: uncovered.py
+    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_3v0.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_3v0.worst"}, corner: {data: "sim/survey.json#rows.d3v3d_over_3v0.corner"}}
+    limit: {value: 0.3, sheet: adi-ltc2293-2292-2291-datasheet, page: 2, type: max, kind: "absolute maximum (inputs VDD + 0.3 V; the table holds at OVDD = VDD)"}
+    unit: V
+    digits: 2
+    finding: P29
+  - id: u1_vp
+    what: "U1 (ADF4158): VP (5V through FB2) below AVDD (3V3A) at removal against VP to VDD -0.3 V"
+    kind: part
+    parts: [U1]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d3v3a_over_5v.typ"}, worst: {data: "sim/survey.json#rows.d3v3a_over_5v.worst"}, corner: {data: "sim/survey.json#rows.d3v3a_over_5v.corner"}}
+    limit: {value: 0.3, sheet: adi-adf4158-datasheet, page: 7, type: max, kind: "absolute maximum (VP to VDD -0.3 V)"}
+    unit: V
+    digits: 2
+    finding: P38
+  - id: u45_vcm
+    what: "U45 (LT6232, 3V3A): its + inputs on VCMA and VCMB, driven by U8 (3V0) while 3V3A is still low at power-up"
+    kind: part
+    parts: [U45]
+    method: not evaluated
+    reason: "the simulated over-drive (sim/survey.json#rows.dvcm_over_3v3a) is clamped by the input diodes of the vendor model; the LT6232 has no input-voltage rating (only +-40 mA input current, p2) and the LTC2292 gives no VCM current beyond +-1 mA (p4): the current cannot be judged"
+    finding: P24
+  - id: u29_enbl
+    what: "U29 (ADL5802, 5VF): ENBL driven by the FPGA (3V3D) against its 5.5 V absolute maximum (stated to ground)"
+    kind: part
+    parts: [U29]
+    method: datasheet
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.final_3v3d.typ"}, worst: {data: "sim/survey.json#rows.over_3v3d.abs_max_v"}, corner: "VCCO at its absolute maximum"}
+    limit: {value: 5.5, sheet: adi-adl5802-datasheet, page: 5, type: max, kind: "absolute maximum (ENBL)"}
+    unit: V
+    digits: 2
+    note: "its state during configuration is P30"
+  - id: u14_pa_en
+    what: "U14 (TQP5525, 5V): PA_EN from the FPGA above VCC1 at removal (5V falls before 3V3D)"
+    kind: part
+    parts: [U14]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_5v.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_5v.worst"}, corner: {data: "sim/survey.json#rows.d3v3d_over_5v.corner"}}
+    limit: {value: 0.0, sheet: qorvo-tqp5525-datasheet, page: 2, type: max, kind: "recommended operating (control high at most VCC1; no absolute maximum for PA_EN)"}
+    unit: V
+    digits: 2
+    finding: P41
+    note: "at removal 5V falls before 3V3D; the PA's state during configuration is P30"
+  - id: u7_cp
+    what: "U7 (TLV172, 10V): IN+ on U1's CP (up to VP, 5V) while 10V is still low at power-up; the current the charge pump can drive into the input diode against note 2's 10 mA"
+    kind: part
+    parts: [U7]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.cp_current.typ"}, worst: {data: "sim/survey.json#rows.cp_current.worst"}, corner: {data: "sim/survey.json#rows.cp_current.corner"}}
+    limit: {value: 10.0, sheet: ti-tlv172-datasheet, page: 7, type: max, kind: "absolute maximum note 2 (a transient beyond the input range current-limited to 10 mA)"}
+    unit: mA
+    digits: 2
+    note: "the voltage over (V+) + 0.5 V is sim/survey.json#rows.cp_current.over_v"
+  - id: u10_vtune
+    what: "U10 (HMC431, 3V0 RF): VTUNE driven by U7 from 10V: the steady 10V (set-point tolerance at the dividers' rated temperature, plus the ripple bound at the tune line) against Vtune's 11 V (stated to ground); U7 can drive no higher than its 10V supply"
+    kind: part
+    parts: [U10]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.v10_setpoint.typ"}, worst: {data: "sim/survey.json#rows.v10_setpoint.worst"}, corner: {data: "sim/survey.json#rows.v10_setpoint.corner"}}
+    limit: {value: 11.0, sheet: adi-hmc431lp4-datasheet, page: 3, type: max, kind: "absolute maximum (Vtune 0 to +11 V)"}
+    unit: V
+    digits: 2
+    deep_dive: tests/test_sequencing_survey.py
+    note: "deep dive: test_vtune_set_point_and_ripple_by_hand recomputes the set point from the sheets (VFB 1.185 V +-2.5 %, R306 150k and R307 20k +-1 % with 100 ppm/C, 100 nA feedback current) and adds the ripple bound; the start-up adds nothing (the 10V peak of every run is its set point, sim/survey.json#rows.v10_peak). A sequencing row by its margin only: the set point is analysis 31's number and the ripple analysis 35's, read here; the margin is the headroom the tune line has"
+  - id: u6_clocks
+    what: "U6 (PL133-37, 3V3D through FB1) and Y2: CLK1 into U1 REFIN (3V3A) at removal against REFIN to VDD + 0.3 V"
+    kind: part
+    parts: [U6, Y2]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_3v3a.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_3v3a.worst"}, corner: {data: "sim/survey.json#rows.d3v3d_over_3v3a.corner"}}
+    limit: {value: 0.3, sheet: adi-adf4158-datasheet, page: 7, type: max, kind: "absolute maximum (REFIN to GND -0.3 V to VDD + 0.3 V)"}
+    unit: V
+    digits: 2
+    finding: P37
+  - id: rf_same_rail
+    what: "U9, U13 (TRF37A73) and U11, U16 (SKY65404, enable from their own VCC through R22, R23): every pin on 3V0 RF, so no level from another rail; supply peak against the TRF37A73's 3.6 V"
+    kind: interface
+    parts: [U9, U13, U11, U16]
+    nets: ["Net-(U11-V_ENABLE)", "Net-(U16-V_ENABLE)"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.over_3v0rf.typ"}, worst: {data: "sim/survey.json#rows.over_3v0rf.worst"}, corner: {data: "sim/survey.json#rows.over_3v0rf.corner"}}
+    limit: {data: "sim/survey.json#rows.over_3v0rf.lim", type: max, kind: "headroom to the lowest absolute maximum on 3V0 RF"}
+    unit: "%"
+    digits: 2
+  - id: usb_parts
+    what: "U33 (FT2232H), U32 (93LC46B), Y1: VBUS through R82 into BCBUS7 with 12 V absent (back-power not excluded by the sheet)"
+    kind: part
+    parts: [U33, U32]
+    method: calculated
+    evaluation: uncovered.py
+    result: {worst: {data: "sim/survey.json#rows.usb_backpower.worst"}, corner: {data: "sim/survey.json#rows.usb_backpower.corner"}}
+    finding: P28
+    unit: mA
+    digits: 2
+    note: "the most current VBUS can push through R82 into 3V3D with 12 V off (uncovered.hand usb, sim/facts.json usb_i_ma); BCBUS7 then sits at sim/survey.json#rows.usb_backpower.vth_lo_v to vth_hi_v; no figure on the FT2232H sheet settles it"
+  - id: flash
+    what: "U40 (W25Q128JV, 3V3D): ready before the FPGA reads it (VCC to first command against TPOR)"
+    kind: part
+    parts: [U40]
+    method: calculated
+    evaluation: uncovered.py
+    result: {worst: {data: "sim/facts.json#flash_ready_ms.value"}, corner: {data: "sim/survey.json#rows.flash.corner"}}
+    limit: {value: 10.0, sheet: amd-ds181-artix7-datasheet, page: 58, type: max, kind: "the FPGA's power-on reset TPOR (10 ms minimum) before it reads the flash"}
+    unit: ms
+    digits: 2
+
+  # =================================================================================== interfaces between rails (signal nets)
+  - id: i_fpga_adf
+    what: "FPGA (3V3D) into U1 (3V3A): CE, DATA, LE, TXDATA and CLK through R130, at removal 3V3D stays above 3V3A"
+    kind: interface
+    nets: ["/ADF_CE", "/ADF_DATA", "/ADF_LE", "/ADF_TXDATA", "/ADF_CLK", "Net-(U30D-IO_L7N_T1_34)"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_3v3a_down.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_3v3a_down.worst"}, corner: {data: "sim/survey.json#rows.d3v3d_over_3v3a_down.corner"}}
+    limit: {value: 0.3, sheet: adi-adf4158-datasheet, page: 7, type: max, kind: "absolute maximum (digital I/O to VDD + 0.3 V)"}
+    unit: V
+    digits: 2
+    finding: P37
+    note: "the audit's item 1; at power-up 3V3D comes after 3V3A (sim/survey.json#rows.d3v3d_over_3v3a_up)"
+  - id: i_adf_refin
+    what: "U6 CLK1 through R16 into U1 REFIN (the clock is high half the time)"
+    kind: interface
+    nets: ["/ADF_CLK_REF", "Net-(U6-CLK1)"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_3v3a_down.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_3v3a_down.worst"}, corner: {data: "sim/survey.json#rows.d3v3d_over_3v3a_down.corner"}}
+    limit: {value: 0.3, sheet: adi-adf4158-datasheet, page: 7, type: max, kind: "absolute maximum (REFIN to VDD + 0.3 V)"}
+    unit: V
+    digits: 2
+    finding: P37
+  - id: i_adf_muxout
+    what: "U1 MUXOUT (3V3A) into FPGA bank 35 K3 while VCCO is still down at power-up"
+    kind: interface
+    nets: ["/ADF_MUXOUT"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d3v3a_over_3v3d_up.typ"}, worst: {data: "sim/survey.json#rows.d3v3a_over_3v3d_up.worst"}, corner: {data: "sim/survey.json#rows.d3v3a_over_3v3d_up.corner"}}
+    limit: {value: 0.55, sheet: amd-ds181-artix7-datasheet, page: 1, type: max, kind: "absolute maximum (I/O to VCCO + 0.55 V)"}
+    unit: V
+    digits: 2
+    finding: P40
+    note: "judged at the worse state (corner table: muxout); the sheet gives no register default (p12, p25), so a bench reading of MUXOUT at power-up settles it"
+  - id: i_cp_tune
+    what: "U1 CP into U7 IN+, and U7's output network R5, R6, R7 into U10 VTUNE"
+    kind: interface
+    nets: ["Net-(U1-CP)", "Net-(R5-Pad1)", "Net-(R6-Pad1)", "Net-(U10-VTUNE)"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d5v_over_10v_up.typ"}, worst: {data: "sim/survey.json#rows.d5v_over_10v_up.worst"}, corner: {data: "sim/survey.json#rows.d5v_over_10v_up.corner"}}
+    unit: V
+    digits: 2
+    note: "how far CP (bounded by VP) gets above 10V; judged on the current in row u7_cp (note 2 of ti-tlv172-datasheet p7 allows a transient beyond (V+) + 0.5 V at 10 mA or less; the charge pump limits it to 4.6 mA)"
+  - id: i_vcm
+    what: "U8 VCMA, VCMB (3V0) into U45's + inputs (3V3A) at power-up"
+    kind: interface
+    nets: ["/ADC_VCMA", "/ADC_VCMB"]
+    method: not evaluated
+    reason: "no input-voltage rating for the LT6232 and no VCM current figure for the LTC2292 (row u45_vcm); the simulated over-drive is sim/survey.json#rows.dvcm_over_3v3a_up"
+    finding: P24
+  - id: i_mixer_if
+    what: "Mixer IF outputs (pulled to 5VF through R51 to R54) AC-coupled through C9, C16, C37, C38 into U45's 1 kohm inputs: the current the 5V ramp couples in"
+    kind: interface
+    nets: ["/mixer/IF1+", "/mixer/IF1-", "/mixer/IF2+", "/mixer/IF2-", {net: "Net-\\(U45[A-D]--\\)"}]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.if_coupling.typ"}, worst: {data: "sim/survey.json#rows.if_coupling.worst"}, corner: {data: "sim/survey.json#rows.if_coupling.corner"}}
+    limit: {value: 40.0, sheet: adi-lt6232-datasheet, page: 2, type: max, kind: "absolute maximum (input current)"}
+    unit: mA
+    digits: 4
+  - id: i_adc_analog
+    what: "U45 outputs (3V3A) through R41, R42, R63, R64 and R97 to R100 into U8's analog inputs (3V0): the worst pin over VDD + 0.3 V"
+    kind: interface
+    nets: [{net: "Net-\\(U8-AIN[AB][+-]\\)"}, {net: "Net-\\(C(33|34|39|40)-Pad1\\)"}]
+    method: simulated
+    evaluation: port.py
+    result: {worst: {data: "sim/facts.json#port_none_analog_up_margin_v.value"}, corner: {data: "sim/survey.json#rows.port_analog_up.corner"}}
+    limit: {value: 0.0, sheet: adi-ltc2293-2292-2291-datasheet, page: 2, type: min, kind: "absolute maximum (margin to VDD + 0.3 V)"}
+    unit: V
+    digits: 2
+    finding: N5
+  - id: i_adc_clock
+    what: "U6 CLK2 through R15 into U8 CLKA, CLKB and through R21 into MUX (3V3D into 3V0)"
+    kind: interface
+    nets: ["/ADC_CLK", "Net-(U8-MUX)", "Net-(U6-CLK2)"]
+    method: simulated
+    evaluation: port.py
+    result: {worst: {data: "sim/facts.json#port_none_clock_down_margin_v.value"}, corner: {data: "sim/survey.json#rows.port_clock_down.corner"}}
+    limit: {value: 0.0, sheet: adi-ltc2293-2292-2291-datasheet, page: 2, type: min, kind: "absolute maximum (margin to VDD + 0.3 V)"}
+    unit: V
+    digits: 2
+    finding: N4
+  - id: i_adc_control
+    what: "FPGA into U8 OEA, OEB, SHDNA, SHDNB (3V3D into 3V0)"
+    kind: interface
+    nets: ["/fpga/ADC_OE1", "/fpga/ADC_OE2", "/fpga/ADC_SHDN1", "/fpga/ADC_SHDN2"]
+    method: simulated
+    evaluation: port.py
+    result: {typ: {data: "sim/survey.json#rows.ctl_driven.typ"}, worst: {data: "sim/survey.json#rows.ctl_driven.worst"}, corner: {data: "sim/survey.json#rows.ctl_driven.corner"}}
+    limit: {value: 0.0, sheet: adi-ltc2293-2292-2291-datasheet, page: 2, type: min, kind: "absolute maximum (margin to VDD + 0.3 V)"}
+    unit: V
+    digits: 2
+    finding: N6
+    note: "judged both ways (the corner table's drv row): pulled up, the pin sits a diode drop over the limit at sim/survey.json#rows.ctl_driven.pullup_i_ma mA; driven high it sits further over (the sweep ctl_high of sim/powerup.json) and the current is the output's, sim/survey.json#rows.ctl_driven.driven_i_ma mA: over the proposed 10 mA criterion (P24), against no rating. With the clamp diodes (N5) the driven case is not run: the diodes carry it by design (row i_adc_analog); a driven-high sweep with them is for the next parts pass"
+  - id: i_pa_en
+    what: "FPGA into PA_EN (with D5, R300, R301) and U14 DET back into the FPGA through R18"
+    kind: interface
+    nets: ["/PA_EN", "/DET_OUT", "Net-(U14-DET)", "Net-(U14-VCC1)", "Net-(C306-Pad2)"]
+    method: simulated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.d3v3d_over_5v_down.typ"}, worst: {data: "sim/survey.json#rows.d3v3d_over_5v_down.worst"}, corner: {data: "sim/survey.json#rows.d3v3d_over_5v_down.corner"}}
+    limit: {value: 0.0, sheet: qorvo-tqp5525-datasheet, page: 2, type: max, kind: "recommended operating (control high at most VCC1)"}
+    unit: V
+    digits: 2
+    finding: P41
+    note: "DET with no RF is 0.25 to 0.38 V (p3), under the 0.55 V the FPGA pin takes with VCCO down; at power-up PA_EN is low (R300)"
+  - id: i_mix_enbl
+    what: "FPGA into the mixer ENBL, and U29 VSET from 5VF through R49"
+    kind: interface
+    nets: ["/MIX_ENBL", "Net-(U29-VSET)"]
+    method: datasheet
+    evaluation: survey.py
+    result: {worst: {value: 3.6, sheet: amd-ds181-artix7-datasheet, page: 1}, corner: "VCCO at its absolute maximum"}
+    limit: {value: 5.5, sheet: adi-adl5802-datasheet, page: 5, type: max, kind: "absolute maximum (ENBL, VSET 5.5 V)"}
+    unit: V
+    digits: 2
+  - id: i_usb
+    what: "USB connector J1: VBUS through R82, R83 into U33 BCBUS7, D+ and D- through R80, R81, the CC resistors"
+    kind: interface
+    nets: ["Net-(U33-BCBUS7)", "Net-(U33-DM)", "Net-(U33-DP)"]
+    method: calculated
+    evaluation: uncovered.py
+    result: {worst: {data: "sim/survey.json#rows.usb_bcbus7.worst"}, corner: {data: "sim/survey.json#rows.usb_bcbus7.corner"}}
+    limit: {value: 0.5, sheet: ftdi-ft2232h-datasheet, page: 47, type: max, kind: "absolute maximum (I/O to VCCIO + 0.5 V, with VCCIO at 0)"}
+    unit: V
+    digits: 2
+    finding: P28
+  - id: i_fpga_same_rail
+    what: "Every other FPGA net: the converter's data and over-range outputs (OVDD on 3V3D), the FT2232H bus, flash, SD card, header J2, JTAG (TCK, TDI, TDO, TMS to the pads JP1 to JP4), configuration pull-ups, LEDs and the system clock: on the board both ends are on 3V3D, except J2 and the JTAG pads JP1 to JP4, which leave it"
+    kind: interface
+    nets: [{net: "/fpga/(D\\d+|OF[AB]|FT_.*|SPI_.*|SD_.*|PIN\\d+|TCK|TDI|TDO|TMS|INIT_B|M\\d|PROG_B|RESET|USER_LED|CARD_DETECT|CLKOUT|OE#|RD#|RXF#|SIWUA|TXE#|WR|FT_SUSPEND)"}, "/FPGA_CLK", "Net-(U6-CLK0)", "Net-(D2-K)", {net: "Net-\\(U30C-.*\\)"}, {net: "/fpga/usb/(DO|EECLK|EECS|EEDATA)"}, {net: "Net-\\(U33-(BDBUS\\d|OSC[IO]|REF|RESET#)\\)"}, "Net-(U6-FIN)"]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.same_rail.typ"}, worst: {data: "sim/survey.json#rows.same_rail.worst"}, corner: {data: "sim/survey.json#rows.same_rail.corner"}}
+    limit: {value: 0.55, sheet: amd-ds181-artix7-datasheet, page: 1, type: max, kind: "absolute maximum (I/O to VCCO + 0.55 V)"}
+    unit: V
+    digits: 2
+    note: "J2 and the JTAG pads JP1 to JP4 leave the board: a driven header or JTAG pin with 3V3D down is the user's wiring (a programmer or a cable powered from elsewhere), not a level of this board; P29 covers the converter's outputs with VDD down"
+  - id: i_analog_same_rail
+    what: "Nets of one part on its own rail: U8's references, MODE and SENSE (3V0), U45's feedback (3V3A), U1's RSET and SW1 (3V3A)"
+    kind: interface
+    nets: [{net: "/fpga/adc/REF.*"}, {net: "Net-\\(U8-(MODE|SENSE[AB])\\)"}, {net: "Net-\\(U1-(RSET|SW1)\\)"}]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.same_rail.typ"}, worst: {data: "sim/survey.json#rows.same_rail.worst"}, corner: {data: "sim/survey.json#rows.same_rail.corner"}}
+    limit: {value: 0.3, sheet: adi-ltc2293-2292-2291-datasheet, page: 2, type: max, kind: "absolute maximum (VDD + 0.3 V)"}
+    unit: V
+    digits: 2

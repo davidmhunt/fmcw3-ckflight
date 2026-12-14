@@ -14,10 +14,17 @@ runs/
 
 # generated analysis figures and tables
 analysis/*/build/
+# the TI LP5907 model written beside the LTspice schematics (circuits.py --lib, from the fetched snvmap8.zip)
+analysis/32_sequencing/sim/lp5907.lib
 
 # built reports and decks: rebuilt locally, never committed (tools/build_all.py)
 reports/*.pdf
 reports/*.pptx
+reports/archive/*.pdf
+reports/archive/*.pptx
+# the stamp of each build (commit, dirty flag, freshness, date), tools/build_report.py
+reports/*.build.json
+reports/archive/*.build.json
 # LibreOffice lock files
 .~lock*
 
@@ -30,5 +37,10 @@ docs/references/files/
 # downloaded tool installers (software/manifest.yaml); never committed
 software/files/
 
+# downloaded parts databases (parts/check_jlc.py); never committed
+parts/cache/
+
 # Python bytecode
 __pycache__/
+# rendered cards (tools/render_cards.py): rebuilt locally, never committed
+reports/cards/

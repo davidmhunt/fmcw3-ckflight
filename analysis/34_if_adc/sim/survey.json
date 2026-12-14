@@ -1,0 +1,460 @@
+{
+ "source": "analysis/34_if_adc/survey.py",
+ "sheet": {
+  "vdd_rec": {
+   "value": [
+    2.7,
+    3.4
+   ],
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 5,
+   "what": "VDD recommended 2.7 to 3.4 V"
+  },
+  "ovdd_rec": {
+   "value": [
+    0.5,
+    3.6
+   ],
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 5,
+   "what": "OVDD 0.5 to 3.6 V"
+  },
+  "in_absmax_over_vdd": {
+   "value": 0.3,
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 2,
+   "what": "analog and digital inputs -0.3 V to VDD + 0.3 V"
+  },
+  "vih": {
+   "value": 2.0,
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 4,
+   "what": "logic inputs (CLK, OE, SHDN, MUX) VIH 2 V at VDD = 3 V"
+  },
+  "imode_a": {
+   "value": 3e-06,
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 4,
+   "what": "MODE input leakage +-3 uA"
+  },
+  "mode_levels": {
+   "value": [
+    0.0,
+    0.3333333333333333,
+    0.6666666666666666,
+    1.0
+   ],
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 12,
+   "what": "MODE: GND, 1/3 VDD, 2/3 VDD, VDD select format and duty-cycle stabiliser"
+  },
+  "gain_error_pct": {
+   "value": [
+    0.5,
+    2.5
+   ],
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 3,
+   "what": "gain error +-0.5 typ, +-2.5 %FS max (external reference); internal full-scale drift +-30 ppm/C"
+  },
+  "fs_drift_ppm": {
+   "value": 30.0,
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 3,
+   "what": "full-scale drift, internal reference, +-30 ppm/C"
+  },
+  "pdiss_w": {
+   "value": [
+    0.4,
+    0.45
+   ],
+   "sheet": "adi-ltc2293-2292-2291-datasheet",
+   "page": 5,
+   "what": "power dissipation, both channels at 40 MSPS, typ 400, max 450 mW"
+  },
+  "lt_vcm_3v3": {
+   "value": [
+    1.15,
+    2.65
+   ],
+   "sheet": "adi-lt6232-datasheet",
+   "page": 3,
+   "what": "input voltage range at VS = 3.3 V, 1.15 to 2.65 V (guaranteed by CMRR)"
+  },
+  "lt_ib_a": {
+   "value": 1e-05,
+   "sheet": "adi-lt6232-datasheet",
+   "page": 3,
+   "what": "input bias current 10 uA max"
+  },
+  "lt_grade_c": {
+   "value": [
+    0.0,
+    70.0
+   ],
+   "sheet": "adi-lt6232-datasheet",
+   "page": 3,
+   "what": "LT6232C specified 0 to 70 C (if_model.LT_T_RATED)"
+  },
+  "lt_is_a": {
+   "value": [
+    0.00315,
+    0.0042
+   ],
+   "sheet": "adi-lt6232-datasheet",
+   "page": 3,
+   "what": "supply current per amplifier 3.15 mA typical (25 C, p3), 4.2 mA maximum over 0 to 70 C (p4)"
+  },
+  "lt_theta_ja": {
+   "value": 135.0,
+   "sheet": "adi-lt6232-datasheet",
+   "page": 2,
+   "what": "GN16 package (16-lead narrow SSOP): theta JA 135 C/W, TJMAX 150 C"
+  },
+  "lt_tj_max_c": {
+   "value": 150.0,
+   "sheet": "adi-lt6232-datasheet",
+   "page": 2,
+   "what": "GN16 package: TJMAX 150 C (absolute maximum)"
+  },
+  "lp_vout_tol": {
+   "value": 0.03,
+   "sheet": "ti-lp5907-datasheet",
+   "page": 5,
+   "what": "output voltage tolerance +-3 % over line, load and temperature"
+  },
+  "lp_dropout_v": {
+   "value": 0.25,
+   "sheet": "ti-lp5907-datasheet",
+   "page": 5,
+   "what": "dropout 250 mV max at 250 mA, SOT-23"
+  },
+  "lp_iout_a": {
+   "value": 0.25,
+   "sheet": "ti-lp5907-datasheet",
+   "page": 5,
+   "what": "maximum output current 250 mA"
+  },
+  "fpga_vin_over_vcco": {
+   "value": 0.55,
+   "sheet": "amd-ds181-artix7-datasheet",
+   "page": 1,
+   "what": "I/O input voltage -0.4 V to VCCO + 0.55 V (absolute maximum)"
+  },
+  "fpga_vih": {
+   "value": 2.0,
+   "sheet": "amd-ds181-artix7-datasheet",
+   "page": 1,
+   "what": "LVCMOS33 VIH 2.0 V (DS181 Table 9)"
+  }
+ },
+ "rails": {
+  "vdd": {
+   "rail": "ADC 3V0",
+   "part": "U8",
+   "typ_v": 3.0,
+   "min_v": 2.94,
+   "max_v": 3.06,
+   "rec_min_v": 2.7,
+   "rec_max_v": 3.4
+  },
+  "ovdd": {
+   "rail": "3V3D",
+   "part": "U8",
+   "typ_v": 3.3,
+   "min_v": 3.234,
+   "max_v": 3.366,
+   "rec_min_v": 0.5,
+   "rec_max_v": 3.6
+  },
+  "va": {
+   "rail": "3V3A",
+   "part": "U45",
+   "typ_v": 3.333,
+   "min_v": 3.142,
+   "max_v": 3.535,
+   "rec_min_v": 3.0,
+   "rec_max_v": 12.6
+  },
+  "vin_u39": {
+   "rail": "3V8",
+   "part": "U39",
+   "typ_v": 3.809,
+   "min_v": 3.609,
+   "max_v": 4.019,
+   "rec_min_v": 2.2,
+   "rec_max_v": 5.5
+  }
+ },
+ "u39": {
+  "headroom_typ_v": 0.8090000000000002,
+  "headroom_worst_v": 0.5190000000000001,
+  "dropout_max_v": 0.25,
+  "vout_max_v": 3.09,
+  "i_load_max_a": 0.15306122448979592,
+  "i_rated_a": 0.25,
+  "t_local_typ_c": 123.2,
+  "t_local_worst_c": 163.6
+ },
+ "logic_in": {
+  "high_typ_v": 3.3,
+  "high_worst_v": 3.366,
+  "absmax_worst_v": 3.2399999999999998,
+  "absmax_typ_v": 3.3,
+  "vih_v": 2.0,
+  "margin_worst_v": -0.12600000000000033
+ },
+ "logic_out": {
+  "voh_minus_vcco_typ_v": 0.0,
+  "voh_minus_vcco_worst_v": 0.0,
+  "limit_v": 0.55,
+  "voh_min_v": 3.234,
+  "fpga_vih_v": 2.0
+ },
+ "mode": {
+  "ratio_typ": 0.6802721088435374,
+  "ratio_lo": 0.6726437994394835,
+  "ratio_hi": 0.6878690502092493,
+  "ratio_worst": 0.6878690502092493,
+  "edges": [
+   0.5,
+   0.8333333333333334
+  ],
+  "selects": "2/3 VDD: two's complement output, clock duty-cycle stabiliser on (the firmware reads two's complement)"
+ },
+ "reference": {
+  "sense_to_vdd": true,
+  "span_vpp": 2.0,
+  "fs_error_typ_pct": 0.5,
+  "fs_error_worst_pct": 2.8867,
+  "fs_error_worst_db": 0.24718475668151957
+ },
+ "u45_cm": {
+  "typ_v": 1.5,
+  "lo_v": 1.47492,
+  "hi_v": 1.52508,
+  "worst_v": 1.47492,
+  "limit_lo_v": 1.15,
+  "limit_hi_v": 2.65
+ },
+ "u45_grade": {
+  "t_local_typ_c": 115.6,
+  "t_local_worst_c": 142.0,
+  "rated_max_c": 70.0,
+  "t_ambient_max_c": 70.0,
+  "local_is": "board-local (analysis/31_power/local_temperature.csv, hot = no: U45's own dissipation not in it)",
+  "p_typ_w": 0.0419958,
+  "p_worst_w": 0.059387999999999996,
+  "theta_ja_c_per_w": 135.0,
+  "rise_typ_c": 5.669433,
+  "rise_worst_c": 8.01738,
+  "tj_typ_c": 121.26943299999999,
+  "tj_worst_c": 150.01738,
+  "tj_max_c": 150.0
+ },
+ "u8_grade": {
+  "t_local_typ_c": 119.3,
+  "t_local_worst_c": 153.9,
+  "rated_max_c": 85.0,
+  "grade": "I (-40 to 85 C), LTC2292IUP"
+ },
+ "pads": {
+  "node_r_ohm": 35.863866967305526,
+  "pad_pf": [
+   1.0,
+   5.0
+  ],
+  "pole_typ_hz": 4437751880.938699,
+  "pole_worst_hz": 887550376.1877396
+ },
+ "settle_limit_lsb": 0.5,
+ "u45_supply": {
+  "min_v": 3.142,
+  "rec_min_v": 3.0,
+  "margin_v": 0.1419999999999999,
+  "margin_pct_of_min": 4.73333333333333
+ },
+ "restart": {
+  "samples_per_ramp": 200,
+  "usable_typ": 4,
+  "usable_worst": 0,
+  "discarded_by_firmware": 0
+ },
+ "overdrive": {
+  "pin_max_typ_v": 3.4711897373199463,
+  "pin_max_worst_v": 3.471242904663086,
+  "absmax_worst_v": 3.2399999999999998
+ },
+ "noise_lo": {
+  "corner": "c4",
+  "pins_nv_lo": 72.38329402525778,
+  "pins_nv_typ": 70.24446091463687,
+  "v200_ratio_lo_to_typ": 1.0796954202817306,
+  "if_v200_nv_used_worst": 12.39931531857432,
+  "if_v200_nv_highest_gain": 11.34960839072428,
+  "if_v200_nv_typ": 11.484086239190402,
+  "if_v200_nv_lowest_gain": 12.39931531857432,
+  "nf_worst_local_db_now": 11.725190678216158,
+  "nf_worst_local_db_with_lowest_gain_noise": 11.725190678216158
+ },
+ "headlines": {
+  "headroom_10m": {
+   "typ_db": 8.438167633134974,
+   "worst_db": -7.998439762505178,
+   "spread_db": 16.436607395640152,
+   "inherited_db": 15.489199999999997,
+   "own_db": 0.9474073956401554,
+   "inherited": "TX power and the receive gain to the mixer output (ana-03 survey cascade)",
+   "own": "IF gain corner with the local temperature",
+   "own_alone_db": 7.490760237494818,
+   "inherited_alone_db": -7.051032366865023
+  },
+  "leakage_target_set": {
+   "typ_dbfs": -17.906737765627494,
+   "worst_dbfs": 18.521367953545536,
+   "spread_db": 36.42810571917303,
+   "inherited_db": 35.334158159185755,
+   "own_db": 1.0939475599872779,
+   "inherited_tx_gain_db": 15.489199999999997,
+   "inherited_delay_db": 19.844958159185758,
+   "typ_delay_ns": 1.0,
+   "worst_delay_ns": 10.0069,
+   "worst_delay_end": "max",
+   "case_10ns_typ_dbfs": 1.938220393558261,
+   "case_10ns_delay_ns": 10.0069,
+   "isolation_full_scale_typ_db": 22.093262234372506,
+   "isolation_full_scale_10ns_typ_db": 41.93822039355826,
+   "isolation_full_scale_worst_db": 58.521367953545536,
+   "inherited": "TX power, the receive gain and the leakage delay (ana-03)",
+   "own": "IF gain corner at the beat",
+   "own_alone_dbfs": -16.812790205640216,
+   "inherited_alone_dbfs": 17.42742039355826
+  },
+  "range_bandlimited": {
+   "typ_m": 935.8199976074866,
+   "worst_m": 311.5823988374255,
+   "spread_snr_equivalent_db": 19.10477619404851,
+   "inherited_db": 18.67767091555904,
+   "own_db": 0.42710527848947066,
+   "inherited": "TX power and the mixer-chain noise figure",
+   "own": "IF and converter noise, the IF gain corner, and their interaction with the lower receive gain",
+   "own_alone_m": 885.495421370401,
+   "inherited_alone_m": 330.81060092517805,
+   "window_bottom_m": 9.993081933333333
+  },
+  "nf_100khz": {
+   "typ_db": 6.774824381107307,
+   "worst_db": 11.725190678216158,
+   "spread_db": 4.950366297108851,
+   "inherited_db": 2.0706709155590435,
+   "own_db": 2.8796953815498076,
+   "inherited": "the mixer-chain noise figure",
+   "own": "IF and converter noise against the lower receive gain",
+   "own_alone_db": 7.223998081270889,
+   "inherited_alone_db": 11.002661045448178
+  },
+  "range_as_built": {
+   "typ_m": 499.65409666666665,
+   "worst_m": null,
+   "own_alone_m": 499.65409666666665,
+   "inherited_alone_m": null,
+   "window_bottom_m": 267.3149417166667
+  }
+ },
+ "fir_words": {
+  "coef_width": 16,
+  "coef_frac_bits": 11,
+  "data_width": 16,
+  "accum_width": 32,
+  "output_width": 16,
+  "source": "fir_compiler_0.xci (firmware cb7f097): Coefficient_Width 16, Coefficient_Fractional_Bits 11, Data_Width 16, C_ACCUM_PATH_WIDTHS 32, Output_Width 16, Convergent_Rounding_to_Even; adc.vhd line 99 (12-bit word sign-extended)",
+  "taps": 121,
+  "sum_abs_coef": 30.17568059109195,
+  "passband_gain": 15.990998701036391,
+  "acc_max": 126566400.0,
+  "acc_limit": 2147483648,
+  "acc_headroom_db": 24.592228763816163,
+  "output_lsb_input_codes": 32.0,
+  "output_lsb_input_lsb_referred": 2.0011257957219426,
+  "fullscale_output_codes": 1023.423916866329,
+  "output_headroom_db": 30.107887459532748,
+  "adc_noise_rms_lsb": {
+   "typ": 0.3473881137095068,
+   "min": 0.4273807476482271
+  },
+  "adc_noise_after_fir_input_lsb": {
+   "typ": 0.34286193300128276,
+   "min": 0.4218123288718456
+  },
+  "rounding_noise_input_lsb": 0.5776752584211838,
+  "floor_rise_over_adc_alone_db": {
+   "typ": 5.841911966214459,
+   "min": 4.587211515098842
+  },
+  "floor_rise_db": {
+   "typ": 4.182979415760788,
+   "min": 2.6777135956861633
+  },
+  "total_after_fir_input_lsb": {
+   "typ": 0.45386737810104844,
+   "min": 0.6256368111917616
+  }
+ },
+ "one_temperature": {
+  "beat_hz": 20013.845711889124,
+  "hi_gain_change_db_at_0c": -0.04102882797350915,
+  "lo_gain_change_db_at_70c_100khz": 0.0,
+  "headroom_worst_db_one_temperature": -7.957410934531669,
+  "note": "the headline stays the stacked (both-ambient) case; this is the change one temperature per case would make"
+ },
+ "loop_gain": {
+  "phase_margin_typ_deg": 85.16435679310041,
+  "phase_margin_worst_deg": 83.75808799419204,
+  "crossover_typ_hz": 48638579.59416321,
+  "gain_margin_typ_db": 17.895644247964274,
+  "rule_deg": 45.0
+ },
+ "system": {
+  "decimator": {
+   "stop_rejection_db": -3.2129735,
+   "limit_db": 17.586725
+  },
+  "rate": {
+   "as_built_hz": 2000000.0,
+   "required_hz": 5000000
+  },
+  "floor": {
+   "excess_typ_db": 21.57191785909125,
+   "excess_worst_db": 16.86121821241307,
+   "allowance_db": 0.5
+  },
+  "nf": {
+   "typ_db": 6.774824381107307,
+   "worst_db": 11.725190678216158,
+   "uncertainty_db": 1.0
+  },
+  "range": {
+   "typ_m": 935.8199976074866,
+   "worst_m": 311.5823988374255,
+   "placeholder_m": 1500,
+   "uncertainty_m": 18.462417830793225,
+   "uncertainty_basis": "the noise figure's 1 dB anchor uncertainty, R^4: 10^(1/40) - 1 = 5.9 % of the worst range"
+  },
+  "buck": {
+   "fsw_min_hz": 950000.0,
+   "fsw_max_hz": 1250000.0,
+   "if_max_hz": 2000000
+  },
+  "uncertainty": {
+   "headroom_db": 0.24718475668151957,
+   "leakage_db": 0.24718475668151957,
+   "basis": "the converter's full-scale tolerance at the worst (gain error 2.5 %FS and the internal reference's drift to U8's local temperature, reference row): every level against full scale moves by it"
+  }
+ },
+ "match": {
+  "phase_2mhz_std_deg": 1.981746491399777,
+  "phase_2mhz_max_deg": 6.183162072658336,
+  "gain_2mhz_max_db": 0.40325511954734883,
+  "phase_2mhz_bound_deg": 15.176885025313585
+ }
+}

@@ -1,0 +1,438 @@
+# Plain-language text of the requirements deck and report (spec-01 step 6), read by figures.py.
+#
+# Nothing here is a new value: the numbers are the user's, in docs/requirements.md,
+# analysis/targets/default.yaml and limits.yaml, docs/board-parameters.md, findings_register.yaml and
+# the capability outputs. A number in a text is a {token} that figures.py fills in from those files (an
+# unknown token stops the build); the few literals that stay come with their source in a comment.
+# This file holds only what the files cannot give: the plain titles, the one-line "why", what the board
+# does today and what closes each gap, in words.
+#
+# Board today (the chip of the outline): Meets | Meets, thin margin | Gap | Not checked yet | Not applicable.
+# Kinds: Requirement | Requirement and goal | Planning value | Firmware requirement | Deliverable.
+
+# Subtitle of the title slide (the user, in their edit of the deck, 2026-12-08).
+prepared_by: "Prepared by: David Hunt"
+
+directive_words:                      # the analyses in words (the id stays in the small sources line)
+  spec-01: This requirements work
+  ana-01: Power tree and thermal analysis
+  ana-02: Power sequencing analysis
+  ana-03: RF chain levels analysis
+  ana-04: IF and ADC analysis
+  ana-05: Supply noise analysis
+  ana-06: Clock and PLL analysis
+  ana-07: FPGA and USB analysis
+  ana-08: Frequency plan and spurs
+  ana-09: Final design review
+  lay-01: Layout review
+  lay-02: Layout review
+  lay-03: Layout review
+  lay-04: Layout review (impedance rework)
+  par-21: Sourcing report
+  layout-review: Layout review
+  build: Board build
+
+# Literals from docs/requirements.md and the capability brief (REQ-01: "the HMC431LP4 band on record is
+# 5.5 to 6.1 GHz"; the 5.725 to 5.875 GHz allocation is the one regulatory.md quotes).
+constants:
+  vco_lo_ghz: 5.5
+  vco_hi_ghz: 6.1
+  alloc_lo_ghz: 5.725
+  alloc_hi_ghz: 5.875
+  asbuilt_start_ghz: 5.2
+  asbuilt_stop_ghz: 6.0
+
+sections:
+  - {key: radar, title: Functional requirements}
+  - {key: env, title: Environment and power}
+  - {key: build, title: Mechanical and build}
+  - {key: fw, title: Firmware and deliverables}
+
+# One row of the outline per requirement. title <= 55 characters, why <= 72 characters.
+# A goal is always written in the title, as "<requirement>; goal <goal>" (the user, 2026-12-08).
+requirements:
+  REQ-01: {n: 1, section: radar, title: "Band: 5.60 to 5.90 GHz, 300 MHz", kind: Requirement, today: Meets,
+           why: "Gives {res_m:.2f} m resolution; half of it is outside the allocation",
+           checked: Clock and PLL analysis, ids: "ana-06, ana-03"}
+  REQ-02: {n: 2, section: radar, title: "IF band: 20 kHz to 2 MHz; goal 3 MHz", kind: Requirement and goal, today: Gap,
+           why: "Bounds the chirp you design; analog IF is -3 dB at {if_hi_khz:.0f} kHz today",
+           checked: IF and ADC analysis, ids: "ana-04, ana-03"}
+  REQ-03: {n: 3, section: radar, title: "Output rate: 5 MSPS, 20 MB/s; goal 8 MSPS, 32 MB/s", kind: Requirement and goal, today: Gap,
+           why: "Set by the IF band; today {out_msps:g} MSPS and {stream_ceil:.2f} MB/s",
+           checked: IF and ADC analysis, ids: "ana-04, ana-07"}
+  REQ-04: {n: 4, section: radar, title: "TX power: at least 24.4 dBm at the SMA", kind: Requirement, today: Gap,
+           why: "Typical chain gives {tx_typ} dBm: a margin of {tx_margin:.2f} dB",
+           checked: RF chain levels analysis, ids: "ana-03, ana-01"}
+  REQ-08: {n: 5, section: radar, title: "Platform speed: 15 m/s", kind: Planning value, today: Not checked yet,
+           why: "Sets the chirp repetition rate: at least {prf:.0f} Hz for any beam",
+           checked: Clock and PLL analysis, ids: "ana-06, ana-09"}
+  REQ-05: {n: 6, section: env, title: "Ambient: 0 to 70 C; goal -40 to 85 C", kind: Requirement and goal, today: Not checked yet,
+           why: "Commercial-grade parts are fine; the audit flags those short of the goal",
+           checked: Power tree and thermal analysis, ids: "ana-01 to ana-08"}
+  REQ-06: {n: 7, section: env, title: "12 V input: 12 V +/-5 %; goal at most 3 A", kind: Requirement and goal, today: Not checked yet,
+           why: "Fed by your regulator board; you are told if it passes 5 A",
+           checked: Power tree and thermal analysis, ids: "ana-01, ana-02"}
+  REQ-07: {n: 8, section: build, title: "Board size: grows 10 to 20 mm per edge", kind: Requirement, today: Not checked yet,
+           why: "Room for the changes; the RF chain stays where it is",
+           checked: Layout review, ids: "layout-review, build"}
+  REQ-09: {n: 9, section: build, title: "Quantity: 4 boards", kind: Requirement, today: Not checked yet,
+           why: "Stock and ordering are checked for four boards",
+           checked: Sourcing report, ids: "par-21, build"}
+  REQ-10: {n: 10, section: fw, title: "Band-limited decimation filter in the FPGA", kind: Firmware requirement, today: Gap,
+           why: "Worth about {nf_gain:.0f} dB of noise floor; the filter today is high-pass only",
+           checked: IF and ADC analysis, ids: "ana-04, ana-09"}
+  REQ-11: {n: 11, section: fw, title: "Board parameter sheet for link budget", kind: Deliverable, today: Not checked yet,
+           why: "Power, noise, IF, sampling and supply",
+           checked: "Every analysis, then the review", ids: "ana-01 to ana-09"}
+
+# Slides, in order. rows: Requirement / Why / Board today / What it takes / How it is checked / Status.
+# pills: the kind and the board today. figure: a name drawn by deck_figs.py. title <= 53 characters.
+slides:
+  - id: band
+    reqs: [REQ-01]
+    title: "Band: 5.60 to 5.90 GHz, 300 MHz"
+    pills: [Requirement, "Board today: Meets"]
+    figure: band
+    caption: "The chirp band against the allocation and the VCO band on record."
+    rows:
+      - [Requirement, "The chirp stays inside 5.60 to 5.90 GHz: up to 300 MHz of bandwidth, so {res_m:.2f} m range resolution."]
+      - [Why, "300 MHz gives the half-metre resolution of the use case, inside the band the VCO covers."]
+      - [Board today, "Meets on paper: the VCO band on record is {vco_lo_ghz:g} to {vco_hi_ghz:g} GHz. The host script's chirp ({asbuilt_start_ghz:g} to {asbuilt_stop_ghz:g} GHz) is not this band."]
+      - [What it takes, "Your chirp stays inside 5.60 to 5.90 GHz. Only {ism_in_mhz:.0f} of the 300 MHz lie inside the {alloc_lo_ghz:g} to {alloc_hi_ghz:g} GHz allocation; the regulatory position is yours."]
+      - [How it is checked, "Clock and PLL analysis (VCO coverage, chirp linearity) and the RF chain levels across the band."]
+      - [Status, "Confirmed 2026-12-08."]
+    sources: "docs/requirements.md (REQ-01); analysis/targets/default.yaml; analysis/30_requirements/regulatory.md; checked by ana-06, ana-03"
+
+  - id: if
+    reqs: [REQ-02]
+    title: "IF band: 20 kHz to 2 MHz; goal 3 MHz"
+    pills: [Requirement and goal, "Board today: Gap"]
+    figure: if_band
+    caption: "Gain of the IF chain as built, against the required band."
+    rows:
+      - [Requirement, "The board passes beat frequencies from at most 20 kHz to at least 2 MHz, flat within +/-{flat_db:g} dB. Goal: 3 MHz."]
+      - [Why, "You do not set the range. The IF band bounds the chirp: at 300 MHz each millisecond of ramp reaches {range_per_ms:.0f} m at 2 MHz ({range_per_ms_goal:.0f} m at 3 MHz)."]
+      - [Board today, "Gap. The analog IF is -3 dB at {if_hi_khz:.0f} kHz and about {if_db2:.0f} dB down at 2 MHz; the firmware filter is high-pass only."]
+      - [What it takes, "New values in the IF network between mixer and ADC, and the band-limited firmware filter. Both are settled in the IF and ADC analysis."]
+      - [How it is checked, "IF and ADC analysis: response, roll-off at 2 and 3 MHz, aliasing. The mixer's output bias comes from the RF chain analysis."]
+      - [Status, "Confirmed 2026-12-08."]
+    sources: "docs/requirements.md (REQ-02); analysis/targets/limits.yaml; capability/if_response.csv; checked by ana-04, ana-03"
+
+  - id: ifboard
+    reqs: [REQ-02, REQ-03]
+    layout: figure
+    backup: true
+    title: "The IF chain on the board: mixer to ADC"
+    figure: board_if
+    caption: "The IF chain and the ADC on the 2-RX board (top view, the RF chain on the right)."
+    bullets:
+      - "The mixer (U29) feeds the IF through 49.9 ohm bias resistors, then the IF amplifier with its four 2.2 uH inductors (U45), then the ADC (U8)."
+      - "The IF band and the output rate act on the values of this path. The IF and ADC analysis sets them; the band-limited filter lives in the FPGA, not here."
+    sources: "kicad/fmcw3.kicad_pcb read headless; docs/requirements.md (REQ-02, REQ-03); checked by ana-04"
+
+  - id: trade
+    reqs: [REQ-02, REQ-03]
+    title: "What each IF limit costs"
+    layout: figure_table
+    figure: if_trade
+    table: if_trade.csv
+    highlight_row: 1
+    widths: [2.6, 2.1, 1.9, 1.9, 1.9, 1.9]
+    caption: "A use case, not a requirement: 2 km, 300 MHz, a 10 us gap between chirps, {speed:g} m/s. You chose 2 MHz as the requirement and 3 MHz as the goal; the chirp itself stays yours."
+    sources: "docs/requirements.md (what each IF limit costs); tools/limits.py if_trade; capability/if_max_trade.csv"
+
+  - id: rate
+    reqs: [REQ-03]
+    title: "Output rate: 5 MSPS, 20 MB/s; goal 8 MSPS, 32 MB/s"
+    pills: [Requirement and goal, "Board today: Gap"]
+    figure: rate_stream
+    caption: "Output rate per channel and stream to the host: today, required and goal."
+    rows:
+      - [Requirement, "At least 5 MSPS per channel and 20 MB/s to the host for both channels. Goal: 8 MSPS and 32 MB/s."]
+      - [Why, "Set by the IF band: 2.5 times the 2 MHz limit, 4 bytes per sample pair. The 40 MSPS clock gives only 40/N, so the goal's 7.5 MSPS becomes 8."]
+      - [Board today, "Gap. {out_msps:g} MSPS out of a high-pass-only decimator; the data path moves at most {stream_ceil:.2f} MB/s."]
+      - [What it takes, "A new decimation ratio and filter in the FPGA, and a faster path to the host or a narrower stream."]
+      - [How it is checked, "IF and ADC analysis for what the decimator takes; FPGA and USB analysis for the stream to the FT2232H."]
+      - [Status, "Derived from the IF band; confirmed 2026-12-08."]
+    sources: "docs/requirements.md (REQ-03); analysis/targets/limits.yaml; capability.json (fw_stream_ceiling); checked by ana-04, ana-07"
+
+  - id: tx
+    reqs: [REQ-04]
+    title: "TX power: 24.4 dBm at the SMA"
+    pills: [Requirement, "Board today: Gap"]
+    figure: board_tx
+    caption: "The power amplifier and the TX SMA on the 2-RX board (top view, the RF chain on the right)."
+    rows:
+      - [Requirement, "At least {tx_req:g} dBm ({tx_mw:.0f} mW) at the TX SMA, over the 0 to 70 C ambient."]
+      - [Why, "You lowered it from 25 dBm to ease the requirement."]
+      - [Board today, "Gap: the typical chain, on the power amplifier's vendor S-parameter file, gives {tx_typ} dBm, a margin of {tx_margin:.2f} dB (24.7 dBm on the table gain). The corners run {tx_corners} dBm, so the worst case is short."]
+      - [What it takes, "A smaller pad before the PA, a different PA drive, or accept the shortfall."]
+      - [How it is checked, "RF chain levels with corners; the PA's junction temperature at 70 C."]
+      - [Status, "Confirmed 2026-12-08."]
+    sources: "docs/requirements.md (REQ-04); docs/board-parameters.md (rows on TX power); findings register; checked by ana-03, ana-01"
+
+  - id: speed
+    reqs: [REQ-08]
+    title: "Platform speed: 15 m/s"
+    pills: [Planning value, "Board today: Not checked yet"]
+    val_w: 10.0
+    rows:
+      - [Requirement, "A maximum platform speed of {speed:g} m/s. A planning value: you may change it."]
+      - [Why, "The platform's motion sets the Doppler bandwidth, so the chirp repetition rate: at least {prf:.0f} Hz for any antenna beam, less for a narrow one."]
+      - [Board today, "Not checked yet: whether the PLL's flyback and settling fit inside the repetition interval."]
+      - [What it takes, "No board change unless the PLL cannot keep up; then a loop or firmware change."]
+      - [How it is checked, "Clock and PLL analysis (flyback and settling against the repetition rate), then the final review."]
+      - [Status, "Confirmed 2026-12-08 as a planning value."]
+    sources: "docs/requirements.md (REQ-08); analysis/targets/default.yaml; analysis/targets/limits.yaml; checked by ana-06, ana-09"
+
+  - id: ambient
+    reqs: [REQ-05]
+    title: "Ambient: 0 to 70 C; goal -40 to 85 C"
+    pills: [Requirement and goal, "Board today: Not checked yet"]
+    figure: ambient
+    caption: "Required and goal operating ambient."
+    rows:
+      - [Requirement, "Works from 0 to 70 C. Goal: -40 to 85 C where the parts allow. No cold start below 0 C is required."]
+      - [Why, "Mostly room temperature, so commercial-grade parts are acceptable. The cold-start line is inferred: confirm only if it matters."]
+      - [Board today, "Not checked yet. About 8 W is dissipated on the board (the review's estimate) and no model carries a temperature yet."]
+      - [What it takes, "A parts audit against the goal range, and junction temperatures with the board's own heating at 70 and 85 C."]
+      - [How it is checked, "Power tree and thermal analysis; every later analysis reports the cold and hot ends."]
+      - [Status, "Confirmed 2026-12-08."]
+    sources: "docs/requirements.md (REQ-05); analysis/targets/default.yaml; checked by ana-01 to ana-08"
+
+  - id: power
+    reqs: [REQ-06]
+    title: "12 V input: 12 V +/-5 %; goal at most 3 A"
+    pills: [Requirement and goal, "Board today: Not checked yet"]
+    figure: board_power
+    caption: "The 12 V jack and the three bucks on the 2-RX board (top view)."
+    rows:
+      - [Requirement, "12 V +/-{tol:g} % at the board ({v_lo:.1f} to {v_hi:.1f} V). Goal: at most {i_goal:g} A; you are told if it passes {i_rep:g} A."]
+      - [Why, "Your own regulator board feeds the board; these limits tell it what the board needs."]
+      - [Board today, "Not checked yet. The typical draw is about 0.7 A (8 W), the review's estimate. The input has no reverse-polarity protection, TVS or fuse."]
+      - [What it takes, "The power tree over {v_lo:.1f} to {v_hi:.1f} V, the load per rail and the input protection; the 1.0 V buck and the 33 uH inductors need a look."]
+      - [How it is checked, "Power tree and thermal analysis; power sequencing analysis (power-up and 12 V removal)."]
+      - [Status, "Confirmed 2026-12-08."]
+    sources: "docs/requirements.md (REQ-06); docs/board-parameters.md (12 V row); findings register; checked by ana-01, ana-02"
+
+  - id: size
+    reqs: [REQ-07]
+    title: "Board size: grows 10 to 20 mm per edge"
+    pills: [Requirement, "Board today: Not checked yet"]
+    figure: board_outline
+    caption: "The outline today ({w:.0f} x {h:.0f} mm), the 10 to 20 mm of growth on three edges and the RF chain that stays."
+    rows:
+      - [Requirement, "The outline may grow 10 to 20 mm on three edges: top, bottom and the side away from the SMAs. The RF chain stays where it is."]
+      - [Why, "Room for the changes of the change passes. Mounting holes and connectors are not fixed: the housing is designed around the board."]
+      - [Board today, "The outline is {w:.0f} x {h:.0f} mm; nothing has been placed in the new room yet."]
+      - [What it takes, "A room study (what moves into the new area) and then the outline resize in the build."]
+      - [How it is checked, "Layout review for the room study, then the board build."]
+      - [Status, "Confirmed 2026-12-08."]
+    sources: "docs/requirements.md (REQ-07); kicad/fmcw3.kicad_pcb read headless; checked by layout-review, build"
+
+  - id: quantity
+    reqs: [REQ-09]
+    title: "Quantity: 4 boards"
+    pills: [Requirement, "Board today: Not checked yet"]
+    val_w: 10.0
+    rows:
+      - [Requirement, "{qty:g} boards of the 2-RX."]
+      - [Why, "The build you plan: stock, ordering lists and the fab package are sized for four."]
+      - [Board today, "Not checked yet: stock for four is the sourcing report's to show."]
+      - [What it takes, "Parts bought for four boards, then the ordering lists and the fab package."]
+      - [How it is checked, "Sourcing report for stock, then the board build."]
+      - [Status, "Confirmed 2026-12-08 (3 boards); 4 from 2026-12-14."]
+    sources: "docs/requirements.md (REQ-09); analysis/targets/default.yaml; checked by par-21, build"
+
+  - id: filter
+    reqs: [REQ-10]
+    title: "Band-limited decimation filter in the FPGA"
+    pills: [Firmware requirement, "Board today: Gap"]
+    figure: nf_filter
+    caption: "Receive noise figure to the ADC output: today's filter and a band-limited one."
+    rows:
+      - [Requirement, "The FPGA decimator uses a band-limited filter: a high-pass at the low end of the IF band and a low-pass that rejects what folds into 0 to 2 MHz."]
+      - [Why, "Today's filter is high-pass only and folds 1 to 20 MHz into the output band. A band-limited one is worth about {nf_gain:.0f} dB of noise floor on the 2-RX."]
+      - [Board today, "Gap. Today's filter is high-pass only, -3 dB at {fir_khz:.0f} kHz."]
+      - [What it takes, "A firmware change only (no board change). The filter must reject above {stop_mhz:g} MHz by {rej:.1f} dB at 5 MSPS."]
+      - [How it is checked, "IF and ADC analysis derives the filter into the firmware requirements; the final review completes it."]
+      - [Status, "Confirmed 2026-12-08."]
+    sources: "docs/requirements.md (REQ-10); analysis/targets/limits.yaml (stop-band edge, rejection); capability.json (noise figures); checked by ana-04, ana-09"
+
+# Columns of the board parameter sheet slides, by group of parameter rows (docs/board-parameters.md).
+sheet_groups:
+  - {key: tx, short: "TX and chirp", title: "Board parameters: transmit and chirp", rows: [BP-01, BP-02, BP-03, BP-04, BP-05, BP-06, BP-07, BP-08]}
+  - {key: rxn, short: "receive noise", title: "Board parameters: receive noise", rows: [BP-09, BP-10, BP-11, BP-12, BP-13, BP-14, BP-15, BP-16, BP-17]}
+  - {key: rxl, short: "receive level", title: "Board parameters: receive levels", rows: [BP-22, BP-23, BP-24, BP-25, BP-26]}
+  - {key: ifs, short: "IF, sampling and power", title: "Board parameters: IF, sampling and power", rows: [BP-18, BP-19, BP-20, BP-21, BP-27, BP-28]}
+
+sheet_labels:
+  BP-01: TX power at the SMA, typical
+  BP-02: TX power at the SMA, low and high corner
+  BP-03: Band the transmitter covers
+  BP-04: Largest chirp bandwidth and range resolution
+  BP-05: Longest ramp the PLL can program
+  BP-06: Shortest ramp and flyback time
+  BP-07: Chirp repetition rate range
+  BP-08: PLL comparison rate
+  BP-09: Noise figure to the ADC output, as built
+  BP-10: Noise figure to the ADC output, band-limited filter
+  BP-11: Noise figure, RF to the mixer output
+  BP-12: Noise floor at the antenna, as built
+  BP-13: Noise floor at the antenna, band-limited
+  BP-14: Noise power in the whole IF band, band-limited
+  BP-15: Noise floor per range bin at a 1 ms ramp
+  BP-16: Floor set by phase noise on the TX leakage
+  BP-17: Noise floor against isolation
+  BP-18: Analog IF response, -3 dB corners
+  BP-19: Largest beat frequency passed
+  BP-20: Lowest beat frequency passed
+  BP-21: Output sample rate and host stream
+  BP-22: Lowest TX-to-RX isolation the receiver tolerates
+  BP-23: Receive compression point, at the antenna
+  BP-24: Input level at which the ADC clips
+  BP-25: Dynamic range, clip level to noise floor
+  BP-26: ADC signal-to-noise ratio and full scale
+  BP-27: 12 V input range and current
+  BP-28: Ambient the board operates in
+
+# Rows whose Value and Unit columns of the sheet do not read well joined (two units, or a unit already inside
+# the value): the text is the sheet's own, only re-ordered.
+sheet_values:
+  BP-04: "300 MHz; 0.4996 m"
+  BP-06: "Open"
+  BP-07: "Open (as built 9.09 kHz)"
+  BP-08: "40 MHz as built; 20 MHz decided"
+  BP-17: "Open"
+  BP-18: "14.7 kHz and 879 kHz"
+  BP-28: "0 to 70 C required; -40 to 85 C goal; not met in still air, cooling needed"
+  BP-20: "20 kHz required (as built: firmware high-pass -3 dB at 534 kHz)"
+  BP-21: "2 MSPS and 8.0 MB/s as built; at least 5 and 20 required; goal 8 and 32"
+  BP-27: "11.4 to 12.6 V; at least 1.12 A worst case, 0.61 A typical (lower bounds)"
+
+# What the user is left to decide on their own (default.yaml performance group and the "Not specified" table
+# of docs/requirements.md). {key} items are read from the target set.
+left_open:
+  - ["Maximum range and target size", "Your link budget. The use case behind the IF limits is about 2 km at about 0.5 m resolution.", "Placeholder {max_range_m:g} m, read only by older analyses"]
+  - ["Antennas: gain, spacing, beamwidth", "Your antenna design. The beamwidth sets the repetition rate.", "Placeholder {antenna_gain_dbi:g} dBi"]
+  - ["TX-to-RX isolation", "Follows from the antennas. The board reports the lowest isolation the receiver tolerates.", "Placeholder {tx_rx_isolation_db:g} dB"]
+  - ["The chirp: ramp time, repetition rate, start", "You design it. The IF band and the platform speed bound it.", "Placeholder {chirp_duration_s_ms:g} ms ramp"]
+  - ["Regulatory position", "Yours. The band and 24.4 dBm extend past the 5.725 to 5.875 GHz allocation.", "The cited texts are in the regulatory notes"]
+  - ["Detection SNR and clutter", "Your link budget.", "Not on the parameter sheet"]
+
+# Findings: the plain line, the board impact, in the order of the slides. Keys are the register ids; the build
+# stops when one is missing. impact: likely | possible | firmware | record | closed (the register decides closed).
+findings:
+  P1: {impact: possible, line: "The 1.0 V buck (U17) may fold back in frequency at its minimum on-time"}
+  P2: {impact: likely, line: "The three 33 uH buck inductors are far above the datasheet's range"}
+  P3: {impact: likely, line: "The 1.8 V rail can take 61 ms to rise, 22 % over the FPGA's 50 ms limit"}
+  P4: {impact: possible, line: "No reverse-polarity protection, TVS or fuse on the 12 V input"}
+  P5: {impact: record, line: "The clock supply is clean (0.27 uV) because of the bead; keep it"}
+  P6: {impact: record, line: "The LP5907 U20 is inside its 10 uF maximum by 0.3 uF once derated"}
+  P7: {impact: possible, line: "No ESD protection on the USB lines"}
+  P8: {impact: closed, line: "The RT9013 choice for the ADC supply was made with its criterion unresolved"}
+  P9: {impact: possible, line: "In still air at 70 C every hot part is over its junction limit"}
+  P10: {impact: possible, line: "The 5 V regulator U22 has no headroom at the worst case; U24 has 16 mV"}
+  P11: {impact: likely, line: "U21 is below its minimum output capacitance; one more 10 uF capacitor fixes it"}
+  P12: {impact: record, line: "PA supply current at the required TX power is not known; totals are bounds"}
+  P13: {impact: record, line: "What the header J2 may draw from 3.3 V digital is not set; 100 mA is assumed"}
+  P14: {impact: possible, line: "The 5 V rail (U22) leaves the mixer's supply range at both ends"}
+  P15: {impact: possible, line: "The analog 3.3 V rail (U24) is above the ADF4158's 3.3 V maximum"}
+  P16: {impact: possible, line: "The 1.8 V rail (U23) can exceed the FPGA's 1.89 V maximum"}
+  P17: {impact: possible, line: "The 3.0 V rail (U20) is at or below the gain blocks' 3.0 V minimum"}
+  P18: {impact: record, line: "Loop stability of the three bucks with 33 uH needs a bench measurement"}
+  P19: {impact: possible, line: "Keying the PA each chirp takes the 5 V, 5.6 V and PA rails out of range"}
+  P20: {impact: record, line: "A buck's output over-voltage on a fault is not shown"}
+  P21: {impact: record, line: "The RMS ripple current of the 12 V input capacitors is not checked"}
+  P22: {impact: record, line: "The hot-plug peak depends on an adapter cable that is not on file"}
+  P23: {impact: possible, line: "The 3.3 V digital rail rises in 0.15 ms, faster than the FPGA's 0.2 ms minimum"}
+  P24: {impact: record, line: "No ADC pin has a clamp-current rating; the 100 mA is a latch-up test"}
+  P25: {impact: possible, line: "When 12 V is lost the FPGA rails fall in the wrong order; nothing forces it"}
+  P26: {impact: possible, line: "On some units the 1.8 V supervisor may never release, so 3.3 V never starts"}
+  P27: {impact: possible, line: "The regulators' ADJ pins go below their -0.3 V limit when 12 V is lost"}
+  P28: {impact: record, line: "USB with 12 V off may back-power 3.3 V digital; a meter check settles it"}
+  P29: {impact: record, line: "The ADC's output supply stays up while its core supply falls; no rating"}
+  P30: {impact: possible, line: "The mixer and PLL are enabled during FPGA configuration, before any LO"}
+  P31: {impact: record, line: "The 12 V plug-in current has no rating to check against; tens of amps"}
+  P32: {impact: record, line: "The ported ADC fixes add capacitance, leakage and a 3.0 V dependence"}
+  R1: {impact: likely, line: "The power amplifier's third-stage supply pin (U14 pin 9) has no DC feed"}
+  R2: {impact: possible, line: "The PLL loop is very wide and lightly damped"}
+  R3: {impact: firmware, line: "Phase noise on the TX leakage probably sets the receive noise floor"}
+  R4: {impact: possible, line: "Receive overload margin needs 41 to at least 52 dB of isolation"}
+  R5: {impact: likely, line: "The open PLL splitter arm: at the worst case the PLL input is at its minimum"}
+  R6: {impact: record, line: "The directional coupler was computed: 21 dB, not 15; the mixer LO level is lower"}
+  R7: {impact: likely, line: "The impedance result assumes solder mask over RF traces; the board has openings"}
+  R8: {impact: record, line: "Mixer IF outputs are biased through 49.9 ohm where the datasheet asks for chokes"}
+  R9: {impact: possible, line: "No harmonic filter at the TX output"}
+  R10: {impact: record, line: "The ADF4158 input impedance is not published; measure it on the first board"}
+  R11: {impact: record, line: "The mixer's VSET voltage is unknown; its noise figure is a bound"}
+  R12: {impact: record, line: "The mixer datasheet's noise figure disagrees with its own graph"}
+  R13: {impact: record, line: "The gain blocks run just under their 3.0 V minimum; under 0.3 dB"}
+  R14: {impact: possible, line: "The antenna ports have no ESD protection or DC return; the LNA is rated 150 V"}
+  R15: {impact: record, line: "Overload figures rest on isolation, PA off-state gain and leakage delay"}
+  R16: {impact: likely, line: "The TX power requirement has no margin and is missed at the worst case"}
+  R17: {impact: record, line: "PA harmonics, the open pin 9 and power above 85 C need a bench measurement"}
+  R18: {impact: possible, line: "The LO level depends on the TX port load; with the SMA open it is too low"}
+  R19: {impact: possible, line: "Copper makes Z1 couple 2.8 dB more than first modelled; the pour is unresolved"}
+  R20: {impact: possible, line: "The LNA enable pins sit close to their minimum at the worst corner"}
+  R21: {impact: record, line: "The PA's first-stage supply limit at its dip is unpublished"}
+  R22: {impact: record, line: "The PA detector is the only TX-power reading and may exceed 1 V"}
+  R23: {impact: record, line: "The mixer's balanced routes are 28.9 ohm a leg against a 25 ohm target"}
+  R24: {impact: record, line: "Five RF parts are modelled from datasheets: no S-parameter files"}
+  I1: {impact: firmware, line: "The firmware filter has no low-pass, so 1 to 20 MHz folds into the output"}
+  I2: {impact: closed, line: "The AD9238 firmware note probably swaps the two receive channels"}
+  I3: {impact: possible, line: "The IF amplifier and ADC add 2.0 to 4.9 dB; filter folding is the larger cost"}
+  I4: {impact: closed, line: "FPGA lines to the AD9238 control pins have no series resistor"}
+  I5: {impact: record, line: "1-RX only: no series resistors on the ADC data outputs (board shelved)"}
+  I6: {impact: record, line: "The converter's switch resistance is on no sheet; settling uses an assumed value"}
+  I7: {impact: record, line: "Compression and ramp-start steps are not in the headroom; offset is AC-blocked"}
+  I8: {impact: possible, line: "The 1.1 MHz buck tone is in the output band; no filter removes it"}
+  I9: {impact: likely, line: "The leakage step at each ramp start reaches +32 dBFS; 72 dB isolation needed"}
+  I10: {impact: record, line: "The maximum range is not set; 1500 m is beyond the alias limit at 1 ms"}
+  I11: {impact: record, line: "Amplifier bandwidth at 3.3 V, inductors and channel phase match need the bench"}
+  I12: {impact: possible, line: "Under overdrive the ADC inputs reach 3.47 V, 0.23 V over their maximum on 3V0"}
+  I13: {impact: record, line: "OVDD of the ADC reaches 3.37 V against its 3.6 V maximum (6.5 % margin)"}
+  I14: {impact: firmware, line: "The FIR keeps 16 of 32 bits: its rounding raises the as-built floor by 4 dB"}
+  P33: {impact: likely, line: "Buck tones on the tune line put a spur 91 dB above the floor (worst case)"}
+  P34: {impact: possible, line: "Ripple at the ADC and IF amplifier supplies sits at the reference floor"}
+  P35: {impact: record, line: "Clock sensitivity, the real PA step and the bead under current need the bench"}
+  P36: {impact: possible, line: "The LD39200 regulators sit at the edge of their stable area with ceramics"}
+  P37: {impact: possible, line: "At power removal the FPGA drives the PLL's inputs 0.76 V past their maximum"}
+  P38: {impact: possible, line: "With a switched adapter the PLL's VP falls 0.34 V past its limit below AVDD"}
+  P39: {impact: possible, line: "At power removal the 10 V regulator's output stays up to 6.6 V above its input"}
+  P40: {impact: record, line: "If the PLL's MUXOUT is high before programming, it overdrives an FPGA input"}
+  P41: {impact: possible, line: "With a switched adapter the PA enable stays 1.4 V above the PA supply at removal"}
+  P42: {impact: possible, line: "Ripple at the receive gain blocks puts an AM spur at the reference floor"}
+  N1: {impact: firmware, line: "The host script's chirp starts at 5.20 GHz and spans 800 MHz, outside the band"}
+  N2: {impact: firmware, line: "The PLL comparison rate is 40 MHz, over the ADF4158's 32 MHz limit"}
+  N3: {impact: likely, line: "The IF band and data path as built are below the new requirements"}
+  N4: {impact: likely, line: "Carry the ADC clock divider (F3a) from the 1-RX to the 2-RX"}
+  N5: {impact: likely, line: "Carry the BAT54C clamps to 3V0 (F4e) from the 1-RX to the 2-RX"}
+  N6: {impact: likely, line: "Carry the 3V0 enable order for the LDOs (U24, U23) to the 2-RX"}
+  N7: {impact: possible, line: "TX power is 0.8 dB under the requirement typical; the worst case is short"}
+  T1: {impact: possible, line: "In still air at 70 C ambient, nearly every part runs beyond its rated range"}
+  T2: {impact: likely, line: "IF op-amp U45 (0 to 70 C grade) sits at 116 to 142 C; an industrial part exists"}
+  T3: {impact: record, line: "The PA supply bead FB4 has no temperature or current rating on file"}
+  T4: {impact: record, line: "The crystal Y1 has a rating conflict; J2 and R306/R307 use JLC ratings only"}
+  T5: {impact: possible, line: "The 12 V LED resistor R25 dissipates 1.9 times its rating"}
+  T6: {impact: record, line: "Power in the mixer bias resistors R51 to R54 and R302 is not known"}
+  T7: {impact: possible, line: "U8, U39, U45 run past their range (154, 164, 142 C worst; U45 junction 150 C)"}
+
+impact_labels:
+  likely: Board change likely
+  possible: Board change possible
+  firmware: Firmware or script
+  record: Measure or record
+  closed: Closed
+
+# Where a closed finding was closed, in words.
+closed_where: "LTC2292 decision, 2026-12-03"
+
+open_items:
+  - ["Regulatory position for 5.60 to 5.90 GHz at 24.4 dBm", You, "Your decision. The cited FCC and ETSI texts are in the regulatory notes."]
+  - ["Cold start below 0 C", You, "Not required (inferred from the 0 to 70 C range). Confirm only if it matters."]
+  - ["Range, antennas and the chirp", You, "Your link budget. They settle the limits that stay open."]
+  - ["TX power margin of {tx_margin:.2f} dB", Analysis, "The RF chain analysis reports the worst case with its uncertainty."]
+  - ["Parameter sheet at 0 and 70 C", Analysis, "Each analysis replaces its provisional rows; the final review closes the sheet."]
+  - ["Band-limited decimation filter", Firmware, "Derived by the IF and ADC analysis into the firmware requirements, then built in the FPGA."]
+  - ["PLL comparison rate and the 5.60 to 5.90 GHz chirp", Firmware, "The firmware and host script as built still use 40 MHz and 5.20 to 6.00 GHz."]

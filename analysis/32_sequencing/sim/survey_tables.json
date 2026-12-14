@@ -1,0 +1,355 @@
+{
+ "corrections": [
+  {
+   "now": "1V8 11.2 to 60.8 ms with C97 at 470 nF (Figure 24); 3V3D 0.143 to 0.149 ms",
+   "row": "U24, U23 enables from 3V0",
+   "statement": "Rail ramps of 1V8 and 3V3D",
+   "was": "0.10 to 0.30 ms (LD39200 Figure 23, no bypass capacitor)"
+  },
+  {
+   "now": "3V3A 0.09 to 0.12 ms after 3V0 passes 0.5 V; 1V8 20 to 23 ms after, held by U50; 3V3D at 90 % at 39.0 to 128.9 ms",
+   "row": "U24, U23 enables from 3V0",
+   "statement": "Start after the 3V0 enable",
+   "was": "3V3A, 1V8 and 3V3D start 2.19 to 3.52 ms after the 3V0 enable fires"
+  },
+  {
+   "now": "CLK 0.49 V over, 13 mA for 1.6 ms (LTC2292)",
+   "row": "U24, U23 enables from 3V0",
+   "statement": "12 V removal, clock pin",
+   "was": "CLK 0.58 V over, 27.4 mA into the clamp for 1.3 ms"
+  },
+  {
+   "now": "0.49 V over, 13.7 mA (LTC2292)",
+   "row": "U24, U23 enables from 3V0",
+   "statement": "12 V removal, analog pins",
+   "was": "VIN 0.48 V over, 11.8 mA"
+  },
+  {
+   "now": "OE and SHDN 0.31 V over, 0.17 mA",
+   "row": "U24, U23 enables from 3V0",
+   "statement": "12 V removal, power-down pin",
+   "was": "PDWN 0.29 V over, 0.09 mA"
+  },
+  {
+   "now": "2.76 to 3.08 V; 0.246 V inside at +-2 %, 0.068 V at +-5 %",
+   "row": "R15, R997 (CLK divider, F3a)",
+   "statement": "CLK level at the tolerance limits",
+   "was": "2.98 V (0.26 V inside) at +-2 %, 3.07 V (0.08 V inside) at +-5 %"
+  },
+  {
+   "now": "12.3 ns against 5 ns (LTC2292)",
+   "row": "R15, R997 (CLK divider, F3a)",
+   "statement": "Shortest CLK pulse against its limit",
+   "was": "10.94 ns against 8.8 ns (AD9237)"
+  },
+  {
+   "now": "0.04 V (analog) and 0.05 V (CLK) over; BAT54C up to 36 mA",
+   "row": "D8, D9 (BAT54C, F4e)",
+   "statement": "Pins over the limit at removal with the clamps",
+   "was": "at most 0.039 V over; BAT54C up to 18.6 mA"
+  },
+  {
+   "now": "under 0.001 mA (8.5e-5 mA with F4e alone)",
+   "row": "D8, D9 (BAT54C, F4e)",
+   "statement": "Clamp current into the converter with the clamps",
+   "was": "at most 4.97 nA"
+  },
+  {
+   "now": "3V3D at 90 % at 39.0 to 128.9 ms; 1V8 ramp 11.2 to 60.8 ms",
+   "row": "U50 and U51 (F1c, F1d)",
+   "statement": "Time of 3V3D at 90 % and the 1V8 ramp",
+   "was": "3V3D at 90 % by 61.9 ms; 1V8 and 3V3D ramps 0.10 to 0.30 ms"
+  },
+  {
+   "now": "kept as the AD9238 record; the LTC2292 values are the rows above",
+   "row": "R15, R315 and D8-D12 (par-16, AD9238)",
+   "statement": "Ramps assumed for the AD9238 rows",
+   "was": "ramps 0.1 to 0.3 ms assumed"
+  }
+ ],
+ "limits": [
+  {
+   "limit": "power-on order 1",
+   "source": "amd-ds181-artix7-datasheet p.8",
+   "status": "datasheet",
+   "type": "recommendation",
+   "unit": "",
+   "value": "1V0"
+  },
+  {
+   "limit": "power-on order 2",
+   "source": "amd-ds181-artix7-datasheet p.8",
+   "status": "datasheet",
+   "type": "recommendation",
+   "unit": "",
+   "value": "1V8"
+  },
+  {
+   "limit": "power-on order 3",
+   "source": "amd-ds181-artix7-datasheet p.8",
+   "status": "datasheet",
+   "type": "recommendation",
+   "unit": "",
+   "value": "3V3D"
+  },
+  {
+   "limit": "ramp time to 90 % 1V0",
+   "source": "amd-ds181-artix7-datasheet p.9",
+   "status": "datasheet",
+   "type": "specification (Table 7)",
+   "unit": "ms",
+   "value": "0.2 to 50"
+  },
+  {
+   "limit": "ramp time to 90 % 1V8",
+   "source": "amd-ds181-artix7-datasheet p.9",
+   "status": "datasheet",
+   "type": "specification (Table 7)",
+   "unit": "ms",
+   "value": "0.2 to 50"
+  },
+  {
+   "limit": "ramp time to 90 % 3V3D",
+   "source": "amd-ds181-artix7-datasheet p.9",
+   "status": "datasheet",
+   "type": "specification (Table 7)",
+   "unit": "ms",
+   "value": "0.2 to 50"
+  },
+  {
+   "limit": "VCCO - VCCAUX above",
+   "source": "amd-ds181-artix7-datasheet p.8",
+   "status": "datasheet",
+   "type": "lifetime requirement",
+   "unit": "V",
+   "value": "2.625"
+  },
+  {
+   "limit": "allowed time at Tj 85 C",
+   "source": "amd-ds181-artix7-datasheet p.9",
+   "status": "datasheet",
+   "type": "lifetime requirement",
+   "unit": "ms",
+   "value": "800.0"
+  },
+  {
+   "limit": "allowed time at Tj 100 C",
+   "source": "amd-ds181-artix7-datasheet p.9",
+   "status": "datasheet",
+   "type": "lifetime requirement",
+   "unit": "ms",
+   "value": "500.0"
+  },
+  {
+   "limit": "allowed time at Tj 125 C",
+   "source": "amd-ds181-artix7-datasheet p.9",
+   "status": "datasheet",
+   "type": "lifetime requirement",
+   "unit": "ms",
+   "value": "300.0"
+  },
+  {
+   "limit": "abs_over_v",
+   "source": "adi-ltc2293-2292-2291-datasheet p.2",
+   "status": "datasheet",
+   "type": "absolute maximum",
+   "unit": "",
+   "value": "0.3"
+  },
+  {
+   "limit": "abs_under_v",
+   "source": "adi-ltc2293-2292-2291-datasheet p.2",
+   "status": "datasheet",
+   "type": "absolute maximum",
+   "unit": "",
+   "value": "-0.3"
+  },
+  {
+   "limit": "vdd_abs_max_v",
+   "source": "adi-ltc2293-2292-2291-datasheet p.2",
+   "status": "datasheet",
+   "type": "absolute maximum",
+   "unit": "",
+   "value": "4.0"
+  },
+  {
+   "limit": "i_clamp_analog_a",
+   "source": "adi-ltc2293-2292-2291-datasheet p.5",
+   "status": "datasheet",
+   "type": "latch-up test",
+   "unit": "",
+   "value": "0.1"
+  },
+  {
+   "limit": "i_clamp_logic_a",
+   "source": "adi-ltc2293-2292-2291-datasheet p.5",
+   "status": "open",
+   "type": "open",
+   "unit": "",
+   "value": "open"
+  },
+  {
+   "limit": "i_logic_in_a",
+   "source": "adi-ltc2293-2292-2291-datasheet p.4",
+   "status": "datasheet",
+   "type": "characteristic",
+   "unit": "",
+   "value": "1e-05"
+  },
+  {
+   "limit": "vih_min_v",
+   "source": "adi-ltc2293-2292-2291-datasheet p.4",
+   "status": "datasheet",
+   "type": "characteristic",
+   "unit": "",
+   "value": "2.0"
+  },
+  {
+   "limit": "vil_max_v",
+   "source": "adi-ltc2293-2292-2291-datasheet p.4",
+   "status": "datasheet",
+   "type": "characteristic",
+   "unit": "",
+   "value": "0.8"
+  },
+  {
+   "limit": "c_ain_f",
+   "source": "adi-ltc2293-2292-2291-datasheet p.17",
+   "status": "datasheet",
+   "type": "characteristic",
+   "unit": "",
+   "value": "4e-12"
+  },
+  {
+   "limit": "c_logic_f",
+   "source": "adi-ltc2293-2292-2291-datasheet p.4",
+   "status": "datasheet",
+   "type": "characteristic",
+   "unit": "",
+   "value": "3e-12"
+  },
+  {
+   "limit": "clk_pw_min_ns",
+   "source": "adi-ltc2293-2292-2291-datasheet p.5",
+   "status": "datasheet",
+   "type": "recommended operating",
+   "unit": "",
+   "value": "5.0"
+  },
+  {
+   "limit": "vcm_v",
+   "source": "adi-ltc2293-2292-2291-datasheet p.4",
+   "status": "datasheet",
+   "type": "characteristic",
+   "unit": "",
+   "value": "1.5"
+  },
+  {
+   "limit": "vcm_rout_ohm",
+   "source": "adi-ltc2293-2292-2291-datasheet p.4",
+   "status": "datasheet",
+   "type": "characteristic",
+   "unit": "",
+   "value": "4.0"
+  },
+  {
+   "limit": "full_scale_diff_peak_v",
+   "source": "adi-ltc2293-2292-2291-datasheet p.12",
+   "status": "datasheet",
+   "type": "characteristic",
+   "unit": "",
+   "value": "1.0"
+  }
+ ],
+ "source": "survey.py table_data: sim/facts.json worst_* cases, limits.table(), docs/board-changes.md correction note",
+ "worst": [
+  {
+   "against": "50 ms",
+   "board": "local-worst board (dividers above their rating)",
+   "corner": "U17 fast, U18 slow, regulators slow, IF at full scale, U39 TI model",
+   "result": "Longest 1V8 ramp",
+   "unit": "ms",
+   "value": 60.77915542054481
+  },
+  {
+   "against": "0.2 ms",
+   "board": "local-worst board (dividers above their rating)",
+   "corner": "U50 late, U51 early, U17 fast, U18 fast, regulators fast, U39 TI model",
+   "result": "Shortest 1V8 ramp",
+   "unit": "ms",
+   "value": 11.178308272623497
+  },
+  {
+   "against": "0.2 ms",
+   "board": "as built",
+   "corner": "U50 early, U51 late, U17 fast, U18 fast, regulators fast",
+   "result": "Shortest 3V3D ramp",
+   "unit": "ms",
+   "value": 0.14291509840402483
+  },
+  {
+   "against": "50 ms",
+   "board": "as built",
+   "corner": "U17 slow, U18 fast, regulators fast, IF at full scale",
+   "result": "Longest 1V0 ramp",
+   "unit": "ms",
+   "value": 4.844022831657561
+  },
+  {
+   "against": "more than 0",
+   "board": "as built",
+   "corner": "U50 early, U51 late, U17 fast, U18 fast, regulators fast",
+   "result": "Smallest gap, 1V0 to 1V8 (90 % points)",
+   "unit": "ms",
+   "value": 22.981021843516523
+  },
+  {
+   "against": "0 (1V0 last)",
+   "board": "as built",
+   "corner": "both supervisors early, U17 slow, U18 slow, regulators slow, U39 TI model",
+   "result": "1V8 longest up after 1V0 at removal",
+   "unit": "ms",
+   "value": 4.187168317309613
+  },
+  {
+   "against": "2.625 V",
+   "board": "as built",
+   "corner": "U50 late, U51 early, U17 slow, U18 slow, regulators slow, U39 TI model",
+   "result": "Largest VCCO minus VCCAUX",
+   "unit": "V",
+   "value": 1.606963872909546
+  },
+  {
+   "against": "0 V",
+   "board": "as built",
+   "corner": "U17 slow, U18 slow, regulators fast, U39 TI model",
+   "result": "Analog pins over the limit, power-up",
+   "unit": "V",
+   "value": 0.5066064290469512
+  },
+  {
+   "against": "0 V",
+   "board": "as built",
+   "corner": "both supervisors early, U17 slow, U18 slow, regulators slow, U39 TI model",
+   "result": "Pins over the limit at removal",
+   "unit": "V",
+   "value": 0.4897739727050066
+  },
+  {
+   "against": "-0.3 V",
+   "board": "as built",
+   "corner": "U50 early, U51 late, U17 slow, U18 slow, regulators slow, U39 TI model",
+   "result": "Lowest ADJ at removal",
+   "unit": "V",
+   "value": -0.6505739688873291
+  },
+  {
+   "against": "none",
+   "board": "as built",
+   "corner": "both supervisors late, U17 slow, U18 slow, regulators slow",
+   "result": "Cases where 3V3D never comes up",
+   "unit": "of 48 cases",
+   "value": 4
+  }
+ ]
+}

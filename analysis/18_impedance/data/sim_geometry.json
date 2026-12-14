@@ -1,0 +1,1774 @@
+{
+ "frame": "local, mm: x right, y up as the board is seen from the top, origin at the pad or via centre; layer names are JLC's (In1.Cu = L2 ... In4.Cu = L5)",
+ "boards": {
+  "2rx": {
+   "board": "kicad/fmcw3.kicad_pcb",
+   "sma_launch_U15": {
+    "pad": {
+     "centre": [
+      0.0,
+      0.0
+     ],
+     "size": [
+      4.06,
+      1.52
+     ],
+     "layer": "F.Cu",
+     "mask_margin": 0.2
+    },
+    "ground_pads": [
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     }
+    ],
+    "ground_vias": [
+     {
+      "at": [
+       -1.8,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.8,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     }
+    ],
+    "voids": {
+     "L2": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.275
+      ],
+      "rectangular_fill": 0.962
+     },
+     "L3": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.325
+      ],
+      "rectangular_fill": 0.944
+     },
+     "L4": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.325
+      ],
+      "rectangular_fill": 0.944
+     },
+     "L5": null
+    },
+    "voids_note": "connected GND-free area around the pad, rectangle of its bounding box, searched to 2.1 mm past the pad centre in x; the void continues to the board edge (the keep-out strip joins it); rectangular_fill is the share of the box it fills",
+    "board_edge_x_mm": 2.49,
+    "track_in": {
+     "width": 0.17,
+     "layer": "F.Cu",
+     "direction": "toward +x"
+    },
+    "centre_board_mm": [
+     195.47,
+     74.23
+    ]
+   },
+   "sma_launch_P1": {
+    "pad": {
+     "centre": [
+      0.0,
+      0.0
+     ],
+     "size": [
+      4.06,
+      1.52
+     ],
+     "layer": "F.Cu",
+     "mask_margin": 0.2
+    },
+    "ground_pads": [
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     }
+    ],
+    "ground_vias": [
+     {
+      "at": [
+       -1.8,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.8,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     }
+    ],
+    "voids": {
+     "L2": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.375,
+       1.325
+      ],
+      "rectangular_fill": 0.973
+     },
+     "L3": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.425,
+       1.375
+      ],
+      "rectangular_fill": 0.939
+     },
+     "L4": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.425,
+       1.325
+      ],
+      "rectangular_fill": 0.956
+     },
+     "L5": null
+    },
+    "voids_note": "connected GND-free area around the pad, rectangle of its bounding box, searched to 2.1 mm past the pad centre in x; the void continues to the board edge (the keep-out strip joins it); rectangular_fill is the share of the box it fills",
+    "board_edge_x_mm": 2.49,
+    "track_in": {
+     "width": 0.17,
+     "layer": "F.Cu",
+     "direction": "toward +x"
+    },
+    "centre_board_mm": [
+     195.47,
+     100.96
+    ]
+   },
+   "sma_launch_P2": {
+    "pad": {
+     "centre": [
+      0.0,
+      0.0
+     ],
+     "size": [
+      4.06,
+      1.52
+     ],
+     "layer": "F.Cu",
+     "mask_margin": 0.2
+    },
+    "ground_pads": [
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     }
+    ],
+    "ground_vias": [
+     {
+      "at": [
+       -1.8,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.8,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     }
+    ],
+    "voids": {
+     "L2": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.275
+      ],
+      "rectangular_fill": 0.962
+     },
+     "L3": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.375,
+       1.325
+      ],
+      "rectangular_fill": 0.927
+     },
+     "L4": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.275
+      ],
+      "rectangular_fill": 0.962
+     },
+     "L5": null
+    },
+    "voids_note": "connected GND-free area around the pad, rectangle of its bounding box, searched to 2.1 mm past the pad centre in x; the void continues to the board edge (the keep-out strip joins it); rectangular_fill is the share of the box it fills",
+    "board_edge_x_mm": 2.49,
+    "track_in": {
+     "width": 0.17,
+     "layer": "F.Cu",
+     "direction": "toward +x"
+    },
+    "centre_board_mm": [
+     195.47,
+     87.63
+    ]
+   },
+   "lo_vias": {
+    "F1": {
+     "ref": "F1",
+     "centre_board_mm": [
+      165.425,
+      94.25
+     ],
+     "pad_diameter": 0.55,
+     "drill": 0.26,
+     "antipad_radius": {
+      "L2": 0.45,
+      "L3": 0.55,
+      "L4": 0.5,
+      "L5": 0.45
+     },
+     "return_pads": [
+      {
+       "at": [
+        0.75,
+        -0.0
+       ],
+       "size": 0.55,
+       "drill": 0.26
+      },
+      {
+       "at": [
+        -0.75,
+        -0.0
+       ],
+       "size": 0.55,
+       "drill": 0.26
+      }
+     ],
+     "nearest_gnd_vias": [
+      {
+       "at": [
+        -0.375,
+        -1.1
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.162
+      },
+      {
+       "at": [
+        0.75,
+        -1.1
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.331
+      },
+      {
+       "at": [
+        -1.0948,
+        0.7832
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.346
+      },
+      {
+       "at": [
+        1.55,
+        -0.0
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.55
+      },
+      {
+       "at": [
+        -1.525,
+        -1.1
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.88
+      },
+      {
+       "at": [
+        -0.375,
+        -2.025
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 2.059
+      }
+     ],
+     "tracks_on_via": [
+      {
+       "layer": "B.Cu",
+       "width": 0.17,
+       "toward": [
+        0.0,
+        0.375
+       ],
+       "length": 0.375
+      },
+      {
+       "layer": "F.Cu",
+       "width": 0.23,
+       "toward": [
+        0.0,
+        0.975
+       ],
+       "length": 0.975
+      }
+     ]
+    },
+    "F2": {
+     "ref": "F2",
+     "centre_board_mm": [
+      184.29,
+      78.635
+     ],
+     "pad_diameter": 0.55,
+     "drill": 0.26,
+     "antipad_radius": {
+      "L2": 0.45,
+      "L3": 0.55,
+      "L4": 0.5,
+      "L5": 0.45
+     },
+     "return_pads": [
+      {
+       "at": [
+        -0.75,
+        -0.0
+       ],
+       "size": 0.55,
+       "drill": 0.26
+      },
+      {
+       "at": [
+        0.75,
+        -0.0
+       ],
+       "size": 0.55,
+       "drill": 0.26
+      }
+     ],
+     "nearest_gnd_vias": [
+      {
+       "at": [
+        -1.1402,
+        -0.8146
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.401
+      },
+      {
+       "at": [
+        1.3098,
+        -0.5646
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.426
+      },
+      {
+       "at": [
+        0.6098,
+        -1.3146
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.449
+      },
+      {
+       "at": [
+        1.2014,
+        0.889
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.495
+      },
+      {
+       "at": [
+        -0.1402,
+        -2.0146
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 2.019
+      },
+      {
+       "at": [
+        1.2014,
+        1.651
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 2.042
+      }
+     ],
+     "tracks_on_via": [
+      {
+       "layer": "B.Cu",
+       "width": 0.17,
+       "toward": [
+        0.0,
+        -0.3372
+       ],
+       "length": 0.337
+      },
+      {
+       "layer": "B.Cu",
+       "width": 0.23,
+       "toward": [
+        0.0098,
+        -0.0098
+       ],
+       "length": 0.014
+      },
+      {
+       "layer": "F.Cu",
+       "width": 0.23,
+       "toward": [
+        0.0,
+        -0.0
+       ],
+       "length": 0.0
+      },
+      {
+       "layer": "F.Cu",
+       "width": 0.17,
+       "toward": [
+        0.01,
+        0.8756
+       ],
+       "length": 0.876
+      }
+     ]
+    }
+   }
+  },
+  "1rx": {
+   "board": "kicad-1rx/fmcw3_1rx.kicad_pcb",
+   "sma_launch_U15": {
+    "pad": {
+     "centre": [
+      0.0,
+      0.0
+     ],
+     "size": [
+      4.06,
+      1.52
+     ],
+     "layer": "F.Cu",
+     "mask_margin": 0.2
+    },
+    "ground_pads": [
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     }
+    ],
+    "ground_vias": [
+     {
+      "at": [
+       -1.8,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.8,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     }
+    ],
+    "voids": {
+     "L2": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.275
+      ],
+      "rectangular_fill": 0.962
+     },
+     "L3": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.325
+      ],
+      "rectangular_fill": 0.944
+     },
+     "L4": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.325
+      ],
+      "rectangular_fill": 0.944
+     },
+     "L5": null
+    },
+    "voids_note": "connected GND-free area around the pad, rectangle of its bounding box, searched to 2.1 mm past the pad centre in x; the void continues to the board edge (the keep-out strip joins it); rectangular_fill is the share of the box it fills",
+    "board_edge_x_mm": 2.49,
+    "track_in": {
+     "width": 0.17,
+     "layer": "F.Cu",
+     "direction": "toward +x"
+    },
+    "centre_board_mm": [
+     195.47,
+     74.23
+    ]
+   },
+   "sma_launch_P1": {
+    "pad": {
+     "centre": [
+      0.0,
+      0.0
+     ],
+     "size": [
+      4.06,
+      1.52
+     ],
+     "layer": "F.Cu",
+     "mask_margin": 0.2
+    },
+    "ground_pads": [
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     }
+    ],
+    "ground_vias": [
+     {
+      "at": [
+       -1.8,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.8,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     }
+    ],
+    "voids": {
+     "L2": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.375,
+       1.325
+      ],
+      "rectangular_fill": 0.973
+     },
+     "L3": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.425,
+       1.375
+      ],
+      "rectangular_fill": 0.939
+     },
+     "L4": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.425,
+       1.325
+      ],
+      "rectangular_fill": 0.956
+     },
+     "L5": null
+    },
+    "voids_note": "connected GND-free area around the pad, rectangle of its bounding box, searched to 2.1 mm past the pad centre in x; the void continues to the board edge (the keep-out strip joins it); rectangular_fill is the share of the box it fills",
+    "board_edge_x_mm": 2.49,
+    "track_in": {
+     "width": 0.17,
+     "layer": "F.Cu",
+     "direction": "toward +x"
+    },
+    "centre_board_mm": [
+     195.47,
+     100.96
+    ]
+   },
+   "sma_launch_P2": {
+    "pad": {
+     "centre": [
+      0.0,
+      0.0
+     ],
+     "size": [
+      4.06,
+      1.52
+     ],
+     "layer": "F.Cu",
+     "mask_margin": 0.2
+    },
+    "ground_pads": [
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "F.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     },
+     {
+      "layer": "B.Cu",
+      "centre": [
+       0.0,
+       -2.54
+      ],
+      "size": [
+       4.06,
+       1.52
+      ]
+     }
+    ],
+    "ground_vias": [
+     {
+      "at": [
+       -1.8,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.8,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -1.1,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       -0.4,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       0.3,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.0,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     },
+     {
+      "at": [
+       1.7,
+       -2.1
+      ],
+      "pad": 0.6,
+      "drill": 0.3
+     }
+    ],
+    "voids": {
+     "L2": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.275
+      ],
+      "rectangular_fill": 0.962
+     },
+     "L3": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.375,
+       1.325
+      ],
+      "rectangular_fill": 0.927
+     },
+     "L4": {
+      "x": [
+       -2.225,
+       2.125
+      ],
+      "y": [
+       -1.325,
+       1.275
+      ],
+      "rectangular_fill": 0.962
+     },
+     "L5": null
+    },
+    "voids_note": "connected GND-free area around the pad, rectangle of its bounding box, searched to 2.1 mm past the pad centre in x; the void continues to the board edge (the keep-out strip joins it); rectangular_fill is the share of the box it fills",
+    "board_edge_x_mm": 2.49,
+    "track_in": {
+     "width": 0.17,
+     "layer": "F.Cu",
+     "direction": "toward +x"
+    },
+    "centre_board_mm": [
+     195.47,
+     87.63
+    ]
+   },
+   "lo_vias": {
+    "F1": {
+     "ref": "F1",
+     "centre_board_mm": [
+      165.425,
+      94.25
+     ],
+     "pad_diameter": 0.55,
+     "drill": 0.26,
+     "antipad_radius": {
+      "L2": 0.45,
+      "L3": 0.55,
+      "L4": 0.5,
+      "L5": 0.45
+     },
+     "return_pads": [
+      {
+       "at": [
+        0.75,
+        -0.0
+       ],
+       "size": 0.55,
+       "drill": 0.26
+      },
+      {
+       "at": [
+        -0.75,
+        -0.0
+       ],
+       "size": 0.55,
+       "drill": 0.26
+      }
+     ],
+     "nearest_gnd_vias": [
+      {
+       "at": [
+        -0.375,
+        -1.1
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.162
+      },
+      {
+       "at": [
+        0.75,
+        -1.1
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.331
+      },
+      {
+       "at": [
+        -1.0948,
+        0.7832
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.346
+      },
+      {
+       "at": [
+        1.55,
+        -0.0
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.55
+      },
+      {
+       "at": [
+        -1.525,
+        -1.1
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.88
+      },
+      {
+       "at": [
+        -0.375,
+        -2.025
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 2.059
+      }
+     ],
+     "tracks_on_via": [
+      {
+       "layer": "B.Cu",
+       "width": 0.17,
+       "toward": [
+        0.0,
+        0.375
+       ],
+       "length": 0.375
+      },
+      {
+       "layer": "F.Cu",
+       "width": 0.23,
+       "toward": [
+        0.0,
+        0.975
+       ],
+       "length": 0.975
+      }
+     ]
+    },
+    "F2": {
+     "ref": "F2",
+     "centre_board_mm": [
+      184.29,
+      78.635
+     ],
+     "pad_diameter": 0.55,
+     "drill": 0.26,
+     "antipad_radius": {
+      "L2": 0.45,
+      "L3": 0.55,
+      "L4": 0.5,
+      "L5": 0.45
+     },
+     "return_pads": [
+      {
+       "at": [
+        -0.75,
+        -0.0
+       ],
+       "size": 0.55,
+       "drill": 0.26
+      },
+      {
+       "at": [
+        0.75,
+        -0.0
+       ],
+       "size": 0.55,
+       "drill": 0.26
+      }
+     ],
+     "nearest_gnd_vias": [
+      {
+       "at": [
+        -1.1402,
+        -0.8146
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.401
+      },
+      {
+       "at": [
+        1.3098,
+        -0.5646
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.426
+      },
+      {
+       "at": [
+        0.6098,
+        -1.3146
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.449
+      },
+      {
+       "at": [
+        1.2014,
+        0.889
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 1.495
+      },
+      {
+       "at": [
+        -0.1402,
+        -2.0146
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 2.019
+      },
+      {
+       "at": [
+        1.2014,
+        1.651
+       ],
+       "size": 0.46,
+       "drill": 0.254,
+       "distance": 2.042
+      }
+     ],
+     "tracks_on_via": [
+      {
+       "layer": "B.Cu",
+       "width": 0.17,
+       "toward": [
+        0.0,
+        -0.3372
+       ],
+       "length": 0.337
+      },
+      {
+       "layer": "B.Cu",
+       "width": 0.23,
+       "toward": [
+        0.0098,
+        -0.0098
+       ],
+       "length": 0.014
+      },
+      {
+       "layer": "F.Cu",
+       "width": 0.23,
+       "toward": [
+        0.0,
+        -0.0
+       ],
+       "length": 0.0
+      },
+      {
+       "layer": "F.Cu",
+       "width": 0.17,
+       "toward": [
+        0.01,
+        0.8756
+       ],
+       "length": 0.876
+      }
+     ]
+    }
+   }
+  }
+ },
+ "launches_equal": {
+  "2rx": {
+   "P1": {
+    "pad": true,
+    "ground_pads": true,
+    "ground_vias": true,
+    "voids": true,
+    "track_in": true
+   },
+   "P2": {
+    "pad": true,
+    "ground_pads": true,
+    "ground_vias": true,
+    "voids": true,
+    "track_in": true
+   }
+  },
+  "1rx": {
+   "P1": {
+    "pad": true,
+    "ground_pads": true,
+    "ground_vias": true,
+    "voids": true,
+    "track_in": true
+   },
+   "P2": {
+    "pad": true,
+    "ground_pads": true,
+    "ground_vias": true,
+    "voids": true,
+    "track_in": true
+   }
+  }
+ },
+ "boards_match": {
+  "sma_launch_U15": {
+   "pad": true,
+   "ground_pads": true,
+   "ground_vias": true,
+   "voids": true,
+   "track_in": true
+  },
+  "lo_vias": {
+   "F1": {
+    "antipad_radius": true,
+    "return_pads": true,
+    "nearest_gnd_vias": true,
+    "tracks_on_via": true
+   },
+   "F2": {
+    "antipad_radius": true,
+    "return_pads": true,
+    "nearest_gnd_vias": true,
+    "tracks_on_via": true
+   }
+  }
+ }
+}

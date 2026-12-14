@@ -1,0 +1,488 @@
+# The one corner table of the supply-noise survey (analysis audit 2026-12-12, rule "One corner table holds every worst-case
+# factor"; ana-05 audit stage 1). Every factor the models of this folder vary, every placeholder they take and every figure they
+# inherit from another analysis is a row here; tests/test_supply_noise_survey.py reads each row's `code` (a module attribute,
+# a data key or a target) and fails when the code and the table disagree.
+# kind: factor (a varied parameter with its datasheet or board range), placeholder (an open or assumed input with the range it is
+# given; the user's to set or the bench's to measure), inherited (a figure taken from another analysis and the spread it brings).
+# typ / lo / hi are in `unit`; `worst` names the end that is worst for each effect. The worst case of each effect is searched on
+# the effect, in the unit of its reference (dBm at the antenna port for the spurs), over every row the effect depends on
+# (survey.py `search`); the row's `effects` lists them.
+factors:
+  # ---------------------------------------------------------------- temperatures and rails (inherited from analysis 31)
+  t_amb_c:
+    what: "ambient temperature"
+    kind: factor
+    unit: C
+    typ: 25
+    lo: 0
+    hi: 70
+    source: "analysis/targets/default.yaml ambient_min_c, ambient_max_c (REQ-05)"
+    code: "targets:ambient_min_c,ambient_max_c"
+    worst: "searched: the capacitor class band and the buck corners of each case (sources.py, paths.py); the IF gain envelope at both ends (effects.py)"
+  t_local_c:
+    what: "local temperature of each part (ambient plus board and self heating), clamped at each part's rating"
+    kind: inherited
+    unit: C
+    typ: 25
+    lo: 0
+    hi: 71.7
+    source: "analysis/31_power/local_temperature.csv (board rise 45.5 C typical, 71.7 C worst over the ambient; per part t_local_typ_max_c, t_local_max_c)"
+    code: "local_temperature:board_rise"
+    worst: "the third case of every check (local_worst): the buck output corners (bucks.evaluate) and the IF gain envelope with each part at its local temperature"
+  vin_12v_v:
+    what: "12 V input (the adapter)"
+    kind: factor
+    unit: V
+    typ: 12.0
+    lo: 11.4
+    hi: 12.6
+    source: "analysis/targets/limits.yaml supply_min_v, supply_max_v (REQ-06) through analysis/31_power/bucks.py VIN_MIN, VIN_TYP, VIN_MAX"
+    code: "bucks:VIN_MIN,VIN_TYP,VIN_MAX"
+    worst: "searched per buck tone (sources.py: every combination of VIN, fsw, L, Vout, C)"
+  fsw_hz:
+    what: "LMR51420Y switching frequency"
+    kind: factor
+    unit: Hz
+    typ: 1100000
+    lo: 950000
+    hi: 1250000
+    source: "ti-lmr51420-datasheet p5 (fsw 0.95 / 1.1 / 1.25 MHz) through bucks.FSW['Y']"
+    code: "sources:FSW"
+    worst: "searched per tone (the effects weight frequency differently: FM falls as 1/fm, the IF gain and the rejections move)"
+  l_buck_tol:
+    what: "buck inductor tolerance (L5, L6, L7, APS0650M330A)"
+    kind: factor
+    unit: "%"
+    typ: 0
+    lo: -20
+    hi: 20
+    source: "analysis/31_power/bucks.py L_TOL (the inductor's +-20 %)"
+    code: "sources:L_TOL"
+    worst: "low (more current ripple)"
+  # ---------------------------------------------------------------- the passive network (paths.py)
+  cap_states:
+    what: "capacitor value per lump: tolerance letter, X5R/X7R class band (+-15 %) and DC bias at the rail's highest voltage (min), nominal with the vendor bias curve (typ), tolerance and band up (max)"
+    kind: factor
+    unit: "x nominal"
+    typ: 1.0
+    lo: 0.35
+    hi: 1.27
+    source: "paths.cap_states (Samsung CL21A106KAYNNNE bias curve of analysis 31, applied to the other X5R/X7R parts at the minimum: assumed upper bound on the loss)"
+    code: "paths:STATES"
+    worst: "searched: every combination of the three states of each net's capacitors (paths.corner_list) with a continuous refinement"
+  esr_ohm:
+    what: "ESR of one ceramic capacitor"
+    kind: factor
+    unit: ohm
+    typ: 0.0055
+    lo: 0.003
+    hi: 0.010
+    source: "analysis/31_power/regulators.py MLCC_ESR (Samsung plot 3 to 5 mohm near 1 MHz, 10 mohm a bound); paths.ESR_RANGE"
+    code: "paths:ESR_RANGE"
+    worst: "searched (both ends in every corner)"
+  esl_h:
+    what: "ESL of one capacitor"
+    kind: placeholder
+    unit: nH
+    typ: 0.53
+    lo: 0.355
+    hi: 0.71
+    source: "Murata GRM1555C1H103JE01D series-mode S-parameters (its resonance) for the low end; twice that for the larger case sizes is ASSUMED (no vendor file); paths.ESL_RANGE"
+    code: "paths:ESL_RANGE"
+    worst: "searched (both ends)"
+  bead_scale:
+    what: "ferrite bead impedance against the vendor model (FB1 to FB8, FB12 to FB14; Murata +-25 %); the models are at 0 A and 25 C"
+    kind: factor
+    unit: "x model"
+    typ: 1.0
+    lo: 0.75
+    hi: 1.25
+    source: "murata-blm18pg181sn1d-datasheet (impedance +-25 %); paths.BEAD_TOL"
+    code: "paths:BEAD_TOL"
+    worst: "searched (one scale for all beads, then each bead on its own in the refinement)"
+  # ---------------------------------------------------------------- regulator rejection (graphs read by eye)
+  lp5907_psrr_read_db:
+    what: "LP5907 (U20, U39) rejection curve reading error (Fig. 5-20 p10)"
+    kind: factor
+    unit: dB
+    typ: 0
+    lo: 0
+    hi: 1.5
+    source: "ti-lp5907-datasheet p5 and Fig. 5-20 p10 read by analysis/20_adc_2rx_apply/psrr.py; paths.LP5907 unc_db"
+    code: "paths:LP5907.unc_db"
+    worst: "less rejection (searched with the other states of the path)"
+  ld39200_psrr_read_db:
+    what: "LD39200 (U22 to U25) rejection curve reading error (Fig. 17 p12; the graph ends at 1 MHz)"
+    kind: factor
+    unit: dB
+    typ: 0
+    lo: 0
+    hi: 1.5
+    source: "st-ld39200-datasheet Fig. 17 p12; paths.LD39200 unc_db"
+    code: "paths:LD39200.unc_db"
+    worst: "less rejection"
+  tps7a49_psrr_read_db:
+    what: "TPS7A4901 (U21) rejection curve reading error (Fig. 18 p9)"
+    kind: factor
+    unit: dB
+    typ: 0
+    lo: 0
+    hi: 3.0
+    source: "ti-tps7a49-datasheet Fig. 18 p9; paths.TPS7A49 unc_db, effects.U21_READ_ERR_DB"
+    code: "paths:TPS7A49.unc_db"
+    worst: "less rejection"
+  psrr_hold:
+    what: "frequency factor over which the last reading of a rejection graph is held before 0 dB is taken (a bound beyond the graph)"
+    kind: placeholder
+    unit: "x last f"
+    typ: 1.25
+    lo: 1.25
+    hi: 1.25
+    source: "assumed (paths.HOLD): the buck band ends at 1.25 MHz; harmonics above the graph get no rejection"
+    code: "paths:HOLD"
+    worst: "the 0 dB above it is the bound (it sets the ADC supply's 6.25 MHz fifth harmonic)"
+  # ---------------------------------------------------------------- the victims' sensitivities
+  tlv172_psrr_shift_db:
+    what: "TLV172 (U7) supply rejection at the tone below the read curve: reading error 4 dB plus an assumed 3 dB gain-bandwidth spread"
+    kind: factor
+    unit: dB
+    typ: 0
+    lo: 0
+    hi: 7.0
+    source: "ti-tlv172-datasheet Fig. 6 p11 (read +-4 dB), GBP 10 MHz typical p9 with no minimum (3 dB assumed); effects.TLV_PSRR_READ_ERR_DB + TLV_GBW_SPREAD_DB"
+    assumed: "ASSUMPTION in part: 3 of the 7 dB are an assumed gain-bandwidth spread (the sheet gives a typical only); 4 dB is the graph's reading error. Row tune rests on it"
+    code: "effects:TLV_PSRR_READ_ERR_DB+TLV_GBW_SPREAD_DB"
+    worst: "high (less rejection)"
+  kv_mhz_per_v:
+    what: "HMC431 tuning gain: typical at the band centre (4 V), worst the largest over the 5.6 to 5.9 GHz tune range plus the 10 % reading error"
+    kind: factor
+    unit: MHz/V
+    typ: 108
+    lo: 108
+    hi: 149.6
+    source: "adi-hmc431lp4-datasheet p2 sensitivity graph (read +-10 %); effects.kv_hz_per_v"
+    assumed: "149.6 MHz/V is the largest reading over the 5.6 to 5.9 GHz band plus an assumed 10 % reading error of the graph. Rows tune and the PLL loop (deep_dives.Loop) rest on it"
+    code: "effects:kv_hz_per_v"
+    worst: "high"
+  push_mhz_per_v:
+    what: "HMC431 supply pushing (12 MHz/V typical at Vtune 5 V; no minimum or maximum); the worst is an ASSUMED factor of two"
+    kind: placeholder
+    unit: MHz/V
+    typ: 12
+    lo: 12
+    hi: 24
+    source: "adi-hmc431lp4-datasheet p1 (12 MHz/V); effects.PUSH_HZ_PER_V, PUSH_WORST (assumed x2, finding P35)"
+    code: "effects:PUSH_HZ_PER_V,PUSH_WORST"
+    worst: "high"
+  trf37a73_db_per_v:
+    what: "TRF37A73 (U9, U13) gain change with VCC at 5.8 GHz, read from the 3.0 to 3.45 V curves (the curves overlap within the line width)"
+    kind: factor
+    unit: dB/V
+    typ: 0.33
+    lo: 0.0
+    hi: 0.56
+    source: "ti-trf37a73-datasheet Fig. 1 p6 (gain vs frequency, VCC 3.0 / 3.15 / 3.3 / 3.45 V): 0.15 dB over 0.45 V at 5.8 GHz typical, 0.25 dB the most the plot allows; survey.SENS"
+    code: "survey:SENS.trf37a73"
+    worst: "high"
+  sky65404_db_per_v:
+    what: "SKY65404 (U11, U16) gain change with VCC: no curve on the sheet; ASSUMED the TRF37A73's typical, and four times that as the high end"
+    kind: placeholder
+    unit: dB/V
+    typ: 0.33
+    lo: 0.0
+    hi: 1.32
+    source: "skyworks-sky65404-datasheet (Table 4 p3 at VCC 3 V only; no gain-vs-supply figure); survey.SENS (assumed)"
+    assumed: "ASSUMPTION: 1.32 dB/V is four times the TRF37A73 typical; the SKY65404 sheet has no gain-vs-VCC figure. Row lnas rests on it"
+    code: "survey:SENS.sky65404"
+    worst: "high"
+  tqp5525_db_per_v:
+    what: "TQP5525 (U14) gain change with VCC at 5.8 GHz: small-signal from the 3.3 / 4.2 / 5 V gain plots; the high end a saturated output (8.686 / VCC dB per volt at 5 V)"
+    kind: factor
+    unit: dB/V
+    typ: 0.53
+    lo: 0.0
+    hi: 1.74
+    source: "qorvo-tqp5525-datasheet p5 and p7 (gain vs frequency at VCC 5, 4.2, 3.3 V, 25 C: about 31.5, 31.2, 30.6 dB at 5.8 GHz); the saturated bound is physics; survey.SENS"
+    code: "survey:SENS.tqp5525"
+    assumed: "ASSUMPTION: U14's MPN is QPA9501TR13 (the symbol's value is TQP5525); the QPA9501 sheet gives the gain at 5 V only, so the TQP5525's gain-vs-VCC plots (a similar Qorvo 5 GHz PA) stand in. Row pa_supply rests on it"
+    worst: "high"
+  hmc431_am_db_per_v:
+    what: "HMC431 (U10) output power change with VCC: not on the sheet (only temperature curves); ASSUMED"
+    kind: placeholder
+    unit: dB/V
+    typ: 0.1
+    lo: 0.0
+    hi: 1.0
+    source: "adi-hmc431lp4-datasheet p2 (output power vs tuning voltage at Vcc 3 V only); survey.SENS (assumed)"
+    assumed: "ASSUMPTION: 1 dB/V at the high end; the HMC431 sheet gives no output power against VCC. The VCO AM figure of row vco rests on it"
+    code: "survey:SENS.hmc431_am"
+    worst: "high"
+  adl5802_db_per_v:
+    what: "ADL5802 (U29) conversion gain change with VPOS (Fig. 8) and with VSET near its operating point (Fig. 5), at 900 and 1900 MHz (not 5.8 GHz)"
+    kind: factor
+    unit: dB/V
+    typ: 0.04
+    lo: 0.0
+    hi: 0.1
+    source: "adi-adl5802-datasheet Fig. 8 p7 (gain vs supply 4.75 to 5.25 V: flat within 0.02 dB) and Fig. 5 p7 (gain vs VSET); survey.SENS"
+    code: "survey:SENS.adl5802"
+    worst: "high"
+  adl5802_ipos_ma_per_v:
+    what: "ADL5802 supply current change with VSET (Fig. 5: 0.155 A at 2 V to 0.25 A at 5 V), the share reaching one IF output leg ASSUMED a quarter at most"
+    kind: placeholder
+    unit: mA/V
+    typ: 0.0
+    lo: 0.0
+    hi: 8.0
+    source: "adi-adl5802-datasheet Fig. 5 p7 (IPOS vs VSET, about 32 mA/V); the share per output leg is not published (survey.SENS: 0 typical, 1/4 of the total as the bound)"
+    code: "survey:SENS.adl5802_ipos_leg"
+    worst: "high (adds a common-mode current to the pull-up path)"
+  lt6232_psrr_split:
+    what: "how one LT6232 section's supply error reaches the differential output: typical the LTspice difference with 1 % resistor mismatch (the two section models are identical), worst one section's whole error (the two sections' rejection uncorrelated)"
+    kind: placeholder
+    unit: "x leg"
+    typ: 0.0
+    lo: 0.0
+    hi: 1.0
+    source: "if_supply_sim.py (vendor LT6231 model); the LT6232 sheet gives the DC match only (p4); the old curve model's corner 2 x leg (opposite signs) is kept in sim/survey.json as a bound"
+    code: "survey:LT_SPLIT"
+    worst: "high"
+  adc_psrr_db:
+    what: "LTC2292 supply rejection credited (none on the sheet)"
+    kind: placeholder
+    unit: dB
+    typ: 0
+    lo: 0
+    hi: 0
+    source: "adi-ltc2293-2292-2291-datasheet (no PSRR figure); effects.py credit_db"
+    code: "effects:credit_db"
+    worst: "0 dB is the bound (the level is an upper bound)"
+  pullup_mismatch:
+    what: "pull-up mismatch that turns the common-mode rail ripple into a differential one (R51 to R54, two parts at opposite ends of their 1 %)"
+    kind: factor
+    unit: "%"
+    typ: 2.0
+    lo: 0.0
+    hi: 2.0
+    source: "dk-0402wgf1001tce (letter F, 1 %); effects.py pull_up_mismatch; the LTspice difference with 1 % opposite resistors is the second method (if_supply_sim.py)"
+    code: "effects:pull_up_mismatch"
+    worst: "high"
+  fpga_iload_ma:
+    what: "current step of the 3V3D digital loads (FPGA I/O banks, FT2232H, flash): unknown, ASSUMED"
+    kind: placeholder
+    unit: mA
+    typ: 50
+    lo: 10
+    hi: 300
+    source: "assumed (no FPGA design current profile; analysis 31 currents.json holds averages only); survey.SENS"
+    assumed: "ASSUMPTION: a 50 mA typical and 300 mA largest current step of the 3V3D loads; no FPGA design current profile exists. Rows digital_3v3d and adc_ovdd (its step term) rest on it"
+    code: "survey:SENS.fpga_iload_ma"
+    worst: "high"
+  u25_zout_ohm:
+    what: "LD39200 closed-loop output impedance at high frequency (fitted to one scope picture for U22, the same part)"
+    kind: inherited
+    unit: ohm
+    typ: 0.025
+    lo: 0.025
+    hi: 0.030
+    source: "loadstep.py R_hf (st-ld39200-datasheet Fig. 26 p14: 50 mV for 1.99 A), +20 % reading error"
+    code: "loadstep:r_hf_ohm"
+    worst: "high"
+  # ---------------------------------------------------------------- the tune-line deep dive (deep_dives.py, tune_board.py)
+  trace_l_nh_per_mm:
+    what: "inductance per millimetre of the 12 V route between the converters' input capacitors and U21 (analysis 31's board circuit)"
+    kind: placeholder
+    unit: nH/mm
+    typ: 0.7
+    lo: 0.10
+    hi: 0.90
+    sweep_step: 0.05
+    source: "analysis/31_power/sim/sv_board_12v.cir .param ktr (0.7 nH/mm, analysis 31's assumption, one value); the sweep 0.10 to 0.90 nH/mm is ASSUMED (the route is a layout question: the 12 V net is mostly copper zones on F.Cu, so 0.7 is probably high)"
+    code: "tune_board:params.ktr"
+    assumed: "ASSUMPTION of analysis 31, not a measurement: the trace inductance sets where the 12 V node resonates (0.68 MHz at 0.7 nH/mm, on the skirt of which the switching tones sit; the resonance moves into the 0.95 to 1.25 MHz band at lower values). The headline keeps analysis 31's 0.7 nH/mm; deep_dives.py sweeps 0.10 to 0.90 nH/mm (trace_sweep, trace_range) and the stated uncertainty carries the range. The value must come from the layout (layout review) or from a bench measurement of the ripple at U21's input pin before the number is firm"
+    worst: "analysis 31's value in the headline; the sweep searches the whole range with the clock frequency, the capacitors and the load at every point"
+  buck_load_1v0_a:
+    what: "output current of the 1.0 V buck U17 (the input-current pulse and the duty of the 12 V ripple): typical and maximum of analysis 31"
+    kind: inherited
+    unit: A
+    typ: 0.363006
+    lo: 0.363006
+    hi: 0.884008
+    source: "analysis/31_power/sim/bucks.json rails.1V0.load_a (typ, max)"
+    code: "tune_board:params.load_a.17"
+    worst: "high (the converter's input current is its output current times the duty: the 12 V ripple grows with the load); searched with the other rows of the tune line"
+  buck_load_3v8_a:
+    what: "output current of the 3.8 V buck U18: typical and maximum of analysis 31"
+    kind: inherited
+    unit: A
+    typ: 0.483579
+    lo: 0.483579
+    hi: 1.184045
+    source: "analysis/31_power/sim/bucks.json rails.3V8.load_a (typ, max)"
+    code: "tune_board:params.load_a.18"
+    worst: "high; searched with the other rows of the tune line"
+  buck_load_5v6_a:
+    what: "output current of the 5.6 V buck U19: typical and maximum of analysis 31"
+    kind: inherited
+    unit: A
+    typ: 0.7448
+    lo: 0.7448
+    hi: 0.9646
+    source: "analysis/31_power/sim/bucks.json rails.5V6.load_a (typ, max)"
+    code: "tune_board:params.load_a.19"
+    worst: "high; searched with the other rows of the tune line"
+  converter_phase:
+    what: "the three free-running converters' clocks: separate lines (typical) or one frequency in phase (the worst; they drift through it)"
+    kind: placeholder
+    unit: "x"
+    typ: 0
+    lo: 0
+    hi: 1
+    source: "analysis/31_power/sim/sv_board_12v.cir cases 2 and 3; deep_dives.tune_dive (only = one converter, or all in phase)"
+    code: "deep_dives:grid.only"
+    worst: "all in phase (searched)"
+  pll_icp_ma:
+    what: "ADF4158 charge-pump current: the firmware's code 14 (4.69 mA at RSET 5.1 kohm) scaled by RSET = R1"
+    kind: inherited
+    unit: mA
+    typ: 4.357
+    lo: 4.357
+    hi: 4.357
+    source: "adi-adf4158-datasheet p18 (current table) and p8 (ICPmax = 25.5 / RSET); helloworld.c line 601 (fw cb7f097); R1 5.49k of the netlist; deep_dives.ICP_TABLE_MA, ICP_CODE"
+    code: "deep_dives:Loop.icp"
+    worst: "fixed (the sheet's 2.5 % accuracy is inside the loop model's uncertainty)"
+  pll_pfd_hz:
+    what: "phase-detector frequency of the as-built firmware (N = 5.8 GHz / PFD)"
+    kind: inherited
+    unit: Hz
+    typ: 40000000
+    lo: 40000000
+    hi: 40000000
+    source: "docs/firmware-asbuilt.md (PFD 40 MHz; the sheet's limit is 32 MHz); deep_dives.F_PFD"
+    assumed: "CAVEAT handed to the PLL analysis (ana-06): the firmware (helloworld.c line 600 to 604) programs the ADF4158 with cycle-slip reduction on (R2 bit 28), charge-pump code 14, no reference divide-by-2 (R2 bit 21 = 0) and a 40 MHz phase-detector frequency; the sheet (adi-adf4158-datasheet) gives 32 MHz as the maximum (p4 Table 1, p25) and asks cycle-slip reduction for the charge-pump current at its minimum (p17) and a 45 to 55 % duty cycle at the phase detector (p26, which the divide-by-2 provides). The loop numbers of the tune line (crossover, phase margin, disturbance transfer) are conditional on the firmware as built; to be confirmed in ana-06"
+    code: "deep_dives:F_PFD"
+    worst: "fixed"
+  loop_model_unc_db:
+    what: "uncertainty of the linear PLL loop model's disturbance transfer at the buck tones"
+    kind: placeholder
+    unit: dB
+    typ: 0
+    lo: 0
+    hi: 2.0
+    source: "assumed (deep_dives.LOOP_UNC_DB): Kv along the band, Icp +-2.5 % and the loop capacitors' tolerance move the peaking by one to two decibels"
+    code: "deep_dives:LOOP_UNC_DB"
+    assumed: "ASSUMPTION: 2 dB"
+    worst: "in the tune row's uncertainty (root sum of squares)"
+  # ---------------------------------------------------------------- inherited from analyses 33 and 34 (rf_inputs.py names each key)
+  tx_dbm:
+    what: "TX power at the TX SMA"
+    kind: inherited
+    unit: dBm
+    typ: 23.641
+    lo: 7.034
+    hi: 32.538
+    source: "analysis/33_rf_chain/sim/survey_cascade.json summary tx_typ_5p8_dbm, tx_low_local_min_dbm, tx_high_max_dbm, through analysis/34_if_adc/rf_inputs.py"
+    code: "rf_inputs:tx"
+    worst: "high for every leakage-borne effect (FM, AM)"
+  rx_gain_mixout_db:
+    what: "receive gain, antenna port to the mixer output (worse channel at each end)"
+    kind: inherited
+    unit: dB
+    typ: 20.805
+    lo: 14.373
+    hi: 27.397
+    source: "rf_inputs.row(case) gain_to_mixer_output_db (survey cascade front end with the mixer core of rx_path.json)"
+    code: "rf_inputs:row"
+    worst: "low for a ripple that enters after the mixer (ADC, IF amplifier, pull-ups: referred to the antenna port it grows as the gain falls)"
+  if_gain:
+    what: "IF gain from the mixer output to the ADC pins (analysis 34's envelope over tolerance, ambient and local temperature)"
+    kind: inherited
+    unit: dB
+    typ: 0
+    lo: -1
+    hi: 1
+    source: "analysis/34_if_adc/if_model.py envelope (effects.Chain); typ/lo/hi here are the offsets from the typical curve, the curve itself is the model's"
+    code: "effects:Chain"
+    worst: "low for the post-mixer effects (searched both ways in effects.py)"
+  adc_full_scale_v:
+    what: "LTC2292 full scale (2 V p-p differential, 1 V peak)"
+    kind: inherited
+    unit: V
+    typ: 1.0
+    lo: 1.0
+    hi: 1.0
+    source: "analysis/34_if_adc/adc_numbers.py LTC2292 span_vpp / 2 (adi-ltc2293-2292-2291-datasheet p3)"
+    code: "adc_numbers:span_vpp"
+    worst: "fixed"
+  nf_mixer_chain_db:
+    what: "noise figure to the mixer output (both sidebands), the lowest of analysis 34's mixer cases sets the strictest reference floor"
+    kind: inherited
+    unit: dB
+    typ: 4.755
+    lo: 4.652
+    hi: 6.826
+    source: "analysis/34_if_adc/sim/noise.json mixer nf_both_db (compare.reference_floor takes the lowest)"
+    code: "noise:mixer.nf_both_db"
+    worst: "low (a lower floor)"
+  leak_delay_ns:
+    what: "TX-to-RX leakage path delay (assumed by analysis 33: board 0.1 m to a 3 m cable)"
+    kind: inherited
+    unit: ns
+    typ: 1.0
+    lo: 0.3336
+    hi: 10.0069
+    source: "analysis/34_if_adc/data/corners.yaml leak_delay_ns (read by survey.corners: one value across the analyses), from analysis/33_rf_chain/overload.json handover.delay_ns (delay_basis: assumed)"
+    assumed: "ASSUMPTION of analysis 33 (board 0.1 m to a 3 m cable). Typical 1.0 ns; the 10 ns end is a named case of every FM row"
+    code: "overload:delay_ns"
+    worst: "long for the FM spurs (range correlation 2 sin(pi fm tau) grows with tau up to fm tau = 1/2); the AM effects do not depend on it"
+  # ---------------------------------------------------------------- placeholders of the target set (the user's link budget and chirp)
+  tx_rx_isolation_db:
+    what: "isolation from the TX port to an RX port through the antennas"
+    kind: placeholder
+    unit: dB
+    typ: 40.0
+    lo: 30.0
+    hi: 60.0
+    source: "analysis/34_if_adc/data/corners.yaml tx_rx_isolation_db (read by survey.corners), from analysis/targets/default.yaml (open, placeholder 40 dB)"
+    assumed: "PLACEHOLDER of the target set: 40 dB is the headline, 30 dB is stated beside every leakage-borne row; the verdicts of rows tune, vco, gain_blocks, lnas, pa_supply and mixer_am are conditional on it"
+    code: "targets:tx_rx_isolation_db"
+    worst: "low (every leakage-borne spur moves dB for dB); the headlines are at the typical 40 dB as in analysis 34, the low end is stated beside them"
+  chirp_ramp_s:
+    what: "ramp time that sets the reference floor (kT0 + NF + 10 log10(1/T)): the as-built 100 us"
+    kind: placeholder
+    unit: s
+    typ: 0.0001
+    lo: 0.0001
+    hi: 0.001
+    source: "analysis/30_requirements/capability.py ASBUILT t_s (docs/firmware-asbuilt.md); the target set's 1 ms lowers the floor by 10 dB"
+    code: "capability:ASBUILT.t_s"
+    worst: "long (a lower floor); the as-built 100 us is the reference used"
+  spur_limit_dbm:
+    what: "spur criterion: open in limits.yaml; its formula evaluated (the reference floor) is a reference, not a limit"
+    kind: placeholder
+    unit: dBm
+    typ: -129.3
+    lo: -139.3
+    hi: -129.3
+    source: "analysis/targets/limits.yaml spur_limit_dbm (open; the formula kT0 + NF + 10 log10(1/T)); compare.json reference.floor_dbm"
+    code: "compare:reference.floor_dbm"
+    worst: "the lower floor (1 ms ramp) is the low end"
+  output_rate_hz:
+    what: "output sample rate after decimation (where a tone above the IF band folds)"
+    kind: factor
+    unit: Hz
+    typ: 5000000
+    lo: 5000000
+    hi: 5000000
+    source: "analysis/targets/limits.yaml output_rate_hz (REQ-03)"
+    code: "limits:output_rate_hz"
+    worst: "fixed; no credit for the decimation filter (a bound)"
+# Each headline and the combination that forms its worst case (survey.py `search` evaluates every combination of the rows the
+# effect depends on and keeps the largest level at the antenna port; sim/survey.json rows.<id>.corner names it).
+headlines:
+  tune_spur: "the record (deep_dives.py): trace_l_nh_per_mm at analysis 31's 0.7 nH/mm (swept 0.10 to 0.90 beside it) and fsw_hz searched (the node's resonance on a tone), esr_ohm and the 12 V capacitors searched, the three buck loads (buck_load_*_a) at typical and at maximum, converter_phase hi, tps7a49 read, tlv172_psrr_shift_db hi, kv hi (and typ: it moves the loop), the PLL loop's |S(f)|, leak_delay_ns hi, tx_dbm hi, isolation typ; the typical at every row's typ and the largest single converter"
+  tune_spur_screen: "the survey's screen (survey.py, kept beside the record): tones of every case of paths.py (no trace inductance, fundamentals), tps7a49 read, tlv172_psrr_shift_db hi, kv hi, leak_delay_ns hi, tx_dbm hi, isolation typ, no loop"
+  vco_spur: "tones of every case at U10, push hi, leak_delay_ns hi, tx_dbm hi, isolation typ"
+  gain_block_am: "tones at U9 / U13, trf37a73_db_per_v hi, tx_dbm hi, isolation typ (no delay dependence: AM is not range-correlated)"
+  ifamp: "the record (deep_dives.py): tones at 3V3A, the LT6232 curve less its reading error and the gain-bandwidth spread, one section's whole error (no cancellation credited), the low receive and IF gains; the vendor LTspice leg as the second method"
+  adc_supply: "tones at the ADC 3V0 (psrr_hold: 0 dB at the 6.25 MHz fifth harmonic), adc_psrr_db 0, the low receive and IF gains"
