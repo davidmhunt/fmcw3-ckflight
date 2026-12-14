@@ -114,8 +114,9 @@ Reorganisation asked for by the user (2026-12-13), to be designed in the clean-u
 - **Full picture before depth.** Work that turns into a deep investigation during prototype or breadth is written
   down as a flagged item and left for the depth goal; it is not pursued on the spot.
 
-State at the reset: 32 and 31 have `cards.yaml` beside their old report sources (`deck.yaml`, `writeup.md`,
-`figures.py`), which are not yet removed; 33, 34 and 35 are on the old flow; ana-06, ana-07 and ana-08 stay paused and
+State at the reset: 32 has a checked `cards.yaml` (the style the user accepted). 31 has a first `cards.yaml` whose
+independent check found 13 open points (listed in `reports/temp/format_trial/PROGRESS.md`); the user stopped that rework
+and will use 31 as the prototype. Both keep their old report sources (`deck.yaml`, `writeup.md`, `figures.py`); 33, 34 and 35 are on the old flow; ana-06, ana-07 and ana-08 stay paused and
 will be re-planned under the breadth and depth goals. The working record of the format rework is
 `reports/temp/format_trial/PROGRESS.md` (untracked).
 
