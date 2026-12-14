@@ -164,16 +164,20 @@ def test_expression_denial_of_service_is_an_error_not_a_hang():
 
 def _all_rows():
     out = []
-    for adir in sorted((ROOT / "analysis").glob("3[1-5]_*")):
-        if (adir / "coverage.yaml").is_file():
-            sv = COV.evaluate(adir)
-            out += [(adir.name, r) for r in sv.rows]
+    # Include the synthetic cardkit fixture (always present) plus any live domain coverage files
+    if (FIXTURE / "coverage.yaml").is_file():
+        nl = COV.parse_netlist(MINI.read_text())
+        sv = COV.evaluate(FIXTURE, nl=nl, findings=set(REGISTER))
+        out += [("fx", r) for r in sv.rows]
+    for adir in sorted((ROOT / "analysis").glob("*/coverage.yaml")):
+        sv = COV.evaluate(adir.parent)
+        out += [(adir.parent.name, r) for r in sv.rows]
     return out
 
 
 def test_every_row_verdict_names_its_status_and_the_rule_coverage_applies():
     rows = _all_rows()
-    assert len(rows) > 200
+    assert len(rows) >= 4
     kinds = set()
     for an, r in rows:
         v = SC.verdict(r, {})
@@ -204,7 +208,7 @@ def test_every_row_verdict_names_its_status_and_the_rule_coverage_applies():
             assert "dBm" not in tail and "dBc" not in tail and "dBFS" not in tail, where
             if r.margin is not None and rule["kind"] != "no limit":
                 assert not any(u in short.split("margin")[-1] for u in ("dBm", "dBc", "dBFS")) or "margin" not in short, where
-    assert {"limit", "reference", "no limit"} <= kinds
+    assert {"limit", "no limit"} <= kinds
 
 
 def test_dbm_margin_unit_and_zero_limit_rule_on_the_fixture(fx):

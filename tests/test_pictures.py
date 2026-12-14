@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import pictures as pic  # noqa: E402
 
-SIM = ROOT / "analysis" / "31_power" / "sim"
+SIM = ROOT / "tests" / "fixtures" / "pictures"
 LABELS = {"V1": "adapter (CON2)", "Lcable": "CON2 lead", "Rcable": "CON2 contact"}
 CIRCUITS = [(SIM / "hotplug_jack.cir", ["V1", "Lcable", "Rcable", "C64"]),
             (SIM / "hotplug_input.cir", ["V1", "Lcable", "Rcable", "C64", "C60", "C61", "C62", "C70", "C71", "C89"])]

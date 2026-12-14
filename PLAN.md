@@ -172,7 +172,7 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
 - [x] **`spec/` & `analysis/_shared/`:**
   - Move `analysis/targets/{default,limits}.yaml` → `spec/{targets,limits}.yaml` (`board_quantity: 4`), `30_requirements/findings_register.yaml` → `spec/findings.yaml`, `30_requirements/regulatory.md` → `spec/regulatory.md`, tracked `.coe` files (`fir20.coe`, `fir_hpf_400khz_gain16.coe`) + `cb7f097` metadata → `spec/firmware/`, and `30_requirements/render_findings.py` → `tools/render_findings.py`.
   - Promote `31_power/netlist.py` → `analysis/_shared/netlist.py`; create `analysis/_shared/handover/` placeholder scaffold; repoint `tools/coverage.py`, `tools/cardkit/schema.py`, `tools/targets.py`, `tools/limits.py`, `tools/new_analysis.py`.
-- [ ] **Archive old tree & retired tests:**
+- [x] **Archive old tree & retired tests:**
   - `git mv` old `analysis/{00..35}` → `archive/analysis/` and the **30** retired/1-RX/old-flow test files (19 archive + 11 retire; keeping `test_build_report.py` and `test_deck_standard.py`) → `archive/tests/`.
   - Configure `pyproject.toml` (`testpaths = ["tests", "analysis"]`, `addopts = "-m 'not sim'"`, excluding `archive/` and `build/`); move superseded plans, audits, and old review checklist into `docs/history/` (keeping `docs/design-review-decks.md` live for parts decks).
 - [ ] **Guards & Pillar 1 polish:**
