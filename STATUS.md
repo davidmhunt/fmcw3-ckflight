@@ -71,12 +71,15 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 
 1. **par-20, par-21** (awaiting your review; schematic baseline, then the stock check, routes, purchase list and
    parts reports). The schematics are frozen after that until a change pass.
-2. **ana-06** (clock and PLL), **ana-07** (FPGA I/O) and **ana-08** (spurs) are **paused by you (2026-12-13)**
-   until the report format is reworked so that every evaluation can be audited (circuit diagram, what was done
-   and why, charts, why the verdict); you are defining the format with a trial in `reports/temp/format_trial`.
-   ana-04 and ana-05 are done (audited 2026-12-12/13). When the format is set the three run in that order,
-   each opening with a survey, with the PLL programming caveat of ana-05 (cycle-slip reduction at a 40 MHz phase
-   detector, to be confirmed) going to ana-06; then **ana-11** (archive the
+2. **Reset of the analysis approach (you, 2026-12-13; `PLAN.md`, "Reset of the analysis approach").** The report
+   format is now evidence cards (`tools/cardkit/`; built pages in `reports/cards/<analysis>/`); 32 and 31 were moved
+   to it, and each move's independent check found errors in the analysis itself, which were corrected. Next, in
+   order: a repo clean-up done with you (the agent proposes keep / archive / remove lists), a prototype vertical
+   slice accepted by you, a **breadth** goal (survey every subject, flag only), then a **depth** goal (probe what
+   was flagged). **ana-06**, **ana-07** and **ana-08** stay paused and will be re-planned under those goals; the
+   PLL notes carried in from ana-03 and ana-05 are in `docs/directives/ana-06.md`. 33, 34 and 35 are still on the
+   old report flow. Before the reset the order was ana-06, 07, 08,
+   then **ana-11** (archive the
    superseded analyses), which stops for your acceptance. One analysis per subsystem, 2-RX only, at the cold and hot ends of the
    required ambient (0 and 70 C, the -40 and 85 C goal reported too), with a temperature audit of
    every fitted part in ana-01. ana-02 step 6 sizes the carried-over sequencing fixes (F3a, F4e,

@@ -1,6 +1,6 @@
 # fmcw3-ckflight plan
 
-**As of 2026-12-08** (the `analysis` rows and the findings count updated 2026-12-13). The current plan of record. It replaces `docs/references/pcb-review-plan.md`
+**As of 2026-12-13** (reset of the analysis approach recorded; the phases below date from 2026-12-08, the `analysis` rows and the findings count from 2026-12-13). The current plan of record. It replaces `docs/references/pcb-review-plan.md`
 (the original 7-phase plan of 2026-11-18). That file stays unchanged as the historical starting
 point. This page records what the plan is now, after the decisions made since then.
 
@@ -70,6 +70,42 @@ Both boards use KiCad 10, JLC fabrication and assembly, and SMAs hand-soldered b
 through JLC global sourcing from DigiKey stock, ordered early so they are on hand for assembly. A
 part is replaced only when neither has it or the design needs the change. par-21 reports every
 line by route and keeps the purchase list.
+
+## Reset of the analysis approach (decided 2026-12-13; to be planned)
+
+The report format was reworked into evidence cards (`tools/cardkit/`, `docs/cardkit.md`: one `cards.yaml` per
+analysis gives the audit page, the deck and the report, with every number read from recorded data). Analyses 32 and 31
+were moved to it on 2026-12-13. Each move's independent check found errors in the analysis underneath (limits, corner
+labels, numbers from another board or case set, a model's range limit recorded as a result), not only in the pages. The
+user therefore resets the approach. This section is the record of that decision; the goals and directives are not
+written yet, and the phases below and `docs/directives/ana-06..08` describe the plan before the reset.
+
+Order from here:
+
+1. **Repo clean-up, done with the user.** Remove or archive stale and one-off reports and analyses and set up the
+   organisation the finished work will have. The agent proposes a list (each analysis folder, report, doc and tool:
+   keep, archive or remove, and what still reads it); the user decides. Some superseded folders (11, 12) are still
+   inputs to current analyses, so those dependencies are untangled first.
+2. **Prototype.** One vertical slice of one subsystem, from survey through one deep dive to rendered cards, accepted by
+   the user before anything fans out. It fixes the schema, the organisation and the review rubric. The 32 cards the user
+   saw on 2026-12-13 are the starting point.
+3. **Breadth** (its own goal). Directives that survey every analysis subject and give a complete, organised picture:
+   every part, rail, net and interface evaluated at survey depth, with the items needing more work flagged and not
+   pursued.
+4. **Depth** (its own goal). Probes the areas the breadth goal flagged.
+
+Points agreed for the planning (2026-12-13):
+
+- The breadth result gets an independent check before the depth goal starts, since depth work is chosen from it.
+- A breadth row is shallow but auditable: its limit with datasheet and page, the case its worst value comes from, and
+  the model's validity range (a value at the model's edge is shown as "at least", never as the result).
+- Engineering data (`coverage.yaml`, `sim/*.json`, circuits, tests) and presentation (`cards.yaml`) stay separate; a
+  format change is made once in the generator.
+
+State at the reset: 32 and 31 have `cards.yaml` beside their old report sources (`deck.yaml`, `writeup.md`,
+`figures.py`), which are not yet removed; 33, 34 and 35 are on the old flow; ana-06, ana-07 and ana-08 stay paused and
+will be re-planned under the breadth and depth goals. The working record of the format rework is
+`reports/temp/format_trial/PROGRESS.md` (untracked).
 
 ## Order of work
 
