@@ -1,5 +1,5 @@
 # build: Layout once per board on the resized outline, post-layout checks, ordering BOMs and fab packages
-Status: proposed
+Status: blocked: par-19
 Base: friday/analysis
 Land: pr
 
