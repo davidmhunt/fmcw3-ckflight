@@ -174,14 +174,14 @@ def evaluate(row: dict, boards: int, spares: dict, jlc, dk, inv: dict, watch: li
 
     `jlc(lcsc) -> {'stock','library','price'} | None`; `dk(mpn_or_pn, need) -> dict | None`
     (keys stock, unit_price, pn, lifecycle, lead_weeks, checked; None when not answered);
-    `inv` {lcsc: qty held in the JLC library}; `spares` {(board, mpn): n}."""
+    `inv` {lcsc: qty held in the JLC library}, or `held_lookup(...)`; `spares` {(board, mpn): n}."""
     refs = fp.split_refs(row["refs"])
     mpn = row["chosen_mpn"].strip()
     lcsc = row["lcsc"].strip()
     n_spare = spares.get((row["board"], mpn), 0)
     need, buy = need_qty(len(refs), boards), buy_qty(len(refs), boards, n_spare)
     j = jlc(lcsc) if lcsc else None
-    held = inv.get(lcsc, 0) if lcsc else 0
+    held = inv(lcsc, mpn) if callable(inv) else (inv.get(lcsc, 0) if lcsc else 0)
     jstock = (j["stock"] if j else 0) + held
     out = dict.fromkeys(COLS, "")
     out.update(board=row["board"], refs=row["refs"], role=row["role"], mpn=mpn, lcsc=lcsc,
@@ -219,6 +219,18 @@ def evaluate(row: dict, boards: int, spares: dict, jlc, dk, inv: dict, watch: li
             notes.append("no candidate in parts/watch.csv")
     out["note"] = "; ".join(notes)
     return out
+
+
+def held_lookup(inventory: list[dict]):
+    """`held(lcsc, mpn)`: what parts/inventory.csv holds or has on order for a line. A row counts
+    when its LCSC number is the line's, or its MPN is the line's (global-sourcing parts have no
+    LCSC number in final_parts.csv, or one JLC assigned at order time). Each row counts once."""
+    def held(lcsc: str, mpn: str) -> int:
+        m = clean_mpn(mpn) or mpn
+        return sum(int(r["qty"]) for r in inventory
+                   if (lcsc and r.get("lcsc", "").strip() == lcsc)
+                   or (m and (clean_mpn(r.get("mpn", "")) or r.get("mpn", "").strip()) == m))
+    return held
 
 
 def sort_key(rec: dict):
@@ -410,6 +422,180 @@ def update_doc(path: Path, block: str) -> None:
     path.write_text(text[:a] + block + text[b + len(DOC_END):])
 
 
+# ---------------------------------------------------------------- order pack
+
+# Every line the user has to buy before the assembly order, one file per place it is bought:
+#   jlc_global_sourcing.csv   route global-sourcing: JLC does not stock enough; JLC buys it from a
+#                             distributor (upload under Parts Manager > Global Sourcing)
+#   jlc_prebuy.csv            route jlc-stock but JLC's own stock is low (under THIN_FACTOR x what
+#                             is bought): buy it into the JLC parts library now, by LCSC number
+#   digikey.csv               route digikey-direct: bought from DigiKey by the user (hand-soldered)
+# needs-replacement lines cannot be ordered: they are listed in order_summary.md as blockers.
+# Everything else (jlc-stock with ample stock) is bought with the assembly order.
+
+ORDERS = ("jlc_global_sourcing", "jlc_prebuy", "digikey")
+ORDER_COLS = {
+    "jlc_global_sourcing": ["Quantity", "Manufacturer Part Number", "Manufacturer", "Description",
+                            "Designator", "Digi-Key Part Number"],
+    "jlc_prebuy": ["LCSC Part Number", "Quantity", "Manufacturer Part Number", "Manufacturer",
+                   "Description", "Designator"],
+    "digikey": ["Digi-Key Part Number", "Manufacturer Part Number", "Quantity", "Customer Reference"],
+}
+ORDER_TITLES = {"jlc_global_sourcing": "JLC global sourcing (JLC does not stock enough)",
+                "jlc_prebuy": f"JLC parts library pre-buy (JLC stock under {THIN_FACTOR} x the quantity)",
+                "digikey": "DigiKey, bought by the user (hand-soldered)"}
+
+
+def order_for(p: dict) -> str | None:
+    """The order file a purchase-list row goes in, or None (bought with the assembly order, or not
+    orderable). jlc_db_stock is JLC's own stock, what the user holds left out."""
+    if p["route"] == "global-sourcing":
+        return "jlc_global_sourcing"
+    if p["route"] == "digikey-direct":
+        return "digikey"
+    if p["route"] == "jlc-stock" and int(p["jlc_db_stock"]) < THIN_FACTOR * int(p["buy_qty"]):
+        return "jlc_prebuy"
+    return None
+
+
+def order_pack(rows: list[dict], manufacturers: dict | None = None) -> dict[str, list[dict]]:
+    """Purchase-list rows -> {order: [file rows]}. `manufacturers` maps (board, refs) to the
+    manufacturer in final_parts.csv (JLC global sourcing asks for it)."""
+    mf = manufacturers or {}
+    pack: dict[str, list[dict]] = {k: [] for k in ORDERS}
+    for p in rows:
+        o = order_for(p)
+        if o is None:
+            continue
+        refs = p["refs"].replace(";", ",")
+        mfr = mf.get((p["board"], p["refs"]), "")
+        mpn = clean_mpn(p["mpn"]) or p["mpn"]
+        if o == "jlc_global_sourcing":
+            rec = {"Quantity": p["buy_qty"], "Manufacturer Part Number": mpn, "Manufacturer": mfr,
+                   "Description": p["role"], "Designator": refs, "Digi-Key Part Number": p.get("dk_pn", "")}
+        elif o == "jlc_prebuy":
+            rec = {"LCSC Part Number": p["lcsc"], "Quantity": p["buy_qty"],
+                   "Manufacturer Part Number": mpn, "Manufacturer": mfr, "Description": p["role"],
+                   "Designator": refs}
+        else:
+            rec = {"Digi-Key Part Number": p.get("dk_pn", ""), "Manufacturer Part Number": mpn,
+                   "Quantity": p["buy_qty"], "Customer Reference": refs}
+        pack[o].append(rec)
+    return pack
+
+
+def check_order_pack(routes: list[dict], pack: dict[str, list[dict]]) -> list[str]:
+    """Problems of an order pack against the routes it came from (empty: the pack is complete):
+    every line to buy that belongs in an order is in exactly that order with need + spares - held;
+    each file row has what its site needs (MPN and manufacturer; LCSC number; a part number);
+    a global-sourcing quantity does not exceed the DigiKey stock; no ref is in two rows."""
+    problems: list[str] = []
+    by_refs = {r["refs"].replace(";", ","): r for r in routes}
+    want = {}
+    for p in purchase_list(routes):  # the same rule as order_pack, recomputed from the routes
+        o = order_for(p)
+        if o:
+            want[(o, p["refs"].replace(";", ","))] = int(p["buy_qty"])
+    got = {}
+    refs_seen: list[str] = []
+    for o, recs in pack.items():
+        for rec in recs:
+            key = rec.get("Designator") or rec.get("Customer Reference")
+            got[(o, key)] = int(rec["Quantity"])
+            refs_seen += key.split(",")
+            if o == "jlc_global_sourcing" and not (rec["Manufacturer Part Number"] and rec["Manufacturer"]):
+                problems.append(f"{o} {key}: no manufacturer part number or manufacturer")
+            if o == "jlc_prebuy" and not rec["LCSC Part Number"]:
+                problems.append(f"{o} {key}: no LCSC number")
+            if o == "digikey" and not (rec["Digi-Key Part Number"] or rec["Manufacturer Part Number"]):
+                problems.append(f"{o} {key}: no part number")
+            r = by_refs.get(key)
+            if o == "jlc_global_sourcing" and r and r["dk_stock"] != "" and int(rec["Quantity"]) > int(r["dk_stock"]):
+                problems.append(f"{o} {key}: quantity {rec['Quantity']} over DigiKey stock {r['dk_stock']}")
+    for k in sorted(set(want) | set(got)):
+        if k not in got:
+            problems.append(f"{k[0]} {k[1]}: missing (should buy {want[k]})")
+        elif k not in want:
+            problems.append(f"{k[0]} {k[1]}: not a line to buy in that order")
+        elif got[k] != want[k]:
+            problems.append(f"{k[0]} {k[1]}: quantity {got[k]}, should be {want[k]}")
+    dup = sorted({x for x in refs_seen if refs_seen.count(x) > 1})
+    if dup:
+        problems.append(f"refs in more than one order row: {', '.join(dup)}")
+    return problems
+
+
+def render_order_summary(routes: list[dict], rows: list[dict], pack: dict, problems: list[str],
+                         command: str) -> str:
+    checked = sorted({r["dk_checked"] for r in routes if r["dk_checked"]})
+    boards = routes[0]["boards"] if routes else ""
+    dbdate = routes[0]["jlc_db_date"] if routes else ""
+    byref = {p["refs"].replace(";", ","): p for p in rows}
+    L = [f"# Order pack: 2-RX, {boards} boards", "",
+         f"Generated by `{command}` on {dt.date.today().isoformat()}. JLC parts database of {dbdate}"
+         + (f"; DigiKey answers of {checked[0]} to {checked[-1]}" if checked else "")
+         + ". Quantities are refs per board x boards + `parts/spares.csv` - `parts/inventory.csv`. "
+         "The JLC database is a daily snapshot: check each JLC line on the JLC site before ordering.", ""]
+    for o in ORDERS:
+        recs = pack[o]
+        L += [f"## {ORDER_TITLES[o]}: `{o}.csv`", ""]
+        if not recs:
+            L += ["Nothing to buy.", ""]
+            continue
+        L += ["| Refs | Part | LCSC | Qty | Need | Spares | Held | JLC / DigiKey stock | Unit USD | Ext USD | Risk |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
+        total = 0.0
+        for rec in recs:
+            p = byref[rec.get("Designator") or rec["Customer Reference"]]
+            total += float(p["ext_price"] or 0)
+            L.append(f"| {_refs_short(p['refs'])} | {p['mpn']} | {p['lcsc']} | {p['buy_qty']} | {p['need']} | "
+                     f"{p['spares']} | {p['held']} | {p['jlc_db_stock']} / {p['dk_stock'] or 'n/a'} | "
+                     f"{p['unit_price']} | {p['ext_price']} | {p['at_risk']} |")
+        L += ["", f"Total about {total:.2f} USD at the listed unit prices (before JLC fees and shipping).", ""]
+    blockers = [r for r in routes if r["route"] == "needs-replacement"]
+    L += ["## Cannot be ordered (needs a replacement)", ""]
+    L += [f"- {r['mpn']} {r['refs']}: JLC {r['jlc_stock']}, DigiKey {r['dk_stock'] or 'n/a'}; "
+          f"candidates: {r['candidates'] or 'none'}" for r in blockers] or ["None."]
+    held = [r for r in routes if purchase_row(r) is None]
+    L += ["", "## Already held in full (`parts/inventory.csv`)", ""]
+    L += [f"- {r['mpn']} {r['refs']}: held {r['held']} for {r['buy_qty']}" for r in held] or ["None."]
+    rest = sum(1 for p in rows if order_for(p) is None and p["route"] == "jlc-stock")
+    L += ["", f"## Bought with the assembly order", "",
+          f"{rest} JLC-stock lines with stock of at least {THIN_FACTOR} x need + spares.", "",
+          "## Check", ""]
+    L += [f"- PROBLEM: {x}" for x in problems] or ["Every line to buy is in its order file with need + spares - held; no ref twice."]
+    return "\n".join(L) + "\n"
+
+
+def manufacturers(parts_path: Path = fp.PARTS) -> dict:
+    return {(r["board"], r["refs"]): r.get("manufacturer", "") for r in fp.load_parts(parts_path)}
+
+
+def new_dir(base: Path) -> Path:
+    """base/<today>, or base/<today>-2, -3 ... when that exists: never overwritten."""
+    day = dt.date.today().isoformat()
+    d, n = base / day, 2
+    while d.exists():
+        d, n = base / f"{day}-{n}", n + 1
+    return d
+
+
+def write_order_pack(routes: list[dict], base: Path, command: str, parts_path: Path = fp.PARTS) -> tuple[Path, list[str]]:
+    dk_pn = {r["refs"]: r["dk_pn"] for r in routes}
+    rows = [dict(p, dk_pn=dk_pn.get(p["refs"], "")) for p in purchase_list(routes)]
+    pack = order_pack(rows, manufacturers(parts_path))
+    problems = check_order_pack(routes, pack)
+    d = new_dir(base)
+    d.mkdir(parents=True)
+    for o in ORDERS:
+        with (d / f"{o}.csv").open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=ORDER_COLS[o])
+            w.writeheader()
+            w.writerows(pack[o])
+    (d / "order_summary.md").write_text(render_order_summary(routes, rows, pack, problems, command))
+    return d, problems
+
+
 def load_routes(path: Path) -> list[dict]:
     with Path(path).open(newline="") as fh:
         return list(csv.DictReader(fh))
@@ -434,6 +620,9 @@ def main(argv=None) -> int:
                     help="no stock check: rebuild the purchase list and its docs table from the routes file")
     ap.add_argument("--purchase", type=Path, default=None, help="default: <project>/parts/out/purchase_list.csv")
     ap.add_argument("--doc", type=Path, default=CHOICES_DOC, help="markdown file with the purchase-list markers")
+    ap.add_argument("--orders", type=Path, default=None,
+                    help="order pack folder (default: <project>/parts/out/orders; a dated subfolder per run)")
+    ap.add_argument("--no-orders", action="store_true", help="do not write the order pack")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--refresh", action="store_true", help="download the JLCPCB database again")
     g.add_argument("--offline", action="store_true", help="caches only; never touch the network")
@@ -449,7 +638,7 @@ def main(argv=None) -> int:
         print(f"{len(rows)} lines to buy, {sum(1 for p in rows if p['buy_now'])} marked buy now")
         for k in ROUTES:
             print(f"  {k:17} {t[k]['lines']:>3} lines {t[k]['units']:>5} units {t[k]['price']:>9.2f} USD")
-        return 0
+        return _orders(a, proj, routes)
     board = next((b for b, d in fp.BOARDS.items() if d == proj.dir.name), None)
     if board is None:
         print(f"error: no board in final_parts.csv for {proj.dir.name}", file=sys.stderr)
@@ -486,10 +675,7 @@ def main(argv=None) -> int:
             print(f"DigiKey keys not available, cached answers only: {e}", file=sys.stderr)
     look = dk_lookup(cache, live)
     jlc = jlc_lookup(jl.Db(db_path))
-    inv: dict[str, int] = {}
-    for r in fp.load_inventory(a.inventory):
-        if r.get("lcsc", "").strip():
-            inv[r["lcsc"].strip()] = inv.get(r["lcsc"].strip(), 0) + int(r["qty"])
+    inv = held_lookup(fp.load_inventory(a.inventory))
     spares = load_spares(a.spares)
     watch = _load_watch(a.watch, proj.parts_out / "watch.csv")
 
@@ -517,7 +703,23 @@ def main(argv=None) -> int:
     write_purchase(a.purchase or proj.parts_out / "purchase_list.csv", rows)
     update_doc(a.doc, render_doc(rows, recs))
     print(f"purchase list: {len(rows)} lines, {sum(1 for p in rows if p['buy_now'])} buy now")
-    return 0
+    return _orders(a, proj, [{k: str(v) for k, v in r.items()} for r in recs])
+
+
+def _orders(a, proj, routes: list[dict]) -> int:
+    """Writes the order pack (unless --no-orders); exit 1 when its check finds a problem."""
+    if a.no_orders:
+        return 0
+    command = "./run parts/sourcing_routes.py " + " ".join(sys.argv[1:])
+    d, problems = write_order_pack(routes, a.orders or proj.parts_out / "orders", command.strip(), a.parts)
+    try:
+        shown = d.relative_to(ROOT)
+    except ValueError:
+        shown = d
+    print(f"order pack: {shown}/ ({', '.join(f'{o}.csv' for o in ORDERS)}, order_summary.md)")
+    for p in problems:
+        print(f"  order pack PROBLEM: {p}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 def _load_watch(path: Path, results: Path | None = None) -> list[dict]:

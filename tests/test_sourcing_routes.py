@@ -269,11 +269,17 @@ def test_every_line_carries_the_date_of_its_stock():
 
 
 def test_inventory_held_is_what_inventory_csv_says():
-    held: dict[str, int] = {}
-    for r in fp.load_inventory():
-        held[r["lcsc"]] = held.get(r["lcsc"], 0) + int(r["qty"])
+    held = sr.held_lookup(fp.load_inventory())
     for r in committed():
-        assert int(r["held"] or 0) == held.get(r["lcsc"], 0) if r["lcsc"] else not r["held"]
+        assert int(r["held"] or 0) == held(r["lcsc"], r["mpn"]), r["refs"]
+
+
+def test_held_matches_by_lcsc_or_mpn_and_counts_each_row_once():
+    held = sr.held_lookup([{"mpn": "A", "lcsc": "C1", "qty": "3"}, {"mpn": "A", "lcsc": "", "qty": "2"},
+                           {"mpn": "B (x)", "lcsc": "C9", "qty": "5"}, {"mpn": "Z", "lcsc": "C7", "qty": "1"}])
+    assert held("C1", "A") == 5          # one by LCSC and MPN, one by MPN only
+    assert held("", "B") == 5            # no LCSC on the line: matched by MPN
+    assert held("C7", "Y") == 1 and held("", "Q") == 0
 
 
 # ---------------------------------------------------------------- the purchase list
@@ -342,7 +348,77 @@ def test_purchase_list_extended_prices_and_totals_recompute():
 
 def test_purchase_list_marks_the_urgent_lines():
     now = {p["mpn"] for p in purchase_committed() if p["buy_now"]}
-    assert {"HMC431LP4E", "LTC2292IUP#PBF", "PL133-37TI-R", "ADL5802ACPZ-R7", "5400BL15B0050001E"} <= now
+    held_in_full = {r["mpn"] for r in committed() if sr.purchase_row(r) is None}
+    for mpn in ("HMC431LP4E", "LTC2292IUP#PBF", "PL133-37TI-R", "ADL5802ACPZ-R7", "5400BL15B0050001E"):
+        assert mpn in now or mpn in held_in_full, mpn   # urgent until bought
     for p in purchase_committed():
         if p["route"] == "global-sourcing":
             assert p["buy_now"], p["refs"]
+
+
+# ---------------------------------------------------------------- the order pack
+
+def prow(**kw):
+    base = rrow(**kw)
+    return sr.purchase_row(base)
+
+
+def test_order_for_each_route():
+    assert sr.order_for(prow(route="global-sourcing", jlc_stock=0, dk_stock=50)) == "jlc_global_sourcing"
+    assert sr.order_for(prow(route="digikey-direct", jlc_stock=0)) == "digikey"
+    assert sr.order_for(prow(jlc_stock=14, buy_qty=3)) == "jlc_prebuy"        # 14 < 5 x 3
+    assert sr.order_for(prow(jlc_stock=15, buy_qty=3)) is None                # with the assembly order
+    assert sr.order_for(prow(route="needs-replacement", jlc_stock=0)) is None
+
+
+def test_prebuy_compares_jlc_own_stock_with_what_is_bought():
+    # held 3 of buy 4: JLC's own stock 2 against 5 x 1 to buy
+    p = prow(held=3, buy_qty=4, jlc_stock=5)
+    assert (p["buy_qty"], p["jlc_db_stock"], sr.order_for(p)) == (1, 2, "jlc_prebuy")
+
+
+def fixture_routes():
+    return [rrow(refs="A", route="global-sourcing", jlc_stock=0, dk_stock=50, mpn="GS", lcsc=""),
+            rrow(refs="B;C", jlc_stock=10, buy_qty=8, need=8, mpn="THIN", lcsc="C9"),
+            rrow(refs="D", route="digikey-direct", jlc_stock=0, dk_stock=99, dk_pn="D-ND", mpn="SMA"),
+            rrow(refs="E", mpn="PLENTY")]
+
+
+def test_order_pack_puts_each_line_in_its_file():
+    routes = fixture_routes()
+    pns = {r["refs"]: r["dk_pn"] for r in routes}
+    rows = [dict(p, dk_pn=pns[p["refs"]]) for p in sr.purchase_list(routes)]
+    pack = sr.order_pack(rows, {("2rx", "A"): "Maker", ("2rx", "B;C"): "Maker2"})
+    assert [(r["Designator"], r["Digi-Key Part Number"]) for r in pack["jlc_global_sourcing"]] == [("A", "")]
+    assert pack["jlc_prebuy"] == [{"LCSC Part Number": "C9", "Quantity": 8, "Manufacturer Part Number": "THIN",
+                                   "Manufacturer": "Maker2", "Description": "r", "Designator": "B,C"}]
+    assert pack["digikey"][0]["Digi-Key Part Number"] == "D-ND"
+    assert sr.check_order_pack(routes, pack) == []
+
+
+def test_check_order_pack_finds_missing_wrong_and_incomplete_rows():
+    routes = fixture_routes()
+    pack = sr.order_pack(sr.purchase_list(routes), {("2rx", "A"): "Maker"})
+    pack["jlc_prebuy"][0]["Quantity"] = 7
+    pack["digikey"] = []
+    pack["jlc_global_sourcing"][0]["Quantity"] = 60
+    probs = sr.check_order_pack(routes, pack)
+    assert any("B,C: quantity 7, should be 8" in p for p in probs)
+    assert any("digikey D: missing" in p for p in probs)
+    assert any("over DigiKey stock 50" in p for p in probs)
+    pack = sr.order_pack(sr.purchase_list(routes), {})
+    assert any("no manufacturer part number or manufacturer" in p for p in sr.check_order_pack(routes, pack))
+
+
+def test_the_latest_committed_order_pack_matches_the_routes():
+    base = ROOT / "parts" / "out" / "orders"
+    if not base.is_dir():
+        pytest.skip("no order pack written yet")
+    latest = max(base.iterdir(), key=lambda d: d.stat().st_mtime)
+    pack = {}
+    for o in sr.ORDERS:
+        with (latest / f"{o}.csv").open(newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        assert not rows or list(rows[0]) == sr.ORDER_COLS[o]
+        pack[o] = rows
+    assert sr.check_order_pack(committed(), pack) == []

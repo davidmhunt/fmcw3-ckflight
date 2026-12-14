@@ -1,0 +1,47 @@
+{
+  "jlc_database_date": "2026-12-14",
+  "digikey": "cache only",
+  "boards": 4,
+  "spares": 2,
+  "lines": 194,
+  "counts": {
+    "cannot-build": 4,
+    "no-spare": 1,
+    "low-margin": 4,
+    "unknown": 1,
+    "ok": 174,
+    "no part": 10
+  },
+  "counts_by_board": {
+    "1rx": {
+      "cannot-build": 3,
+      "low-margin": 2,
+      "unknown": 1,
+      "ok": 92,
+      "no part": 5
+    },
+    "2rx": {
+      "cannot-build": 1,
+      "no-spare": 1,
+      "low-margin": 2,
+      "ok": 82,
+      "no part": 5
+    }
+  },
+  "cannot_build": 4,
+  "no_spare": 1,
+  "low_margin": 4,
+  "unknown": 1,
+  "ok": 174,
+  "shared_parts": 78,
+  "shared_counts": {
+    "cannot-build": 1,
+    "low-margin": 2,
+    "ok": 75
+  },
+  "shared_low": 3,
+  "previous_snapshot": "2026-12-08",
+  "changes_since_previous": 63,
+  "lag_note": "The JLC database is a daily snapshot that can lag the live site: check every flagged JLC line on the JLC page (pre-order status is not in the database).",
+  "snapshot": "2026-12-14"
+}

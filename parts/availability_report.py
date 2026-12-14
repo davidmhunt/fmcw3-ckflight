@@ -142,8 +142,8 @@ def check_inputs(rows: list[dict], inventory: list[dict]) -> list[str]:
                 raise ValueError
         except ValueError:
             problems.append(f"inventory.csv line {i}: qty {r.get('qty')!r} is not a whole number")
-        if not r.get("lcsc", "").strip():
-            problems.append(f"inventory.csv line {i}: no lcsc")
+        if not r.get("lcsc", "").strip() and not r.get("mpn", "").strip():
+            problems.append(f"inventory.csv line {i}: no lcsc and no mpn")
     for i, r in enumerate(rows, start=2):
         where = f"final_parts.csv line {i} ({r['board']} {r['refs'][:30]})"
         for col, allowed in (("board", set(fp.BOARDS)), ("route", fp.ROUTES), ("fitted", fp.FITTED)):

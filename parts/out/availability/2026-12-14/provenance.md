@@ -1,0 +1,7 @@
+- command: parts/availability_report.py --boards 4 --offline
+- snapshot: 2026-12-14
+- JLC database file date: 2026-12-14 (daily snapshot, can lag the live site)
+- DigiKey: cache only
+- boards: 4, spares: 2 per non-Basic line
+- previous snapshot: 2026-12-08
+- The JLC database is a daily snapshot that can lag the live site: check every flagged JLC line on the JLC page (pre-order status is not in the database).

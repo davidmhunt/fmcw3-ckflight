@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-13.** A hand-kept overview across every goal and directive: where we
+**As of 2026-12-14.** A hand-kept overview across every goal and directive: where we
 are, what is waiting on whom, and what comes next. Live directive states come from
 `friday status`; the change record is `docs/board-changes.md`; part choices and the purchase list
 are `docs/par-03-choices.md`. The plan itself (order of work, gates, scope) is `PLAN.md`. This
@@ -47,11 +47,12 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
    - par-21: the sourcing report by route for the 2-RX (in JLC stock, buy now, purchase list).
    - ana-09 and ana-11 remain awaiting your review (the design review and the archive of superseded analyses).
    - The report format for the analyses (the trial in `reports/temp/format_trial`): ana-06 to ana-08 wait for it.
-2. **Purchases** (list of 2026-12-03 in `docs/par-03-choices.md`, bottom; stock from the check of
-   2026-12-03 03:32). Buy now: HMC431LP4E (JLC is the only source), and through JLC global
-   sourcing the LTC2292IUP#PBF, the Johanson baluns, the ADL5802 for the 2-RX and the
-   PL133-37TI-R; the SMAs from DigiKey. par-21 reads what is already bought from your JLC library
-   export of 2026-12-08, so `parts/inventory.csv` no longer waits on you.
+2. **Purchases, 4 boards (ordered 2026-12-14)**: through JLC global sourcing (order
+   COB202612150136857, estimated 2027-01-07) 17 baluns, 4 LTC2292, 3 ADL5802 (6 with the 3 held),
+   4 PJ-102AH, 6 PL133-37TI-R; into the JLC library 4 HMC431LP4E and 8 MLG1005S0N6BT000 (complete);
+   1 LT6232CGN#PBF on JLC pre-order, **awaiting quote**. All in `parts/inventory.csv`. **Left to buy**: 15
+   CONSMA003.062 SMAs from DigiKey. The order pack (`./run parts/sourcing_routes.py --boards 4`,
+   `parts/out/orders/<date>/`) lists what is left; `PLAN.md` and the target set still say 3 boards.
 3. **Still yours**: the regulatory position for 5.60-5.90 GHz at 24.4 dBm, the antennas (gain,
    spacing, beamwidth), the range and the chirp (your link budget).
 4. **Decisions the analyses of 2026-12-13 leave you** (each a finding in `docs/findings.md` with its options; none

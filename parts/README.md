@@ -89,6 +89,7 @@ What `JLC can place now` means for the par-09 route of that part:
 | File | What |
 |------|------|
 | `availability_report.py` | The repeatable both-board availability check (above). |
+| `sourcing_routes.py` | Route of every 2-RX line, the purchase list and the order pack `out/orders/<date>/` (JLC global-sourcing upload, JLC library pre-buy, DigiKey list, summary with its check); see `MANUAL.md`. |
 | `bom.py` | The command above. |
 | `check_digikey.py`, `check_jlc.py` | The two sources: importable, each with a quick CLI (`--boards`, `--spares`, `--limit`; `check_jlc.py` also `--refresh`, `--offline`). |
 | `out/bom.csv` | Grouped BOM: `class, refs, qty, value, footprint, MPN, Manufacturer, LCSC, DigiKey PN`. |

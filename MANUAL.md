@@ -563,7 +563,18 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   the only source and holds under 5 x need plus spares; lines already bought in full are left
   out) and regenerates the table between the purchase-list markers of
   `docs/par-03-choices.md`, with totals per route. `--purchase-only` rebuilds just those two from
-  the existing `parts/out/routes.csv`, offline, with no stock check.
+  the existing `parts/out/routes.csv`, offline, with no stock check. Both also write the **order
+  pack**, a new dated folder `parts/out/orders/<YYYY-MM-DD>/` (`-2` if run again that day; never
+  overwritten; `--orders DIR` elsewhere, `--no-orders` to skip): `jlc_global_sourcing.csv` (the
+  global-sourcing lines, ready to upload to JLC global sourcing: quantity, MPN, manufacturer, and the
+  DigiKey part number to cross-check each line),
+  `jlc_prebuy.csv` (JLC-stock lines whose JLC stock is under 5 x the quantity to buy: buy them into
+  your JLC parts library now, by LCSC number), `digikey.csv` (the hand-soldered lines, DigiKey
+  part numbers) and `order_summary.md` (every line with need, spares, held, stock and price, the
+  lines that cannot be ordered, the lines held in full, and the check). The check fails the run
+  (exit 1) when a line to buy is missing from its file, has the wrong quantity (need + spares -
+  held), lacks a part number or manufacturer, or a global-sourcing quantity exceeds DigiKey stock.
+  Before ordering: `./run parts/sourcing_routes.py --refresh --live --boards N`.
 - `./run parts/final_parts.py [--check] [--offline]`: checks the one parts record for both boards
   (`parts/final_parts.csv`, with `parts/inventory.csv`) and writes the tables for
   `analysis/13_parts_final`. `--check` exits 1 when a check fails, among them a changed row whose
