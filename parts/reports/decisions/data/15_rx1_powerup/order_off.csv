@@ -1,0 +1,8 @@
+Ordering,Set by,Today,1-RX,"Margin ms, worst to best",All 8 corners,Fix
+3V3A off before 3V0 off,nothing: no feed from 3V0 to 3V3A,timing,timing,+0.19 to +0.19,yes,none forces it (F2c); F2a hold-up on 3V0 adds margin only
+1V8 off before 3V0 off,nothing: no feed from 3V0 to 1V8,timing,timing,-0.58 to -0.47,no,"none forces it (F2c); F2a worsens it, see fixes"
+3V3D off before 3V0 off,nothing: no feed from 3V0 to 3V3D,timing,timing,+0.04 to +0.04,yes,none forces it (F2c); F2a hold-up on 3V0 adds margin only
+3V3D off before 1V8 off,nothing: U25 EN follows the U23 PG only after 1V8 falls,timing,timing,+0.51 to +0.62,yes,none forces it (F2c); holds in sim (F2b bleeder changes margin only)
+1V8 off before 1V0 off,nothing: no feed from 1V0 to 1V8,timing,timing,-0.84 to -0.73,no,none forces it (F2c): 1V0 holds up longest
+3V3D off before 1V0 off,nothing: no feed from 1V0 to 3V3D,timing,timing,-0.22 to -0.22,no,none forces it (F2c)
+VCCO - VCCAUX not above 2.625 V for longer than TVCCO2VCCAUX,U25 turns off when the U23 PG falls (1.44 V),timing,timing,"max 1.50 V against 2.625 V, 0 ms over",yes,none needed

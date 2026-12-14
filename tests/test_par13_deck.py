@@ -14,7 +14,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-ADIR = ROOT / "analysis/13_parts_final"
+ADIR = ROOT / "parts/reports/decisions"
 sys.path[:0] = [str(ADIR), str(ROOT / "tools")]
 deck_gen = importlib.import_module("deck_gen")
 tg = importlib.import_module("targets")

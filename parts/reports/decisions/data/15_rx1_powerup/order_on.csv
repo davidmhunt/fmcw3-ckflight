@@ -1,0 +1,9 @@
+Ordering,Set by,Today,1-RX,"Margin ms, worst to best",All 8 corners,Fix
+3V0 before 3V3A,U24 EN from 3V0 (R993),timing,design,+0.37 to +0.71,yes,none needed; no pin over the limit in any corner
+3V0 before 1V8,U23 EN from 3V0 (R996),timing,design,-0.66 to -0.18,no,none needed; 1V8 starts after the 3V0 EN fires but reaches 90 % first; 1V8 feeds no ADC pin
+3V0 before 3V3D,U25 EN from U23 PG; U23 EN from 3V0,timing,design,+0.38 to +0.72,yes,none needed; no pin over the limit in any corner
+VCCINT before VCCBRAM (both 1V0),"one rail, 1V0 (U17)",design,design,same rail,n/a,none
+1V0 before 1V8,nothing: U17 and U18 both start from 12 V,timing,timing,-2.94 to +0.55,no,"F1c supervisor on 1V0 (1 part; becomes design; sim worst +0.14 ms) or F1b RC on U23 EN (1 part, stays timing; 4.7u worst +5.74 ms)"
+1V0 before 3V3D,nothing: U17 and U18 both start from 12 V,timing,timing,-2.16 to +1.71,no,"F1c supervisor on 1V0 (1 part; becomes design; sim worst +0.26 ms) or F1b RC on U23 EN (1 part, stays timing; 4.7u worst +5.86 ms)"
+1V8 before 3V3D,U25 EN from U23 PG,design,design,+0.55 to +1.38,yes,none needed
+VCCO - VCCAUX not above 2.625 V for longer than TVCCO2VCCAUX,U25 EN from U23 PG (1V8 above 1.656 V first),design,design,"max 1.50 V against 2.625 V, 0 ms over",yes,none needed

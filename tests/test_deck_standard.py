@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DECKS = sorted(p for p in (ROOT / "analysis").glob("*/deck.yaml")
+DECKS = sorted(p for p in [*(ROOT / "analysis").glob("*/deck.yaml"), *(ROOT / "parts/reports").glob("*/deck.yaml")]
                if (yaml.safe_load(p.read_text()) or {}).get("standard") == "design-review")
 _ID = (r"\b(?:spec|ana|lay|par|rf|rx1|sim|fnd)-\d\d\b|\bREQ-\d\d\b|\bBP-\d\d\b"
        r"|\b[a-z]+_[a-z]+(?:_[a-z0-9]+)+\b|\bC\d{4,}\b|\d\d:\d\d(?::\d\d)?\s*UTC|\b\w+/\w+\.(?:py|csv|md|yaml)\b")

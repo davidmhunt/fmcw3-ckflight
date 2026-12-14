@@ -91,7 +91,15 @@ def is_archived(adir: Path) -> bool:
 
 
 def output_dir(adir: Path, out: Path) -> Path:
-    return out / "archive" if is_archived(adir) else out
+    if is_archived(adir):
+        return out / "archive"
+    try:
+        rel = adir.resolve().relative_to((REPO / "parts" / "reports").resolve())
+        if len(rel.parts) == 1:
+            return out / "parts"
+    except ValueError:
+        pass
+    return out
 
 
 def load_template(adir: Path) -> Path | None:

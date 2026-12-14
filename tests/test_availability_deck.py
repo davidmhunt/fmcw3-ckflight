@@ -13,7 +13,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-ADIR = ROOT / "analysis/14_parts_availability"
+ADIR = ROOT / "parts/reports/availability"
 sys.path[:0] = [str(ADIR), str(ROOT / "tools"), str(ROOT / "tests")]
 import avail_data as ad  # noqa: E402
 import build_report as br  # noqa: E402

@@ -500,7 +500,7 @@ def test_the_latest_committed_order_pack_matches_the_routes():
     base = ROOT / "parts" / "out" / "orders"
     if not base.is_dir():
         pytest.skip("no order pack written yet")
-    latest = max(base.iterdir(), key=lambda d: d.stat().st_mtime)
+    latest = max(base.iterdir(), key=lambda d: d.name)
     pack = {}
     for o in sr.ORDERS:
         with (latest / f"{o}.csv").open(newline="") as fh:

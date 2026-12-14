@@ -1,0 +1,3 @@
+Option,"JLC (C number, stock, USD each)","DigiKey (stock, USD, lead)",Note
+A. CONSMA003.062 (schematic),not in JLC database,"5353, 4.35, 4 wk",consign or JLC sourcing service
+B. BWSMA-KE-P001 Bat Wireless (par-09),"C496550, 84178, 0.407",not queried,"0-6 GHz, 50 ohm, 0.15 dB at 6 GHz (batwireless-bwsma-ke-p001-datasheet p.4); drawing p.6: land pattern and board-thickness fit unverified"

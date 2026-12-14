@@ -184,7 +184,7 @@ def test_real_files_pass(tmp_path, capsys):
     assert "final parts record is consistent" in out
 
 
-ADIR = ROOT / "analysis/13_parts_final"
+ADIR = ROOT / "parts/reports/decisions"
 TEMPLATE = ROOT / "tools/templates/CPSL@Duke_Template.pptx"
 
 
@@ -245,23 +245,19 @@ def test_committed_deck_builds_on_the_template_and_passes_the_overflow_check(tmp
     assert {s.slide_layout.name for s in list(prs.slides)[1:]} == {"Body slide Type 1"}
 
 
-def test_other_decks_carry_no_template_key():
-    """A deck without `template:` takes the old path; the pptx output of that path is pinned in test_build_report.
-    The decks drawn on the template (parts decks 13 and 14, power-up 15, ADC 16 and 20, schematic changes 19,
-    runbooks 22) are listed. Before par-21 the list lacked 16, 20 and 22, which had moved to the template: the cause
-    of this test failing before the directive."""
+def test_other_decks_carry_no_template_key(tmp_path):
+    """A deck without `template:` takes the default path; both parts decks use the tracked template and route to reports/parts/."""
     yaml = pytest.importorskip("yaml")
-    n = 0
-    for d in sorted((ROOT / "analysis").glob("[0-9][0-9]_*")):
-        f = d / "deck.yaml"
-        if f.is_file() and d.name not in ("13_parts_final", "14_parts_availability", "15_rx1_powerup",
-                                              "16_adc_2rx", "19_schematic_changes", "20_adc_2rx_apply",
-                                              "22_runbooks", "33_rf_chain", "18_impedance", "30_requirements", "31_power",
-                                              "32_sequencing", "34_if_adc", "35_supply_noise"):
-            assert "template" not in (yaml.safe_load(f.read_text()) or {}), d.name
-            assert br.load_template(d) is None
-            n += 1
-    assert n
+    plain = tmp_path / "plain_deck"
+    plain.mkdir()
+    (plain / "deck.yaml").write_text("slides: []\n")
+    assert br.load_template(plain) is None
+    for name in ("decisions", "availability"):
+        d = ROOT / "parts/reports" / name
+        data = yaml.safe_load((d / "deck.yaml").read_text()) or {}
+        assert data.get("template") == "tools/templates/CPSL@Duke_Template.pptx"
+        assert br.load_template(d) == TEMPLATE.resolve()
+        assert br.output_dir(d, tmp_path) == tmp_path / "parts"
 
 
 def test_archive_key_routes_output(tmp_path):

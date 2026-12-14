@@ -1,0 +1,5 @@
+Option,Frequency and mode,JLC stock,Note
+A. LMR51420YFDDCR (schematic),1.1 MHz FPWM,"8435, USD 1.226",fixed frequency at light load
+B. LMR51420Y,1.1 MHz PFM,16547,burst tones at light load
+C. LMR51420X,500 kHz PFM,2,too little stock for 9
+D. LMR51420XF,500 kHz FPWM,0,not stocked at JLC

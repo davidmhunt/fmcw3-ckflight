@@ -1,0 +1,13 @@
+Refs,Line,Recommended JLC-stocked option,Stock / need,Class,Choice key
+U30,fail,A. XC7A100T-1FTG256I  C1521781,59 / 3,drop-in,rx1-fpga
+"U26, U27",fail,"A. HHM1907B1 (TDK, 0402)  C531388",7754 / 6,footprint change,rx1-balun
+U45,fail,"B. LT6231CS8#TRPBF (C grade, SO-8), one per board  C4369556",54 / 3,footprint change,rx1-opamp
+U21,fail,"B. TPS7A2401DBVR (adjustable, 200 mA)  C2693328",10425 / 3,design change,rx1-ldo
+"P1, U15",fail,no recommendation (see rx1-sma),-,-,-
+"L5, L6, L7",fail,A. APS1040M330A (11.5 x 10 mm)  C47327250,19638 / 9,footprint change,rx1-inductor
+U3,fail,A. PAT1220-C-6DB-T5  C32951947,464 / 3,drop-in,rx1-atten
+U12,fail,A. PAT1220-C-3DB-T5 (as is)  C2654158,5 / 3,drop-in,rx1-atten
+"D1, D2, D3, D5, D6, D7",fail,A. KT-0603R red  C2286,8406815 / 18,drop-in,rx1-led
+CON2,fail,A. DC-005-A200 (Xunpu)  C720557,74631 / 3,footprint change,rx1-conn
+J2,fail,A. 2.54-2*8PPin (Boomele)  C68234,17000 / 3,footprint change,rx1-conn
+U29,thin,"A. ADL5802ACPZ-R7 (as is, order at once)  C657785",3 / 3,drop-in,rx1-mixer

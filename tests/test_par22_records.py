@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "parts")]
 import sourcing_routes as sr  # noqa: E402
 
-DECKS = ("13_parts_final", "14_parts_availability")
+DECKS = ("decisions", "availability")
 
 
 def test_both_decks_are_checked_by_the_design_review_standard():
@@ -22,7 +22,7 @@ def test_both_decks_are_checked_by_the_design_review_standard():
     names = {p.parent.name for p in checked}
     assert set(DECKS) <= names
     for d in DECKS:
-        deck = yaml.safe_load((ROOT / "analysis" / d / "deck.yaml").read_text())
+        deck = yaml.safe_load((ROOT / "parts/reports" / d / "deck.yaml").read_text())
         assert deck["standard"] == "design-review" and deck["reference"] is True
 
 

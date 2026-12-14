@@ -3,8 +3,8 @@
 
 usage: parts/final_parts.py [--check] [--parts parts/final_parts.csv]
                             [--inventory parts/inventory.csv] [--manifest datasheets/manifest.yaml]
-                            [--decisions analysis/13_parts_final/decisions.yaml]
-                            [--build analysis/13_parts_final/build] [--offline]
+                            [--decisions parts/reports/decisions/decisions.yaml]
+                            [--build parts/reports/decisions/build] [--offline]
 
 Loads parts/final_parts.csv (one row per ref group and board, `2rx` = kicad/, `1rx` = kicad-1rx/)
 and parts/inventory.csv, and checks:
@@ -25,14 +25,14 @@ and parts/inventory.csv, and checks:
   library        a `jlc-library` row has an inventory row for its `lcsc`
   columns        the required columns exist and `board`, `change`, `route`, `status`, `fitted`
                  hold only the allowed values
-  decisions      analysis/13_parts_final/decisions.yaml (the register the deck and report are built
+  decisions      parts/reports/decisions/decisions.yaml (the register the deck and report are built
                  from): every changed row (`change` not none) is in exactly one item, every ref an
                  item names has a row on that board, each item has a summary, a schematic (or the
                  reason for none) and an options or analysis slide, each follow-up its fields, and
                  every source is a manifest id with a page (data files have none) or a repo path
 
 Exit 1 on any failure. Without --check the problems are still printed but the exit is 0.
-Either way it writes CSV tables for analysis/13_parts_final/ into --build: by_route.csv,
+Either way it writes CSV tables for parts/reports/decisions/ into --build: by_route.csv,
 by_change.csv, by_status.csv, substitutions.csv (change not none), side_by_side.csv (one line per
 role with both boards' chosen part), inventory.csv. Nothing under kicad/ or kicad-1rx/ is written.
 
@@ -57,8 +57,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 PARTS = ROOT / "parts" / "final_parts.csv"
 INVENTORY = ROOT / "parts" / "inventory.csv"
 MANIFEST = ROOT / "datasheets" / "manifest.yaml"
-BUILD = ROOT / "analysis" / "13_parts_final" / "build"
-DECISIONS = ROOT / "analysis" / "13_parts_final" / "decisions.yaml"
+BUILD = ROOT / "parts" / "reports" / "decisions" / "build"
+DECISIONS = ROOT / "parts" / "reports" / "decisions" / "decisions.yaml"
 BOARDS = {"2rx": "kicad", "1rx": "kicad-1rx"}
 
 COLUMNS = ["board", "refs", "role", "original_mpn", "chosen_mpn", "manufacturer", "lcsc",
