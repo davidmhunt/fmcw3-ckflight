@@ -10,7 +10,7 @@ page links to those and does not repeat them.
 them REQ-01 to REQ-11 (band 5.60-5.90 GHz, IF band 20 kHz to 2 MHz with 3 MHz as the goal, TX power
 24.4 dBm, ambient 0 to 70 C with -40 to 85 C as the goal, 12 V +/-5 %, the board grows 10-20 mm per
 edge, 4 boards since 2026-12-14). What the board gives the user's own link budget is
-[`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 94 findings (73 open)
+[`docs/board-parameters.md`](docs/board-parameters.md) (provisional until the Step 4 `system` directive, brd-11); the 94 findings (73 open)
 are [`docs/findings.md`](docs/findings.md); the limits derived from the requirements are
 `analysis/targets/limits.yaml`.
 
@@ -21,39 +21,44 @@ holds rx1-07, rx1-06 and rx1-04, `kicad-1rx/` is frozen as it is, and all work g
 
 | Board | Project | What it is | State |
 |---|---|---|---|
-| **2-RX** | `kicad/` | The full upstream design, two receive chains, **LTC2292 ADC** (decided 2026-12-03; the AD9238 change of par-16 is undone by par-20 and kept as the fallback) | Schematic changes of par-04, par-12 and par-17 applied. par-20 (ADC back) awaits your review. The PCB is not updated; layout waits for the change pass |
+| **2-RX** | `kicad/` | The full upstream design, two receive chains, **LTC2292 ADC** (decided 2026-12-03; the AD9238 change of par-16 is undone by par-20 and kept as the fallback) | Schematic changes of par-04, par-12, par-17 and par-20 (ADC back) applied; par-20 accepted 2026-12-14. The PCB is not updated; layout waits for the change pass |
 | 1-RX | `kicad-1rx/` | Shelved 2026-12-08; frozen. Its power-sequencing fixes (F3a, F4e, the 3V0 enable order) are carried to the 2-RX through ana-02 step 6 | Schematic changes of rx1-03 and par-17 applied; nothing further planned |
 
-The plan was revised on 2026-12-03 (design, analysis and plan review of that day, then your
-decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
+You reset the plan on 2026-12-14; the old order of 2026-12-03 is superseded and the plan of record
+is `PLAN.md` (the previous one is `docs/history/PLAN-2026-12-13.md`). The work now runs in
+this order (`PLAN.md`, section 4, "Order of Work"; Steps 0-3 are interactive with you, Steps 4-5 are Friday goals):
 
-| # | Step | Goal | State | Directives |
+| # | Step | Goal / branch | State | Notes |
 |---|---|---|---|---|
-| 0 | Repo, tools, report pipeline | `foundation` | **done** (PR #1 merged) | 9/9 |
-| 1 | Parts, sourcing and the schematic baseline | `parts` | **running**, 20/22; par-16 and par-17 accepted 2026-12-08; par-20 and par-21 await your review | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
-| 2 | RF level plan and impedance, first pass | `rf-review` | **done**, 2/2 | rf-01, rf-02 accepted; reworked by ana-03 (done) and lay-04 |
-| 3 | Requirements, then one analysis per subsystem | `analysis` | **running**, 8/13 (spec-01, ana-01, ana-10, ana-02, ana-03, ana-13, ana-04, ana-05 done); approved 2026-12-03, requirements set 2026-12-08 | spec-01 accepted. **ana-01 to ana-05 are done and were audited on 2026-12-12/13 under the survey-first rule** (`docs/goals/analysis.md` Rules; record `docs/analysis-audit-2026-12-12.md`): each analysis now opens with a whole-board survey (`coverage.yaml`: every part, rail and net of its subject in one row with its method, worst case, limit and status) and then deep dives of the flagged rows; worst cases are searched on the effect judged, in the unit of its limit, with one corner table each. The current headlines, with finding ids (the register runs through P42, I14 and T7): **ana-01 power** (`31_power`, 89 rows, 32 Gap): in still air at 70 C 3 of 13 hot parts (U14, U20, U30) are over their junction limit at the typical case and all 13 at the worst case (P9, T1); the 12 V hot plug rings to 39.2 V at C64 against the 24 V jack, 13.6 to 47.2 V over the assumed cables, with no protection (P4, P22); the bucks' phase margin is 22 to 25 deg typical against 45 in a behavioural model, and at its worst corner the 1.0 V and 5.6 V load steps oscillate and the 3.8 V step does not settle in 1 ms (P18); the LD39200 stability is not shown (P36); U21 has 1.48 of 2.2 uF (P11); four rails sit outside a load's range (P14 to P17); U22, U24 and U25 have no headroom at the worst case (P10). **ana-02 sequencing** (`32_sequencing`, 53 rows, 18 Gap): 1V8 ramps in up to 59.2 ms against the FPGA's 50 ms, 18 % over (57.3 ms over 0 to 70 C; P3); the 3V3D ramp is 0.143 ms against 0.2 ms (P23); the FPGA rails fall in the wrong order at 12 V removal (1V8 4.2 ms after 1V0; P25); the PLL pins go 1.06 V above AVDD (P37) and the ADJ pins to -0.65 V (P27); U21's output stays 6.57 V over its input (P39); MUXOUT may drive the FPGA 3.51 V over VCCO (P40); U51's release margin is +5.8 mV at the rated temperature (P26, Marginal). **ana-03 RF chain** (`33_rf_chain`, 36 rows, 10 Gap): TX power 23.6 dBm typical (0.8 dB under the 24.4 dBm asked) and 7.0 dBm at the worst case (R16); the LO at the mixer is -3.3 dBm typical and -23.3 dBm at the worst case against its -10 dBm minimum (R6); the receiver tolerates 41 dB of TX-to-RX isolation typical and needs 52 dB at the worst case against the 40 dB placeholder (R4); the PLL arm of the splitter is unterminated and its impedance unpublished (R5, R10); the mixer outputs sit at 3.45 V against the 4.75 V asked (R8); PA pin 9 has no feed (R1); the antenna ports have no ESD part (R14). **ana-04 IF chain and ADC** (`34_if_adc`, 30 rows, 12 Gap): the decimator does not reject the folded band (-3.2 dB against 17.6 dB; the noise floor is 17.0 to 21.6 dB too high at 2.0 MSPS against the 5.0 asked); the TX leakage step at each ramp start reaches +32.0 dBFS at the 40 dB placeholder isolation and needs about 72.5 dB, or a firmware discard of the first samples (I9); U45 drives the converter's inputs to 3.47 V against 3.24 V (I12); U45, U8 and U39 run above their rated temperature (T2, T7); OVDD has 0.23 V of margin (I13); the FIR's output step is 2 LSBs (I14); the range is 940 m typical and 310 m worst for the 1 ms chirp (I10). **ana-05 supply noise** (`35_supply_noise`, 31 rows, 2 Gap): the tune-line spur is -38.0 dBm at the worst case at the 40 dB placeholder isolation (-38.7 to -28.0 dBm over the 12 V trace inductance 0.10 to 0.90 nH/mm), against a -129.3 dBm reference floor (P33); keying the PA puts a tone at -54.3 dBm in the IF band and peaks of 6.14 V on U22's input and 5.81 V on the PA supply (P35); VCCAUX sits at 1.949 V against 1.89 V (P16); the gain-block supply AM and the ADC and IF-amplifier supply ripple are at the floor within their uncertainties (P42, P34); the PLL programming caveat goes to ana-06. **ana-06, ana-07 and ana-08 are PAUSED by you (2026-12-13)** until the report format is reworked so that every evaluation can be audited (circuit diagram, what was done and why, charts, why the verdict); you are defining the format with a trial in `reports/temp/format_trial`. ana-09 and ana-11 remain awaiting your review. ana-13 (shared analysis kit: `tools/deckkit.py` builds decks from `analysis/NN/review.yaml`, `tools/analysis_kit.py`, `tools/new_analysis.py` scaffold, `build_report --deck-only/--no-pdf`) landed 2026-12-12 |
-| 4 | Layout, impedance and testability on today's boards | `layout-review` | proposed; refreshed while `analysis` runs; 2-RX only | lay-01 .. lay-03; lay-04 to come |
-| 5 | Change passes (schematic), iterative | `changes` | not planned; after ana-09; 2-RX only | — |
-| 6 | Layout once per board on the resized outline, checks, BOMs, fab packages | `build` | proposed as a holder; rewritten after the first change pass; 2-RX only | par-18, par-05, par-19 |
-| — | The shelved 1-RX | `rx1-shelved` | blocked by your decision of 2026-12-08 | rx1-07, rx1-06, rx1-04 |
+| 0 | Parts close-out and a clean base | `parts` (done, 23/23), `rf-review` (done, 2/2) | **in progress**: par-20, par-21 and par-22 accepted 2026-12-14; `origin/friday/parts` merged into `friday/analysis`; board quantity 4; old `PLAN.md` replaced; `stash@{1}` dropped. **Left**: one PR of `friday/analysis` into `falcon_development` (PR open, awaiting your merge) and the tag `pre-reset-2026-12-14` | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
+| 1 | Repo clean-up, `analysis/` reorganised into domains | branch `reset` | not started; after the merge | Archive the old `analysis/NN_*` tree and the retired tests |
+| 2 | Prototype slice `analysis/power/` (rail voltage, P10) | branch `reset` | not started | Two gates for you: A (breadth cards), B (the P10 deep-dive card) |
+| 3 | Settle the rules and live docs; merge `reset` | `reset` into `falcon_development` | not started | |
+| 4 | **Breadth**: one analysis per domain, every part, rail, net and interface | Friday goal `analysis-breadth` | not planned yet | brd-01 .. brd-11 (ana-06 to ana-09 and ana-11 move here: clocks brd-08, digital I/O brd-09, spurs brd-10, system and design review brd-11) |
+| 5 | **Depth**: probe what breadth flagged | Friday goal `analysis-depth` | not planned yet | You select from the ranked Depth Backlog |
+| 6 | Changes, re-check, build | `changes`, `build` | not planned; 2-RX only | `build` holds par-18, par-05 (par-19 is superseded) |
+| - | Done before the reset | `foundation` 9/9 (PR #1 merged), `analysis-audit` 1/1 | **done** | |
 
-`sim-spurs` is gone: `analysis` replaces it.
+The pre-reset goal `analysis` is **blocked: superseded** (8/13: spec-01, ana-01, ana-10, ana-02, ana-03,
+ana-13, ana-04, ana-05 done; ana-06, ana-07, ana-08, ana-09, ana-11 and par-19 are marked superseded, and their scope
+moves to PLAN.md Steps 1 and 4; par-19's runbooks become per-domain READMEs). Nothing about them waits on you any more.
+The state of its finished work follows. **ana-01 to ana-05 are done and were audited on 2026-12-12/13 under the survey-first rule** (`docs/goals/analysis.md` Rules; record `docs/analysis-audit-2026-12-12.md`): each analysis opens with a whole-board survey (`coverage.yaml`: every part, rail and net of its subject in one row with its method, worst case, limit and status) and then deep dives of the flagged rows; worst cases are searched on the effect judged, in the unit of its limit, with one corner table each. The headlines, with finding ids (the register runs through P42, I14 and T7): **ana-01 power** (`31_power`, 89 rows, 32 Gap): in still air at 70 C 3 of 13 hot parts (U14, U20, U30) are over their junction limit at the typical case and all 13 at the worst case (P9, T1); the 12 V hot plug rings to 39.2 V at C64 against the 24 V jack, 13.6 to 47.2 V over the assumed cables, with no protection (P4, P22); the bucks' phase margin is 22 to 25 deg typical against 45 in a behavioural model, and at its worst corner the 1.0 V and 5.6 V load steps oscillate and the 3.8 V step does not settle in 1 ms (P18); the LD39200 stability is not shown (P36); U21 has 1.48 of 2.2 uF (P11); four rails sit outside a load's range (P14 to P17); U22, U24 and U25 have no headroom at the worst case (P10). **ana-02 sequencing** (`32_sequencing`, 53 rows, 18 Gap): 1V8 ramps in up to 59.2 ms against the FPGA's 50 ms, 18 % over (57.3 ms over 0 to 70 C; P3); the 3V3D ramp is 0.143 ms against 0.2 ms (P23); the FPGA rails fall in the wrong order at 12 V removal (1V8 4.2 ms after 1V0; P25); the PLL pins go 1.06 V above AVDD (P37) and the ADJ pins to -0.65 V (P27); U21's output stays 6.57 V over its input (P39); MUXOUT may drive the FPGA 3.51 V over VCCO (P40); U51's release margin is +5.8 mV at the rated temperature (P26, Marginal). **ana-03 RF chain** (`33_rf_chain`, 36 rows, 10 Gap): TX power 23.6 dBm typical (0.8 dB under the 24.4 dBm asked) and 7.0 dBm at the worst case (R16); the LO at the mixer is -3.3 dBm typical and -23.3 dBm at the worst case against its -10 dBm minimum (R6); the receiver tolerates 41 dB of TX-to-RX isolation typical and needs 52 dB at the worst case against the 40 dB placeholder (R4); the PLL arm of the splitter is unterminated and its impedance unpublished (R5, R10); the mixer outputs sit at 3.45 V against the 4.75 V asked (R8); PA pin 9 has no feed (R1); the antenna ports have no ESD part (R14). **ana-04 IF chain and ADC** (`34_if_adc`, 30 rows, 12 Gap): the decimator does not reject the folded band (-3.2 dB against 17.6 dB; the noise floor is 17.0 to 21.6 dB too high at 2.0 MSPS against the 5.0 asked); the TX leakage step at each ramp start reaches +32.0 dBFS at the 40 dB placeholder isolation and needs about 72.5 dB, or a firmware discard of the first samples (I9); U45 drives the converter's inputs to 3.47 V against 3.24 V (I12); U45, U8 and U39 run above their rated temperature (T2, T7); OVDD has 0.23 V of margin (I13); the FIR's output step is 2 LSBs (I14); the range is 940 m typical and 310 m worst for the 1 ms chirp (I10). **ana-05 supply noise** (`35_supply_noise`, 31 rows, 2 Gap): the tune-line spur is -38.0 dBm at the worst case at the 40 dB placeholder isolation (-38.7 to -28.0 dBm over the 12 V trace inductance 0.10 to 0.90 nH/mm), against a -129.3 dBm reference floor (P33); keying the PA puts a tone at -54.3 dBm in the IF band and peaks of 6.14 V on U22's input and 5.81 V on the PA supply (P35); VCCAUX sits at 1.949 V against 1.89 V (P16); the gain-block supply AM and the ADC and IF-amplifier supply ripple are at the floor within their uncertainties (P42, P34); the PLL programming caveat goes to the clocks domain (brd-08; notes in `docs/directives/ana-06.md`). ana-13 (shared analysis kit: `tools/deckkit.py` builds decks from `analysis/NN/review.yaml`, `tools/analysis_kit.py`, `tools/new_analysis.py` scaffold, `build_report --deck-only/--no-pdf`) landed 2026-12-12.
+
+Other goals: `layout-review` (lay-01 .. lay-03, 0/3) is proposed and its scope is folded into the `layout` domain of Step 4 (brd-07); `build` (0/3, 2-RX only) is blocked (par-19 superseded; PLAN.md Step 6 rewrites it); `rx1-shelved` (rx1-07, rx1-06, rx1-04) is blocked by your decision of 2026-12-08. `sim-spurs` is gone.
 
 ## Waiting on you (the user)
 
-1. **Reviews**, `friday accept <id>` each:
-   - par-20: the 2-RX ADC back to the LTC2292IUP#PBF in `kicad/` (schematic changes).
-   - par-21: the sourcing report by route for the 2-RX (in JLC stock, buy now, purchase list).
-   - ana-09 and ana-11 remain awaiting your review (the design review and the archive of superseded analyses).
-   - The report format for the analyses (the trial in `reports/temp/format_trial`): ana-06 to ana-08 wait for it.
+1. **Merge the PR** of `friday/analysis` into `falcon_development` (open, awaiting your merge); the tag
+   `pre-reset-2026-12-14` follows. No directive waits on your review: par-20, par-21 and par-22 were accepted
+   2026-12-14, and ana-06 to ana-09, ana-11 and par-19 are superseded.
 2. **Purchases, 4 boards (ordered 2026-12-14)**: through JLC global sourcing (order
    COB202612150136857, estimated 2027-01-07) 17 baluns, 4 LTC2292, 3 ADL5802 (6 with the 3 held),
    4 PJ-102AH, 6 PL133-37TI-R; into the JLC library 4 HMC431LP4E and 8 MLG1005S0N6BT000 (complete);
    1 LT6232CGN#PBF on JLC pre-order, **awaiting quote**. All in `parts/inventory.csv`. **Left to buy**: 15
    CONSMA003.062 SMAs from DigiKey. The order pack (`./run parts/sourcing_routes.py`,
    `parts/out/orders/<date>/`) lists what is left; the target set and REQ-09 say 4 boards (2026-12-14).
-   `origin/friday/parts` (par-22) is merged into `friday/analysis` (2026-12-14).
+   `origin/friday/parts` (par-22) is merged into `friday/analysis` (2026-12-14). Also open: `LT6232CGN#PBF`
+   quote above, and whether to buy a spare IF op-amp (U45: 3 held + 1 on pre-order = 4 boards, no spare).
 3. **Still yours**: the regulatory position for 5.60-5.90 GHz at 24.4 dBm, the antennas (gain,
    spacing, beamwidth), the range and the chirp (your link budget).
 4. **Decisions the analyses of 2026-12-13 leave you** (each a finding in `docs/findings.md` with its options; none
@@ -71,27 +76,21 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
 
 ## What comes next
 
-1. **par-20, par-21** (awaiting your review; schematic baseline, then the stock check, routes, purchase list and
-   parts reports). The schematics are frozen after that until a change pass.
-2. **Reset of the analysis approach (you, 2026-12-13; `PLAN.md`, "Reset of the analysis approach").** The report
-   format is now evidence cards (`tools/cardkit/`; built pages in `reports/cards/<analysis>/`); 32 and 31 were moved
-   to it, and each move's independent check found errors in the analysis itself, which were corrected. Next, in
-   order: a repo clean-up done with you (the agent proposes keep / archive / remove lists), a prototype vertical
-   slice accepted by you, a **breadth** goal (survey every subject, flag only), then a **depth** goal (probe what
-   was flagged). **ana-06**, **ana-07** and **ana-08** stay paused and will be re-planned under those goals; the
-   PLL notes carried in from ana-03 and ana-05 are in `docs/directives/ana-06.md`. 33, 34 and 35 are still on the
-   old report flow. Before the reset the order was ana-06, 07, 08,
-   then **ana-11** (archive the
-   superseded analyses), which stops for your acceptance. One analysis per subsystem, 2-RX only, at the cold and hot ends of the
-   required ambient (0 and 70 C, the -40 and 85 C goal reported too), with a temperature audit of
-   every fitted part in ana-01. ana-02 step 6 sizes the carried-over sequencing fixes (F3a, F4e,
-   the 3V0 enable order) against the LTC2292's pin limits. Reviewed independently; they do not
-   wait for you one by one. TI's encrypted models cannot be run (PSpice for TI is not available
-   to you); they are covered by datasheet equations and LTspice.
-3. **ana-09** (after ana-11; stops for your acceptance): the design review: compliance against the requirements, the findings, the firmware
-   requirements and the first change list. **Yours to review and decide.**
-4. **layout-review** (refreshed, with lay-04 and a room study for the resize).
-5. **Change passes** (`changes`), then **`build`**: outline resize, Update PCB and layout once on
+1. **Merge the PR, then Step 1 on branch `reset`** (`PLAN.md`, section 5): archive the old `analysis/NN_*`
+   tree and the retired tests, move the parts decks and the spec files, clear the local bulk, add the architecture and
+   doc-path guards. The 16 failing tests (11 freshness checks of analyses 31, 33, 34 and 35, which hash the target-set file
+   changed by the quantity edit, and 5 older runbook tests) are not being rerun, by your decision of 2026-12-14: those analyses
+   and tests are archived or retired in Step 1. Suite going into the PR: 1982 passed, 16 failed, 20 skipped.
+2. **Step 2**: the prototype slice `analysis/power/` with your two gates (A breadth cards, B the P10 deep-dive card),
+   then **Step 3** (settle the rules, merge `reset`).
+3. **Step 4, breadth** (Friday goal `analysis-breadth`, one analysis per domain, 2-RX only, brd-01 .. brd-11; the
+   clocks, digital I/O, spurs and system/design-review scopes of ana-06 to ana-09 live in brd-08 to brd-11), then
+   **Step 5, depth** on the backlog you select, ending in the design review, the firmware requirements and the first
+   change list. **Yours to review and decide.** The report format is the evidence cards (`tools/cardkit/`).
+   Requirements still hold: the cold and hot ends of the required ambient (0 and 70 C, the -40 and 85 C goal
+   reported too), with a temperature audit of every fitted part. TI's encrypted models cannot be run (PSpice for TI
+   is not available to you); they are covered by datasheet equations and LTspice.
+4. **Step 6**: change passes (`changes`), then **`build`**: outline resize, Update PCB and layout once on
    the 2-RX, post-layout checks, ordering BOMs, fab package.
 
 No layout work (Update PCB, par-18) before the first change pass. The layout notes of
