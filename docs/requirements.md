@@ -4,8 +4,8 @@ spec-01, as set in the session with the user on 2026-12-08. The record of the us
 `runs/spec-01/notes.md` (untracked); this file is what the analyses are held to. Every value below
 is the user's, with its date, or is marked derived (it follows from the user's values by a stated
 rule), proposed (the agent's allowance, waiting for the user's confirmation) or open (what settles
-it is named). `analysis/targets/default.yaml` carries the same numbers for the tools,
-`analysis/targets/limits.yaml` the limits derived from them, `docs/board-parameters.md` what the
+it is named). `spec/targets.yaml` carries the same numbers for the tools,
+`spec/limits.yaml` the limits derived from them, `docs/board-parameters.md` what the
 board delivers to the user's own link budget, and `docs/findings.md` the open findings.
 
 **Board.** Everything here is for the **2-RX board** (`kicad/`). The 1-RX board is shelved (the

@@ -134,7 +134,7 @@ A `literal:` is exempt everywhere in its scope, so it is held to account (warnin
   probably a result and should be a `{row: ...}` template (a phrase such as "3 dB hybrid" is not a bare value and does not warn);
 - a top-level literal used on one card only warns: it belongs in that card's `literal:`; one used nowhere warns: delete it.
 
-Decisions and proposed changes are not retyped. A finding of `analysis/30_requirements/findings_register.yaml` may carry
+Decisions and proposed changes are not retyped. A finding of `spec/findings.yaml` may carry
 `decision: {question, recommendation, gate}` and `proposed_change: {area, change, effect, cost, owner, gate}` (or `{see: P4}`); the
 manifest lists ids, a `{findings: [..]}` group is one row for one decision that spans findings, and the register text may use the
 templates above. The register text goes through the same number rule.

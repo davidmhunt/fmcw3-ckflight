@@ -29,11 +29,14 @@ def _image_present() -> bool:
 
 
 _MODE = "direct" if _in_sim_image() else ("docker" if _image_present() else None)
-pytestmark = pytest.mark.skipif(
-    _MODE is None,
-    reason="sim image '%s' absent (build: docker build -t %s -f docker/Dockerfile.sim docker/)"
-    % (IMAGE, IMAGE),
-)
+pytestmark = [
+    pytest.mark.sim,
+    pytest.mark.skipif(
+        _MODE is None,
+        reason="sim image '%s' absent (build: docker build -t %s -f docker/Dockerfile.sim docker/)"
+        % (IMAGE, IMAGE),
+    ),
+]
 
 
 def sim(cmd: list[str], timeout: int = 900) -> str:

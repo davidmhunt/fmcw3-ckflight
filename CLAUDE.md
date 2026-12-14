@@ -23,7 +23,7 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   `writeup.md` and `deck.yaml` (never `report.md`).
   `./run tools/build_all.py [--check]` rebuilds every analysis. Built files are gitignored:
   never commit `reports/*.pdf` or `.pptx`.
-  Tests: `./run uv run pytest tests -q`. Target sets: `analysis/targets/*.yaml`, loaded by
+  Tests: `./run uv run pytest -q`. Target sets: `spec/targets.yaml`, loaded by
   `tools/targets.py`; `design` group (required, printed first) and `performance` group
   (optional); range resolution is derived from bandwidth, never set.
 - Root sheet is `kicad/fmcw3.kicad_sch`; sub-sheets are `adc clock fpga fpga_config mixer

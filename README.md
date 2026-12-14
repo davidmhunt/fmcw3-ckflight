@@ -32,12 +32,12 @@ every software download in one place.
 ./run uv run pytest tests -q          # Python tests
 ```
 
-Reports and decks (convention in `analysis/README.md`, target sets in `analysis/targets/`).
+Reports and decks (convention in `analysis/README.md`, target sets in `spec/`).
 Built `reports/*.pdf` and `.pptx` are gitignored: built locally, never committed.
 
 ```
 ./run tools/build_report.py analysis/00_baseline                    # build reports/00_baseline.pdf, .pptx and _ppt.pdf (deck as PDF)
-./run tools/build_report.py analysis/00_baseline --targets NAME     # use analysis/targets/NAME.yaml
+./run tools/build_report.py parts/reports/decisions --targets NAME   # use spec/NAME.yaml (default: spec/targets.yaml)
 ./run tools/build_report.py analysis/00_baseline --check            # figures, references, slide overflow
 ./run tools/build_all.py [--check]                                  # rebuild every analysis with a deck.yaml
 ./run uv run pytest tests -q                                        # targets, overflow check, fixture build

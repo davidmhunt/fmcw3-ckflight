@@ -111,7 +111,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `build/coverage*.csv` are written.
 - `tools/coverage.py ANALYSIS [--check] [--show [--flagged] [--method M] [--status S]] [--missing] [--build]` checks an analysis's
   survey, `ANALYSIS/coverage.yaml` (survey first, then deep dives: `docs/goals/analysis.md`), against the netlist export of
-  `kicad/` (through `analysis/31_power/netlist.py`): the subject is selected from the netlist (sheet, net-name pattern, part class
+  `kicad/` (through `analysis/_shared/netlist.py`): the subject is selected from the netlist (sheet, net-name pattern, part class
   or refdes pattern, with exclusions and their reasons), and every item of it must be in exactly one row or one exclusion; a row
   naming what the netlist no longer has is an error. A row's `also: {parts: [..], nets: [..]}` names items it evaluates in a
   second aspect (a junction temperature of a part whose own row is its electrical function): resolved against the subject (an
@@ -210,7 +210,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - A deck whose slide order is fixed (the parts-availability deck) sets `targets: false` at the top
   of `deck.yaml`, so `build_report.py` adds no design- or performance-targets slides to it.
 - Built files are gitignored and never committed (`reports/archive/` too): rebuild them locally.
-- Target sets live in `analysis/targets/*.yaml` and load through `tools/targets.py`:
+- Target sets live in `spec/targets.yaml` (and optional `spec/<NAME>.yaml`) and load through `tools/targets.py`:
   - a `design` group (required, printed first): band, chirp bandwidth, IF band (`if_min_hz`,
     `if_max_hz`, `if_max_stretch_hz`), output sample rate, TX power, ambient, 12 V input, board
     growth, platform speed, board quantity; each value is `set` (with the date the user set it),
@@ -220,7 +220,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
 
   Range resolution is derived from the bandwidth. The requirements behind the default set are
   numbered in [`docs/requirements.md`](docs/requirements.md).
-- **Derived limits**: `tools/limits.py` loads `analysis/targets/limits.yaml` and recomputes every
+- **Derived limits**: `tools/limits.py` loads `spec/limits.yaml` and recomputes every
   limit an analysis tests against from the target set (`--targets NAME` for another set, `--table`
   prints them). Each limit is `derived`, `set` (an allowance the user confirmed, with its date) or
   `open` (no value; it says what settles it); the file fails to load when a stored value is stale.
@@ -232,7 +232,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   (committed for the default set; `build/NAME/` for another).
 - **Requirements deck** (`analysis/30_requirements`): styled like the final parts deck. `plain.yaml` holds the plain titles,
   one-line reasons, board-today text and finding lines (numbers are `{tokens}` filled from the records); `deck_figs.py` draws the
-  charts and the board images (it imports the board drawing of `analysis/13_parts_final`); `figures.py` writes `deck.yaml` and the
+  charts and the board images (via `tools/board_locator.py`); `figures.py` writes `deck.yaml` and the
   report text. The deck layouts `outline` (per-slide `col_x`/`col_w`, text cells), `summary` (`pills`, `val_w`, `size`, `gap`: the space between rows, 0.24 in, 0.12 for an item slide of nine rows) and the new
   `figure_table` (figure over a table with highlighted rows) are in `tools/deck_template.py`; `tests/test_requirements_deck.py`
   checks the plain text and the slide list.
@@ -243,7 +243,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   committed `.cir` or `.asc`, each part labelled with its value and the KiCad refdes in `labels` (`group_parallel=True`, or
   `--group` on the command line, draws parallel parts of one value as one symbol naming them all). The deck layouts `steps`,
   `figure` and `table` take a `tag` ("Method 2": a navy chip under the title) as `summary` does. They reuse
-  `sch_geom.py` and `board_geom.py` of `analysis/13_parts_final`. By hand:
+  `tools/sch_geom.py`, `tools/board_geom.py`, and `tools/board_locator.py`. By hand:
   `./run uv run python tools/pictures.py sch kicad/fmcw3.kicad_sch out.png C64 FB11`,
   `./run --native uv run python tools/pictures.py board kicad/fmcw3.kicad_pcb out.png U17 U18 --zoom 12`,
   `./run uv run python tools/pictures.py circuit analysis/31_power/sim/hotplug_jack.cir out.png V1="adapter (CON2)"`
@@ -300,7 +300,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   "12 V" in the top-level `names: [...]`; `--check` warns about a literal that equals the typical or worst value of a coverage
   row (it should be a `{row: ...}` template), a top-level literal used on one card only (move it to the card) or on none; an `inputs:` entry with a
   `sheet:` is exempt (its figure is tied to the datasheet); commands, tool launchers, netlists and file names are not scanned.
-  *Decisions and proposed changes live in the findings register.* A finding in `analysis/30_requirements/findings_register.yaml`
+  *Decisions and proposed changes live in the findings register.* A finding in `spec/findings.yaml`
   may carry `decision: {question, recommendation, gate}` and `proposed_change: {area, change, effect, cost, owner, gate}` (or
   `{see: P4}` to point at the entry that holds the text); `docs/findings.md` does not show them. The manifest lists ids:
   `decisions: [P3, {findings: [P24, P32]}, P26]` (a `{findings: [...]}` group is one row for one decision that spans findings) and
@@ -572,10 +572,10 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   Before ordering: `./run parts/sourcing_routes.py --refresh --live --boards N`.
 - `./run parts/final_parts.py [--check] [--offline]`: checks the one parts record for both boards
   (`parts/final_parts.csv`, with `parts/inventory.csv`) and writes the tables for
-  `analysis/13_parts_final`. `--check` exits 1 when a check fails, among them a changed row whose
+  `parts/reports/decisions`. `--check` exits 1 when a check fails, among them a changed row whose
   evidence cites datasheet PDFs without a page (`id p.N`). Status `applied` means nothing is left to
   write; a part whose MPN is not in the schematic yet is `decided`, applied by par-04. It also
-  checks the decision register `analysis/13_parts_final/decisions.yaml`, which the final parts deck
+  checks the decision register `parts/reports/decisions/decisions.yaml`, which the final parts deck
   and report are built from: every changed row of the CSV is in exactly one item, every ref an item
   names has a row, every item has a summary, a schematic (or the reason for none) and an options or
   analysis slide, every follow-up has its fields, and every source is a manifest id with a page
@@ -617,13 +617,13 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
     counted) and a combined status by the same rules. Both orders draw on the same JLC stock, so a
     part fine for each board alone can be low margin or worse together (the VCO U10).
   - Rerun the report: after a new snapshot, `./run tools/build_report.py
-    analysis/14_parts_availability` builds `reports/14_parts_availability.pdf`, `.pptx` and
+    parts/reports/availability` builds `reports/parts/availability.pdf`, `.pptx` and
     `_ppt.pdf` from the latest snapshot, on the CPSL@Duke template: the lines needing a decision
     first, each with its follow-up, then the closest calls, shared stock, lines bought outside JLC
     stock, changes since the previous snapshot, how to rerun, and the appendix of every line.
-    `analysis/14_parts_availability/deck_gen.py` and `writeup_gen.py` write `deck.yaml` and
+    `parts/reports/availability/deck_gen.py` and `writeup_gen.py` write `deck.yaml` and
     `writeup.md`; edit `actions.yaml`, never `deck.yaml`.
-  - `analysis/14_parts_availability/actions.yaml`: one entry per flagged line (any status but `ok`,
+  - `parts/reports/availability/actions.yaml`: one entry per flagged line (any status but `ok`,
     or `low-margin` or worse in `shared.csv`) holding the words the snapshot cannot give: `title`,
     `why`, `ways`, `closes`, `decision`, `followup_title`, and `fallback` when
     `parts/final_parts.csv` has none. The build fails with the line named when a flagged line has no

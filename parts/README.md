@@ -80,7 +80,7 @@ What `JLC can place now` means for the par-09 route of that part:
   boards, not the spares), `low-margin` (less than 3 x need left), `unknown` (no data), `ok`.
   Older snapshots' `short` and `thin` read as `cannot-build` and `low-margin` in the diff.
   The JLC database is a daily snapshot that can lag the live site: check every flagged JLC
-  line on the JLC page. `analysis/14_parts_availability` builds the deck and PDF from the latest
+  line on the JLC page. `parts/reports/availability` builds the deck and PDF from the latest
   folder; its `actions.yaml` holds one follow-up entry per flagged line and the build fails when
   one is missing (how to add one: `MANUAL.md`, section 9).
 

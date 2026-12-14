@@ -43,8 +43,8 @@ recommended supply range, from the rail-voltage table of ana-12 step 3; P18 to P
 each naming what settles it, ana-12 step 5; R10: the unpublished ADF4158 input impedance, ana-03 step 2; I6 to I11: what the IF chain and ADC analysis cannot show and the two numbers that rest on the user's limits, ana-04 step 10; P33 to P35: the tune line, the ADC and IF-amplifier supplies, and what the supply-noise analysis cannot show, ana-05 step 9). ana-12 step 9 restates the numbers of P4, P9 to P12 and T1 after the
 audit corrections of its steps 1 to 5.
 
-This file is rendered from `analysis/30_requirements/findings_register.yaml`
-(`./run uv run python analysis/30_requirements/render_findings.py`): edit the data, then render.
+This file is rendered from `spec/findings.yaml`
+(`./run uv run python tools/render_findings.py`): edit the data, then render.
 
 **Board.** The 2-RX is the only board going forward (the 1-RX is shelved, goal `rx1-shelved`,
 2026-12-08). A row for the 1-RX is kept for the record and says so.

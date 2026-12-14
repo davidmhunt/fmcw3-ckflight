@@ -14,7 +14,7 @@ ones are:
   that order.
 - `13_parts_final`: the record of the parts decisions on both boards, one section per decision
   (deck `13_parts_final_ppt.pdf`, report `13_parts_final.pdf`), built from
-  `parts/final_parts.csv` and `analysis/13_parts_final/decisions.yaml`.
+  `parts/final_parts.csv` and `parts/reports/decisions/decisions.yaml`.
 - `14_parts_availability`: the availability report (stock and price snapshot).
 - `18_impedance`, `19_schematic_changes`: the RF impedance study and the schematic change record.
 
