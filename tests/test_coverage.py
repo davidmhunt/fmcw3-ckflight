@@ -418,7 +418,7 @@ FILES = sorted((ROOT / "analysis").glob("*/coverage.yaml"))
 
 @pytest.mark.parametrize("path", FILES, ids=[p.parent.name for p in FILES])
 def test_every_coverage_file_against_the_netlist(path):
-    """Each analysis's survey against today's export of kicad/ (kicad-cli, through analysis/31_power/netlist.py)."""
+    """Each analysis's survey against today's export of kicad/ (kicad-cli, through analysis/_shared/netlist.py)."""
     sv = C.evaluate(path.parent)
     assert sv.errors == [], "\n".join(sv.errors)
     if sv.mode != "draft":

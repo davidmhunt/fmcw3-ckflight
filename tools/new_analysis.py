@@ -74,7 +74,7 @@ FRESHNESS = """# Read by tools/build_report.py before it builds: the report and 
 #          The fix for a stale answer is the one command `./run --native python3 analysis/{folder}/run.py`, which rewrites the files.
 data: []
 inputs:
-  - ../targets/*.yaml
+  - ../../spec/*.yaml
   - ../../tools/limits.py
   - ../../tools/targets.py
 check: python3 analysis/{folder}/run.py --check
@@ -292,7 +292,7 @@ EXPECTED_NETS = {{}}
 
 
 def _netlist():
-    spec = importlib.util.spec_from_file_location("netlist", ROOT / "analysis" / "31_power" / "netlist.py")
+    spec = importlib.util.spec_from_file_location("netlist", ROOT / "analysis" / "_shared" / "netlist.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.read()

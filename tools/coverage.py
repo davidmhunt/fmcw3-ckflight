@@ -3,7 +3,7 @@
 
 Every analysis first surveys its whole subject: one row for every part, rail and net the subject holds, the subject read
 from the netlist by selectors (never typed as a list of parts). This tool reads the file, exports the netlist of `kicad/`
-the way the analyses do (`analysis/31_power/netlist.py`), and reports:
+the way the analyses do (`analysis/_shared/netlist.py`), and reports:
 
   * items of the subject in no row and not excluded (`--missing` lists them by sheet, to help write the file);
   * items in two rows, or in a row and an exclusion (a row's `also:` items, evaluated there in a second aspect such as
@@ -87,7 +87,7 @@ rows:                              every item of the subject lands in exactly on
     uncertainty: REF               optional, in the row's unit
     unit: dB                       the unit of result, limit, margin and uncertainty (dB* units judge 3 dB, others 10 %)
     reason: "why not"              required for `not evaluated`, with `finding`
-    finding: P5                    a finding id of analysis/30_requirements/findings_register.yaml
+    finding: P5                    a finding id of spec/findings.yaml
     deep_dive: KEY | path.py       the evaluation that goes deeper (required for a flagged row without a finding)
     out_of_range: "why"            the result is outside its model's validity (flags the row)
     runnable: false                the model of the row cannot be run (vendor model encrypted or not fetched; flags it)
@@ -117,7 +117,7 @@ class Unresolved(Exception):
 
 # ------------------------------------------------------------------------------------------------------ the netlist
 def _netlist_module():
-    spec = importlib.util.spec_from_file_location("netlist_31", ROOT / "analysis" / "31_power" / "netlist.py")
+    spec = importlib.util.spec_from_file_location("netlist_shared", ROOT / "analysis" / "_shared" / "netlist.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -125,7 +125,7 @@ def _netlist_module():
 
 @functools.lru_cache(maxsize=None)
 def read_netlist(kicad: str = "kicad"):
-    """The netlist export of `kicad/fmcw3.kicad_sch` (or another project folder), through analysis/31_power/netlist.py."""
+    """The netlist export of `kicad/fmcw3.kicad_sch` (or another project folder), through analysis/_shared/netlist.py."""
     return _netlist_module().read(ROOT / kicad / "fmcw3.kicad_sch")
 
 
@@ -458,7 +458,7 @@ def _evaluations(adir: Path) -> tuple[dict, dict]:
 
 
 def _findings() -> set | None:
-    p = ROOT / "analysis" / "30_requirements" / "findings_register.yaml"
+    p = ROOT / "spec" / "findings.yaml"
     if not p.is_file():
         return None
     return {str(f["id"]) for f in (yaml.safe_load(p.read_text()) or {}).get("findings", [])}

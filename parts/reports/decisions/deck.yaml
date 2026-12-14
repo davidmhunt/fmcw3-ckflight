@@ -872,7 +872,7 @@ slides:
       Optional: neutral
   note: 'Target set default. Set by the user (or derived from set values): freq_min_ghz, freq_max_ghz, chirp_bandwidth_hz, if_min_hz, if_max_hz, if_max_stretch_hz, tx_power_dbm, ambient_min_c, ambient_max_c, ambient_goal_min_c, ambient_goal_max_c, supply_nominal_v, supply_tolerance_pct, supply_current_goal_a, supply_current_report_a, board_growth_mm, platform_speed_ms, board_quantity, sample_rate_hz. Open (the user''s link budget, placeholders): max_range_m, chirp_duration_s, antenna_gain_dbi, tx_rx_isolation_db. Assumed until set: none.'
   sources:
-  - analysis/targets/default.yaml
+  - spec/targets.yaml
 - layout: table
   title: Every 2-RX line, its route and its stock
   head:

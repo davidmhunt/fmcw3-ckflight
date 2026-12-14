@@ -302,7 +302,7 @@ charts:
     sources: ["parts/reports/decisions/data/01_parts (choice fpga)", "amd-ds180-7series-overview p.3", "amd-ds180-7series-overview p.15"]
   pa_budget:
     sources: ["parts/reports/decisions/data/02_pa (requirements.csv, comparison.csv)", "adi-hmc431lp4-datasheet p.1", "qorvo-qpa9501-datasheet p.2",
-              "analysis/targets/default.yaml (tx_power_dbm)"]
+              "spec/targets.yaml (tx_power_dbm)"]
   inductor_peaks:
     sources: ["parts/reports/decisions/data/12_rail_loads (summary.csv, facts.json)", "coilank-aps-series-datasheet p.6",
               "parts/reports/decisions/data/01_parts (choice inductor)"]

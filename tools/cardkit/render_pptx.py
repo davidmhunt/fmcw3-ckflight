@@ -546,7 +546,7 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                 rows=ch_rows,
             ),
             "",
-            f"analysis/{bundle['analysis_name']} · findings_register.yaml",
+            f"analysis/{bundle['analysis_name']} · spec/findings.yaml",
             next_n,
         )
 
@@ -554,7 +554,7 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
     if bundle["conclusions"]:
         s = new_slide("Conclusions and next steps")
         deck.bullets(s, 0.5, 1.25, 12.3, 5.6, bundle["conclusions"], 16)
-        deck.sources(s, f"analysis/{bundle['analysis_name']} · analysis/30_requirements/findings_register.yaml")
+        deck.sources(s, f"analysis/{bundle['analysis_name']} · spec/findings.yaml")
 
     deck.prs.save(str(out_path))
     return out_path, deck.problems

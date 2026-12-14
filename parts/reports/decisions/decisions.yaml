@@ -268,7 +268,7 @@ items:
         decision: "Whether the target band stays 5.60-5.90 GHz, or the chirp is limited to the ISM band."
         sources:
           - "docs/board-changes.md (open design findings)"
-          - "analysis/targets/default.yaml"
+          - "spec/targets.yaml"
           - "docs/directives/par-07.md (R1 band)"
     sources:
       - "parts/reports/decisions/data/02_pa"

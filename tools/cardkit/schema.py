@@ -94,7 +94,7 @@ def _load_datasheets() -> dict[str, dict]:
 
 
 def _load_findings() -> dict[str, dict]:
-    p = REPO_ROOT / "analysis" / "30_requirements" / "findings_register.yaml"
+    p = REPO_ROOT / "spec" / "findings.yaml"
     if not p.is_file():
         return {}
     raw = yaml.safe_load(p.read_text()) or {}

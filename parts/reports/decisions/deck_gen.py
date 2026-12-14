@@ -97,7 +97,7 @@ def targets_slide(ts: dict) -> dict:
     return {"layout": "table", "targets": True, "title": "Design targets", "head": ["Target", "Value", "Parameter name"],
             "rows": rows, "widths": [4.9, 3.6, 4.1], "size": 13, "max_h": 5.4,
             "fill": {0: {"Required": "neutral", "Optional": "neutral"}}, "note": note,
-            "sources": [f"analysis/targets/{ts['name']}.yaml"]}
+            "sources": ["spec/targets.yaml" if ts["name"] == "default" else f"spec/{ts['name']}.yaml"]}
 
 
 # ------------------------------------------------------------------------------ the net diff

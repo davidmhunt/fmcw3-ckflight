@@ -156,7 +156,7 @@ class Index:
         if re.search(r"^import netlist|^import netlist as|import netlist\b", src, re.M) or "netlist" in src[:3000]:
             out.append("kicad/fmcw3.kicad_sch")
         if re.search(r"\blimits\b", src):
-            out.append("analysis/targets/limits.yaml")
+            out.append("spec/limits.yaml")
         return "; ".join(dict.fromkeys(out))
 
 

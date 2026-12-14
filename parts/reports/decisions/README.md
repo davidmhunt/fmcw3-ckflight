@@ -85,7 +85,7 @@ references the item names.
   `FMCW_PURCHASE` name others): the route column, the answer slide and the buy-now table.
 - The `build/` files of `analysis/01_parts` (choice tables), `analysis/02_pa` (comparison), `analysis/11_board_1rx`,
   `analysis/12_rail_loads` and `analysis/15_rx1_powerup` (facts).
-- `kicad/` and `kicad-1rx/` boards and sheets, read headless; the target set `analysis/targets/default.yaml`.
+- `kicad/` and `kicad-1rx/` boards and sheets, read headless; the target set `spec/targets.yaml`.
 - Datasheets: the manifest ids and pages named per item in `decisions.yaml` and per row in `parts/final_parts.csv`.
 
 ## Outputs

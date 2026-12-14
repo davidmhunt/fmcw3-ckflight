@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Render docs/findings.md from analysis/30_requirements/findings_register.yaml.
+"""Render docs/findings.md from spec/findings.yaml.
 
-    ./run uv run python analysis/30_requirements/render_findings.py          # write docs/findings.md
-    ./run uv run python analysis/30_requirements/render_findings.py --check  # exit 1 when it is stale
+    ./run uv run python tools/render_findings.py          # write docs/findings.md
+    ./run uv run python tools/render_findings.py --check  # exit 1 when it is stale
 
 The register data is the YAML file (one mapping per finding: id, board, severity, what, evidence,
 answered_by, options, status); the markdown is what the user reads. tests/test_findings.py checks the
@@ -16,8 +16,8 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
-REGISTER = HERE / "findings_register.yaml"
+ROOT = HERE.parent
+REGISTER = ROOT / "spec" / "findings.yaml"
 OUT = ROOT / "docs" / "findings.md"
 FIELDS = ("id", "board", "severity", "what", "evidence", "answered_by", "options", "status")
 HEADS = ("ID", "Board", "Sev", "What", "Evidence", "Answered by", "Options", "Status")

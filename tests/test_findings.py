@@ -1,4 +1,4 @@
-"""spec-01 step 5: the findings register (analysis/30_requirements/findings_register.yaml, rendered to
+"""spec-01 step 5: the findings register (spec/findings.yaml, rendered to
 docs/findings.md by render_findings.py).
 
 Checks the format, that all 23 findings of the 2026-12-03 review are rows, that the three closed by the
@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIRS = ROOT / "docs" / "directives"
-_spec = importlib.util.spec_from_file_location("render_findings", ROOT / "analysis/30_requirements/render_findings.py")
+_spec = importlib.util.spec_from_file_location("render_findings", ROOT / "tools/render_findings.py")
 rf = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rf)
 
@@ -135,8 +135,8 @@ def test_ana_01_answers_p1_p2_p4_p6_p9_and_each_ends_confirmed_or_corrected_with
 
 def test_findings_md_is_the_rendered_register():
     out = rf.OUT
-    assert out.is_file(), "docs/findings.md is missing: run analysis/30_requirements/render_findings.py"
-    assert out.read_text() == rf.render(F), "docs/findings.md is stale: run analysis/30_requirements/render_findings.py"
+    assert out.is_file(), "docs/findings.md is missing: run tools/render_findings.py"
+    assert out.read_text() == rf.render(F), "docs/findings.md is stale: run tools/render_findings.py"
     rows = [line for line in out.read_text().splitlines() if line.startswith("| ") and not line.startswith("| ID")]
     assert len(rows) == len(F) == 94
     assert "94 findings: 73 open, 10 confirmed, 8 corrected, 3 closed." in out.read_text()

@@ -72,7 +72,7 @@ database lags the live site.
   one `parts/out/availability/2026-12-01/`.
 - `actions.yaml`: the words of every line that needs them (why, ways, closes, decision).
 - The JLC parts database (cached under `parts/cache/jlcpcb/`, gitignored) and the DigiKey API answers (cached under
-  `parts/cache/digikey/`); the target set `analysis/targets/default.yaml` (`board_quantity`).
+  `parts/cache/digikey/`); the target set `spec/targets.yaml` (`board_quantity`).
 - `kicad/` board for the maps (read only).
 
 ## Outputs

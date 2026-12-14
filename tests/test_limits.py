@@ -1,7 +1,7 @@
-"""Tests of tools/limits.py and analysis/targets/limits.yaml (spec-01 step 4).
+"""Tests of tools/limits.py and spec/limits.yaml (spec-01 step 4).
 
 Each limit with a value is worked by hand here from the requirements of runs/spec-01/notes.md (the
-numbers of analysis/targets/default.yaml) and a physical constant, not through the loader's formula."""
+numbers of spec/targets.yaml) and a physical constant, not through the loader's formula."""
 import copy
 import math
 import re
@@ -168,7 +168,7 @@ def test_a_missing_formula_and_a_guessed_open_value_are_refused(tmp_path):
 
 
 def test_limits_follow_another_target_set(tmp_path, monkeypatch):
-    alt = copy.deepcopy(yaml.safe_load((ROOT / "analysis/targets/default.yaml").read_text()))
+    alt = copy.deepcopy(yaml.safe_load((ROOT / "spec/targets.yaml").read_text()))
     alt["name"] = "if1"
     alt["design"]["if_max_hz"]["value"] = 1e6
     alt["design"]["sample_rate_hz"]["value"] = 2.5e6
