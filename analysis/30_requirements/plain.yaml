@@ -75,8 +75,8 @@ requirements:
   REQ-07: {n: 8, section: build, title: "Board size: grows 10 to 20 mm per edge", kind: Requirement, today: Not checked yet,
            why: "Room for the changes; the RF chain stays where it is",
            checked: Layout review, ids: "layout-review, build"}
-  REQ-09: {n: 9, section: build, title: "Quantity: 3 boards", kind: Requirement, today: Not checked yet,
-           why: "Stock and ordering are checked for three boards",
+  REQ-09: {n: 9, section: build, title: "Quantity: 4 boards", kind: Requirement, today: Not checked yet,
+           why: "Stock and ordering are checked for four boards",
            checked: Sourcing report, ids: "par-21, build"}
   REQ-10: {n: 10, section: fw, title: "Band-limited decimation filter in the FPGA", kind: Firmware requirement, today: Gap,
            why: "Worth about {nf_gain:.0f} dB of noise floor; the filter today is high-pass only",
@@ -232,16 +232,16 @@ slides:
 
   - id: quantity
     reqs: [REQ-09]
-    title: "Quantity: 3 boards"
+    title: "Quantity: 4 boards"
     pills: [Requirement, "Board today: Not checked yet"]
     val_w: 10.0
     rows:
       - [Requirement, "{qty:g} boards of the 2-RX."]
-      - [Why, "The build you plan: stock, ordering lists and the fab package are sized for three."]
-      - [Board today, "Not checked yet: stock for three is the sourcing report's to show."]
-      - [What it takes, "Parts bought for three boards, then the ordering lists and the fab package."]
+      - [Why, "The build you plan: stock, ordering lists and the fab package are sized for four."]
+      - [Board today, "Not checked yet: stock for four is the sourcing report's to show."]
+      - [What it takes, "Parts bought for four boards, then the ordering lists and the fab package."]
       - [How it is checked, "Sourcing report for stock, then the board build."]
-      - [Status, "Confirmed 2026-12-08."]
+      - [Status, "Confirmed 2026-12-08 (3 boards); 4 from 2026-12-14."]
     sources: "docs/requirements.md (REQ-09); analysis/targets/default.yaml; checked by par-21, build"
 
   - id: filter

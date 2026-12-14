@@ -17,7 +17,7 @@ slides:
   - 2. Keep the TX attenuator at 3 dB, or choose a smaller value. Recommend the RF level plan decides it before the order; the YAT-A family has 1 dB steps in the same package.
   - 3. Keep the 5.60 to 5.90 GHz chirp, or stop at 5.875 GHz (the ISM band top and the balun rating). Recommend a regulatory decision first; stopping at 5.875 GHz also removes the balun rating gap.
   - 4. Close the four open choices on the placeholder parts. Recommend each is decided before the order; none needs a layout change.
-  - 5. Buy a spare IF op-amp, or accept three for three boards. Recommend one more from DigiKey (611 in stock on 2026-12-08, 12.63 USD each).
+  - 5. Buy a spare IF op-amp, or accept four for four boards (three held, one on JLC pre-order). Recommend one more from DigiKey (611 in stock on 2026-12-08, 12.63 USD each).
   sources:
   - analysis/13_parts_final/decisions.yaml (review.asks)
 - layout: table
@@ -333,13 +333,13 @@ slides:
   - - Why
     - JLC lists only the C grade, and only 4 were in stock.
   - - Decision
-    - 'Three are held for three boards: buy one spare, or accept none.'
+    - 'Three held and one on JLC pre-order (awaiting quote) for four boards: buy one spare, or accept none.'
   - - Fallback
     - DigiKey stocks the part (611 on 2026-12-08, 12.63 USD).
   - - Sourcing
     - 'JLC stock: LT6232CGN#PBF, need 4, 4 held; JLC 6, DigiKey 611 (checked 2026-12-14)'
   - - Status
-    - Decision needed. Decided 2026-11-23; 3 bought 2026-11-30.
+    - Decision needed. Decided 2026-11-23; 3 bought 2026-11-30; 1 on JLC pre-order 2026-12-14.
   figure: board_U45.png
   fig_w: 5.0
   change: 11
@@ -477,7 +477,7 @@ slides:
   - - Sourcing
     - 'JLC stock: XC7A100T-1FTG256I, need 4, 4 held; JLC 59, DigiKey 0 (checked 2026-12-14)'
   - - Status
-    - Meets. Decided 2026-11-24. 4 bought 2026-12-08 for 3 boards.
+    - Meets. Decided 2026-11-24. 4 bought 2026-12-08 (for 3 boards then; no spare at 4 boards).
   figure: board_U30.png
   fig_w: 5.0
   change: 1
@@ -685,7 +685,7 @@ slides:
     - You
     - Name a fallback for each, or none
     - Before order
-  - - 'IF op-amp: three for three boards'
+  - - 'IF op-amp: four for four boards, one still on pre-order'
     - You
     - Buy one more from DigiKey, or accept
     - Before order
@@ -840,7 +840,7 @@ slides:
     - 15 m/s
     - platform_speed_ms
   - - Boards to build
-    - 3 of each board
+    - 4 of each board
     - board_quantity
   - - Range resolution
     - 0.50 m

@@ -136,8 +136,8 @@ slides:
       text: Layout review
       small: layout-review, build
   - n: 9
-    title: 'Quantity: 3 boards'
-    why: Stock and ordering are checked for three boards
+    title: 'Quantity: 4 boards'
+    why: Stock and ordering are checked for four boards
     boards: Requirement
     change: Not checked yet
     bought:
@@ -407,24 +407,24 @@ slides:
   figure: board_outline.png
   caption: The outline today (104 x 48 mm), the 10 to 20 mm of growth on three edges and the RF chain that stays.
 - layout: summary
-  title: 'Quantity: 3 boards'
+  title: 'Quantity: 4 boards'
   pills:
   - Requirement
   - 'Board today: Not checked yet'
   tag: Requirement 9
   rows:
   - - Requirement
-    - 3 boards of the 2-RX.
+    - 4 boards of the 2-RX.
   - - Why
-    - 'The build you plan: stock, ordering lists and the fab package are sized for three.'
+    - 'The build you plan: stock, ordering lists and the fab package are sized for four.'
   - - Board today
-    - 'Not checked yet: stock for three is the sourcing report''s to show.'
+    - 'Not checked yet: stock for four is the sourcing report''s to show.'
   - - What it takes
-    - Parts bought for three boards, then the ordering lists and the fab package.
+    - Parts bought for four boards, then the ordering lists and the fab package.
   - - How it is checked
     - Sourcing report for stock, then the board build.
   - - Status
-    - Confirmed 2026-12-08.
+    - Confirmed 2026-12-08 (3 boards); 4 from 2026-12-14.
   size: 12
   sources: docs/requirements.md (REQ-09); analysis/targets/default.yaml; checked by par-21, build
   val_w: 10.0

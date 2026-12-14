@@ -100,7 +100,7 @@ def test_every_register_figure_has_a_spec():
 def test_tokens_read_the_records(rec):
     assert rec.resolve("{choice:fpga:B:1:1}") == "59"                     # choice_fpga.csv, JLC stock
     assert rec.resolve("{inv:YAT-3A+:qty}") == "10"                        # parts/inventory.csv
-    assert rec.resolve("{target:board_quantity}") == "3"
+    assert rec.resolve("{target:board_quantity}") == "4"                    # REQ-09, 4 from 2026-12-14
     assert rec.resolve("{part:2rx:U14:chosen_mpn}") == "QPA9501TR13"
     assert rec.resolve("{fact:12_rail_loads:isat}") == "3.53"
     assert rec.resolve("{value:U14}") == "TQP5525"                         # schematic value, as drawn today

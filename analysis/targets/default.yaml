@@ -132,11 +132,11 @@ design:
     date: "2026-12-08"
     note: REQ-08; maximum platform speed, a planning value (flexible)
   board_quantity:
-    value: 3
+    value: 4
     unit: boards
     status: set
-    date: "2026-12-08"
-    note: REQ-09; of the 2-RX board
+    date: "2026-12-14"
+    note: REQ-09; of the 2-RX board (3 on 2026-12-08; 4 from the user's orders of 2026-12-14)
 
 # The user's own link-budget items and the chirp. Open: the old value is only a placeholder that
 # older analyses read, it is not a requirement. The board parameter sheet reports what the board

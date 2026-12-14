@@ -41,7 +41,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 | REQ-06 | 12 V input | requirement and goal | 12 V +/-5 %; 3 A goal; report above 5 A | 2-RX | set | ana-01, ana-02 |
 | REQ-07 | Board size | requirement | grows 10 to 20 mm per edge (top, bottom, non-SMA side); RF chain stays | 2-RX | set | layout-review, build |
 | REQ-08 | Platform speed | planning value | 15 m/s | 2-RX | set | ana-06, ana-09 |
-| REQ-09 | Quantity | requirement | 3 boards | 2-RX | set | build, par-21 |
+| REQ-09 | Quantity | requirement | 4 boards | 2-RX | set | build, par-21 |
 | REQ-10 | Band-limited decimation filter | firmware requirement | in the FPGA decimator | 2-RX | set | ana-04, ana-09 |
 | REQ-11 | Board parameter sheet | deliverable | `docs/board-parameters.md` | 2-RX | set | ana-01, ana-03, ana-04, ana-06, ana-08, ana-09 |
 
@@ -140,10 +140,10 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 
 ### REQ-09 Quantity
 
-- **Value.** **3** boards.
-- **Why.** The user, 2026-12-08.
-- **Board.** 2-RX. **Status.** Set 2026-12-08.
-- **Verified by.** par-21 (stock for 3 boards), build (ordering BOMs, fab package).
+- **Value.** **4** boards.
+- **Why.** The user, 2026-12-08 (3 boards); raised to 4 on 2026-12-14 with the user's 4-board orders.
+- **Board.** 2-RX. **Status.** Set 2026-12-14.
+- **Verified by.** par-21 (stock for 4 boards), build (ordering BOMs, fab package).
 
 ### REQ-10 Band-limited decimation filter (firmware)
 

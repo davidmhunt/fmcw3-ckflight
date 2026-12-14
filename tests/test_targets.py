@@ -42,7 +42,8 @@ def test_values_set_on_2026_12_08():
            "if_max_hz": 2e6, "if_max_stretch_hz": 3e6, "sample_rate_hz": 5e6, "tx_power_dbm": 24.4,
            "ambient_min_c": 0, "ambient_max_c": 70, "ambient_goal_min_c": -40, "ambient_goal_max_c": 85,
            "supply_nominal_v": 12, "supply_tolerance_pct": 5, "supply_current_goal_a": 3,
-           "supply_current_report_a": 5, "board_growth_mm": 20, "platform_speed_ms": 15, "board_quantity": 3}
+           "supply_current_report_a": 5, "board_growth_mm": 20, "platform_speed_ms": 15,
+           "board_quantity": 4}   # 3 on 2026-12-08; 4 from 2026-12-14 (the user's 4-board orders)
     assert {k: v["value"] for k, v in d.items()} == exp
     assert d["sample_rate_hz"]["status"] == "derived"
     assert d["sample_rate_hz"]["value"] == tg.OVERSAMPLE * d["if_max_hz"]["value"]

@@ -9,7 +9,7 @@ page links to those and does not repeat them.
 **Requirements set 2026-12-08** (spec-01): [`docs/requirements.md`](docs/requirements.md) numbers
 them REQ-01 to REQ-11 (band 5.60-5.90 GHz, IF band 20 kHz to 2 MHz with 3 MHz as the goal, TX power
 24.4 dBm, ambient 0 to 70 C with -40 to 85 C as the goal, 12 V +/-5 %, the board grows 10-20 mm per
-edge, 3 boards). What the board gives the user's own link budget is
+edge, 4 boards since 2026-12-14). What the board gives the user's own link budget is
 [`docs/board-parameters.md`](docs/board-parameters.md) (provisional until ana-09); the 94 findings (73 open)
 are [`docs/findings.md`](docs/findings.md); the limits derived from the requirements are
 `analysis/targets/limits.yaml`.
@@ -51,8 +51,9 @@ decisions). The work now runs in this order (`PLAN.md`, "Order of work"):
    COB202612150136857, estimated 2027-01-07) 17 baluns, 4 LTC2292, 3 ADL5802 (6 with the 3 held),
    4 PJ-102AH, 6 PL133-37TI-R; into the JLC library 4 HMC431LP4E and 8 MLG1005S0N6BT000 (complete);
    1 LT6232CGN#PBF on JLC pre-order, **awaiting quote**. All in `parts/inventory.csv`. **Left to buy**: 15
-   CONSMA003.062 SMAs from DigiKey. The order pack (`./run parts/sourcing_routes.py --boards 4`,
-   `parts/out/orders/<date>/`) lists what is left; `PLAN.md` and the target set still say 3 boards.
+   CONSMA003.062 SMAs from DigiKey. The order pack (`./run parts/sourcing_routes.py`,
+   `parts/out/orders/<date>/`) lists what is left; the target set and REQ-09 say 4 boards (2026-12-14).
+   `origin/friday/parts` (par-22) is merged into `friday/analysis` (2026-12-14).
 3. **Still yours**: the regulatory position for 5.60-5.90 GHz at 24.4 dBm, the antennas (gain,
    spacing, beamwidth), the range and the chirp (your link budget).
 4. **Decisions the analyses of 2026-12-13 leave you** (each a finding in `docs/findings.md` with its options; none

@@ -935,9 +935,9 @@ items:
     followups:
       - id: fu-11-spare
         slide_title: "IF op-amp: follow-up, no 2-RX spare"
-        outline: "2-RX op-amp: 3 bought for 3 boards, no spare"
+        outline: "2-RX op-amp: 3 bought and 1 on pre-order for 4 boards, no spare"
         closes_short: "par-14 stock check"
-        issue: "3 LT6232CGN were bought on 2026-11-30 for 3 2-RX boards: no spare for assembly loss or rework."
+        issue: "3 LT6232CGN were bought on 2026-11-30 and 1 is on JLC pre-order (2026-12-14, awaiting quote) for 4 2-RX boards: no spare for assembly loss or rework."
         known: "JLC showed 2, pre-order only, on 2026-11-24. On 2026-11-30 the JLC quote came back with a lead under one week, and 3 were bought into the JLC parts library. The earlier plan (all three on the sourcing order) is closed. The par-14 snapshot (2026-11-25) predates the purchase and still shows the line short."
         ways: "A replacement through the JLC sourcing order: LT6232CGN#PBF (DigiKey 611, $12.63) or the IGN (63)."
         closes: "par-14 stock check before the 2-RX order."
@@ -1678,7 +1678,7 @@ review:
       rec: "Recommend a regulatory decision first; stopping at 5.875 GHz also removes the balun rating gap."
     - ask: "Close the four open choices on the placeholder parts."
       rec: "Recommend each is decided before the order; none needs a layout change."
-    - ask: "Buy a spare IF op-amp, or accept three for three boards."
+    - ask: "Buy a spare IF op-amp, or accept four for four boards (three held, one on JLC pre-order)."
       rec: "Recommend one more from DigiKey (611 in stock on 2026-12-08, 12.63 USD each)."
   changes:
     13:
@@ -1739,9 +1739,9 @@ review:
       now: "LT6232CGN#PBF: the same quad and die; guaranteed 0 to 70 C, works -40 to 85 C."
       why: "JLC lists only the C grade, and only 4 were in stock."
       fallback: "DigiKey stocks the part (611 on 2026-12-08, 12.63 USD)."
-      open: "Three are held for three boards: buy one spare, or accept none."
+      open: "Three held and one on JLC pre-order (awaiting quote) for four boards: buy one spare, or accept none."
       pill: "Decision needed"
-      status: "Decided 2026-11-23; 3 bought 2026-11-30."
+      status: "Decided 2026-11-23; 3 bought 2026-11-30; 1 on JLC pre-order 2026-12-14."
     8:
       slide_title: "ADL5802 mixer stays; only 3 in JLC stock"
       bottom: "Mixer (U29): the ADL5802 stays, bought through global sourcing"
@@ -1792,7 +1792,7 @@ review:
       fallback: "None in use. The faster -2 grade is also in JLC stock; the 35T needs separate firmware."
       open: ""
       pill: "Meets"
-      status: "Decided 2026-11-24. 4 bought 2026-12-08 for 3 boards."
+      status: "Decided 2026-11-24. 4 bought 2026-12-08 (for 3 boards then; no spare at 4 boards)."
     4:
       slide_title: "Oscillator is the Epson part; R19 becomes 10 nF"
       bottom: "40 MHz oscillator (Y2): Epson part, R19 becomes C308"
@@ -1852,7 +1852,7 @@ review:
     - [ "DC jack and header are through-hole", "You", "Use the JLC through-hole service or solder them by hand", "Before order" ]
     - [ "X5R capacitors on the 12 V rail lose about 80 % of their capacitance", "Analysis", "The power rail simulations", "Before order" ]
     - [ "No fallback named for 12 lines", "You", "Name a fallback for each, or none", "Before order" ]
-    - [ "IF op-amp: three for three boards", "You", "Buy one more from DigiKey, or accept", "Before order" ]
+    - [ "IF op-amp: four for four boards, one still on pre-order", "You", "Buy one more from DigiKey, or accept", "Before order" ]
     - [ "Mixer: a single source, 3 in JLC stock", "You", "Accept, or buy from DigiKey", "Before order" ]
     - [ "Buck inductors: short-circuit saturation", "You", "Accept the residual risk, or choose the APS1040", "Before order" ]
     - [ "10 V regulator fit is tight", "Layout", "Fit check on the board; the original part is the fallback", "Before order" ]
