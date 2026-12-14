@@ -161,8 +161,8 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
   - Move `reports/temp/` whole to `reports/archive/temp/` (preserving any `*_your_edits_*.pptx` safely out of `git status`); copy the cited audit records (`audit_2026-12-12/`, `format_trial/PROGRESS.md`, `format_trial/AGY_AUDIT.md`) into `docs/history/`.
   - Delete `datasheets/files/PinHeader_2x8_P2.5mm/` (3.2 GB scratch dump; real 206 MB datasheets untouched), `analysis/*/build/` (1.8 GB), `analysis/17_rf_chain/` (empty ghost), `reports/cards/stageD_*`, superseded top-level built reports (`15,16,17,20,22`), `runs/fnd-01/fw/` (1.7 GB), and `runs/fnd-06/scratch/` (51 MB). **Keep the remaining ~88 MB of `runs/`** (31 directive `notes.md` files + openEMS caches).
   - Add `reports/temp/`, `reports/archive/temp/`, `reports/archive/mockups/`, `.claude/scheduled_tasks.lock` to `.gitignore`.
-- [ ] **Deck template:** Move `reports/templates/CPSL@Duke_Template.pptx` → `tools/templates/CPSL@Duke_Template.pptx` and track in git; update `tools/deck_template.py` and `tools/cardkit/`.
-- [ ] **Untangle shared helpers:**
+- [x] **Deck template:** Move `reports/templates/CPSL@Duke_Template.pptx` → `tools/templates/CPSL@Duke_Template.pptx` and track in git; update `tools/deck_template.py` and `tools/cardkit/`.
+- [x] **Untangle shared helpers:**
   - Extract `_parse` from `tests/test_rx1_netlist.py` → `tests/helpers/netlist_parse.py` (update `tests/test_par17_changes.py`).
   - Move KiCad drawing helpers (`sch_geom.py`, `board_geom.py`, `board_locator`) from `analysis/13_parts_final/` → `tools/` (update `tools/pictures.py` and deck 14).
   - Move `build_deck_pdf` from `tools/build_report.py` → `tools/deck_template.py` so `tools/cardkit/` has zero dependency on `build_report.py`.

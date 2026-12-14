@@ -55,22 +55,7 @@ FIELDS = ("MPN", "Manufacturer", "LCSC", "DigiKey PN", "manf#", "Assembly")
 
 # ------------------------------------------------------------------------------------ the netlists
 
-def _parse(text):
-    toks = re.findall(r'\(|\)|"(?:[^"\\]|\\.)*"|[^\s()]+', text)
-    pos = 0
-
-    def rd():
-        nonlocal pos
-        tk = toks[pos]
-        pos += 1
-        if tk == "(":
-            lst = []
-            while toks[pos] != ")":
-                lst.append(rd())
-            pos += 1
-            return lst
-        return tk.strip('"')
-    return rd()
+from helpers.netlist_parse import _parse  # noqa: E402
 
 
 def export(sch):

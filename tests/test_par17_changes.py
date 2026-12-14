@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from test_rx1_netlist import _parse
+from helpers.netlist_parse import _parse
 
 ROOT = Path(__file__).resolve().parent.parent
 CHANGES = ROOT / "parts" / "par17_changes.csv"

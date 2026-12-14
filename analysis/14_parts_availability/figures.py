@@ -32,8 +32,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BUILD = HERE / "build"
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(ROOT / "tools")]
 import avail_data as ad  # noqa: E402
+import board_locator as bl  # noqa: E402
 
 deck_gen = ad.local("deck_gen")        # par-13 has a deck_gen and a writeup_gen too: loaded by path
 writeup_gen = ad.local("writeup_gen")
@@ -41,15 +42,6 @@ writeup_gen = ad.local("writeup_gen")
 P13 = ROOT / "analysis/13_parts_final"
 ROUTE_C = {"jlc-stock": "#7fbf7f", "global-sourcing": "#f0a868", "needs-replacement": "#d9534f",
            "digikey-direct": "#b48ad0"}
-
-
-def par13():
-    """The par-13 figure module (board maps), loaded under its own name."""
-    spec = importlib.util.spec_from_file_location("par13_figures", P13 / "figures.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    mod.GEOM = BUILD / "geom"   # this analysis keeps its own geometry cache
-    return mod
 
 
 def style():
@@ -113,20 +105,19 @@ def main():
     stock_chart(data, BUILD / "stock_need.png")
     note("stock_need.png", "chart", src)
 
-    f13 = par13()
     style()
     spec13 = yaml.safe_load((P13 / "figures.yaml").read_text())
     marks = spec13.get("landmarks") or {}
-    geo = f13.board_geometry("2rx")
+    geo = bl.board_geometry("2rx", cache_dir=BUILD / "geom")
     for it in items:
         e = it.e
         m = e.get("map") or {}
         refs = list(m.get("refs") or ad.av.fp.split_refs(e["refs"]))
         name = deck_gen.map_name(it)
-        f13.board_locator(geo, refs, str(m.get("label", e["name"])), BUILD / name, marks,
-                          zoom=float(m.get("zoom", 9)), callout=tuple(m.get("callout", (12, -10))), board="2rx")
+        bl.board_locator(geo, refs, str(m.get("label", e["name"])), BUILD / name, marks,
+                         zoom=float(m.get("zoom", 9)), callout=tuple(m.get("callout", (12, -10))), board="2rx")
         style()
-        d, stem = f13.PROJECTS["2rx"]
+        d, stem = bl.PROJECTS["2rx"]
         note(name, "board_map", [f"{d}/{stem}.kicad_pcb (read headless)"], board="2rx", refs=refs)
     (BUILD / "figures.json").write_text(json.dumps(manifest, indent=1))
     n_slides = deck_gen.write(data, items)

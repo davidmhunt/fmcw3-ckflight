@@ -114,14 +114,14 @@ def md_to_pdf(md_path: Path, pdf_path: Path) -> Path:
 
 
 def deck_to_pdf(pptx: Path, pdf: Path) -> Path:
-    """Export the deck to PDF with LibreOffice (tools/build_report.py); raises PdfError with the reason."""
+    """Export the deck to PDF with LibreOffice (tools/deck_template.py); raises PdfError with the reason."""
     if str(REPO_ROOT / "tools") not in sys.path:
         sys.path.insert(0, str(REPO_ROOT / "tools"))
-    import build_report as BR
+    import deck_template as DT
 
     try:
-        BR.build_deck_pdf(pptx, pdf)
-    except SystemExit as exc:                       # build_report reports failures by exiting with a message
+        DT.build_deck_pdf(pptx, pdf)
+    except SystemExit as exc:                       # deck_template reports failures by exiting with a message
         raise PdfError(str(exc.code if exc.code not in (None, 0, 1) else "LibreOffice export failed")) from exc
     if not pdf.is_file():
         raise PdfError(f"LibreOffice produced no {pdf.name}")

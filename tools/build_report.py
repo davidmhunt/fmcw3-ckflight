@@ -326,25 +326,8 @@ def with_targets_slide(slides: list[dict], build: Path, ts: dict, enabled: bool 
     return slides[:at] + new + slides[at:]
 
 
-def soffice_bin() -> str | None:
-    return shutil.which("soffice") or shutil.which("libreoffice")
-
-
-def build_deck_pdf(pptx: Path, out: Path) -> None:
-    """Export the deck to a PDF with LibreOffice Impress headless (out = reports/NN_name_ppt.pdf)."""
-    exe = soffice_bin()
-    if not exe:
-        raise SystemExit("error: soffice not found (LibreOffice Impress; run through ./run)")
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_p = Path(tmp)
-        r = subprocess.run(
-            [exe, f"-env:UserInstallation={(tmp_p / 'profile').as_uri()}", "--headless",
-             "--convert-to", "pdf", "--outdir", str(tmp_p), str(pptx)],
-            capture_output=True, text=True)
-        produced = tmp_p / (pptx.stem + ".pdf")
-        if r.returncode or not produced.is_file():
-            raise SystemExit(f"error: LibreOffice export failed ({r.returncode}): {r.stderr.strip()}")
-        shutil.move(str(produced), str(out))
+soffice_bin = dt.soffice_bin
+build_deck_pdf = dt.build_deck_pdf
 
 
 def _git(*args: str) -> str:

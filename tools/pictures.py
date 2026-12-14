@@ -1,10 +1,9 @@
 """Shared picture helpers for the analysis decks (ana-10): a schematic crop and a board picture with chosen
 references highlighted, and a circuit diagram drawn from a committed SPICE netlist or LTspice schematic.
 
-The schematic and board readers are the ones of deck 13 and are imported from there, not written again:
-`analysis/13_parts_final/sch_geom.py` (the sheet files as s-expressions, `kicad-cli sch export pdf` and
-Ghostscript) and `analysis/13_parts_final/board_geom.py` (pcbnew under the KiCad Python, read only; the board
-drawing is `figures.draw_board` of that analysis). Nothing under kicad/ is written.
+The schematic and board readers live in `tools/`: `tools/sch_geom.py` (the sheet files as s-expressions,
+`kicad-cli sch export pdf` and Ghostscript), `tools/board_geom.py` (pcbnew under the KiCad Python, read only),
+and `tools/board_locator.py` (`draw_board`, `fp_box`). Nothing under kicad/ is written.
 
 Functions (all return a dict that says what was drawn, so a test can check it):
     sch_crop(root_sch, refs, out, cache_dir, margin=12.0, title="")      PNG of the sheet that holds `refs`,
@@ -38,16 +37,15 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Circle, Rectangle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-P13 = ROOT / "analysis" / "13_parts_final"
-P17 = ROOT / "analysis" / "33_rf_chain"
+TOOLS = Path(__file__).resolve().parent
 RED, NAVY = "#C00000", "#012169"
 
 
 def _load(name: str, path: Path):
-    """Import a module from a file under its own name (the analysis folders are not packages)."""
+    """Import a module from a file under its own name."""
     if name in sys.modules:
         return sys.modules[name]
-    for d in (str(path.parent), str(ROOT / "parts"), str(ROOT / "tools")):
+    for d in (str(path.parent), str(ROOT / "parts"), str(TOOLS)):
         if d not in sys.path:
             sys.path.append(d)
     spec = importlib.util.spec_from_file_location(name, path)
@@ -58,11 +56,11 @@ def _load(name: str, path: Path):
 
 
 def sch_geom():
-    return _load("sch_geom", P13 / "sch_geom.py")
+    return _load("sch_geom", TOOLS / "sch_geom.py")
 
 
-def _fig13():
-    return _load("par13_figures", P13 / "figures.py")
+def _board_loc():
+    return _load("board_locator", TOOLS / "board_locator.py")
 
 
 # ===================================================================================== schematic crop
@@ -109,35 +107,25 @@ def pcbnew_python() -> str:
 
 
 def board_geometry(pcb, cache_dir) -> dict:
-    """The board's geometry (outline, footprints, pads) from board_geom.py under the KiCad Python, cached."""
-    pcb, cache = Path(pcb), Path(cache_dir)
-    cache.mkdir(parents=True, exist_ok=True)
-    out = cache / f"board_{pcb.stem}.json"
-    script = P13 / "board_geom.py"
-    if not out.is_file() or out.stat().st_mtime < max(pcb.stat().st_mtime, script.stat().st_mtime):
-        r = subprocess.run([pcbnew_python(), str(script), str(pcb), str(out)], capture_output=True, text=True)
-        if r.returncode or not out.is_file():
-            raise SystemExit(f"error: board_geom.py failed on {pcb}: {r.stderr.strip()[-400:]}")
-    g = json.loads(out.read_text())
-    g["by_ref"] = {f["ref"]: f for f in g["footprints"]}
-    return g
+    """The board's geometry (outline, footprints, pads) from tools/board_geom.py under the KiCad Python, cached."""
+    return _board_loc().board_geometry(pcb, cache_dir)
 
 
 def board_picture(pcb, refs, out, cache_dir, title: str = "", zoom: float | None = None) -> dict:
     """Top view of the board with the footprints `refs` in red (boxed, labelled). With `zoom` (half width, mm) a
     second panel shows a close-up around them with every reference printed."""
     refs = [refs] if isinstance(refs, str) else list(refs)
-    f13 = _fig13()
+    bl = _board_loc()
     g = board_geometry(pcb, cache_dir)
     absent = [r for r in refs if r not in g["by_ref"] or not g["by_ref"][r]["pads"]]
     if absent:
         raise KeyError(f"{', '.join(absent)}: no footprint with pads on {Path(pcb).name}")
-    boxes = [f13.fp_box(g, r) for r in refs]
+    boxes = [bl.fp_box(g, r) for r in refs]
     if zoom:
         fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.5, 5.2), gridspec_kw=dict(width_ratios=[1.55, 1]))
     else:
         fig, a1 = plt.subplots(figsize=(11.5, 5.4))
-    f13.draw_board(a1, g, refs, labels=False)
+    bl.draw_board(a1, g, refs, labels=False)
     for r, (x0, y0, x1, y1) in zip(refs, boxes):
         a1.text((x0 + x1) / 2, y1 + 1.4, r, color=RED, fontsize=9, fontweight="bold", ha="center", va="top",
                 zorder=9, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.9))
@@ -146,7 +134,7 @@ def board_picture(pcb, refs, out, cache_dir, title: str = "", zoom: float | None
         cx = (min(b[0] for b in boxes) + max(b[2] for b in boxes)) / 2
         cy = (min(b[1] for b in boxes) + max(b[3] for b in boxes)) / 2
         a1.add_patch(Rectangle((cx - zoom, cy - zoom), 2 * zoom, 2 * zoom, fill=False, ec=NAVY, lw=1, ls="--", zorder=6))
-        f13.draw_board(a2, g, refs, (cx - zoom, cx + zoom), (cy - zoom, cy + zoom), labels=False, ref_labels=True)
+        bl.draw_board(a2, g, refs, (cx - zoom, cx + zoom), (cy - zoom, cy + zoom), labels=False, ref_labels=True)
         a2.set_title("Close-up", fontsize=10, color="#333333")
     fig.tight_layout()
     fig.savefig(out, dpi=170)
@@ -161,8 +149,9 @@ def parse_circuit(path) -> dict:
     path = Path(path)
     text = path.read_text()
     if path.suffix.lower() == ".asc":
-        els, _ = _load("passives_asc", P17 / "passives_asc.py").parse_asc(text)
-        return {k: (v[0], str(v[1]), str(v[2]), str(v[3])) for k, v in els.items()}
+        asc = _load("asc_draw", TOOLS / "asc_draw.py")
+        els, _, _ = asc.read_asc(text)
+        return {k: (v[0], str(v[1][0]), str(v[1][1]), str(v[2])) for k, v in els.items()}
     els = {}
     for line in text.splitlines():
         t = line.split(None, 3)
