@@ -146,7 +146,7 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
 - [ ] User reviews and accepts **`par-20`** (ADC back to LTC2292), **`par-21`** (sourcing report), and **`par-22`** (merged 2-RX parts decks).
 - [ ] Mark goals `parts` and `rf-review` closed; mark pre-reset goal `analysis` and directives `ana-06`–`ana-09`, `ana-11`, `par-19` superseded.
 - [ ] Land the merged stack into `falcon_development` via one PR; create safety tag **`pre-reset-2026-12-14`**.
-- [ ] Drop `stash@{1}` (keep `stash@{0}` / `wip/31-data-fixes-unverified` as reference until `power/` is ported, then drop).
+- [x] Drop `stash@{1}` (keep `stash@{0}` / `wip/31-data-fixes-unverified` as reference until `power/` is ported, then drop).
 - [x] Move the 2026-12-13 `PLAN.md` to `docs/history/PLAN-2026-12-13.md`, install this file as `PLAN.md`, and set `board_quantity: 4` in `docs/requirements.md` and the target set.
 
 *Purchases open (user):* 15× `CONSMA003.062` SMAs from DigiKey; `LT6232CGN#PBF` JLC pre-order awaiting quote; JLC global-sourcing order `COB202612150136857` ETA 2027-01-07.
