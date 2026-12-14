@@ -1,5 +1,5 @@
 # lay-01: ERC/DRC triage with a disposition for every violation type
-Status: proposed
+Status: blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-07 layout); the user's decision
 Goal: layout-review
 Node: any
 Deliverable: slides
@@ -48,3 +48,4 @@ type or error-severity item without a disposition.
 - `./run *`
 
 ## Log
+- 2026-12-14: Blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-07 layout); the user's decision
