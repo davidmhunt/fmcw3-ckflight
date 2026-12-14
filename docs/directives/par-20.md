@@ -1,5 +1,5 @@
 # par-20: 2-RX ADC back to the LTC2292IUP#PBF: par-16's schematic change undone, its work kept as the fallback record
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: code
@@ -117,3 +117,5 @@ Notes:
 - bom.py --offline overwrote parts/out/availability.csv with Not-cached rows; restored from git (the availability check is par-21's)
 Verify: Verify passed: ./run checks/run_checks.sh && ./run parts/bom.py --offline --check && ./run uv run pytest tests/test_par20_revert.py tests/test_bom.py tests/test_par03_changes.py tests/test_par17_changes.py tests/test_par15_adc.py -q && ./run tools/build_report.py analysis/19_schematic_changes --check
 Independent review: gaps fixed in second review: 1. Log content (U8 fields, reason per repointed test, pre-existing failures) added to runs/par-20/notes.md; 2. reports/19_schematic_changes built. Finish rerun by the session after discarding an availability.csv that Verify's bom.py --offline had rewritten without DigiKey data.
+
+Accepted by user: 2026-12-14
