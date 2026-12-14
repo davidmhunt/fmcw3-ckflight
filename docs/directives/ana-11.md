@@ -1,5 +1,5 @@
 # ana-11: Archive the analyses and reports that are superseded, so analysis/ holds only the current 2-RX set
-Status: approved
+Status: blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 1 archives the old tree); the user's decision
 Goal: analysis
 Node: any
 Deliverable: code
@@ -60,3 +60,10 @@ what each kept folder is and what replaced each archived one, and the tests and
 - `production/`, `kicad/`, `kicad-1rx/`, `legacy/` and `docs/references/`.
 
 ## Log
+
+### 2026-12-14
+Commits:
+- (none)
+Verify: not run
+Independent review: not recorded
+Blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 1 archives the old tree); the user's decision
