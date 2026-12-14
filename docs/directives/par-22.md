@@ -1,5 +1,5 @@
 # par-22: 2-RX parts decks: deck 13 as the one review of changes to the existing board, deck 14 as availability and buying, the FPGA purchase recorded
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: slides
@@ -141,3 +141,5 @@ Notes:
 - Review gap fixed: report 13's item-section generator (writeup_gen.py) now lays the shelved 1-RX items 14-18 out in appendix A2 only (outline, decisions, follow-ups and no-fallback tables are 2-RX only); README lines 3 and 119 and MANUAL.md:120 match. Pre-fix pptx copied to reports/temp/13_parts_final.pre-par22-fix.pptx.
 Verify: Verify passed: ./run uv run pytest tests/test_sourcing_routes.py tests/test_availability_report.py tests/test_availability_deck.py tests/test_final_parts.py tests/test_par13_deck.py tests/test_manual.py -q && ./run parts/availability_report.py --offline --check && ./run parts/final_parts.py --check && ./run tools/build_report.py analysis/14_parts_availability --check && ./run tools/build_report.py analysis/13_parts_final --check
 Independent review: gaps fixed in second review: report 13's 1-RX items in appendix A2 only, README and MANUAL wording (8c9971c), no-fallback count 12 everywhere (e99f626); the last gap (built reports 13 and 14 older than the fix) closed by the session rebuilding both from HEAD, checked: report 13 and its deck say 12 no-fallback lines.
+
+Accepted by user: 2026-12-14
