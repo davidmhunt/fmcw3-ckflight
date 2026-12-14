@@ -1,5 +1,5 @@
 # par-21: Sourcing report by route for the 2-RX: in JLC stock, buy now through JLC global sourcing, or needs a replacement; with the purchase list
-Status: awaiting review
+Status: done
 Goal: parts
 Node: any
 Deliverable: slides
@@ -159,3 +159,5 @@ Notes:
 - Check after the fixes: the Verify command passes (153 tests; both --check builds ok, deck 13 24 slides, deck 14 29 slides).
 Verify: Verify passed: ./run uv run pytest tests/test_sourcing_routes.py tests/test_availability_report.py tests/test_availability_deck.py tests/test_final_parts.py tests/test_par13_deck.py tests/test_manual.py -q && ./run parts/availability_report.py --offline --check && ./run parts/final_parts.py --check && ./run tools/build_report.py analysis/14_parts_availability --check && ./run tools/build_report.py analysis/13_parts_final --check
 Independent review: no gaps
+
+Accepted by user: 2026-12-14
