@@ -1,5 +1,5 @@
 # ana-09: Coverage check, firmware requirements, design review and the first change list
-Status: approved
+Status: blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4 brd-11 and Step 5); the user's decision
 Goal: analysis
 Node: any
 Deliverable: slides
@@ -69,3 +69,10 @@ with one command, and the `39_design_review` deck gives the user a decision per 
   compliance matrix and change list are for the 2-RX alone.
 - 2026-12-08: the slide cap left the Acceptance (the user lifted it: "expanding it as needed");
   the deck is graded against docs/design-review-decks.md with its Methods section.
+
+### 2026-12-14
+Commits:
+- (none)
+Verify: not run
+Independent review: not recorded
+Blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4 brd-11 and Step 5); the user's decision
