@@ -159,8 +159,9 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
 
 - [x] **Local disk bulk & `.gitignore`:**
   - Move `reports/temp/` whole to `reports/archive/temp/` (preserving any `*_your_edits_*.pptx` safely out of `git status`); copy the cited audit records (`audit_2026-12-12/`, `format_trial/PROGRESS.md`, `format_trial/AGY_AUDIT.md`) into `docs/history/`.
-  - Delete `datasheets/files/PinHeader_2x8_P2.5mm/` (3.2 GB scratch dump; real 206 MB datasheets untouched), `analysis/*/build/` (1.8 GB), `analysis/17_rf_chain/` (empty ghost), `reports/cards/stageD_*`, superseded top-level built reports (`15,16,17,20,22`), `runs/fnd-01/fw/` (1.7 GB), and `runs/fnd-06/scratch/` (51 MB). **Keep the remaining ~88 MB of `runs/`** (31 directive `notes.md` files + openEMS caches).
-  - Add `reports/temp/`, `reports/archive/temp/`, `reports/archive/mockups/`, `.claude/scheduled_tasks.lock` to `.gitignore`.
+  - Delete `datasheets/files/PinHeader_2x8_P2.5mm/` (3.2 GB scratch dump; real 206 MB datasheets untouched), `analysis/*/build/` (1.8 GB), `analysis/17_rf_chain/` (empty ghost), `reports/cards/stageD_*`, `reports/cards/{31_power,33_rf_chain}` (keeping `reports/cards/32_sequencing/` as style reference), superseded top-level built reports (`13,14,15,16,17,20,22`), `runs/fnd-01/fw/` (1.7 GB), and `runs/fnd-06/scratch/` (51 MB); move pre-reset built reports (`18,19,30,31,32,33,34,35`) into `reports/archive/`. **Keep the remaining ~88 MB of `runs/`** (31 directive `notes.md` files + openEMS caches).
+  - Add `reports/temp/`, `reports/archive/temp/`, `reports/archive/mockups/`, `reports/parts/`, `parts/reports/*/build/`, `.claude/scheduled_tasks.lock` to `.gitignore`.
+  - Track leftover Friday result stamps (`results/par-11.json`, `results/par-14.json`) so `git status` is clean.
 - [x] **Deck template:** Move `reports/templates/CPSL@Duke_Template.pptx` → `tools/templates/CPSL@Duke_Template.pptx` and track in git; update `tools/deck_template.py` and `tools/cardkit/`.
 - [x] **Untangle shared helpers:**
   - Extract `_parse` from `tests/test_rx1_netlist.py` → `tests/helpers/netlist_parse.py` (update `tests/test_par17_changes.py`).
@@ -174,8 +175,8 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
   - Move `analysis/targets/{default,limits}.yaml` → `spec/{targets,limits}.yaml` (`board_quantity: 4`), `30_requirements/findings_register.yaml` → `spec/findings.yaml`, `30_requirements/regulatory.md` → `spec/regulatory.md`, tracked `.coe` files (`fir20.coe`, `fir_hpf_400khz_gain16.coe`) + `cb7f097` metadata → `spec/firmware/`, and `30_requirements/render_findings.py` → `tools/render_findings.py`.
   - Promote `31_power/netlist.py` → `analysis/_shared/netlist.py`; create `analysis/_shared/handover/` placeholder scaffold; repoint `tools/coverage.py`, `tools/cardkit/schema.py`, `tools/targets.py`, `tools/limits.py`, `tools/new_analysis.py`.
 - [x] **Archive old tree & retired tests:**
-  - `git mv` old `analysis/{00..35}` → `archive/analysis/` and the **30** retired/1-RX/old-flow test files (19 archive + 11 retire; keeping `test_build_report.py` and `test_deck_standard.py`) → `archive/tests/`.
-  - Configure `pyproject.toml` (`testpaths = ["tests", "analysis"]`, `addopts = "-m 'not sim'"`, excluding `archive/` and `build/`); move superseded plans, audits, and old review checklist into `docs/history/` (keeping `docs/design-review-decks.md` live for parts decks).
+  - `git mv` old `analysis/{00..35}` + `analysis/RUNBOOK_TEMPLATE.md` → `archive/analysis/` and all **54** retired/1-RX/old-analysis test files (keeping `test_build_report.py`, `test_deck_standard.py`, `test_build_check.py`, parts, tools & cardkit tests) → `archive/tests/`; create the 11 empty semantic domain folders under `analysis/`.
+  - Configure `pyproject.toml` (`testpaths = ["tests", "analysis"]`, `addopts = "-m 'not sim'"`, excluding `archive/` and `build/`); move superseded audits, old review checklist, AD9238 fallback firmware doc, and agent trial brief (`analysis-audit-2026-12-{08,12}.md`, `analysis-review-checklist.md`, `firmware-adc-change.md`, `agent-trial-brief.md`) into `docs/history/` (keeping `docs/design-review-decks.md` live for parts decks).
 - [x] **Guards & Pillar 1 polish:**
   - Add `tests/test_architecture.py` (enforcing Rules 1, 7 [no `archive/` refs], 10 [one report flow per pillar], and 11 [`@pytest.mark.sim` on simulator-calling tests]), a session-scoped `pytest` guard verifying no test mutates tracked files (Rule 11), and `tests/test_docs_paths.py` (Rule 12); add `@pytest.mark.sim` to `tests/test_sim_smoke.py`; fix `tests/test_build_check.py` so no test writes tracked files.
   - Apply the 4 open cardkit layout fixes (bars log axis, formula panel scale, zero-line label, table `visual2` in PPTX) and rebuild `fmcw3-tools` Docker image (`docker build -t fmcw3-tools docker/`) so `xelatex` runs inside Docker as well as natively.
@@ -214,7 +215,7 @@ One self-contained Friday directive per domain, one mid-tier agent each. `power`
 | `brd-10` | `spurs` | All clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (11.6 GHz) | — (`ana-08` scope) | **New** |
 | `brd-11` | `system` | Convergence pass replacing all placeholders (`./run tools/analyze.py --check --no-placeholders`); REQ-01..11 compliance table; refreshed `docs/board-parameters.md`; **independent check of all 10 domains against `docs/analysis-rubric.md`**; ranked Depth Backlog; live-doc read-through | old `30_requirements` | **`Accept: user`** |
 
-- [ ] **Post-`brd-11` close-out:** Delete `archive/` and retire legacy report tools (`tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`).
+- [ ] **Post-`brd-11` close-out:** Delete `archive/` and retire legacy report/scaffold tools (`tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`, `tools/analysis_index.py`, `tools/new_analysis.py`, `tools/cardkit/examples/`).
 
 ### Step 5: Depth Goal (Friday goal `analysis-depth`)
 

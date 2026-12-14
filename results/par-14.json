@@ -1,0 +1,22 @@
+{
+  "cmd": "",
+  "commit": "1743afe62faf63ce3a0624253c32ee1981454aed",
+  "dirty": false,
+  "files": [
+    {
+      "path": "parts/out/availability/2026-12-01/summary.json",
+      "sha256": "08d3354da6899c659e3e0baba68115032dcb616bae8ad77ff656ad21a1cef0dd",
+      "size": 945
+    }
+  ],
+  "id": "par-14",
+  "metrics": {
+    "cannot_build": 0,
+    "low_margin": 1,
+    "no_spare": 1,
+    "shared_low": 1
+  },
+  "node": "laptop",
+  "note": "",
+  "time": "2026-12-01T20:12:08Z"
+}

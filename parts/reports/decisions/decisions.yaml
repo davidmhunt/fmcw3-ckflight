@@ -69,7 +69,7 @@ sourcing:
     title: "2-RX ADC back to the LTC2292, the AD9238 the fallback"
     decision: "U8 is the LTC2292IUP#PBF again, bought through JLC global sourcing (DigiKey 334 at 51.64 USD on 2026-12-03). par-20 restored the adc, clock and fpga sheets to their content before par-16."
     why: "The board, layout and firmware are designed around the LTC2292; going back removes the re-layout around U8, the firmware ADC change and review findings P8 and I4."
-    fallback: "The AD9238BSTZ-65 (JLC C514277, stock 57 on 2026-12-02) with the par-16 changes: commit 4e30259, analysis/20_adc_2rx_apply, parts/legacy/adc2rx_changes.csv, docs/firmware-adc-change.md."
+    fallback: "The AD9238BSTZ-65 (JLC C514277, stock 57 on 2026-12-02) with the par-16 changes: commit 4e30259, archive/analysis/20_adc_2rx_apply, parts/legacy/adc2rx_changes.csv, docs/history/firmware-adc-change.md."
     items: [13]
     sources:
       - "docs/board-changes.md (U8, U39, 2-RX back to the LTC2292)"

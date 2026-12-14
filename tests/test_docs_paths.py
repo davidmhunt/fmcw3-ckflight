@@ -33,7 +33,6 @@ LIVE_DOCS = [
     ROOT / "docs" / "gui-tool-checklists.md",
     ROOT / "docs" / "user-fetch.md",
     ROOT / "docs" / "firmware-asbuilt.md",
-    ROOT / "docs" / "firmware-adc-change.md",
     ROOT / "docs" / "firmware-requirements.md",
 ]
 
@@ -52,6 +51,7 @@ STALE_MOVED_PATHS = (
     "docs/analysis-audit-2026-12-08.md",
     "docs/analysis-audit-2026-12-12.md",
     "docs/analysis-review-checklist.md",
+    "docs/firmware-adc-change.md",
 )
 
 OPERATIONAL_DOCS = [

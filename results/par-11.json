@@ -1,0 +1,21 @@
+{
+  "cmd": "./run tools/build_report.py analysis/12_rail_loads",
+  "commit": "871b45ca2cb01918e063a49a4517cb3c3e8cb27f",
+  "dirty": false,
+  "files": [
+    {
+      "path": "reports/12_rail_loads.pdf",
+      "sha256": "aeb5eb0d0c5ad40d2c5cd38a8ce6e27ec49a3344504f850a0ef3337b01837520",
+      "size": 296178
+    }
+  ],
+  "id": "par-11",
+  "metrics": {
+    "aps0650_ok": 1,
+    "dc_max_a": 1.184,
+    "peak_max_a": 1.282
+  },
+  "node": "laptop",
+  "note": "",
+  "time": "2026-11-23T16:02:06Z"
+}
