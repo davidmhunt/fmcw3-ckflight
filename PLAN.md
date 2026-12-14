@@ -93,18 +93,22 @@ build/              gitignored scratch (.raw, crops, temp figures)
 
 ## 3. Rules of the Analysis Suite
 
-1. **Stand alone (enforced by test).** `analysis/<x>/` reads/imports only itself, `analysis/_shared/`, `spec/`, `parts/out/` outputs, and `tools/`. `tools/` never imports any `analysis/<x>/`.
-2. **One hand-over file per owner.** Any result another domain needs is published in `analysis/_shared/handover/<owner>.yaml` with value, unit, case, validity range, and producer hash (Appendix A). Parallel agents never edit the same hand-over file; consumers read the published value and never re-run the owner's model.
-3. **Placeholders + convergence.** Until an owner publishes, its hand-over carries frozen values from `archive/` tagged `placeholder: true`; every row computed from one says so. Breadth ends with one convergence pass replacing all placeholders.
-4. **Stale is an error.** A changed schematic, spec, or hand-over marks downstream consumers stale (`./run tools/analyze.py --stale`); `--check` fails on stale data and nothing re-runs silently.
-5. **No loop between power and thermal.** `power/` evaluates FPGA static current at its rated 100 °C junction (DS181 p3) and publishes dissipation; `thermal/` runs in one pass and fails its check if the predicted FPGA junction exceeds that bound.
-6. **One fast command.** `./run tools/analyze.py <domain>` runs survey, tests, and card render in **~1 minute** (simulations cached by input hash); `--all` runs independent domains in parallel; `--check` validates without writing tracked files.
-7. **Port and re-check at breadth.** New domain folders start empty. Survey-level models port from `archive/` only after re-checking against their datasheet/schematic source — no bulk copying.
-8. **Deep dives are new work.** Every deep dive in Step 5 derives from the new breadth models rather than porting legacy deep-dive folders from `archive/`.
-9. **Breadth flags and stops.** A breadth row is flagged when its worst-case margin is **< 3 dB** or **< 10 %**, it is out of range, it has no runnable model, or its uncertainty exceeds its margin. Flagged rows get a finding ID in `spec/findings.yaml` and are deferred to Depth — never chased during Breadth.
-10. **One report flow per pillar.** All engineering analyses render exclusively through `tools/cardkit/` (`cards.yaml`). The two operational parts decks keep `tools/build_report.py` and `docs/design-review-decks.md`.
-11. **Tests never write tracked files.** Simulator smoke tests carry `@pytest.mark.sim` and stay out of the fast default `pytest` run.
-12. **Docs move with the change (enforced by test).** Any commit that moves, renames, or retires a file updates live docs in the same commit; `tests/test_docs_paths.py` fails on broken paths.
+Every rule below has an explicit enforcement path: **10 of 12** are enforced automatically by `pytest` (`tests/test_architecture.py`, `tests/test_docs_paths.py`) and `./run tools/analyze.py --check`, and the remaining **2** engineering-judgment checks are enforced by the read-only `verifier` against `docs/analysis-rubric.md`.
+
+| # | Rule | Requirement | Enforced By |
+|---|---|---|---|
+| **1** | **Stand alone** | `analysis/<x>/` reads/imports only itself, `analysis/_shared/`, `spec/`, `parts/out/` outputs, and `tools/`. `tools/` never imports any `analysis/<x>/`. | **Auto** — `tests/test_architecture.py` (AST import & path-literal scan; Step 1) |
+| **2** | **One hand-over file per owner** | Any result another domain needs is published in `analysis/_shared/handover/<owner>.yaml` with value, unit, case, validity range, and producer hash (Appendix A). Parallel agents never edit the same hand-over file; consumers read the published value and never re-run the owner's model. | **Auto** — `tools/handover.py` + `tests/test_architecture.py` (schema, `owner == stem`, `freshness.yaml` output ownership; Step 2) |
+| **3** | **Placeholders + convergence** | Until an owner publishes, its hand-over carries frozen values from `archive/` tagged `placeholder: true`; every row computed from one says so. Breadth ends with one convergence pass replacing all placeholders. | **Auto** — `tools/handover.py` (placeholder propagation check) + `tools/analyze.py --check --no-placeholders` (required at `brd-11`; Step 2) |
+| **4** | **Stale is an error** | A changed schematic, spec, or hand-over marks downstream consumers stale (`./run tools/analyze.py --stale`); `--check` fails on stale data and nothing re-runs silently. | **Auto** — `tools/analyze.py --check` via `tools/freshness.py` SHA-256 hashes (also invoked by `pytest`; Step 2) |
+| **5** | **No loop between power and thermal** | `power/` evaluates FPGA static current at its rated 100 °C junction (DS181 p3) and publishes dissipation; `thermal/` runs in one pass and fails its check if the predicted FPGA junction exceeds that bound. | **Auto** — hand-over DAG cycle check in `tools/handover.py` + `analysis/thermal/tests/` bound assertion (`Tj_max <= 100 °C`; Step 2 / `brd-02`) |
+| **6** | **One fast command** | `./run tools/analyze.py <domain>` runs survey, tests, and card render in **~1 minute** (simulations cached by input hash); `--all` runs independent domains in parallel; `--check` validates without writing tracked files. | **Auto** — `tools/analyze.py --check` wall-clock budget (`<= 60 s`) + `git status --porcelain` cleanliness check (Step 2) |
+| **7** | **Port and re-check at breadth** | New domain folders start empty. Survey-level models port from `archive/` only after re-checking against their datasheet/schematic source — no bulk copying. | **Auto + Verifier** — `tests/test_architecture.py` forbids any import/path reference to `archive/` from `analysis/` (Step 1); `verifier` checks datasheet/schematic re-verification against `docs/analysis-rubric.md` |
+| **8** | **Deep dives are new work** | Every deep dive in Step 5 derives from the new breadth models rather than porting legacy deep-dive folders from `archive/`. | **Auto + Verifier** — `tests/test_architecture.py` asserts `analysis/<domain>/deep/` stays empty during Step 4 (except Step 2's `power/deep/headroom/`) and requires `raised_by: <finding-ID>` in Step 5 (Step 2); `verifier` confirms new derivation vs. legacy copy |
+| **9** | **Breadth flags and stops** | A breadth row is flagged when its worst-case margin is **< 3 dB** or **< 10 %**, it is out of range, it has no runnable model, or its uncertainty exceeds its margin. Flagged rows get a finding ID in `spec/findings.yaml` and are deferred to Depth — never chased during Breadth. | **Auto** — `tools/analyze.py --check` validates every `sim/survey.json` row meeting a flag criterion carries `needs_depth: true` and a valid `finding:` ID in `spec/findings.yaml` (Step 2) |
+| **10** | **One report flow per pillar** | All engineering analyses render exclusively through `tools/cardkit/` (`cards.yaml`). The two operational parts decks keep `tools/build_report.py` and `docs/design-review-decks.md`. | **Auto** — `tests/test_architecture.py` enforces `cards.yaml` only in `analysis/<domain>/` (forbidding `writeup.md`, `deck.yaml`, `deck_gen.py`, `build_report`/`deckkit`/`deck_template`) and forbids `cardkit` imports in `parts/reports/` (Step 1) |
+| **11** | **Tests never write tracked files** | No test mutates tracked files; simulator smoke tests carry `@pytest.mark.sim` and stay out of the fast default `pytest` run. | **Auto** — session-scoped `pytest` guard checking `git diff --name-only` before/after + `pyproject.toml` `addopts = "-m 'not sim'"` + `tests/test_architecture.py` checking simulator-calling tests carry `@pytest.mark.sim` (Step 1) |
+| **12** | **Docs move with the change** | Any commit that moves, renames, or retires a file updates live docs in the same commit. | **Auto** — `tests/test_docs_paths.py` fails on broken paths in live docs (Step 1) |
 
 ### Breadth vs. Depth Contract
 
@@ -144,7 +148,7 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
 - [x] Merge `origin/friday/parts` into `friday/analysis`; hand-merge `parts/sourcing_routes.py` and its tests (retaining both `par-22`'s `parts/global_stock.csv` third stock source and today's 4-board order packs); keep a single `U30` row in `parts/inventory.csv`.
 - [x] Regenerate `parts/out/routes.csv`, `parts/out/purchase_list.csv`, and decks 13 & 14; run all parts checks.
 - [x] User reviews and accepts **`par-20`** (ADC back to LTC2292), **`par-21`** (sourcing report), and **`par-22`** (merged 2-RX parts decks).
-- [x] Mark goals `parts` and `rf-review` closed; mark pre-reset goal `analysis` and directives `ana-06`–`ana-09`, `ana-11`, `par-19` superseded.
+- [x] Mark goals `parts` and `rf-review` closed (`done`); mark pre-reset goal `analysis` and unrun directives `ana-06`–`ana-09`, `ana-11`, `par-19` `Status: blocked: superseded ...` (completed directives stay `done` in `docs/directives/` as the historical record; `layout-review` / `lay-01`–`lay-03` folded into `brd-07`).
 - [x] Land the merged stack into `falcon_development` via one PR; create safety tag **`pre-reset-2026-12-14`**.
 - [x] Drop `stash@{1}` (keep `stash@{0}` / `wip/31-data-fixes-unverified` as reference until `power/` is ported, then drop).
 - [x] Move the 2026-12-13 `PLAN.md` to `docs/history/PLAN-2026-12-13.md`, install this file as `PLAN.md`, and set `board_quantity: 4` in `docs/requirements.md` and the target set.
@@ -170,16 +174,16 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
   - Promote `31_power/netlist.py` → `analysis/_shared/netlist.py`; create `analysis/_shared/handover/` placeholder scaffold; repoint `tools/coverage.py`, `tools/cardkit/schema.py`, `tools/targets.py`, `tools/limits.py`, `tools/new_analysis.py`.
 - [ ] **Archive old tree & retired tests:**
   - `git mv` old `analysis/{00..35}` → `archive/analysis/` and the **30** retired/1-RX/old-flow test files (19 archive + 11 retire; keeping `test_build_report.py` and `test_deck_standard.py`) → `archive/tests/`.
-  - Configure `pyproject.toml` (`testpaths = ["tests", "analysis"]`, excluding `archive/` and `build/`); move superseded plans, audits, and old review checklist into `docs/history/` (keeping `docs/design-review-decks.md` live for parts decks).
+  - Configure `pyproject.toml` (`testpaths = ["tests", "analysis"]`, `addopts = "-m 'not sim'"`, excluding `archive/` and `build/`); move superseded plans, audits, and old review checklist into `docs/history/` (keeping `docs/design-review-decks.md` live for parts decks).
 - [ ] **Guards & Pillar 1 polish:**
-  - Add `tests/test_architecture.py` (enforcing Rule 1 import boundaries) and `tests/test_docs_paths.py` (enforcing Rule 12 live-doc paths); add `@pytest.mark.sim` to `tests/test_sim_smoke.py`; fix `tests/test_build_check.py` so no test writes tracked files.
+  - Add `tests/test_architecture.py` (enforcing Rules 1, 7 [no `archive/` refs], 10 [one report flow per pillar], and 11 [`@pytest.mark.sim` on simulator-calling tests]), a session-scoped `pytest` guard verifying no test mutates tracked files (Rule 11), and `tests/test_docs_paths.py` (Rule 12); add `@pytest.mark.sim` to `tests/test_sim_smoke.py`; fix `tests/test_build_check.py` so no test writes tracked files.
   - Apply the 4 open cardkit layout fixes (bars log axis, formula panel scale, zero-line label, table `visual2` in PPTX) and rebuild `fmcw3-tools` Docker image (`docker build -t fmcw3-tools docker/`) so `xelatex` runs inside Docker as well as natively.
 
 ### Step 2: Prototype Vertical Slice (branch `reset`, 2 user gates)
 
 Subject: **rail voltage at every supply pin** in `analysis/power/` — small, consumed by most other domains, and requires a placeholder thermal hand-over itself (divider temperature).
 
-- [ ] Populate `analysis/_shared/` for this slice (`board.py`, regulator constants under `parts/`, `corners.yaml`), seed placeholder `analysis/_shared/handover/thermal.yaml`, implement `tools/analyze.py` and the hand-over schema/staleness validator (`tools/handover.py`).
+- [ ] Populate `analysis/_shared/` for this slice (`board.py`, regulator constants under `parts/`, `corners.yaml`), seed placeholder `analysis/_shared/handover/thermal.yaml`, and implement `tools/analyze.py` + `tools/handover.py` enforcing Rules 2–6, 8 (structural `deep/` & `raised_by:` checks), and 9 (`survey.json` margin/flagging + `spec/findings.yaml` ID validation, `--no-placeholders`, DAG cycle check, `<= 60 s` budget, and git-clean `--check`).
 - [ ] **Gate A — Breadth:** Build `coverage.yaml` + `survey.py` (one row per `(rail, part)` pin with limit, datasheet/page, typ/worst, corner, validity range, status), publish `handover/power.yaml`, render compact breadth cards. **User reviews and accepts breadth layout & density.**
 - [ ] **Gate B — Depth:** Add one deep dive (`analysis/power/deep/headroom/` on flagged row `P10`) rendering a full `32_sequencing`-grade evidence card (circuit, waveform/chart, fix options, independent hand-calc test). **User reviews and accepts depth layout.**
 - [ ] Run an independent read-only check against Appendix B, write finalized **`docs/analysis-rubric.md`**, and measure both `./run tools/analyze.py power` runtime (target `< 60 s`) and the cost of a one-line fix.
@@ -188,7 +192,7 @@ Subject: **rail voltage at every supply pin** in `analysis/power/` — small, co
 
 ### Step 3: Settle Rules & Live Docs; Merge `reset`
 
-- [ ] Update `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json` (remove legacy `analysis/NN_name/writeup.md` rule), `analysis/README.md`, `STATUS.md`, and this `PLAN.md` to match what the prototype locked.
+- [ ] Update `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json` (remove legacy `analysis/NN_name/writeup.md` rule and require `pytest` + `./run tools/analyze.py --check` as the mandatory rule-enforcement gate for Step 4–5 directives), `analysis/README.md`, `STATUS.md`, and this `PLAN.md` to match what the prototype locked.
 - [ ] Run full live-doc path check (`tests/test_docs_paths.py`) and read-through; merge `reset` into `falcon_development`.
 
 ### Step 4: Breadth Goal (Friday goal `analysis-breadth`)
@@ -207,7 +211,7 @@ One self-contained Friday directive per domain, one mid-tier agent each. `power`
 | `brd-08` | `clocks` | 40 MHz TCXO, U6 buffer, ADF4158 PLL loop (20 vs 40 MHz PFD), phase noise, chirp | — (`ana-06` notes) | **New** |
 | `brd-09` | `digital_io` | FPGA banks/VCCO, config/JTAG, USB FT2232H 20–32 MB/s, SD, SPI/enables | — (`ana-07` scope) | **New** |
 | `brd-10` | `spurs` | All clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (11.6 GHz) | — (`ana-08` scope) | **New** |
-| `brd-11` | `system` | Convergence pass replacing all placeholders; REQ-01..11 compliance table; refreshed `docs/board-parameters.md`; **independent check of all 10 domains against `docs/analysis-rubric.md`**; ranked Depth Backlog; live-doc read-through | old `30_requirements` | **`Accept: user`** |
+| `brd-11` | `system` | Convergence pass replacing all placeholders (`./run tools/analyze.py --check --no-placeholders`); REQ-01..11 compliance table; refreshed `docs/board-parameters.md`; **independent check of all 10 domains against `docs/analysis-rubric.md`**; ranked Depth Backlog; live-doc read-through | old `30_requirements` | **`Accept: user`** |
 
 - [ ] **Post-`brd-11` close-out:** Delete `archive/` and retire legacy report tools (`tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`).
 
