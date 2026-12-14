@@ -1,420 +1,311 @@
 # fmcw3-ckflight plan
 
-**As of 2026-12-13** (reset of the analysis approach recorded; the phases below date from 2026-12-08, the `analysis` rows and the findings count from 2026-12-13). The current plan of record. It replaces `docs/references/pcb-review-plan.md`
-(the original 7-phase plan of 2026-11-18). That file stays unchanged as the historical starting
-point. This page records what the plan is now, after the decisions made since then.
+**As of 2026-12-14.** The plan of record. It replaces the pre-reset plan of 2026-12-13 (`docs/history/PLAN-2026-12-13.md`), whose phases and open analysis directives (`ana-06`–`ana-09`, `ana-11`, `par-19`) it supersedes.
 
-- **PLAN.md** (this page): what we're doing and why, phase by phase, and the gates before each order.
-- **STATUS.md**: where we are today, what's waiting on whom, what's next.
-- **`docs/goals/`, `docs/directives/`**: the executable detail (friday).
-- **`docs/board-changes.md`**: every board change and its evidence. **`docs/par-03-choices.md`**:
-  the part choices.
+- **PLAN.md** (this page): what we are building, the repository architecture, the rules, the order of work, and every gate before an order.
+- **STATUS.md**: day-to-day state across goals, what is waiting on whom, and what runs next.
+- **`docs/goals/`, `docs/directives/`**: executable Friday goals and directives (used from Step 4 onward).
+- **`docs/requirements.md`** (REQ-01 to REQ-11), **`docs/findings.md`** (rendered from `spec/findings.yaml`), **`docs/board-changes.md`** (every schematic/board change and its evidence), **`docs/par-03-choices.md`** (part choices and purchases).
 
-**Revised 2026-12-03** after the design, analysis and plan review
-(`reports/temp/design_plan_review_2026-12-03.md`, untracked). The user's decisions that day:
+---
 
-1. **Analyses first**, on the schematics as they stand after par-16 and par-17 (frozen), then
-   change passes, iteratively.
-2. **Both boards continue.** Every analysis covers both; going on with only one stays possible.
-3. **Requirements first**: the first step is an agreed, final set of requirements and
-   capabilities (spec-01).
-4. **No polishing of the old plan's open directives.** The pending reviews follow the review's
-   recommendations, and unfinished work is folded into the new goals.
-5. **Sourcing rule**: parts can be bought through JLC global sourcing, so a part is replaced only
-   when neither JLC nor DigiKey has it in stock or the design needs the change. From that, the
-   2-RX ADC goes back to the LTC2292 (par-20; the AD9238 work is the fallback) and the 1-RX
-   baluns and clock buffer become the 2-RX parts (rx1-07). The schematic baseline for the
-   analyses is the state after par-17, par-20 and rx1-07.
-6. **Temperature**: every analysis is judged at the cold and hot ends of the required ambient,
-   and ana-01 audits the rated range of every fitted part.
-7. **Board outline**: the board grows a little for room, as a once-per-board setup at the start
-   of the layout pass (`build`).
-8. **Goals regrouped**: `parts` ends at the schematic baseline and the sourcing report (par-21);
-   its layout, ordering-BOM and fab-package directives and par-19 moved to `build`.
+## 1. Project Scope & Order Gate
 
-**Revised 2026-12-08** (the requirements session of spec-01 and the user's decisions that day):
+Review and rebuild the upstream FMCW3 board (`ckflight/FMCW3-Kicad`, 5.8 GHz FMCW radar, XC7A100T Artix-7) for our use: parts bookkeeping, a complete auditable engineering review, and a small set of targeted schematic/layout changes. It is not a redesign.
 
-1. **Requirements set**: `docs/requirements.md` numbers them REQ-01 to REQ-11; the board
-   parameter sheet `docs/board-parameters.md` is what the board gives the user's own link budget
-   (provisional until ana-09); the findings register is `docs/findings.md` (94 findings, 2026-12-13); the
-   derived limits are `analysis/targets/limits.yaml`. Band 5.60-5.90 GHz, IF band 20 kHz to
-   2 MHz (3 MHz goal), TX power 24.4 dBm, ambient 0 to 70 C (-40 to 85 C goal), 12 V +/-5 %,
-   board growth 10-20 mm per edge, 3 boards. Range, antennas and the chirp stay the user's.
-2. **The 1-RX is shelved** (the user): goal `rx1-shelved` holds rx1-07, rx1-06 and rx1-04;
-   `kicad-1rx/` is frozen as it is; the analyses, `layout-review`, `changes` and `build` cover the
-   2-RX only. This replaces decision 2 of 2026-12-03 ("both boards continue"). The 1-RX
-   power-sequencing fixes (F3a, F4e, the 3V0 enable order) are carried to the 2-RX through ana-02
-   step 6 and the first change pass.
-3. **PSpice for TI is not available** (the user was not approved): TI's encrypted models are
-   covered by datasheet equations and LTspice.
+| Item | Current Baseline |
+|---|---|
+| **Active board** | **2-RX** (`kicad/`): two receive chains, **LTC2292IUP#PBF** ADC (with LP5907 at U39; AD9238 kept in history as fallback). **1-RX (`kicad-1rx/`) is shelved and frozen.** |
+| **Quantity** | **4 boards** (updated 2026-12-14 to match parts orders) |
+| **Fab & assembly** | KiCad 10; JLCPCB 6-layer fabrication and assembly; SMAs (`CONSMA003.062`) hand-soldered |
+| **Sourcing rule** | Buy from JLC stock or, where JLC is short, through JLC global sourcing from DigiKey stock ordered early. Replace a part only when neither has it or the design requires the change. |
+| **Core requirements** | Band **5.60–5.90 GHz** (REQ-01); IF **20 kHz–2 MHz** with 3 MHz stretch (REQ-02); **5 MSPS/ch** decimated / 8 MSPS stretch (REQ-03); TX **24.4 dBm** at SMA (REQ-04); ambient **0–70 °C** with -40–85 °C goal (REQ-05); **12 V ±5 %** (REQ-06); board outline may grow **10–20 mm** per non-SMA edge (REQ-07). Range, antennas, and chirp stay in the user's link budget. |
+| **Order gate** | Breadth and depth analyses accepted → schematic change pass applied → full analysis suite re-run green → outline resize & single 2-RX layout pass → post-layout layout/ERC/DRC checks → 2-RX fab package (new path, never `production/`) + all sourced parts in hand. |
+| **Firmware** | Separate repo (`davidmhunt/fmcw3-ckflight-fw`); `docs/firmware-requirements.md` is the hand-off. |
 
-"Order of work" below is the revised order. The phase sections further down are kept as the record
-of each phase's to-do list; each says where its open items went.
+---
 
-## Summary
+## 2. Architecture: Three Clean Pillars & the "Board Compiler"
 
-Review and rebuild the upstream FMCW3 board (`ckflight/FMCW3-Kicad`, tested on hardware with the
-XC7A100T) for our use. The open work is parts bookkeeping, a careful RF review and a few targeted
-changes. It is not a redesign.
+The repository separates cleanly into three pillars:
 
-The plan changed on 2026-11-22 from one board to **two boards**, each its own KiCad project:
+1. **Pillar 1 — Environment, KiCad & Simulation Tooling (`docker/`, `software/`, `checks/`, `datasheets/`, `tools/`, `./run`):** Pinned KiCad 10.0.5, LTspice under Wine (`--sim-batch` / `--sim-gui`), ngspice, openEMS, scikit-rf, ERC/DRC gate, KiCad IPC client, and **`tools/cardkit/`** (the single declarative evidence-card renderer for analyses).
+2. **Pillar 2 — Parts, Datasheets & Sourcing (`parts/`, `parts/reports/`):** Schematic BOM extraction, DigiKey + JLCPCB + global-sourcing stock checks, inventory, purchase lists, order packs, and the two operational parts decks (`decisions` and `availability`).
+3. **Pillar 3 — Engineering Analysis Suite (`spec/`, `analysis/`):** Rebuilt from scratch in clean, standalone domain folders rather than patched in place. Analyses run in three stages — **Prototype → Breadth → Depth** — and operate like a **compiler for the board**: after any schematic edit, one command reports what became stale and re-checks the board.
 
-| Board | Project | Purpose | Parts rule | Qty | Order gate |
-|---|---|---|---|---|---|
-| 1-RX | `kicad-1rx/` | **Shelved 2026-12-08, frozen.** One receive chain, AD9237BCPZ-40 ADC, LT6231 op-amp, RX chain 2 not fitted | n/a | 3 were planned | None; goal `rx1-shelved` (rx1-07, rx1-06, rx1-04) is blocked by the user's decision |
-| **2-RX** | `kicad/` | The full design: two receive chains, LTC2292IUP#PBF ADC (par-20; the AD9238 of par-16 is the fallback) | The sourcing rule below | 3 | The analyses and layout review decided, the change pass applied, one layout, post-layout checks, a 2-RX fab package, sourced parts in hand |
+### Target Directory Layout
 
-Both boards use KiCad 10, JLC fabrication and assembly, and SMAs hand-soldered by the user.
-
-**Sourcing rule** (the user, 2026-12-03): parts are bought from JLC stock or, where JLC is short,
-through JLC global sourcing from DigiKey stock, ordered early so they are on hand for assembly. A
-part is replaced only when neither has it or the design needs the change. par-21 reports every
-line by route and keeps the purchase list.
-
-## Reset of the analysis approach (decided 2026-12-13; to be planned)
-
-The report format was reworked into evidence cards (`tools/cardkit/`, `docs/cardkit.md`: one `cards.yaml` per
-analysis gives the audit page, the deck and the report, with every number read from recorded data). Analyses 32 and 31
-were moved to it on 2026-12-13. Each move's independent check found errors in the analysis underneath (limits, corner
-labels, numbers from another board or case set, a model's range limit recorded as a result), not only in the pages. The
-user therefore resets the approach. This section is the record of that decision; the goals and directives are not
-written yet, and the phases below and `docs/directives/ana-06..08` describe the plan before the reset.
-
-Order from here:
-
-1. **Repo clean-up, done with the user.** Remove or archive stale and one-off reports and analyses and set up the
-   organisation the finished work will have. The agent proposes a list (each analysis folder, report, doc and tool:
-   keep, archive or remove, and what still reads it); the user decides. Some superseded folders (11, 12) are still
-   inputs to current analyses, so those dependencies are untangled first.
-2. **Prototype.** One vertical slice of one subsystem, from survey through one deep dive to rendered cards, accepted by
-   the user before anything fans out. It fixes the schema, the organisation and the review rubric. The 32 cards the user
-   saw on 2026-12-13 are the starting point.
-3. **Breadth** (its own goal). Directives that survey every analysis subject and give a complete, organised picture:
-   every part, rail, net and interface evaluated at survey depth, with the items needing more work flagged and not
-   pursued.
-4. **Depth** (its own goal). Probes the areas the breadth goal flagged.
-
-Points agreed for the planning (2026-12-13):
-
-- The breadth result gets an independent check before the depth goal starts, since depth work is chosen from it.
-- A breadth row is shallow but auditable: its limit with datasheet and page, the case its worst value comes from, and
-  the model's validity range (a value at the model's edge is shown as "at least", never as the result).
-- Engineering data (`coverage.yaml`, `sim/*.json`, circuits, tests) and presentation (`cards.yaml`) stay separate; a
-  format change is made once in the generator.
-
-Reorganisation asked for by the user (2026-12-13), to be designed in the clean-up and proved by the prototype:
-
-- **Analyses stand alone.** Today analyses read each other's data files (32 reads 11, 12 and 31; 33 and 35 read 31;
-  35 reads 33), so one change forces checks across several folders and an agent has to understand them all. Target:
-  each analysis reads only a small shared layer (requirements and limits, the netlist, datasheet constants, and a
-  short published set of hand-over values with an owner), never another analysis's working files.
-- **One agent per analysis.** An analysis must be small and self-described enough that a single mid-tier agent can
-  survey or correct it quickly, in parallel with the others, from its own folder and the shared layer.
-- **Fast checks.** Each analysis has one check that runs in about a minute; a one-line fix should cost about one line.
-- **Full picture before depth.** Work that turns into a deep investigation during prototype or breadth is written
-  down as a flagged item and left for the depth goal; it is not pursued on the spot.
-
-State at the reset: 32 has a checked `cards.yaml` (the style the user accepted). 31 has a first `cards.yaml` whose
-independent check found 13 open points (listed in `reports/temp/format_trial/PROGRESS.md`); the user stopped that rework
-and will use 31 as the prototype. Both keep their old report sources (`deck.yaml`, `writeup.md`, `figures.py`); 33, 34 and 35 are on the old flow; ana-06, ana-07 and ana-08 stay paused and
-will be re-planned under the breadth and depth goals. The working record of the format rework is
-`reports/temp/format_trial/PROGRESS.md` (untracked).
-
-## Order of work
-
-```
-foundation ─► parts ─► rf-review ─► analysis ─► layout-review ─► changes ─► build
-  (done)   (sourcing,   (run,       (spec-01,    (today's        (schematic  (outline resize, layout
-            schematic   in review)   ana-01..09)  boards)         passes,     once per board, checks,
-            baseline)                                             iterative)  BOMs, fab packages, orders)
+```text
+fmcw3-ckflight/
+├── kicad/                          # Active 2-RX KiCad 10 project (frozen during analysis)
+├── kicad-1rx/                      # Shelved 1-RX project (frozen; excluded from default tests)
+├── checks/                         # ERC/DRC gate & baseline
+├── production/ & legacy/           # Frozen upstream fab & historical exports (never edit in place)
+├── datasheets/ & docker/ & software/ & run
+├── spec/                           # Board-level specs & frozen external inputs (data only)
+│   ├── targets.yaml                #   REQ-01..11 parameters (board_quantity: 4)
+│   ├── limits.yaml                 #   Derived pass limits
+│   ├── findings.yaml               #   Single findings, decisions & proposed-changes register
+│   ├── board_parameters.yaml       #   Board link-budget parameters
+│   ├── chirp.yaml                  #   As-built & planning chirp definitions (one source)
+│   ├── regulatory.md               #   Cited ISM/band regulatory texts (from old 30_requirements)
+│   └── firmware/                   #   Tracked extracts from fw cb7f097 (fir20.coe, fir_hpf_400khz_gain16.coe, XCI metadata)
+├── parts/                          # Pillar 2: BOM, stock checks, routes, inventory, orders
+│   └── reports/
+│       ├── decisions/              #   2-RX parts decisions deck (was analysis/13_parts_final)
+│       └── availability/           #   2-RX availability & buying deck (was analysis/14_parts_availability)
+├── tools/                          # Pillar 1: cardkit, coverage, freshness, drawing, KiCad IPC, render_findings, analyze.py
+│   └── templates/                  #   CPSL@Duke_Template.pptx (tracked)
+├── analysis/                       # Pillar 3: Canonical 2-RX engineering analyses ONLY
+│   ├── INDEX.md / index.yaml       #   Domain map & stage status (generated by analyze.py)
+│   ├── _shared/                    #   THE ONLY code & data an analysis may read outside itself and spec/
+│   │   ├── netlist.py              #     Headless kicad/ netlist loader (cached by schematic hash)
+│   │   ├── board.py                #     Part positions, footprints & ratings
+│   │   ├── parts/                  #     Datasheet constants with sheet+page, one file per part family
+│   │   ├── rf_nets.yaml            #     2-RX RF net & stage list
+│   │   ├── corners.yaml            #     Shared varied parameters, ranges, sources & placeholders
+│   │   └── handover/<owner>.yaml   #     Published cross-domain contracts (one file per owning domain)
+│   ├── power/  thermal/  sequencing/  rf_chain/  if_adc/  supply_noise/
+│   ├── clocks/  digital_io/  spurs/  layout/
+│   └── system/                     #   Requirement compliance, board parameters, ranked depth backlog
+├── docs/                           # Requirements, findings.md, board-changes, rubric, goals/, directives/, history/
+├── reports/                        # Gitignored outputs: reports/cards/<domain>/, reports/parts/{decisions,availability}.*
+├── tests/                          # Tools, parts, KiCad, architecture & doc-path tests
+└── archive/                        # Temporary porting reference (old 00–35 & 30 retired tests) — deleted at end of Step 4
 ```
 
-Why the order changed: the parts phase turned into redesign (ADC on both boards, sequencing,
-clamps, regulators), and each change built its own partial model ahead of the analyses planned for
-later. Layout was scheduled before the analyses that will change it, and most of the target set
-was still assumed, so no analysis had a real limit to test against.
+### Uniform Per-Domain Layout (`analysis/<domain>/`)
 
-| Step | Goal | Directives | State |
+```text
+README.md           question, scope, hand-overs consumed/published, check & GUI commands, what-if examples
+coverage.yaml       netlist-driven 100 % subject coverage (every part, rail, net & interface accounted for)
+survey.py           fast breadth evaluator -> sim/survey.json + analysis/_shared/handover/<domain>.yaml
+run.py              thin CLI via analysis_kit (--check, --survey, --deep, --set NAME=VAL, --show)
+sim/                committed circuits (.cir, .asc) and results (survey.json, deep/*.json)
+deep/<topic>/       populated ONLY during Step 5 (Depth)
+cards.yaml          presentation manifest ONLY (rendered by cardkit -> HTML, PPTX+PDF, MD+PDF, audit.json)
+freshness.yaml      SHA-256 input/output manifest (+ freshness.sha256.json)
+tests/              co-located physics, coverage & card tests (never write tracked files)
+build/              gitignored scratch (.raw, crops, temp figures)
+```
+
+---
+
+## 3. Rules of the Analysis Suite
+
+1. **Stand alone (enforced by test).** `analysis/<x>/` reads/imports only itself, `analysis/_shared/`, `spec/`, `parts/out/` outputs, and `tools/`. `tools/` never imports any `analysis/<x>/`.
+2. **One hand-over file per owner.** Any result another domain needs is published in `analysis/_shared/handover/<owner>.yaml` with value, unit, case, validity range, and producer hash (Appendix A). Parallel agents never edit the same hand-over file; consumers read the published value and never re-run the owner's model.
+3. **Placeholders + convergence.** Until an owner publishes, its hand-over carries frozen values from `archive/` tagged `placeholder: true`; every row computed from one says so. Breadth ends with one convergence pass replacing all placeholders.
+4. **Stale is an error.** A changed schematic, spec, or hand-over marks downstream consumers stale (`./run tools/analyze.py --stale`); `--check` fails on stale data and nothing re-runs silently.
+5. **No loop between power and thermal.** `power/` evaluates FPGA static current at its rated 100 °C junction (DS181 p3) and publishes dissipation; `thermal/` runs in one pass and fails its check if the predicted FPGA junction exceeds that bound.
+6. **One fast command.** `./run tools/analyze.py <domain>` runs survey, tests, and card render in **~1 minute** (simulations cached by input hash); `--all` runs independent domains in parallel; `--check` validates without writing tracked files.
+7. **Port and re-check at breadth.** New domain folders start empty. Survey-level models port from `archive/` only after re-checking against their datasheet/schematic source — no bulk copying.
+8. **Deep dives are new work.** Every deep dive in Step 5 derives from the new breadth models rather than porting legacy deep-dive folders from `archive/`.
+9. **Breadth flags and stops.** A breadth row is flagged when its worst-case margin is **< 3 dB** or **< 10 %**, it is out of range, it has no runnable model, or its uncertainty exceeds its margin. Flagged rows get a finding ID in `spec/findings.yaml` and are deferred to Depth — never chased during Breadth.
+10. **One report flow per pillar.** All engineering analyses render exclusively through `tools/cardkit/` (`cards.yaml`). The two operational parts decks keep `tools/build_report.py` and `docs/design-review-decks.md`.
+11. **Tests never write tracked files.** Simulator smoke tests carry `@pytest.mark.sim` and stay out of the fast default `pytest` run.
+12. **Docs move with the change (enforced by test).** Any commit that moves, renames, or retires a file updates live docs in the same commit; `tests/test_docs_paths.py` fails on broken paths.
+
+### Breadth vs. Depth Contract
+
+| Dimension | Breadth (Step 4) | Depth (Step 5) |
+|---|---|---|
+| **Coverage** | 100 % of domain's subject, selected from the live KiCad netlist | Only the flagged rows selected by the user from the Breadth backlog |
+| **Method** | Datasheet arithmetic, S-parameter cascade, compact behavioural screening | Full LTspice transient/AC sweeps, openEMS 3D EM, Monte Carlo, trade studies |
+| **Auditability** | Limit with datasheet + page + type; typical & worst with corner; model validity range (clamped values read *"at least X"*, never bare clamp); status | Same, plus an independent hand-calculation physics test and an external anchor (hardware, eval board, or limiting case) |
+| **When something fails** | Flag (`finding: <ID>`, `needs_depth: true`) and **stop** | Add `deep/<topic>/` + `kind: deep_dive` card (`raised_by:`) + evaluated fix options (none applied) |
+| **Output** | Compact breadth deck: scope, system map, survey tables, flagged list | Full `32_sequencing`-grade evidence deck (circuits, waveforms, options, decisions) |
+
+---
+
+## 4. Order of Work
+
+Steps 0–3 run **interactively with the user** on a dedicated `reset` branch so layout, cleanup, and prototype style converge quickly. The **Friday harness** takes over at Step 4 (`analysis-breadth`) and Step 5 (`analysis-depth`).
+
+| Step | Milestone | Mode / Branch | Gate ("Done When") |
 |---|---|---|---|
-| Repo, tools, report pipeline | `foundation` | fnd-01 .. fnd-09 | done |
-| Parts, sourcing and the schematic baseline | `parts` | par-01 .. par-17, rx1-01 .. rx1-05, then par-20, par-21 | running. par-16 and par-17 accepted 2026-12-08; par-20 (2-RX ADC back to the LTC2292) and par-21 (sourcing report and purchase list) dispatched 2026-12-08. Schematics frozen after that until a change pass. rx1-07 moved to `rx1-shelved` |
-| RF level plan and impedance, first pass | `rf-review` | rf-01, rf-02 | run 2026-12-03; reworked by ana-03 and lay-04 |
-| **Requirements, then one analysis per subsystem** | `analysis` (replaces `sim-spurs`) | spec-01, ana-01 .. ana-09 | approved 2026-12-03; spec-01 done 2026-12-08; ana-01 to ana-05 done and audited 2026-12-12/13 (survey first, then deep dives); ana-06 to ana-08 paused by the user 2026-12-13 until the report format is reworked so every evaluation can be audited; ana-09 and ana-11 awaiting the user's review; 2-RX only |
-| Layout, impedance and testability on today's board | `layout-review` | lay-01 .. lay-03, lay-04 (impedance rework), a room study for the resize | proposed; refreshed while `analysis` runs; 2-RX only |
-| Change passes (schematic), iterative | `changes` | — | planned after each design review (ana-09 is the first); 2-RX only |
-| Outline resize and layout, post-layout checks, BOM, fab package | `build` | par-18, par-05, par-19, and a 2-RX fab package to add | proposed as a holder for the directives moved out of `parts`; rewritten after the first change pass; 2-RX only |
-| The shelved 1-RX | `rx1-shelved` | rx1-07, rx1-06, rx1-04 | blocked 2026-12-08 by the user |
-| Firmware | firmware repo | — | out of this repo; `docs/firmware-requirements.md` (ana-09) is the hand-off |
+| **0** | Join parts fork, close `parts` & `rf-review`, land clean base | Interactive (`friday/analysis` → `falcon_development`) | `par-20`, `par-21`, `par-22` accepted; single PR merged into `falcon_development`; tag `pre-reset-2026-12-14`; `PLAN.md` replaced; `board_quantity: 4` |
+| **1** | Repo clean-up, Pillar 2 reorg, Pillar 1 polish | Interactive (`reset`, 1 commit per move) | Target layout live with empty domain folders; `parts`, `cardkit`, architecture & doc-path tests all green; Docker `xelatex` built |
+| **2** | Prototype vertical slice (`analysis/power/` rail voltage + P10) | Interactive (`reset`, **2 user gates**) | Gate A (breadth cards) & Gate B (P10 deep-dive card) accepted; `tools/analyze.py` & `docs/analysis-rubric.md` locked; `<60 s` check proven |
+| **3** | Settle rules & live docs; merge `reset` | Interactive (`reset` → `falcon_development`) | `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json`, `analysis/README.md`, `STATUS.md`, `PLAN.md` match prototype; `reset` merged |
+| **4** | **Breadth** (Friday goal `analysis-breadth`) | Friday (10 standalone domains + `system`) | Every part, rail, net & interface auditable; placeholders converged; independent rubric audit done; ranked Depth Backlog accepted; `archive/` deleted |
+| **5** | **Depth** (Friday goal `analysis-depth`) | Friday (scoped to user-selected backlog) | Targeted evidence decks, `docs/firmware-requirements.md`, and Schematic Change List #1 accepted |
+| **6** | **Changes → Re-check → Build** | Friday + KiCad GUI | Approved schematic edits applied (`changes`) → `analyze.py --all` green → single outline resize & layout pass, post-layout checks, ordering BOMs, 2-RX fab package (`build`) |
 
-The `analysis` goal, in run order:
+---
 
-| Directive | Subsystem | Absorbs | Folder |
+## 5. Detailed Step Checklists
+
+### Step 0: Parts Close-Out & Clean Base
+
+The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 commits of `par-22` (2-RX-only decks 13 & 14, `parts/global_stock.csv`, `net_changes.py`, U30 FPGA purchase), while `friday/analysis` holds uncommitted 2026-12-14 4-board ordering work touching the same 10 files.
+
+- [ ] Commit today's uncommitted 2026-12-14 order work (`parts/`, `STATUS.md`, `MANUAL.md`, `docs/par-03-choices.md`, decks 13/14, `tests/test_sourcing_routes.py`, `parts/out/availability/2026-12-14/`, `parts/out/orders/`).
+- [ ] Merge `origin/friday/parts` into `friday/analysis`; hand-merge `parts/sourcing_routes.py` and its tests (retaining both `par-22`'s `parts/global_stock.csv` third stock source and today's 4-board order packs); keep a single `U30` row in `parts/inventory.csv`.
+- [ ] Regenerate `parts/out/routes.csv`, `parts/out/purchase_list.csv`, and decks 13 & 14; run all parts checks.
+- [ ] User reviews and accepts **`par-20`** (ADC back to LTC2292), **`par-21`** (sourcing report), and **`par-22`** (merged 2-RX parts decks).
+- [ ] Mark goals `parts` and `rf-review` closed; mark pre-reset goal `analysis` and directives `ana-06`–`ana-09`, `ana-11`, `par-19` superseded.
+- [ ] Land the merged stack into `falcon_development` via one PR; create safety tag **`pre-reset-2026-12-14`**.
+- [ ] Drop `stash@{1}` (keep `stash@{0}` / `wip/31-data-fixes-unverified` as reference until `power/` is ported, then drop).
+- [ ] Move the 2026-12-13 `PLAN.md` to `docs/history/PLAN-2026-12-13.md`, install this file as `PLAN.md`, and set `board_quantity: 4` in `docs/requirements.md` and the target set.
+
+*Purchases open (user):* 15× `CONSMA003.062` SMAs from DigiKey; `LT6232CGN#PBF` JLC pre-order awaiting quote; JLC global-sourcing order `COB202612150136857` ETA 2027-01-07.
+
+### Step 1: Clean-Up & New Layout (branch `reset`, strict dependency order)
+
+- [ ] **Local disk bulk & `.gitignore`:**
+  - Move `reports/temp/` whole to `reports/archive/temp/` (preserving any `*_your_edits_*.pptx` safely out of `git status`); copy the cited audit records (`audit_2026-12-12/`, `format_trial/PROGRESS.md`, `format_trial/AGY_AUDIT.md`) into `docs/history/`.
+  - Delete `datasheets/files/PinHeader_2x8_P2.5mm/` (3.2 GB scratch dump; real 206 MB datasheets untouched), `analysis/*/build/` (1.8 GB), `analysis/17_rf_chain/` (empty ghost), `reports/cards/stageD_*`, superseded top-level built reports (`15,16,17,20,22`), `runs/fnd-01/fw/` (1.7 GB), and `runs/fnd-06/scratch/` (51 MB). **Keep the remaining ~88 MB of `runs/`** (31 directive `notes.md` files + openEMS caches).
+  - Add `reports/temp/`, `reports/archive/temp/`, `reports/archive/mockups/`, `.claude/scheduled_tasks.lock` to `.gitignore`.
+- [ ] **Deck template:** Move `reports/templates/CPSL@Duke_Template.pptx` → `tools/templates/CPSL@Duke_Template.pptx` and track in git; update `tools/deck_template.py` and `tools/cardkit/`.
+- [ ] **Untangle shared helpers:**
+  - Extract `_parse` from `tests/test_rx1_netlist.py` → `tests/helpers/netlist_parse.py` (update `tests/test_par17_changes.py`).
+  - Move KiCad drawing helpers (`sch_geom.py`, `board_geom.py`, `board_locator`) from `analysis/13_parts_final/` → `tools/` (update `tools/pictures.py` and deck 14).
+  - Move `build_deck_pdf` from `tools/build_report.py` → `tools/deck_template.py` so `tools/cardkit/` has zero dependency on `build_report.py`.
+- [ ] **Pillar 2 parts decks (`parts/reports/`):**
+  - Snapshot the static build CSVs/PNGs deck 13 reads from `01_parts`, `02_pa`, `12_rail_loads`, `11_board_1rx` (8 files), and `15_rx1_powerup` (6 files, 1-RX Appendix A2) into tracked `parts/reports/decisions/data/` and repoint `decisions.yaml`.
+  - `git mv` `analysis/13_parts_final` → `parts/reports/decisions/` and `analysis/14_parts_availability` → `parts/reports/availability/`; repoint `parts/final_parts.py` defaults and scope `tools/build_report.py` to output `reports/parts/{decisions,availability}.{pdf,pptx}`. Verify parts tests, `test_deck_standard.py`, and `test_build_report.py` pass.
+- [ ] **`spec/` & `analysis/_shared/`:**
+  - Move `analysis/targets/{default,limits}.yaml` → `spec/{targets,limits}.yaml` (`board_quantity: 4`), `30_requirements/findings_register.yaml` → `spec/findings.yaml`, `30_requirements/regulatory.md` → `spec/regulatory.md`, tracked `.coe` files (`fir20.coe`, `fir_hpf_400khz_gain16.coe`) + `cb7f097` metadata → `spec/firmware/`, and `30_requirements/render_findings.py` → `tools/render_findings.py`.
+  - Promote `31_power/netlist.py` → `analysis/_shared/netlist.py`; create `analysis/_shared/handover/` placeholder scaffold; repoint `tools/coverage.py`, `tools/cardkit/schema.py`, `tools/targets.py`, `tools/limits.py`, `tools/new_analysis.py`.
+- [ ] **Archive old tree & retired tests:**
+  - `git mv` old `analysis/{00..35}` → `archive/analysis/` and the **30** retired/1-RX/old-flow test files (19 archive + 11 retire; keeping `test_build_report.py` and `test_deck_standard.py`) → `archive/tests/`.
+  - Configure `pyproject.toml` (`testpaths = ["tests", "analysis"]`, excluding `archive/` and `build/`); move superseded plans, audits, and old review checklist into `docs/history/` (keeping `docs/design-review-decks.md` live for parts decks).
+- [ ] **Guards & Pillar 1 polish:**
+  - Add `tests/test_architecture.py` (enforcing Rule 1 import boundaries) and `tests/test_docs_paths.py` (enforcing Rule 12 live-doc paths); add `@pytest.mark.sim` to `tests/test_sim_smoke.py`; fix `tests/test_build_check.py` so no test writes tracked files.
+  - Apply the 4 open cardkit layout fixes (bars log axis, formula panel scale, zero-line label, table `visual2` in PPTX) and rebuild `fmcw3-tools` Docker image (`docker build -t fmcw3-tools docker/`) so `xelatex` runs inside Docker as well as natively.
+
+### Step 2: Prototype Vertical Slice (branch `reset`, 2 user gates)
+
+Subject: **rail voltage at every supply pin** in `analysis/power/` — small, consumed by most other domains, and requires a placeholder thermal hand-over itself (divider temperature).
+
+- [ ] Populate `analysis/_shared/` for this slice (`board.py`, regulator constants under `parts/`, `corners.yaml`), seed placeholder `analysis/_shared/handover/thermal.yaml`, implement `tools/analyze.py` and the hand-over schema/staleness validator (`tools/handover.py`).
+- [ ] **Gate A — Breadth:** Build `coverage.yaml` + `survey.py` (one row per `(rail, part)` pin with limit, datasheet/page, typ/worst, corner, validity range, status), publish `handover/power.yaml`, render compact breadth cards. **User reviews and accepts breadth layout & density.**
+- [ ] **Gate B — Depth:** Add one deep dive (`analysis/power/deep/headroom/` on flagged row `P10`) rendering a full `32_sequencing`-grade evidence card (circuit, waveform/chart, fix options, independent hand-calc test). **User reviews and accepts depth layout.**
+- [ ] Run an independent read-only check against Appendix B, write finalized **`docs/analysis-rubric.md`**, and measure both `./run tools/analyze.py power` runtime (target `< 60 s`) and the cost of a one-line fix.
+
+*Explicitly out of scope for Step 2:* the rest of `power/`, `thermal/`, and every other domain.
+
+### Step 3: Settle Rules & Live Docs; Merge `reset`
+
+- [ ] Update `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json` (remove legacy `analysis/NN_name/writeup.md` rule), `analysis/README.md`, `STATUS.md`, and this `PLAN.md` to match what the prototype locked.
+- [ ] Run full live-doc path check (`tests/test_docs_paths.py`) and read-through; merge `reset` into `falcon_development`.
+
+### Step 4: Breadth Goal (Friday goal `analysis-breadth`)
+
+One self-contained Friday directive per domain, one mid-tier agent each. `power` and `thermal` run first to replace their placeholders; `brd-03` through `brd-10` run **in parallel**.
+
+| Directive | Domain | Subject | Port Source (`archive/`) | Notes |
+|---|---|---|---|---|
+| `brd-01` | `power` | 12 V input, bucks, LDOs, rails, loads, passives | old `31_power` | Extends prototype; publishes 8 power hand-overs |
+| `brd-02` | `thermal` | Board heat, junction temps, full BOM rated-temp audit | old `31_power` | Runs once with FPGA 100 °C bound check; publishes `thermal.yaml` |
+| `brd-03` | `sequencing` | Power-up, power-down, 12 V removal, supervisors, cross-rail pins | old `32_sequencing` | Strips 1-RX files; consumes `power`, `thermal`, `supply_noise` hand-overs |
+| `brd-04` | `rf_chain` | VCO→PA→TX, LO→mixer, RX1/RX2 LNA/balun/mixer & bias | old `33_rf_chain` | Publishes TX, front-end, leakage & mixer-IF hand-overs |
+| `brd-05` | `if_adc` | Mixer→IF amp→LTC2292 ADC→decimator response, noise, overload | old `34_if_adc` | Publishes IF gain & mixer-chain NF hand-overs |
+| `brd-06` | `supply_noise` | Buck & PA-keying ripple/noise at every sensitive supply pin | old `35_supply_noise` | Consumes hand-overs only (no re-running 31/34); publishes 10 V ripple |
+| `brd-07` | `layout` | 2-RX RF trace impedance, ERC/DRC triage, datasheet layout screen | old `18_impedance`, `lay-01..03` | Publishes RF line/via loss, Z0, ε_eff & 12 V trace L |
+| `brd-08` | `clocks` | 40 MHz TCXO, U6 buffer, ADF4158 PLL loop (20 vs 40 MHz PFD), phase noise, chirp | — (`ana-06` notes) | **New** |
+| `brd-09` | `digital_io` | FPGA banks/VCCO, config/JTAG, USB FT2232H 20–32 MB/s, SD, SPI/enables | — (`ana-07` scope) | **New** |
+| `brd-10` | `spurs` | All clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (11.6 GHz) | — (`ana-08` scope) | **New** |
+| `brd-11` | `system` | Convergence pass replacing all placeholders; REQ-01..11 compliance table; refreshed `docs/board-parameters.md`; **independent check of all 10 domains against `docs/analysis-rubric.md`**; ranked Depth Backlog; live-doc read-through | old `30_requirements` | **`Accept: user`** |
+
+- [ ] **Post-`brd-11` close-out:** Delete `archive/` and retire legacy report tools (`tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`).
+
+### Step 5: Depth Goal (Friday goal `analysis-depth`)
+
+- [ ] User selects high-priority flagged items from `brd-11`'s ranked Depth Backlog.
+- [ ] Plan directives (`dep-01`..`dep-N`) — each builds new deep-dive models on top of its breadth domain under `analysis/<domain>/deep/<topic>/`, adds `kind: deep_dive` cards with evaluated fix options (none applied), and verifies against an independent physics calculation and external anchor.
+- [ ] Final directive (`Accept: user`): Design Review, updated `docs/firmware-requirements.md`, and prioritized **Schematic Change List #1**.
+
+### Step 6: Changes → Re-Check → Build
+
+- [ ] **`changes` goal (iterative, `Accept: user` per pass):** Apply accepted schematic changes to `kicad/` → run `./run tools/analyze.py --stale` then `--all` to verify findings close and no regressions appear.
+- [ ] **`build` goal (2-RX only, rewritten after Change Pass 1):** Board outline resize (+10–20 mm as needed on non-SMA edges), interactive Update PCB & single layout pass (`par-18`), post-layout `layout` + ERC/DRC + full `analyze.py --all` rerun, ordering BOMs (`par-05`), and 2-RX fab package at a new path (never `production/`).
+
+---
+
+## 6. Locked Reset Decisions (2026-12-14)
+
+- Ten standalone semantic domains (`power`, `thermal`, `sequencing`, `rf_chain`, `if_adc`, `supply_noise`, `layout`, `clocks`, `digital_io`, `spurs`) plus `system`; no `NN_` prefixes; thermal separate from power.
+- Old tree and 30 retired/1-RX test files move to `archive/` during porting and are deleted once `brd-11` is accepted (`pre-reset-2026-12-14` tag preserved). Survey models are ported and re-checked; deep dives are new work built on the breadth models.
+- Prototype is the rail-voltage slice in `analysis/power/` with Gate A (breadth) and Gate B (P10 headroom deep dive).
+- Power↔thermal loop is opened by evaluating FPGA static current at 100 °C rated junction with a check in `thermal/`.
+- Co-located domain tests (`analysis/<domain>/tests/`); top-level `spec/`; per-owner `analysis/_shared/handover/<owner>.yaml`.
+- Parts decks 13 and 14 move to `parts/reports/{decisions,availability}/`, keep `tools/build_report.py` and `docs/design-review-decks.md`, and deck 13 snapshots its static inputs (including the 1-RX appendix). `19_schematic_changes` is archived (`docs/board-changes.md` is the record).
+- Deck template tracked at `tools/templates/CPSL@Duke_Template.pptx`; `reports/temp/` moved to `reports/archive/temp/`; `runs/` kept except `runs/fnd-01/fw/` and `runs/fnd-06/scratch/`; **4 boards**.
+- Merged parts/rf-review/analysis stack lands in `falcon_development` via one PR; Steps 1–3 run on branch `reset`.
+
+---
+
+## 7. Open Engineering Decisions (Yours)
+
+- [ ] **Housing & airflow:** sets every part's local temperature and cooling feasibility.
+- [ ] **TX power:** 23.6 dBm typical vs. 24.4 dBm required (finding R16) — accept or adjust pad/gain?
+- [ ] **PLL PFD frequency:** 20 MHz "for now" while upstream firmware programs 40 MHz (above ADF4158's 32 MHz limit).
+- [ ] **Placeholders in the link budget:** TX-to-RX isolation (40 dB), antenna gain & VSWR, target RCS/range, chirp duration, spur limit, channel phase-match requirement.
+- [ ] **Regulatory position:** 5.60–5.90 GHz at 24.4 dBm extends outside the 5.725–5.875 GHz ISM band (`spec/regulatory.md`).
+- [ ] **Physical & order choices:** antennas, test points & RF u.FL taps, TX 11.6 GHz harmonic filter footprint, controlled-impedance stackup, GPLv3 licence comfort.
+
+---
+
+## 8. Keeping Docs Current
+
+| Document | Owns | Updated When |
+|---|---|---|
+| `PLAN.md` | Scope, architecture, rules, order of work, gates | Any step, gate, rule, or board strategy changes |
+| `STATUS.md` | Current state, waiting on user, next actions | Every gate, order, or accepted directive |
+| `CLAUDE.md`, `.claude/friday.json` | Agent rules & command conventions | Same commit that changes a rule or path |
+| `MANUAL.md` | Every tool, script & `./run` mode | Same commit that adds, changes, or retires a tool |
+| `analysis/README.md`, `analysis/INDEX.md` | Analysis layout, rules, live domain status | Step 1, then generated by `tools/analyze.py` |
+| `analysis/<domain>/README.md` | Per-domain runbook & what-if examples | By the owning agent; verified by its check |
+| `docs/analysis-rubric.md` | Breadth & depth review rubric | Step 2, and whenever an audit catches a new error class |
+| `docs/history/` | Superseded plans, audits, historical notes | Append-only |
+
+A live-doc read-through closes Steps 0, 1, 2, `brd-11`, and Step 5, backed by `tests/test_docs_paths.py`.
+
+---
+
+## Changing This Plan
+
+Edit `PLAN.md` when a step, gate, rule, or board strategy changes, tick each box as it lands, and update the **As of** date. Day-to-day state belongs in `STATUS.md`.
+
+---
+
+## Appendix A: Hand-Over Contract (`analysis/_shared/handover/<owner>.yaml`)
+
+| Hand-over | Owner File | Form | Consumed By |
 |---|---|---|---|
-| spec-01 | Requirements and capabilities agreed with the user; derived limits; findings register | the target set | `analysis/30_requirements` |
-| ana-01 | Power tree: loads, bucks, regulators, thermal, 12 V input | par-11, power and thermal of par-15/par-16, the buck half of sim-02 | `analysis/31_power` |
-| ana-02 | Power sequencing, up and down | rx1-05, the par-16 power-up check | `analysis/32_sequencing` |
-| ana-03 | RF chain: TX, LO, receive to the mixer output | rf-01 | `analysis/33_rf_chain` |
-| ana-04 | IF chain and ADC, to the decimated output | the IF half of sim-02, rx1-02, the par-15 input model | `analysis/34_if_adc` |
-| ana-05 | Supply noise to the VCO, PLL, mixer, IF amplifier, ADC and clock | sim-01, the par-16 supply-rejection check | `analysis/35_supply_noise` |
-| ana-06 | Clock and PLL | sim-03, the rx1-05 clock checks | `analysis/36_clock_pll` |
-| ana-07 | FPGA I/O and digital interfaces | new; parts of par-16 | `analysis/37_digital_io` |
-| ana-08 | Frequency plan and spur budget | sim-04 | `analysis/38_spurs` |
-| ana-09 | Coverage check, firmware requirements, design review and the first change list | the "sim-06" consolidation draft | `analysis/39_design_review` |
+| Rail voltage at each pin (typ/min/max per case, bead drop, limits) | `power.yaml` | table `(rail, part)` | `rf_chain`, `if_adc`, `supply_noise` |
+| Rail set point by case | `power.yaml` | table `(rail, case)` | `sequencing`, `if_adc`, `supply_noise` |
+| Rail load current | `power.yaml` | table | `sequencing`, `supply_noise` |
+| Buck operating point (f_sw, min on-time, fold-back, ripple I, L, derated C) | `power.yaml` | table per buck | `if_adc`, `supply_noise` |
+| 12 V input capacitance | `power.yaml` | min / typ / max | `supply_noise` |
+| Regulator step response | `power.yaml` | table | `supply_noise` |
+| Power SPICE models with a declared parameter interface | `power.yaml` | file refs + params | `sequencing`, `supply_noise` |
+| Dissipation per part | `power.yaml` | table per case | `thermal` |
+| Local temperature per part; FPGA junction temperature | `thermal.yaml` | table | `power`, `sequencing`, `rf_chain`, `if_adc` |
+| Front end: gain & NF per channel/case; mixer core | `rf_chain.yaml` | table | `if_adc`, `supply_noise`, `system` |
+| TX power at connector | `rf_chain.yaml` | typ / high / low | `system`, `if_adc`, `supply_noise` |
+| TX→RX leakage (delay, beat, slope, isolation) | `rf_chain.yaml` | table | `if_adc`, `supply_noise` |
+| Mixer IF source impedance & level | `rf_chain.yaml` | scalars | `if_adc` |
+| IF gain vs. frequency | `if_adc.yaml` | table | `supply_noise` |
+| Mixer-chain noise figure | `if_adc.yaml` | table per case | `supply_noise` |
+| Ripple on 10 V tune rail | `supply_noise.yaml` | typ / bound | `sequencing` |
+| Line loss, Z0, ε_eff per RF segment; via loss; 12 V trace inductance | `layout.yaml` | table | `rf_chain`, `supply_noise` |
 
-Rules of the goal: schematics frozen; both boards from their own netlists; limits from
-`analysis/targets/limits.yaml` before results; every check judged at worst case with capacitors
-derated, at the cold and hot ends of the required ambient and at each part's local temperature
-(ana-01 audits the rated range of every fitted part); one model per subsystem; tests against an independent calculation; every finding in
-`docs/findings.md`. PSpice for TI (was sim-05) is not planned; it comes back only if the installer
-arrives and a result needs it.
+*Known open couplings stated (not closed) at breadth:* PA operating point from `rf_chain` is not fed back into `thermal`; U45 self-dissipation is not folded into its local temperature.
 
-## Analysis set (decided 2026-12-02)
+---
 
-Analyses converge on one canonical, reproducible set, one per subsystem: power (rails, LDOs,
-sequencing), clock and PLL, RF chain, IF and ADC, FPGA I/O, layout and impedance, spurs. Each
-rebuilds from the current schematics and target set for both boards and has a runbook
-(`analysis/NN_name/README.md`, par-19). The later-phase directives build these directly and reuse
-the parts-phase models (par-11 rail loads, rx1-05 power-up, par-15/par-16 ADC input, thermal and
-supply rejection, par-07 PA) rather than re-implementing them. Every `docs/board-changes.md` row
-points to the analysis that verifies it on the current design; the original decision reports move
-to `reports/archive/` as the record of why. ana-09 closes the `analysis` goal with the coverage
-check (revised 2026-12-03; it was a consolidation directive at the end of sim-spurs), and a
-rebuild-everything and coverage check runs before each order. Reports are review-ready (13/14
-style). The default target set carries `if_max_hz` = 2 MHz (the user, conservative).
+## Appendix B: Review Rubric Seed (`docs/analysis-rubric.md`)
 
-## Phase 0: Foundation (done)
+Error classes actually caught in `docs/analysis-audit-2026-12-08.md`, `docs/analysis-audit-2026-12-12.md`, and `format_trial/PROGRESS.md`:
 
-Repo restructured into `kicad/`, Docker and native `./run` wrapper, report and deck pipeline with
-target sets, simulation tools chosen (LTspice under Wine, PSpice for TI pending), KiCad IPC client,
-`MANUAL.md`. Goal `foundation`, PR #1 merged.
-
-## Phase 1: Parts and availability (goal `parts`, running)
-
-Goal: every placed part has an orderable MPN stored in the schematic, known DigiKey and JLC status
-for 3 boards, and a fetchable datasheet, on both boards.
-
-**Decided** (detail in `docs/par-03-choices.md` and `docs/board-changes.md`):
-- [x] FPGA U30: XC7A100T-1FTG256I (JLC C1521781), both boards.
-- [x] ADC U8: 2-RX LTC2292IUP#PBF (I grade, sourced; decided 2026-11-23, changed to the AD9238 on
-      2026-12-02, back to the LTC2292 on 2026-12-03 with the AD9238 as the fallback); 1-RX
-      AD9237BCPZ-40 with new straps, VCMB bias, reference decoupling and a PDWN series resistor
-      (rx1-02).
-- [x] PA U14: TQP5525 is discontinued, replaced by QPA9501TR13 (pin-compatible, 8 bought).
-- [x] Mixer U29: ADL5802 on both boards (ADL5801 declined).
-- [x] Buck inductors L5-L7: APS0650M330A, load check passed on every rail (par-11).
-- [x] Bucks U17-U19: LMR51420YFDDCR, 1.1 MHz fixed frequency (FPWM).
-- [x] TCXO Y2: Epson TG2520SMN 40 MHz clipped sine; R19 becomes a 10 nF DC-cut cap.
-- [x] U21 10 V LDO: TPS7A4901DGNR (fallback recorded if it doesn't fit).
-- [x] U12 3 dB pad: YAT-3A+ (both boards); U3: PAT1220-C-6DB-T5.
-- [x] Baluns: Johanson 5400BL15B0050001E (sourced) on both boards (2026-12-03; the 1-RX had the
-      TDK HHM1907B1 from rx1-03, rx1-07 puts the Johanson part back).
-- [x] Clock buffer U6: PL133-37TI-R (-40 to 85 C) on both boards (2026-12-03, rx1-07).
-- [x] Op-amp U45: 2-RX LT6232CGN; 1-RX LT6231CS8 dual.
-- [x] USB-C USB4105-GF-A, FB4 BLM18KG221SN1D, LEDs KT-0603R, J2 and CON2 parts.
-- [x] SMAs: CONSMA003.062 from DigiKey, hand-soldered.
-- [x] Datasheets and simulation models fetched (par-02, par-06, par-08); stock watch (par-10).
-- [x] 1-RX power-up / power-down analysed and simulated (rx1-05, accepted 2026-12-02).
-- [x] Decided 2026-12-02: U21 divider 150k/20k on both boards; SW1/SW2 to the B3U-1000P footprint;
-      U50/U51 on the bottom (1-RX).
-- [x] Decided 2026-12-03: the sourcing rule (top of this page); 2-RX U39 is the LP5907-3.0 again
-      with the LTC2292.
-
-**Remaining**, in goal order:
-- [x] Accept par-13 (final parts report; Rev A layout, accepted 2026-12-01).
-- [x] Accept par-14 (availability report; Rev A layout, accepted 2026-12-01).
-- [x] Accept rx1-05 (F1c, F1d, F3a, F4e; supervisors U50/U51 both on the bottom; accepted
-  2026-12-02).
-- [x] par-04: MPN / DigiKey / LCSC fields into both schematics (accepted 2026-12-02).
-- [x] par-12: apply the 2-RX part changes (L5-L7, Y2, R19, U21, U12, F1c and F1d supervisors,
-  package scan) (accepted 2026-12-02; then the user's Update PCB in `kicad/`, U12 moved by hand
-  through `kicad_ipc.py`).
-- [x] rx1-03: apply the 1-RX schematic changes (accepted 2026-12-02); then the user's 1-RX layout.
-- [x] par-15: 2-RX ADC change study for the AD9238 (accepted 2026-12-02; now the fallback record).
-- [x] par-17: `--defer` removed; U21 divider 150k/20k (C25755/C25765) and SW1/SW2 B3U-1000P
-  footprint on both boards (accepted 2026-12-08).
-- [x] par-16: AD9238 A2 applied in `kicad/` (accepted 2026-12-08 as done; undone by par-20, kept as
-  the fallback).
-- [ ] par-20: 2-RX ADC back to the LTC2292IUP#PBF, U39 the LP5907 again (dispatched 2026-12-08,
-  tmux `friday-parts`, laptop node).
-- [ ] rx1-07: moved to `rx1-shelved` on 2026-12-08 (1-RX baluns, U6); not planned.
-- [ ] par-21: stock check, every line by route (JLC stock, buy now through JLC global sourcing,
-  needs a replacement), the purchase list, reports 13 and 14 brought up to date; narrowed to the
-  2-RX; "already bought" comes from the user's JLC library export of 2026-12-08 (dispatched
-  2026-12-08).
-- [ ] User: the purchases of `docs/par-03-choices.md` (bottom): HMC431LP4E now; through JLC global
-  sourcing the LTC2292, the Johanson baluns, the ADL5802 and the PL133-37TI-R; the SMAs from
-  DigiKey.
-
-Moved to `build` on 2026-12-03: par-19 (runbooks backfill, blocked), rx1-06 and par-18 (outline
-resize, Update PCB and layout), par-05 (ordering BOMs), rx1-04 (1-RX fab package). On 2026-12-08
-rx1-06 and rx1-04 moved on to `rx1-shelved` with rx1-07; par-18 and par-05 stay in `build` for
-the 2-RX.
-
-## Phase 2: RF chain level plan (rf-01)
-
-Goal: the power, noise figure and compression margin at every RF node, from datasheet numbers at
-5.8 GHz, for the target set in `analysis/targets/` (5.60-5.90 GHz, 25 dBm).
-
-Known already:
-- HMC431 VCO about +2 dBm; about -4 dBm at U12 after the 6 dB resistive splitter (R9/R11/R12).
-- PA drive about -7.2 dBm, so 25 dBm needs 32.7 dB of gain. The QPA9501 measures about 31 dB:
-  **about 1.7 dB short** (par-07). A smaller pad before the PA could close it; that's a user choice.
-- LO comes off the PA through the 15 dB coupler Z1 and the 6 dB pad U3, so TX power sets the mixer
-  LO drive.
-
-To do:
-- [ ] Level plan for TX, LO and both RX chains: gain, NF, P1dB per stage, running power total.
-- [ ] Key check: PA out − 15 dB − 6 dB − balun loss lands in the ADL5802 LO drive range, at the
-      power actually run, PA enabled and not.
-- [ ] ADF4158 RFIN level in range on the PLL branch.
-- [ ] RX cascade NF (Friis); strongest return plus TX→RX leakage below TRF37A73 and mixer P1dB.
-- [ ] DC-block caps (18 pF) and bias chokes (L1/L3) at 5.8 GHz from vendor S-parameters.
-- [x] 1-RX: no longer differs here; it uses the Johanson balun again (rx1-07).
-- [ ] Carry-overs: ADF4158 PFD 40 MHz against the firmware's 32 MHz comment (rf-01 finding 1;
-      decided 2026-12-03: 20 MHz by R = 1 with RDIV2, loop values in sim-03); IF and ADC numbers
-      from the firmware as design intent.
-
-## Phase 3: Impedance and 50 Ω (rf-02)
-
-Goal: every RF trace's impedance from the real layout geometry and a real fab stackup (JLC 6-layer,
-one design).
-
-First-pass numbers (2026-11-18): the 0.23 mm traces are about 50 Ω only as grounded coplanar
-waveguide with a 0.2 mm gap. As microstrip they are 43-45 Ω.
-
-| Trace width | Microstrip, εr 4.5 | Microstrip, εr 4.1 | CPWG 0.2 mm gap, εr 4.5 | CPWG 0.2 mm gap, εr 4.1 |
-| --- | --- | --- | --- | --- |
-| 0.17 mm | 50.3 Ω | 52.4 Ω | 56.8 Ω | 59.2 Ω |
-| 0.20 mm | 46.3 Ω | 48.2 Ω | 51.7 Ω | 53.9 Ω |
-| 0.23 mm | 43.0 Ω | 44.7 Ω | 47.5 Ω | 49.6 Ω |
-
-To do:
-- [ ] Measure the real gap to the top pour along each RF trace; where it widens, that stretch is
-      microstrip.
-- [ ] Recompute with JLC's stackup εr and prepreg thickness (the board file uses KiCad's
-      defaults, εr 4.5 and tan δ 0.02); set them in Board Setup → Physical Stackup.
-- [ ] Stitching vias along RF pours (every 1-2 mm); LO layer change at F1/F2; bottom-layer LO run
-      (57-59 Ω computed).
-- [ ] Balun-to-mixer 0.4 mm traces (about 32 Ω), the same on both boards since rx1-07.
-- [ ] Pad necks and the SMA launch (CONSMA003.062).
-- [ ] Decide controlled impedance for the 2-RX order. The 1-RX is ordered on upstream's JLC
-      stackup before rf-02 runs (decided 2026-11-22).
-- [ ] Optional: openEMS on the SMA launch and LO via.
-
-## Phase 4: Testability and bring-up (lay-03)
-
-Replanned 2026-12-03: stays in `layout-review`, which runs after `analysis` on today's boards and
-gets a refresh first (current parts, the requirements, lay-04 for the impedance rework).
-
-What exists: IF jumpers JP9-JP12 and JP5-JP8, JTAG jumpers JP1-JP4, the J2 GPIO header, the SMAs,
-LEDs, buttons and SD card. There are no rail test points and no RF taps between stages.
-
-To do:
-- [ ] Decide the test points, **before the 2-RX order**: a pad or 0 Ω link per regulator output;
-      a u.FL tap on `/LO` and at the PA output; probe pads on ADF4158 MUXOUT and VTUNE.
-- [ ] Bring-up procedure, each step passing before the next: rail shorts; current-limited 12 V
-      and rail voltages; FT2232 → JTAG → bitstream (100T); ADF4158 lock and VTUNE ramp; TX on a
-      spectrum analyser; TX → attenuator → RX loop, IF tone at the jumpers, then ADC samples;
-      antennas and a corner reflector.
-- [ ] 1-RX: scope capture of the power-up and power-down order against the rx1-05 simulation.
-- [ ] Equipment list: bench supply, scope, meter, 6 GHz spectrum analyser, 20-30 dB SMA pads,
-      ideally a VNA.
-
-## Phase 5: ERC/DRC and layout checks (lay-01, lay-02)
-
-ERC/DRC gate and baseline: `checks/` (2-RX ERC 1 error, DRC 4 clearance errors, 0 unconnected, 0
-parity; warnings mostly library and cosmetic). The 1-RX has its own baseline.
-
-To do:
-- [ ] lay-01: a disposition for every violation type (GND PWR_FLAG; Z1 coupler clearance to
-      exclude; isolated copper islands to remove; mask bridges against JLC's minimum web).
-- [ ] lay-02: decoupling against each datasheet; exposed-pad via counts (QPA9501 most);
-      buck switch nodes away from RF; continuous ground under RF traces on L2/L5; SMA spacing and
-      isolation; overstress protection on FPGA pin M2 (ADF_DATA) and the mixer enable.
-
-## Phase 6: Circuit simulation (sim-05, sim-01, sim-02)
-
-Replanned 2026-12-03: `sim-spurs` is replaced by the `analysis` goal. sim-01 is ana-05, the buck
-half of sim-02 is ana-01, its IF half is ana-04, sim-05 is not planned.
-
-Power tree: 12 V → three LMR51420 bucks (1.1 MHz) → LDOs. 3V8 → LP5907 → 3V0 → beads → VCO,
-LNAs, gain blocks; 3V8 → LD39200 → 3V3A → PLL, IF amp; 5V6 → LD39200 → 5V → beads → mixer, PA.
-
-Done so far: rail loads and inductor margin (par-11); 1-RX ADC input, IF response and power
-sequencing (rx1-02, rx1-05).
-
-To do, each with its pass limit written before the run:
-- [ ] sim-05: PSpice for TI under Wine (for the encrypted LMR51420 model).
-- [ ] sim-01: buck ripple → LP5907 → bead and caps → VCO supply, and its spur level; 5 V branch
-      with the BLM18KG221 model (FB4 falls back if a new resonance appears); 10 V rail noise
-      into U7 (TPS7A4901); 12 V rail 10 µF caps at their derated value (about 2 µF).
-- [ ] sim-02: buck with the APS0650M330A (ripple, loop stability); IF filter against the
-      firmware's 2 MSPS per channel and 400 kHz HPF.
-
-## Phase 7: Spurs and frequency plan (sim-03, sim-04)
-
-Replanned 2026-12-03: sim-03 is ana-06 and sim-04 is ana-08 in the `analysis` goal.
-
-Clocks now known: buck 1.1 MHz FPWM (above the 1 MHz decimated band but inside the 1.26 MHz analog
-IF response), TCXO 40 MHz (shared by PLL, ADC and FPGA), PFD 40 MHz today (over the ADF4158's 32 MHz maximum,
-rf-01), 1-RX ADC 40 MSPS, USB 12 MHz and 60 MHz.
-
-Decided 2026-12-03 (the user, for now): PFD 20 MHz by R = 1 with RDIV2 (see STATUS.md, decided).
-
-To do:
-- [ ] sim-03: PLL loop for the 20 MHz PFD (R = 1, RDIV2; N 280-295; about half the loop gain; the
-      fitted filter stays stable, about 410 kHz and 44 degrees against 690 kHz and 32 degrees at
-      40 MHz, so filter values and charge-pump current are chosen on phase noise in the IF band
-      and chirp settling; corrected 2026-12-03), with R = 3 and 4 for comparison; chirp
-      linearity, lock time, reference and fractional spurs (ADIsimPLL). Firmware note for the
-      firmware repo: `FREQ_PFD`, R2 (R 1, RDIV2 1) and the ramp words together.
-- [ ] sim-04: every clock harmonic against the IF band (max beat = 2 × range × slope / c) and the
-      carrier offsets; VCO supply ripple → FM sideband level; phase noise at the leakage offset;
-      TCXO jitter against ADC SNR.
-- [ ] Decide on a TX harmonic filter footprint before the TX SMA (11.6 GHz), **before the 2-RX
-      order**.
-
-## Later goals
-
-- **`changes`** (both boards; not planned yet): apply the changes the user accepts at each design
-  review (ana-09 first, then layout-review's list) to `kicad/` and `kicad-1rx/`, as schematic
-  directives with `Accept: user`. Iterative: a pass per review. Plan it with `/friday:plan` after
-  ana-09.
-- **`build`** (both boards; `docs/goals/build.md`, proposed as a holder): per board, once: the
-  outline resize (the user, 2026-12-03: a little more height for room; the SMA edge and the
-  USB-C and jack edge stay; both boards are 103.96 x 47.69 mm today), then the interactive Update
-  PCB and layout (rx1-06, par-18); the layout-dependent checks again (impedance, layout checks,
-  ERC/DRC, rebuild everything and the coverage check); ordering BOMs (par-05); the fab packages
-  (rx1-04 and a 2-RX counterpart, at new paths, never `production/`). par-19 is settled there.
-  The directives are rewritten when the goal is planned, after the first change pass.
-- **Firmware**: the decimation filter, the PLL settings and the AD9237 capture for the 1-RX (the
-  2-RX keeps upstream's LTC2292 capture), in `davidmhunt/fmcw3-ckflight-fw`, from
-  `docs/firmware-requirements.md`.
-
-## Open questions
-
-- [x] rx1-05 fixes (decided 2026-12-01): F1c TPS3808G09 supervisor on 1V0 on both boards (2-RX via
-  par-12), F3a CLK divider and F4e two BAT54C clamps to 3V0 on the 1-RX; FPGA power-off order
-  accepted as is.
-- [x] Requirements and capabilities (spec-01, set 2026-12-08): `docs/requirements.md`. Range,
-  antennas and the chirp are the user's link budget, not requirements; spec-01 awaits review.
-- [x] Does the 1-RX stay a separate design? Decided 2026-12-08: shelved (goal `rx1-shelved`).
-- [ ] TX power: the requirement is 24.4 dBm (the user lowered it from 25 dBm, 2026-12-08); the typical
-  chain gives 24.4 dBm and the worst case is probably short (finding N7): accept, or change a pad
-  before the PA (ana-03)?
-- [ ] Regulatory: 5.60-5.90 GHz at 24.4 dBm extends past the 5.725-5.875 GHz ISM band (the user's
-  position; `analysis/30_requirements/regulatory.md` quotes the texts).
-- [ ] Test points and RF taps on the 2-RX (Phase 4).
-- [ ] Controlled impedance for the 2-RX order (Phase 3).
-- [ ] Antennas: which ones, their match and TX/RX isolation.
-- [ ] Licence: upstream is GPLv3. Is that fine for how this board is used and shared?
-
-Resolved since the original plan: FPGA (100T-I), KiCad version (10), assembly route (JLC plus
-hand-soldered SMAs), target power and band (`analysis/targets/default.yaml`), LTC2292 grade (I).
-
-## Changing this plan
-
-Edit this page when scope, phases, gates or board strategy change: a new goal, a new board, a
-decision that moves an order gate. Check a box when its directive is accepted, and change the
-**As of** date. Day-to-day progress belongs in `STATUS.md`. Directive detail belongs in
-`docs/directives/`.
+| Category | Defects Checked For |
+|---|---|
+| **Corners** | Worst corner assumed instead of searched · search on intermediate quantity · part evaluated electrically above rated temperature · defined tolerance omitted · placeholder carrying spread absent from corner table · "worst" better than typical |
+| **Limits** | Wrong rail/net behind a limit · wrong limit type (abs max vs. recommended vs. typical-only) · datasheet curve applied at wrong operating condition · "Meets" claimed while governing condition is unresolved |
+| **Models** | Clamp or validity edge shown as result (must say *"at least X"*) · code artefact · truncated or unsettled transient taken as steady value · small-signal model used past linear range · most favourable source taken as typical · missing or mismatched outside anchor · missing data silently treated as zero · subset of a node reported as the full node |
+| **Coverage & Data** | Simulated circuit never judged · subject hand-listed instead of selected from netlist · data leaked from another board or case set · two different numbers for one quantity · upstream change shifting downstream headlines silently · stale build accepted |
+| **Tests** | "By-hand" test calling the model's own function · test pinning a conclusion instead of checking physics · test mutating tracked files |
+| **Presentation** | Corner label or prose contradicting data · unit/format slip (e.g. `×100` percent) · reference or wait labelled `Gap` · evidence dropped during format change · inaccurate log statement |
