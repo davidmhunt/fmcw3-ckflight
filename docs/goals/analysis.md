@@ -1,5 +1,5 @@
 # analysis: Agreed requirements and one reproducible analysis per subsystem, 2-RX board
-Status: blocked: ana-06
+Status: blocked: ana-07
 Base: friday/rf-review
 Land: pr
 

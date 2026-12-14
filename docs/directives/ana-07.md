@@ -1,5 +1,5 @@
 # ana-07: FPGA I/O and digital interfaces: levels, timing, overstress and the firmware hand-off
-Status: approved
+Status: blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-09 digital_io); the user's decision
 Goal: analysis
 Node: any
 Deliverable: slides
@@ -104,3 +104,10 @@ finding P7 is answered in `docs/findings.md`.
   the deck is graded against docs/design-review-decks.md with its Methods section.
 - 2026-12-09: the final step split into four (tests; review data and deck through the kit;
   runbook and what-if; records) so each agent stays small (the user's efficiency plan).
+
+### 2026-12-14
+Commits:
+- (none)
+Verify: not run
+Independent review: not recorded
+Blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-09 digital_io); the user's decision
