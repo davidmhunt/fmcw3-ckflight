@@ -25,7 +25,7 @@
    "check": "The same step in LTspice (sv_buck_anchor_step): peak deviation",
    "model": "216 mV",
    "reference": "236 mV overshoot, 226 mV undershoot",
-   "shows": "the LTspice circuit, not fitted again, reproduces the sheet's figure within its reading error",
+   "shows": "the LTspice circuit, not fitted again, gives a peak 10 to 20 mV below the sheet's two peaks, about the reading error of the figure",
    "source": "ti-lmr51420-datasheet p20, Figure 9-6"
   },
   {

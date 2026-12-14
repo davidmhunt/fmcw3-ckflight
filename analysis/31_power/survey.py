@@ -498,7 +498,7 @@ def _anchors(fit, lt):
              shows="fitted, agrees by construction"),
         dict(check="The same step in LTspice (sv_buck_anchor_step): peak deviation", model="%s mV" % f(st["dev1_abs_mv"]),
              reference="%s mV overshoot, %s mV undershoot" % (f(fig["over_mv"][0]), f(fig["under_mv"][0])),
-             source="ti-lmr51420-datasheet p20, Figure 9-6", shows="the LTspice circuit, not fitted again, reproduces the sheet's figure within its reading error"),
+             source="ti-lmr51420-datasheet p20, Figure 9-6", shows="the LTspice circuit, not fitted again, gives a peak 10 to 20 mV below the sheet's two peaks, about the reading error of the figure"),
         dict(check="Loop phase margin on the sheet's own three designs (sv_buck_anchor_loop)", model="%s, %s and %s deg" % tuple(f(x) for x in ap),
              reference="%s deg design guidance (the sheet gives none)" % f(PM_RULE_DEG), source="ti-lmr51420-datasheet p16, p17",
              shows="the model puts designs that follow the sheet's tables at or above the guidance, so the board's low margin is its inductor, not the model"),

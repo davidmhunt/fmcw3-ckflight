@@ -349,6 +349,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   against `build/<run>/ltspice.json` (the hash of its `.cir`; a mismatch is a validation error), and a missing raw (build/ is
   gitignored) is an error that names the card's rerun command unless `samples:`/`curves:` are given. What each chart marked is
   in the audit JSON (`cards[].chart`).
+- `analysis/31_power/crops.py`: draws the KiCad schematic crops and the power-tree picture the 31_power evidence cards show (`build/crops/*.png`, read-only on `kicad/`; `--only NAME` for one). `./run --native python3 analysis/31_power/crops.py`; `survey.py --tables` writes the tracked `sim/survey_tables.json` (limits, worst cases, anchors) the cards read; `tests/test_cards_31.py` checks the cards.
 - `analysis/32_sequencing/crops.py`: draws the KiCad schematic crops the 32_sequencing evidence cards show (`build/crops/*.png`, read-only on `kicad/`; `--only NAME` for one). `./run --native python3 analysis/32_sequencing/crops.py`; `tests/test_cards_32.py` checks the cards.
 - **Findings register**: edit `analysis/30_requirements/findings_register.yaml`, then
   `./run uv run python analysis/30_requirements/render_findings.py` rewrites

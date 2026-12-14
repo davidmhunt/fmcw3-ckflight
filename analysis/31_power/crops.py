@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(HERE))
 
 CROPS = {
-    "jack": (["CON2", "FB11", "C64"], "Power sheet: the jack CON2, the bead FB11 and the jack capacitor C64"),
+    "jack": (["CON2", "FB11", "C64", "C70", "C71"], "Power sheet: the jack CON2, the bead FB11 and the jack capacitor C64"),
     "input_caps": (["C60", "C61", "C62", "C70", "C71", "C89"], "Power sheet: the 12 V capacitors behind FB11"),
     "bucks": (["U17", "U18", "U19"], "Power sheet: the bucks U17 (1V0), U18 (3V8), U19 (5V6)"),
     "u17": (["U17", "L5", "R32", "R33", "C73"], "Power sheet: U17 (1V0) with L5, the divider R32, R33 and the bootstrap capacitor C73"),
@@ -94,53 +94,54 @@ def system_picture(path) -> int:
     bk = json.loads((sim / "bucks.json").read_text())
     bud = json.loads((sim / "loads.json").read_text())["budget"]["with_floor"]
     regs = rg["regulators"]
-    fs = S.FS
-    fig, ax = plt.subplots(figsize=(12.3, 5.5))
+    fs = S.FS + 1
+    fig, ax = plt.subplots(figsize=(9.6, 7.2))
     ax.set_xlim(0, 100)
-    ax.set_ylim(-1, 58)
+    ax.set_ylim(-26, 78)
     ax.axis("off")
-    S._box(ax, 0.5, 34, 19, 17, ["CON2 jack, FB11 bead", "12 V rail, %.1f to %.1f V" % (bk["vin_v"]["min"], bk["vin_v"]["max"]),
+    S._box(ax, 0.5, 38, 21, 22, ["CON2 jack, FB11 bead", "12 V rail, %.1f to %.1f V" % (bk["vin_v"]["min"], bk["vin_v"]["max"]),
                                  "%.2f A typical" % (bud["typ"]["i12_mA"] / 1000),
                                  "%.2f A at %.1f V, worst" % (bud["max"]["i12_at_min_supply_mA"] / 1000, bk["vin_v"]["min"]),
-                                 "(PA at its floor current)"], fs=fs - 0.5)
-    tops = {"U17": 56, "U18": 45.5, "U19": 35}
+                                 "(PA at its floor current)"], fs=fs - 1.5)
+    tops = {"U17": 72, "U18": 56, "U19": 40}
     y_mid = {}
     for u, r in (("U17", "1V0"), ("U18", "3V8"), ("U19", "5V6")):
         y = tops[u]
         vo = bk["rails"][r]["vout_v"]["typ"]
-        S._box(ax, 25, y - 9.5, 22, 9.5, ["%s buck, %s" % (u, r), "%.2f V out" % vo,
-                                          "%.0f mA typ, %.0f mA max" % (ld[r]["dc_typ_a"] * 1000, ld[r]["dc_max_with_floor_a"] * 1000)],
-               fs=fs - 0.5)
-        y_mid[u] = y - 4.75
-        ax.annotate("", xy=(25, y - 4.75), xytext=(19.6, 42.5), arrowprops=dict(arrowstyle="-|>", color=S.NAVY, lw=1.4))
+        S._box(ax, 26, y - 13, 22, 13, ["%s buck, %s" % (u, r), "%.2f V out" % vo,
+                                          "%.0f mA typ" % (ld[r]["dc_typ_a"] * 1000), "%.0f mA max" % (ld[r]["dc_max_with_floor_a"] * 1000)],
+               fs=fs)
+        y_mid[u] = y - 6
+        ax.annotate("", xy=(26, y - 6), xytext=(21.6, 49), arrowprops=dict(arrowstyle="-|>", color=S.NAVY, lw=1.4))
     d = regs["U21"]
-    S._box(ax, 25, 14, 22, 9.5, ["U21 regulator, 10V", "%.1f V out" % d["vout_v"]["typ"],
-                                 "%.1f mA typ, %.1f mA max" % (d["load_check"]["typ_a"] * 1000, d["load_check"]["max_a"] * 1000)], fs=fs - 0.5)
-    ax.annotate("", xy=(25, 18.75), xytext=(19.6, 38), arrowprops=dict(arrowstyle="-|>", color=S.NAVY, lw=1.4))
-    tops_r = {"U20": 57, "U39": 49, "U23": 41, "U24": 33, "U25": 25, "U22": 17}
+    S._box(ax, 26, 11, 22, 13, ["U21 regulator, 10V", "%.1f V out" % d["vout_v"]["typ"],
+                                 "%.1f mA typ" % (d["load_check"]["typ_a"] * 1000), "%.1f mA max" % (d["load_check"]["max_a"] * 1000)], fs=fs)
+    ax.annotate("", xy=(26, 18), xytext=(21.6, 40), arrowprops=dict(arrowstyle="-|>", color=S.NAVY, lw=1.4))
+    tops_r = {"U20": 76, "U39": 64.5, "U23": 53, "U24": 41.5, "U25": 30, "U22": 18.5}
     ys = {}
     for u, y in tops_r.items():
         d = regs[u]
         rail = d["out_net"].strip("/").split("/")[-1]
         lc = d["load_check"]
-        S._box(ax, 56, y - 6.6, 24, 6.6, ["%s, %s" % (u, rail), "%.2f V, %.0f mA typ, %.0f mA max" % (d["vout_v"]["typ"], lc["typ_a"] * 1000, lc["max_a"] * 1000)],
-               fs=fs - 1)
-        ys[u] = y - 3.3
+        S._box(ax, 62, y - 10, 36, 10, ["%s, %s: %.2f V" % (u, rail, d["vout_v"]["typ"]), "%.0f mA typ, %.0f mA max" % (lc["typ_a"] * 1000, lc["max_a"] * 1000)],
+               fs=fs)
+        ys[u] = y - 5
     for u, d in regs.items():
         if u == "U21":
             continue
         s = {"3V8": "U18", "5V6": "U19"}[d["in_rail"]]
-        ax.annotate("", xy=(56, ys[u]), xytext=(47, y_mid[s]), arrowprops=dict(arrowstyle="-|>", color="#9aa3b2", lw=1.0))
+        ax.annotate("", xy=(62, ys[u]), xytext=(48, y_mid[s]), arrowprops=dict(arrowstyle="-|>", color="#9aa3b2", lw=1.0))
     feeds = {}
     for r in rv["rows"]:
         feeds.setdefault(r["rail"], []).append(r["ref"])
-    ax.text(83, 57, "Loads of each rail", fontsize=fs - 0.5, fontweight="bold", color=S.NAVY, va="top")
-    yy = 53.2
-    for key in ("3V0", "ADC 3V0", "1V8", "3V3A", "3V3D", "5V", "1V0", "10V"):
+    ax.text(1, -3, "Loads of each rail", fontsize=fs + 1, fontweight="bold", color=S.NAVY, va="top")
+    yy = -8
+    for i, key in enumerate(("3V0", "ADC 3V0", "1V8", "3V3A", "3V3D", "5V", "1V0", "10V")):
         names = list(dict.fromkeys(feeds.get(key, [])))
         if names:
-            ax.text(83, yy, "%s: %s%s" % (key, ", ".join(names[:4]), " +%d" % (len(names) - 4) if len(names) > 4 else ""), fontsize=fs - 1.5, va="top")
-            yy -= 4.4
+            x0, y0 = (1, yy) if i < 4 else (52, yy)
+            ax.text(x0, y0, "%s: %s%s" % (key, ", ".join(names[:5]), " +%d" % (len(names) - 5) if len(names) > 5 else ""), fontsize=fs, va="top")
+            yy = yy - 4.6 if i != 3 else -8
     S.save(fig, path)
     print("system: the power tree drawn from sim/loads.json, bucks.json, regulators.json, rail_voltage.json")
     return 0
