@@ -102,6 +102,18 @@ Points agreed for the planning (2026-12-13):
 - Engineering data (`coverage.yaml`, `sim/*.json`, circuits, tests) and presentation (`cards.yaml`) stay separate; a
   format change is made once in the generator.
 
+Reorganisation asked for by the user (2026-12-13), to be designed in the clean-up and proved by the prototype:
+
+- **Analyses stand alone.** Today analyses read each other's data files (32 reads 11, 12 and 31; 33 and 35 read 31;
+  35 reads 33), so one change forces checks across several folders and an agent has to understand them all. Target:
+  each analysis reads only a small shared layer (requirements and limits, the netlist, datasheet constants, and a
+  short published set of hand-over values with an owner), never another analysis's working files.
+- **One agent per analysis.** An analysis must be small and self-described enough that a single mid-tier agent can
+  survey or correct it quickly, in parallel with the others, from its own folder and the shared layer.
+- **Fast checks.** Each analysis has one check that runs in about a minute; a one-line fix should cost about one line.
+- **Full picture before depth.** Work that turns into a deep investigation during prototype or breadth is written
+  down as a flagged item and left for the depth goal; it is not pursued on the spot.
+
 State at the reset: 32 and 31 have `cards.yaml` beside their old report sources (`deck.yaml`, `writeup.md`,
 `figures.py`), which are not yet removed; 33, 34 and 35 are on the old flow; ana-06, ana-07 and ana-08 stay paused and
 will be re-planned under the breadth and depth goals. The working record of the format rework is
