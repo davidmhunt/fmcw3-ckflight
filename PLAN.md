@@ -145,7 +145,7 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
 - [x] Regenerate `parts/out/routes.csv`, `parts/out/purchase_list.csv`, and decks 13 & 14; run all parts checks.
 - [x] User reviews and accepts **`par-20`** (ADC back to LTC2292), **`par-21`** (sourcing report), and **`par-22`** (merged 2-RX parts decks).
 - [x] Mark goals `parts` and `rf-review` closed; mark pre-reset goal `analysis` and directives `ana-06`–`ana-09`, `ana-11`, `par-19` superseded.
-- [ ] Land the merged stack into `falcon_development` via one PR; create safety tag **`pre-reset-2026-12-14`**.
+- [x] Land the merged stack into `falcon_development` via one PR; create safety tag **`pre-reset-2026-12-14`**.
 - [x] Drop `stash@{1}` (keep `stash@{0}` / `wip/31-data-fixes-unverified` as reference until `power/` is ported, then drop).
 - [x] Move the 2026-12-13 `PLAN.md` to `docs/history/PLAN-2026-12-13.md`, install this file as `PLAN.md`, and set `board_quantity: 4` in `docs/requirements.md` and the target set.
 

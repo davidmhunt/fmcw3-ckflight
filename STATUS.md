@@ -30,8 +30,8 @@ this order (`PLAN.md`, section 4, "Order of Work"; Steps 0-3 are interactive wit
 
 | # | Step | Goal / branch | State | Notes |
 |---|---|---|---|---|
-| 0 | Parts close-out and a clean base | `parts` (done, 23/23), `rf-review` (done, 2/2) | **in progress**: par-20, par-21 and par-22 accepted 2026-12-14; `origin/friday/parts` merged into `friday/analysis`; board quantity 4; old `PLAN.md` replaced; `stash@{1}` dropped. **Left**: one PR of `friday/analysis` into `falcon_development` (PR open, awaiting your merge) and the tag `pre-reset-2026-12-14` | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
-| 1 | Repo clean-up, `analysis/` reorganised into domains | branch `reset` | not started; after the merge | Archive the old `analysis/NN_*` tree and the retired tests |
+| 0 | Parts close-out and a clean base | `parts` (done, 23/23), `rf-review` (done, 2/2) | **done 2026-12-14**: par-20, par-21 and par-22 accepted 2026-12-14; `origin/friday/parts` merged into `friday/analysis`; board quantity 4; old `PLAN.md` replaced; `stash@{1}` dropped; PR #4 of `friday/analysis` merged into `falcon_development`; tag `pre-reset-2026-12-14` | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
+| 1 | Repo clean-up, `analysis/` reorganised into domains | branch `reset` | **next**; branch `reset` created 2026-12-14 | Archive the old `analysis/NN_*` tree and the retired tests |
 | 2 | Prototype slice `analysis/power/` (rail voltage, P10) | branch `reset` | not started | Two gates for you: A (breadth cards), B (the P10 deep-dive card) |
 | 3 | Settle the rules and live docs; merge `reset` | `reset` into `falcon_development` | not started | |
 | 4 | **Breadth**: one analysis per domain, every part, rail, net and interface | Friday goal `analysis-breadth` | not planned yet | brd-01 .. brd-11 (ana-06 to ana-09 and ana-11 move here: clocks brd-08, digital I/O brd-09, spurs brd-10, system and design review brd-11) |
@@ -48,8 +48,8 @@ Other goals: `layout-review` (lay-01 .. lay-03, 0/3) is proposed and its scope i
 
 ## Waiting on you (the user)
 
-1. **Merge the PR** of `friday/analysis` into `falcon_development` (open, awaiting your merge); the tag
-   `pre-reset-2026-12-14` follows. No directive waits on your review: par-20, par-21 and par-22 were accepted
+1. **Nothing to review.** PR #4 (`friday/analysis` into `falcon_development`) is merged and tagged
+   `pre-reset-2026-12-14`. No directive waits on your review: par-20, par-21 and par-22 were accepted
    2026-12-14, and ana-06 to ana-09, ana-11 and par-19 are superseded.
 2. **Purchases, 4 boards (ordered 2026-12-14)**: through JLC global sourcing (order
    COB202612150136857, estimated 2027-01-07) 17 baluns, 4 LTC2292, 3 ADL5802 (6 with the 3 held),
@@ -76,7 +76,7 @@ Other goals: `layout-review` (lay-01 .. lay-03, 0/3) is proposed and its scope i
 
 ## What comes next
 
-1. **Merge the PR, then Step 1 on branch `reset`** (`PLAN.md`, section 5): archive the old `analysis/NN_*`
+1. **Step 1 on branch `reset`** (`PLAN.md`, section 5): archive the old `analysis/NN_*`
    tree and the retired tests, move the parts decks and the spec files, clear the local bulk, add the architecture and
    doc-path guards. The 16 failing tests (11 freshness checks of analyses 31, 33, 34 and 35, which hash the target-set file
    changed by the quantity edit, and 5 older runbook tests) are not being rerun, by your decision of 2026-12-14: those analyses
