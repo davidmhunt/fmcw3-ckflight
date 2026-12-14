@@ -342,25 +342,47 @@ def draw_asc(
 
 
 def draw_formula(out_png: Path, title: str, equations: list[str], notes: list[str], width: float = 9.5) -> dict:
-    """Render an equation + assumptions card as a crisp PNG."""
-    H = max(2.2, 0.75 + 0.72 * len(equations) + 0.34 * len(notes))          # figure height, inches
+    """Render an equation + assumptions card as a crisp PNG with wrapped title/notes so aspect stays readable."""
+    import textwrap
+
+    title_w = max(40, int(width * 8.5))
+    note_w = max(55, int(width * 10.5))
+    wrapped_title = textwrap.fill(str(title), width=title_w) if title else ""
+    title_lines = wrapped_title.count("\n") + 1 if wrapped_title else 0
+    wrapped_notes = [
+        textwrap.fill("• " + str(ln), width=note_w, subsequent_indent="  ")
+        for ln in notes
+    ]
+    note_line_counts = [w.count("\n") + 1 for w in wrapped_notes]
+
+    H = max(
+        2.2,
+        0.32
+        + (0.32 * title_lines + 0.14 if title_lines else 0.0)
+        + 0.62 * len(equations)
+        + sum(0.24 * n_ln + 0.08 for n_ln in note_line_counts)
+        + 0.18,
+    )
     fig, ax = plt.subplots(figsize=(width, H))
     try:
         ax.axis("off")
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
-        y = 1 - 0.18 / H                                                      # every step below is in inches, divided by H
-        ax.text(0.02, y, title, fontsize=11.5, fontweight="bold", color="#0b2a5b", va="top")
-        y -= 0.45 / H
+        # Anchor horizontal span so short formulas keep full panel width under bbox_inches="tight"
+        ax.plot([0.0, 1.0], [0.0, 0.0], alpha=0.0)
+        y = 1.0 - 0.16 / H                                                    # every step below is in inches, divided by H
+        if wrapped_title:
+            ax.text(0.02, y, wrapped_title, fontsize=11.5, fontweight="bold", color="#0b2a5b", va="top", linespacing=1.25)
+            y -= (0.32 * title_lines + 0.14) / H
         for eq in equations:
             ax.text(0.04, y, eq, fontsize=12.5, va="top", color="#111111")
             y -= 0.62 / H
-        for ln in notes:
-            ax.text(0.03, y, "• " + ln, fontsize=9.2, va="top", color="#333333")
-            y -= 0.30 / H
+        for wnote, n_ln in zip(wrapped_notes, note_line_counts):
+            ax.text(0.03, y, wnote, fontsize=9.2, va="top", color="#333333", linespacing=1.28)
+            y -= (0.24 * n_ln + 0.08) / H
         out_png = Path(out_png)
         out_png.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
+        fig.savefig(out_png, dpi=170, bbox_inches="tight", pad_inches=0.12, facecolor="white")
     finally:
         plt.close(fig)
     return dict(type="formula", png=out_png, svg=None, board=[], assumed=[], model=[], stepped=False)

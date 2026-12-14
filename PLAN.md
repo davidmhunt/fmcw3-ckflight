@@ -176,7 +176,7 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
 - [x] **Archive old tree & retired tests:**
   - `git mv` old `analysis/{00..35}` → `archive/analysis/` and the **30** retired/1-RX/old-flow test files (19 archive + 11 retire; keeping `test_build_report.py` and `test_deck_standard.py`) → `archive/tests/`.
   - Configure `pyproject.toml` (`testpaths = ["tests", "analysis"]`, `addopts = "-m 'not sim'"`, excluding `archive/` and `build/`); move superseded plans, audits, and old review checklist into `docs/history/` (keeping `docs/design-review-decks.md` live for parts decks).
-- [ ] **Guards & Pillar 1 polish:**
+- [x] **Guards & Pillar 1 polish:**
   - Add `tests/test_architecture.py` (enforcing Rules 1, 7 [no `archive/` refs], 10 [one report flow per pillar], and 11 [`@pytest.mark.sim` on simulator-calling tests]), a session-scoped `pytest` guard verifying no test mutates tracked files (Rule 11), and `tests/test_docs_paths.py` (Rule 12); add `@pytest.mark.sim` to `tests/test_sim_smoke.py`; fix `tests/test_build_check.py` so no test writes tracked files.
   - Apply the 4 open cardkit layout fixes (bars log axis, formula panel scale, zero-line label, table `visual2` in PPTX) and rebuild `fmcw3-tools` Docker image (`docker build -t fmcw3-tools docker/`) so `xelatex` runs inside Docker as well as natively.
 

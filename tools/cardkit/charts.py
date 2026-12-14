@@ -437,11 +437,18 @@ def _draw_limits(ax, lims: list[dict], axis: str = "y") -> None:
     """Draw limit lines labelled with their value and source. Labels sit at the right end above the line; a label whose
     neighbour above is within 7 % of the axis range goes below its own line instead, so two labels never overprint."""
     lo, hi = ax.get_ylim() if axis == "y" else ax.get_xlim()
-    span = abs(hi - lo) or 1.0
+    is_log = (ax.get_yscale() == "log") if axis == "y" else (ax.get_xscale() == "log")
+    if is_log and lo > 0 and hi > 0:
+        lo_s, hi_s = math.log10(lo), math.log10(hi)
+        to_s = lambda v: math.log10(v) if v > 0 else lo_s  # noqa: E731
+    else:
+        lo_s, hi_s = lo, hi
+        to_s = lambda v: v  # noqa: E731
+    span = abs(hi_s - lo_s) or 1.0
     vals = sorted(l["value"] for l in lims)
     for lim in lims:
         above = [v for v in vals if v > lim["value"]]
-        crowded = bool(above) and (above[0] - lim["value"]) < 0.07 * span
+        crowded = bool(above) and abs(to_s(above[0]) - to_s(lim["value"])) < 0.07 * span
         if axis == "y":
             ax.axhline(lim["value"], color=lim["colour"], ls=lim["ls"], lw=1.2, zorder=2)
             ax.text(0.995, lim["value"], " " + lim["label"] + " ", transform=ax.get_yaxis_transform(), ha="right",
@@ -449,8 +456,10 @@ def _draw_limits(ax, lims: list[dict], axis: str = "y") -> None:
                     bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.0))
         else:
             ax.axvline(lim["value"], color=lim["colour"], ls=lim["ls"], lw=1.2, zorder=2)
+            frac = (to_s(lim["value"]) - lo_s) / span
+            ha = "right" if frac > 0.55 else "left"
             ax.text(lim["value"], 0.99 if not crowded else 0.01, " " + lim["label"] + " ", transform=ax.get_xaxis_transform(),
-                    ha="left", va="top" if not crowded else "bottom", fontsize=8, color=lim["colour"], zorder=6,
+                    ha=ha, va="top" if not crowded else "bottom", fontsize=8, color=lim["colour"], zorder=6,
                     bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.0))
 
 
@@ -1058,7 +1067,7 @@ def draw_bars(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
     glims = ctx.limits(p.get("limit", p.get("limits")), "x" if horiz else "y", default_axis="x" if horiz else "y")
     meta_limits = [dict(value=l["value"], label=l["label"], source=l["source"]) for l in glims]
     if norm != "none":
-        zero = dict(value=0.0, label="at the limit (margin 0): inside the limit to the " + ("right" if horiz else "above"),
+        zero = dict(value=0.0, label="at the limit (margin 0): inside " + ("to the right" if horiz else "above"),
                     source="rows' limits", colour=LIM_C, ls="--")
         glims = glims + [zero]
         meta_limits.append(dict(value=0.0, label=zero["label"], source=zero["source"]))
@@ -1115,10 +1124,26 @@ def draw_bars(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
         (ax.set_ylabel if horiz else ax.set_xlabel)(ctx.text(p["category_label"]), fontsize=FS)
     if not allv:
         raise ChartError("bars: no row has a typical or worst value to draw")
-    lo, hi = min(allv + [0.0]) if norm != "none" or min(allv) < 0 else 0.0, max(allv + [g["value"] for g in glims])
-    span = (hi - lo) or abs(hi) or 1.0
     rng = va.get("range")
-    lims = (_f(rng[0]), _f(rng[1])) if rng else (lo - (0.12 * span if lo < 0 else 0), hi + 0.14 * span)
+    if va.get("log"):
+        if norm != "none":
+            raise ChartError("bars: log value_axis cannot be combined with normalise != none")
+        pos_check = allv + [g["value"] for g in glims]
+        if any(v <= 0 for v in pos_check):
+            raise ChartError("bars: log value_axis requires strictly positive values and limits")
+        (ax.set_xscale if horiz else ax.set_yscale)("log")
+        if rng:
+            lims = (_f(rng[0]), _f(rng[1]))
+            if lims[0] <= 0 or lims[1] <= 0:
+                raise ChartError("bars: log value_axis range must be strictly positive")
+        else:
+            lo_log, hi_log = math.log10(min(pos_check)), math.log10(max(pos_check))
+            span_log = max(hi_log - lo_log, 0.5)
+            lims = (10 ** (lo_log - 0.15 * span_log), 10 ** (hi_log + 0.18 * span_log))
+    else:
+        lo, hi = min(allv + [0.0]) if norm != "none" or min(allv) < 0 else 0.0, max(allv + [g["value"] for g in glims])
+        span = (hi - lo) or abs(hi) or 1.0
+        lims = (_f(rng[0]), _f(rng[1])) if rng else (lo - (0.12 * span if lo < 0 else 0), hi + 0.14 * span)
     (ax.set_xlim if horiz else ax.set_ylim)(*lims)
     _draw_limits(ax, glims, "x" if horiz else "y")
     if p.get("title"):

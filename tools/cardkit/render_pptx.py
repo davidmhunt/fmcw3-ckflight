@@ -344,18 +344,43 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
         src_cmd = c["commands"][-1] if c["commands"] else f"analysis/{bundle['analysis_name']}"
         vis_tbl = (c["visual"] or {}).get("table") if (c["visual"] or {}).get("type") == "table" else None
         vis_tbl = vis_tbl if vis_tbl and vis_tbl.get("headers") else None
+        vis2_tbl = (c["visual2"] or {}).get("table") if (c["visual2"] or {}).get("type") == "table" else None
+        vis2_tbl = vis2_tbl if vis2_tbl and vis2_tbl.get("headers") else None
         res_tbl = c["result_table"] if c["result_table"] and c["result_table"].get("headers") else None
         if is_table:
             first = vis_tbl or res_tbl
             if first:
                 note = _fit_sentences(c["question"] + (" " + c["result_note"] if c["result_note"] else ""), 12.5, 0.9, 11, limit=3)
                 _draw_table_slide(deck, full, first, note, src_cmd, next_n, short=short)
+            if vis2_tbl:
+                _draw_table_slide(
+                    deck,
+                    vis2_tbl.get("title") or f"{full}: detail table",
+                    vis2_tbl,
+                    vis2_tbl.get("note", ""),
+                    src_cmd,
+                    next_n,
+                    short=short,
+                    full=full,
+                )
             if vis_tbl and res_tbl:                       # both: the HTML and the report show both, so the deck does too
                 _draw_table_slide(deck, f"{full}: result table", res_tbl, "", src_cmd, next_n, short=short, full=full)
             if not c["result_figure"] and not c["rows"]:
                 continue
-        elif vis_tbl:
-            _draw_table_slide(deck, f"{full}: budget table", vis_tbl, "", src_cmd, next_n, short=short, full=full)
+        else:
+            if vis_tbl:
+                _draw_table_slide(deck, f"{full}: budget table", vis_tbl, "", src_cmd, next_n, short=short, full=full)
+            if vis2_tbl:
+                _draw_table_slide(
+                    deck,
+                    vis2_tbl.get("title") or f"{full}: detail table",
+                    vis2_tbl,
+                    vis2_tbl.get("note", ""),
+                    src_cmd,
+                    next_n,
+                    short=short,
+                    full=full,
+                )
 
         # Slide A: What was checked + visual (when visual is an image/circuit/formula)
         vis1 = c["visual"]
