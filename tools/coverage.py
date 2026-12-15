@@ -17,11 +17,11 @@ the way the analyses do (`analysis/_shared/netlist.py`), and reports:
     range or has no runnable model). A flagged row names its `deep_dive` or a `finding`;
   * evaluations of review.yaml with no row behind them (a warning; an error with `survey: strict`).
 
-    ./run --native python3 tools/coverage.py analysis/34_if_adc              counts by method and status, problems
-    ./run --native python3 tools/coverage.py analysis/34_if_adc --check      exit 1 on an error; writes nothing
-    ./run --native python3 tools/coverage.py analysis/34_if_adc --show [--flagged] [--method M] [--status S]
-    ./run --native python3 tools/coverage.py analysis/34_if_adc --missing    the subject's items with no row, by sheet
-    ./run --native python3 tools/coverage.py analysis/34_if_adc --build      write build/coverage*.csv (the writeup tables)
+    ./run --native python3 tools/coverage.py analysis/if_adc              counts by method and status, problems
+    ./run --native python3 tools/coverage.py analysis/if_adc --check      exit 1 on an error; writes nothing
+    ./run --native python3 tools/coverage.py analysis/if_adc --show [--flagged] [--method M] [--status S]
+    ./run --native python3 tools/coverage.py analysis/if_adc --missing    the subject's items with no row, by sheet
+    ./run --native python3 tools/coverage.py analysis/if_adc --build      write build/coverage*.csv (the writeup tables)
 
 `survey: draft` marks a file being written: missing items, flagged rows without a deep dive and not-evaluated rows
 without a finding are warnings, and tools/deckkit.py leaves the Survey section out of the deck. The schema is SCHEMA below.

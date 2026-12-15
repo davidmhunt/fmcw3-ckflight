@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Content-based stale-data guard shared by the analyses (ana-12 step 7, reworked in ana-12-audit).
+"""Content-based stale-data guard shared by the analyses.
 
 An analysis folder with a `freshness.yaml` (data, inputs, check) records, when its models write their data, the sha256 of every
 input file in `<analysis>/freshness.sha256.json`:
 
-    {"inputs": {"analysis/31_power/bucks.py": "<sha256 of the file bytes>", ...}}
+    {"inputs": {"analysis/power/models/bucks.py": "<sha256 of the file bytes>", ...}}
 
 Keys are repository-relative paths (forward slashes), sorted; the file is committed with the data. The build compares the inputs'
 hashes now with the record: the data is stale when one differs, or when the record is missing. File dates play no part, so a
 checkout, merge or `touch` (new mtime, same bytes) is never a false alarm.
 
-    ./run python3 tools/freshness.py write analysis/31_power     write the record (run.py does it after a full run)
-    ./run python3 tools/freshness.py check analysis/31_power     print the problems, exit 1 when there are any
+    ./run python3 tools/freshness.py write analysis/power     write the record (run.py does it after a full run)
+    ./run python3 tools/freshness.py check analysis/power     print the problems, exit 1 when there are any
 """
 from __future__ import annotations
 

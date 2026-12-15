@@ -189,7 +189,7 @@ def load(name: str = "default") -> dict:
     if errs:
         raise TargetError("; ".join(errs))
     data.setdefault("performance", {})
-    return whatif.apply_targets(data)       # `--set tx_power_dbm=20` for one run (ana-12 step 7); a no-op otherwise
+    return whatif.apply_targets(data)       # `--set tx_power_dbm=20` for one run; a no-op otherwise
 
 
 def params(ts: dict) -> dict:

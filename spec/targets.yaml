@@ -6,8 +6,8 @@
 # Range resolution is not set here: it is derived from the chirp bandwidth (c / 2B).
 # The schema check fails when chirp_bandwidth_hz exceeds (freq_max_ghz - freq_min_ghz).
 # The user does not specify range, target size, antennas or the chirp: those are their own link
-# budget. They stay in `performance` as `open` with the old value as a placeholder that older
-# analyses (rf-01, 11, 16) read; the board parameter sheet (docs/board-parameters.md) is what the
+# budget. They stay in `performance` as `open` with a placeholder value that the
+# analyses may read; the board parameter sheet (docs/board-parameters.md) is what the
 # board delivers to that link budget.
 name: default
 description: 2-RX requirements as set by the user on 2026-12-08 (band, TX power, IF band, ambient, supply, size); range, antennas and chirp are the user's link budget and stay open.
@@ -70,7 +70,7 @@ design:
     bound: min
     status: set
     date: "2026-12-08"
-    note: REQ-04; at the TX SMA, over the required ambient (lowered from 25 dBm by the user to ease the requirement; rf-01 typical 24.43 dBm)
+    note: REQ-04; at the TX SMA, over the required ambient (lowered from 25 dBm by the user to ease the requirement)
   ambient_min_c:
     value: 0
     unit: degC
@@ -88,7 +88,7 @@ design:
     unit: degC
     status: set
     date: "2026-12-08"
-    note: REQ-05; goal, where parts allow; ana-01 flags each part not rated for it
+    note: REQ-05; goal, where parts allow; the thermal analysis flags each part not rated for it
   ambient_goal_max_c:
     value: 85
     unit: degC

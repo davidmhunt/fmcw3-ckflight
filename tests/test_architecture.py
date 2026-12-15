@@ -193,6 +193,24 @@ def test_rule7b_analysis_never_references_old_analyses():
     assert violations == [], "Rule 7b violations (a new analysis stands alone):\n" + "\n".join(violations)
 
 
+SHARED_INPUTS = (
+    "spec/limits.yaml", "spec/targets.yaml", "spec/regulatory.md",
+    "tools/limits.py", "tools/targets.py", "tools/whatif.py", "tools/coverage.py", "tools/freshness.py",
+    "tools/analysis_kit.py",
+)
+
+
+def test_rule7b_shared_inputs_never_reference_old_analyses():
+    """The limits, targets, regulatory text and the shared tools a domain hashes carry no old-analysis reference."""
+    violations: list[str] = []
+    for rel in SHARED_INPUTS:
+        p = ROOT / rel
+        assert p.is_file(), rel
+        for h in old_reference_hits(p.suffix, p.read_text(errors="ignore")):
+            violations.append(f"{rel}: {h}")
+    assert violations == [], "Rule 7b violations (shared inputs):\n" + "\n".join(violations)
+
+
 def test_rule7b_guard_catches_every_hole_and_passes_clean_text():
     py = lambda t: old_reference_hits(".py", t)  # noqa: E731
     md = lambda t: old_reference_hits(".md", t)  # noqa: E731

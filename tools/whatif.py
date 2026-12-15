@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""One-run overrides ("what if") and the shared command line of an analysis model (ana-12 step 7; ana-03 onward use it).
+"""One-run overrides ("what if") and the shared command line of an analysis model (every analysis domain uses it).
 
 A model of an analysis folder runs alone and prints its table; `--set NAME=VALUE` (repeatable) changes an input for that
 run only. The run is written to a scratch folder (`<analysis>/build/whatif/<tag>/`, a copy of the committed `sim/` and CSV
 files, gitignored), never to the committed data, and the changed results are printed beside the committed ones:
 
-    ./run python3 analysis/31_power/bucks.py --set L5,L6,L7=4.7u
-    ./run python3 analysis/31_power/run.py --set ambient=85          (the whole chain, to its fixed point, in the scratch folder)
+    ./run python3 analysis/power/models/bucks.py --set L5,L6,L7=4.7u
+    ./run python3 analysis/power/run.py --set ambient=85          (the whole chain, to its fixed point, in the scratch folder)
 
 What a name can be (the first rule that fits):
 

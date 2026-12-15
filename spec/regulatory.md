@@ -2,8 +2,7 @@ Regulatory text for the 5.725 to 5.875 GHz band, quoted as published. spec-01 st
 
 Nothing here is interpreted: which rule applies to this radar, whether an FMCW sweep counts as "digital modulation",
 what the duty cycle is, and what the compliance position is are the user's to state (spec-01 "Out of scope"). The
-arithmetic that sets the configured sweep and power beside these numbers is in
-`archive/analysis/30_requirements/capability/ism_band.csv` and `power_vs_quoted_limits.csv`.
+arithmetic that sets the configured sweep and power beside these numbers belongs to the `system` analysis (brd-11).
 
 How it was fetched (2026-12-08): the eCFR service refused scripted requests (HTTP 406), so the FCC text is from the
 Cornell LII mirror of the eCFR, `https://www.law.cornell.edu/cfr/text/47/15.247` and `.../15.249`; its amendment history

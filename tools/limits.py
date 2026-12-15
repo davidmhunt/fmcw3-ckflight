@@ -37,7 +37,7 @@ import whatif  # noqa: E402  (one-run overrides of a limit, `--set supply_min_v=
 LIMITS_PATH = tg.TARGETS_DIR / "limits.yaml"
 C_M_S = tg.C_M_S
 K_B = 1.380649e-23            # J/K, CODATA 2019 (exact in the 2019 SI)
-T0_K = 290.0                  # the reference temperature of noise figure (IEEE), as rf-01 uses
+T0_K = 290.0                  # the reference temperature of noise figure (IEEE)
 ADC_CLOCK_HZ = tg.ADC_CLOCK_HZ  # ADC sample clock; decimation is by an integer (docs/firmware-asbuilt.md section 3)
 GAP_S = 10e-6                 # the as-built ramp delay between chirps (docs/firmware-asbuilt.md section 2)
 # allowances the user confirmed on 2026-12-08 (each is quoted in its limit's formula)

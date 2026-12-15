@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""The pieces every analysis folder repeats, once (ana-13 step 4): the driver behind `run.py`, the corner search, the cached
+"""The pieces every analysis folder repeats, once: the driver behind `run.py`, the corner search, the cached
 simulation runner, the datasheet-constant table and the freshness record. `tools/whatif.py` stays the base of the `--set`
-command line; this module imports it and moves nothing out of it. The pieces were moved from `analysis/31_power/run.py`,
-`analysis/33_rf_chain/run.py`, `analysis/32_sequencing/simcache.py`, `analysis/31_power/datasheet.py` and
-`analysis/31_power/bucks.py` (the clamp), not written again.
+command line; this module imports it and moves nothing out of it.
 
     Driver(HERE, __doc__, pre=[...], loop=[...], post=[...], loop_files=[...], owns={...}).main()
         one command for the folder: the models in order, the loop repeated until none of its files changes, stop at the first
@@ -510,13 +508,13 @@ class SimRunner:
 
 # ---------------------------------------------------------------------------------------------------- the driver
 class Driver:
-    """The command behind an analysis folder's `run.py` (moved from the run.py of 31_power and 33_rf_chain).
+    """The command behind an analysis folder's `run.py`.
 
     pre / loop / post   model names (`NAME.py` in the folder), run in this order; the loop is repeated until none of
                         `loop_files` (paths under the folder) changes, at most `max_iter` passes.
     owns                {model: {input names}}: with it a `--set` runs the models that own the input, alone, in the scratch
-                        folder (33_rf_chain); without it `--set` runs the whole chain there (31_power), tables of `evaluations`.
-    show_always         print every model's table at the end of a normal run (33) instead of only for a what-if (31).
+                        folder; without it `--set` runs the whole chain there, tables of `evaluations`.
+    show_always         print every model's table at the end of a normal run instead of only for a what-if.
     cases               optional hook `cases(args) -> int` for `--case NAME`; `extra(ap)` adds more arguments.
     """
 

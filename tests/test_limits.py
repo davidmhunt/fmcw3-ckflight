@@ -17,7 +17,7 @@ import limits as lm  # noqa: E402
 import targets as tg  # noqa: E402
 
 LIMS = lm.load("default")
-DIRECTIVES = re.compile(r"^(spec-01|ana-0[1-9]|lay-0[1-9]|par-\d\d)$")
+DIRECTIVES = re.compile(r"^(spec-01|brd-(0[1-9]|1[0-3])|par-\d\d)$")
 
 
 def v(i, goal=False):
@@ -158,7 +158,7 @@ def test_a_set_limit_needs_the_date_of_the_user(tmp_path):
 def test_a_missing_formula_and_a_guessed_open_value_are_refused(tmp_path):
     data = yaml.safe_load(lm.LIMITS_PATH.read_text())
     data["limits"].append(dict(id="mystery", req="REQ-11", name="x", unit="x", status="derived", formula="f", source="s",
-                               verifies=["ana-04"], value=1.0))
+                               verifies=["brd-05"], value=1.0))
     next(e for e in data["limits"] if e["id"] == "spur_limit_dbm")["value"] = -100.0
     p = tmp_path / "limits.yaml"
     p.write_text(yaml.safe_dump(data))
