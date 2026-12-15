@@ -3,15 +3,15 @@
 Generates a committed SPICE netlist (`analysis/power/sim/power_tree.cir`) and an LTspice-viewable
 representative circuit schematic (`analysis/power/sim/power_tree.asc`), runs `ngspice -b` via the
 shared content-hash-cached runner (`analysis/_shared/sim/spice/runner.py`) across 4 corners (`typ`,
-`local_worst_high`, `local_worst_low`, `local_worst_dropout`), and cross-checks simulated node voltages
+`rated_bound_high`, `rated_bound_low`, `rated_bound_dropout`), and cross-checks simulated node voltages
 against the pure analytical models (`models/bucks.py`, `models/ldos.py`, `models/supply_pins.py`).
 
 Why run SPICE at Breadth?
   1. Verifies the live netlist divider values and series drop topology (FB11, FB1-FB14, R22/R23)
      through an independent circuit solver (`ngspice-44` KLU).
   2. Physically demonstrates nonlinear LDO pass-element dropout clamping when U22, U24, and U25
-     run out of input headroom at `local_worst` (P10).
-  3. Proves the shared `analysis/_shared/sim/regulators.lib` subcircuits that Step 4 `sequencing`
+     run out of input headroom at `rated_bound` (P10).
+  3. Proves the shared `analysis/_shared/sim/spice/regulators_dc.lib` subcircuits that Step 4 `sequencing`
      and `supply_noise` reuse.
 """
 from __future__ import annotations
@@ -79,15 +79,14 @@ def _res_scaled(
     nl: NL.Netlist,
     ref: str,
     side: str,
-    thermal_tbl: dict[str, Any],
     amb_min_c: float,
     amb_max_c: float,
 ) -> float:
-    """Return nominal (`typ`), low (`lo`), or high (`hi`) resistance of `ref` at `local_worst`."""
+    """Return nominal (`typ`), low (`lo`), or high (`hi`) resistance of `ref` at `rated_bound`."""
     nom = nl.r(ref)
     if side == "typ":
         return nom
-    t_lo, t_hi, _ = res_temp_bounds(ref, HEADLINE_CASE, thermal_tbl, amb_min_c, amb_max_c)
+    t_lo, t_hi = res_temp_bounds(HEADLINE_CASE, amb_min_c, amb_max_c)
     lo_s, hi_s = res_scale_bounds(PAS.R0402_TOL, PAS.R0402_TCR_PPM_C, t_lo, t_hi)
     return nom * (lo_s if side == "lo" else hi_s)
 
@@ -102,22 +101,21 @@ def build_netlist(
     i12_max_a: float,
     amb_min_c: float,
     amb_max_c: float,
-    thermal_tbl: dict[str, Any],
     lib_path: str = "../../_shared/sim/spice/regulators_dc.lib",
 ) -> str:
     """Build a runnable `ngspice` DC operating-point netlist of the full 11-rail 2-RX power tree.
 
     Corners:
       - `typ`: nominal 12 V, nominal references/dividers, initial max bead DCR (0.09 ohm).
-      - `local_worst_high`: 12.6 V, high-side buck & LDO dividers/references (clamped 155 C).
-      - `local_worst_low`: 11.4 V, low-side buck & LDO dividers/references + max post-test bead/R22/R23 drops.
-      - `local_worst_dropout`: 11.4 V, low-side buck dividers + high-side LDO dividers + max rated
+      - `rated_bound_high`: 12.6 V, high-side buck & LDO dividers/references (0..155 C rated_bound).
+      - `rated_bound_low`: 11.4 V, low-side buck & LDO dividers/references + max post-test bead/R22/R23 drops.
+      - `rated_bound_dropout`: 11.4 V, low-side buck dividers + high-side LDO dividers + max rated
         dropout on all 7 LDOs (tests P10 pass-element clamping) + max post-test bead/R22/R23 drops.
     """
     is_typ = corner == "typ"
-    is_hi = corner == "local_worst_high"
-    is_lo = corner == "local_worst_low"
-    is_do = corner == "local_worst_dropout"
+    is_hi = corner == "rated_bound_high"
+    is_lo = corner == "rated_bound_low"
+    is_do = corner == "rated_bound_dropout"
     if not (is_typ or is_hi or is_lo or is_do):
         raise ValueError(f"unknown SPICE corner {corner!r}")
 
@@ -148,7 +146,7 @@ def build_netlist(
     vdo_21 = TPS.VDO_150MA_TYP_V if is_typ else TPS.VDO_150MA_MAX_V
 
     def rv(ref: str, side: str) -> float:
-        return _res_scaled(nl, ref, side, thermal_tbl, amb_min_c, amb_max_c)
+        return _res_scaled(nl, ref, side, amb_min_c, amb_max_c)
 
     # Series R22/R23 (100 ohm) on U11/U16 V_ENABLE
     _, r22_hi = res_scale_bounds(PAS.R0402_TOL, PAS.R0402_TCR_PPM_C, amb_min_c, PAS.R0402_T_MAX_C)
@@ -408,7 +406,6 @@ def evaluate(
     i12_max_a: float,
     amb_min_c: float,
     amb_max_c: float,
-    thermal_tbl: dict[str, Any],
     write_files: bool = False,
 ) -> dict[str, Any]:
     """Run the 4-corner `ngspice` power-tree consistency check against analytical models."""
@@ -416,7 +413,7 @@ def evaluate(
     results_by_corner: dict[str, dict[str, float]] = {}
     cir_typ_rel = build_netlist(
         nl, corner="typ", vin_nom_v=vin_nom_v, vin_min_v=vin_min_v, vin_max_v=vin_max_v,
-        i12_max_a=i12_max_a, amb_min_c=amb_min_c, amb_max_c=amb_max_c, thermal_tbl=thermal_tbl,
+        i12_max_a=i12_max_a, amb_min_c=amb_min_c, amb_max_c=amb_max_c,
     )
     asc_text = build_asc(nl)
 
@@ -431,10 +428,10 @@ def evaluate(
             if not p_.is_file() or p_.read_text() != txt_:
                 p_.write_text(txt_)
 
-    for corner in ("typ", "local_worst_high", "local_worst_low", "local_worst_dropout"):
+    for corner in ("typ", "rated_bound_high", "rated_bound_low", "rated_bound_dropout"):
         cir_run = build_netlist(
             nl, corner=corner, vin_nom_v=vin_nom_v, vin_min_v=vin_min_v, vin_max_v=vin_max_v,
-            i12_max_a=i12_max_a, amb_min_c=amb_min_c, amb_max_c=amb_max_c, thermal_tbl=thermal_tbl,
+            i12_max_a=i12_max_a, amb_min_c=amb_min_c, amb_max_c=amb_max_c,
             lib_path=lib_abs,
         )
         res = SIM_RUN.run_ngspice_op(
@@ -445,7 +442,7 @@ def evaluate(
         )
         results_by_corner[corner] = res["nodes"]
 
-    # Reconcile every rail: typ, local_worst_high (in-regulation), and local_worst_dropout (shows U22/U24/U25 clamping!)
+    # Reconcile every rail: typ, rated_bound_high (in-regulation), and rated_bound_dropout (shows U22/U24/U25 clamping!)
     hr_by_rail = {h["rail"]: h for h in headroom_list}
     rail_checks: list[dict[str, Any]] = []
     in_reg_deltas_mv: list[float] = []
@@ -468,14 +465,14 @@ def evaluate(
         v_typ_ana = r_ana["cases"]["typ"]["nom"]
         v_hi_ana = r_ana["cases"][HEADLINE_CASE]["max"]
         v_typ_sp = results_by_corner["typ"][node]
-        v_hi_sp = results_by_corner["local_worst_high"][node]
-        v_do_sp = results_by_corner["local_worst_dropout"][node]
+        v_hi_sp = results_by_corner["rated_bound_high"][node]
+        v_do_sp = results_by_corner["rated_bound_dropout"][node]
 
         d_typ_mv = (v_typ_sp - v_typ_ana) * 1000.0
         d_hi_mv = (v_hi_sp - v_hi_ana) * 1000.0
         in_reg_deltas_mv.extend([abs(d_typ_mv), abs(d_hi_mv)])
 
-        # Check whether LDO entered dropout clamping in `local_worst_dropout`
+        # Check whether LDO entered dropout clamping in `rated_bound_dropout`
         hr = hr_by_rail.get(rname)
         in_dropout = bool(hr and hr["margin"] < 0)
         if in_dropout:
@@ -496,14 +493,14 @@ def evaluate(
             "behavior": behavior,
         })
 
-    # Spot-check critical bead/series-R load nodes in `local_worst_low` (and U29 in dropout)
+    # Spot-check critical bead/series-R load nodes in `rated_bound_low` (and U29 in dropout)
     pin_by_id = {p["id"]: p for p in pin_rows}
     pin_node_checks = [
-        ("U9 VCC (FB5)", "local_worst_low", "n_u9_vcc", pin_by_id["pin_3v0_u9_vcc"]["pin_min_v"]),
-        ("U13 VCC (FB7)", "local_worst_low", "n_u13_vcc", pin_by_id["pin_3v0_u13_vcc"]["pin_min_v"]),
-        ("U11 V_EN (FB6+R22)", "local_worst_low", "n_u11_ven", pin_by_id["pin_3v0_u11_ven"]["pin_min_v"]),
-        ("U16 V_EN (FB8+R23)", "local_worst_low", "n_u16_ven", pin_by_id["pin_3v0_u16_ven"]["pin_min_v"]),
-        ("U29 VPOS (FB13, dropout)", "local_worst_dropout", "n_u29_vpos", results_by_corner["local_worst_dropout"]["n_5v"] - 0.300 * PAS.BLM18PG_DCR_POST_MAX_OHM),
+        ("U9 VCC (FB5)", "rated_bound_low", "n_u9_vcc", pin_by_id["pin_3v0_u9_vcc"]["pin_min_v"]),
+        ("U13 VCC (FB7)", "rated_bound_low", "n_u13_vcc", pin_by_id["pin_3v0_u13_vcc"]["pin_min_v"]),
+        ("U11 V_EN (FB6+R22)", "rated_bound_low", "n_u11_ven", pin_by_id["pin_3v0_u11_ven"]["pin_min_v"]),
+        ("U16 V_EN (FB8+R23)", "rated_bound_low", "n_u16_ven", pin_by_id["pin_3v0_u16_ven"]["pin_min_v"]),
+        ("U29 VPOS (FB13, dropout)", "rated_bound_dropout", "n_u29_vpos", results_by_corner["rated_bound_dropout"]["n_5v"] - 0.300 * PAS.BLM18PG_DCR_POST_MAX_OHM),
     ]
     pin_checks = []
     for label, c_key, node, ana_v in pin_node_checks:

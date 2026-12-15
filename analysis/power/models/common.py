@@ -15,8 +15,8 @@ import analysis_kit as AK  # noqa: E402
 from analysis._shared import netlist as NL  # noqa: E402
 from analysis._shared.parts import passives as PAS  # noqa: E402
 
-ALL_CASES = ("typ", "ambient", "local_typ", "local_worst")
-HEADLINE_CASE = "local_worst"
+ALL_CASES = ("typ", "ambient", "rated_bound")
+HEADLINE_CASE = "rated_bound"
 
 RAIL_NETS: dict[str, str] = {
     "12V": "/power/12V",
@@ -50,24 +50,18 @@ def find_divider(nl: NL.Netlist, fb_net: str, vout_net: str) -> tuple[str, str]:
 
 
 def res_temp_bounds(
-    ref: str,
     case: str,
-    thermal_tbl: dict[str, Any],
     amb_min_c: float,
     amb_max_c: float,
-) -> tuple[float, float, bool]:
-    """Return `(t_min_c, t_max_c_clamped, was_clamped)` for divider resistor `ref` in `case`."""
+) -> tuple[float, float]:
+    """Return `(t_min_c, t_max_c)` for a divider resistor in `case` (Rule 5 Option A: no thermal.yaml)."""
     if case == "typ":
-        return PAS.R0402_TREF_C, PAS.R0402_TREF_C, False
+        return PAS.R0402_TREF_C, PAS.R0402_TREF_C
     if case == "ambient":
-        return amb_min_c, amb_max_c, False
-    entry = thermal_tbl.get(ref)
-    if not entry:
-        raise RuntimeError(f"thermal.yaml missing local temperature for divider resistor {ref}")
-    t_lo = float(entry.get("t_min_c", amb_min_c))
-    raw_hi = float(entry["t_local_typ_max_c"] if case == "local_typ" else entry["t_local_max_c"])
-    clamped_hi = AK.clamp_temperature(raw_hi, PAS.R0402_T_MAX_C)
-    return t_lo, clamped_hi, raw_hi > PAS.R0402_T_MAX_C
+        return amb_min_c, amb_max_c
+    if case == "rated_bound":
+        return amb_min_c, PAS.R0402_T_MAX_C
+    raise ValueError(f"unknown power voltage corner case {case!r}")
 
 
 def res_scale_bounds(
@@ -96,7 +90,6 @@ def divider_vout_corners(
     ifb_typ: float,
     ifb_hi: float,
     case: str,
-    thermal_tbl: dict[str, Any],
     amb_min_c: float,
     amb_max_c: float,
     r_tol: float = PAS.R0402_TOL,
@@ -114,29 +107,24 @@ def divider_vout_corners(
             "nom": round(v_typ, 6),
             "min": round(v_typ, 6),
             "max": round(v_typ, 6),
-            "clamped_parts": [],
             "t_max_c": {rt_ref: PAS.R0402_TREF_C, rb_ref: PAS.R0402_TREF_C},
         }
 
-    rt_tmin, rt_tmax, rt_clamped = res_temp_bounds(rt_ref, case, thermal_tbl, amb_min_c, amb_max_c)
-    rb_tmin, rb_tmax, rb_clamped = res_temp_bounds(rb_ref, case, thermal_tbl, amb_min_c, amb_max_c)
-    rt_lo, rt_hi = res_scale_bounds(r_tol, r_tcr_ppm_c, rt_tmin, rt_tmax)
-    rb_lo, rb_hi = res_scale_bounds(r_tol, r_tcr_ppm_c, rb_tmin, rb_tmax)
+    t_min, t_max = res_temp_bounds(case, amb_min_c, amb_max_c)
+    r_lo, r_hi = res_scale_bounds(r_tol, r_tcr_ppm_c, t_min, t_max)
 
     wc = AK.worst_case(
         model,
         {
             "vref": (vref_lo, vref_hi),
-            "rt_s": (rt_lo, rt_hi),
-            "rb_s": (rb_lo, rb_hi),
+            "rt_s": (r_lo, r_hi),
+            "rb_s": (r_lo, r_hi),
             "ifb": (ifb_lo, ifb_hi),
         },
     )
-    clamped = ([rt_ref] if rt_clamped else []) + ([rb_ref] if rb_clamped else [])
     return {
         "nom": round(v_typ, 6),
         "min": round(wc["min"], 6),
         "max": round(wc["max"], 6),
-        "clamped_parts": clamped,
-        "t_max_c": {rt_ref: rt_tmax, rb_ref: rb_tmax},
+        "t_max_c": {rt_ref: t_max, rb_ref: t_max},
     }

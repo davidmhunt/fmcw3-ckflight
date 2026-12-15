@@ -61,29 +61,29 @@ summary: >-
   Of {data: sim/survey.json#summary.total_rows:d} total rows, {data: sim/survey.json#summary.pin_gaps:d}
   supply-pin rows and {data: sim/survey.json#summary.headroom_gaps:d} LDO headroom rows are Gap, and
   {data: sim/survey.json#summary.flagged_rows:d} rows are flagged for Depth (Rule 9).
-  Divider local temperatures come from placeholder hand-over thermal.yaml ({data: sim/survey.json#summary.placeholder_rows:d}
-  placeholder-tagged rows) until brd-02 publishes.
+  Divider/passive TCR is evaluated over ambient (0 to 70 °C) and a fixed 155 °C rated_bound corner
+  (Rule 5 Option A: non-placeholder in one pass; brd-02 thermal verifies every part stays within rating).
 
 context:
   in_scope: >-
-    Static DC rail set points across 4 corners (typ, ambient 0 to 70 °C, local_typ, local_worst clamped
-    at 155 °C), LDO input headroom (Vin_min vs Vout_max + Vdo_max), and supply-pin voltage at every
+    Static DC rail set points across 3 corners (typ, ambient 0 to 70 °C, rated_bound 0 to 155 °C
+    component rating), LDO input headroom (Vin_min vs Vout_max + Vdo_max), and supply-pin voltage at every
     powered IC on the live 2-RX kicad/ netlist including ferrite-bead and series-resistor DC drops.
   out_of_scope: >-
     Buck loop stability (P18), 12 V hot-plug transient (P4/P22), power sequencing (brd-03), thermal
     plate solver (brd-02), and full passive stress audit (brd-01).
   conditions:
     - "REQ-06 input supply: 12 V ±5 % at J1 via FB11 (20 mΩ max)."
-    - "REQ-05 required ambient: 0 to 70 °C; divider local temperatures from placeholder handover/thermal.yaml, clamped at 155 °C resistor rating."
+    - "REQ-05 required ambient: 0 to 70 °C; headline rated_bound evaluates divider TCR to the 155 °C 0402 resistor rating bound (independent of thermal.yaml under Rule 5 Option A)."
     - "All 0402WGF divider resistors: ±1 % initial tolerance, ±100 ppm/°C TCR referenced to 25 °C."
     - "Series ferrite beads: Murata BLM18PG181SN1D (0.09 Ω initial max / 0.18 Ω post-test max); FB4 sheet missing (T3, zero bead drop assumed)."
   system_figure: build/fig/net_power_tree.png
-  system_caption: "Auto-drawn 2-RX power distribution tree from the live kicad/ netlist (local_worst windows and flagged findings)."
+  system_caption: "Auto-drawn 2-RX power distribution tree from the live kicad/ netlist (rated_bound windows and flagged findings)."
 
 decisions:
   - question: "Approve Depth Option C (8x 0.1 %, 25 ppm/°C thin-film dividers + R47 = 17.4 kΩ) for Schematic Change List #1 to close P10, P14, and P15?"
-    recommendation: "Approve Option C once brd-02 replaces thermal.yaml: recovers U22/U24/U25 headroom ({data: sim/deep/headroom.json#summary.u22_rec_mv:+.0f}/{data: sim/deep/headroom.json#summary.u24_rec_mv:+.0f}/{data: sim/deep/headroom.json#summary.u25_rec_mv:+.0f} mV), widens U22 VIN margin to +{data: sim/deep/headroom.json#summary.u22_vin_rec_margin_mv:.0f} mV below 6.0 V, and closes P14/P15 with 0 mW added LDO heat."
-    gate: "Schematic Change List #1 (after brd-02)"
+    recommendation: "Approve Option C: recovers U22/U24/U25 headroom ({data: sim/deep/headroom.json#summary.u22_rec_mv:+.0f}/{data: sim/deep/headroom.json#summary.u24_rec_mv:+.0f}/{data: sim/deep/headroom.json#summary.u25_rec_mv:+.0f} mV), widens U22 VIN margin to +{data: sim/deep/headroom.json#summary.u22_vin_rec_margin_mv:.0f} mV below 6.0 V, and closes P14/P15 with 0 mW added LDO heat."
+    gate: "Schematic Change List #1"
     findings: [P10, P14, P15]
   - question: "Re-center U23 1V8 divider (R45 = 48.7 kΩ, R46 = 18.7 kΩ, 0.1 %, 25 ppm/°C) to close P16 (U30 VCCAUX) after verifying U51 release margin (P26)?"
     recommendation: "Hold for Step 5 Depth co-check with brd-03 (sequencing) so U51 TPS3808G18 release margin stays positive."
@@ -217,14 +217,14 @@ cards:
       - rail_adc_3v0
     question: >-
       What is the worst-case voltage window of each of the 11 power rails across typ, ambient (0 to 70 °C),
-      typical-board local temperature, and worst-board local temperature (clamped at 155 °C)?
+      and the fixed 155 °C component-rating bound (rated_bound)?
     visual:
       type: kicad
       file: build/fig/sch_power_all.png
     visual2:
       type: image
       file: build/fig/net_power_tree.png
-    visual_note: "Top: KiCad power sheet (FB11, bucks U17-U19, LDOs U20-U25 boxed). Bottom: netlist-derived power tree with local_worst windows."
+    visual_note: "Top: KiCad power sheet (FB11, bucks U17-U19, LDOs U20-U25 boxed). Bottom: netlist-derived power tree with rated_bound windows."
     equations:
       - "V_{\\text{out}} = V_{\\text{ref}} \\left(1 + \\frac{R_t}{R_b}\\right) + I_{\\text{fb}} R_t"
       - "R(T) = R_{\\text{nom}}(1 \\pm \\text{tol})\\left(1 \\pm \\text{TCR}\\cdot|T - 25\\,^{\\circ}\\text{C}|\\right), \\quad T \\le 155\\,^{\\circ}\\text{C}"
@@ -251,14 +251,12 @@ cards:
           - {key: source, label: "Source"}
           - {key: typ_v, label: "Typ (V)"}
           - {key: ambient_v, label: "Ambient 0..70 °C (V)"}
-          - {key: local_typ_v, label: "LocTyp (V)"}
-          - {key: local_worst_v, label: "LocWorst (V)"}
-          - {key: placeholder, label: "Placeholder"}
+          - {key: rated_bound_v, label: "Rated Bound 0..155 °C (V)"}
       note: >-
-        All adjustable rails widen at local_worst because 0402WGF ±100 ppm/°C TCR adds ±1.3 % per
+        All adjustable rails widen at rated_bound because 0402WGF ±100 ppm/°C TCR adds ±1.3 % per
         resistor at 155 °C on top of ±1 % tolerance. Fixed LDOs (3V3D, 3V0, ADC 3V0) hold ±2 %
         when VIN >= VOUT + 1.0 V (not met at worst case on 3V8).
-    next_step: "Replace placeholder thermal.yaml in Step 4 (brd-02); evaluate 0.1 %, 25 ppm/°C feedback dividers on adjustable rails to collapse rail spread across P10, P14, P15, and P16."
+    next_step: "Evaluate 0.1 %, 25 ppm/°C feedback dividers on adjustable rails to collapse rail spread across P10, P14, P15, and P16; brd-02 (thermal) independently checks every part against its rated temperature."
     changes: "Breadth summary; rail limits are judged at each downstream load pin and LDO headroom row."
 
   # -------------------------------------------------------------------------- Card 2: Breadth SPICE Power-Tree Simulation
@@ -286,8 +284,8 @@ cards:
     model: >-
       models/spice_tree.py generates sim/power_tree.cir from the live kicad/ netlist (all 11 rails, 10 regulators,
       11 series beads, and 100 Ω R22/R23) using reusable DC subcircuits in analysis/_shared/sim/spice/regulators_dc.lib
-      (LMR51420_DC, LDO_ADJ_DO, LDO_FIX_DO, BEAD_DC) and executes ngspice across 4 corners (typ, local_worst_high,
-      local_worst_low, local_worst_dropout) via the content-hash-cached shared runner.
+      (LMR51420_DC, LDO_ADJ_DO, LDO_FIX_DO, BEAD_DC) and executes ngspice across 4 corners (typ, rated_bound_high,
+      rated_bound_low, rated_bound_dropout) via the content-hash-cached shared runner.
     inputs:
       - {text: "Shared DC subcircuit library: analysis/_shared/sim/spice/regulators_dc.lib (LMR51420, LD39200, LP5907, TPS7A4901, BEAD_DC)", sheet: st-ld39200-datasheet, page: 6}
       - {text: "LMR51420 encrypted vendor SPICE unavailable -> datasheet-calibrated LMR51420_DC subcircuit", sheet: ti-lmr51420-datasheet, page: 5}
@@ -323,7 +321,7 @@ cards:
               - {data: "sim/survey.json#spice.rails.9.high_ana_v"}
               - {data: "sim/survey.json#spice.rails.10.high_ana_v"}
               - {data: "sim/survey.json#spice.rails.6.high_ana_v"}
-          - label: "ngspice local_worst_dropout (V)"
+          - label: "ngspice rated_bound_dropout (V)"
             role: worst
             fmt: ".3f"
             values:
@@ -348,7 +346,7 @@ cards:
         Solver consistency check: all 11 in-regulation rails and 5 critical bead/enable pin nodes match the
         analytical equations within {data: sim/survey.json#spice.max_in_reg_delta_mv:.2f} mV (limit 5 mV, Meets),
         verifying netlist divider/bead transcription and shared runner plumbing (exact match is by construction
-        for identical behavioral parameters). At local_worst_dropout, ngspice clamps U22
+        for identical behavioral parameters). At rated_bound_dropout, ngspice clamps U22
         (5V -> {data: sim/survey.json#spice.rails.5.dropout_spice_v:.3f} V), U24
         (3V3A -> {data: sim/survey.json#spice.rails.7.dropout_spice_v:.3f} V), and U25
         (3V3D -> {data: sim/survey.json#spice.rails.8.dropout_spice_v:.3f} V) at Vin - 250 mV.
@@ -388,7 +386,7 @@ cards:
     visual_note: "Top: KiCad power sheet showing LDOs U20-U25 and dividers. Bottom: worst-case regulation headroom equation."
     model: >-
       models/ldos.py compares upstream buck worst min (minus half CCM ripple) or 12 V min (minus FB11 drop)
-      against Vout_max + Vdo_max at local_worst (thermal.yaml placeholder).
+      against Vout_max + Vdo_max at rated_bound (0..155 °C divider rating bound).
     inputs:
       - {text: "LD39200 VDROP max 250 mV @ 2 A (p6/p7); Fig. 9 85 mV typ @ 1 A, 125 °C", sheet: st-ld39200-datasheet, page: 11}
       - {text: "LP5907 SOT-23 VDO max 250 mV @ 250 mA (no typ or temp curve)", sheet: ti-lp5907-datasheet, page: 5}
@@ -398,7 +396,7 @@ cards:
     result:
       chart:
         type: bars
-        title: "LDO Headroom Margin (local_worst, V)"
+        title: "LDO Headroom Margin (rated_bound, V)"
         orient: h
         normalise: margin
         rows:
@@ -430,7 +428,7 @@ cards:
           - {key: curve_mv, label: "125 °C curve (mV)"}
           - {key: status, label: "Status"}
       note: >-
-        Three LDOs lose regulation at local_worst under rated max dropout: U22 ({data: sim/survey.json#headroom.U22.margin_mv:+.0f} mV),
+        Three LDOs lose regulation at rated_bound under rated max dropout: U22 ({data: sim/survey.json#headroom.U22.margin_mv:+.0f} mV),
         U24 ({data: sim/survey.json#headroom.U24.margin_mv:+.0f} mV), and U25 ({data: sim/survey.json#headroom.U25.margin_mv:+.0f} mV).
         U21 (+{data: sim/survey.json#headroom.U21.margin_mv:.0f} mV), U20, and U39 are Marginal (< 10 %).
         Even on the 125 °C typical curve, U22 ({data: sim/survey.json#headroom.U22.margin_curve_125c_mv:+.0f} mV) and
@@ -448,7 +446,7 @@ cards:
     raised_by: [u22_headroom, u24_headroom, u25_headroom]
     literal: ["0 dB", "105 kΩ", "107 kΩ", "40 mVpp", "3 GHz", "0.5 V", "0.955 A", "2 A", "1 A", "85 mV", "10 mA", "20 kHz", "2 MHz", "1 MHz", "40 dB", "40 °C/W"]
     question: >-
-      When U22, U24, and U25 lose regulation at local_worst (P10), how much 1.1 MHz buck ripple breaks
+      When U22, U24, and U25 lose regulation at rated_bound (P10), how much 1.1 MHz buck ripple breaks
       through U22 and Murata FB13 onto the U29 mixer supply, and which BOM change closes P10 cleanly
       without violating U22's 6.0 V VIN ceiling, P14, P15, or LD39200 DFN8 junction heating?
     visual:
@@ -519,7 +517,7 @@ cards:
       +{data: sim/deep/headroom.json#summary.u22_vin_opt_d_margin_mv:.0f} mV below 6.0 V and adds
       +{data: sim/deep/headroom.json#summary.u22_pd_delta_d_vs_c_mw:.0f} mW nominal dissipation on U22.
     findings: [P10, P14, P15]
-    next_step: "Stage Option C (8x 0.1 %, 25 ppm/°C 0402 resistors, R47=17.4 kΩ) for Schematic Change List #1 after brd-02 replaces thermal.yaml; no PCB layout change required."
+    next_step: "Stage Option C (8x 0.1 %, 25 ppm/°C 0402 resistors, R47=17.4 kΩ) for Schematic Change List #1; no PCB layout change required."
     changes: "No change applied to kicad/ yet; Option C closes P10, P14, and P15 via 8 resistor BOM swaps."
 
   # -------------------------------------------------------------------------- Card 3: 12V, 10V & 1V0 Pins
@@ -537,7 +535,7 @@ cards:
       - pin_1v0_u50_sense
     question: >-
       Do all 7 supply-pin groups on 12V, 10V, and 1V0 remain within their recommended operating ranges
-      at local_worst?
+      at rated_bound?
     visual:
       type: kicad
       file: build/fig/sch_input_bucks.png
@@ -616,7 +614,7 @@ cards:
       file: build/fig/net_pins_3v8.png
     visual_note: "Top: KiCad power sheet (U18 feeding U20, U23-U25, U50/U51). Bottom: netlist connection map to all 7 loads on 3V8."
     model: >-
-      U18 LMR51420 (R34/R35) worst-case window at local_worst plus/minus half buck ripple judged against
+      U18 LMR51420 (R34/R35) worst-case window at rated_bound plus/minus half buck ripple judged against
       LP5907, LD39200, and TPS3808 recommended input ranges.
     inputs:
       - {text: "LP5907 VIN 2.2..5.5 V rec (6.0 V abs max)", sheet: ti-lp5907-datasheet, page: 4}
@@ -887,7 +885,7 @@ cards:
           - {key: finding, label: "Finding"}
       note: >-
         U30 VCCAUX/VCCADC on 1V8 exceeds {row: pin_1v8_u30_vccaux.hi} V by
-        {expr: abs(data(sim/survey.json#pins.pin_1v8_u30_vccaux.margin_mv)):.0f} mV at local_worst
+        {expr: abs(data(sim/survey.json#pins.pin_1v8_u30_vccaux.margin_mv)):.0f} mV at rated_bound
         ({data: sim/survey.json#pins.pin_1v8_u30_vccaux.pin_max_v:.3f} V, Gap, P16) because R45/R46 centers 1V8 at
         {data: sim/survey.json#rows.rail_1v8.typ:.3f} V. U8 OVDD (+{data: sim/survey.json#pins.pin_3v3d_u8_ovdd.margin_mv:.0f} mV,
         {data: sim/survey.json#pins.pin_3v3d_u8_ovdd.margin_rel_pct:.1f} %, I13) is Marginal.
@@ -975,6 +973,7 @@ conclusions:
     (+{data: sim/survey.json#pins.pin_1v0_u30_vccint.margin_mv:.0f} mV, P1) are tight Marginal pins; raising 5V6 to fix P10 cannot
     ignore U22's {row: pin_5v6_u22_in.hi} V recommended VIN ceiling.
   - >-
-    {data: sim/survey.json#summary.placeholder_rows:d} rows carry placeholder: true from handover/thermal.yaml until brd-02 publishes;
+    power.yaml publishes cleanly non-placeholder in one pass under Rule 5 Option A ({data: sim/survey.json#summary.placeholder_rows:d}
+    placeholder rows; brd-02 thermal independently verifies every part stays within its rated temperature);
     Gate B P10 Deep Dive recommends Option C (8x 0.1 %, 25 ppm/°C dividers + R47=17.4 kΩ), closing P10, P14, and P15 with
     0 mW added LDO heat and restoring regulated SVR against 1.1 MHz in-IF-band ripple (exact mixer spur dBm evaluated in brd-06 supply_noise).

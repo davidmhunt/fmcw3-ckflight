@@ -17,12 +17,12 @@ exclusively through `tools/cardkit/` (`cards.yaml`).
 - `clocks/` — 40 MHz TCXO, U6 buffer, ADF4158 PLL loop, phase noise, chirp (`brd-08`)
 - `digital_io/` — FPGA banks/VCCO, config/JTAG, USB FT2232H, SD, SPI/enables (`brd-09`)
 - `spurs/` — Clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (`brd-10`)
-- `system/` — REQ-01..11 compliance, board parameters, ranked depth backlog (`brd-11`)
+- `bringup/` — Test-point coverage, rail isolation options, staged first-power-up procedure generating `docs/bringup-procedure.md` (`brd-12`; publishes no hand-over)
+- `system/` — REQ-01..11 compliance, board parameters, cross-domain audit, ranked depth backlog (`brd-11`; publishes no hand-over)
 
-Shared code, PDF-verified part constants (`_shared/parts/`), simulator-agnostic caching and
-regime-specific simulation building blocks (`_shared/sim/{cache.py,spice/,rf/}`), and published
-hand-overs (`_shared/handover/`) live in `analysis/_shared/`. Each domain owns its own focused
-block testbenches (`sim/`, `deep/<topic>/`) and lists only the exact shared libraries it consumes
-in `freshness.yaml` to avoid cross-domain staleness cascades. Pre-reset analyses (`00_baseline`
-through `35_supply_noise`) are temporarily archived in `archive/analysis/` for porting reference
-and deleted at the close of Step 4 (`brd-11`).
+## Rules & Shared Infrastructure
+
+- **Strict domain-level DAG (Rule 5 Option A):** `power/` evaluates divider/passive TCR over `ambient` (`0–70 °C`) and fixed `rated_bound` (`0–155 °C`) without consuming `thermal.yaml`, publishing `power.yaml` non-placeholder in one pass; `thermal/` (`brd-02`) consumes `power.dissipation` and asserts FPGA `Tj <= 100 °C` and BOM temperature ratings.
+- **Shared code & data (`analysis/_shared/`):** Live KiCad netlist loader + SPICE-vs-KiCad topology/MPN verifier (`netlist.py`), PCB part geometry (`board.py`), PDF-verified part constants (`_shared/parts/`, curve-aware table-text checked via `analysis_kit.Constants.verify_pdf_tables`), simulator-agnostic caching and regime-specific SPICE/RF helpers (`_shared/sim/{cache.py,spice/,rf/}` with `uic` rejection and mode-separated DC/ripple settling proofs), shared corners (`corners.yaml`), and published hand-overs (`_shared/handover/<owner>.yaml` for all 10 publishing physics domains).
+- **Commands:** Run `./run uv run python tools/analyze.py <domain>` to build, `--stale` for staleness, or `--check --strict-numbers [--breadth-only] [--no-placeholders] <domain>` to verify cleanly without mutating tracked files. See [`docs/analysis-rubric.md`](../docs/analysis-rubric.md) for the mandatory per-directive two-part `verifier` audit protocol.
+- **Porting reference:** Pre-reset analyses (`00_baseline` through `35_supply_noise`) live temporarily in `archive/analysis/` (never imported or referenced from `analysis/` or `tools/`, Rule 7) and are deleted at the close of Step 4 (`brd-11`).

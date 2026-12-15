@@ -43,7 +43,22 @@ DOMAINS = (
     "clocks",
     "digital_io",
     "spurs",
+    "bringup",
     "system",
+)
+
+# All 10 publishing physics domains (PLAN.md Appendix A; `bringup` and `system` publish no hand-over)
+HANDOVER_OWNERS = (
+    "power",
+    "thermal",
+    "sequencing",
+    "rf_chain",
+    "if_adc",
+    "supply_noise",
+    "layout",
+    "clocks",
+    "digital_io",
+    "spurs",
 )
 
 REQUIRED_TOP_KEYS = ("owner", "schema_version", "producer", "producer_hash", "placeholder", "quantities")
@@ -153,8 +168,8 @@ def validate_document(doc: Any, *, expected_stem: str) -> list[str]:
     if owner is not None:
         if owner != expected_stem:
             errs.append(f"{where}: owner {owner!r} does not match filename stem {expected_stem!r} (Rule 2)")
-        if owner not in DOMAINS:
-            errs.append(f"{where}: unknown owner domain {owner!r} (known: {', '.join(DOMAINS)})")
+        if owner not in HANDOVER_OWNERS:
+            errs.append(f"{where}: owner {owner!r} is not a publishing hand-over domain (valid: {', '.join(HANDOVER_OWNERS)})")
 
     if doc.get("schema_version") != 1:
         errs.append(f"{where}: unsupported schema_version {doc.get('schema_version')!r} (expected 1)")
@@ -247,6 +262,28 @@ def build_dependency_graph(docs: dict[str, dict[str, Any]]) -> dict[str, list[st
     return graph
 
 
+def build_domain_dependency_graph(docs: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
+    """Build domain/file-level DAG: `{ 'owner': ['upstream_owner', ...] }` (Rule 5 Option A)."""
+    graph: dict[str, list[str]] = {}
+    for owner, doc in sorted(docs.items()):
+        ups: set[str] = set()
+        for ref in doc.get("consumes", []) or []:
+            up = str(ref).split(".", 1)[0]
+            if up and up != owner:
+                ups.add(up)
+        for q in (doc.get("quantities") or {}).values():
+            if not isinstance(q, dict):
+                continue
+            for ref in q.get("depends_on", []) or []:
+                up = str(ref).split(".", 1)[0]
+                if up and up != owner:
+                    ups.add(up)
+        graph[owner] = sorted(ups)
+        for up in ups:
+            graph.setdefault(up, [])
+    return graph
+
+
 def find_cycles(graph: dict[str, list[str]]) -> list[list[str]]:
     """Return any directed cycles found in `graph` via DFS."""
     WHITE, GRAY, BLACK = 0, 1, 2
@@ -293,11 +330,20 @@ def check_dag_and_placeholders(
     errs: list[str] = []
     graph = build_dependency_graph(docs)
 
-    # Rule 5: Acyclic quantity-level DAG
+    # Rule 5: Acyclic quantity-level AND domain/file-level DAG (Option A)
     for cyc in find_cycles(graph):
-        errs.append(f"Rule 5 hand-over DAG cycle detected: {' -> '.join(cyc)}")
+        errs.append(f"Rule 5 quantity-level hand-over DAG cycle detected: {' -> '.join(cyc)}")
 
-    # Rule 5 explicit power/thermal invariant: power.dissipation must never depend on thermal.*
+    dom_graph = build_domain_dependency_graph(docs)
+    for cyc in find_cycles(dom_graph):
+        errs.append(f"Rule 5 domain-level hand-over DAG cycle detected: {' -> '.join(cyc)}")
+
+    # Rule 5 Option A explicit power/thermal invariant: power/ must never depend on thermal/
+    if "power" in dom_graph and "thermal" in _reachable(dom_graph, "power"):
+        errs.append(
+            "Rule 5 Option A violation: power hand-over depends on thermal; power/ must evaluate "
+            "at ambient (0..70 C) + rated_bound (155 C) without consuming thermal.yaml"
+        )
     if "power.dissipation" in graph:
         bad_thermal = sorted(n for n in _reachable(graph, "power.dissipation") if n.startswith("thermal."))
         if bad_thermal:

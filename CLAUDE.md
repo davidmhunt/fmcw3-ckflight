@@ -18,14 +18,21 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   Docker ERC has extra library-config warnings, see `checks/README.md`).
 - ERC by hand: `kicad-cli sch erc --format json -o OUT.json kicad/fmcw3.kicad_sch`
 - DRC by hand: `kicad-cli pcb drc --format json -o OUT.json kicad/fmcw3.kicad_pcb`
-- Reports: `./run tools/build_report.py analysis/NN_name [--targets NAME] [--check]` builds
-  `reports/NN_name.pdf`, `.pptx` and `NN_name_ppt.pdf` (deck exported by LibreOffice) from
-  `writeup.md` and `deck.yaml` (never `report.md`).
-  `./run tools/build_all.py [--check]` rebuilds every analysis. Built files are gitignored:
-  never commit `reports/*.pdf` or `.pptx`.
-  Tests: `./run uv run pytest -q`. Target sets: `spec/targets.yaml`, loaded by
-  `tools/targets.py`; `design` group (required, printed first) and `performance` group
-  (optional); range resolution is derived from bandwidth, never set.
+- Engineering analyses (Pillar 3, `analysis/<domain>/`): single entry point
+  `./run uv run python tools/analyze.py <domain>` (or `--all`, `--stale`, `--check [--breadth-only] [--strict-numbers] [--no-placeholders]`).
+  Every domain stands alone under `analysis/<domain>/` (`power`, `thermal`, `sequencing`, `rf_chain`,
+  `if_adc`, `supply_noise`, `layout`, `clocks`, `digital_io`, `spurs`, `bringup`, `system`), publishes
+  cross-domain outputs to `analysis/_shared/handover/<domain>.yaml` (validated by `tools/handover.py --check`),
+  and renders exclusively through `tools/cardkit/` (`cards.yaml` → gitignored `reports/cards/<domain>/`).
+- Operational parts decks (Pillar 2, `parts/reports/{decisions,availability}/`):
+  `./run tools/build_report.py parts/reports/{decisions,availability} [--targets NAME] [--check]`
+  builds gitignored `reports/parts/{decisions,availability}.{pdf,pptx,_ppt.pdf}` (never commit built reports).
+- Tests: `./run uv run pytest -q` (default excludes `@pytest.mark.sim`; repo guards live in
+  `tests/test_{architecture,handover_and_analyze,docs_paths,manual,findings}.py`, co-located domain tests in
+  `analysis/<domain>/tests/`). Target sets: `spec/targets.yaml` (`tools/targets.py`), limits `spec/limits.yaml`
+  (`tools/limits.py`), findings register `spec/findings.yaml` (`tools/render_findings.py`).
+- Rubric & per-directive audit: `docs/analysis-rubric.md` (two-part read-only `verifier` audit required before
+  any Step 4 `brd-*` or Step 5 `dep-*` directive is marked `done`).
 - Root sheet is `kicad/fmcw3.kicad_sch`; sub-sheets are `adc clock fpga fpga_config mixer
   opamp_amp power rx tx usb` (`.kicad_sch`).
 
@@ -88,6 +95,8 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   (and the PDF), the user's original 7-phase review plan, kept unchanged as history.
 - `docs/goals/`, `docs/directives/`: friday plan files (written by `/friday:plan`).
   `docs/surveys/`: upstream survey. `docs/upstream-readme.md`: upstream's README.
-- `parts/`: BOM groups (`parts.csv`), DigiKey availability check and its outputs.
-- `analysis/`, `reports/`, `datasheets/`, `docker/`: placeholders with READMEs.
+- `spec/`: board-level specs (`targets.yaml`, `limits.yaml`, `findings.yaml`, `regulatory.md`, `firmware/`).
+- `parts/`: BOM groups (`parts.csv`), DigiKey/JLC/global availability checks, and operational decks (`parts/reports/{decisions,availability}/`).
+- `analysis/`, `reports/`, `datasheets/`, `docker/`: standalone Pillar 3 domains (`analysis/<domain>/`, `analysis/_shared/`), gitignored reports, datasheet manifest, Docker images; each has its own README.
+- `archive/`: temporary pre-reset porting reference (`archive/analysis/`, `archive/tests/`; never imported from `analysis/` or `tools/`; deleted at end of Step 4).
 - `runs/<id>/notes.md` (untracked): findings from measure-only steps.

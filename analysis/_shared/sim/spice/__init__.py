@@ -28,6 +28,22 @@ VENDOR_MODELS = {
 }
 
 from . import runner  # noqa: E402,F401
-from .runner import ngspice_cmd, run_ngspice_op, run_ngspice_tran  # noqa: E402,F401
+from .runner import (  # noqa: E402,F401
+    check_no_uic,
+    check_transient_settling,
+    ngspice_cmd,
+    run_ngspice_op,
+    run_ngspice_tran,
+)
 
-__all__ = ["SPICE_DIR", "REGULATORS_DC_LIB", "VENDOR_MODELS", "runner", "ngspice_cmd", "run_ngspice_op", "run_ngspice_tran"]
+__all__ = [
+    "SPICE_DIR",
+    "REGULATORS_DC_LIB",
+    "VENDOR_MODELS",
+    "runner",
+    "check_no_uic",
+    "check_transient_settling",
+    "ngspice_cmd",
+    "run_ngspice_op",
+    "run_ngspice_tran",
+]

@@ -52,11 +52,13 @@ DIRECTIVE_MAP = {
     "clocks": "brd-08",
     "digital_io": "brd-09",
     "spurs": "brd-10",
+    "bringup": "brd-12",
     "system": "brd-11",
 }
-HANDOVER_OWNERS = {"power", "thermal", "rf_chain", "if_adc", "supply_noise", "layout"}
+HANDOVER_OWNERS = set(HO.HANDOVER_OWNERS)
 # Step 2 prototype deep dive permitted during Step 4 breadth-only check (PLAN.md Rule 8)
 PROTOTYPE_DEEP: set[tuple[str, str]] = {("power", "headroom")}
+PROTOTYPE_DEEP_CARDS: set[tuple[str, str]] = {("power", "p10_headroom_deep")}
 
 TIGHT_DB = 3.0
 TIGHT_PCT = 10.0
@@ -231,10 +233,9 @@ def check_deep_rule8(
                 errs.append(
                     f"Rule 8 (--breadth-only): {dom}/deep/{t.name}/ must stay empty during Step 4 Breadth"
                 )
-        allowed_dom = any(d == dom for d, _ in PROTOTYPE_DEEP)
-        if not allowed_dom:
-            for c in dd_cards:
-                cid = c.get("id", "<unknown>")
+        for c in dd_cards:
+            cid = str(c.get("id", "<unknown>"))
+            if (dom, cid) not in PROTOTYPE_DEEP_CARDS:
                 errs.append(
                     f"Rule 8 (--breadth-only): {dom}#card:{cid} uses kind: deep_dive during Step 4 Breadth"
                 )
@@ -378,13 +379,19 @@ def check_domain(
     # 3. Rule 8: deep/ & raised_by:
     errs.extend(check_deep_rule8(dom, analysis_dir=analysis_dir, spec_dir=spec_dir, breadth_only=breadth_only))
 
-    # 4. Model self-check (--check writes nothing)
+    # 4. Model self-check (--check and --show both write nothing)
     runner = d / "run.py" if (d / "run.py").is_file() else (d / "survey.py" if (d / "survey.py").is_file() else None)
     if runner is not None:
         r = _run_cmd([sys.executable, str(runner), "--check"])
         if r.returncode != 0:
             tail = (r.stderr.strip() or r.stdout.strip())[-1200:]
             errs.append(f"{dom}: {runner.name} --check failed:\n{tail}")
+        rs = _run_cmd([sys.executable, str(runner), "--show"])
+        if rs.returncode != 0:
+            tail = (rs.stderr.strip() or rs.stdout.strip())[-1200:]
+            errs.append(f"{dom}: {runner.name} --show failed:\n{tail}")
+        elif not rs.stdout.strip():
+            errs.append(f"{dom}: {runner.name} --show produced empty output")
 
     # 5. Coverage check
     if (d / "coverage.yaml").is_file():
@@ -483,16 +490,14 @@ def _execution_waves(domains: list[str], handover_dir: Path = HO.HANDOVER_DIR) -
                 up = str(c).split(".", 1)[0]
                 if up in deps and up != d:
                     deps[d].add(up)
-    # Break power<->thermal mutual file-level ordering cleanly: power runs first (Rule 5)
-    if "power" in deps and "thermal" in deps and "thermal" in deps["power"] and "power" in deps["thermal"]:
-        deps["power"].discard("thermal")
-
     waves: list[list[str]] = []
     done: set[str] = set()
     while remaining:
         ready = [d for d in remaining if deps[d].issubset(done)]
         if not ready:
-            ready = [remaining[0]]
+            raise HO.HandoverError(
+                f"Rule 5 domain-level cycle prevents topological wave ordering among: {', '.join(remaining)}"
+            )
         waves.append(ready)
         for d in ready:
             remaining.remove(d)

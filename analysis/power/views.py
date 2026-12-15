@@ -16,7 +16,6 @@ def build_rule9_rows(
     pin_rows: list[dict[str, Any]],
     *,
     spice_data: dict[str, Any] | None = None,
-    thermal_is_ph: bool = True,
 ) -> dict[str, dict[str, Any]]:
     """Assemble the unified Rule 9 `rows` mapping keyed by `coverage.yaml` row ID."""
     rows_by_id: dict[str, dict[str, Any]] = {}
@@ -43,8 +42,8 @@ def build_rule9_rows(
             "status": "Information",
             "needs_depth": False,
             "finding": None,
-            "uses_handover": ["thermal.local_temperature"] if rinfo["uses_thermal_handover"] else [],
-            "placeholder": rinfo["placeholder"],
+            "uses_handover": [],
+            "placeholder": False,
         }
 
     for hr in headroom_list:
@@ -114,13 +113,13 @@ def build_rule9_rows(
             "unit": "mV",
             "margin": round(m_mv, 3),
             "margin_rel_pct": round(m_rel, 1),
-            "corner": "4-corner ngspice DC tree (typ, local_worst_high, local_worst_low, local_worst_dropout)",
+            "corner": "4-corner ngspice DC tree (typ, rated_bound_high, rated_bound_low, rated_bound_dropout)",
             "validity_range": "Shared datasheet-calibrated DC subcircuits (analysis/_shared/sim/spice/regulators_dc.lib); in-regulation rails <= 5 mV tolerance",
             "status": st,
             "needs_depth": st in ("Gap", "Marginal"),
             "finding": None,
-            "uses_handover": ["thermal.local_temperature"],
-            "placeholder": bool(thermal_is_ph),
+            "uses_handover": [],
+            "placeholder": False,
         }
 
     return rows_by_id
@@ -160,9 +159,7 @@ def build_tables(
             "source": rinfo["source"],
             "typ_v": f"{rinfo['cases']['typ']['nom']:.3f}",
             "ambient_v": f"{rinfo['cases']['ambient']['min']:.3f} .. {rinfo['cases']['ambient']['max']:.3f}",
-            "local_typ_v": f"{rinfo['cases']['local_typ']['min']:.3f} .. {rinfo['cases']['local_typ']['max']:.3f}",
-            "local_worst_v": f"{rinfo['cases']['local_worst']['min']:.3f} .. {rinfo['cases']['local_worst']['max']:.3f}",
-            "placeholder": "yes (thermal)" if rinfo["placeholder"] else "no",
+            "rated_bound_v": f"{rinfo['cases']['rated_bound']['min']:.3f} .. {rinfo['cases']['rated_bound']['max']:.3f}",
         }
         for rname, rinfo in rails.items()
     ]
@@ -226,8 +223,7 @@ def build_tables(
 
 
 def build_handover_quantities(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Build Appendix A hand-over entries published by `analysis/power/`."""
-    ph = bool(data["thermal_placeholder"])
+    """Build Appendix A hand-over entries published by `analysis/power/` (Rule 5 Option A: non-placeholder)."""
     setpoints = {
         rname: {
             "net": r["net"],
@@ -271,30 +267,30 @@ def build_handover_quantities(data: dict[str, Any]) -> dict[str, dict[str, Any]]
     }
     return {
         "rail_setpoints": {
-            "description": "Rail set points (nom/min/max) across typ, ambient, local_typ, and local_worst cases",
+            "description": "Rail set points (nom/min/max) across typ, ambient (0..70 C), and rated_bound (0..155 C) cases",
             "unit": "V",
-            "case": "typ | ambient | local_typ | local_worst",
-            "validity_range": "0..70 C ambient, 12 V +-5%, divider local temperatures clamped at 155 C",
-            "placeholder": ph,
-            "depends_on": ["thermal.local_temperature"],
+            "case": "typ | ambient | rated_bound",
+            "validity_range": "0..70 C ambient, 12 V +-5%, divider TCR evaluated to fixed 155 C component rating bound (thermal/ verifies T_local <= rating)",
+            "placeholder": False,
+            "depends_on": [],
             "value": setpoints,
         },
         "rail_voltage_at_pin": {
-            "description": "Worst-case (local_worst) and typical voltage at every supply pin including bead & series-R drops",
+            "description": "Worst-case (rated_bound) and typical voltage at every supply pin including bead & series-R drops",
             "unit": "V",
-            "case": "local_worst",
-            "validity_range": "0..70 C ambient, 12 V +-5%; FB4 drop 0 mV (T3); QPA9501 current at 22 dBm floor (P12)",
-            "placeholder": ph,
-            "depends_on": ["thermal.local_temperature"],
+            "case": "rated_bound",
+            "validity_range": "0..155 C divider rating bound, 12 V +-5%; FB4 drop 0 mV (T3); QPA9501 current at 22 dBm floor (P12)",
+            "placeholder": False,
+            "depends_on": [],
             "value": pin_voltages,
         },
         "ldo_headroom": {
             "description": "Worst-case LDO input headroom (Vin_min - Vout_max - Vdo_max) per regulator",
             "unit": "V",
-            "case": "local_worst",
+            "case": "rated_bound",
             "validity_range": "Rated-load datasheet max dropout (LD39200 250 mV, LP5907 250 mV, TPS7A49 600 mV)",
-            "placeholder": ph,
-            "depends_on": ["thermal.local_temperature"],
+            "placeholder": False,
+            "depends_on": [],
             "value": ldo_hr,
         },
     }

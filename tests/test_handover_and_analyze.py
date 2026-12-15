@@ -79,64 +79,97 @@ def test_rule3_placeholder_propagation_and_no_placeholders(tmp_path):
     hdir = tmp_path / "analysis" / "_shared" / "handover"
     adir = tmp_path / "analysis"
     hdir.mkdir(parents=True)
-    (adir / "power" / "sim").mkdir(parents=True)
+    (adir / "if_adc" / "sim").mkdir(parents=True)
 
     docs = {
-        "thermal": _sample_doc(
-            "thermal",
+        "rf_chain": _sample_doc(
+            "rf_chain",
             {
-                "local_temperature": {
-                    "value": {"R43": 155.0},
-                    "unit": "degC",
-                    "case": "local_worst",
-                    "validity_range": "0..70 C",
+                "mixer_if_level": {
+                    "value": {"rx1": -10.0},
+                    "unit": "dBm",
+                    "case": "typ",
+                    "validity_range": "5.6..5.9 GHz",
                     "placeholder": True,
                     "depends_on": [],
                 }
             },
             placeholder=True,
         ),
-        "power": _sample_doc(
-            "power",
+        "if_adc": _sample_doc(
+            "if_adc",
             {
-                "rail_voltage": {
-                    "value": {"5V": 5.0},
-                    "unit": "V",
-                    "case": "local_worst",
-                    "validity_range": "0..70 C",
-                    "placeholder": False,  # BUG: depends on placeholder thermal.local_temperature!
-                    "depends_on": ["thermal.local_temperature"],
+                "if_gain": {
+                    "value": {"ch1": 24.0},
+                    "unit": "dB",
+                    "case": "typ",
+                    "validity_range": "20 kHz..2 MHz",
+                    "placeholder": False,  # BUG: depends on placeholder rf_chain.mixer_if_level!
+                    "depends_on": ["rf_chain.mixer_if_level"],
                 }
             },
             placeholder=False,
         ),
     }
-    (adir / "power" / "sim" / "survey.json").write_text(json.dumps({
-        "domain": "power",
-        "consumed_handovers": ["thermal.local_temperature"],
-        "rows": [{"id": "rail_5v", "uses_handover": ["thermal.local_temperature"], "placeholder": False}],
+    (adir / "if_adc" / "sim" / "survey.json").write_text(json.dumps({
+        "domain": "if_adc",
+        "consumed_handovers": ["rf_chain.mixer_if_level"],
+        "rows": [{"id": "if_ch1_gain", "uses_handover": ["rf_chain.mixer_if_level"], "placeholder": False}],
     }))
     errs = HO.check_dag_and_placeholders(docs, analysis_dir=adir, no_placeholders=False)
-    assert any("power.rail_voltage" in e and "placeholder" in e for e in errs)
-    assert any("rail_5v" in e and "placeholder" in e for e in errs)
+    assert any("if_adc.if_gain" in e and "placeholder" in e for e in errs)
+    assert any("if_ch1_gain" in e and "placeholder" in e for e in errs)
 
     # Fix propagation -> passes normal check, fails --no-placeholders
-    docs["power"]["placeholder"] = True
-    docs["power"]["quantities"]["rail_voltage"]["placeholder"] = True
-    (adir / "power" / "sim" / "survey.json").write_text(json.dumps({
-        "domain": "power",
-        "consumed_handovers": ["thermal.local_temperature"],
-        "rows": [{"id": "rail_5v", "uses_handover": ["thermal.local_temperature"], "placeholder": True}],
+    docs["if_adc"]["placeholder"] = True
+    docs["if_adc"]["quantities"]["if_gain"]["placeholder"] = True
+    (adir / "if_adc" / "sim" / "survey.json").write_text(json.dumps({
+        "domain": "if_adc",
+        "consumed_handovers": ["rf_chain.mixer_if_level"],
+        "rows": [{"id": "if_ch1_gain", "uses_handover": ["rf_chain.mixer_if_level"], "placeholder": True}],
     }))
     assert HO.check_dag_and_placeholders(docs, analysis_dir=adir, no_placeholders=False) == []
     ph_errs = HO.check_dag_and_placeholders(docs, analysis_dir=adir, no_placeholders=True)
     assert any("--no-placeholders" in e for e in ph_errs)
 
 
-# ---------------------------------------------------------------------------- Rule 5: DAG & power/thermal open loop
-def test_rule5_open_loop_power_thermal_allowed_but_cycle_rejected():
-    # Open loop: power.dissipation -> thermal.local_temperature -> power.rail_voltage (ACYCLIC!)
+# ---------------------------------------------------------------------------- Rule 5: DAG & power/thermal Option A
+def test_rule5_strict_domain_and_quantity_dag_rejects_power_thermal_cycle():
+    # Option A acyclic one-way flow: power -> thermal (ALLOWED)
     docs_ok = {
+        "power": _sample_doc("power", {
+            "dissipation": {
+                "value": {"U30": 1.2},
+                "unit": "W",
+                "case": "100C_rated",
+                "validity_range": "Tj <= 100 C",
+                "placeholder": False,
+                "depends_on": [],
+            },
+            "rail_voltage": {
+                "value": {"5V": 5.0},
+                "unit": "V",
+                "case": "rated_bound",
+                "validity_range": "0..155 C component rating bound",
+                "placeholder": False,
+                "depends_on": [],
+            },
+        }),
+        "thermal": _sample_doc("thermal", {
+            "local_temperature": {
+                "value": {"R43": 120.0},
+                "unit": "degC",
+                "case": "still_air",
+                "validity_range": "0..70 C ambient, h=10 W/m^2 K",
+                "placeholder": False,
+                "depends_on": ["power.dissipation"],
+            }
+        }),
+    }
+    assert HO.check_dag_and_placeholders(docs_ok) == []
+
+    # Domain-level cycle (quantity-level acyclic, but power <-> thermal file cycle) -> REJECTED under Option A!
+    docs_dom_cycle = {
         "power": _sample_doc("power", {
             "dissipation": {
                 "value": {"U30": 1.2},
@@ -159,16 +192,18 @@ def test_rule5_open_loop_power_thermal_allowed_but_cycle_rejected():
             "local_temperature": {
                 "value": {"R43": 120.0},
                 "unit": "degC",
-                "case": "local_worst",
+                "case": "still_air",
                 "validity_range": "0..70 C",
                 "placeholder": False,
                 "depends_on": ["power.dissipation"],
             }
         }),
     }
-    assert HO.check_dag_and_placeholders(docs_ok) == []
+    dom_errs = HO.check_dag_and_placeholders(docs_dom_cycle)
+    assert any("domain-level hand-over DAG cycle" in e for e in dom_errs)
+    assert any("Rule 5 Option A" in e for e in dom_errs)
 
-    # Closed loop: power.dissipation depends on thermal.local_temperature -> REJECTED!
+    # Closed quantity loop: power.dissipation depends on thermal.local_temperature -> REJECTED!
     docs_bad = {
         "power": _sample_doc("power", {
             "dissipation": {
@@ -184,7 +219,7 @@ def test_rule5_open_loop_power_thermal_allowed_but_cycle_rejected():
             "local_temperature": {
                 "value": {"U30": 95.0},
                 "unit": "degC",
-                "case": "local_worst",
+                "case": "still_air",
                 "validity_range": "0..70 C",
                 "placeholder": False,
                 "depends_on": ["power.dissipation"],
@@ -192,8 +227,31 @@ def test_rule5_open_loop_power_thermal_allowed_but_cycle_rejected():
         }),
     }
     errs = HO.check_dag_and_placeholders(docs_bad)
-    assert any("DAG cycle" in e for e in errs)
+    assert any("quantity-level hand-over DAG cycle" in e for e in errs)
+    assert any("domain-level hand-over DAG cycle" in e for e in errs)
     assert any("power.dissipation" in e for e in errs)
+
+
+def test_domains_include_bringup_and_ten_handover_owners(tmp_path):
+    assert "bringup" in HO.DOMAINS
+    assert AN.DIRECTIVE_MAP["bringup"] == "brd-12"
+    assert len(HO.HANDOVER_OWNERS) == 10
+    assert "bringup" not in HO.HANDOVER_OWNERS and "system" not in HO.HANDOVER_OWNERS
+    assert AN.HANDOVER_OWNERS == set(HO.HANDOVER_OWNERS)
+
+    # Non-publishing domain cannot own a hand-over file
+    bad_doc = _sample_doc("bringup", {
+        "x": {"value": 1, "unit": "V", "case": "typ", "validity_range": "n/a", "placeholder": False, "depends_on": []}
+    })
+    assert any("not a publishing hand-over domain" in e for e in HO.validate_document(bad_doc, expected_stem="bringup"))
+
+    # _execution_waves raises on domain-level cycle instead of silently breaking it
+    hdir = tmp_path / "handover"
+    hdir.mkdir()
+    (hdir / "power.yaml").write_text(yaml.safe_dump({"consumes": ["thermal.local_temperature"]}))
+    (hdir / "thermal.yaml").write_text(yaml.safe_dump({"consumes": ["power.dissipation"]}))
+    with pytest.raises(HO.HandoverError, match="domain-level cycle"):
+        AN._execution_waves(["power", "thermal"], handover_dir=hdir)
 
 
 # ---------------------------------------------------------------------------- Rule 8 & Rule 9
@@ -210,6 +268,19 @@ def test_rule8_deep_and_raised_by(tmp_path):
     assert any("--breadth-only" in e and "kind: deep_dive" in e for e in errs)
     assert any("raised_by:" in e for e in errs)
     assert any("FAKE999" in e for e in errs)
+
+    # PROTOTYPE_DEEP_CARDS scoping: only p10_headroom_deep is exempted on power/, not arbitrary deep_dive cards!
+    pdir = adir / "power"
+    pdir.mkdir(parents=True)
+    (pdir / "cards.yaml").write_text(yaml.safe_dump({
+        "cards": [
+            {"id": "p10_headroom_deep", "kind": "deep_dive", "raised_by": ["u22_headroom"], "findings": ["P10"]},
+            {"id": "sneaky_extra_deep", "kind": "deep_dive", "raised_by": ["u22_headroom"], "findings": ["P10"]},
+        ],
+    }))
+    p_errs = AN.check_deep_rule8("power", analysis_dir=adir, breadth_only=True)
+    assert not any("p10_headroom_deep" in e for e in p_errs)
+    assert any("sneaky_extra_deep" in e and "--breadth-only" in e for e in p_errs)
 
 
 def test_rule9_survey_flagging_and_findings(tmp_path):

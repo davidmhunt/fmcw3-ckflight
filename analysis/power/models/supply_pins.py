@@ -225,8 +225,8 @@ def evaluate(
                     "status": status,
                     "needs_depth": needs_depth,
                     "finding": fid if (needs_depth or fid) else None,
-                    "uses_handover": ["thermal.local_temperature"] if r_info["uses_thermal_handover"] else [],
-                    "placeholder": r_info["placeholder"],
+                    "uses_handover": [],
+                    "placeholder": False,
                     "cases": p_cases,
                 })
 

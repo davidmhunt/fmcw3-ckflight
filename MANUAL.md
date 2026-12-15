@@ -79,15 +79,17 @@ build about 25 minutes). Both are built automatically on first use. Details:
 
 ## 4. Reports and decks
 
-Each analysis is a folder `analysis/NN_name/` containing:
-- `writeup.md` (never `report.md`);
-- `deck.yaml`;
-- `figures.py`, which regenerates every figure and table into `build/`.
+Pillar 3 engineering analyses live in standalone semantic domain folders `analysis/<domain>/`
+(`power`, `thermal`, `sequencing`, `rf_chain`, `if_adc`, `supply_noise`, `layout`, `clocks`,
+`digital_io`, `spurs`, `bringup`, `system`) and render exclusively through `tools/cardkit/`
+(`cards.yaml` → gitignored `reports/cards/<domain>/`). The two Pillar 2 operational parts decks
+live under `parts/reports/{decisions,availability}/` (`deck.yaml` + `writeup.md`) and render
+through `tools/build_report.py` → gitignored `reports/parts/`.
 
 Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubric.md`](docs/analysis-rubric.md).
 
-- `tools/analyze.py [DOMAIN ...] [--check] [--strict-numbers] [--no-placeholders] [--breadth-only] [--cards-only]` is the single entry point for the Pillar 1 semantic domains under `analysis/<domain>/` (`power`, `thermal`, ...): runs the domain's `run.py`, enforces freshness, hand-over DAG/placeholder contracts, `survey.json` + `spec/findings.yaml` validation, and Rule 8 (`deep/` + `raised_by:` traceability), executes `analysis/<domain>/tests/`, and builds the evidence-card report bundle (`reports/<domain>.{html,pptx,pdf}`) via `tools/cardkit/`. `--check` verifies without mutating tracked files. Tested by `tests/test_handover_and_analyze.py`.
-- `tools/handover.py [check|graph|list] [--no-placeholders]` inspects and validates the typed cross-domain hand-over files under `analysis/_shared/handover/*.yaml` (schema, publisher/consumer DAG acyclicity, and placeholder status). Tested by `tests/test_handover_and_analyze.py`.
+- `tools/analyze.py [DOMAIN ...] [--all] [--stale] [--check] [--strict-numbers] [--no-placeholders] [--breadth-only] [--no-pdf] [--skip-tests] [--budget SEC] [--jobs N]` is the single entry point for the Pillar 3 semantic domains under `analysis/<domain>/`: runs each domain's `run.py` in parallel topological waves, refreshes `freshness.sha256.json`, validates hand-over DAG/placeholder contracts (Rules 2, 3, 5), Rule 9 (`sim/survey.json` + `spec/findings.yaml`), Rule 8 (`deep/` + `raised_by:` traceability, scoping `--breadth-only` prototype exemption strictly to `power/headroom` & `p10_headroom_deep`), exercises `--show`, runs `analysis/<domain>/tests/`, renders evidence cards (`reports/cards/<domain>/`) via `tools/cardkit/`, and regenerates `analysis/index.yaml` + `analysis/INDEX.md`. `--check` validates within the wall-clock budget without mutating tracked files. Tested by `tests/test_handover_and_analyze.py`.
+- `tools/handover.py [--check] [--no-placeholders] [--list] [--graph]` inspects and validates the typed cross-domain hand-over files under `analysis/_shared/handover/*.yaml` (10 publishing physics domains; enforces Rule 2 ownership, Rule 3 placeholder propagation, and Rule 5 strict quantity-level + domain-level DAG acyclicity including Option A `power`→`thermal` decoupling). Tested by `tests/test_handover_and_analyze.py`.
 
 - `tools/whatif.py` is the shared `--set NAME=VALUE` of the models of `analysis/31_power`: one input changed for one run (an ambient,
   `h`, `load.REF=+20%`, a netlist value such as `L5..L7=4.7u`, a limit id or a target key), written to
@@ -136,8 +138,10 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   built on it), the corner search (`sign_combinations`, `worst_case`, `three_cases` for typical / worst / worst with the local
   temperature, `clamp_temperature` at the rated maximum, `assert_monotonic`), `SimRunner` (LTspice cases cached by the hash of the
   netlist, at most 4 jobs, a printed estimate, `.meas` results and a short `.save` list; run under `./run --sim-batch`;
-  `analysis/32_sequencing/simcache.py` is built on it) and `Constants` (datasheet constants with sheet and page, `lookup(name)`;
-  `analysis/31_power/datasheet.py` is built on it). Tested by `tests/test_analysis_kit.py`.
+  `analysis/32_sequencing/simcache.py` is built on it) and `Constants` (datasheet constants with sheet, 1-indexed PDF page,
+  `source_kind="table"|"curve"|"derived"`, `lookup(name)`, and curve-aware PDF table-text verification via `verify_pdf_tables()`
+  using `pypdf` — necessary, not sufficient; `verifier` checks row/condition/limit-type and `curve`/`derived` entries). Tested by
+  `tests/test_analysis_kit.py` and `tests/test_cardkit_and_pdf_guards.py`.
 - `tools/new_analysis.py NN name [--out DIR] [--dry-run]` starts an analysis from the kit: it writes `analysis/NN_name/` (`run.py`
   on `analysis_kit.Driver`, `review.yaml` with every section of `tools/deckkit.py` and a comment per field, `coverage.yaml` (the
   survey, a draft), `writeup.md` (the Survey section first), `README.md` (the survey-first
@@ -361,7 +365,9 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
 - `analysis/32_sequencing/crops.py`: draws the KiCad schematic crops the 32_sequencing evidence cards show (`build/crops/*.png`, read-only on `kicad/`; `--only NAME` for one). `./run --native python3 analysis/32_sequencing/crops.py`; `tests/test_cards_32.py` checks the cards.
 - **Findings register**: edit `spec/findings.yaml`, then
   `./run uv run python tools/render_findings.py` rewrites
-  [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale).
+  [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale; `--list-legacy-paths`
+  flags remaining pre-reset `{data: analysis/NN_...}` template paths for Step 4 migration;
+  `--check-order-gate` enforces Step 5's zero un-dispositioned non-closed findings gate).
 
 ## 4a. Reports & Analyses: how to reproduce
 
@@ -376,7 +382,7 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
 
 The engineering analysis suite is rebuilt cleanly in standalone semantic domain folders under
 [`analysis/`](analysis/README.md) (`power`, `thermal`, `sequencing`, `rf_chain`, `if_adc`,
-`supply_noise`, `clocks`, `digital_io`, `spurs`, `layout`, `system`), reading shared specs from
+`supply_noise`, `layout`, `clocks`, `digital_io`, `spurs`, `bringup`, `system`), reading shared specs from
 `spec/` and netlist/hand-overs from `analysis/_shared/`. Each domain renders exclusively through
 `tools/cardkit/` (`cards.yaml`). Pre-reset analyses (`00_baseline` through `35_supply_noise`) are
 held temporarily under `archive/analysis/` for reference during Step 4 porting and deleted once

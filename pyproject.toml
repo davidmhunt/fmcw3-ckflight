@@ -9,6 +9,8 @@ dependencies = [
     "python-pptx",
     "matplotlib",
     "requests",
+    "pypdf>=7.4.0",
+    "cryptography>=51.0.1",
 ]
 
 [tool.uv]

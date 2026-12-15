@@ -330,7 +330,7 @@ def _render_card(c: dict, bundle: dict, card_of_row: dict[str, str]) -> str:
             p.append(f"<p><b>What would change it.</b> {_esc(c['changes'])}</p>")
 
     # Section 6: Where it leads
-    if c["findings"] or c["deep"] or c["no_follow"]:
+    if c["findings"] or c["deep"] or c["no_follow"] or c.get("row_no_follow"):
         p.append("<h3>6. Where it leads</h3><ul>")
         for f in c["findings"]:
             sev = f" [Sev {f['severity']}]" if f.get("severity") else ""
@@ -341,6 +341,8 @@ def _render_card(c: dict, bundle: dict, card_of_row: dict[str, str]) -> str:
                 p.append(f"<li>Deep dive: <a href='#{_esc(d['id'])}'>{_esc(d['title'])}</a></li>")
         if c["no_follow"]:
             p.append(f"<li>{_esc(c['no_follow'])}</li>")
+        for rid, nf_txt in (c.get("row_no_follow") or {}).items():
+            p.append(f"<li><b>{_esc(short_labels.get(rid, rid))}</b> (no follow): {_esc(nf_txt)}</li>")
         p.append("</ul>")
 
     p.append("</section>")

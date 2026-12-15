@@ -38,13 +38,12 @@ def _survey() -> dict:
 def test_pure_models_are_independently_callable():
     """Verify each pure model under models/ runs standalone without touching disk."""
     nl = NL.read()
-    thermal_tbl, _ = HO.get_quantity("thermal", "local_temperature")
     r12 = input_rail.evaluate(nl, vin_nom_v=12.0, vin_min_v=11.4, vin_max_v=12.6, i12_max_a=1.119)
     assert r12["rail"] == "12V" and abs(r12["fb11_drop_max_v"] - 1.119 * 0.020) < 1e-6
-    b_rails = bucks.evaluate(nl, vin_max_v=12.6, amb_min_c=0.0, amb_max_c=70.0, thermal_tbl=thermal_tbl, thermal_is_ph=True)
+    b_rails = bucks.evaluate(nl, vin_max_v=12.6, amb_min_c=0.0, amb_max_c=70.0)
     assert set(b_rails) == {"1V0", "3V8", "5V6"}
     rails = {"12V": r12, **b_rails}
-    l_rails, hr = ldos.evaluate(nl, rails, amb_min_c=0.0, amb_max_c=70.0, thermal_tbl=thermal_tbl, thermal_is_ph=True)
+    l_rails, hr = ldos.evaluate(nl, rails, amb_min_c=0.0, amb_max_c=70.0)
     assert len(l_rails) == 7 and len(hr) == 7
     rails.update(l_rails)
     pins = supply_pins.evaluate(nl, rails, amb_min_c=0.0)
@@ -55,9 +54,12 @@ def test_pure_models_are_independently_callable():
 
 def test_shared_datasheet_constants_match_manifest():
     manifest = yaml.safe_load((ROOT / "datasheets" / "manifest.yaml").read_text())
-    ids = {e["id"] for e in manifest["entries"]}
+    entries = manifest["entries"]
+    ids = {e["id"] for e in entries}
     for fam, tbl in ALL_TABLES.items():
         assert tbl.problems(ids) == [], f"{fam}: {tbl.problems(ids)}"
+        pdf_errs = tbl.verify_pdf_tables(entries)
+        assert pdf_errs == [], f"{fam} PDF table-text mismatches:\n" + "\n".join(pdf_errs)
 
 
 def test_live_netlist_dividers_match_survey_data():
@@ -91,7 +93,7 @@ def test_independent_hand_calc_u22_5v_and_headroom():
     v5_max = 0.5 * 1.02 * (1.0 + (18e3 * r_hi) / (2e3 * r_lo)) + 100e-9 * (18e3 * r_hi)
     v5_min = 0.5 * 0.98 * (1.0 + (18e3 * r_lo) / (2e3 * r_hi)) - 100e-9 * (18e3 * r_lo)
 
-    c5 = sv["rails"]["5V"]["cases"]["local_worst"]
+    c5 = sv["rails"]["5V"]["cases"]["rated_bound"]
     assert abs(c5["nom"] - v5_typ) < 1e-4
     assert abs(c5["max"] - v5_max) < 1e-4
     assert abs(c5["min"] - v5_min) < 1e-4
@@ -103,7 +105,7 @@ def test_independent_hand_calc_u22_5v_and_headroom():
 
     # U19 (5V6): Vfb = 0.591 V min, R36 = 100k, R37 = 12k, clamped 155 C, IFB = -50 nA
     v56_min = 0.591 * (1.0 + (100e3 * r_lo) / (12e3 * r_hi)) - 50e-9 * (100e3 * r_lo)
-    c56 = sv["rails"]["5V6"]["cases"]["local_worst"]
+    c56 = sv["rails"]["5V6"]["cases"]["rated_bound"]
     assert abs(c56["min"] - v56_min) < 1e-4
 
     # U22 headroom must be negative by ~279 mV (Vin_min - half_ripple - V5_max - 0.250 V)
@@ -135,11 +137,12 @@ def test_independent_hand_calc_u30_vcco_3v3_hr_bank_floor():
     assert vcco["status"] == "Meets"
 
 
-def test_handover_published_and_placeholder_propagated():
-    assert HO.validate_all() == []
+def test_handover_published_non_placeholder():
+    assert HO.validate_all(no_placeholders=True) == []
     doc = HO.load("power")
     assert doc["owner"] == "power"
-    assert doc["placeholder"] is True  # propagated from thermal.yaml placeholder
+    assert doc["placeholder"] is False  # Rule 5 Option A: no thermal.yaml dependency
+    assert doc["consumes"] == []
     assert set(doc["quantities"]) >= {"rail_setpoints", "rail_voltage_at_pin", "ldo_headroom"}
 
 
@@ -155,21 +158,54 @@ def test_spice_power_tree_results_agree_with_analytical():
     assert (DOM / "sim" / "power_tree.asc").is_file()
 
 
+def test_spice_power_tree_topology_and_mpns_match_live_kicad():
+    """Verify power_tree.{cir,asc} fitted MPNs, packages, and pin-net connectivity against live kicad/."""
+    nl = NL.read()
+    NL.assert_spice_topology(
+        nl,
+        parts={
+            "U17": {"mpn": "LMR51420YFDDCR", "fp": "SOT23_6"},
+            "U18": {"mpn": "LMR51420YFDDCR", "fp": "SOT23_6"},
+            "U19": {"mpn": "LMR51420YFDDCR", "fp": "SOT23_6"},
+            "U20": {"mpn": "LP5907MFX-3.0/NOPB", "fp": "SOT-23-5"},
+            "U21": {"mpn": "TPS7A4901DGNR", "fp_contains": "HVSSOP-8"},
+            "U22": {"mpn": "LD39200DPUR", "fp_contains": "DFN-8"},
+            "U23": {"mpn": "LD39200DPUR", "fp_contains": "DFN-8"},
+            "U24": {"mpn": "LD39200DPUR", "fp_contains": "DFN-8"},
+            "U25": {"mpn": "LD39200PU33R", "fp_contains": "DFN-6"},
+            "U39": {"mpn": "LP5907MFX-3.0/NOPB", "fp": "SOT-23-5"},
+            "FB11": {"mpn": "MPZ2012S101AT000"},
+            "FB13": {"mpn": "BLM18PG181SN1D"},
+        },
+        connections={
+            "U17": {"3": "/power/12V", "4": "Net-(U17-FB)"},
+            "U18": {"3": "/power/12V", "4": "Net-(U18-FB)"},
+            "U19": {"3": "/power/12V", "4": "Net-(U19-FB)"},
+            "U22": {"1": "/5V", "3": "Net-(U22-ADJ)", "6": "/power/5V6"},
+            "U24": {"1": "/3V3A", "3": "Net-(U24-ADJ)", "6": "/3V8"},
+            "U25": {"1": "/3V3D", "6": "/3V8"},
+            "R43": {"/5V", "Net-(U22-ADJ)"},
+            "R44": {"Net-(U22-ADJ)", "GND"},
+            "FB13": {"/5V", "/mixer/5VF"},
+        },
+        cir_path=DOM / "sim" / "power_tree.cir",
+    )
+
+
 @pytest.mark.sim
 def test_spice_power_tree_live_ngspice_run():
     """Live ngspice execution via shared analysis/_shared/sim/runner.py (runs under `pytest -m sim`)."""
     nl = NL.read()
-    thermal_tbl, _ = HO.get_quantity("thermal", "local_temperature")
     r12 = input_rail.evaluate(nl, vin_nom_v=12.0, vin_min_v=11.4, vin_max_v=12.6, i12_max_a=1.119)
-    b_rails = bucks.evaluate(nl, vin_max_v=12.6, amb_min_c=0.0, amb_max_c=70.0, thermal_tbl=thermal_tbl, thermal_is_ph=True)
+    b_rails = bucks.evaluate(nl, vin_max_v=12.6, amb_min_c=0.0, amb_max_c=70.0)
     rails = {"12V": r12, **b_rails}
-    l_rails, hr = ldos.evaluate(nl, rails, amb_min_c=0.0, amb_max_c=70.0, thermal_tbl=thermal_tbl, thermal_is_ph=True)
+    l_rails, hr = ldos.evaluate(nl, rails, amb_min_c=0.0, amb_max_c=70.0)
     rails.update(l_rails)
     pins = supply_pins.evaluate(nl, rails, amb_min_c=0.0)
     res = spice_tree.evaluate(
         nl, rails, hr, pins,
         vin_nom_v=12.0, vin_min_v=11.4, vin_max_v=12.6, i12_max_a=1.119,
-        amb_min_c=0.0, amb_max_c=70.0, thermal_tbl=thermal_tbl, write_files=False,
+        amb_min_c=0.0, amb_max_c=70.0, write_files=False,
     )
     assert res["max_in_reg_delta_mv"] < 1.0
     assert set(res["dropout_clamped_rails"]) == {"5V", "3V3A", "3V3D"}
@@ -189,6 +225,6 @@ def test_survey_whatif_set_override(capsys):
     out = capsys.readouterr().out
     assert "3V3A" in out
     assert "U24" in out
-    # R47=17.4k shifts 3V3A nominal from 3.320 V down to 3.136 V (U24 headroom -> +30 mV)
+    # R47=17.4k shifts 3V3A nominal from 3.320 V down to 3.136 V (U24 headroom -> +26 mV at 155 C rated_bound)
     assert "3.136" in out
-    assert "+30mV" in out
+    assert "+26mV" in out

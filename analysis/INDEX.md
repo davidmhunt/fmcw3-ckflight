@@ -6,14 +6,15 @@ and renders through `tools/cardkit/`.
 
 | Domain | Stage | Directive | Survey Rows | Hand-Over |
 |---|---|---|---|---|
-| `power` | prototype | `brd-01` | 58 (19 flagged) | `power.yaml` (placeholder) |
-| `thermal` | empty | `brd-02` | — | `thermal.yaml` (placeholder) |
-| `sequencing` | empty | `brd-03` | — | — |
+| `power` | prototype | `brd-01` | 58 (19 flagged) | `power.yaml` |
+| `thermal` | empty | `brd-02` | — | `thermal.yaml` (not yet published) |
+| `sequencing` | empty | `brd-03` | — | `sequencing.yaml` (not yet published) |
 | `rf_chain` | empty | `brd-04` | — | `rf_chain.yaml` (not yet published) |
 | `if_adc` | empty | `brd-05` | — | `if_adc.yaml` (not yet published) |
 | `supply_noise` | empty | `brd-06` | — | `supply_noise.yaml` (not yet published) |
 | `layout` | empty | `brd-07` | — | `layout.yaml` (not yet published) |
-| `clocks` | empty | `brd-08` | — | — |
-| `digital_io` | empty | `brd-09` | — | — |
-| `spurs` | empty | `brd-10` | — | — |
+| `clocks` | empty | `brd-08` | — | `clocks.yaml` (not yet published) |
+| `digital_io` | empty | `brd-09` | — | `digital_io.yaml` (not yet published) |
+| `spurs` | empty | `brd-10` | — | `spurs.yaml` (not yet published) |
+| `bringup` | empty | `brd-12` | — | — |
 | `system` | empty | `brd-11` | — | — |

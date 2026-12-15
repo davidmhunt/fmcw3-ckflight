@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Thin breadth assembler for `analysis/power/` (Step 2 prototype: rail voltage & LDO headroom).
 
-Loads live inputs (`netlist.py`, `corners.yaml`, `spec/`, `handover/thermal.yaml`), calls pure
+Loads live inputs (`netlist.py`, `corners.yaml`, `spec/`), calls pure
 physics modules under `models/`, delegates presentation tables & hand-over formatting to
-`views.py`, and writes `sim/survey.json` + `analysis/_shared/handover/power.yaml`.
+`views.py`, and writes `sim/survey.json` + `analysis/_shared/handover/power.yaml` (Rule 5 Option A:
+evaluates over `ambient` 0..70 C and `rated_bound` 0..155 C without consuming `thermal.yaml`).
 
 Usage:
   ./run uv run python analysis/power/survey.py                  # build sim/survey.json + handover/power.yaml
@@ -50,8 +51,6 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
     corners_cfg = yaml.safe_load(CORNERS_PATH.read_text())
     tgt = TGT.load()
     lim = LIM.load()
-    thermal_tbl, thermal_meta = HO.get_quantity("thermal", "local_temperature")
-    thermal_is_ph = bool(thermal_meta["is_placeholder"])
 
     vin_nom = float(tgt["design"]["supply_nominal_v"]["value"])
     vin_min = float(lim["supply_min_v"]["value"])
@@ -62,25 +61,24 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
 
     rails: dict[str, dict[str, Any]] = {}
     rails["12V"] = input_rail.evaluate(nl, vin_nom_v=vin_nom, vin_min_v=vin_min, vin_max_v=vin_max, i12_max_a=i12_max_a)
-    rails.update(bucks.evaluate(nl, vin_max_v=vin_max, amb_min_c=amb_min_c, amb_max_c=amb_max_c, thermal_tbl=thermal_tbl, thermal_is_ph=thermal_is_ph))
-    ldo_rails, headroom_list = ldos.evaluate(nl, rails, amb_min_c=amb_min_c, amb_max_c=amb_max_c, thermal_tbl=thermal_tbl, thermal_is_ph=thermal_is_ph)
+    rails.update(bucks.evaluate(nl, vin_max_v=vin_max, amb_min_c=amb_min_c, amb_max_c=amb_max_c))
+    ldo_rails, headroom_list = ldos.evaluate(nl, rails, amb_min_c=amb_min_c, amb_max_c=amb_max_c)
     rails.update(ldo_rails)
     pin_rows = supply_pins.evaluate(nl, rails, amb_min_c=amb_min_c)
     spice_data = spice_tree.evaluate(
         nl, rails, headroom_list, pin_rows,
         vin_nom_v=vin_nom, vin_min_v=vin_min, vin_max_v=vin_max, i12_max_a=i12_max_a,
-        amb_min_c=amb_min_c, amb_max_c=amb_max_c, thermal_tbl=thermal_tbl,
+        amb_min_c=amb_min_c, amb_max_c=amb_max_c,
         write_files=write_spice_files,
     )
 
-    rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, thermal_is_ph=thermal_is_ph)
+    rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data)
     return {
         "domain": "power",
         "stage": "prototype",
         "schematic_hash": NL.schematic_hash(),
         "headline_case": HEADLINE_CASE,
-        "consumed_handovers": ["thermal.local_temperature"],
-        "thermal_placeholder": thermal_is_ph,
+        "consumed_handovers": [],
         "corners": corners_cfg["cases"],
         "summary": views.build_summary(rails, headroom_list, pin_rows, rows_by_id),
         "rails": rails,
@@ -103,7 +101,6 @@ def _producer_input_files() -> list[pathlib.Path]:
         ROOT / "analysis" / "_shared" / "sim" / "cache.py",
         ROOT / "analysis" / "_shared" / "sim" / "spice" / "runner.py",
         CORNERS_PATH,
-        HO.handover_path("thermal"),
         ROOT / "spec" / "targets.yaml",
         ROOT / "spec" / "limits.yaml",
         *sorted((ROOT / "analysis" / "_shared" / "parts").glob("*.py")),
@@ -112,11 +109,11 @@ def _producer_input_files() -> list[pathlib.Path]:
 
 
 def _print_show(data: dict[str, Any]) -> None:
-    print(f"=== Power Rail-Voltage Breadth Prototype ({data['headline_case']}; thermal placeholder={data['thermal_placeholder']}) ===")
+    print(f"=== Power Rail-Voltage Breadth Prototype ({data['headline_case']}; non-placeholder Option A) ===")
     print("\n-- 11 Rails --")
-    print(f"{'Rail':8s} {'Src':5s} {'Typ (V)':>8s} {'Ambient (V)':>17s} {'LocTyp (V)':>17s} {'LocWorst (V)':>17s}")
+    print(f"{'Rail':8s} {'Src':5s} {'Typ (V)':>8s} {'Ambient (V)':>17s} {'RatedBnd (V)':>17s}")
     for r in data["tables"]["rails"]:
-        print(f"{r['rail']:8s} {r['source']:5s} {r['typ_v']:>8s} {r['ambient_v']:>17s} {r['local_typ_v']:>17s} {r['local_worst_v']:>17s}")
+        print(f"{r['rail']:8s} {r['source']:5s} {r['typ_v']:>8s} {r['ambient_v']:>17s} {r['rated_bound_v']:>17s}")
     print("\n-- 7 LDO Headroom Rows --")
     print(f"{'Reg':14s} {'Up':5s} {'VinMin':>7s} {'VoutMax':>7s} {'Vdo':>5s} {'Margin':>8s} {'125C':>7s} {'Status':10s}")
     for h in data["tables"]["headroom"]:
@@ -184,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
         producer="analysis/power/survey.py",
         producer_hash_val=phash,
         quantities=ho_qtys,
-        consumes=["thermal.local_temperature"],
+        consumes=[],
     )
     print(f"wrote {SURVEY_JSON.relative_to(ROOT)} ({data['summary']['total_rows']} rows, {data['summary']['flagged_rows']} flagged)")
     print(f"wrote {hp.relative_to(ROOT)}")

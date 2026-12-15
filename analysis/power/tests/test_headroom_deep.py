@@ -20,6 +20,7 @@ ROOT = DOM.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from analysis._shared import netlist as NL  # noqa: E402
 from analysis.power.deep.headroom import headroom_deep as HD  # noqa: E402
 
 
@@ -111,6 +112,37 @@ def test_settled_transient_spice_matches_analytical_murata_lc_anchor():
     assert abs(sp["svr_recovery_db"] - 40.0) < 1.5
     assert (DOM / "deep" / "headroom" / "headroom_bench.cir").is_file()
     assert (DOM / "deep" / "headroom" / "headroom_bench.asc").is_file()
+
+
+def test_headroom_bench_topology_and_mpns_match_live_kicad():
+    """Verify headroom_bench.{cir,asc} pin-net topology & fitted MPNs (C96 feed-forward, C103 DNP, U19 1.1 MHz, U22 DFN8)."""
+    nl = NL.read()
+    NL.assert_spice_topology(
+        nl,
+        parts={
+            "U19": {"mpn": "LMR51420YFDDCR", "fp": "SOT23_6"},
+            "U22": {"mpn": "LD39200DPUR", "fp_contains": "DFN-8"},
+            "FB13": {"mpn": "BLM18PG181SN1D"},
+            "C96": {"value": "470n"},
+            "C100": {"value": "10u"},
+            "C103": {"value": "DNP"},
+            "C162": {"value": "10u"},
+            "C108": {"value": "100n"},
+        },
+        connections={
+            "U22": {"1": "/5V", "3": "Net-(U22-ADJ)", "6": "/power/5V6"},
+            "R43": {"/5V", "Net-(U22-ADJ)"},
+            "R44": {"Net-(U22-ADJ)", "GND"},
+            "C96": {"/5V", "Net-(U22-ADJ)"},  # feed-forward across R43, NOT shunt to GND
+            "C100": {"/5V", "GND"},
+            "FB13": {"/5V", "/mixer/5VF"},
+            "C162": {"/mixer/5VF", "GND"},
+            "C108": {"/mixer/5VF", "GND"},
+        },
+        cir_path=DOM / "deep" / "headroom" / "headroom_bench.cir",
+        asc_path=DOM / "deep" / "headroom" / "headroom_bench.asc",
+        optional_in_deck={"U19", "R43", "R44", "C96", "C108"},  # behavioral .cir collapses R43/R44/C96 into VTARG & 7x100n into C_U29_HF
+    )
 
 
 @pytest.mark.sim

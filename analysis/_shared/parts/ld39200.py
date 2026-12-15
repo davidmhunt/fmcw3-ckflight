@@ -35,8 +35,8 @@ VDO_ADJ_2A_2V5_TYP_V = c("ld39200_vdo_adj_2a_2v5_typ_v", 0.135, SHEET, 6, "Table
 VDO_ADJ_2A_5V3_TYP_V = c("ld39200_vdo_adj_2a_5v3_typ_v", 0.110, SHEET, 6, "Table 5 VDROP typ at VIN=5.3 V, IOUT=2 A (-40..125 C)")
 VDO_FIXED_2A_TYP_V = c("ld39200_vdo_fixed_2a_typ_v", 0.130, SHEET, 7, "Table 6 VDROP typ at VOUT=3.3 V, IOUT=2 A (-40..125 C)")
 VDO_MAX_V = c("ld39200_vdo_max_v", 0.250, SHEET, 6, "Table 5 (p6) & Table 6 (p7) VDROP max at 2 A over -40..125 C")
-VDO_FIG9_1A_125C_TYP_V = c("ld39200_vdo_fig9_1a_125c_typ_v", 0.085, SHEET, 11, "Fig. 9 Dropout vs. temperature (VIN=2.5 V, IOUT=1 A): 85 mV typ at 125 C")
-VDO_FIG10_2A_125C_TYP_V = c("ld39200_vdo_fig10_2a_125c_typ_v", 0.171, SHEET, 11, "Fig. 10 Dropout vs. temperature (VIN=2.5 V, IOUT=2 A): 171 mV typ at 125 C")
+VDO_FIG9_1A_125C_TYP_V = c("ld39200_vdo_fig9_1a_125c_typ_v", 0.085, SHEET, 11, "Fig. 9 Dropout vs. temperature (VIN=2.5 V, IOUT=1 A): 85 mV typ at 125 C", source_kind="curve")
+VDO_FIG10_2A_125C_TYP_V = c("ld39200_vdo_fig10_2a_125c_typ_v", 0.171, SHEET, 11, "Fig. 10 Dropout vs. temperature (VIN=2.5 V, IOUT=2 A): 171 mV typ at 125 C", source_kind="curve")
 
 ACCURACY_MIN_HEADROOM_V = c("ld39200_accuracy_min_headroom_v", 1.0, SHEET, 6, "Tables 5 & 6 test condition: VIN = VOUT + 1.0 V")
 SVR_500KHZ_DB = c("ld39200_svr_500khz_db", 50.0, SHEET, 6, "Table 5 SVR typ at f=500 kHz, VIN=VOUT+0.5 V, COUT=10 uF")

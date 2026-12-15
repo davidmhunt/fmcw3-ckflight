@@ -55,8 +55,6 @@ def evaluate(
     *,
     amb_min_c: float,
     amb_max_c: float,
-    thermal_tbl: dict[str, Any],
-    thermal_is_ph: bool,
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """Evaluate all 7 LDO rails and headroom rows. Returns `(ldo_rails, headroom_list)`."""
     ldo_rails: dict[str, dict[str, Any]] = {}
@@ -68,23 +66,20 @@ def evaluate(
         up_rail = upstream_rails[ldo["upstream"]]
         cases_out: dict[str, Any] = {}
         divider_info = None
-        uses_thermal = False
 
         if ldo["fixed_v"] is not None:
             vnom = float(ldo["fixed_v"])
             tol = LD.VOUT_FIXED_TOL_TEMP if fam == "ld39200" else LP.VOUT_TOL_TEMP
             for cname in ALL_CASES:
                 if cname == "typ":
-                    cases_out[cname] = {"nom": round(vnom, 6), "min": round(vnom, 6), "max": round(vnom, 6), "clamped_parts": []}
+                    cases_out[cname] = {"nom": round(vnom, 6), "min": round(vnom, 6), "max": round(vnom, 6)}
                 else:
                     cases_out[cname] = {
                         "nom": round(vnom, 6),
                         "min": round(vnom * (1.0 - tol), 6),
                         "max": round(vnom * (1.0 + tol), 6),
-                        "clamped_parts": [],
                     }
         else:
-            uses_thermal = True
             rt_ref, rb_ref = find_divider(nl, ldo["fb_net"], ldo["vout_net"])
             rt_nom, rb_nom = nl.r(rt_ref), nl.r(rb_ref)
             divider_info = {"r_top": rt_ref, "r_top_ohm": rt_nom, "r_bot": rb_ref, "r_bot_ohm": rb_nom}
@@ -109,7 +104,6 @@ def evaluate(
                     ifb_typ=ifb_typ,
                     ifb_hi=ifb_hi,
                     case=cname,
-                    thermal_tbl=thermal_tbl,
                     amb_min_c=amb_min_c,
                     amb_max_c=amb_max_c,
                 )
@@ -136,12 +130,11 @@ def evaluate(
 
         hw_hr = hr_cases[HEADLINE_CASE]
         acc_met = (up_rail["cases"][HEADLINE_CASE]["min"] - half_rip) >= (cases_out["typ"]["nom"] + acc_req)
-        clamped_hw = cases_out[HEADLINE_CASE]["clamped_parts"]
         val_parts = [f"accuracy spec requires VIN >= VOUT + {acc_req:.1f} V ({'met' if acc_met else 'NOT met at worst corner'})"]
         if fam == "ld39200" and not ldo["fixed_v"]:
             val_parts.append("I_ADJ=100 nA is typical-only (no max in ST DS10079 Table 5)")
-        if clamped_hw:
-            val_parts.append(f"{', '.join(clamped_hw)} clamped at 155 C rating")
+        if ldo["fixed_v"] is None:
+            val_parts.append("divider TCR evaluated over 0..155 C rated_bound (thermal/ verifies T_local <= rating)")
 
         ldo_rails[ldo["rail"]] = {
             "rail": ldo["rail"],
@@ -151,15 +144,13 @@ def evaluate(
             "topology": "ldo_fixed" if ldo["fixed_v"] is not None else "ldo_adj",
             "upstream": ldo["upstream"],
             "divider": divider_info,
-            "uses_thermal_handover": uses_thermal,
-            "placeholder": bool(uses_thermal and thermal_is_ph),
+            "placeholder": False,
             "ripple_pp_v": 0.0,
             "cases": cases_out,
             "accuracy_headroom_met": acc_met,
             "validity_range": "; ".join(val_parts),
         }
 
-        hr_uses_thermal = bool(uses_thermal or up_rail["uses_thermal_handover"])
         m_v = hw_hr["margin_v"]
         m_rel = 100.0 * m_v / hw_hr["req_vin_v"]
         hr_status = "Gap" if m_v < 0 else ("Marginal" if m_rel < 10.0 else "Meets")
@@ -186,13 +177,13 @@ def evaluate(
             "margin_rel_pct": round(m_rel, 2),
             "margin_curve_125c_mv": round(hw_hr["margin_curve_125c_v"] * 1000.0, 1) if hw_hr["margin_curve_125c_v"] is not None else None,
             "dropout_vout_v": hw_hr["dropout_vout_v"],
-            "corner": f"local_worst ({ldo['upstream']} min, {ldo['rail']} max, Vdo max {vdo_max*1000:.0f} mV)",
+            "corner": f"{HEADLINE_CASE} ({ldo['upstream']} min, {ldo['rail']} max, Vdo max {vdo_max*1000:.0f} mV)",
             "validity_range": f"Rated-load max dropout ({vdo_max*1000:.0f} mV); {'VIN >= VOUT + 1 V met' if acc_met else 'VIN < VOUT + 1 V accuracy window'}",
             "status": hr_status,
             "needs_depth": hr_needs_depth,
             "finding": "P10" if hr_needs_depth else None,
-            "uses_handover": ["thermal.local_temperature"] if hr_uses_thermal else [],
-            "placeholder": bool(hr_uses_thermal and thermal_is_ph),
+            "uses_handover": [],
+            "placeholder": False,
             "cases": hr_cases,
         })
 

@@ -24,6 +24,7 @@ LIVE_DOCS = [
     ROOT / "checks" / "README.md",
     ROOT / "reports" / "README.md",
     ROOT / "docs" / "findings.md",
+    ROOT / "docs" / "analysis-rubric.md",
     ROOT / "docs" / "cardkit.md",
     ROOT / "docs" / "design-review-decks.md",
     ROOT / "docs" / "requirements.md",
@@ -73,6 +74,7 @@ OPERATIONAL_DOCS = [
     ROOT / "parts" / "reports" / "availability" / "README.md",
     ROOT / "reports" / "README.md",
     ROOT / "docs" / "cardkit.md",
+    ROOT / "docs" / "analysis-rubric.md",
     ROOT / "docs" / "findings.md",
     ROOT / "docs" / "requirements.md",
 ]

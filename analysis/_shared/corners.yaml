@@ -24,6 +24,12 @@ passives:
   divider_resistor_t_max_c: 155.0
   divider_resistor_source: "dk-0402wgf6802tce (p2, p5, p6)"
 
+thermal:
+  h_still_w_m2k: 10.0         # Primary Breadth convection baseline (open-bench still air, PLAN.md §7)
+  h_vented_w_m2k: 20.0        # Sensitivity convection baseline (vented/forced enclosure, PLAN.md §7)
+  fpga_tj_max_c: 100.0        # XC7A100T rated junction temperature bound (DS181 p3, Rule 5 Option A)
+  source: "PLAN.md §7 declared Breadth thermal convection baseline (user reviews housing & airflow before brd-02)"
+
 cases:
   - id: typ
     label: "Typical (25 C, nominal 12 V, nominal parts)"
@@ -31,17 +37,11 @@ cases:
   - id: ambient
     label: "Ambient worst (0..70 C, 12 V +-5 %, part tol + TCR)"
     description: "Worst-case sign combination over Vref/Vout tolerance, +-1% dividers, +-100 ppm/C TCR across 0..70 C, 11.4..12.6 V input, and max bead drops."
-  - id: local_typ
-    label: "Local-temp typical board (0..T_local_typ_max)"
-    description: "Same electrical tolerances with divider temperatures extended to predicted typical-board local maxima (from handover/thermal.yaml)."
-  - id: local_worst
-    label: "Local-temp worst board (0..min(T_local_max, 155 C))"
-    description: "Headline corner: divider temperatures extended to worst-board local maxima clamped at 155 C resistor rating (parts over rating are thermal findings, not electrical corners)."
+  - id: rated_bound
+    label: "Component-rating bound (0..155 C resistor rating, 12 V +-5 %, part tol + TCR)"
+    description: "Headline power corner (Rule 5 Option A): divider/passive TCR evaluated across 0..155 C component rating bound independent of thermal.yaml; thermal/ (brd-02) asserts FPGA Tj <= 100 C and every BOM part stays within its rated temperature."
 
 placeholders:
-  - name: "thermal.local_temperature"
-    file: "analysis/_shared/handover/thermal.yaml"
-    reason: "Seeded from frozen pre-reset thermal model until brd-02 (analysis/thermal/) publishes."
   - name: "fb4_dcr_max_ohm"
     value: 0.0
     finding: "T3"

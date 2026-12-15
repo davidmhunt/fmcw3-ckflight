@@ -30,24 +30,14 @@ if str(ROOT / "tools") not in sys.path:
 
 import analyze as AN  # noqa: E402
 import handover as HO  # noqa: E402
+import yaml  # noqa: E402
+
 ANALYSIS = ROOT / "analysis"
 TOOLS = ROOT / "tools"
 PARTS_REPORTS = ROOT / "parts" / "reports"
 TESTS = ROOT / "tests"
 
-DOMAINS = (
-    "power",
-    "thermal",
-    "sequencing",
-    "rf_chain",
-    "if_adc",
-    "supply_noise",
-    "layout",
-    "clocks",
-    "digital_io",
-    "spurs",
-    "system",
-)
+DOMAINS = HO.DOMAINS
 
 FORBIDDEN_DOMAIN_FILES = ("writeup.md", "deck.yaml", "deck_gen.py", "review.yaml")
 FORBIDDEN_DOMAIN_IMPORTS = {"build_report", "deckkit", "deck_template"}
@@ -245,10 +235,78 @@ def test_rule4_populated_domains_are_fresh():
     assert errs == [], "Stale analysis domains (Rule 4):\n" + "\n".join(errs)
 
 
+def _freshness_input_paths(dom_dir: Path) -> list[str]:
+    """Resolve `inputs:` entries in `analysis/<dom>/freshness.yaml` to repo-relative POSIX strings."""
+    fyaml = dom_dir / "freshness.yaml"
+    if not fyaml.is_file():
+        return []
+    cfg = yaml.safe_load(fyaml.read_text()) or {}
+    out: list[str] = []
+    for pat in cfg.get("inputs", []) or []:
+        matches = list(dom_dir.glob(pat))
+        if not matches:
+            cand = (dom_dir / pat).resolve()
+            matches = [cand]
+        for m in matches:
+            try:
+                out.append(m.resolve().relative_to(ROOT.resolve()).as_posix())
+            except ValueError:
+                out.append(m.resolve().as_posix())
+    return out
+
+
+def test_rule4_freshness_input_coverage_guards():
+    """Rule 4: domains reading PCB geometry (`board`), `parts/out/`, or `spec/firmware/` must hash them in freshness.yaml."""
+    violations: list[str] = []
+    for dom in AN.populated_domains():
+        dom_dir = ANALYSIS / dom
+        reads_board = False
+        reads_parts_out = False
+        reads_firmware = False
+        for py in _iter_py(dom_dir):
+            if "tests" in py.relative_to(dom_dir).parts:
+                continue
+            tree = ast.parse(py.read_text(), filename=str(py))
+            for mod in _ast_imports(tree):
+                if mod == "analysis._shared.board" or mod.endswith(".board"):
+                    reads_board = True
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module == "analysis._shared":
+                    if any(a.name == "board" for a in node.names):
+                        reads_board = True
+            for lit in _ast_string_literals(tree):
+                if "parts/out/" in lit or lit.rstrip("/") == "parts/out":
+                    reads_parts_out = True
+                if "spec/firmware/" in lit or lit.rstrip("/") == "spec/firmware":
+                    reads_firmware = True
+        inputs = _freshness_input_paths(dom_dir)
+        if reads_board and "kicad/fmcw3.kicad_pcb" not in inputs:
+            violations.append(f"analysis/{dom}: imports board.py but freshness.yaml inputs: omits kicad/fmcw3.kicad_pcb")
+        if reads_parts_out and not any(p.startswith("parts/out/") for p in inputs):
+            violations.append(f"analysis/{dom}: reads parts/out/ but freshness.yaml inputs: omits consumed parts/out/* file(s)")
+        if reads_firmware and not any(p.startswith("spec/firmware/") for p in inputs):
+            violations.append(f"analysis/{dom}: reads spec/firmware/ but freshness.yaml inputs: omits spec/firmware/*")
+    assert violations == [], "Rule 4 freshness input-coverage violations:\n" + "\n".join(violations)
+
+
+def test_rule6_populated_domains_have_set_smoke_test():
+    """Step 3 CLI smoke guard: every populated domain with run.py/survey.py has a `--set` smoke test in tests/."""
+    violations: list[str] = []
+    for dom in AN.populated_domains():
+        dom_dir = ANALYSIS / dom
+        if not ((dom_dir / "run.py").is_file() or (dom_dir / "survey.py").is_file()):
+            continue
+        tfiles = sorted((dom_dir / "tests").glob("test_*.py")) if (dom_dir / "tests").is_dir() else []
+        if not any("--set" in tf.read_text() for tf in tfiles):
+            violations.append(f"analysis/{dom}/tests/: missing a `--set` what-if CLI smoke test")
+    assert violations == [], "CLI smoke violations:\n" + "\n".join(violations)
+
+
 def test_rule8_deep_structure_valid():
+    """Rule 8 structural check (stage-aware: `--breadth-only` is enforced by Step 4 directive gates, not global pytest)."""
     errs: list[str] = []
     for dom in AN.populated_domains():
-        errs.extend(AN.check_deep_rule8(dom, breadth_only=True))
+        errs.extend(AN.check_deep_rule8(dom, breadth_only=False))
     assert errs == [], "Deep-dive structure errors (Rule 8):\n" + "\n".join(errs)
 
 

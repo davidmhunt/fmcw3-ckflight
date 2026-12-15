@@ -29,10 +29,10 @@ transients (`P4`/`P22`), full load currents & dissipation table, passive ratings
 
 ## Cross-Domain Hand-Overs
 
-- **Consumes:** `analysis/_shared/handover/thermal.yaml` (`thermal.local_temperature`, currently
-  `placeholder: true` until Step 4 `brd-02` publishes).
+- **Consumes:** None (Wave 1 root domain under Rule 5 Option A: evaluates divider/passive TCR over
+  `ambient` `0..70 °C` and fixed `rated_bound` `0..155 °C` without consuming `thermal.yaml`).
 - **Publishes:** `analysis/_shared/handover/power.yaml` (`rail_setpoints`, `rail_voltage_at_pin`,
-  `ldo_headroom` — tagged `placeholder: true` by Rule 3 propagation).
+  `ldo_headroom` — published non-placeholder in one pass).
 
 ## Commands
 

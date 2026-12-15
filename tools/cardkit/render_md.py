@@ -309,7 +309,7 @@ def render_md(bundle: dict, out_path: Path) -> Path:
             if c["changes"]:
                 out += ["", f"**What would change it:** {c['changes']}", ""]
 
-        if c["findings"] or c["deep"] or c["no_follow"]:
+        if c["findings"] or c["deep"] or c["no_follow"] or c.get("row_no_follow"):
             out += ["### Related Findings", ""]
             for f in c["findings"]:
                 out.append(f"- **{f['id']}**: {f['what']}")
@@ -317,6 +317,8 @@ def render_md(bundle: dict, out_path: Path) -> Path:
                 out.append(f"- Deep dive: `{c['deep']}`")
             if c["no_follow"]:
                 out.append(f"- {c['no_follow']}")
+            for rid, nf_txt in (c.get("row_no_follow") or {}).items():
+                out.append(f"- **{short_labels.get(rid, rid)}** *(no follow)*: {nf_txt}")
             out.append("")
 
     if bundle["conclusions"]:

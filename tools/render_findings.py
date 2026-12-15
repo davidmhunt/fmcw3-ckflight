@@ -10,6 +10,7 @@ format of the data and that docs/findings.md is this render.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -28,7 +29,17 @@ HEADS = ("ID", "Board", "Sev", "What", "Evidence", "Answered by", "Options", "St
 DECISION_KEYS = ("question", "recommendation", "gate")
 PROPOSED_CHANGE_KEYS = ("area", "change", "effect", "cost", "owner", "gate")
 OPTIONAL = {"decision": DECISION_KEYS, "proposed_change": PROPOSED_CHANGE_KEYS}
+# Step 5 Depth-backlog ranking & Order-Gate disposition optional fields (PLAN.md §3, §5 Step 3/5)
+DISPOSITIONS = ("accept_risk", "verify_on_bringup", "deferred_post_rev1")
+RANKING_AND_DISPOSITION_FIELDS = (
+    "reversible_after_order",
+    "blocked_by",
+    "fix_cost",
+    "disposition",
+    "disposition_rationale",
+)
 STATUSES = ("open", "confirmed", "corrected", "closed")
+LEGACY_TEMPLATE_RE = re.compile(r"\{data:\s*analysis/\d\d_[^}]+\}")
 
 INTRO = """# Findings register
 
@@ -69,27 +80,88 @@ def load(path: Path = REGISTER) -> list[dict]:
 
 
 def optional_problems(findings: list[dict]) -> list[str]:
-    """Problems of the optional `decision` / `proposed_change` fields (empty when they are well formed)."""
+    """Validate optional fields: `decision`, `proposed_change`, Step 5 ranking metadata, and Order-Gate `disposition`."""
     ids = {f["id"] for f in findings}
+    allowed = set(FIELDS) | set(OPTIONAL) | set(RANKING_AND_DISPOSITION_FIELDS)
     bad = []
     for f in findings:
-        extra = set(f) - set(FIELDS) - set(OPTIONAL)
+        fid = f["id"]
+        extra = set(f) - allowed
         if extra:
-            bad.append(f"{f['id']}: unknown field(s) {sorted(extra)}")
+            bad.append(f"{fid}: unknown field(s) {sorted(extra)}")
         for name, keys in OPTIONAL.items():
             if name not in f:
                 continue
             v = f[name]
             if not isinstance(v, dict):
-                bad.append(f"{f['id']}.{name}: not a mapping")
+                bad.append(f"{fid}.{name}: not a mapping")
             elif set(v) == {"see"}:
                 tgt = v["see"]
-                if tgt not in ids or tgt == f["id"] or not isinstance(next(g for g in findings if g["id"] == tgt).get(name), dict) \
+                if tgt not in ids or tgt == fid or not isinstance(next(g for g in findings if g["id"] == tgt).get(name), dict) \
                         or "see" in next(g for g in findings if g["id"] == tgt)[name]:
-                    bad.append(f"{f['id']}.{name}: see {tgt} does not point to an entry that holds the text")
+                    bad.append(f"{fid}.{name}: see {tgt} does not point to an entry that holds the text")
             elif set(v) != set(keys) or not all(str(v[k]).strip() for k in keys):
-                bad.append(f"{f['id']}.{name}: keys must be exactly {list(keys)} (or only `see`), none empty")
+                bad.append(f"{fid}.{name}: keys must be exactly {list(keys)} (or only `see`), none empty")
+        if "reversible_after_order" in f and not isinstance(f["reversible_after_order"], bool):
+            bad.append(f"{fid}.reversible_after_order: must be a boolean")
+        if "blocked_by" in f:
+            bb = f["blocked_by"]
+            if not isinstance(bb, list) or not all(isinstance(x, str) and x.strip() for x in bb):
+                bad.append(f"{fid}.blocked_by: must be a list of non-empty strings (finding IDs or decision/directive tags)")
+        if "fix_cost" in f:
+            if not isinstance(f["fix_cost"], str) or not f["fix_cost"].strip():
+                bad.append(f"{fid}.fix_cost: must be a non-empty string")
+        if "disposition" in f:
+            disp = f["disposition"]
+            if isinstance(disp, dict):
+                kind = disp.get("kind") or disp.get("value")
+                rat = disp.get("rationale")
+                if kind not in DISPOSITIONS:
+                    bad.append(f"{fid}.disposition: kind {kind!r} must be one of {DISPOSITIONS}")
+                if not isinstance(rat, str) or not rat.strip():
+                    bad.append(f"{fid}.disposition.rationale: must be a non-empty string")
+            elif disp not in DISPOSITIONS:
+                bad.append(f"{fid}.disposition: {disp!r} must be one of {DISPOSITIONS}")
+        if "disposition_rationale" in f:
+            if not isinstance(f["disposition_rationale"], str) or not f["disposition_rationale"].strip():
+                bad.append(f"{fid}.disposition_rationale: must be a non-empty string")
     return bad
+
+
+def check_order_gate(findings: list[dict], *, resolved_by_change_list: set[str] | list[str] = ()) -> list[str]:
+    """Enforce PLAN.md Step 5 Order Gate: zero un-dispositioned non-closed findings not resolved by Change List #1."""
+    resolved = set(resolved_by_change_list)
+    bad: list[str] = []
+    for f in findings:
+        if f.get("board") == "1-RX":
+            continue
+        if f.get("status") == "closed" or f["id"] in resolved:
+            continue
+        disp = f.get("disposition")
+        if not disp:
+            bad.append(
+                f"{f['id']} (status={f.get('status')}): non-closed finding not resolved by Change List #1 "
+                f"requires an explicit disposition ({', '.join(DISPOSITIONS)}) with rationale"
+            )
+        elif isinstance(disp, str) and not str(f.get("disposition_rationale", "")).strip():
+            bad.append(f"{f['id']}: disposition {disp!r} requires a non-empty disposition_rationale")
+    return bad
+
+
+def legacy_template_paths(findings: list[dict]) -> list[tuple[str, str, str]]:
+    """Return `[(finding_id, field_path, match), ...]` for legacy `{data: analysis/NN_...}` paths to migrate in Step 4."""
+    hits: list[tuple[str, str, str]] = []
+    for f in findings:
+        fid = f["id"]
+        for opt in ("decision", "proposed_change"):
+            blk = f.get(opt)
+            if not isinstance(blk, dict):
+                continue
+            for k, v in blk.items():
+                if isinstance(v, str):
+                    for m in LEGACY_TEMPLATE_RE.finditer(v):
+                        hits.append((fid, f"{opt}.{k}", m.group(0)))
+    return hits
 
 
 def _cell(s) -> str:
@@ -108,7 +180,22 @@ def render(findings: list[dict]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    text = render(load())
+    findings = load()
+    if "--list-legacy-paths" in argv:
+        hits = legacy_template_paths(findings)
+        for fid, field_path, match in hits:
+            print(f"{fid} ({field_path}): {match}")
+        print(f"{len(hits)} legacy analysis/NN_ template path(s) flagged for Step 4 migration")
+        return 0
+    if "--check-order-gate" in argv:
+        probs = optional_problems(findings) + check_order_gate(findings)
+        if probs:
+            for p in probs:
+                print(f"[findings order-gate] {p}", file=sys.stderr)
+            return 1
+        print("[findings order-gate] OK (zero un-dispositioned non-closed findings)")
+        return 0
+    text = render(findings)
     if "--check" in argv:
         ok = OUT.is_file() and OUT.read_text() == text
         print("docs/findings.md is current" if ok else "docs/findings.md is missing or stale: run render_findings.py")

@@ -165,6 +165,85 @@ def read(sch=SCH):
     return nl
 
 
+def verify_spice_topology(
+    nl: Netlist,
+    *,
+    parts: dict[str, dict[str, str]] | None = None,
+    connections: dict[str, dict[str, str] | set[str] | list[str] | tuple[str, ...]] | None = None,
+    cir_path: pathlib.Path | None = None,
+    asc_path: pathlib.Path | None = None,
+    optional_in_deck: set[str] | None = None,
+) -> list[str]:
+    """Verify SPICE deck assumptions (fitted MPN/footprint/value & pin-net topology) against live `kicad/`.
+
+    Returns a list of mismatch strings (empty == exact match).
+    - `parts`: `{ref: {mpn?, mpn_prefix?, mpn_contains?, fp?, fp_contains?, value?}}`
+    - `connections`: `{ref: {pin: expected_net}}` or `{ref: {net_a, net_b}}` (exact set of connected nets)
+    - `cir_path` / `asc_path`: checks that every non-DNP declared board `ref` (unless in `optional_in_deck`)
+      appears as an identifier token in the committed `.cir` / `.asc` file.
+    """
+    errs: list[str] = []
+    opt = set(optional_in_deck or ())
+    checked_refs: set[str] = set()
+
+    for ref, spec in (parts or {}).items():
+        if ref not in nl.comps:
+            errs.append(f"part {ref}: missing from live kicad/ netlist")
+            continue
+        comp = nl.comps[ref]
+        if comp["value"].upper() != "DNP":
+            checked_refs.add(ref)
+        if "mpn" in spec and comp["mpn"] != spec["mpn"]:
+            errs.append(f"part {ref}: expected MPN {spec['mpn']!r}, live kicad/ has {comp['mpn']!r}")
+        if "mpn_prefix" in spec and not comp["mpn"].startswith(spec["mpn_prefix"]):
+            errs.append(f"part {ref}: expected MPN prefix {spec['mpn_prefix']!r}, live kicad/ has {comp['mpn']!r}")
+        if "mpn_contains" in spec and spec["mpn_contains"] not in comp["mpn"]:
+            errs.append(f"part {ref}: expected MPN containing {spec['mpn_contains']!r}, live kicad/ has {comp['mpn']!r}")
+        if "fp" in spec and comp["fp"] != spec["fp"]:
+            errs.append(f"part {ref}: expected footprint {spec['fp']!r}, live kicad/ has {comp['fp']!r}")
+        if "fp_contains" in spec and spec["fp_contains"] not in comp["fp"]:
+            errs.append(f"part {ref}: expected footprint containing {spec['fp_contains']!r}, live kicad/ has {comp['fp']!r}")
+        if "value" in spec and comp["value"] != spec["value"]:
+            errs.append(f"part {ref}: expected value {spec['value']!r}, live kicad/ has {comp['value']!r}")
+
+    for ref, conn in (connections or {}).items():
+        if ref not in nl.byref:
+            errs.append(f"topology {ref}: missing from live kicad/ netlist")
+            continue
+        if nl.comps.get(ref, {}).get("value", "").upper() != "DNP":
+            checked_refs.add(ref)
+        actual_pins = nl.byref[ref]
+        if isinstance(conn, dict):
+            for pin, expected_net in conn.items():
+                got = actual_pins.get(str(pin))
+                if got != expected_net:
+                    errs.append(f"topology {ref} pin {pin}: expected net {expected_net!r}, live kicad/ has {got!r}")
+        else:
+            exp_nets = set(conn)
+            got_nets = set(actual_pins.values())
+            if got_nets != exp_nets:
+                errs.append(f"topology {ref}: expected nets {sorted(exp_nets)}, live kicad/ has {sorted(got_nets)}")
+
+    for label, fpath in (("cir", cir_path), ("asc", asc_path)):
+        if fpath is None:
+            continue
+        p = pathlib.Path(fpath)
+        if not p.is_file():
+            errs.append(f"{label} file missing: {p}")
+            continue
+        text = p.read_text()
+        for ref in sorted(checked_refs - opt):
+            if not re.search(rf"(?<![A-Za-z0-9]){re.escape(ref)}(?![A-Za-z0-9])", text):
+                errs.append(f"{label} ({p.name}): board part {ref} not found in committed deck")
+    return errs
+
+
+def assert_spice_topology(nl: Netlist, **kwargs) -> None:
+    """Assert `verify_spice_topology(nl, **kwargs)` returns zero errors."""
+    errs = verify_spice_topology(nl, **kwargs)
+    assert errs == [], "SPICE-vs-KiCad topology/MPN mismatch:\n" + "\n".join(f"  - {e}" for e in errs)
+
+
 if __name__ == "__main__":
     nl = read()
     print(f"{len(nl.comps)} parts, {len(nl.nets)} nets from {SCH.relative_to(ROOT)}")

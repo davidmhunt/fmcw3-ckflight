@@ -28,7 +28,7 @@ VOUT_TOL_TEMP = c("lp5907_vout_tol_temp", 0.02, SHEET, 5, "Sec. 5.5 EC dVOUT +-2
 
 VDO_100MA_TYP_V = c("lp5907_vdo_100ma_typ_v", 0.050, SHEET, 5, "Sec. 5.5 EC VDO typ at 100 mA (no max)")
 VDO_SOT23_250MA_MAX_V = c("lp5907_vdo_sot23_250ma_max_v", 0.250, SHEET, 5, "Sec. 5.5 EC VDO max at 250 mA for SOT-23/X2SON (no typ listed)")
-VDO_FIG518_250MA_25C_V = c("lp5907_vdo_fig518_250ma_25c_v", 0.128, SHEET, 9, "Fig. 5-18 Dropout vs Load Current at VOUT=2.8 V, TA=25 C (no temp curve)")
+VDO_FIG518_250MA_25C_V = c("lp5907_vdo_fig518_250ma_25c_v", 0.128, SHEET, 9, "Fig. 5-18 Dropout vs Load Current at VOUT=2.8 V, TA=25 C (no temp curve)", source_kind="curve")
 
 ACCURACY_MIN_HEADROOM_V = c("lp5907_accuracy_min_headroom_v", 1.0, SHEET, 5, "Sec. 5.5 EC accuracy test condition VIN=(VOUT+1 V)..5.5 V")
 TA_REC_MAX_C = c("lp5907_ta_rec_max_c", 85.0, SHEET, 4, "Sec. 5.3 Rec Op TA max")

@@ -89,10 +89,10 @@ def draw_power_tree(data: dict[str, Any], out_png: pathlib.Path) -> None:
     ax.set_xlim(-0.15, 10.15)
     ax.set_ylim(-0.22, 6.28)
     ax.axis("off")
-    ax.set_title("2-RX Power Distribution Tree (from live kicad/ netlist, local_worst range)", fontsize=10.5, fontweight="bold", color=NAVY, pad=8)
+    ax.set_title("2-RX Power Distribution Tree (from live kicad/ netlist, rated_bound range)", fontsize=10.5, fontweight="bold", color=NAVY, pad=8)
 
     # Column 1: 12V input
-    r12 = rails["12V"]["cases"]["local_worst"]
+    r12 = rails["12V"]["cases"]["rated_bound"]
     _box(ax, 0.2, 2.55, 1.75, 1.1, "12V Input (FB11)", f"{r12['min']:.2f}..{r12['max']:.2f} V", fc="#E8EEF8", ec=NAVY, lw=1.6)
 
     # Column 2: 3 bucks + U21 direct
@@ -103,7 +103,7 @@ def draw_power_tree(data: dict[str, Any], out_png: pathlib.Path) -> None:
         ("10V", 0.20, "U21 LDO (direct)"),
     ]
     for rname, y, lbl in col2:
-        c = rails[rname]["cases"]["local_worst"]
+        c = rails[rname]["cases"]["rated_bound"]
         div = rails[rname].get("divider")
         dtxt = f" | {div['r_top']}/{div['r_bot']}" if div else ""
         _box(ax, 2.7, y, 2.35, 0.92, f"{rname}: {lbl}", f"{c['min']:.3f}..{c['max']:.3f} V{dtxt}", fc="#F0F5FC", ec=BLUE)
@@ -132,7 +132,7 @@ def draw_power_tree(data: dict[str, Any], out_png: pathlib.Path) -> None:
     ]
     for rname, rkeys, y, desc, y_src in col3:
         st = _rail_status(rkeys)
-        c = rails[rname]["cases"]["local_worst"]
+        c = rails[rname]["cases"]["rated_bound"]
         _box(ax, 5.85, y, 3.95, 0.72, f"{rname}: {c['min']:.3f}..{c['max']:.3f} V", desc, fc=STATUS_BG[st], ec=STATUS_FG[st], tc=STATUS_FG[st])
         _arrow(ax, 5.07, y_src, 5.83, y + 0.36, color=STATUS_FG[st])
 
@@ -178,7 +178,7 @@ def draw_pin_topology(data: dict[str, Any], pin_ids: list[str], title: str, out_
         ri = rails[r]
         div = ri.get("divider")
         dtxt = f"{div['r_top']}/{div['r_bot']}" if div else ri["topology"].replace("_", " ")
-        c = ri["cases"]["local_worst"]
+        c = ri["cases"]["rated_bound"]
         _box(
             ax, 0.15, y_bot, 2.45, h,
             f"{ri['source']} -> {r}",

@@ -6,7 +6,7 @@ domains:
   handover: analysis/_shared/handover/power.yaml
   rows: 58
   flagged: 19
-  placeholder: true
+  placeholder: false
 - name: thermal
   stage: empty
   directive: brd-02
@@ -14,6 +14,7 @@ domains:
 - name: sequencing
   stage: empty
   directive: brd-03
+  handover: analysis/_shared/handover/sequencing.yaml
 - name: rf_chain
   stage: empty
   directive: brd-04
@@ -33,12 +34,18 @@ domains:
 - name: clocks
   stage: empty
   directive: brd-08
+  handover: analysis/_shared/handover/clocks.yaml
 - name: digital_io
   stage: empty
   directive: brd-09
+  handover: analysis/_shared/handover/digital_io.yaml
 - name: spurs
   stage: empty
   directive: brd-10
+  handover: analysis/_shared/handover/spurs.yaml
+- name: bringup
+  stage: empty
+  directive: brd-12
 - name: system
   stage: empty
   directive: brd-11

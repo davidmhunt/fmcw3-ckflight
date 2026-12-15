@@ -31,7 +31,7 @@ IFB_MAX_A = c("tps7a49_ifb_max_a", 100.0e-9, SHEET, 6, "Sec. 6.5 EC IFB max (-40
 
 VDO_150MA_TYP_V = c("tps7a49_vdo_150ma_typ_v", 0.333, SHEET, 6, "Sec. 6.5 EC VDO typ at 150 mA")
 VDO_150MA_MAX_V = c("tps7a49_vdo_150ma_max_v", 0.600, SHEET, 6, "Sec. 6.5 EC VDO max at 150 mA (-40..125 C)")
-VDO_FIG9_10MA_125C_TYP_V = c("tps7a49_vdo_fig9_10ma_125c_typ_v", 0.125, SHEET, 8, "Fig. 9 & Fig. 10 Dropout at IOUT=10 mA, TJ=125 C (~125 mV typ)")
+VDO_FIG9_10MA_125C_TYP_V = c("tps7a49_vdo_fig9_10ma_125c_typ_v", 0.125, SHEET, 8, "Fig. 9 & Fig. 10 Dropout at IOUT=10 mA, TJ=125 C (~125 mV typ)", source_kind="curve")
 
 ACCURACY_MIN_HEADROOM_V = c("tps7a49_accuracy_min_headroom_v", 1.0, SHEET, 6, "Sec. 6.5 EC overall accuracy requires VIN >= VOUT(nom) + 1 V")
 TJ_OP_MAX_C = c("tps7a49_tj_op_max_c", 125.0, SHEET, 5, "Sec. 6.3 Rec Op & Sec. 6.1 Abs Max TJ max (125 C)")

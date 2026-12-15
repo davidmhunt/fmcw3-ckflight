@@ -32,10 +32,8 @@ def evaluate(
     vin_max_v: float,
     amb_min_c: float,
     amb_max_c: float,
-    thermal_tbl: dict[str, Any],
-    thermal_is_ph: bool,
 ) -> dict[str, dict[str, Any]]:
-    """Evaluate all three LMR51420 buck rails across the 4 standard corner cases."""
+    """Evaluate all three LMR51420 buck rails across the 3 standard corner cases (Rule 5 Option A)."""
     out: dict[str, dict[str, Any]] = {}
     for b in BUCK_DEFS:
         rt_ref, rb_ref = find_divider(nl, b["fb_net"], b["vout_net"])
@@ -53,17 +51,13 @@ def evaluate(
                 ifb_typ=LMR.IFB_LKG_TYP_A,
                 ifb_hi=+LMR.IFB_LKG_MAX_A,
                 case=cname,
-                thermal_tbl=thermal_tbl,
                 amb_min_c=amb_min_c,
                 amb_max_c=amb_max_c,
             )
             for cname in ALL_CASES
         }
         rip = buck_ripple_pp_v(nl, b, vin_max_v, cases_out["typ"]["nom"])
-        clamped_hw = cases_out[HEADLINE_CASE]["clamped_parts"]
-        val_note = "LMR51420 Vfb +-1.5% (-40..150 C), IFB +-50 nA, divider +-1% +-100 ppm/C"
-        if clamped_hw:
-            val_note += f"; {', '.join(clamped_hw)} clamped at 155 C rating (thermal finding T1)"
+        val_note = "LMR51420 Vfb +-1.5% (-40..150 C), IFB +-50 nA, divider +-1% +-100 ppm/C over 0..155 C rated_bound (thermal/ verifies T_local <= rating)"
         out[b["rail"]] = {
             "rail": b["rail"],
             "net": b["vout_net"],
@@ -73,8 +67,7 @@ def evaluate(
             "upstream": "12V",
             "inductor": b["inductor"],
             "divider": {"r_top": rt_ref, "r_top_ohm": rt_nom, "r_bot": rb_ref, "r_bot_ohm": rb_nom},
-            "uses_thermal_handover": True,
-            "placeholder": thermal_is_ph,
+            "placeholder": False,
             "ripple_pp_v": round(rip, 6),
             "cases": cases_out,
             "validity_range": val_note,

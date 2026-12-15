@@ -1,7 +1,7 @@
 # Freshness manifest for analysis/power/ (PLAN.md Rules 2 & 4).
 # Lists every output written by this domain under `data:` (including its own hand-over power.yaml)
 # and every input that feeds the models under `inputs:` (including live schematics, specs, shared
-# constants, pure models/, views, diagrams, and consumed hand-over thermal.yaml).
+# constants, pure models/, views, and diagrams; Rule 5 Option A consumes no thermal.yaml).
 data:
   - sim/survey.json
   - sim/power_tree.cir
@@ -28,7 +28,6 @@ inputs:
   - ../_shared/sim/cache.py
   - ../_shared/sim/spice/runner.py
   - ../_shared/sim/spice/regulators_dc.lib
-  - ../_shared/handover/thermal.yaml
   - ../../datasheets/files/murata/blm18pg181sn1d.mod
   - ../../spec/targets.yaml
   - ../../spec/limits.yaml

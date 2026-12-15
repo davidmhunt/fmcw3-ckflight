@@ -36,7 +36,6 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 
-import handover as HO  # noqa: E402
 import limits as LIM  # noqa: E402
 import targets as TGT  # noqa: E402
 import whatif  # noqa: E402
@@ -117,7 +116,6 @@ def _buck_window(
     r_bot_ohm: float,
     tol: float,
     tcr_ppm: float,
-    thermal_tbl: dict[str, Any],
     amb_min_c: float,
     amb_max_c: float,
     vin_max_v: float,
@@ -135,7 +133,6 @@ def _buck_window(
         ifb_typ=LMR.IFB_LKG_TYP_A,
         ifb_hi=+LMR.IFB_LKG_MAX_A,
         case=HEADLINE_CASE,
-        thermal_tbl=thermal_tbl,
         amb_min_c=amb_min_c,
         amb_max_c=amb_max_c,
         r_tol=tol,
@@ -159,11 +156,10 @@ def _ldo_adj_window(
     r_bot_ohm: float,
     tol: float,
     tcr_ppm: float,
-    thermal_tbl: dict[str, Any],
     amb_min_c: float,
     amb_max_c: float,
 ) -> dict[str, float]:
-    """Compute adjustable LD39200 nominal/min/max output set point using exact per-resistor temps."""
+    """Compute adjustable LD39200 nominal/min/max output set point at the fixed `rated_bound` corner."""
     c = divider_vout_corners(
         vref_lo=LD.VADJ_TYP_V * (1.0 - LD.VADJ_TOL_TEMP),
         vref_typ=LD.VADJ_TYP_V,
@@ -176,7 +172,6 @@ def _ldo_adj_window(
         ifb_typ=0.0,
         ifb_hi=+LD.IADJ_TYP_A,
         case=HEADLINE_CASE,
-        thermal_tbl=thermal_tbl,
         amb_min_c=amb_min_c,
         amb_max_c=amb_max_c,
         r_tol=tol,
@@ -202,7 +197,6 @@ def _hr_status(margin_v: float, limit_v: float) -> str:
 
 def evaluate_options(
     nl: NL.Netlist,
-    thermal_tbl: dict[str, Any],
     *,
     vin_max_v: float,
     amb_min_c: float,
@@ -273,10 +267,10 @@ def evaluate_options(
 
     results: list[dict[str, Any]] = []
     for sp in specs:
-        b56 = _buck_window(nl, b56_def, "R36", "R37", sp["r36"], sp["r37"], sp["tol"], sp["tcr_ppm"], thermal_tbl, amb_min_c, amb_max_c, vin_max_v)
-        b38 = _buck_window(nl, b38_def, "R34", "R35", sp["r34"], sp["r35"], sp["tol"], sp["tcr_ppm"], thermal_tbl, amb_min_c, amb_max_c, vin_max_v)
-        l5 = _ldo_adj_window("R43", "R44", sp["r43"], sp["r44"], sp["tol"], sp["tcr_ppm"], thermal_tbl, amb_min_c, amb_max_c)
-        l3a = _ldo_adj_window("R47", "R48", sp["r47"], sp["r48"], sp["tol"], sp["tcr_ppm"], thermal_tbl, amb_min_c, amb_max_c)
+        b56 = _buck_window(nl, b56_def, "R36", "R37", sp["r36"], sp["r37"], sp["tol"], sp["tcr_ppm"], amb_min_c, amb_max_c, vin_max_v)
+        b38 = _buck_window(nl, b38_def, "R34", "R35", sp["r34"], sp["r35"], sp["tol"], sp["tcr_ppm"], amb_min_c, amb_max_c, vin_max_v)
+        l5 = _ldo_adj_window("R43", "R44", sp["r43"], sp["r44"], sp["tol"], sp["tcr_ppm"], amb_min_c, amb_max_c)
+        l3a = _ldo_adj_window("R47", "R48", sp["r47"], sp["r48"], sp["tol"], sp["tcr_ppm"], amb_min_c, amb_max_c)
 
         u22_lim = l5["max_v"] + LD.VDO_MAX_V
         u24_lim = l3a["max_v"] + LD.VDO_MAX_V
@@ -646,12 +640,11 @@ def compute(nl: NL.Netlist | None = None, *, write_files: bool = False) -> dict[
     """Run the P10 headroom deep dive: option trade study + cached transient `ngspice` simulation."""
     nl = nl or NL.read()
     lim = LIM.load()
-    thermal_tbl, thermal_meta = HO.get_quantity("thermal", "local_temperature")
     vin_max_v = float(lim["supply_max_v"]["value"])
     amb_min_c = float(lim["ambient_cold_c"]["value"])
     amb_max_c = float(lim["ambient_hot_c"]["value"])
 
-    options = evaluate_options(nl, thermal_tbl, vin_max_v=vin_max_v, amb_min_c=amb_min_c, amb_max_c=amb_max_c)
+    options = evaluate_options(nl, vin_max_v=vin_max_v, amb_min_c=amb_min_c, amb_max_c=amb_max_c)
     opt_a = next(o for o in options if o["id"] == "opt_a_as_built")
     opt_c = next(o for o in options if o["id"] == "opt_c_prec_recenter")
     opt_d = next(o for o in options if o["id"] == "opt_d_raise_bucks")
@@ -704,8 +697,16 @@ def compute(nl: NL.Netlist | None = None, *, write_files: bool = False) -> dict[
         c100_f=c100_f, c162_f=c162_f, c_hf_u29_f=c_hf_u29_f,
     )
     sigs = ["v_5v6", "v_5v", "v_u29"]
-    res_a = run_ngspice_tran(cir_a, sigs, cwd=HERE, cache_dir=CACHE_DIR, extra_files=[MURATA_MOD])
-    res_c = run_ngspice_tran(cir_c, sigs, cwd=HERE, cache_dir=CACHE_DIR, extra_files=[MURATA_MOD])
+    # Max RC/LC settling time constant of FB13 + C162||7x100n (~15.6 us); measurement starts at 140 us (>= 5 * max_tau_s)
+    max_tau_s = 15.6e-6
+    res_a = run_ngspice_tran(
+        cir_a, sigs, cwd=HERE, cache_dir=CACHE_DIR, extra_files=[MURATA_MOD],
+        settle_mode="ripple", settle_signals=["v_5v", "v_u29"], period_s=1.0 / RIPPLE_FREQ_HZ, max_tau_s=max_tau_s,
+    )
+    res_c = run_ngspice_tran(
+        cir_c, sigs, cwd=HERE, cache_dir=CACHE_DIR, extra_files=[MURATA_MOD],
+        settle_mode="ripple", settle_signals=["v_5v", "v_u29"], period_s=1.0 / RIPPLE_FREQ_HZ, max_tau_s=max_tau_s,
+    )
 
     st_in = _wave_stats(res_a["waveforms"]["v_5v6"])
     st_5v_a = _wave_stats(res_a["waveforms"]["v_5v"])
@@ -767,7 +768,6 @@ def compute(nl: NL.Netlist | None = None, *, write_files: bool = False) -> dict[
         "raised_by": ["u22_headroom", "u24_headroom", "u25_headroom"],
         "coupled_findings": ["P14", "P15"],
         "schematic_hash": NL.schematic_hash(),
-        "thermal_placeholder": bool(thermal_meta["is_placeholder"]),
         "recommended_option": opt_c["id"],
         "external_anchors": {
             "ds10079_svr_1mhz_typ_db": LD.SVR_1MHZ_DB,

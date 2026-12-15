@@ -22,7 +22,6 @@ def evaluate(
         "nom": round(vin_nom_v, 6),
         "min": round(vin_min_v - fb11_drop_max, 6),
         "max": round(vin_max_v, 6),
-        "clamped_parts": [],
     }
     return {
         "rail": "12V",
@@ -30,14 +29,12 @@ def evaluate(
         "source": "FB11",
         "mpn": nl.comps["FB11"]["mpn"],
         "topology": "input_bead",
-        "uses_thermal_handover": False,
         "placeholder": False,
         "ripple_pp_v": 0.0,
         "cases": {
-            "typ": {"nom": round(vin_nom_v, 6), "min": round(vin_nom_v, 6), "max": round(vin_nom_v, 6), "clamped_parts": []},
+            "typ": {"nom": round(vin_nom_v, 6), "min": round(vin_nom_v, 6), "max": round(vin_nom_v, 6)},
             "ambient": dict(wc_case),
-            "local_typ": dict(wc_case),
-            "local_worst": dict(wc_case),
+            "rated_bound": dict(wc_case),
         },
         "fb11_drop_max_v": round(fb11_drop_max, 6),
         "validity_range": f"REQ-06 {vin_min_v:.1f}..{vin_max_v:.1f} V at J1; FB11 drop uses {i12_max_a:.3f} A max placeholder (P12)",
