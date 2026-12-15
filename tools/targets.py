@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load and validate a named system target set from analysis/targets/NAME.yaml.
+"""Load and validate a named system target set from spec/targets.yaml (or spec/NAME.yaml).
 
 A set has two groups: `design` (required, printed first everywhere) and `performance`
 (optional extras, printed after: the user's own link-budget items, kept so older analyses still
@@ -32,7 +32,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import whatif  # noqa: E402
 
-TARGETS_DIR = Path(__file__).resolve().parent.parent / "analysis" / "targets"
+TARGETS_DIR = Path(__file__).resolve().parent.parent / "spec"
 C_M_S = 299792458.0
 
 # key -> unit, per group
@@ -167,11 +167,20 @@ def validate(data, label: str = "targets") -> list[str]:
     return errs
 
 
+def _target_path(name: str) -> Path:
+    p = TARGETS_DIR / f"{name}.yaml"
+    if not p.is_file() and name == "default":
+        alt = TARGETS_DIR / "targets.yaml"
+        if alt.is_file():
+            return alt
+    return p
+
+
 def load(name: str = "default") -> dict:
     """Return the validated target set."""
     if not name or "/" in name or name.startswith("."):
         raise TargetError(f"bad target set name {name!r}")
-    path = TARGETS_DIR / f"{name}.yaml"
+    path = _target_path(name)
     if not path.is_file():
         avail = ", ".join(sorted(p.stem for p in TARGETS_DIR.glob("*.yaml"))) or "none"
         raise TargetError(f"target set {name!r} not found (available: {avail})")

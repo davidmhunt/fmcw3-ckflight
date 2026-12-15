@@ -26,7 +26,40 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / "analysis" / "RUNBOOK_TEMPLATE.md"
+
+README_TMPL = """# {folder}: runbook
+
+## Rebuild everything
+
+```
+./run tools/build_report.py analysis/{folder}
+```
+
+## Simulations and models
+
+- `./run --native python3 analysis/{folder}/run.py --check`
+
+## What if
+
+- `./run --native python3 analysis/{folder}/run.py --set NAME=VALUE`
+
+## Inputs and sources
+
+- `kicad/` (read headless via `analysis/_shared/netlist.py`)
+- `spec/targets.yaml`, `spec/limits.yaml`, `spec/findings.yaml`
+
+## Outputs
+
+- `sim/`, `build/` (gitignored)
+
+## Tests
+
+- `./run uv run pytest -q`
+
+## Known gaps
+
+- Fill in open items and link each to `docs/findings.md`.
+"""
 
 RUN_PY = '''"""One command for the whole {folder} analysis: its models in order, the loop between them iterated, nothing written by --check.
 
@@ -74,7 +107,7 @@ FRESHNESS = """# Read by tools/build_report.py before it builds: the report and 
 #          The fix for a stale answer is the one command `./run --native python3 analysis/{folder}/run.py`, which rewrites the files.
 data: []
 inputs:
-  - ../targets/*.yaml
+  - ../../spec/*.yaml
   - ../../tools/limits.py
   - ../../tools/targets.py
 check: python3 analysis/{folder}/run.py --check
@@ -292,7 +325,7 @@ EXPECTED_NETS = {{}}
 
 
 def _netlist():
-    spec = importlib.util.spec_from_file_location("netlist", ROOT / "analysis" / "31_power" / "netlist.py")
+    spec = importlib.util.spec_from_file_location("netlist", ROOT / "analysis" / "_shared" / "netlist.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.read()
@@ -330,7 +363,7 @@ def test_no_input_is_typed_into_the_model():
 def files(nn: str, name: str) -> dict[str, str]:
     """Relative path (from the repo root, under analysis/ or tests/) -> content."""
     folder = f"{nn}_{name}"
-    readme = TEMPLATE.read_text().replace("NN_name", folder)
+    readme = README_TMPL.format(folder=folder)
     return {
         f"analysis/{folder}/run.py": RUN_PY.format(folder=folder),
         f"analysis/{folder}/review.yaml": REVIEW.format(folder=folder),

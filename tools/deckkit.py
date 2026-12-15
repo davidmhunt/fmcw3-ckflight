@@ -70,7 +70,7 @@ def ref_status(m: float, unc: float | None, ltype: str = "max") -> str:
     if minimum:
         return MIN_BELOW_REF if m < 0 else MIN_ABOVE_REF
     return ABOVE_REF if m < 0 else BELOW_REF
-TEMPLATE = "reports/templates/CPSL@Duke_Template.pptx"
+TEMPLATE = "tools/templates/CPSL@Duke_Template.pptx"
 ROWS_PER_SLIDE = 12
 BOTTOM_PER_SLIDE = 5
 RULES = ("margin", "reference", "choice", "unpublished", "information")

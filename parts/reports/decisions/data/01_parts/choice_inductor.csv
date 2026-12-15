@@ -1,0 +1,7 @@
+Option,Part,Source and price,Saturation vs LMR51420 limit
+A. keep,SRR6040A-330M,"JLC C47327223 stock 16236 of 9; DigiKey Not-cached , ",about 1.0 A against 3.5 A typ (5.1 A max)
+"B. same L, 11x10 mm",APS1040M330A (C47327250),"JLC 19638, 0.241","4.4 / 5.0 A; new footprint, board room"
+"C. same L, 7x6.6 mm",SMS0650-330MT (C5127476),"JLC 21335, 0.094",2.8 / 3.3 A: still below 3.5 A
+"D. lower L, 6 mm class",to be chosen,not costed,Isat above 5.1 A; value change
+"E. same L, 6.8 mm (par-09)",SRR6038-330Y Bourns (C2041395),"JLC 88, 1.059",1.20 A Isat: still below 3.5 A; footprint change
+"F. same L, 6.7 mm (par-09)",CDRH6D28NP-330NC Sumida (C313052),"JLC 2386, 0.542",0.97 A rated: still below 3.5 A; footprint change

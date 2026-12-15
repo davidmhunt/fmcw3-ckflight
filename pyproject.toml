@@ -9,13 +9,20 @@ dependencies = [
     "python-pptx",
     "matplotlib",
     "requests",
+    "pypdf>=7.4.0",
+    "cryptography>=51.0.1",
 ]
 
 [tool.uv]
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "analysis"]
+addopts = "-m 'not sim'"
+norecursedirs = ["archive", "build", ".git", ".venv"]
+markers = [
+    "sim: simulator smoke tests (LTspice / ngspice / openEMS); excluded from fast default pytest",
+]
 
 [dependency-groups]
 ipc = [

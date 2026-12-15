@@ -1,0 +1,3 @@
+Option,"JLC (C number, library, stock)","Rated current 85 C / 125 C, DCR",Note
+A. BLM18PG181SN1D (schematic),"C88980, Extended, 23408","1500 / 1000 mA, 0.09 typ / 0.18 max ohm",180 ohm at 100 MHz
+B. BLM18KG221SN1D,"C88980, Extended, 61088","2200 / 1500 mA, 0.05 / 0.06 ohm","220 ohm at 100 MHz, same 0603 footprint"

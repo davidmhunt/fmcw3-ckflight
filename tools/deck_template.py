@@ -13,6 +13,9 @@ from __future__ import annotations
 
 import csv
 import math
+import shutil
+import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +27,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 REPO = Path(__file__).resolve().parent.parent
+DEFAULT_TEMPLATE = REPO / "tools" / "templates" / "CPSL@Duke_Template.pptx"
 SLIDE_W_IN = 13.333
 SLIDE_H_IN = 7.5
 
@@ -1148,3 +1152,24 @@ def template_problems(template: Path, slides: list[dict], build: Path) -> list[s
     """Check messages for a template deck: unknown layouts, missing figures and tables, titles
     that wrap, and text the estimate says does not fit its box."""
     return draw_template_deck(template, slides, build).problems
+
+
+def soffice_bin() -> str | None:
+    return shutil.which("soffice") or shutil.which("libreoffice")
+
+
+def build_deck_pdf(pptx: Path, out: Path) -> None:
+    """Export a PPTX deck to PDF with LibreOffice Impress headless."""
+    exe = soffice_bin()
+    if not exe:
+        raise SystemExit("error: soffice not found (LibreOffice Impress; run through ./run)")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_p = Path(tmp)
+        r = subprocess.run(
+            [exe, f"-env:UserInstallation={(tmp_p / 'profile').as_uri()}", "--headless",
+             "--convert-to", "pdf", "--outdir", str(tmp_p), str(pptx)],
+            capture_output=True, text=True)
+        produced = tmp_p / (pptx.stem + ".pdf")
+        if r.returncode or not produced.is_file():
+            raise SystemExit(f"error: LibreOffice export failed ({r.returncode}): {r.stderr.strip()}")
+        shutil.move(str(produced), str(out))

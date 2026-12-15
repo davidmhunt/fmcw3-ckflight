@@ -1,0 +1,21 @@
+U8 net (LTC2292 pins),AD9237 pin,Strap or action,Source
+"3V0 (VDD 7, 10, 18, 63)","AVDD 27, 32",same 3V0 rail (U39); 2.7 to 3.6 V,"adi-ad9237-datasheet p.8, p.3 (Table 1)"
+"3V3D (OVDD 32, 49)",DRVDD 16,"stays 3V3D; 2.25 to 3.6 V, drives 3.3 V logic","adi-ad9237-datasheet p.8, p.3, p.21"
+"GND (17, 64; OGND 31, 50; pad 65)","AGND 28, 31; DGND 15; paddle",paddle to the ground plane,adi-ad9237-datasheet p.8
+"ADC_CLK (CLKA 8, CLKB 9)",CLK 2,R15 33 ohm kept; MUX net removed (no MUX pin; R21 not fitted); CLK high 2.0 V min,"adi-ad9237-datasheet p.8, p.4 (Table 2), p.7 (Table 5)"
+"D0..D11 (DA0..DA11, 43-48, 51-56)","D0 7, D1 8, D2 9, D3 10, D4 11, D5 12, D6 13, D7 14, D8 17, D9 18, D10 19, D11 (MSB) 20",FPGA nets unchanged,adi-ad9237-datasheet p.8
+OFA (57),OTR 21,same polarity (high = out of range),"adi-ad9237-datasheet p.8, p.21 (Table 11)"
+ADC_OE1 (OEA 58),OE 3,"active low; the FPGA holds 0 (control.vhd 121, 193), so outputs enabled","adi-ad9237-datasheet p.8, p.21"
+ADC_SHDN1 (SHDNA 59),PDWN 4,"GND = run; the FPGA holds 0 (control.vhd 122, 194); abs max AVDD + 0.3 V","adi-ad9237-datasheet p.20 (Table 9), p.7"
+"AINA+ / AINA- (1, 2): chain from P1","VIN+ 29, VIN- 30",R97/R99 49.9 ohm and C163-C165 100 pF kept (the simulated network); 7 pF per pin,"adi-ad9237-datasheet p.8, p.3; p.16-17"
+"SENSEA (62), R93 to 3V0",SENSE 23,R93 now to AGND: internal VREF 1.0 V,adi-ad9237-datasheet p.18 (Table 7)
+(new),MODE2 1,"AGND: span factor 2, power scaling off",adi-ad9237-datasheet p.20 (Table 8)
+span,-,4 x VREF / 2 = 2.0 V p-p = +/-1 V: the LTC2292's SENSE = VDD span,"adi-ad9237-datasheet p.18, p.3; adi-ltc2293-2292-2291-datasheet p.3"
+"MODE (60), R91 4.7k / R92 10k",MODE 22,"kept: 1.95 V with the 70 kohm pull-down = 0.65 AVDD against the 2/3 AVDD row (twos complement, DCS on); R92 = 11k gives 0.669","adi-ad9237-datasheet p.21 (Table 10), p.10"
+(new),GC 5,AGND: no gray code. Firmware reads signed twos complement (adc.vhd 98-100),"adi-ad9237-datasheet p.21, p.8"
+(new),VREF 24,"0.1 uF and 10 uF to AGND (C992, C993); 2 mA max load","adi-ad9237-datasheet p.18 (Figure 39), p.19"
+"REFHA 3, 4; REFLA 5, 6",REFT 26; REFB 25,"0.1 uF each to AGND (C217, C218); 0.1 uF and 10 uF REFT to REFB (C221, C220)","adi-ad9237-datasheet p.18, p.8"
+"AVDD, DRVDD","27, 32; 16","0.1 uF with 10 uF per group: 100n and 1u stay (3V0: 4 x 100n; 3V3D: C25, C225, C252); new 10u C994 on 3V0, C995 on 3V3D",adi-ad9237-datasheet p.8 (Table 6)
+VCMA (61),none (no VCM pin),"U45 supplies the common mode: 1.5 V divider R990/R991 1 kohm from 3V0 on /ADC_VCMB (kept chain; C30, C31, C41); 22 uA x 500 ohm = 11 mV","adi-lt6232-datasheet p.3, p.5; adi-ad9237-datasheet p.17"
+DNC,6,left open,adi-ad9237-datasheet p.8
+"channel B: DB0-DB11, OFB, OE2, SHDN2, SENSEB, VCMB, REFHB/REFLB, AINB, MUX",none,"removed; FPGA pins M1, P1, N2 freed",rx2_dnp.py; pinout.xdc at cb7f097

@@ -8,7 +8,7 @@ boards. A read, not a fix: nothing is ordered and no substitute is chosen (par-0
 `./run parts/bom.py --boards 5` does the whole job:
 
 1. Exports every symbol headless with `kicad-cli sch export bom` (nothing under `kicad/` is
-   written). The schematic is the only source of part numbers (par-04): `parts/decisions.csv` is
+   written). The schematic is the only source of part numbers (par-04): `parts/legacy/decisions.csv` is
    no longer read, it stays as the record of why. The spec fields `Tolerance`, `Voltage` and
    `Dielectric`, when a symbol carries them, split groups and narrow the DigiKey parametric
    search for generic passives; unset, only value and package are searched.
@@ -80,7 +80,7 @@ What `JLC can place now` means for the par-09 route of that part:
   boards, not the spares), `low-margin` (less than 3 x need left), `unknown` (no data), `ok`.
   Older snapshots' `short` and `thin` read as `cannot-build` and `low-margin` in the diff.
   The JLC database is a daily snapshot that can lag the live site: check every flagged JLC
-  line on the JLC page. `analysis/14_parts_availability` builds the deck and PDF from the latest
+  line on the JLC page. `parts/reports/availability` builds the deck and PDF from the latest
   folder; its `actions.yaml` holds one follow-up entry per flagged line and the build fails when
   one is missing (how to add one: `MANUAL.md`, section 9).
 
@@ -96,8 +96,7 @@ What `JLC can place now` means for the par-09 route of that part:
 | `out/availability.csv` | One row per group, both sources side by side (columns below). |
 | `out/jlc/bom.csv`, `out/jlc/cpl.csv` | JLCPCB BOM (`Comment, Designator, Footprint, LCSC Part #`) and CPL for the lines JLC places (assemble, consigned, unresolved with a blank LCSC). CPL coordinates are KiCad's board frame; JLC's per-package rotation corrections are not applied. |
 | `cache/` | Gitignored: the JLCPCB database (about 830 MB unpacked) and DigiKey answers (no credentials in them). |
-| `legacy/` | Superseded upstream-era files (below). |
-| `manufacturing_check.md` | Facts-only snapshot of `production/` on `main`: gerber and CPL completeness, LCSC coverage. Still true; kept in place. |
+| `legacy/` | Superseded upstream-era & historical par-03/par-17/1-RX/AD9238 records (`parts.csv`, `decisions.csv`, `check_decisions.py`, `choices.json`, `par03_changes.csv`, `par17_changes.csv`, `rx1_changes.csv`, `adc2rx_changes.csv`, `manufacturing_check.md`). |
 
 `legacy/`: `parts.csv` (84-group BOM built from `production/bom.csv`), `availability.csv` (old
 DigiKey run) and `fields_to_apply.csv` (per-ref spec-only fields) are replaced by `out/bom.csv`
@@ -164,5 +163,5 @@ the database (about 190 MB) into `parts/cache/jlcpcb/`, `--refresh` on `check_jl
 it again.
 
 To give a line a part number, add the `MPN`, `Manufacturer`, `LCSC` or `DigiKey PN` field to
-the symbol (`parts/apply_fields.py`, par-04). A row in `parts/decisions.csv` only records why;
+the symbol (`parts/apply_fields.py`, par-04). A row in `parts/legacy/decisions.csv` only records why;
 `bom.py` does not read it.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load the derived limits of analysis/targets/limits.yaml and recompute each from a target set.
+"""Load the derived limits of spec/limits.yaml and recompute each from a target set.
 
 Every analysis states its pass limit by reading this file, never by typing a number. A limit has an
 id, a unit, a status, a formula written out in words, a source and the directives that verify it:

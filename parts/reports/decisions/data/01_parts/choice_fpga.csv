@@ -1,0 +1,5 @@
+Option,"JLC (C number, stock, USD each)","DigiKey (stock, USD, lead)",Note
+A. XC7A100T-1FTG256C (schematic),Available,"122-2191-ND, 0, 165.88, 52 wk",consign; 0 in stock for 3
+B. XC7A100T-1FTG256I,"C1521781, 59, 123.59","0, 165.88",JLC assembles; value C to I (par-04)
+C. XC7A35T-1FTG256C (as ordered),"C1521698, 160, 97.98","122-1910-ND, 0, 48.97, 52 wk",about a third of the logic
+D. XC7A35T-1FTG256I,"C966959, 51, 114.83","122-2202-ND, 0, 56.36",35T bitstream only

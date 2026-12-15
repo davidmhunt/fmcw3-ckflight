@@ -16,9 +16,10 @@ every software download in one place.
 | `kicad/` | The KiCad 10 project: `fmcw3.kicad_pro`, `fmcw3.kicad_sch` + ten sheets, `fmcw3.kicad_pcb`, `fmcw3.pretty/`, `libs/`, lib tables. |
 | `production/` | Upstream's as-ordered JLCPCB fab package, the XC7A35T build. Not regenerated. |
 | `checks/` | ERC/DRC gate (`run_checks.sh`), `baseline.json`, recorded reports. |
-| `parts/` | BOM groups, DigiKey availability check. |
-| `docs/` | `goals/`, `directives/` (friday plan), `surveys/`, `references/` (review plan), `upstream-readme.md`. |
-| `analysis/`, `reports/`, `datasheets/`, `docker/` | Analyses, built reports (gitignored), datasheet and model manifest, Docker images; each has its own README. |
+| `spec/` | Board-level specs (`targets.yaml`, `limits.yaml`, `findings.yaml`, `regulatory.md`, `firmware/`). |
+| `parts/` | BOM groups, DigiKey/JLC/global availability checks, order packs, and operational parts decks (`parts/reports/{decisions,availability}/`). |
+| `docs/` | `goals/`, `directives/` (friday plan), `analysis-rubric.md`, `findings.md`, `requirements.md`, `board-changes.md`, `surveys/`, `references/`. |
+| `analysis/`, `reports/`, `datasheets/`, `docker/` | Standalone Pillar 3 domains (`analysis/<domain>/`, `analysis/_shared/`), built reports (gitignored), datasheet/model manifest, Docker images. |
 | `software/` | Tool installers: `manifest.yaml` (committed), downloads in `software/files/` (gitignored). See `MANUAL.md`. |
 | `legacy/` | Upstream's old exports, unused; see `legacy/README.md`. |
 
@@ -29,18 +30,19 @@ every software download in one place.
 ./run checks/run_checks.sh --record   # re-record baseline and reports
 ./run --docker <cmd...>               # force the pinned fmcw3-tools image
 ./run --native <cmd...>               # force the host (needs kicad-cli 10.0.5)
-./run uv run pytest tests -q          # Python tests
+./run uv run pytest -q                # Python test suite (tests/ + analysis/*/tests/, excludes @pytest.mark.sim)
 ```
 
-Reports and decks (convention in `analysis/README.md`, target sets in `analysis/targets/`).
-Built `reports/*.pdf` and `.pptx` are gitignored: built locally, never committed.
+Engineering analyses (Pillar 3, [`analysis/README.md`](analysis/README.md)) and operational parts decks
+(Pillar 2, `parts/reports/`). Built outputs in `reports/` are gitignored and never committed.
 
 ```
-./run tools/build_report.py analysis/00_baseline                    # build reports/00_baseline.pdf, .pptx and _ppt.pdf (deck as PDF)
-./run tools/build_report.py analysis/00_baseline --targets NAME     # use analysis/targets/NAME.yaml
-./run tools/build_report.py analysis/00_baseline --check            # figures, references, slide overflow
-./run tools/build_all.py [--check]                                  # rebuild every analysis with a deck.yaml
-./run uv run pytest tests -q                                        # targets, overflow check, fixture build
+./run uv run python tools/analyze.py power                           # run survey/deep -> freshness -> tests -> cardkit HTML/PPTX/PDF
+./run uv run python tools/analyze.py --all                           # run all populated domains in parallel topological waves
+./run uv run python tools/analyze.py --stale                         # report stale domains without writing files
+./run uv run python tools/analyze.py --check --strict-numbers power  # validate Rules 2-6, 8, 9 without writing tracked files
+./run tools/build_report.py parts/reports/decisions                  # build reports/parts/decisions.{pdf,pptx,_ppt.pdf}
+./run tools/build_report.py parts/reports/availability --check       # validate availability deck without writing tracked files
 ```
 
 Editing rules for `kicad/`: check `./run --native tools/kicad_ipc.py status` first. With the project
@@ -58,16 +60,15 @@ The plan of record is `PLAN.md` and today's state is `STATUS.md`. Goals live in 
 the order they run:
 
 - `foundation`: clean layout, repeatable environment, report pipeline (done).
-- `parts`: BOM with DigiKey and JLCPCB availability, datasheets, sourcing, and the schematic
-  baseline of both boards.
-- `rf-review`: RF level plan and 50 ohm impedance review, first pass.
-- `analysis`: the agreed requirements, then one reproducible analysis per subsystem (power,
-  sequencing, RF chain, IF and ADC, supply noise, clock and PLL, FPGA I/O, spurs) and the design
-  review.
-- `layout-review`: ERC/DRC triage, layout and impedance checks, testability and bring-up plan.
-- `changes` (not planned yet): the schematic changes accepted at each design review.
-- `build`: the outline resize and layout once per board, post-layout checks, ordering BOMs and
-  fab packages.
+- `parts`: BOM with DigiKey and JLCPCB availability, datasheets, sourcing, and 2-RX schematic baseline (done).
+- `rf-review`: RF level plan and 50 ohm impedance review, first pass (done).
+- `analysis-breadth` (Step 4, `brd-01`..`brd-12`): 11 standalone domains (`power`, `thermal`, `sequencing`,
+  `rf_chain`, `if_adc`, `supply_noise`, `layout`, `clocks`, `digital_io`, `spurs`, `bringup`) in topological
+  waves plus `system` (`brd-11`) convergence sweep and ranked Depth Backlog.
+- `analysis-depth` (Step 5, `dep-01`..`dep-N`): targeted deep dives selected from the Breadth backlog,
+  Order-Gate finding dispositions, `docs/bringup-procedure.md` bench checklist, and Schematic Change List #1.
+- `changes` (Step 6): apply accepted schematic changes and re-verify via `tools/analyze.py --all`.
+- `build` (Step 6, 2-RX only): outline resize, single layout pass, post-layout checks, ordering BOMs, and fab package.
 
 ## Upstream and licence
 

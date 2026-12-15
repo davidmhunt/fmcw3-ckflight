@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("net_changes", ROOT / "analysis/13_parts_final/net_changes.py")
+spec = importlib.util.spec_from_file_location("net_changes", ROOT / "parts/reports/decisions/net_changes.py")
 nc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(nc)
 

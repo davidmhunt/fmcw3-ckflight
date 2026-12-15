@@ -1,0 +1,769 @@
+# Netlist-driven 100 % subject coverage for the Step 2 power prototype:
+# rail voltage at every supply pin and LDO input headroom across the 2-RX board.
+survey: normal
+kicad: kicad
+
+subject:
+  title: "All 11 power rails, 7 LDO headroom paths, and every active IC supply pin on the 2-RX board"
+  nets:
+    - {net: "^(/power/12V|/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0|/fpga/adc/3V0)$"}
+  parts:
+    - {class: "U"}
+    - {ref: "Y2"}
+
+excluded:
+  - parts: [{value: "SolderPad_1_Circle"}]
+    reason: "Test / probe solder pads have no active power supply pin."
+  - parts: [{value: "(5400BL15B0050001E|PAT1220-6dB|YAT-3A\\+|SMA)"}]
+    reason: "Passive RF baluns, attenuators, and SMA connectors have no DC supply pin."
+
+rows:
+  # ========================================================================== 11 Power Rails
+  - id: rail_12v
+    what: "12 V input rail after FB11 (MPZ2012S101AT000)"
+    kind: rail
+    nets: [/power/12V]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_12v.typ"}
+      worst: {data: "sim/survey.json#rows.rail_12v.min_v"}
+      corner: {data: "sim/survey.json#rows.rail_12v.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_1v0
+    what: "1.0 V buck rail (U17 LMR51420, R32/R33)"
+    kind: rail
+    nets: [/1V0]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_1v0.typ"}
+      worst: {data: "sim/survey.json#rows.rail_1v0.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_1v0.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_3v8
+    what: "3.8 V intermediate buck rail (U18 LMR51420, R34/R35)"
+    kind: rail
+    nets: [/3V8]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_3v8.typ"}
+      worst: {data: "sim/survey.json#rows.rail_3v8.min_v"}
+      corner: {data: "sim/survey.json#rows.rail_3v8.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_5v6
+    what: "5.6 V intermediate buck rail (U19 LMR51420, R36/R37)"
+    kind: rail
+    nets: [/power/5V6]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_5v6.typ"}
+      worst: {data: "sim/survey.json#rows.rail_5v6.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_5v6.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_10v
+    what: "10 V tune-amp LDO rail (U21 TPS7A4901, R306/R307)"
+    kind: rail
+    nets: [/10V]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_10v.typ"}
+      worst: {data: "sim/survey.json#rows.rail_10v.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_10v.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_5v
+    what: "5.0 V RF/PA/mixer LDO rail (U22 LD39200DPUR, R43/R44)"
+    kind: rail
+    nets: [/5V]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_5v.typ"}
+      worst: {data: "sim/survey.json#rows.rail_5v.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_5v.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_1v8
+    what: "1.8 V FPGA auxiliary LDO rail (U23 LD39200DPUR, R45/R46)"
+    kind: rail
+    nets: [/1V8]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_1v8.typ"}
+      worst: {data: "sim/survey.json#rows.rail_1v8.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_1v8.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_3v3a
+    what: "3.3 V analog LDO rail (U24 LD39200DPUR, R47/R48)"
+    kind: rail
+    nets: [/3V3A]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_3v3a.typ"}
+      worst: {data: "sim/survey.json#rows.rail_3v3a.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_3v3a.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_3v3d
+    what: "3.3 V digital fixed LDO rail (U25 LD39200PU33R)"
+    kind: rail
+    nets: [/3V3D]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_3v3d.typ"}
+      worst: {data: "sim/survey.json#rows.rail_3v3d.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_3v3d.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_3v0
+    what: "3.0 V RF fixed LDO rail (U20 LP5907-3.0)"
+    kind: rail
+    nets: [/3V0]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.rail_3v0.min_v"}
+      corner: {data: "sim/survey.json#rows.rail_3v0.corner"}
+    unit: V
+    digits: 3
+
+  - id: rail_adc_3v0
+    what: "3.0 V ADC fixed LDO rail (U39 LP5907-3.0)"
+    kind: rail
+    nets: [/fpga/adc/3V0]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_adc_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.rail_adc_3v0.min_v"}
+      corner: {data: "sim/survey.json#rows.rail_adc_3v0.corner"}
+    unit: V
+    digits: 3
+
+  # ========================================================================== Breadth SPICE Cross-Check
+  - id: spice_power_tree
+    what: "Full 11-rail ngspice DC power-tree solver consistency check vs analytical models (shared spice/regulators_dc.lib)"
+    kind: interface
+    also: {parts: [U17, U18, U19, U20, U21, U22, U23, U24, U25, U39]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.spice_power_tree.typ"}
+      worst: {data: "sim/survey.json#rows.spice_power_tree.worst"}
+      corner: {data: "sim/survey.json#rows.spice_power_tree.corner"}
+    limit: {data: "sim/survey.json#rows.spice_power_tree.limit", type: max, kind: "in-regulation analytical vs ngspice agreement tolerance"}
+    unit: mV
+    digits: 2
+
+  # ========================================================================== 7 LDO Headroom Rows
+  - id: u22_headroom
+    what: "U22 (LD39200DPUR, 5V6 -> 5V) input voltage vs Vout_max + Vdo_max"
+    kind: part
+    parts: [U22]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.u22_headroom.typ"}
+      worst: {data: "sim/survey.json#rows.u22_headroom.worst"}
+      corner: {data: "sim/survey.json#rows.u22_headroom.corner"}
+    limit: {data: "sim/survey.json#rows.u22_headroom.limit", type: min, kind: "regulation floor (Vout_max + 250 mV max dropout, ST DS10079 p6)"}
+    finding: P10
+    unit: V
+    digits: 3
+
+  - id: u24_headroom
+    what: "U24 (LD39200DPUR, 3V8 -> 3V3A) input voltage vs Vout_max + Vdo_max"
+    kind: part
+    parts: [U24]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.u24_headroom.typ"}
+      worst: {data: "sim/survey.json#rows.u24_headroom.worst"}
+      corner: {data: "sim/survey.json#rows.u24_headroom.corner"}
+    limit: {data: "sim/survey.json#rows.u24_headroom.limit", type: min, kind: "regulation floor (Vout_max + 250 mV max dropout, ST DS10079 p6)"}
+    finding: P10
+    unit: V
+    digits: 3
+
+  - id: u25_headroom
+    what: "U25 (LD39200PU33R, 3V8 -> 3V3D) input voltage vs Vout_max + Vdo_max"
+    kind: part
+    parts: [U25]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.u25_headroom.typ"}
+      worst: {data: "sim/survey.json#rows.u25_headroom.worst"}
+      corner: {data: "sim/survey.json#rows.u25_headroom.corner"}
+    limit: {data: "sim/survey.json#rows.u25_headroom.limit", type: min, kind: "regulation floor (Vout_max + 250 mV max dropout, ST DS10079 p7)"}
+    finding: P10
+    unit: V
+    digits: 3
+
+  - id: u21_headroom
+    what: "U21 (TPS7A4901DGNR, 12V -> 10V) input voltage vs Vout_max + Vdo_max"
+    kind: part
+    parts: [U21]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.u21_headroom.typ"}
+      worst: {data: "sim/survey.json#rows.u21_headroom.worst"}
+      corner: {data: "sim/survey.json#rows.u21_headroom.corner"}
+    limit: {data: "sim/survey.json#rows.u21_headroom.limit", type: min, kind: "regulation floor (Vout_max + 600 mV max dropout, TI SBVS121E p6)"}
+    finding: P10
+    unit: V
+    digits: 3
+
+  - id: u20_headroom
+    what: "U20 (LP5907-3.0, 3V8 -> 3V0) input voltage vs Vout_max + Vdo_max"
+    kind: part
+    parts: [U20]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.u20_headroom.typ"}
+      worst: {data: "sim/survey.json#rows.u20_headroom.worst"}
+      corner: {data: "sim/survey.json#rows.u20_headroom.corner"}
+    limit: {data: "sim/survey.json#rows.u20_headroom.limit", type: min, kind: "regulation floor (Vout_max + 250 mV SOT-23 max dropout, TI SNVS798Q p5)"}
+    finding: P10
+    unit: V
+    digits: 3
+
+  - id: u39_headroom
+    what: "U39 (LP5907-3.0, 3V8 -> ADC 3V0) input voltage vs Vout_max + Vdo_max"
+    kind: part
+    parts: [U39]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.u39_headroom.typ"}
+      worst: {data: "sim/survey.json#rows.u39_headroom.worst"}
+      corner: {data: "sim/survey.json#rows.u39_headroom.corner"}
+    limit: {data: "sim/survey.json#rows.u39_headroom.limit", type: min, kind: "regulation floor (Vout_max + 250 mV SOT-23 max dropout, TI SNVS798Q p5)"}
+    finding: P10
+    unit: V
+    digits: 3
+
+  - id: u23_headroom
+    what: "U23 (LD39200DPUR, 3V8 -> 1V8) input voltage vs Vout_max + Vdo_max"
+    kind: part
+    parts: [U23]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.u23_headroom.typ"}
+      worst: {data: "sim/survey.json#rows.u23_headroom.worst"}
+      corner: {data: "sim/survey.json#rows.u23_headroom.corner"}
+    limit: {data: "sim/survey.json#rows.u23_headroom.limit", type: min, kind: "regulation floor (Vout_max + 250 mV max dropout, ST DS10079 p6)"}
+    unit: V
+    digits: 3
+
+  # ========================================================================== 39 (Rail, Part) Supply-Pin Rows
+  # --- 12V, 1V0, 3V8, 5V6, 10V ---
+  - id: pin_12v_u17_vin
+    what: "U17 (LMR51420) VIN on 12V"
+    kind: part
+    parts: [U17]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_12v_u17_vin.typ"}, worst: {data: "sim/survey.json#rows.pin_12v_u17_vin.worst"}, corner: {data: "sim/survey.json#rows.pin_12v_u17_vin.corner"}}
+    limit: {lo: {value: 4.5, sheet: ti-lmr51420-datasheet, page: 4}, hi: {value: 36.0, sheet: ti-lmr51420-datasheet, page: 4}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_12v_u17_vin.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_12v_u18_vin
+    what: "U18 (LMR51420) VIN on 12V"
+    kind: part
+    parts: [U18]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_12v_u18_vin.typ"}, worst: {data: "sim/survey.json#rows.pin_12v_u18_vin.worst"}, corner: {data: "sim/survey.json#rows.pin_12v_u18_vin.corner"}}
+    limit: {lo: {value: 4.5, sheet: ti-lmr51420-datasheet, page: 4}, hi: {value: 36.0, sheet: ti-lmr51420-datasheet, page: 4}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_12v_u18_vin.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_12v_u19_vin
+    what: "U19 (LMR51420) VIN on 12V"
+    kind: part
+    parts: [U19]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_12v_u19_vin.typ"}, worst: {data: "sim/survey.json#rows.pin_12v_u19_vin.worst"}, corner: {data: "sim/survey.json#rows.pin_12v_u19_vin.corner"}}
+    limit: {lo: {value: 4.5, sheet: ti-lmr51420-datasheet, page: 4}, hi: {value: 36.0, sheet: ti-lmr51420-datasheet, page: 4}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_12v_u19_vin.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_12v_u21_in
+    what: "U21 (TPS7A4901) IN on 12V"
+    kind: part
+    also: {parts: [U21]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_12v_u21_in.typ"}, worst: {data: "sim/survey.json#rows.pin_12v_u21_in.worst"}, corner: {data: "sim/survey.json#rows.pin_12v_u21_in.corner"}}
+    limit: {lo: {value: 3.0, sheet: ti-tps7a49-datasheet, page: 5}, hi: {value: 35.0, sheet: ti-tps7a49-datasheet, page: 5}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_12v_u21_in.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_10v_u7_vplus
+    what: "U7 (TLV172) V+ on 10V"
+    kind: part
+    parts: [U7]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_10v_u7_vplus.typ"}, worst: {data: "sim/survey.json#rows.pin_10v_u7_vplus.worst"}, corner: {data: "sim/survey.json#rows.pin_10v_u7_vplus.corner"}}
+    limit: {lo: {value: 4.5, sheet: ti-tlv172-datasheet, page: 7}, hi: {value: 36.0, sheet: ti-tlv172-datasheet, page: 7}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_10v_u7_vplus.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_1v0_u30_vccint
+    what: "U30 (XC7A100T) VCCINT/VCCBRAM on 1V0"
+    kind: part
+    also: {parts: [U30]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_1v0_u30_vccint.typ"}, worst: {data: "sim/survey.json#rows.pin_1v0_u30_vccint.worst"}, corner: {data: "sim/survey.json#rows.pin_1v0_u30_vccint.corner"}}
+    limit: {lo: {value: 0.95, sheet: amd-ds181-artix7-datasheet, page: 2}, hi: {value: 1.05, sheet: amd-ds181-artix7-datasheet, page: 2}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_1v0_u30_vccint.margin"}
+    finding: P1
+    unit: V
+    digits: 3
+
+  - id: pin_1v0_u50_sense
+    what: "U50 (TPS3808G09) SENSE on 1V0"
+    kind: part
+    also: {parts: [U50]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_1v0_u50_sense.typ"}, worst: {data: "sim/survey.json#rows.pin_1v0_u50_sense.worst"}, corner: {data: "sim/survey.json#rows.pin_1v0_u50_sense.corner"}}
+    limit: {lo: {value: 0.0, sheet: ti-tps3808-datasheet, page: 5}, hi: {value: 6.5, sheet: ti-tps3808-datasheet, page: 5}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_1v0_u50_sense.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v8_u20_in
+    what: "U20 (LP5907-3.0) IN/EN on 3V8"
+    kind: part
+    also: {parts: [U20]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v8_u20_in.typ"}, worst: {data: "sim/survey.json#rows.pin_3v8_u20_in.worst"}, corner: {data: "sim/survey.json#rows.pin_3v8_u20_in.corner"}}
+    limit: {lo: {value: 2.2, sheet: ti-lp5907-datasheet, page: 4}, hi: {value: 5.5, sheet: ti-lp5907-datasheet, page: 4}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v8_u20_in.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v8_u39_in
+    what: "U39 (LP5907-3.0) IN/EN on 3V8"
+    kind: part
+    also: {parts: [U39]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v8_u39_in.typ"}, worst: {data: "sim/survey.json#rows.pin_3v8_u39_in.worst"}, corner: {data: "sim/survey.json#rows.pin_3v8_u39_in.corner"}}
+    limit: {lo: {value: 2.2, sheet: ti-lp5907-datasheet, page: 4}, hi: {value: 5.5, sheet: ti-lp5907-datasheet, page: 4}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v8_u39_in.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v8_u23_in
+    what: "U23 (LD39200DPUR) IN on 3V8"
+    kind: part
+    also: {parts: [U23]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v8_u23_in.typ"}, worst: {data: "sim/survey.json#rows.pin_3v8_u23_in.worst"}, corner: {data: "sim/survey.json#rows.pin_3v8_u23_in.corner"}}
+    limit: {lo: {value: 1.25, sheet: st-ld39200-datasheet, page: 6}, hi: {value: 6.0, sheet: st-ld39200-datasheet, page: 6}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v8_u23_in.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v8_u24_in
+    what: "U24 (LD39200DPUR) IN/EN on 3V8"
+    kind: part
+    also: {parts: [U24]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v8_u24_in.typ"}, worst: {data: "sim/survey.json#rows.pin_3v8_u24_in.worst"}, corner: {data: "sim/survey.json#rows.pin_3v8_u24_in.corner"}}
+    limit: {lo: {value: 1.25, sheet: st-ld39200-datasheet, page: 6}, hi: {value: 6.0, sheet: st-ld39200-datasheet, page: 6}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v8_u24_in.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v8_u25_in
+    what: "U25 (LD39200PU33R) IN on 3V8"
+    kind: part
+    also: {parts: [U25]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v8_u25_in.typ"}, worst: {data: "sim/survey.json#rows.pin_3v8_u25_in.worst"}, corner: {data: "sim/survey.json#rows.pin_3v8_u25_in.corner"}}
+    limit: {lo: {value: 1.25, sheet: st-ld39200-datasheet, page: 7}, hi: {value: 6.0, sheet: st-ld39200-datasheet, page: 7}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v8_u25_in.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v8_u50_vdd
+    what: "U50 (TPS3808G09) VDD on 3V8"
+    kind: part
+    parts: [U50]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v8_u50_vdd.typ"}, worst: {data: "sim/survey.json#rows.pin_3v8_u50_vdd.worst"}, corner: {data: "sim/survey.json#rows.pin_3v8_u50_vdd.corner"}}
+    limit: {lo: {value: 1.7, sheet: ti-tps3808-datasheet, page: 5}, hi: {value: 6.5, sheet: ti-tps3808-datasheet, page: 5}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v8_u50_vdd.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v8_u51_vdd
+    what: "U51 (TPS3808G18) VDD on 3V8"
+    kind: part
+    parts: [U51]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v8_u51_vdd.typ"}, worst: {data: "sim/survey.json#rows.pin_3v8_u51_vdd.worst"}, corner: {data: "sim/survey.json#rows.pin_3v8_u51_vdd.corner"}}
+    limit: {lo: {value: 1.7, sheet: ti-tps3808-datasheet, page: 5}, hi: {value: 6.5, sheet: ti-tps3808-datasheet, page: 5}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v8_u51_vdd.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_5v6_u22_in
+    what: "U22 (LD39200DPUR) IN/EN on 5V6"
+    kind: part
+    also: {parts: [U22]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_5v6_u22_in.typ"}, worst: {data: "sim/survey.json#rows.pin_5v6_u22_in.worst"}, corner: {data: "sim/survey.json#rows.pin_5v6_u22_in.corner"}}
+    limit: {lo: {value: 1.25, sheet: st-ld39200-datasheet, page: 6}, hi: {value: 6.0, sheet: st-ld39200-datasheet, page: 6}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_5v6_u22_in.margin"}
+    finding: P10
+    unit: V
+    digits: 3
+
+  # --- RF & Analog LDO Rails (5V, 3V0, ADC_3V0, 3V3A) ---
+  - id: pin_5v_u29_vpos
+    what: "U29 (ADL5802) VPOS on 5V via FB13"
+    kind: part
+    parts: [U29]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_5v_u29_vpos.typ"}, worst: {data: "sim/survey.json#rows.pin_5v_u29_vpos.worst"}, corner: {data: "sim/survey.json#rows.pin_5v_u29_vpos.corner"}}
+    limit: {lo: {value: 4.75, sheet: adi-adl5802-datasheet, page: 3}, hi: {value: 5.25, sheet: adi-adl5802-datasheet, page: 3}, type: band, kind: "datasheet specification range"}
+    margin: {data: "sim/survey.json#rows.pin_5v_u29_vpos.margin"}
+    finding: P14
+    unit: V
+    digits: 3
+
+  - id: pin_5v_u14_vcc
+    what: "U14 (QPA9501) VCC1-3 on 5V via FB4 (FB4 sheet missing)"
+    kind: part
+    parts: [U14]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_5v_u14_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_5v_u14_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_5v_u14_vcc.corner"}}
+    limit: {lo: {value: 3.15, sheet: qorvo-qpa9501-datasheet, page: 2}, hi: {value: 5.5, sheet: qorvo-qpa9501-datasheet, page: 2}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_5v_u14_vcc.margin"}
+    out_of_range: "FB4 (BLM18KG221SN1D) datasheet missing (T3); 0 mV drop assumed"
+    finding: T3
+    unit: V
+    digits: 3
+
+  - id: pin_5v_u1_vp
+    what: "U1 (ADF4158) VP on 5V via FB2"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_5v_u1_vp.typ"}, worst: {data: "sim/survey.json#rows.pin_5v_u1_vp.worst"}, corner: {data: "sim/survey.json#rows.pin_5v_u1_vp.corner"}}
+    limit: {lo: {value: 3.3, sheet: adi-adf4158-datasheet, page: 4}, hi: {value: 5.5, sheet: adi-adf4158-datasheet, page: 4}, type: band, kind: "datasheet specification range (AVDD <= VP <= 5.5 V)"}
+    margin: {data: "sim/survey.json#rows.pin_5v_u1_vp.margin"}
+    finding: P14
+    unit: V
+    digits: 3
+
+  - id: pin_3v0_u9_vcc
+    what: "U9 (TRF37A73) VCC on 3V0 via FB5"
+    kind: part
+    parts: [U9]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v0_u9_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u9_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u9_vcc.corner"}}
+    limit: {lo: {value: 3.0, sheet: ti-trf37a73-datasheet, page: 4}, hi: {value: 3.45, sheet: ti-trf37a73-datasheet, page: 4}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v0_u9_vcc.margin"}
+    finding: P17
+    unit: V
+    digits: 3
+
+  - id: pin_3v0_u13_vcc
+    what: "U13 (TRF37A73) VCC on 3V0 via FB7"
+    kind: part
+    parts: [U13]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v0_u13_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u13_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u13_vcc.corner"}}
+    limit: {lo: {value: 3.0, sheet: ti-trf37a73-datasheet, page: 4}, hi: {value: 3.45, sheet: ti-trf37a73-datasheet, page: 4}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v0_u13_vcc.margin"}
+    finding: P17
+    unit: V
+    digits: 3
+
+  - id: pin_3v0_u10_vcc
+    what: "U10 (HMC431LP4E) Vcc on 3V0 via FB3"
+    kind: part
+    parts: [U10]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v0_u10_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u10_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u10_vcc.corner"}}
+    limit: {lo: {value: 2.75, sheet: adi-hmc431lp4-datasheet, page: 3}, hi: {value: 3.25, sheet: adi-hmc431lp4-datasheet, page: 3}, type: band, kind: "datasheet operating note"}
+    margin: {data: "sim/survey.json#rows.pin_3v0_u10_vcc.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v0_u11_vcc
+    what: "U11 (SKY65404-31) VCC on 3V0 via FB6"
+    kind: part
+    parts: [U11]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v0_u11_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u11_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u11_vcc.corner"}}
+    limit: {lo: {value: 2.8, sheet: skyworks-sky65404-datasheet, page: 2}, hi: {value: 5.0, sheet: skyworks-sky65404-datasheet, page: 2}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v0_u11_vcc.margin"}
+    finding: P17
+    unit: V
+    digits: 3
+
+  - id: pin_3v0_u11_ven
+    what: "U11 (SKY65404-31) V_ENABLE on 3V0 via FB6 and R22 (100 ohm)"
+    kind: part
+    also: {parts: [U11]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v0_u11_ven.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u11_ven.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u11_ven.corner"}}
+    limit: {lo: {value: 2.5, sheet: skyworks-sky65404-datasheet, page: 2}, hi: {value: 3.5, sheet: skyworks-sky65404-datasheet, page: 2}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v0_u11_ven.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v0_u16_vcc
+    what: "U16 (SKY65404-31) VCC on 3V0 via FB8"
+    kind: part
+    parts: [U16]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v0_u16_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u16_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u16_vcc.corner"}}
+    limit: {lo: {value: 2.8, sheet: skyworks-sky65404-datasheet, page: 2}, hi: {value: 5.0, sheet: skyworks-sky65404-datasheet, page: 2}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v0_u16_vcc.margin"}
+    finding: P17
+    unit: V
+    digits: 3
+
+  - id: pin_3v0_u16_ven
+    what: "U16 (SKY65404-31) V_ENABLE on 3V0 via FB8 and R23 (100 ohm)"
+    kind: part
+    also: {parts: [U16]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v0_u16_ven.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u16_ven.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u16_ven.corner"}}
+    limit: {lo: {value: 2.5, sheet: skyworks-sky65404-datasheet, page: 2}, hi: {value: 3.5, sheet: skyworks-sky65404-datasheet, page: 2}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v0_u16_ven.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_adc_3v0_u8_vdd
+    what: "U8 (LTC2292) VDD on ADC 3V0"
+    kind: part
+    parts: [U8]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_adc_3v0_u8_vdd.typ"}, worst: {data: "sim/survey.json#rows.pin_adc_3v0_u8_vdd.worst"}, corner: {data: "sim/survey.json#rows.pin_adc_3v0_u8_vdd.corner"}}
+    limit: {lo: {value: 2.7, sheet: adi-ltc2293-2292-2291-datasheet, page: 5}, hi: {value: 3.4, sheet: adi-ltc2293-2292-2291-datasheet, page: 5}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_adc_3v0_u8_vdd.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3a_u1_avdd
+    what: "U1 (ADF4158) AVDD/DVDD/SDVDD on 3V3A"
+    kind: part
+    parts: [U1]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3a_u1_avdd.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3a_u1_avdd.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3a_u1_avdd.corner"}}
+    limit: {lo: {value: 2.7, sheet: adi-adf4158-datasheet, page: 4}, hi: {value: 3.3, sheet: adi-adf4158-datasheet, page: 4}, type: band, kind: "datasheet specification range"}
+    margin: {data: "sim/survey.json#rows.pin_3v3a_u1_avdd.margin"}
+    finding: P15
+    unit: V
+    digits: 3
+
+  - id: pin_3v3a_u45_vplus
+    what: "U45 (LT6232) V+ on 3V3A"
+    kind: part
+    parts: [U45]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3a_u45_vplus.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3a_u45_vplus.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3a_u45_vplus.corner"}}
+    limit: {lo: {value: 3.0, sheet: adi-lt6232-datasheet, page: 4}, hi: {value: 10.0, sheet: adi-lt6232-datasheet, page: 4}, type: band, kind: "electrical characteristics range (12.6 V abs max)"}
+    margin: {data: "sim/survey.json#rows.pin_3v3a_u45_vplus.margin"}
+    finding: P15
+    unit: V
+    digits: 3
+
+  # --- Digital LDO Rails (1V8, 3V3D) ---
+  - id: pin_1v8_u30_vccaux
+    what: "U30 (XC7A100T) VCCAUX/VCCADC on 1V8"
+    kind: part
+    parts: [U30]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_1v8_u30_vccaux.typ"}, worst: {data: "sim/survey.json#rows.pin_1v8_u30_vccaux.worst"}, corner: {data: "sim/survey.json#rows.pin_1v8_u30_vccaux.corner"}}
+    limit: {lo: {value: 1.71, sheet: amd-ds181-artix7-datasheet, page: 2}, hi: {value: 1.89, sheet: amd-ds181-artix7-datasheet, page: 2}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_1v8_u30_vccaux.margin"}
+    finding: P16
+    unit: V
+    digits: 3
+
+  - id: pin_1v8_u51_sense
+    what: "U51 (TPS3808G18) SENSE on 1V8"
+    kind: part
+    also: {parts: [U51]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_1v8_u51_sense.typ"}, worst: {data: "sim/survey.json#rows.pin_1v8_u51_sense.worst"}, corner: {data: "sim/survey.json#rows.pin_1v8_u51_sense.corner"}}
+    limit: {lo: {value: 0.0, sheet: ti-tps3808-datasheet, page: 5}, hi: {value: 6.5, sheet: ti-tps3808-datasheet, page: 5}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_1v8_u51_sense.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_u30_vcco
+    what: "U30 (XC7A100T) VCCO 3.3 V HR banks on 3V3D"
+    kind: part
+    also: {parts: [U30]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u30_vcco.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u30_vcco.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u30_vcco.corner"}}
+    limit: {lo: {value: 3.135, sheet: amd-ds181-artix7-datasheet, page: 3}, hi: {value: 3.465, sheet: amd-ds181-artix7-datasheet, page: 2}, type: band, kind: "recommended operating range (3.3 V +-5 %, Table 2 Note 5)"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_u30_vcco.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_u8_ovdd
+    what: "U8 (LTC2292) OVDD on 3V3D"
+    kind: part
+    also: {parts: [U8]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u8_ovdd.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u8_ovdd.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u8_ovdd.corner"}}
+    limit: {lo: {value: 0.5, sheet: adi-ltc2293-2292-2291-datasheet, page: 5}, hi: {value: 3.6, sheet: adi-ltc2293-2292-2291-datasheet, page: 5}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_u8_ovdd.margin"}
+    finding: I13
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_u6_vdd
+    what: "U6 (PL133-37) VDD on 3V3D via FB1"
+    kind: part
+    parts: [U6]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u6_vdd.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u6_vdd.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u6_vdd.corner"}}
+    limit: {lo: {value: 1.62, sheet: microchip-pl133-37-datasheet, page: 3}, hi: {value: 3.63, sheet: microchip-pl133-37-datasheet, page: 3}, type: band, kind: "DC specifications operating voltage"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_u6_vdd.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_y2_vcc
+    what: "Y2 (TG2520SMN) Vcc on 3V3D via FB1"
+    kind: part
+    parts: [Y2]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_y2_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_y2_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_y2_vcc.corner"}}
+    limit: {lo: {value: 2.66, sheet: epson-tg2520smn-datasheet, page: 1}, hi: {value: 3.465, sheet: epson-tg2520smn-datasheet, page: 1}, type: band, kind: "part-specific operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_y2_vcc.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_u32_vcc
+    what: "U32 (93LC46B) VCC on 3V3D"
+    kind: part
+    parts: [U32]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u32_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u32_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u32_vcc.corner"}}
+    limit: {lo: {value: 2.5, sheet: microchip-93lc46b-datasheet, page: 1}, hi: {value: 5.5, sheet: microchip-93lc46b-datasheet, page: 1}, type: band, kind: "recommended operating range"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_u32_vcc.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_u33_vccio
+    what: "U33 (FT2232H) VCCIO on 3V3D"
+    kind: part
+    parts: [U33]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u33_vccio.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u33_vccio.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u33_vccio.corner"}}
+    limit: {lo: {value: 2.97, sheet: ftdi-ft2232h-datasheet, page: 47}, hi: {value: 3.63, sheet: ftdi-ft2232h-datasheet, page: 47}, type: band, kind: "DC characteristics operating voltage"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_u33_vccio.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_u33_vregin
+    what: "U33 (FT2232H) VREGIN on 3V3D"
+    kind: part
+    also: {parts: [U33]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u33_vregin.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u33_vregin.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u33_vregin.corner"}}
+    limit: {lo: {value: 3.0, sheet: ftdi-ft2232h-datasheet, page: 47}, hi: {value: 3.6, sheet: ftdi-ft2232h-datasheet, page: 47}, type: band, kind: "operating voltage (no abs max in Table 5.1)"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_u33_vregin.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_u33_vphy_vpll
+    what: "U33 (FT2232H) VPHY/VPLL on 3V3D via FB12/FB14"
+    kind: part
+    also: {parts: [U33]}
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u33_vphy_vpll.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u33_vphy_vpll.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u33_vphy_vpll.corner"}}
+    limit: {lo: {value: 3.0, sheet: ftdi-ft2232h-datasheet, page: 49}, hi: {value: 3.6, sheet: ftdi-ft2232h-datasheet, page: 49}, type: band, kind: "operating voltage (no abs max in Table 5.1)"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_u33_vphy_vpll.margin"}
+    unit: V
+    digits: 3
+
+  - id: pin_3v3d_u40_vcc
+    what: "U40 (W25Q128JV) VCC on 3V3D"
+    kind: part
+    parts: [U40]
+    method: calculated
+    evaluation: survey.py
+    result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u40_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u40_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u40_vcc.corner"}}
+    limit: {lo: {value: 2.7, sheet: winbond-w25q128jv-datasheet, page: 61}, hi: {value: 3.6, sheet: winbond-w25q128jv-datasheet, page: 61}, type: band, kind: "operating range (3.0..3.6 V for 133 MHz)"}
+    margin: {data: "sim/survey.json#rows.pin_3v3d_u40_vcc.margin"}
+    unit: V
+    digits: 3

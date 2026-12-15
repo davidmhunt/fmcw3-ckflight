@@ -1,0 +1,56 @@
+* ============================================================================
+* Shared Datasheet-Calibrated DC Regulator & Bead SPICE Library
+* Location: analysis/_shared/sim/spice/regulators_dc.lib
+* Regime: DC set point, feedback leakage, and LDO pass-element dropout clamping.
+* Consumed by: analysis/power/ (future sibling libraries: regulators_seq.lib for
+* sequencing, regulators_ac.lib for supply_noise — kept separate so domains stay
+* decoupled under Rule 4 freshness).
+* Compatible with both ngspice-44+ and LTspice.
+*
+* Note: TI LMR51420 vendor PSpice model is encrypted; ST LD39200 has no unencrypted
+* vendor SPICE model on file. These behavioral subcircuits are calibrated directly
+* to PDF-verified constants in analysis/_shared/parts/{lmr51420,ld39200,lp5907,tps7a49,passives}.py.
+* For AC/transient bead impedance, domains may also include vendor models in
+* datasheets/files/{murata/blm18pg181sn1d.mod,tdk/mpz2012s101at000_p.mod}.
+* ============================================================================
+
+* ----------------------------------------------------------------------------
+* LMR51420 synchronous buck DC/feedback-loop regulation subcircuit
+* Pins: VIN OUT FB GND
+* Params: VFB (reference V), IFB (FB pin leakage A, + flows into FB node), ROUT (output impedance ohm)
+.subckt LMR51420_DC VIN OUT FB GND PARAMS: VFB=0.600 IFB=0 ROUT=1m
+I_fb FB GND {IFB}
+E_err n_cmd GND VALUE={V(OUT) + 1e4*(VFB - V(FB))}
+B_reg n_reg GND V={min(max(V(n_cmd), 0), V(VIN))}
+R_out n_reg OUT {ROUT}
+R_in  VIN GND 1Meg
+.ends LMR51420_DC
+
+* ----------------------------------------------------------------------------
+* Adjustable LDO with pass-element dropout saturation (LD39200DPUR, TPS7A4901DGNR)
+* Pins: VIN OUT ADJ GND
+* Params: VREF (Vadj/Vfb V), IADJ (pin current A), VDO (dropout V), ROUT (output impedance ohm)
+.subckt LDO_ADJ_DO VIN OUT ADJ GND PARAMS: VREF=0.500 IADJ=0 VDO=0.250 ROUT=1m
+I_adj ADJ GND {IADJ}
+B_err n_drv GND V={min(V(VIN) - VDO, max(0, V(OUT) + 2e4*(VREF - V(ADJ))))}
+R_out n_drv OUT {ROUT}
+R_q   VIN GND 100k
+.ends LDO_ADJ_DO
+
+* ----------------------------------------------------------------------------
+* Fixed-voltage LDO with pass-element dropout saturation (LD39200PU33R, LP5907-3.0)
+* Pins: VIN OUT GND
+* Params: VNOM (setpoint V), VDO (dropout V), ROUT (output impedance ohm)
+.subckt LDO_FIX_DO VIN OUT GND PARAMS: VNOM=3.300 VDO=0.250 ROUT=1m
+B_reg n_drv GND V={min(V(VIN) - VDO, max(0, VNOM))}
+R_out n_drv OUT {ROUT}
+R_q   VIN GND 100k
+.ends LDO_FIX_DO
+
+* ----------------------------------------------------------------------------
+* Ferrite bead DC resistance element (Murata BLM18PG181SN1D, TDK MPZ2012S101AT000)
+* Pins: IN OUT
+* Params: DCR (DC resistance ohm)
+.subckt BEAD_DC IN OUT PARAMS: DCR=0.180
+R_dcr IN OUT {DCR}
+.ends BEAD_DC

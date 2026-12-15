@@ -1,5 +1,5 @@
 # lay-02: Layout checks against datasheets (decoupling, thermal vias, grounding, bucks)
-Status: proposed
+Status: blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-07 layout); the user's decision
 Goal: layout-review
 Node: any
 Deliverable: slides
@@ -54,3 +54,4 @@ with evidence for each check and each critical part.
 - `./run *`
 
 ## Log
+- 2026-12-14: Blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-07 layout); the user's decision

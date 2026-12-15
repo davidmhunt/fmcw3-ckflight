@@ -1,6 +1,0 @@
-Quantity,Manufacturer Part Number,Manufacturer,Description,Designator
-4,PJ-102AH,CUI Devices,DC power jack,CON2
-17,5400BL15B0050001E,Johanson Technology,mixer RF input baluns,"U26,U27,U28"
-3,ADL5802ACPZ-R7,Analog Devices,mixer (dual),U29
-6,PL133-37TI-R,Microchip,clock generator (PL133-37),U6
-5,LTC2292IUP#PBF,Analog Devices,ADC (2 channel),U8

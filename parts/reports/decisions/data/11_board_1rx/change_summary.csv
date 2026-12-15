@@ -1,0 +1,6 @@
+Change group,Rows in parts/rx1_changes.csv,Status,Covering check
+"U8 to AD9237BCPZ-40 (LFCSP-32), MODE strap kept",2,decided (directive),"adc_input_sim.py, adc_numbers.py"
+"Straps, bias divider, reference caps",17,proposed,pin map; adc_input_sim.py for the bias
+"Receive chain 2 not fitted, freed FPGA nets",46,decided (directive),"rx2_dnp.py, tests/test_rx1_rx2_dnp.py"
+Unused U45 amps C and D: /ADC_VCMA merge,2,option (rx1-unused-amps),rx2_dnp.py vcm section
+JLC-stock substitutions,17,"option, per rx1- key",stock_lines.py; the simulation only for U45 (LT6231)

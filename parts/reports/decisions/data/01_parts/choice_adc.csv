@@ -1,0 +1,7 @@
+Option,JLC,"DigiKey (stock, USD, lead)",Temperature
+A. LTC2292CUP#PBF,"C679868, stock 0","34, 43.73, 52 wk",0 to 70 C
+B. LTC2292IUP#PBF,"C679870, stock 0","505-LTC2292IUP#PBF, 334, 51.64, 13 wk",-40 to 85 C
+"C. LTC2298IUP (par-09, 14-bit, pin drop-in)",no I-grade row; C grade C46629037 stock 0,"125, 140.36, 13 wk",-40 to 85 C
+"D. ADS7863ARGET (par-09, redesign)","C2870160, 250, 14.437","370, 20.81, 26 wk","VQFN-24 SAR, dual 12-bit 2 MSPS"
+"E. AD7356BRUZ-500RL7 (par-09, redesign)","C650840, 370, 21.925",0,"TSSOP-16 SAR, dual 12-bit 5 MSPS"
+"F. ADS4229IRGCT (par-09, redesign)","C2670057, 8, 116.038","443, 108.53, 26 wk","VQFN-64, 250 MSPS, 1.8 V"

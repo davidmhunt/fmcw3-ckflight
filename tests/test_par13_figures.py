@@ -16,7 +16,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-ADIR = ROOT / "analysis/13_parts_final"
+ADIR = ROOT / "parts/reports/decisions"
 sys.path[:0] = [str(ADIR), str(ROOT / "parts"), str(ROOT / "tools")]
 sch_geom = importlib.import_module("sch_geom")
 figures = importlib.import_module("figures")
@@ -93,7 +93,7 @@ def test_every_register_figure_has_a_spec():
     assert not missing, f"figures in decisions.yaml with no spec in figures.yaml: {missing}"
     for f in names:
         if "/" in f:
-            assert f.startswith("analysis/") and "/build/" in f, f
+            assert f.startswith("parts/reports/decisions/data/"), f
     assert set(spec["charts"]) <= set(figures.CHARTS)
 
 

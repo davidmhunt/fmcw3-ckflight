@@ -13,7 +13,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-ADIR = ROOT / "analysis/14_parts_availability"
+ADIR = ROOT / "parts/reports/availability"
 sys.path[:0] = [str(ADIR), str(ROOT / "tools"), str(ROOT / "tests")]
 import avail_data as ad  # noqa: E402
 import build_report as br  # noqa: E402
@@ -263,7 +263,7 @@ def test_no_second_person_in_slide_text_or_actions(built):
 
 def test_deck_draws_on_the_template_inside_its_boxes(built):
     data, _, _ = built
-    template = ROOT / "reports/templates/CPSL@Duke_Template.pptx"
+    template = ROOT / "tools/templates/CPSL@Duke_Template.pptx"
     build = ADIR / "build"
     mf = build / "figures.json"
     if not template.is_file() or not mf.is_file() or json.loads(mf.read_text()).get("snapshot") != data.name:
@@ -275,7 +275,7 @@ def test_deck_draws_on_the_template_inside_its_boxes(built):
 
 
 def test_new_layouts_report_overflow():
-    template = ROOT / "reports/templates/CPSL@Duke_Template.pptx"
+    template = ROOT / "tools/templates/CPSL@Duke_Template.pptx"
     if not template.is_file():
         pytest.skip("needs the template file")
     import deck_template as dt

@@ -1,0 +1,39 @@
+# Freshness manifest for analysis/power/ (PLAN.md Rules 2 & 4).
+# Lists every output written by this domain under `data:` (including its own hand-over power.yaml)
+# and every input that feeds the models under `inputs:` (including live schematics, specs, shared
+# constants, pure models/, views, and diagrams; Rule 5 Option A consumes no thermal.yaml).
+data:
+  - sim/survey.json
+  - sim/power_tree.cir
+  - sim/power_tree.asc
+  - sim/reg_ic.asy
+  - sim/bead.asy
+  - sim/deep/headroom.json
+  - deep/headroom/headroom_bench.cir
+  - deep/headroom/headroom_bench.asc
+  - deep/headroom/reg_ldo.asy
+  - deep/headroom/bead_murata.asy
+  - ../_shared/handover/power.yaml
+inputs:
+  - survey.py
+  - views.py
+  - diagrams.py
+  - run.py
+  - models/*.py
+  - deep/headroom/*.py
+  - ../_shared/netlist.py
+  - ../_shared/board.py
+  - ../_shared/corners.yaml
+  - ../_shared/parts/*.py
+  - ../_shared/sim/cache.py
+  - ../_shared/sim/spice/runner.py
+  - ../_shared/sim/spice/regulators_dc.lib
+  - ../../datasheets/files/murata/blm18pg181sn1d.mod
+  - ../../spec/targets.yaml
+  - ../../spec/limits.yaml
+  - ../../kicad/*.kicad_sch
+  - ../../tools/limits.py
+  - ../../tools/targets.py
+  - ../../tools/handover.py
+check: uv run python analysis/power/run.py --check
+rerun: uv run python analysis/power/run.py

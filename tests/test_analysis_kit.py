@@ -72,14 +72,6 @@ def test_constants_table():
     assert t.problems(["sheet-a"]) == [] and t.problems(["other"])
 
 
-def test_power_datasheet_is_the_kit_table():
-    sys.path.insert(0, str(ROOT / "analysis" / "31_power"))
-    import datasheet as ds
-    assert isinstance(ds.TABLE, K.Constants) and ds.SRC is ds.TABLE.src
-    assert ds.TABLE.lookup("LMR_TON_MIN") == ds.LMR_TON_MIN == 70e-9
-    assert ds.TABLE.source("LMR_TON_MIN")[1] == 5
-
-
 # ---- the simulation runner (a fake simulator: no LTspice here) ------------------------------------------------------
 class _FakeRaw:
     def __init__(self, n):
@@ -138,15 +130,6 @@ def test_save_and_meas():
     assert K.add_save("R1 a 0 1\n.end\n", ["V(a)", "I(R1)"]) == "R1 a 0 1\n.save V(a) I(R1)\n.end\n"
     assert K.add_save(".save V(b)\n.end\n", ["V(a)"]) == ".save V(b)\n.end\n"
     assert K.parse_meas("vmax: MAX(v(out))=1.25 FROM 0 TO 1\ntrise=3.5e-6\nStep Information: x") == {"vmax": 1.25, "trise": 3.5e-6}
-
-
-def test_simcache_of_32_uses_the_kit_and_keeps_its_hash():
-    sys.path.insert(0, str(ROOT / "analysis" / "32_sequencing"))
-    import simcache
-    import hashlib
-    assert simcache.RUNNER.__class__ is K.SimRunner and simcache.MAX_JOBS == 4
-    text = "R1 a 0 1\n.end\n"          # no LP5907 include: the key is the hash of the version and the text (as before the move)
-    assert simcache.key(text) == hashlib.sha256((simcache.VERSION + text).encode()).hexdigest()[:24]
 
 
 # ---- the driver ------------------------------------------------------------------------------------------------------
@@ -219,13 +202,3 @@ def test_driver_case_hook_and_owned_whatif(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
         d2.main(["--set", "bar=1"])
     assert "no model of this analysis owns 'bar'" in str(e.value)
-
-
-# ---- 31 and 33 use it, and keep their command line ---------------------------------------------------------------------
-@pytest.mark.parametrize("folder", ["31_power", "33_rf_chain"])
-def test_run_py_of_31_and_33_is_the_kit_driver(folder):
-    r = subprocess.run([sys.executable, str(ROOT / "analysis" / folder / "run.py"), "--help"], capture_output=True, text=True)
-    assert r.returncode == 0
-    for opt in ("--from", "--check", "--show", "--set", "--whatif"):
-        assert opt in r.stdout, (folder, opt)
-    assert "analysis_kit" in (ROOT / "analysis" / folder / "run.py").read_text()

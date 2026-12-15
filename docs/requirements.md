@@ -4,8 +4,8 @@ spec-01, as set in the session with the user on 2026-12-08. The record of the us
 `runs/spec-01/notes.md` (untracked); this file is what the analyses are held to. Every value below
 is the user's, with its date, or is marked derived (it follows from the user's values by a stated
 rule), proposed (the agent's allowance, waiting for the user's confirmation) or open (what settles
-it is named). `analysis/targets/default.yaml` carries the same numbers for the tools,
-`analysis/targets/limits.yaml` the limits derived from them, `docs/board-parameters.md` what the
+it is named). `spec/targets.yaml` carries the same numbers for the tools,
+`spec/limits.yaml` the limits derived from them, `docs/board-parameters.md` what the
 board delivers to the user's own link budget, and `docs/findings.md` the open findings.
 
 **Board.** Everything here is for the **2-RX board** (`kicad/`). The 1-RX board is shelved (the
@@ -53,7 +53,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
   resolution is c / 2B = 0.4996 m (before any window function).
 - **Why.** The user's choice of 2026-11-21, reconfirmed 2026-12-08. The band extends outside the
   5.725 to 5.875 GHz allocation (150 MHz of the 300 MHz is inside it); the regulatory position is
-  the user's and is not decided here (cited text: `analysis/30_requirements/regulatory.md`).
+  the user's and is not decided here (cited text: `spec/regulatory.md`).
 - **Board.** 2-RX. **Status.** Set 2026-11-21, reconfirmed 2026-12-08.
 - **Verified by.** ana-03 (TX power and LO level across the band), ana-06 (the VCO and PLL cover the
   band, chirp linearity and settling). The HMC431LP4 band on record is 5.5 to 6.1 GHz.
@@ -181,7 +181,7 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 | Antennas: gain, spacing, azimuth beamwidth | the user's antenna design | `antenna_gain_dbi` open; the beamwidth sets the repetition rate (limit `prf_min_for_beamwidth_hz`, open) |
 | TX-to-RX isolation | follows from the antennas; reported, not required | `tx_rx_isolation_db` open; sheet rows "lowest tolerable isolation" and "floor against isolation" |
 | The chirp (ramp time, repetition rate, start frequency) | the user designs it; the IF band and the speed bound it | `chirp_duration_s` open (placeholder 1 ms); capabilities below |
-| Regulatory position | the user's; the 5.60 to 5.90 GHz band and 24.4 dBm extend past the 5.725 to 5.875 GHz allocation | `analysis/30_requirements/regulatory.md` (cited text) |
+| Regulatory position | the user's; the 5.60 to 5.90 GHz band and 24.4 dBm extend past the 5.725 to 5.875 GHz allocation | `spec/regulatory.md` (cited text) |
 | Antenna azimuth beamwidth, detection SNR, clutter | link budget | sheet |
 
 The 6S battery that feeds the user's regulator board is context for the 12 V input, not a

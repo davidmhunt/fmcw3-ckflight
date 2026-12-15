@@ -79,12 +79,17 @@ build about 25 minutes). Both are built automatically on first use. Details:
 
 ## 4. Reports and decks
 
-Each analysis is a folder `analysis/NN_name/` containing:
-- `writeup.md` (never `report.md`);
-- `deck.yaml`;
-- `figures.py`, which regenerates every figure and table into `build/`.
+Pillar 3 engineering analyses live in standalone semantic domain folders `analysis/<domain>/`
+(`power`, `thermal`, `sequencing`, `rf_chain`, `if_adc`, `supply_noise`, `layout`, `clocks`,
+`digital_io`, `spurs`, `bringup`, `system`) and render exclusively through `tools/cardkit/`
+(`cards.yaml` → gitignored `reports/cards/<domain>/`). The two Pillar 2 operational parts decks
+live under `parts/reports/{decisions,availability}/` (`deck.yaml` + `writeup.md`) and render
+through `tools/build_report.py` → gitignored `reports/parts/`.
 
-Convention: [`analysis/README.md`](analysis/README.md).
+Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubric.md`](docs/analysis-rubric.md).
+
+- `tools/analyze.py [DOMAIN ...] [--all] [--stale] [--check] [--strict-numbers] [--no-placeholders] [--breadth-only] [--no-pdf] [--skip-tests] [--budget SEC] [--jobs N]` is the single entry point for the Pillar 3 semantic domains under `analysis/<domain>/`: runs each domain's `run.py` in parallel topological waves, refreshes `freshness.sha256.json`, validates hand-over DAG/placeholder contracts (Rules 2, 3, 5), Rule 9 (`sim/survey.json` + `spec/findings.yaml`), Rule 8 (`deep/` + `raised_by:` traceability, scoping `--breadth-only` prototype exemption strictly to `power/headroom` & `p10_headroom_deep`), exercises `--show`, runs `analysis/<domain>/tests/`, renders evidence cards (`reports/cards/<domain>/`) via `tools/cardkit/`, and regenerates `analysis/index.yaml` + `analysis/INDEX.md`. `--check` validates within the wall-clock budget without mutating tracked files. Tested by `tests/test_handover_and_analyze.py`.
+- `tools/handover.py [--check] [--no-placeholders] [--list] [--graph]` inspects and validates the typed cross-domain hand-over files under `analysis/_shared/handover/*.yaml` (10 publishing physics domains; enforces Rule 2 ownership, Rule 3 placeholder propagation, and Rule 5 strict quantity-level + domain-level DAG acyclicity including Option A `power`→`thermal` decoupling). Tested by `tests/test_handover_and_analyze.py`.
 
 - `tools/whatif.py` is the shared `--set NAME=VALUE` of the models of `analysis/31_power`: one input changed for one run (an ambient,
   `h`, `load.REF=+20%`, a netlist value such as `L5..L7=4.7u`, a limit id or a target key), written to
@@ -111,7 +116,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `build/coverage*.csv` are written.
 - `tools/coverage.py ANALYSIS [--check] [--show [--flagged] [--method M] [--status S]] [--missing] [--build]` checks an analysis's
   survey, `ANALYSIS/coverage.yaml` (survey first, then deep dives: `docs/goals/analysis.md`), against the netlist export of
-  `kicad/` (through `analysis/31_power/netlist.py`): the subject is selected from the netlist (sheet, net-name pattern, part class
+  `kicad/` (through `analysis/_shared/netlist.py`): the subject is selected from the netlist (sheet, net-name pattern, part class
   or refdes pattern, with exclusions and their reasons), and every item of it must be in exactly one row or one exclusion; a row
   naming what the netlist no longer has is an error. A row's `also: {parts: [..], nets: [..]}` names items it evaluates in a
   second aspect (a junction temperature of a part whose own row is its electrical function): resolved against the subject (an
@@ -133,11 +138,13 @@ Convention: [`analysis/README.md`](analysis/README.md).
   built on it), the corner search (`sign_combinations`, `worst_case`, `three_cases` for typical / worst / worst with the local
   temperature, `clamp_temperature` at the rated maximum, `assert_monotonic`), `SimRunner` (LTspice cases cached by the hash of the
   netlist, at most 4 jobs, a printed estimate, `.meas` results and a short `.save` list; run under `./run --sim-batch`;
-  `analysis/32_sequencing/simcache.py` is built on it) and `Constants` (datasheet constants with sheet and page, `lookup(name)`;
-  `analysis/31_power/datasheet.py` is built on it). Tested by `tests/test_analysis_kit.py`.
+  `analysis/32_sequencing/simcache.py` is built on it) and `Constants` (datasheet constants with sheet, 1-indexed PDF page,
+  `source_kind="table"|"curve"|"derived"`, `lookup(name)`, and curve-aware PDF table-text verification via `verify_pdf_tables()`
+  using `pypdf` — necessary, not sufficient; `verifier` checks row/condition/limit-type and `curve`/`derived` entries). Tested by
+  `tests/test_analysis_kit.py` and `tests/test_cardkit_and_pdf_guards.py`.
 - `tools/new_analysis.py NN name [--out DIR] [--dry-run]` starts an analysis from the kit: it writes `analysis/NN_name/` (`run.py`
   on `analysis_kit.Driver`, `review.yaml` with every section of `tools/deckkit.py` and a comment per field, `coverage.yaml` (the
-  survey, a draft), `writeup.md` (the Survey section first), `README.md` from `analysis/RUNBOOK_TEMPLATE.md` (the survey-first
+  survey, a draft), `writeup.md` (the Survey section first), `README.md` (the survey-first
   outline and its "What if" section), `freshness.yaml`) and `tests/test_name.py` (stubs for the netlist
   dependency and the second method, skipped until filled). It never overwrites and refuses a number already used. Tested by
   `tests/test_new_analysis.py`.
@@ -145,7 +152,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `freshness.sha256.json` written with the data, or no record, or a failing check; file dates are not compared, so a checkout or
   `touch` is no false alarm; the shared helper is `tools/freshness.py write|check ANALYSIS`, and an analysis's full run writes the
   record) stops the build; `--allow-stale` stamps STALE on the title slide and the report, `--no-model-check` skips the check, `--no-template`
-  draws the deck on the default layout when the template (untracked, `reports/templates/`) is missing.
+  draws the deck on the default layout when the template (`tools/templates/CPSL@Duke_Template.pptx`) is missing.
 - `./run tools/build_report.py analysis/NN_name [--targets NAME] [--check]` builds three files:
   `reports/NN_name.pdf`, `reports/NN_name.pptx` and `reports/NN_name_ppt.pdf` (the slides as a
   PDF).
@@ -167,7 +174,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   `15_rx1_powerup` (ana-02, superseded by `32_sequencing`) and `12_rail_loads`.
   [`reports/README.md`](reports/README.md) lists the current reports first, then the archive.
 - `template: <path>` as a top-level key in `deck.yaml` (a pptx such as
-  `reports/templates/CPSL@Duke_Template.pptx`) draws the deck on that file's title slide and its
+  `tools/templates/CPSL@Duke_Template.pptx`) draws the deck on that file's title slide and its
   "Body slide Type 1" layout (`tools/deck_template.py`), drops the template's sample slides and the
   theme's shape shadows, and adds the layouts `outline`, `summary`, `figure`, `figure_pair`,
   `figure_bullets`, `table` (split across slides when long, cell colours by rule) and `followup`.
@@ -177,32 +184,32 @@ Convention: [`analysis/README.md`](analysis/README.md).
   before. The deck PDF needs the Arial metric fonts (Liberation Sans): with `./run` in a container
   that lacks them LibreOffice substitutes a wider font and the titles wrap, so export a template
   deck's `.pptx` with the host LibreOffice when the container shows wrapped titles.
-- Figures drawn from the boards and sheets (`analysis/13_parts_final/figures.py`: board maps,
+- Figures drawn from the boards and sheets (`parts/reports/decisions/figures.py`, backed by shared
+  helpers `tools/board_geom.py`, `tools/sch_geom.py`, and `tools/board_locator.py`: board maps,
   part previews, schematic crops) read `kicad/` and `kicad-1rx/` headless and work through `./run`
-  in either mode: board geometry comes from `board_geom.py` under the system Python that has
+  in either mode: board geometry comes from `tools/board_geom.py` under the system Python that has
   `pcbnew` (the KiCad 10 install on the host, `/usr/bin/python3` in the image), and the schematic
   pages from `kicad-cli sch export pdf` rendered and searched with Ghostscript (`gs`, in both).
   What each figure shows, and the record each number is read from, is in
-  `analysis/13_parts_final/figures.yaml`.
-- The slides of "Changes to the existing 2-RX board" (`analysis/13_parts_final/deck.yaml`, a
+  `parts/reports/decisions/figures.yaml`.
+- The slides of "Changes to the existing 2-RX board" (`parts/reports/decisions/deck.yaml`, a
   design-review reference deck) are written by `deck_gen.py`, which `figures.py` calls on every build, from
   `decisions.yaml` (its `review` entries), the target set (`--targets`), `parts/out/routes.csv` and the
   net diff: purpose and decisions needed, the bottom line, one slide per change tagged "Change N"
   (decisions and risks first, with a board image), the decisions of 2026-12-03, risks and actions, and a
   Backup. The list of changes is the diff of upstream's schematic (commit 5fba6a3) against `kicad/`
-  made by `./run analysis/13_parts_final/net_changes.py [--check]` (it writes
-  `analysis/13_parts_final/build/net_changes.csv`); the build stops when a change has no entry under
+  made by `./run parts/reports/decisions/net_changes.py [--check]` (it writes
+  `parts/reports/decisions/build/net_changes.csv`); the build stops when a change has no entry under
   `review` or an entry has no change. The report text keeps the 2-RX items of the register; the shelved
   1-RX items are in its appendix A2 only. Edit
   `decisions.yaml` (or `figures.yaml`), never `deck.yaml`;
-  `python3 analysis/13_parts_final/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py` and
-  `tests/test_net_changes.py` check the structure. The template file `reports/templates/CPSL@Duke_Template.pptx` is not
-  committed (built `.pptx` files never are): keep a copy at that path to build or check the deck.
-- The 2-RX AD9238 apply report (par-16, `analysis/20_adc_2rx_apply/`) is the fallback record since par-20: the
+  `python3 parts/reports/decisions/deck_gen.py` rewrites it alone. `tests/test_par13_deck.py` and
+  `tests/test_net_changes.py` check the structure. The template file `tools/templates/CPSL@Duke_Template.pptx` is
+  tracked in git.
+- The 2-RX AD9238 apply report (par-16, archived in `archive/analysis/20_adc_2rx_apply/`) is the fallback record since par-20: the
   board carries the LTC2292 again, the report is archived and not in `build_all.py`, and its runbook says to build
-  it from a worktree at `f9f6565`. It has a runbook,
-  [`analysis/20_adc_2rx_apply/README.md`](analysis/20_adc_2rx_apply/README.md): the rebuild command
-  (`./run tools/build_report.py analysis/20_adc_2rx_apply`), each step with its command (thermal,
+  it from a worktree at `f9f6565`. It has a runbook in `archive/analysis/20_adc_2rx_apply/README.md`: the rebuild command
+  (`./run tools/build_report.py archive/analysis/20_adc_2rx_apply`), each step with its command (thermal,
   supply rejection, power-up board facts and simulation, the schematic apply script), the inputs, the
   outputs, the tests of the headline numbers (`tests/test_par16_report.py`) and the known gaps.
   `figures.py` there reads `kicad/` headless (sheet images, netlist, ERC, DRC, the BOM check) and writes
@@ -210,7 +217,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
 - A deck whose slide order is fixed (the parts-availability deck) sets `targets: false` at the top
   of `deck.yaml`, so `build_report.py` adds no design- or performance-targets slides to it.
 - Built files are gitignored and never committed (`reports/archive/` too): rebuild them locally.
-- Target sets live in `analysis/targets/*.yaml` and load through `tools/targets.py`:
+- Target sets live in `spec/targets.yaml` (and optional `spec/<NAME>.yaml`) and load through `tools/targets.py`:
   - a `design` group (required, printed first): band, chirp bandwidth, IF band (`if_min_hz`,
     `if_max_hz`, `if_max_stretch_hz`), output sample rate, TX power, ambient, 12 V input, board
     growth, platform speed, board quantity; each value is `set` (with the date the user set it),
@@ -220,7 +227,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
 
   Range resolution is derived from the bandwidth. The requirements behind the default set are
   numbered in [`docs/requirements.md`](docs/requirements.md).
-- **Derived limits**: `tools/limits.py` loads `analysis/targets/limits.yaml` and recomputes every
+- **Derived limits**: `tools/limits.py` loads `spec/limits.yaml` and recomputes every
   limit an analysis tests against from the target set (`--targets NAME` for another set, `--table`
   prints them). Each limit is `derived`, `set` (an allowance the user confirmed, with its date) or
   `open` (no value; it says what settles it); the file fails to load when a stored value is stale.
@@ -232,7 +239,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   (committed for the default set; `build/NAME/` for another).
 - **Requirements deck** (`analysis/30_requirements`): styled like the final parts deck. `plain.yaml` holds the plain titles,
   one-line reasons, board-today text and finding lines (numbers are `{tokens}` filled from the records); `deck_figs.py` draws the
-  charts and the board images (it imports the board drawing of `analysis/13_parts_final`); `figures.py` writes `deck.yaml` and the
+  charts and the board images (via `tools/board_locator.py`); `figures.py` writes `deck.yaml` and the
   report text. The deck layouts `outline` (per-slide `col_x`/`col_w`, text cells), `summary` (`pills`, `val_w`, `size`, `gap`: the space between rows, 0.24 in, 0.12 for an item slide of nine rows) and the new
   `figure_table` (figure over a table with highlighted rows) are in `tools/deck_template.py`; `tests/test_requirements_deck.py`
   checks the plain text and the slide list.
@@ -243,7 +250,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   committed `.cir` or `.asc`, each part labelled with its value and the KiCad refdes in `labels` (`group_parallel=True`, or
   `--group` on the command line, draws parallel parts of one value as one symbol naming them all). The deck layouts `steps`,
   `figure` and `table` take a `tag` ("Method 2": a navy chip under the title) as `summary` does. They reuse
-  `sch_geom.py` and `board_geom.py` of `analysis/13_parts_final`. By hand:
+  `tools/sch_geom.py`, `tools/board_geom.py`, and `tools/board_locator.py`. By hand:
   `./run uv run python tools/pictures.py sch kicad/fmcw3.kicad_sch out.png C64 FB11`,
   `./run --native uv run python tools/pictures.py board kicad/fmcw3.kicad_pcb out.png U17 U18 --zoom 12`,
   `./run uv run python tools/pictures.py circuit analysis/31_power/sim/hotplug_jack.cir out.png V1="adapter (CON2)"`
@@ -300,7 +307,7 @@ Convention: [`analysis/README.md`](analysis/README.md).
   "12 V" in the top-level `names: [...]`; `--check` warns about a literal that equals the typical or worst value of a coverage
   row (it should be a `{row: ...}` template), a top-level literal used on one card only (move it to the card) or on none; an `inputs:` entry with a
   `sheet:` is exempt (its figure is tied to the datasheet); commands, tool launchers, netlists and file names are not scanned.
-  *Decisions and proposed changes live in the findings register.* A finding in `analysis/30_requirements/findings_register.yaml`
+  *Decisions and proposed changes live in the findings register.* A finding in `spec/findings.yaml`
   may carry `decision: {question, recommendation, gate}` and `proposed_change: {area, change, effect, cost, owner, gate}` (or
   `{see: P4}` to point at the entry that holds the text); `docs/findings.md` does not show them. The manifest lists ids:
   `decisions: [P3, {findings: [P24, P32]}, P26]` (a `{findings: [...]}` group is one row for one decision that spans findings) and
@@ -356,42 +363,30 @@ Convention: [`analysis/README.md`](analysis/README.md).
   in the audit JSON (`cards[].chart`).
 - `analysis/31_power/crops.py`: draws the KiCad schematic crops and the power-tree picture the 31_power evidence cards show (`build/crops/*.png`, read-only on `kicad/`; `--only NAME` for one). `./run --native python3 analysis/31_power/crops.py`; `survey.py --tables` writes the tracked `sim/survey_tables.json` (limits, worst cases, anchors) the cards read; `tests/test_cards_31.py` checks the cards.
 - `analysis/32_sequencing/crops.py`: draws the KiCad schematic crops the 32_sequencing evidence cards show (`build/crops/*.png`, read-only on `kicad/`; `--only NAME` for one). `./run --native python3 analysis/32_sequencing/crops.py`; `tests/test_cards_32.py` checks the cards.
-- **Findings register**: edit `analysis/30_requirements/findings_register.yaml`, then
-  `./run uv run python analysis/30_requirements/render_findings.py` rewrites
-  [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale).
+- **Findings register**: edit `spec/findings.yaml`, then
+  `./run uv run python tools/render_findings.py` rewrites
+  [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale; `--list-legacy-paths`
+  flags remaining pre-reset `{data: analysis/NN_...}` template paths for Step 4 migration;
+  `--check-order-gate` enforces Step 5's zero un-dispositioned non-closed findings gate).
 
-## 4a. Analyses: how to reproduce
+## 4a. Reports & Analyses: how to reproduce
 
-Every analysis folder has a runbook `README.md` (template: [`analysis/RUNBOOK_TEMPLATE.md`](analysis/RUNBOOK_TEMPLATE.md),
-checked by `tests/test_runbooks.py`): the one rebuild command, each simulation or model step with
-its command and the command that opens it in a GUI where one exists, the inputs with sources, the
-outputs, the tests of each headline number, and the known gaps. Each deck ends with a "How to
-reproduce" slide that points at it. A rebuild reads the stored results; a simulation is rerun only
-through its own step. Where the runbook says there is no `.asc`, the LTspice netlist is generated
-at run time and has no GUI form yet (a known gap).
+### Pillar 2 — Operational parts decks (`parts/reports/`)
 
-| Folder | What it answers | Rebuild command | Simulation tools | Runbook |
-|---|---|---|---|---|
-| `analysis/00_baseline` | how many ERC and DRC items the inherited board carries, and which goal handles each | `./run tools/build_report.py analysis/00_baseline` | none (`kicad-cli` ERC and DRC against `checks/baseline.json`) | [`README.md`](analysis/00_baseline/README.md) |
-| `analysis/01_parts` | does every BOM line have an orderable part; JLC, consign or hand-solder; cost | `./run tools/build_report.py analysis/01_parts` | none (BOM and availability tools, stored `parts/out/`) | [`README.md`](analysis/01_parts/README.md) |
-| `analysis/02_pa` | which replacement for the discontinued TQP5525 (U14) meets the board's requirements | `./run tools/build_report.py analysis/02_pa` | none (datasheet table and level arithmetic) | [`README.md`](analysis/02_pa/README.md) |
-| `analysis/03_sourcing` | how each line JLC could not assemble gets onto the board, JLC first, and its cost | `./run tools/build_report.py analysis/03_sourcing` | none (cost model in `figures.py`) | [`README.md`](analysis/03_sourcing/README.md) |
-| `analysis/11_board_1rx` | what turns the 2-RX board into the 1-RX board (U8 AD9237, RX chain 2 not fitted), and the data path | `./run tools/build_report.py analysis/11_board_1rx` | LTspice through spicelib (`./run --sim`), Python hand models, pcbnew, grid router | [`README.md`](analysis/11_board_1rx/README.md) |
-| `analysis/12_rail_loads` | RETIRED, superseded by `analysis/31_power` (fallback record; not in `build_all.py`; tests removed): does the buck inductor hold the real rail currents (1V0, 3V8, 5V6), both boards | `./run tools/build_report.py analysis/12_rail_loads` | Python models, `kicad-cli` netlists (no circuit simulation) | [`README.md`](analysis/12_rail_loads/README.md) |
-| `analysis/13_parts_final` | the record of every parts decision on both boards, with options, sourcing and follow-ups | `./run tools/build_report.py analysis/13_parts_final` | none (records check; pcbnew and `kicad-cli` figures) | [`README.md`](analysis/13_parts_final/README.md) |
-| `analysis/14_parts_availability` | is every fitted part in stock for `board_quantity` boards, by route | `./run tools/build_report.py analysis/14_parts_availability` | none (stock snapshot rule of `parts/availability_report.py`) | [`README.md`](analysis/14_parts_availability/README.md) |
-| `analysis/15_rx1_powerup` | RETIRED, superseded by `analysis/32_sequencing` (1-RX record; archived and not in `build_all.py`; its tests stay with the 1-RX scripts): on the 1-RX board, do the ADC pins stay inside their clamp limits through power-up and does the FPGA come up in order | `./run tools/build_report.py analysis/15_rx1_powerup` | LTspice through spicelib (`./run --sim`), pcbnew grid search, `kicad-cli` netlist walk | [`README.md`](analysis/15_rx1_powerup/README.md) |
-| `analysis/16_adc_2rx` | can the 2-RX U8 become the JLC-stocked AD9238: power, routing, input drive | `./run tools/build_report.py analysis/16_adc_2rx` | Freerouting 2.5.0 (`fmcw3-tools`), LTspice through spicelib, pcbnew, Python power model | [`README.md`](analysis/16_adc_2rx/README.md) |
-| `analysis/33_rf_chain` | the RF level plan of the 2-RX (ana-03; the former `17_rf_chain` was moved here, the 1-RX is shelved and not reported): the whole analysis in one command, `./run --native python3 analysis/33_rf_chain/run.py [--check] [--show] [--from NAME] [--set NAME=VALUE] [--whatif LABEL]` (every model in order, the stage-table loop iterated to its fixed point; a whole run writes `freshness.sha256.json`, the hash of the inputs named in `freshness.yaml`, and `tools/build_report.py` stops on stale data (`--allow-stale` stamps it); `--set` is the what-if of `tools/whatif.py`, each model that owns the input runs alone in `build/whatif/<tag>/` and prints what changes beside the committed result; `tools/where.py` finds a number's source in `build/sources.csv`); power at every node of the TX, LO and RX paths at 5.8 GHz, cascade noise figure, margin to each part's limit, findings ranked by risk and the decisions they leave. The stage table `stages.csv` (`./run uv run python analysis/33_rf_chain/build_stages.py`) gives typical, minimum and maximum per stage, the requirements' ambient, each part's rated range and ana-01 local temperature, and the vendor-file gain where one is on record; the 2-RX values are read from the netlist when it is built; the splitter bound for the unterminated ADF4158 input (finding R5) is `./run uv run python analysis/33_rf_chain/splitter.py [--show] [--check] [--set NAME=VALUE]` (prints its table, writes `splitter.json`, `--set` changes one input for one run); the coupler Z1 and the `/LO` route loss (finding R6): `coupler_geometry.py` (board file to JSON), the openEMS run `./run --sim-batch python3 analysis/33_rf_chain/coupler_sim.py [--case NAME] [--force]` (4 jobs at most, cached per case in `runs/ana-03/coupler_cache/`) and `./run --native uv run python analysis/33_rf_chain/coupler.py [--show [CASE]] [--check] [--set NAME=VALUE]` (case, loss_per_mm, via_loss) (writes `coupler.json`); the receive path to the mixer output with both sidebands of the front-end noise, the gain blocks on 3.0 V and the mixer outputs through 49.9 ohm (finding R8): `./run --native uv run python analysis/33_rf_chain/rx_path.py [--show] [--check] [--verbose] [--set NAME=VALUE]` (R51..R54, R49, ambient, vset, leg_ma, r_out, f_beat_khz) (writes `rx_path.json`, `rx_path.csv`; the datasheet readings are in `rxdata.py`); overload and protection (finding R4, R14, R15): `./run --native uv run python analysis/33_rf_chain/overload.py [--show] [--check] [--verbose] [--set NAME=VALUE]` (refdes, tx_rx_isolation_db, margin_db, vset, ambient, ambient_cold, leak_delay_ns, pa_off_gain_db, esd_kv, shunt_l_nh, esd_c_pf) (TX leakage against each stage's 1 dB point and absolute maximum, the isolation for the margin, the LNA bring-up rule, ESD and DC-return options, the LO with the PA off; writes `overload.json`, `overload.csv`; the constants are in `overdata.py`); the TX output (findings R9, R1, R16, R17): `./run --native uv run python analysis/33_rf_chain/tx.py [--show] [--check] [--verbose] [--set NAME=VALUE]` (refdes, tx_power_min_dbm, ambient, ambient_cold, harmonic_limit_dbc, filter_loss_db, pa_edge_gain_db) (TX power at the SMA in six cases with the temperature curves of the PA and VCO against the requirement, the VCO-sourced harmonic ceiling with the unpublished parts marked, what a filter after Z1 needs, the PA's pin 9 against both Qorvo evaluation schematics; writes `tx.json`, `tx.csv`; the readings are in `txdata.py`); the survey models of the audit (the model of record for the levels): the full-chain S-parameter cascade `./run --native python3 analysis/33_rf_chain/survey_cascade.py [--show] [--check] [--set ROW=VALUE] [--worst NAME]` (a row of `data/corners.yaml`, `ROW.lo=` / `ROW.hi=` its ends; `--worst` recomputes one headline worst case from its recorded frequency and phases; writes `sim/survey_cascade.json`, a few seconds) and Z1 by a second method `./run --native python3 analysis/33_rf_chain/coupler_lines.py [--show] [--check] [--set NAME=VALUE]` (z1_copper_mm, z1_mesh_db, gap_mm, w_mm, h_mm, er; writes `sim/coupler_lines.json`, about 25 s) | `./run tools/build_report.py analysis/33_rf_chain [--targets NAME]` | Python level model (`level_plan.py`, any target set), LTspice through spicelib for the passive benches (`./run --sim-gui ltspice analysis/33_rf_chain/sim/passives.asc`), `kicad-cli` netlist and sheets | [`README.md`](analysis/33_rf_chain/README.md) |
-| `analysis/34_if_adc` | the receive path of the 2-RX from the mixer output to the decimated samples (ana-04; the IF and ADC input models of `16_adc_2rx` and `11_board_1rx` were moved here): the whole analysis in one command, `./run --native python3 analysis/34_if_adc/run.py [--check] [--show] [--from NAME] [--set NAME=VALUE] [--whatif LABEL]` (eight models in order, no loop, under a minute; a whole run writes `freshness.sha256.json`, the hash of the inputs named in `freshness.yaml`, and `tools/build_report.py` stops on stale data; `--set` is the what-if of `tools/whatif.py`: a part of the netlist by refdes for the analytic IF gain and the headroom, `isolation_db`, `rcs_m2`, `ramp_s`, `antenna_gain_dbi` for the headroom, every target of the set (`sample_rate_hz`, `chirp_duration_s`, `tx_power_dbm`, ...) plus `rcs_m2`, `snr_detect_db`, `extra_loss_db` for `range_model.py`, and every target for `noise.py` and `decimator.py`, nothing written, the committed result printed beside the new one); the IF gain and its corners (`if_model.py [--show] [--set REF=VALUE]` the netlist check and analytic solve; `if_cases.py [--show] [--check]` the LTspice netlists and the committed `sim/if_chain.net` and `sim/if_chain.asc`; the LTspice stage `./run --sim-batch python3 -u analysis/34_if_adc/adc_input_sim.py [--cold] [--jobs N]` (4 jobs at most, cached by the netlist hash in `build/cache/sim/`) and the GUI command `./run --sim-gui ltspice analysis/34_if_adc/sim/if_chain.asc`; `if_chain.py [--show] [--check]`); the noise to the decimated output in dBFS per hertz as built and band-limited (`noise.py`), the range for the required chirp (`range_model.py`), the aliasing and the decimation filter the firmware needs (`decimator.py`, candidates in `data/*.coe`), the headroom at the ADC (`headroom.py [--set NAME=VALUE]`) and the three IF-stage options evaluated and not applied (`options.py`), each `[--show] [--check]` writing `sim/*.json` | `./run tools/build_report.py analysis/34_if_adc [--targets NAME]` | Python nodal and noise models, LTspice through spicelib (`adc_input_sim.py`), `kicad-cli` netlist | [`README.md`](analysis/34_if_adc/README.md) |
-| `analysis/35_supply_noise` | the supply ripple and noise that reach the VCO and tune line, the ADC, the mixer pull-ups, the IF amplifier and the reference clock of the 2-RX, what each does in dBFS and at the antenna port, and the PA load step on 5V6 and 5 V (ana-05; finding P5 and the FB4 resonance question): the whole analysis in one command, `./run --native python3 analysis/35_supply_noise/run.py [--check] [--show] [--from NAME] [--set NAME=VALUE] [--whatif LABEL]` (six models in order, no loop, about four minutes, no simulator; a whole run writes `freshness.sha256.json` and `tools/build_report.py` stops on stale data; `--set` is the what-if of `tools/whatif.py`, nothing written, the committed result printed beside the new one: a part of the netlist by refdes for `paths.py` and `effects.py` (`--set C162=1u`, about 45 s), every target of the set for `effects.py` and `loadstep.py` (`--set ambient_max_c=85`), `output_rate_hz` for `effects.py`, `spur_limit_dbm` and `noise_density_dbm_hz` for `compare.py` (`--set spur_limit_dbm=-120` judges the effects against that level)); each model alone with `[--show] [--check] [--set NAME=VALUE]`: `sources.py` (ripple of the three bucks and the 12 V input), `paths.py` (transfer function of each path to each supply pin), `effects.py` (levels in dBFS), `loadstep.py` (the PA load step), `compare.py` (the reference floor and the sweep), `options.py` (options evaluated and not applied), each writing `sim/*.json`; the LTspice stages `./run --sim-batch python3 -u analysis/35_supply_noise/paths_sim.py [--cold] [--jobs N]` and `./run --sim-batch python3 -u analysis/35_supply_noise/loadstep_sim.py [--cold] [--jobs N]` (4 jobs at most, cached by netlist hash) and the GUI command `./run --sim-gui ltspice analysis/35_supply_noise/sim/paths_5V.asc` (one `.asc` per circuit, listed in the runbook) | `./run tools/build_report.py analysis/35_supply_noise [--targets NAME]` | Python nodal models in numpy, LTspice through spicelib, `kicad-cli` netlist | [`README.md`](analysis/35_supply_noise/README.md) |
-| `analysis/18_impedance` | the impedance of every RF segment from the board file and JLC's stackups (rf-02), with the report and deck (annotated board images by `kicad-cli pcb export svg`, the impedance tables, the recommendation of stackup and widths, the text for the fab; `tests/test_impedance_report.py`); the extractor (width, length, same-layer ground gap, reference plane and stitching vias per segment of every RF net, both boards) and `zcalc.py` (microstrip Hammerstad-Jensen and grounded coplanar waveguide formulas, checked against KiCad's calculator source) and `stackups.yaml`/`stackups.py` (board-file and JLC06161H-3313 stackups, zcalc checked against every JLC calculator row) and `impedance.py` (impedance, loss, length in wavelengths and a flag per segment on both boards, pad necks, the checks of the LO layer change, the balun legs, U12 and the SMA launch, the recommended widths) with two openEMS runs (`sim_launch.py`, `sim_via.py`, geometry from `sim_geometry.py`) and a CST checklist (`cst_checklist.md`) | `./run tools/build_report.py analysis/18_impedance` (report and deck from the committed data); the data: `./run uv run python analysis/18_impedance/extract.py [--project kicad-1rx]`; `./run uv run python analysis/18_impedance/impedance.py` (after `sim_geometry.py` and the two sims); `./run --sim python3 analysis/18_impedance/sim_launch.py` and `sim_via.py` (openEMS, 1 to 30 min each); `./run uv run python analysis/18_impedance/zcalc.py` prints the three KiCad comparison cases; `./run --native sh analysis/18_impedance/kicad_ref/build.sh` (native only: the Docker image has no g++) rebuilds KiCad's own numbers | Python reader of the board file (no KiCad needed), numpy, matplotlib (images over `kicad-cli pcb export svg`, rasterised with LibreOffice and Ghostscript), g++ for the KiCad reference build, openEMS in `fmcw3-sim` | [`README.md`](analysis/18_impedance/README.md) |
-| `analysis/19_schematic_changes` | which schematic changes are applied to both boards, on whose decision, and the Update PCB list | `./run tools/build_report.py analysis/19_schematic_changes` | none (netlist diffs between git states, pcbnew, strict BOM check) | [`README.md`](analysis/19_schematic_changes/README.md) |
-| `analysis/20_adc_2rx_apply` | FALLBACK record (par-20; not the board; its power-up part is retired and superseded by `analysis/32_sequencing`): the AD9238 (U8) and RT9013 (U39) applied to the 2-RX schematic at `f9f6565`: thermal, supply rejection, power-up | build from a worktree at `f9f6565` (see its README); not in `build_all.py` | LTspice through spicelib (`./run --sim`), Python thermal and PSRR models, `kicad-cli` | [`README.md`](analysis/20_adc_2rx_apply/README.md) |
-| `analysis/22_runbooks` | the index of these analyses, the result of running every runbook command, the known gaps | `./run tools/build_report.py analysis/22_runbooks` | none (reads the runbooks and `run_results.csv`) | [`README.md`](analysis/22_runbooks/README.md) |
-| `analysis/30_requirements` | what the 2-RX board must do (requirements REQ-01 to REQ-11 set with the user), the limits derived from them, the board parameter sheet, the findings register, and the capability charts | `./run tools/build_report.py analysis/30_requirements [--targets NAME]`; the data steps: `./run uv run python analysis/30_requirements/capability.py [--targets NAME]` (charts and CSV into `capability/`), `./run uv run python tools/limits.py [--targets NAME] [--table]`, `./run uv run python analysis/30_requirements/render_findings.py [--check]` | none (Python arithmetic over the rf-01 model; `tools/limits.py`) | [`README.md`](analysis/30_requirements/README.md) |
-| `analysis/31_power` | the power tree of the 2-RX board from today's netlist: the load on every rail (typical and maximum with datasheet page), the buck ripple and peak against the inductor, the 12 V input budget, the buck operating points (on-time and foldback, ripple ratio, saturation, derated output capacitance, options), the linear regulators U20 to U25 and U39 (input headroom, load, dissipation, derated output capacitance against each stability range), the thermal model (board dissipation and junction temperature of the PA, ADC, FPGA and regulators on the board copper, with the film coefficient the requirement implies; the temperature audit of every fitted BOM line, `temperature_audit.csv` and `local_temperature.csv`; the 12 V input; ana-01, with the report and deck: every check against its limit, findings P1, P2, P4, P6, P9 answered and P10 to P13 added, P14 to P22 added and the numbers of P4, P9 to P12 and T1 restated by ana-12, BP-27 and BP-28 (BP-28 now states the cooling each part needs, not a temperature); the hot-plug circuit of the 12 V input as a SPICE netlist and LTspice schematic (`sim/hotplug_jack.cir`/`.asc`, `sim/hotplug_input.cir`/`.asc`); it replaces `analysis/12_rail_loads` and the power part of `analysis/16_adc_2rx`) | `./run tools/build_report.py analysis/31_power` (report and deck); all the models in order in one command, `./run python3 analysis/31_power/run.py` (about 3 minutes: the loop bucks, regulators, thermal, temperature audit is repeated until its seven files stop changing, the stated iteration of ana-12 step 2, with the FPGA core current in the loop from step 4; electrical corners take the local temperature clamped at the part's rated maximum and report typical, worst over tolerance/supply/ambient, and worst with local temperature); or one by one: `./run python3 analysis/31_power/loads.py --check` then `./run python3 analysis/31_power/bucks.py --check` then `./run python3 analysis/31_power/regulators.py --check` then `./run python3 analysis/31_power/thermal.py --check` then `./run python3 analysis/31_power/temperature_audit.py --check` then `./run python3 analysis/31_power/input12v.py --check` (the 12 V input: derated input capacitance, hot-plug overshoot, reversed and over-voltage adapter, protection options) then `./run python3 analysis/31_power/hotplug_circuit.py --check` (writes the hot-plug `.cir` and `.asc`; `tests/test_hotplug_circuit.py` compares them and integrates the netlist again; the deck's Methods section, `methods.py` called by `figures.py` (ana-10), has one group of slides per evaluation: the schematic crop or board picture of the parts, the diagram of the model, the results and the command that reruns that evaluation alone; `tests/test_power_methods.py`) then `./run python3 analysis/31_power/rail_voltage.py --check` (the rail-voltage table, ana-12 step 3: the output of every rail at the typical value and the three corners against the recommended operating range and absolute maximum of every part on it, with the datasheet page; writes `sim/rail_voltage.json` and `rail_voltage.csv`; crossings are findings P14 to P17; `tests/test_rail_voltage.py`) (after `consumers.py`, `vccint.py`, `currents.py`; `./run --native python3 -I analysis/31_power/thermal.py --geom` re-reads the board) | Python models over the `kicad-cli` netlist and `tools/limits.py`; one simulated circuit, the 12 V hot plug, committed as a SPICE netlist and an LTspice schematic (`./run --sim-gui ltspice analysis/31_power/sim/hotplug_input.asc`; run in LTspice over the cable range with `./run --sim-batch`, its numbers from `input12v.py`, re-integrated by the test; every model takes `--set` for a what-if, see "What if") | [`README.md`](analysis/31_power/README.md) |
-| `analysis/32_sequencing` | how the rails of the 2-RX come up and go down (ana-02): the start-up of each regulator with its bypass capacitor (time constants by hand against the simulation and the datasheet's Figure 24), the order and ramp time of 1V0, 1V8 and 3V3D against DS181 Table 7, the supervisors, VCCO minus VCCAUX, the nine pins of the LTC2292 at power-up and 12 V removal over a corner set, the 100 nF bypass options, and the 1-RX fixes F3a, F4e and the 3V0 enables sized for the 2-RX (evaluated, not applied; rows of the first change list in `port_rows.csv`); findings P3, P23 to P32, N4 to N6; every simulated circuit as a netlist and an LTspice schematic (LTspice reads each one back); it replaces `analysis/15_rx1_powerup` and the power-up part of `analysis/20_adc_2rx_apply` | `./run tools/build_report.py analysis/32_sequencing` (report and deck from the stored results); the board facts: `./run --native python3 analysis/32_sequencing/startup.py --inputs [--check]`; the runs (about 15 min cold, cached by netlist hash): `./run --sim-batch python3 -u analysis/32_sequencing/run.py --full`; a review (two corners, about 15 s): `run.py --review`; one case with what-if overrides: `run.py --case CORNER --set NAME=VALUE` (writes `build/whatif/`); the analytic pre-screen: `./run --native python3 analysis/32_sequencing/timing.py --show`; the schematics: `./run uv run python analysis/32_sequencing/circuits.py [--check]` (`--lib` writes the LP5907 model beside them; `./run --sim-batch python3 -u analysis/32_sequencing/circuits.py --ltspice` has LTspice read each `.asc` back into `sim/ltspice_readback.json`); the audit's added items: `./run --native python3 analysis/32_sequencing/uncovered.py` (by hand) and `./run --sim-batch python3 -u analysis/32_sequencing/uncovered.py --runs` (`sim/uncovered.json`) | LTspice through spicelib in `fmcw3-sim` (`./run --sim`; schematics open with `./run --sim-gui ltspice analysis/32_sequencing/sim/ldo_u23.asc`), Python models, `kicad-cli` netlist | [`README.md`](analysis/32_sequencing/README.md) |
+| Folder | What it answers | Rebuild command | Runbook |
+|---|---|---|---|
+| `parts/reports/decisions` | record of every parts decision on both boards, with options, sourcing, snapshotted inputs (`data/`), and follow-ups; writes `reports/parts/decisions.{pdf,pptx,_ppt.pdf}` | `./run tools/build_report.py parts/reports/decisions` | [`README.md`](parts/reports/decisions/README.md) |
+| `parts/reports/availability` | is every fitted part in stock for `board_quantity` boards, by route; writes `reports/parts/availability.{pdf,pptx,_ppt.pdf}` | `./run tools/build_report.py parts/reports/availability` | [`README.md`](parts/reports/availability/README.md) |
+
+### Pillar 3 — Standalone engineering analyses (`analysis/<domain>/`)
+
+The engineering analysis suite is rebuilt cleanly in standalone semantic domain folders under
+[`analysis/`](analysis/README.md) (`power`, `thermal`, `sequencing`, `rf_chain`, `if_adc`,
+`supply_noise`, `layout`, `clocks`, `digital_io`, `spurs`, `bringup`, `system`), reading shared specs from
+`spec/` and netlist/hand-overs from `analysis/_shared/`. Each domain renders exclusively through
+`tools/cardkit/` (`cards.yaml`). Pre-reset analyses (`00_baseline` through `35_supply_noise`) are
+held temporarily under `archive/analysis/` for reference during Step 4 porting and deleted once
+`brd-11` closes.
 
 ## 5. Simulation and RF tools
 
@@ -499,7 +494,7 @@ datasheet URL it returns is tried first (a `//` URL becomes `https://`), then th
 returns are used: digikey.com pages are never scraped and nothing logs in.
 - `./run tools/fetch_sources.py --from-bom` adds a pending `digikey: <MPN>` entry (kind
   `datasheet`, `commit: no`, file `datasheets/files/digikey/<mpn>.pdf`) for every MPN in
-  `parts/out/availability.csv` and `parts/decisions.csv` that no entry covers, generic passives
+  `parts/out/availability.csv` and `parts/legacy/decisions.csv` that no entry covers, generic passives
   included. Run it again and it adds nothing. Entries already pending gain the `digikey:` field.
   It only edits the manifest; a normal `./run tools/fetch_sources.py` then fetches.
 - When both the DigiKey link and the maker's URL fail, the entry is pending and its row in
@@ -532,7 +527,7 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   consign from DigiKey, hand-solder, unresolved) and a JLCPCB BOM and CPL under
   `parts/out/jlc/`. Boards default to `board_quantity` of the target set. `--offline` uses the
   caches only; `--check` exits 1 on a placed part without an MPN. Part numbers come from the
-  schematic fields only; `parts/decisions.csv` is no longer merged in (it records why).
+  schematic fields only; `parts/legacy/decisions.csv` is no longer merged in (it records why).
 - `./run parts/check_digikey.py [--boards N] [--spares N] [--limit K]`: the DigiKey lookup alone.
   Needs `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET` in `.env` (never commit it).
 - `./run parts/check_jlc.py [--boards N] [--spares N] [--limit K] [--refresh | --offline]`: the
@@ -586,10 +581,10 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   Before ordering: `./run parts/sourcing_routes.py --refresh --live --boards N`.
 - `./run parts/final_parts.py [--check] [--offline]`: checks the one parts record for both boards
   (`parts/final_parts.csv`, with `parts/inventory.csv`) and writes the tables for
-  `analysis/13_parts_final`. `--check` exits 1 when a check fails, among them a changed row whose
+  `parts/reports/decisions`. `--check` exits 1 when a check fails, among them a changed row whose
   evidence cites datasheet PDFs without a page (`id p.N`). Status `applied` means nothing is left to
   write; a part whose MPN is not in the schematic yet is `decided`, applied by par-04. It also
-  checks the decision register `analysis/13_parts_final/decisions.yaml`, which the final parts deck
+  checks the decision register `parts/reports/decisions/decisions.yaml`, which the final parts deck
   and report are built from: every changed row of the CSV is in exactly one item, every ref an item
   names has a row, every item has a summary, a schematic (or the reason for none) and an options or
   analysis slide, every follow-up has its fields, and every source is a manifest id with a page
@@ -631,13 +626,13 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
     counted) and a combined status by the same rules. Both orders draw on the same JLC stock, so a
     part fine for each board alone can be low margin or worse together (the VCO U10).
   - Rerun the report: after a new snapshot, `./run tools/build_report.py
-    analysis/14_parts_availability` builds `reports/14_parts_availability.pdf`, `.pptx` and
+    parts/reports/availability` builds `reports/parts/availability.pdf`, `.pptx` and
     `_ppt.pdf` from the latest snapshot, on the CPSL@Duke template: the lines needing a decision
     first, each with its follow-up, then the closest calls, shared stock, lines bought outside JLC
     stock, changes since the previous snapshot, how to rerun, and the appendix of every line.
-    `analysis/14_parts_availability/deck_gen.py` and `writeup_gen.py` write `deck.yaml` and
+    `parts/reports/availability/deck_gen.py` and `writeup_gen.py` write `deck.yaml` and
     `writeup.md`; edit `actions.yaml`, never `deck.yaml`.
-  - `analysis/14_parts_availability/actions.yaml`: one entry per flagged line (any status but `ok`,
+  - `parts/reports/availability/actions.yaml`: one entry per flagged line (any status but `ok`,
     or `low-margin` or worse in `shared.csv`) holding the words the snapshot cannot give: `title`,
     `why`, `ways`, `closes`, `decision`, `followup_title`, and `fallback` when
     `parts/final_parts.csv` has none. The build fails with the line named when a flagged line has no
@@ -650,9 +645,9 @@ confidence and how to add keys: [`parts/README.md`](parts/README.md).
   - Lag: the JLC database is a daily snapshot that can lag the live site. Check every flagged JLC
     line on the JLC page before acting; pre-order status is not in the database.
   - It reads stock data only: it never logs in, quotes or orders.
-- `./run uv run python parts/check_decisions.py [--bom FILE] [--decisions FILE]`: exits 0 only
-  when every placed line of `parts/out/bom.csv` (not DNP, not a pad or via) has a row in
-  `parts/decisions.csv`; run `parts/bom.py` first.
+- `./run uv run python parts/legacy/check_decisions.py [--bom FILE] [--decisions FILE]`: exits 0 only
+  when every placed line of `parts/out/bom.csv` (not DNP, not a pad or via) has a row in the historical
+  `parts/legacy/decisions.csv`; run `parts/bom.py` first.
 
 ## 10. How work is planned and run
 

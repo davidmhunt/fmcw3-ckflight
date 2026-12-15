@@ -94,7 +94,7 @@ def _load_datasheets() -> dict[str, dict]:
 
 
 def _load_findings() -> dict[str, dict]:
-    p = REPO_ROOT / "analysis" / "30_requirements" / "findings_register.yaml"
+    p = REPO_ROOT / "spec" / "findings.yaml"
     if not p.is_file():
         return {}
     raw = yaml.safe_load(p.read_text()) or {}
@@ -666,7 +666,11 @@ def _resolve_visual(spec: dict | None, analysis_dir: Path, resolver: Resolver, f
         title = resolver.expand(spec.get("title", ""), f"card:{card_id}.visual.title")
         eqs = [resolver.expand(e, f"card:{card_id}.visual.eq") for e in spec.get("equations", [])]
         notes = [resolver.expand(n, f"card:{card_id}.visual.note") for n in spec.get("notes", [])]
-        return VIS.draw_formula(out_png, title, eqs, notes, width=float(spec.get("width", 9.5)))
+        vis = VIS.draw_formula(out_png, title, eqs, notes, width=float(spec.get("width", 9.5)))
+        vis["equations"] = eqs
+        vis["notes"] = notes
+        vis["title"] = title
+        return vis
     if vtype in ("image", "kicad"):
         p = resolver.resolve_path(spec["file"])
         if not p.is_file():
@@ -693,11 +697,11 @@ def _register_entry(reg: dict, fid: str, field: str, errors: list[str], where: s
     while True:
         f = reg.get(cur)
         if f is None:
-            errors.append(f"{where}: finding '{cur}' not in findings_register.yaml")
+            errors.append(f"{where}: finding '{cur}' not in spec/findings.yaml")
             return None
         ent = f.get(field)
         if not isinstance(ent, dict):
-            errors.append(f"{where}: finding '{cur}' has no `{field}` in findings_register.yaml")
+            errors.append(f"{where}: finding '{cur}' has no `{field}` in spec/findings.yaml")
             return None
         if "see" not in ent:
             return cur, ent
@@ -735,7 +739,7 @@ def build_register_table(items: list, field: str, reg: dict, resolver: "Resolver
             ids_order = [src] + [x for x in ids if x != src]
             for fid in ids:
                 if fid not in reg:
-                    resolver.errors.append(f"{w}: finding '{fid}' not in findings_register.yaml")
+                    resolver.errors.append(f"{w}: finding '{fid}' not in spec/findings.yaml")
             hit = _register_entry(reg, src, field, resolver.errors, w)
             if hit is None:
                 continue
@@ -916,7 +920,7 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
             findings_resolved.append(
                 dict(
                     id=fid,
-                    what=fobj["what"] if fobj else "(not found in findings_register.yaml)",
+                    what=fobj["what"] if fobj else "(not found in spec/findings.yaml)",
                     severity=fobj.get("severity", "") if fobj else "",
                     status=fobj.get("status", "") if fobj else "",
                     known=bool(fobj),
@@ -938,6 +942,13 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
             else:
                 resolver.errors.append(f"{where}: unknown coverage row '{rid}'")
 
+        # Optional LaTeX equations attached to the card (independent of visual/visual2)
+        eq_list = [resolver.expand(e, f"{where}.equations") for e in c.get("equations", []) or []]
+        eq_png = None
+        if eq_list:
+            eq_vis = VIS.draw_formula(fig_dir / f"eq_{cid}.png", "Governing Equations", eq_list, [], width=5.8)
+            eq_png = eq_vis.get("png")
+
         cards.append(
             dict(
                 id=cid,
@@ -951,6 +962,8 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 visual=vis1,
                 visual2=vis2,
                 visual_note=resolver.expand(c.get("visual_note", ""), where),
+                equations=eq_list,
+                equations_png=eq_png,
                 model=resolver.expand(c.get("model", ""), where),
                 inputs=inputs_norm,
                 corners=corners_norm,
@@ -967,6 +980,15 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 moved=resolver.expand(c.get("moved", ""), where),
                 dd_verdict=resolver.expand(c.get("dd_verdict", ""), where),
                 changes=resolver.expand(c.get("changes", ""), where),
+                next_step=resolver.expand(c.get("next_step", ""), where),
+                row_next_steps={
+                    str(k): resolver.expand(v, f"{where}.row_next_steps.{k}")
+                    for k, v in (c.get("row_next_steps") or {}).items()
+                },
+                row_no_follow={
+                    str(k): resolver.expand(v, f"{where}.row_no_follow.{k}")
+                    for k, v in (c.get("row_no_follow") or {}).items()
+                },
                 findings=findings_resolved,
                 deep=c.get("deep"),
                 no_follow=resolver.expand(c.get("no_follow", ""), where),
@@ -1010,6 +1032,73 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         ch["finding"] = ", ".join(ch["findings"])
     decisions = build_register_table(raw.get("decisions", []), "decision", findings_reg, resolver, "decisions", extra_texts)
 
+    # Deep-dive recommendations: trace every kind: deep_dive card back to its raised_by rows & findings
+    deep_recommendations: list[dict[str, Any]] = []
+    dd_by_row: dict[str, dict[str, Any]] = {}
+    dd_by_finding: dict[str, dict[str, Any]] = {}
+    for c in cards:
+        if c["kind"] != "deep_dive":
+            continue
+        f_ids = [f["id"] for f in c["findings"]]
+        rec = dict(
+            card_id=c["id"],
+            short=c["short"],
+            title=c["title"],
+            raised_by=list(c["raised_by"]),
+            raised_labels=[short_labels.get(r, r) for r in c["raised_by"]],
+            findings=f_ids,
+            verdict=c["dd_verdict"] or c["next_step"] or c["changes"] or "",
+            next_step=c["next_step"] or c["changes"] or "",
+            moved=c["moved"] or "",
+            changes=c["changes"] or "",
+        )
+        deep_recommendations.append(rec)
+        for rid in c["raised_by"]:
+            dd_by_row[rid] = rec
+        for fid in f_ids:
+            dd_by_finding.setdefault(fid, rec)
+
+    # Attention items: every flagged Gap / Marginal / Decision-needed row across core cards (ordered by severity)
+    attention_statuses = {"Gap", "Above reference floor", "Below reference minimum", "Marginal", "Decision needed", "Not checked yet"}
+    attention_items: list[dict[str, Any]] = []
+    for c in cards:
+        if c["outside"]:
+            continue
+        for rid in c["rows"]:
+            if rid not in rows:
+                continue
+            r = rows[rid]
+            if r.status not in attention_statuses and not getattr(r, "flagged", False):
+                continue
+            u = row_unit(r)
+            worst_txt = f"{r.worst.text} {u}".strip() if r.worst else (f"{r.typ.text} {u}".strip() if r.typ else "-")
+            f_str = str(r.spec.get("finding") or (", ".join(f["id"] for f in c["findings"]) or "—"))
+            traced_dd = dd_by_row.get(rid) or dd_by_finding.get(f_str)
+            row_override_ns = (c.get("row_next_steps") or {}).get(rid)
+            resolved_ns = (
+                row_override_ns
+                if row_override_ns is not None
+                else (traced_dd["next_step"] if (traced_dd and rid in dd_by_row) else (c["next_step"] or c["changes"] or ""))
+            )
+            attention_items.append(
+                dict(
+                    row_id=rid,
+                    label=short_labels.get(rid, rid),
+                    what=r.spec.get("what", ""),
+                    card_id=c["id"],
+                    card_short=c["short"],
+                    status=r.status,
+                    worst=worst_txt,
+                    limit=CH.limit_text(r),
+                    margin=COV.margin_text(r),
+                    finding=f_str,
+                    deep_dive_id=traced_dd["card_id"] if traced_dd else "",
+                    deep_dive_short=traced_dd["short"] if traced_dd else "",
+                    next_step=resolved_ns,
+                )
+            )
+    attention_items.sort(key=lambda x: STATUS_ORDER.index(x["status"]) if x["status"] in STATUS_ORDER else 99)
+
     bundle = dict(
         source_yaml=str(cards_yaml),
         analysis_dir=str(analysis_dir),
@@ -1024,6 +1113,8 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         short_labels=short_labels,
         conclusions=[resolver.expand(x, "conclusions") for x in raw.get("conclusions", [])],
         decisions=decisions,
+        attention_items=attention_items,
+        deep_recommendations=deep_recommendations,
         cards=cards,
         rows=rows,
         coverage=sv_all,
@@ -1050,9 +1141,17 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
 
 CARD_KINDS = ("survey", "deep_dive", "table")
 
+# PLAN.md §3 Mandatory-Depth / Bench-Required Topics: may NEVER be closed via Breadth no_follow / row_no_follow
+MANDATORY_DEPTH_FINDINGS = frozenset({
+    "P2", "P18", "P36",          # buck & LDO loop stability
+    "N1", "N2",                  # PLL loop filter stability
+    "P4", "P22",                 # 12 V hot-plug transient
+    "R4", "R5", "R7", "R15", "I9",  # RF matching & TX-to-RX isolation
+})
+
 
 def validate(bundle: dict) -> list[str]:
-    """Validate bundle completeness, provenance, and linkage for agent-based reviewers."""
+    """Validate bundle completeness, provenance, anti-drift guards, and linkage for agent-based reviewers."""
     errs = list(bundle.get("resolver_errors", []))
     if bundle.get("strict_numbers"):
         errs += [f"typed number '{w['text']}' in {w['where']} (use a template, or list it in `literal:`)"
@@ -1060,6 +1159,11 @@ def validate(bundle: dict) -> list[str]:
     rows = bundle["rows"]
     cards = bundle["cards"]
     card_ids = {c["id"] for c in cards}
+    pc_finding_ids = {
+        str(fid)
+        for ch in bundle.get("proposed_changes", [])
+        for fid in (ch.get("findings") or [])
+    }
 
     seen_rows: dict[str, str] = {}
     raised_rows: set[str] = set()
@@ -1081,12 +1185,62 @@ def validate(bundle: dict) -> list[str]:
                 if rid in seen_rows:
                     errs.append(f"row '{rid}' appears on multiple cards ('{seen_rows[rid]}' and '{cid}')")
                 seen_rows[rid] = cid
+            # Anti-drift check 1: multi-finding card should provide row_next_steps:
+            card_row_fids = {
+                str(rows[rid].spec["finding"])
+                for rid in c["rows"]
+                if rid in rows and rows[rid].spec.get("finding")
+            }
+            all_card_fids = card_row_fids | {f["id"] for f in c["findings"]}
+            if len(all_card_fids) > 1 and not c.get("row_next_steps"):
+                errs.append(
+                    f"card '{cid}' spans multiple distinct finding IDs ({', '.join(sorted(all_card_fids))}) "
+                    "without `row_next_steps:` per-row overrides"
+                )
         if c["kind"] == "deep_dive":
             for rid in c["raised_by"]:
                 if rid not in rows:
                     errs.append(f"deep dive '{cid}': unknown raised_by row '{rid}'")
                 else:
                     raised_rows.add(rid)
+            # Anti-drift check 2: every deep_dive card's finding ID must appear in proposed_changes:
+            for f in c["findings"]:
+                if f["id"] not in pc_finding_ids:
+                    errs.append(
+                        f"deep dive '{cid}': finding '{f['id']}' is missing from top-level `proposed_changes:`"
+                    )
+        # Validate row_no_follow keys & forbid no_follow / row_no_follow on mandatory-depth findings at Breadth
+        rnf = c.get("row_no_follow") or {}
+        for rid in rnf:
+            if rid not in c["rows"]:
+                errs.append(f"card '{cid}': row_no_follow key '{rid}' is not in this card's rows")
+        if c["kind"] != "deep_dive":
+            if c.get("no_follow"):
+                nf_fids = {f["id"] for f in c["findings"]} | {
+                    str(rows[rid].spec["finding"])
+                    for rid in c["rows"]
+                    if rid in rows and rows[rid].spec.get("finding")
+                }
+                bad_md = sorted(nf_fids & MANDATORY_DEPTH_FINDINGS)
+                if bad_md:
+                    errs.append(
+                        f"card '{cid}': `no_follow:` is forbidden on mandatory-depth finding ID(s) {', '.join(bad_md)} "
+                        "(PLAN.md §3 — must enter Step 5 Depth or receive explicit verify_on_bringup disposition)"
+                    )
+            for rid, nf_txt in rnf.items():
+                if not nf_txt:
+                    continue
+                rfids: set[str] = set()
+                if rid in rows and rows[rid].spec.get("finding"):
+                    rfids.add(str(rows[rid].spec["finding"]))
+                elif len(c["findings"]) == 1:
+                    rfids.add(c["findings"][0]["id"])
+                bad_md = sorted(rfids & MANDATORY_DEPTH_FINDINGS)
+                if bad_md:
+                    errs.append(
+                        f"card '{cid}' row '{rid}': `row_no_follow:` is forbidden on mandatory-depth finding ID(s) "
+                        f"{', '.join(bad_md)} (PLAN.md §3)"
+                    )
         if c.get("deep") and c["deep"] not in card_ids:
             errs.append(f"card '{cid}': deep link '{c['deep']}' does not match any card id")
         if re.search(r"assumptions?\s*[:\-–—=]?\s*(are\s+)?(none|nil|n/a|no assumptions)\b", c.get("visual_note") or "", re.I):
@@ -1097,7 +1251,7 @@ def validate(bundle: dict) -> list[str]:
                             f"({', '.join(listed[:6])}{' ...' if len(listed) > 6 else ''}); the generated diagram note is the record")
         for f in c["findings"]:
             if not f["known"]:
-                errs.append(f"card '{cid}': finding '{f['id']}' not in findings_register.yaml")
+                errs.append(f"card '{cid}': finding '{f['id']}' not in spec/findings.yaml")
         for inp in c["inputs"]:
             if inp["sheet"] and not inp["sheet"]["known"]:
                 errs.append(f"card '{cid}': datasheet '{inp['sheet']['id']}' not in datasheets/manifest.yaml")
@@ -1107,7 +1261,7 @@ def validate(bundle: dict) -> list[str]:
         if missing:
             errs.append(f"{len(missing)} coverage.yaml row(s) not assigned to any card: {', '.join(missing[:10])}")
 
-    # Check flagged rows in covered slice have a deep dive, finding, or explicit no_follow
+    # Check flagged rows in covered slice have a deep dive, finding, or explicit no_follow / row_no_follow
     card_by_id = {c["id"]: c for c in cards}
     for rid, cid in seen_rows.items():
         r = rows[rid]
@@ -1115,7 +1269,7 @@ def validate(bundle: dict) -> list[str]:
             c = card_by_id[cid]
             has_dd = rid in raised_rows or bool(c.get("deep"))
             has_finding = bool(r.spec.get("finding")) or bool(c["findings"])
-            has_nf = bool(c.get("no_follow"))
+            has_nf = bool(c.get("no_follow")) or bool((c.get("row_no_follow") or {}).get(rid))
             if not (has_dd or has_finding or has_nf):
                 errs.append(f"flagged row '{rid}' on card '{cid}' has no deep dive, finding, or no_follow")
 
@@ -1167,6 +1321,7 @@ def audit_summary(bundle: dict) -> dict:
             findings=[f["id"] for f in c["findings"]],
             moved=c["moved"] or None,
             dd_verdict=c["dd_verdict"] or None,
+            next_step=c["next_step"] or None,
             has_result_figure=bool(c["result_figure"]),
             chart=c.get("result_chart"),
             has_result_table=bool(c["result_table"]),
@@ -1184,6 +1339,8 @@ def audit_summary(bundle: dict) -> dict:
         core_rows=len(core_ids),
         status_counts=counts,
         decisions=bundle["decisions"],
+        attention_items=bundle.get("attention_items", []),
+        deep_recommendations=bundle.get("deep_recommendations", []),
         proposed_changes=bundle["proposed_changes"],
         validation_errors=bundle["validation_errors"],
         typed_number_warnings=bundle.get("typed_number_warnings", []),

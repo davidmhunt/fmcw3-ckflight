@@ -104,20 +104,201 @@ def assert_monotonic(fn, ranges: dict, name: str, increasing: bool = True) -> No
 
 
 # ---------------------------------------------------------------------------------------------------- constants
+VALID_SOURCE_KINDS = ("table", "curve", "derived")
+_PDF_PAGE_CACHE: dict[tuple[str, int], str] = {}
+
+
+def extract_pdf_page_text(pdf_path: Path, page: int) -> str:
+    """Extract text from 1-indexed `page` of a local PDF using `pypdf` (cached in-process)."""
+    p = Path(pdf_path).resolve()
+    key = (str(p), int(page))
+    if key in _PDF_PAGE_CACHE:
+        return _PDF_PAGE_CACHE[key]
+    from pypdf import PdfReader
+
+    reader = PdfReader(str(p))
+    if page < 1 or page > len(reader.pages):
+        raise IndexError(f"{p.name}: PDF page {page} out of range (1..{len(reader.pages)})")
+    text = reader.pages[page - 1].extract_text() or ""
+    _PDF_PAGE_CACHE[key] = text
+    return text
+
+
+def _fmt_num_variants(v: float) -> set[str]:
+    """Generate clean decimal/integer representations of positive/signed float `v` for PDF table matching."""
+    out: set[str] = set()
+    av = abs(float(v))
+    if av == 0.0:
+        return {"0", "0.0"}
+    # Try compact significant/decimal forms without scientific notation
+    for decimals in range(0, 5):
+        s = f"{av:.{decimals}f}"
+        if float(s) == 0.0:
+            continue
+        if abs(float(s) - av) <= max(1e-6 * av, 1e-12):
+            out.add(s)
+            if "." in s:
+                stripped = s.rstrip("0").rstrip(".")
+                if stripped:
+                    out.add(stripped)
+            elif len(s) >= 4:
+                out.add(f"{int(round(av)):,}")
+    if float(v) < 0:
+        out |= {f"-{x}" for x in list(out)} | {f"–{x}" for x in list(out)} | {f"−{x}" for x in list(out)}
+    return out
+
+
+def _si_numeric_candidates(name: str, value: float, what: str) -> set[str]:
+    """Map an SI-stored constant into candidate datasheet display numbers (V/mV, A/mA/uA/nA, Hz/kHz/MHz, Ohm/mOhm/kOhm, %)."""
+    lname = name.lower()
+    lwhat = what.lower()
+    scales: list[float] = [1.0]
+    if lname.endswith("_v"):
+        scales.extend([1e3, 1e6])  # V, mV, uV
+    elif lname.endswith("_a"):
+        scales.extend([1e3, 1e6, 1e9])  # A, mA, uA, nA
+    elif lname.endswith("_hz"):
+        scales.extend([1e-3, 1e-6, 1e-9])  # Hz, kHz, MHz, GHz
+    elif lname.endswith("_ohm"):
+        scales.extend([1e3, 1e-3, 1e-6])  # Ohm, mOhm, kOhm, MOhm
+    elif lname.endswith("_f"):
+        scales.extend([1e6, 1e9, 1e12])  # F, uF, nF, pF
+    elif lname.endswith("_h"):
+        scales.extend([1e3, 1e6, 1e9])  # H, mH, uH, nH
+    elif "tol" in lname or "%" in lwhat or "accuracy" in lwhat:
+        scales.append(100.0)  # fraction -> percent
+    cands: set[str] = set()
+    for sc in scales:
+        scaled = value * sc
+        if scaled == 0.0 or (1e-4 <= abs(scaled) <= 1e7):
+            cands |= _fmt_num_variants(scaled)
+    return cands
+
+
+def _derive_keywords(name: str, what: str, explicit_symbol: str | None = None) -> list[str]:
+    """Build candidate identifying parameter symbols/keywords to verify alongside the numeric value on a PDF page."""
+    if explicit_symbol:
+        return [explicit_symbol]
+    kws: list[str] = []
+    # Extract uppercase/mixed-case electrical symbols from `what` (e.g. VFB, VADJ, IADJ, VCCINT, VDROP, RTHJA, TCR, DCR)
+    for raw_tok in re.findall(r"\b[A-Za-z][A-Za-z0-9_/-]{1,20}\b", what):
+        for tok in raw_tok.split("/"):
+            tl = tok.lower()
+            if tl in {
+                "table", "sec", "note", "rec", "op", "abs", "max", "min", "typ", "at", "over", "for", "and", "the",
+                "to", "in", "on", "of", "no", "or", "is", "by", "vs", "fig", "pdf", "fixed", "only", "floor", "range",
+                "conditions", "characteristics", "specifications", "ratings", "values", "after", "initial", "device",
+                "selection", "grade", "speed", "single", "supply", "operating", "nominal", "overall", "total", "both",
+                "behind", "shared", "budget", "across", "part", "specific", "printed", "specified", "published", "margin",
+            }:
+                continue
+            if any(ch.isupper() for ch in tok) and len(tok) >= 2:
+                kws.append(tok)
+    # Add domain-standard fallback terms from `name`
+    lname = name.lower()
+    fallback_map = (
+        ("vdo", ["dropout", "vdrop", "vdo"]),
+        ("vfb", ["vfb", "feedback"]),
+        ("ifb", ["ifb", "feedback"]),
+        ("vadj", ["vadj", "adj"]),
+        ("iadj", ["iadj", "adj"]),
+        ("svr", ["svr", "psrr", "ripple"]),
+        ("rthja", ["rthja", "θja", "junction-to-ambient", "junction to ambient", "thermal"]),
+        ("rthjc", ["rthjc", "θjc", "junction-to-case", "junction to case", "thermal"]),
+        ("fsw", ["fsw", "frequency", "switching"]),
+        ("dcr", ["resistance", "dcr", "r dc", "dc resistance"]),
+        ("tcr", ["tcr", "temperature coefficient", "ppm"]),
+        ("tol", ["tolerance", "accuracy", "%"]),
+        ("tref", ["25", "reference", "temperature"]),
+        ("t_max", ["temperature", "155", "125", "operating"]),
+        ("t_min", ["temperature", "operating"]),
+        ("tj", ["junction", "tj", "temperature"]),
+        ("ta_", ["ambient", "ta", "temperature"]),
+        ("vin", ["vin", "input", "supply"]),
+        ("vout", ["vout", "output"]),
+        ("vcc", ["vcc", "supply"]),
+        ("vdd", ["vdd", "supply"]),
+        ("ovdd", ["ovdd", "supply"]),
+        ("vpos", ["vpos", "supply"]),
+        ("vplus", ["v+", "supply", "voltage"]),
+        ("vs_", ["supply", "voltage"]),
+        ("vp_", ["vp", "charge pump"]),
+        ("ven", ["enable", "ven"]),
+        ("sense", ["sense", "vsense"]),
+        ("i_rated", ["rated current", "current"]),
+        ("icc", ["icc", "current", "supply"]),
+        ("idd", ["idd", "current"]),
+        ("ipos", ["ipos", "quiescent", "current"]),
+        ("icp", ["icp", "charge pump", "current"]),
+        ("headroom", ["vout", "vin"]),
+    )
+    for key, extras in fallback_map:
+        if key in lname:
+            kws.extend(extras)
+    # Deduplicate preserving order
+    seen: set[str] = set()
+    uniq: list[str] = []
+    for k in kws:
+        kl = k.lower()
+        if kl not in seen:
+            seen.add(kl)
+            uniq.append(k)
+    return uniq or [name]
+
+
+def _page_has_number(page_text: str, candidates: set[str]) -> bool:
+    for cand in sorted(candidates, key=len, reverse=True):
+        pat = rf"(?<![0-9.]){re.escape(cand)}(?![0-9])"
+        if re.search(pat, page_text):
+            return True
+    return False
+
+
+def _page_has_keyword(page_text: str, keywords: list[str]) -> bool:
+    norm_page = re.sub(r"\s+", " ", page_text).lower()
+    compact_page = re.sub(r"[\s_\-–—()]+", "", norm_page)
+    for kw in keywords:
+        kl = kw.lower().strip()
+        if not kl:
+            continue
+        if kl in norm_page:
+            return True
+        kc = re.sub(r"[\s_\-–—()]+", "", kl)
+        if len(kc) >= 2 and kc in compact_page:
+            return True
+    return False
+
+
 class Constants:
-    """A table of datasheet constants. `const(name, value, sheet, page, what)` registers one (sheet is the manifest id, page
-    the PDF page index) and returns the value; `lookup(name)` returns it, `source(name)` the (sheet, page, what). A constant
-    is written once here and imported everywhere else, the tests included."""
+    """A table of datasheet constants. `const(name, value, sheet, page, what, source_kind='table', symbol=None)`
+    registers one (sheet is the manifest id, page the 1-indexed PDF page) and returns the value;
+    `lookup(name)` returns it, `source(name)` returns `(sheet, page, what)`.
+
+    `source_kind`:
+      - `"table"` (default): read directly from a datasheet table; checked by `verify_pdf_tables(...)`.
+      - `"curve"`: digitized from a datasheet plot/figure; exempt from PDF table-text extraction (verified visually by `verifier`).
+      - `"derived"`: computed from multiple table entries or notes; exempt from raw single-token PDF lookup (verified by `verifier`).
+
+    Note: Passing `verify_pdf_tables(...)` is **necessary, not sufficient** — it catches transcription
+    typos, unit/decimal slips, and wrong PDF pages, while the independent `verifier` checks the exact
+    table row, operating condition, limit type, and all `curve`/`derived` entries.
+    """
 
     def __init__(self):
         self.src: dict[str, tuple] = {}
         self.values: dict[str, object] = {}
+        self.kinds: dict[str, str] = {}
+        self.symbols: dict[str, str | None] = {}
 
-    def const(self, name, value, sheet, page, what):
+    def const(self, name, value, sheet, page, what, *, source_kind: str = "table", symbol: str | None = None):
         assert isinstance(page, int) and page >= 1, name
         assert name not in self.src, f"{name} defined twice"
+        if source_kind not in VALID_SOURCE_KINDS:
+            raise ValueError(f"{name}: invalid source_kind {source_kind!r} (expected one of {VALID_SOURCE_KINDS})")
         self.src[name] = (sheet, page, what)
         self.values[name] = value
+        self.kinds[name] = source_kind
+        self.symbols[name] = symbol
         return value
 
     def lookup(self, name):
@@ -126,11 +307,67 @@ class Constants:
     def source(self, name):
         return self.src[name]
 
+    def source_kind(self, name) -> str:
+        return self.kinds.get(name, "table")
+
     def problems(self, manifest_ids) -> list[str]:
         """Entries whose sheet is not a manifest id or whose page is not an integer (for the test)."""
         ids = set(manifest_ids)
         return [f"{n}: {s!r} is not in the manifest" if s not in ids else f"{n}: page {p!r}"
                 for n, (s, p, _) in self.src.items() if s not in ids or not isinstance(p, int)]
+
+    def verify_pdf_tables(
+        self,
+        manifest_entries: list[dict],
+        *,
+        root: Path = ROOT,
+        require_pdfs: bool = True,
+    ) -> list[str]:
+        """Verify `table`-sourced constants against their cited local PDF pages in `datasheets/files/`.
+
+        Checks that both an SI-normalized numeric representation of `value` and an identifying parameter
+        symbol/keyword appear on the cited 1-indexed PDF page. Exempts `curve` and `derived` entries.
+        Necessary, not sufficient: catches typos/wrong pages; `verifier` checks row/condition/limit-type.
+        """
+        by_id = {e["id"]: e for e in manifest_entries if isinstance(e, dict) and "id" in e}
+        errs: list[str] = []
+        for name, (sheet, page, what) in self.src.items():
+            kind = self.kinds.get(name, "table")
+            if kind in ("curve", "derived"):
+                continue
+            entry = by_id.get(sheet)
+            if not entry:
+                errs.append(f"{name}: manifest id {sheet!r} not found")
+                continue
+            rel = entry.get("file")
+            if not rel:
+                errs.append(f"{name}: manifest entry {sheet!r} has no local file path")
+                continue
+            pdf_path = Path(root) / rel
+            if not pdf_path.is_file():
+                if require_pdfs:
+                    errs.append(f"{name}: cited local PDF missing ({rel})")
+                continue
+            if pdf_path.suffix.lower() != ".pdf":
+                continue
+            try:
+                page_text = extract_pdf_page_text(pdf_path, page)
+            except Exception as exc:
+                errs.append(f"{name}: failed to read {rel} p{page}: {exc}")
+                continue
+            val = self.values[name]
+            if isinstance(val, (int, float)):
+                cands = _si_numeric_candidates(name, float(val), what)
+                if not _page_has_number(page_text, cands):
+                    errs.append(
+                        f"{name}={val!r}: no normalized match ({sorted(cands)[:8]}) found on {rel} p{page} ({what})"
+                    )
+            kws = _derive_keywords(name, what, self.symbols.get(name))
+            if not _page_has_keyword(page_text, kws):
+                errs.append(
+                    f"{name}: no identifying parameter symbol/keyword ({kws[:6]}) found on {rel} p{page} ({what})"
+                )
+        return errs
 
 
 # ---------------------------------------------------------------------------------------------------- simulation runner

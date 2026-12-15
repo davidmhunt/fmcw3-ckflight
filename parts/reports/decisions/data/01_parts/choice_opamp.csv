@@ -1,0 +1,4 @@
+Option,"JLC (C number, stock, USD each)","DigiKey (stock, USD, lead)",Note
+A. LT6232IGN#PBF (schematic),not stocked,"63, 14.32, 24 wk",-40 to 85 C
+B. LT6232CGN#PBF (par-09),"C673022, 2, 17.724","687, 12.63","drop-in, 0 to 70 C; JLC stock covers 2 of 3 boards"
+C. 2 x LT6231CS8#TRPBF per board (par-09),"C4369556, 54, 13.059",not queried,"footprint change (SSOP-16 to two SO-8), sim-02 re-run, C grade"

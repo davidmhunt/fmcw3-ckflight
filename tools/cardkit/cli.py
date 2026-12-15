@@ -35,9 +35,111 @@ def pdf_engine() -> str | None:
     return None
 
 
+PDF_HEADER = Path(__file__).resolve().parent / "report_header.tex"
+
+
 def _pandoc_args(md: Path, out: Path) -> list[str]:
-    return [str(md), "-o", str(out), "--toc", "--toc-depth=2", "-V", "geometry:margin=1.8cm", "-V", "fontsize=10pt",
-            "-V", "colorlinks=true", "-V", f"mainfont={PDF_FONT}", "-V", f"sansfont={PDF_FONT}", "-V", f"monofont={PDF_MONO_FONT}"]
+    args = [
+        str(md), "-o", str(out),
+        "--from=markdown+tex_math_dollars+pipe_tables+raw_tex",
+        "--toc", "--toc-depth=2",
+        "-V", "geometry:margin=1.5cm",
+        "-V", "fontsize=9.5pt",
+        "-V", "colorlinks=true",
+        "-V", "linkcolor=Navy",
+        "-V", "urlcolor=Navy",
+        "-V", f"mainfont={PDF_FONT}",
+        "-V", f"sansfont={PDF_FONT}",
+        "-V", f"monofont={PDF_MONO_FONT}",
+    ]
+    if PDF_HEADER.is_file():
+        try:
+            hdr = PDF_HEADER.relative_to(REPO_ROOT)
+        except ValueError:
+            hdr = PDF_HEADER
+        args += ["-H", str(hdr)]
+    return args
+
+
+def _tex_escape_inline(s: str) -> str:
+    """Escape plain-text Markdown characters for safe inclusion inside a raw LaTeX tcolorbox."""
+    # Preserve **bold** and `code` spans while escaping LaTeX specials outside math
+    parts = re.split(r"(`[^`]+`|\*\*[^*]+\*\*)", s)
+    out: list[str] = []
+    for part in parts:
+        if not part:
+            continue
+        if part.startswith("`") and part.endswith("`"):
+            inner = _tex_escape_plain(part[1:-1])
+            out.append(f"\\texttt{{{inner}}}")
+        elif part.startswith("**") and part.endswith("**"):
+            inner = _tex_escape_plain(part[2:-2])
+            out.append(f"\\textbf{{{inner}}}")
+        else:
+            out.append(_tex_escape_plain(part))
+    return "".join(out)
+
+
+def _tex_escape_plain(s: str) -> str:
+    return (
+        s.replace("\\", "\\textbackslash{}")
+         .replace("&", "\\&")
+         .replace("%", "\\%")
+         .replace("$", "\\$")
+         .replace("#", "\\#")
+         .replace("_", "\\_")
+         .replace("{", "\\{")
+         .replace("}", "\\}")
+         .replace("~", "\\textasciitilde{}")
+         .replace("^", "\\textasciicircum{}")
+    )
+
+
+def _enhance_md_for_pdf(text: str) -> str:
+    """Apply clean XeLaTeX visual polish on the temporary pandoc Markdown (leaves the saved .md pure GFM).
+
+    - Replaces bold status words (**Gap**, **Marginal**, **Meets**, **Information**, **Decision needed**)
+      with color-coded LaTeX status pills matching HTML & PPTX.
+    - Wraps `> **Question:**`, `> **Recommended next step:**`, and `> **How the number moved:**`
+      blockquotes into shaded `tcolorbox` environments.
+    """
+    out_lines: list[str] = []
+    for ln in text.splitlines():
+        if ln.startswith("> **Question:** "):
+            body = _tex_escape_inline(ln[len("> **Question:** "):])
+            out_lines += ["\\begin{questionbox}", f"\\textbf{{Question:}} {body}", "\\end{questionbox}"]
+            continue
+        if ln.startswith("> **Recommended next step:** "):
+            body = _tex_escape_inline(ln[len("> **Recommended next step:** "):])
+            out_lines += ["\\begin{nextstepbox}", f"\\textbf{{Recommended next step:}} {body}", "\\end{nextstepbox}"]
+            continue
+        if ln.startswith("> **How the number moved:** "):
+            body = _tex_escape_inline(ln[len("> **How the number moved:** "):])
+            out_lines += ["\\begin{movedbox}", f"\\textbf{{How the number moved:}} {body}", "\\end{movedbox}"]
+            continue
+        # Wrap long inline code spans (paths/datasheet IDs with `/` or `-`) in \nolinkurl{...} so xurl breaks cleanly
+        def _wrap_code(m: re.Match) -> str:
+            tok = m.group(1)
+            if len(tok) >= 18 and " " not in tok and ("/" in tok or "-" in tok or "_" in tok) and not any(ch in tok for ch in "{}\\$%#"):
+                return f"\\nolinkurl{{{tok}}}"
+            return m.group(0)
+
+        if not ln.lstrip().startswith(("|", "```", "$$")):
+            ln = re.sub(r"`([^`]+)`", _wrap_code, ln)
+
+        # Status pill replacements (only on standalone bold status tokens)
+        ln = (
+            ln.replace("**Gap**", "\\statusgap{}")
+              .replace("**Marginal**", "\\statusmarg{}")
+              .replace("**Meets**", "\\statusmeets{}")
+              .replace("**Information**", "\\statusinfo{}")
+              .replace("**Decision needed**", "\\statusdecide{}")
+              .replace("**Not checked yet**", "\\statusnotyet{}")
+              .replace("**Above reference floor**", "\\statusaboveref{}")
+              .replace("**Below reference floor**", "\\statusbelowref{}")
+        )
+        out_lines.append(ln)
+    return "\n".join(out_lines) + "\n"
 
 
 def _run(argv: list[str], what: str) -> subprocess.CompletedProcess:
@@ -93,7 +195,7 @@ def md_to_pdf(md_path: Path, pdf_path: Path) -> Path:
     if not pandoc and not (engine and (REPO_ROOT / "run").is_file()):
         raise PdfError("neither pandoc nor a LaTeX engine is available: run through ./run")
     tmp_md = md_path.with_suffix(".pandoc.md")
-    tmp_md.write_text(_repo_relative_images(md_path.read_text(), md_path))
+    tmp_md.write_text(_enhance_md_for_pdf(_repo_relative_images(md_path.read_text(), md_path)))
     tex = md_path.with_suffix(".pandoc.tex")
     try:
         if pandoc:
@@ -114,14 +216,14 @@ def md_to_pdf(md_path: Path, pdf_path: Path) -> Path:
 
 
 def deck_to_pdf(pptx: Path, pdf: Path) -> Path:
-    """Export the deck to PDF with LibreOffice (tools/build_report.py); raises PdfError with the reason."""
+    """Export the deck to PDF with LibreOffice (tools/deck_template.py); raises PdfError with the reason."""
     if str(REPO_ROOT / "tools") not in sys.path:
         sys.path.insert(0, str(REPO_ROOT / "tools"))
-    import build_report as BR
+    import deck_template as DT
 
     try:
-        BR.build_deck_pdf(pptx, pdf)
-    except SystemExit as exc:                       # build_report reports failures by exiting with a message
+        DT.build_deck_pdf(pptx, pdf)
+    except SystemExit as exc:                       # deck_template reports failures by exiting with a message
         raise PdfError(str(exc.code if exc.code not in (None, 0, 1) else "LibreOffice export failed")) from exc
     if not pdf.is_file():
         raise PdfError(f"LibreOffice produced no {pdf.name}")

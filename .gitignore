@@ -14,12 +14,14 @@ runs/
 
 # generated analysis figures and tables
 analysis/*/build/
-# the TI LP5907 model written beside the LTspice schematics (circuits.py --lib, from the fetched snvmap8.zip)
-analysis/32_sequencing/sim/lp5907.lib
+parts/reports/*/build/
+# the TI LP5907 model written beside the LTspice schematics (from the fetched snvmap8.zip)
+analysis/sequencing/sim/lp5907.lib
 
 # built reports and decks: rebuilt locally, never committed (tools/build_all.py)
 reports/*.pdf
 reports/*.pptx
+reports/parts/
 reports/archive/*.pdf
 reports/archive/*.pptx
 # the stamp of each build (commit, dirty flag, freshness, date), tools/build_report.py
@@ -44,3 +46,9 @@ parts/cache/
 __pycache__/
 # rendered cards (tools/render_cards.py): rebuilt locally, never committed
 reports/cards/
+
+# scratch, archived temp & mockups, and local Claude lock
+reports/temp/
+reports/archive/temp/
+reports/archive/mockups/
+.claude/scheduled_tasks.lock

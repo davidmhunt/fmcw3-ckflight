@@ -609,8 +609,8 @@ def test_native_run_without_pandoc_builds_tex_in_the_container_and_compiles_loca
 
 
 # --- cut-off text and overflow ----------------------------------------------------------------------------------------------
-TEMPLATE = ROOT / "reports" / "templates" / "CPSL@Duke_Template.pptx"
-needs_template = pytest.mark.skipif(not TEMPLATE.is_file(), reason="reports/templates/CPSL@Duke_Template.pptx is not in the clone")
+TEMPLATE = ROOT / "tools" / "templates" / "CPSL@Duke_Template.pptx"
+needs_template = pytest.mark.skipif(not TEMPLATE.is_file(), reason="tools/templates/CPSL@Duke_Template.pptx is not in the clone")
 
 
 def _title_of(deck, text, subs=None, alts=()):
@@ -709,7 +709,7 @@ def test_role_note_is_generated_from_the_roles_and_never_says_none_for_an_assume
 
 
 def test_an_independent_source_drawn_as_a_model_is_a_check_error():
-    asc = ROOT / "analysis/32_sequencing/sim/ldo_u23.asc"
+    asc = ROOT / "tests/fixtures/cardkit/ldo_u23.asc"
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         ok = VIS.draw_asc(asc, Path(d) / "a.png", board_refs=frozenset({"C97", "R45", "R46", "U23"}))
@@ -722,7 +722,7 @@ def test_an_independent_source_drawn_as_a_model_is_a_check_error():
 
 
 def test_a_board_part_that_is_not_on_the_board_is_reported():
-    asc = ROOT / "analysis/32_sequencing/sim/ldo_u23.asc"
+    asc = ROOT / "tests/fixtures/cardkit/ldo_u23.asc"
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         r = VIS.draw_asc(asc, Path(d) / "a.png", board_refs=frozenset({"R45"}))      # the .asc lists C97 R45 R46 U23 as board parts

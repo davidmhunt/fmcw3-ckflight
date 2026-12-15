@@ -1,0 +1,5 @@
+Option,"JLC (C number, stock, USD each)","DigiKey (stock, USD, lead)",Note
+A. LP2985A-10DBVR (schematic),not in JLC database,"2467, 1.84, 26 wk",consign or JLC sourcing service
+"B. LP2985-10DBVR (non-A, par-09)","C2861715, 0","17303, about 0.52","drop-in by pins, 1.5 % instead of 1 %"
+C. TPS7A2401DBVR (par-09),"C2693328, 10510, 0.243",not queried,"BYPASS pin 4 becomes an FB divider: layout change, noise check"
+D. MIC5205YM5-TR (par-09),"C412820, 7432, 0.325",not queried,same FB divider change

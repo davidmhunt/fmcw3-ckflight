@@ -1,93 +1,28 @@
-# analysis/
+# Engineering Analysis Suite (`analysis/`)
 
-One folder per analysis, named `NN_name` (for example `00_baseline`), holding its inputs, scripts
-and the report built from them. `tools/build_report.py` turns a folder into `reports/NN_name.pdf`
-and `reports/NN_name.pptx`.
+Canonical 2-RX engineering analyses (`PLAN.md` Pillar 3). Each semantic domain stands alone,
+evaluates the live `kicad/` netlist via `analysis/_shared/netlist.py`, reads shared specs from
+`spec/`, publishes cross-domain quantities to `analysis/_shared/handover/<domain>.yaml`, and renders
+exclusively through `tools/cardkit/` (`cards.yaml`).
 
-## Which analysis is which
+## Domains
 
-[`INDEX.md`](INDEX.md) lists every folder here with its status (current, superseded by NN, reference or
-fallback), directive, question and report file, and the order to read the current ones (30, 31, 32, 33, 34, 35).
-It is generated from [`index.yaml`](index.yaml) by `tools/analysis_index.py`; a new folder gets its row there
-(`tests/test_analysis_index.py` fails without it).
+- `power/` — 12 V input, bucks, LDOs, rails, loads, passives (prototype slice in Step 2; full breadth in `brd-01`)
+- `thermal/` — Board heat, junction temps, BOM rated-temp audit (`brd-02`)
+- `sequencing/` — Power-up, power-down, 12 V removal, supervisors, cross-rail pins (`brd-03`)
+- `rf_chain/` — VCO → PA → TX, LO → mixer, RX1/RX2 LNA/balun/mixer & bias (`brd-04`)
+- `if_adc/` — Mixer → IF amp → LTC2292 ADC → decimator (`brd-05`)
+- `supply_noise/` — Buck & PA-keying ripple/noise at sensitive supply pins (`brd-06`)
+- `layout/` — 2-RX RF trace impedance, ERC/DRC triage, datasheet layout screen (`brd-07`)
+- `clocks/` — 40 MHz TCXO, U6 buffer, ADF4158 PLL loop, phase noise, chirp (`brd-08`)
+- `digital_io/` — FPGA banks/VCCO, config/JTAG, USB FT2232H, SD, SPI/enables (`brd-09`)
+- `spurs/` — Clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (`brd-10`)
+- `bringup/` — Test-point coverage, rail isolation options, staged first-power-up procedure generating `docs/bringup-procedure.md` (`brd-12`; publishes no hand-over)
+- `system/` — REQ-01..11 compliance, board parameters, cross-domain audit, ranked depth backlog (`brd-11`; publishes no hand-over)
 
-## Folder layout
+## Rules & Shared Infrastructure
 
-```
-analysis/NN_name/
-  writeup.md    the full write-up (pandoc Markdown, becomes the PDF)
-  deck.yaml     the slide list (becomes the .pptx)
-  figures.py    regenerates every figure and table into build/
-  build/        generated figures and tables (gitignored, never hand-edited)
-  <data files>  optional inputs the script reads (CSV, JSON, YAML)
-```
-
-No figure or table is made by hand: if it appears in the report or deck, `figures.py` wrote it
-into `build/`.
-
-## README.md (runbook)
-
-Every analysis folder has a `README.md` runbook that follows [`RUNBOOK_TEMPLATE.md`](RUNBOOK_TEMPLATE.md):
-the one command that rebuilds it, each simulation or model step with its command and the command
-that opens it in a GUI, the inputs with sources, the outputs, the tests and the known gaps. The
-deck has a "How to reproduce" slide that points at it. `tests/test_runbooks.py` checks both.
-
-## writeup.md
-
-The source is `writeup.md`, never `report.md` or another report-named file: Claude Code refuses
-to let subagents write report files. Built outputs stay `reports/NN_name.pdf` and `.pptx`.
-
-Every report starts with these five sections, in this order:
-
-1. Question: what the analysis answers, in one or two sentences.
-2. Inputs and assumptions: the target set name (`analysis/targets/<name>.yaml`) and its values as
-   used (`{{targets}}` prints them: design group first, then performance, with range resolution
-   shown as derived), plus any other input and its source. Values still marked `assumed` are
-   said to be so. Every deck gets design and performance target slides right after the title.
-3. Method: how the answer is computed, short enough to be repeated by hand.
-4. Findings: results, referencing figures and tables from `build/`.
-5. Open decisions for the user: each decision, the options, the evidence and a recommendation.
-   Design decisions are the user's; the report prepares them, it does not make them.
-
-## deck.yaml
-
-A list of slides under `slides:`. Each slide has:
-
-- `title`: slide title.
-- `layout`: one of `title`, `bullet`, `figure`, `table`, `decisions`.
-- `bullets`: list of short strings (bullet and decisions layouts).
-- `figure` or `table`: file name in `build/` (figure and table layouts).
-- `note`: speaker note.
-
-An optional top-level `template: <path>` (a pptx, relative to the analysis folder or the repo
-root) draws the deck on that file's title slide and "Body slide Type 1" layout, drops the
-template's sample slides and the theme's shape shadows, and adds these layouts (slide keys in
-brackets; a figure is a file in `build/` or a path from the repo root; `sources` is a string or a
-list, printed as the Sources line):
-
-- `title`: `title`, `subtitle`; the first slide only.
-- `outline`: `rows` (`{section: text}` or `{n, title, why, boards, change, bought}`; a chip value
-  is one label, or a list for one chip per board), optional `followups` (`heading`, `note`,
-  `rows` of `{what, frm, where}`).
-- `summary`: `rows` (`[label, text]`), `figure`, `caption`.
-- `figure`: `figure`, `bullets` or `caption`, optional `width`.
-- `figure_pair`: `figures` (two), `bullets` or `caption`.
-- `figure_bullets`: `figure`, `bullets`, optional `fig_w`.
-- `table`: `head`, `rows` (or `table: file.csv` in `build/`, first row the head), `widths`, `size`,
-  `max_h`, `note`; split across slides when long ("(1 of 2)"). Cell colours by rule: `fill:
-  {col: {leading word: good|warn|bad|neutral}}` and `fill_sign: [cols]` (over 0 red, else green).
-- `followup`: `fields` (`[label, text]`), optional `figure`, `fig_w`; carries the "Open follow-up" tag.
-- `bullet`, `decisions`: `bullets`.
-
-`targets: true` on a slide stands in for the standard design-targets slide. The check draws the
-deck in memory and fails on a title that wraps to a second line and on text the estimate says does
-not fit its box. Without `template:` the layouts above are not available and nothing changes.
-
-Every referenced file must exist after `figures.py` runs; the `--check` flag of the build tool
-fails on a missing figure, an unresolved reference, or text that overflows its text box.
-
-## figures.py
-
-Run by the build tool with the analysis folder as the working directory's target. It reads the
-data files and the chosen target set (through `tools/targets.py`) and writes every figure (PNG)
-and table (CSV) into `build/`. It must be re-runnable and deterministic.
+- **Strict domain-level DAG (Rule 5 Option A):** `power/` evaluates divider/passive TCR over `ambient` (`0–70 °C`) and fixed `rated_bound` (`0–155 °C`) without consuming `thermal.yaml`, publishing `power.yaml` non-placeholder in one pass; `thermal/` (`brd-02`) consumes `power.dissipation` and asserts FPGA `Tj <= 100 °C` and BOM temperature ratings.
+- **Shared code & data (`analysis/_shared/`):** Live KiCad netlist loader + SPICE-vs-KiCad topology/MPN verifier (`netlist.py`), PCB part geometry (`board.py`), PDF-verified part constants (`_shared/parts/`, curve-aware table-text checked via `analysis_kit.Constants.verify_pdf_tables`), simulator-agnostic caching and regime-specific SPICE/RF helpers (`_shared/sim/{cache.py,spice/,rf/}` with `uic` rejection and mode-separated DC/ripple settling proofs), shared corners (`corners.yaml`), and published hand-overs (`_shared/handover/<owner>.yaml` for all 10 publishing physics domains).
+- **Commands:** Run `./run uv run python tools/analyze.py <domain>` to build, `--stale` for staleness, or `--check --strict-numbers [--breadth-only] [--no-placeholders] <domain>` to verify cleanly without mutating tracked files. See [`docs/analysis-rubric.md`](../docs/analysis-rubric.md) for the mandatory per-directive two-part `verifier` audit protocol.
+- **Porting reference:** Pre-reset analyses (`00_baseline` through `35_supply_noise`) live temporarily in `archive/analysis/` (never imported or referenced from `analysis/` or `tools/`, Rule 7) and are deleted at the close of Step 4 (`brd-11`).

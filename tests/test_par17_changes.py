@@ -20,10 +20,10 @@ from pathlib import Path
 
 import pytest
 
-from test_rx1_netlist import _parse
+from helpers.netlist_parse import _parse
 
 ROOT = Path(__file__).resolve().parent.parent
-CHANGES = ROOT / "parts" / "par17_changes.csv"
+CHANGES = ROOT / "parts" / "legacy" / "par17_changes.csv"
 BEFORE_COMMIT = "8496947"        # par-17 step 3, the last commit before step 5 touched kicad/ and kicad-1rx/
 BOARDS = {"2-RX": ("kicad", "fmcw3.kicad_sch"), "1-RX": ("kicad-1rx", "fmcw3_1rx.kicad_sch")}
 FIELDS = ("MPN", "Manufacturer", "LCSC", "DigiKey PN")

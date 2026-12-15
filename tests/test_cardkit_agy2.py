@@ -1,6 +1,6 @@
 """cardkit: the medium-priority fixes M1-M3 of the independent audit (reports/temp/format_trial/AGY_AUDIT.md) and the test gaps of its
 section 3 (board, HTML and Markdown renderers, PPTX layout, ltraw, checks), on the synthetic fixture analysis
-(tests/fixtures/cardkit/fx). The PPTX tests need reports/templates/CPSL@Duke_Template.pptx (untracked in the repository, so they are
+(tests/fixtures/cardkit/fx). The PPTX tests use tools/templates/CPSL@Duke_Template.pptx (tracked in the repository).
 skipped in a clone without it, exactly as in tests/test_cardkit.py)."""
 import re
 import subprocess

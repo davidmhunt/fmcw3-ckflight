@@ -96,7 +96,7 @@ def test_h3_a_member_without_an_entry_is_accepted_and_listed(tmp_path):
 
 def test_h3_a_member_missing_from_the_register_is_an_error(tmp_path):
     rows, errs = _table([{"findings": ["A", "ZZ"], "from": "A"}], tmp_path)
-    assert any("'ZZ' not in findings_register.yaml" in e for e in errs)
+    assert any("'ZZ' not in spec/findings.yaml" in e for e in errs)
 
 
 def test_h3_a_member_with_its_own_different_text_or_a_see_elsewhere_is_an_error(tmp_path):

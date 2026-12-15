@@ -1,7 +1,7 @@
 # layout-review: ERC/DRC triage, layout checks, testability and bring-up plan
-Status: proposed
+Status: blocked: superseded 2026-12-14 by the reset plan (PLAN.md Step 4, brd-07 layout); the user's decision
 Base: friday/analysis
-Land: pr
+Land: none
 
 ## Goal
 Review-plan Phases 4 and 5. Every ERC/DRC item is explained and either scheduled for a fix or
@@ -34,3 +34,4 @@ build and each ends with a list of proposed design changes for the user to accep
 - Two boards (2026-11-22): `kicad/` is the 2-RX board (LTC2292, two receive chains) and `kicad-1rx/` the 1-RX board (AD9237, receive chain 2 not fitted, JLC-stock-only substitutes; its changes are in `parts/rx1_changes.csv`). Analyse a circuit once on `kicad/` and state that it covers both when `parts/rx1_changes.csv` does not touch it; otherwise analyse it per board (`--project kicad-1rx`) and report the two side by side. Findings say which board they apply to.
 
 ## Log
+- 2026-12-14: superseded by the reset plan (`PLAN.md` Step 4, `brd-07` `layout` domain); `lay-01`–`lay-03` marked blocked/superseded.

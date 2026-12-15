@@ -90,11 +90,8 @@ def test_fallback_analysis_is_not_in_build_all(tmp_path):
         (tmp_path / name / "deck.yaml").write_text(extra + "slides: []\n")
     assert [d.name for d in build_all.find_analyses(tmp_path)] == ["01_a"]
     root = Path(__file__).resolve().parent.parent / "analysis"
-    # superseded analyses leave the build_all set: 20_adc_2rx_apply (ana-?), 12_rail_loads (ana-01, by 31_power)
     names = [d.name for d in build_all.find_analyses(root)]
-    assert "20_adc_2rx_apply" not in names and "12_rail_loads" not in names
-    assert "15_rx1_powerup" not in names           # retired by ana-02 (superseded by 32_sequencing)
-    assert "31_power" in names and "32_sequencing" in names
+    assert "20_adc_2rx_apply" not in names and "12_rail_loads" not in names and "15_rx1_powerup" not in names
 
 
 def test_check_missing_figure(fixture, capsys):
@@ -155,7 +152,7 @@ def test_build_pptx(fixture, tmp_path):
 # ---------------------------------------------------------------------------------------------
 # Template decks (`template:` in deck.yaml)
 # ---------------------------------------------------------------------------------------------
-REAL_TEMPLATE = Path(__file__).resolve().parent.parent / "reports" / "templates" / "CPSL@Duke_Template.pptx"
+REAL_TEMPLATE = Path(__file__).resolve().parent.parent / "tools" / "templates" / "CPSL@Duke_Template.pptx"
 
 TEMPLATE_DECK = textwrap.dedent("""
     template: tpl.pptx
@@ -333,7 +330,7 @@ def test_deck_without_template_is_as_before(fixture, tmp_path):
     assert br.check_deck([{"layout": "summary", "title": "S"}], fixture / "build")
 
 
-@pytest.mark.skipif(not REAL_TEMPLATE.is_file(), reason="reports/templates/CPSL@Duke_Template.pptx not present")
+@pytest.mark.skipif(not REAL_TEMPLATE.is_file(), reason="tools/templates/CPSL@Duke_Template.pptx not present")
 def test_real_template_deck(tfix, tmp_path):
     from pptx import Presentation
     shutil.copy(REAL_TEMPLATE, tfix / "tpl.pptx")

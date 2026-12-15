@@ -1,0 +1,12 @@
+Requirement,Value,Source
+Band,"5.60 to 5.90 GHz, the whole span (not only 5.725-5.875 GHz ISM)","target set default: freq_min_ghz, freq_max_ghz (set)"
+TX power,"25 dBm at the antenna SMA, so about 25.5 dBm out of U14",target set default: tx_power_dbm (set); loss below
+Compare at,"P1dB and Psat at 5.8 GHz, not the WLAN EVM power: FMCW is a constant-envelope signal",directive par-07 step 1
+Supply,"/5V = 5.0 V: U22 LD39200 (2 A guaranteed, 3.5 A typ limit), via ferrite FB4 rated 1000 mA","netlist sheet tx and power; st-ld39200-datasheet p1, p6, p9; murata-blm18pg181sn1d-datasheet p1"
+Enable,"pin 5 /PA_EN from U30 pin T2, logic high 1.8 V or more, 1 kohm pull-down","netlist sheet tx; qorvo-tqp5525-datasheet p2, p3"
+Detector,"pin 10 DET to R304 27.4 k, R18 to /DET_OUT, U30 pin C7 (XADC input)",netlist sheet tx; qorvo-tqp5525-datasheet p3
+Drive at RFIN,"about -7.2 dBm typ (-10.2 dBm at the VCO minimum): VCO +2 dBm, 6.1 dB splitter, 3 dB PAT1220, about 0.1 dB C300","adi-hmc431lp4-datasheet p1; pat1220-attenuator-datasheet p1; splitter computed from R9, R11, R12; PAT1220 is rated DC-3 GHz only"
+Output loss,"about 0.5 dB U14 to SMA (assumed): 3.3 mm of line plus printed 15 dB coupler Z1, ideal through loss 0.14 dB",PCB track length (read only); no datasheet for the coupler
+Gain needed,about 32.7 dB at typical drive (35.7 dB at the VCO minimum),computed: 25.5 dBm - (-7.2 dBm)
+Temperature,-40 to +85 C,qorvo-tqp5525-datasheet p2 (the board states none of its own)
+Baseline TQP5525,"4900-5925 MHz, 5 V, gain 29/32/37 dB, QFN-20 4x4 mm, discontinued","qorvo-tqp5525-datasheet p1, p2; parts/decisions.csv (user report 2026-11-21)"
