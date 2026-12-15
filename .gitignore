@@ -53,3 +53,6 @@ reports/archive/temp/
 reports/archive/cards/
 reports/archive/mockups/
 .claude/scheduled_tasks.lock
+
+# parallel lanes: temporary worktrees (tools/lane.py)
+.lanes/

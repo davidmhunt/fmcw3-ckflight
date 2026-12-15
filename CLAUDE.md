@@ -31,6 +31,10 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   `tests/test_{architecture,handover_and_analyze,docs_paths,manual,findings}.py`, co-located domain tests in
   `analysis/<domain>/tests/`). Target sets: `spec/targets.yaml` (`tools/targets.py`), limits `spec/limits.yaml`
   (`tools/limits.py`), findings register `spec/findings.yaml` (`tools/render_findings.py`).
+- Parallel lanes for the breadth waves: `./run --native uv run python tools/lane.py {new,status,check,sync,land,clean,drop}`
+  (worktrees in `.lanes/<id>`; rules in `PLAN.md` §5 Step 4 "Lanes", commands in `MANUAL.md` §10).
+- Finding severity (`spec/findings.yaml`): A = damages the board or it will not work without rework (needs
+  `severity_reason`), B = marginal or outside a datasheet limit, C = robustness. Judged by consequence, not margin.
 - Rubric & per-directive audit: `docs/analysis-rubric.md` (two-part read-only `verifier` audit required before
   any Step 4 `brd-*` or Step 5 `dep-*` directive is marked `done`).
 - Root sheet is `kicad/fmcw3.kicad_sch`; sub-sheets are `adc clock fpga fpga_config mixer

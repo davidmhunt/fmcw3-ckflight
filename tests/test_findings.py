@@ -4,7 +4,8 @@ Modernized in Step 3 (`PLAN.md` §5 Step 3):
 - Preserves all 94 seeded finding IDs while allowing new Step 4 (`brd-*`) / Step 5 (`dep-*`) findings.
 - Accepts `brd-*` / `dep-*` directives and `analysis-breadth` / `analysis-depth` goals alongside
   historical `analysis` / `layout-review` directives (`ana-01`..`ana-09`, `lay-01`..`lay-04`).
-- Validates optional Step 5 ranking metadata (`reversible_after_order`, `blocked_by`, `fix_cost`)
+- Validates `severity` (an A needs a one-line `severity_reason`), each domain's finding-ID prefix, and the
+  optional Step 5 ranking metadata (`fails_at`, `reversible_after_order`, `blocked_by`, `fix_cost`)
   and Order-Gate `disposition` (`accept_risk` | `verify_on_bringup` | `deferred_post_rev1`).
 - Flags legacy `{data: analysis/NN_...}` template paths for migration as each `brd-*` domain lands.
 """
@@ -12,9 +13,16 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+import analyze as AN  # noqa: E402
+import lane  # noqa: E402
+
 DIRS = ROOT / "docs" / "directives"
 _spec = importlib.util.spec_from_file_location("render_findings", ROOT / "tools/render_findings.py")
 rf = importlib.util.module_from_spec(_spec)
@@ -53,7 +61,7 @@ def test_every_row_is_well_formed():
     for f in F:
         assert tuple(k for k in f if k in rf.FIELDS) == rf.FIELDS, f["id"]
         assert all(str(f[k]).strip() for k in rf.FIELDS), f["id"]
-        assert f["severity"] in ("A", "B", "C"), f["id"]
+        assert f["severity"] in rf.SEVERITIES, f["id"]
         assert f["board"] in ("2-RX", "1-RX"), f["id"]
         assert f["status"] in rf.STATUSES, f["id"]
     # the 1-RX is shelved: only I5 is a 1-RX row, and it says so
@@ -100,6 +108,29 @@ def test_optional_decision_proposed_change_ranking_and_disposition_fields():
     og = rf.check_order_gate(undisp)
     assert len(og) == 2, og
     assert rf.check_order_gate(undisp, resolved_by_change_list={F[0]["id"], F[1]["id"]}) == []
+
+
+def test_severity_a_needs_a_one_line_reason_and_fails_at_is_checked():
+    ok = dict(F[0], severity="A", severity_reason="Reversed 12 V destroys U17 to U19.", fails_at="unscreened")
+    assert rf.optional_problems([ok]) == []
+    assert "| A: Reversed 12 V destroys U17 to U19. |" in rf.render([ok])
+    assert f"| {F[0]['severity']} |" in rf.render([F[0]])
+    for bad in (
+        dict(F[0], severity="A"),
+        dict(F[0], severity="A", severity_reason=" "),
+        dict(F[0], severity="A", severity_reason="two\nlines"),
+        dict(F[0], severity="D"),
+        dict(F[0], fails_at="sometimes"),
+    ):
+        assert len(rf.optional_problems([bad])) == 1, bad
+
+
+def test_new_finding_ids_use_their_domain_prefix():
+    """Parallel lanes cannot create the same ID: every finding after the seeded 94 carries its domain's prefix."""
+    assert set(lane.FINDING_PREFIX) == set(AN.DOMAINS)
+    assert len(set(lane.FINDING_PREFIX.values())) == len(lane.FINDING_PREFIX)
+    ok = re.compile(rf"^({'|'.join(lane.FINDING_PREFIX.values())})[1-9]\d*$")
+    assert [f["id"] for f in F if f["id"] not in SEEDED_IDS and not ok.match(f["id"])] == []
 
 
 def test_p8_i4_i2_remain_closed_by_ltc2292_decision():

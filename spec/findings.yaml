@@ -10,7 +10,13 @@
 # answered_by: directive(s) of `analysis-breadth` (`brd-01`..`brd-12`), `analysis-depth` (`dep-*`),
 # or historical pre-reset `analysis` / `layout-review` directives (`ana-01`..`ana-09`, `lay-01`..`lay-04`);
 # the user decision (with date and directive) for a closed row.
+# severity: A = damages the board, or it will not work without rework (foreseeable handling included: reversed supply,
+#   hot-plug); B = marginal or outside a datasheet limit; C = robustness, performance or bring-up convenience.
+#   Judged by consequence, not margin. An A needs severity_reason (one line: what breaks, and how).
+# id: a new finding takes its domain's prefix and that prefix's next free number, and is inserted after the last entry with
+#   the prefix (FINDING_PREFIX in tools/lane.py), so parallel lanes neither reuse an ID nor edit the same lines.
 # Optional Step 5 ranking & Order-Gate fields:
+#   fails_at (typical | worst_case | unscreened),
 #   reversible_after_order (bool), blocked_by (list[str]), fix_cost (str),
 #   disposition (accept_risk | verify_on_bringup | deferred_post_rev1), disposition_rationale (str).
 # Note: Legacy `{data: analysis/NN_...}` template paths in pre-reset decision/proposed_change blocks

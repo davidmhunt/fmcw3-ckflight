@@ -17,8 +17,12 @@ This file is rendered from `spec/findings.yaml`
 **Board.** The 2-RX is the only board going forward (the 1-RX is shelved, goal `rx1-shelved`,
 2026-12-08). A row for the 1-RX is kept for the record and says so.
 
-**Severity** (the review's): B = marginal or outside a datasheet limit; C = robustness,
-performance or bring-up convenience. No A (will not work, or damage in normal use) was found.
+**Severity.** A = damages the board, or the board will not work without rework, including in foreseeable
+handling such as a reversed supply or hot-plugging; B = marginal or outside a datasheet limit; C = robustness,
+performance or bring-up convenience. A is judged by the consequence, whatever the margin and even when the
+failure cannot be modelled, and its reason is given with the letter. The seeded B and C are the review's of
+2026-12-03, which found no A under a narrower wording (normal use only); each `brd-*` directive checks its own
+findings against A when its domain lands.
 "Inherited" means upstream has it too, so it ran on hardware that way. Numbers called an estimate
 are the reviewers', not re-derived; rows the review marked "checked" were checked against the
 netlist, board file or datasheet by the review's author.

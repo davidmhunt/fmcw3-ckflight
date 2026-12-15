@@ -255,6 +255,58 @@ def _freshness_input_paths(dom_dir: Path) -> list[str]:
     return out
 
 
+def _shared_modules_used(dom_dir: Path) -> set[str]:
+    """Every `analysis/_shared/` module the domain's models import, followed through the shared modules themselves."""
+    shared = ANALYSIS / "_shared"
+
+    def targets(py: Path) -> set[Path]:
+        found: set[Path] = set()
+        pkg = py.parent.relative_to(ROOT).parts
+        for node in ast.walk(ast.parse(py.read_text(), filename=str(py))):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                stem = ".".join(pkg[: len(pkg) - node.level + 1]) if node.level else ""
+                mod = ".".join(x for x in (stem, node.module) if x)
+                names = [mod, *(f"{mod}.{a.name}" for a in node.names)]
+            else:
+                continue
+            for n in names:
+                if n.startswith("analysis._shared."):
+                    p = ROOT / Path(*n.split("."))
+                    found |= {q for q in (p.with_suffix(".py"), p / "__init__.py") if q.is_file()}
+        return found
+
+    todo = {t for py in _iter_py(dom_dir) if "tests" not in py.relative_to(dom_dir).parts for t in targets(py)}
+    seen: set[Path] = set()
+    while todo:
+        py = todo.pop()
+        if py not in seen:
+            seen.add(py)
+            todo |= targets(py) - seen
+    # `__init__.py` files are package plumbing without data; listing them would make every domain stale with each new package.
+    return {p.relative_to(ROOT).as_posix() for p in seen if p.is_relative_to(shared) and p.name != "__init__.py"}
+
+
+def test_rule4_no_wildcard_over_shared_files():
+    """A wildcard over `_shared/` or `spec/` makes a domain stale whenever another domain (or lane) adds a file there."""
+    bad = [
+        f"analysis/{dom}: {pat}"
+        for dom in AN.populated_domains()
+        for pat in (yaml.safe_load((ANALYSIS / dom / "freshness.yaml").read_text()) or {}).get("inputs") or []
+        if any(c in pat for c in "*?[") and ("_shared/" in pat or "/spec/" in pat)
+    ]
+    # The same in code: a globbed producer hash would rewrite the hand-over, and with it every consumer's inputs.
+    bad += [
+        f"{py.relative_to(ROOT)}:{n}: {line.strip()}"
+        for dom in AN.populated_domains()
+        for py in _iter_py(ANALYSIS / dom)
+        for n, line in enumerate(py.read_text().splitlines(), 1)
+        if "_shared" in line and ".glob(" in line
+    ]
+    assert bad == [], "name each shared input in freshness.yaml and in the producer hash:\n" + "\n".join(bad)
+
+
 def test_rule4_freshness_input_coverage_guards():
     """Rule 4: domains reading PCB geometry (`board`), `parts/out/`, or `spec/firmware/` must hash them in freshness.yaml."""
     violations: list[str] = []
@@ -280,6 +332,8 @@ def test_rule4_freshness_input_coverage_guards():
                 if "spec/firmware/" in lit or lit.rstrip("/") == "spec/firmware":
                     reads_firmware = True
         inputs = _freshness_input_paths(dom_dir)
+        for dep in sorted(_shared_modules_used(dom_dir) - set(inputs)):
+            violations.append(f"analysis/{dom}: imports {dep} but freshness.yaml inputs: omits it")
         if reads_board and "kicad/fmcw3.kicad_pcb" not in inputs:
             violations.append(f"analysis/{dom}: imports board.py but freshness.yaml inputs: omits kicad/fmcw3.kicad_pcb")
         if reads_parts_out and not any(p.startswith("parts/out/") for p in inputs):

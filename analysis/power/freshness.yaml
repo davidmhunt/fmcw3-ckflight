@@ -24,7 +24,12 @@ inputs:
   - ../_shared/netlist.py
   - ../_shared/board.py
   - ../_shared/corners.yaml
-  - ../_shared/parts/*.py
+  - ../_shared/parts/consumers.py
+  - ../_shared/parts/ld39200.py
+  - ../_shared/parts/lmr51420.py
+  - ../_shared/parts/lp5907.py
+  - ../_shared/parts/passives.py
+  - ../_shared/parts/tps7a49.py
   - ../_shared/sim/cache.py
   - ../_shared/sim/spice/runner.py
   - ../_shared/sim/spice/regulators_dc.lib

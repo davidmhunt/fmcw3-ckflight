@@ -446,7 +446,7 @@ def render_html(bundle: dict, out_path: Path) -> Path:
                 f"<tr><td><a href='#{_esc(it['card_id'])}'>{_esc(it['label'])}</a></td>"
                 f"<td>{_chip(it['status'])}</td>"
                 f"<td>{_esc(it['worst'])}{lim_bit}{m_bit}</td>"
-                f"<td><b>{_esc(it['finding'])}</b>{dd_link}</td>"
+                f"<td><b>{_esc(SC.finding_label(it))}</b>{dd_link}</td>"
                 f"<td>{_esc(it['next_step'])}</td></tr>"
             )
         body.append(

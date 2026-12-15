@@ -356,7 +356,8 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   `./run uv run python tools/render_findings.py` rewrites
   [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale; `--list-legacy-paths`
   flags remaining pre-reset `{data: analysis/NN_...}` template paths for Step 4 migration;
-  `--check-order-gate` enforces Step 5's zero un-dispositioned non-closed findings gate).
+  `--check-order-gate` enforces Step 5's zero un-dispositioned non-closed findings gate). Severity A (damages the
+  board, or it will not work without rework) needs a one-line `severity_reason`, and evidence reports list its rows first.
 
 ## 4a. Reports & Analyses: how to reproduce
 
@@ -650,6 +651,23 @@ Work is planned and run with friday:
   `friday accept <id> --reject REASON`.
 - `friday status` shows where everything stands. `friday land --goal <goal>` opens the goal's
   PR into `falcon_development`.
+
+**Parallel lanes.** friday runs one directive at a time, so the parallel waves of the breadth goal are drafted in
+lanes: temporary worktrees under `.lanes/` (gitignored). `tools/lane.py` opens, lands and removes them. It runs natively
+(`./run --native uv run python tools/lane.py <command>`); inside a lane, `./run` works as usual, Docker included.
+
+| Command | What it does |
+|---|---|
+| `new brd-08` | opens `.lanes/brd-08` on branch `lane/brd-08`, with its own copy of the datasheets (about 210 MB); `--early` skips the wait for earlier waves |
+| `status` | lists the lanes; `--strict` exits 1 while any exists (run it at the end of a wave) |
+| `check brd-08` | says whether the lane changed only its own files |
+| `sync brd-08` | merges the main checkout's branch into the lane; conflicts are resolved there |
+| `land brd-08` | after `friday start brd-08`: brings the lane to the main checkout as one commit and copies new datasheets and run notes; on a conflict the main checkout stays as it was |
+| `clean` | removes landed lanes whose directive is done |
+| `drop brd-08` | gives a lane up; refuses while it holds unsaved work, which `--discard` deletes |
+
+The rules (which files a lane may change, and the order of the waves) are in [`PLAN.md`](PLAN.md), section 5, Step 4.
+Tested by `tests/test_lane.py`.
 
 The repo-wide rules every agent follows are in `.claude/friday.json` and
 [`CLAUDE.md`](CLAUDE.md).

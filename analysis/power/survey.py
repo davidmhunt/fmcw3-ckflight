@@ -103,7 +103,9 @@ def _producer_input_files() -> list[pathlib.Path]:
         CORNERS_PATH,
         ROOT / "spec" / "targets.yaml",
         ROOT / "spec" / "limits.yaml",
-        *sorted((ROOT / "analysis" / "_shared" / "parts").glob("*.py")),
+        # Named, not globbed: another domain's new part file must not change this hand-over (Rule 4).
+        *(ROOT / "analysis" / "_shared" / "parts" / f"{n}.py"
+          for n in ("consumers", "ld39200", "lmr51420", "lp5907", "passives", "tps7a49")),
         *sorted((ROOT / "kicad").glob("*.kicad_sch")),
     ]
 

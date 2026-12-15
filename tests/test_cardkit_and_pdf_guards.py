@@ -82,6 +82,16 @@ def _card(cid: str, **kw) -> dict:
     return base
 
 
+def test_attention_list_puts_severity_a_first_then_worst_status():
+    items = [
+        {"finding": "P1", "status": "Marginal"},
+        {"finding": "P2", "status": "Gap"},
+        {"finding": "P4", "status": "Marginal", "severity_a": True},
+    ]
+    assert [i["finding"] for i in sorted(items, key=SC.attention_key)] == ["P4", "P2", "P1"]
+    assert SC.finding_label(items[2]) == "P4 (severity A)" and SC.finding_label(items[0]) == "P1"
+
+
 def test_cardkit_multi_finding_card_requires_row_next_steps():
     rows = {"r1": _DummyRow("Gap", "P14"), "r2": _DummyRow("Gap", "P15")}
     c_bad = _card(

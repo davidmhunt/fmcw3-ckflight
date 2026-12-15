@@ -1,6 +1,6 @@
 # build: Layout once per board on the resized outline, post-layout checks, ordering BOMs and fab packages
 Status: blocked: par-19
-Base: friday/analysis
+Base: falcon_development
 Land: pr
 
 ## Goal
@@ -35,7 +35,8 @@ page has taken each order package.
   mechanical envelope of spec-01.
 - par-19 is blocked (see its Log); the user chose on 2026-12-03 to accept its two known gaps when
   this goal is planned. It is last so it does not hold the layout directives.
-- Base is `friday/analysis` for now; it becomes the `changes` branch when that goal exists.
+- Base is `falcon_development` since 2026-12-15 (`friday/analysis` is merged and deleted); it becomes the
+  `changes` branch when that goal exists.
 - New fab outputs go to new paths, never `production/`.
 
 ## Rules

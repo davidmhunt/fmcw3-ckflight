@@ -40,6 +40,18 @@ STATUS_ORDER = [
     "Meets",
 ]
 
+
+
+def attention_key(item: dict) -> tuple[int, int]:
+    """Order of the "Attention required" list: findings of severity A first, then worst status."""
+    st = item["status"]
+    return (0 if item.get("severity_a") else 1, STATUS_ORDER.index(st) if st in STATUS_ORDER else 99)
+
+
+def finding_label(item: dict) -> str:
+    return f"{item['finding']} (severity A)" if item.get("severity_a") else item["finding"]
+
+
 STATUS_FILL = {
     "Gap": "#F6C6C6",
     "Above reference floor": "#FCE1C8",
@@ -1058,7 +1070,7 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         for fid in f_ids:
             dd_by_finding.setdefault(fid, rec)
 
-    # Attention items: every flagged Gap / Marginal / Decision-needed row across core cards (ordered by severity)
+    # Attention items: every flagged Gap / Marginal / Decision-needed row across core cards (severity A first, then by status)
     attention_statuses = {"Gap", "Above reference floor", "Below reference minimum", "Marginal", "Decision needed", "Not checked yet"}
     attention_items: list[dict[str, Any]] = []
     for c in cards:
@@ -1073,6 +1085,7 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
             u = row_unit(r)
             worst_txt = f"{r.worst.text} {u}".strip() if r.worst else (f"{r.typ.text} {u}".strip() if r.typ else "-")
             f_str = str(r.spec.get("finding") or (", ".join(f["id"] for f in c["findings"]) or "—"))
+            sev_a = any((findings_reg.get(x) or {}).get("severity") == "A" for x in re.split(r"[,\s]+", f_str) if x)
             traced_dd = dd_by_row.get(rid) or dd_by_finding.get(f_str)
             row_override_ns = (c.get("row_next_steps") or {}).get(rid)
             resolved_ns = (
@@ -1092,12 +1105,13 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                     limit=CH.limit_text(r),
                     margin=COV.margin_text(r),
                     finding=f_str,
+                    severity_a=sev_a,
                     deep_dive_id=traced_dd["card_id"] if traced_dd else "",
                     deep_dive_short=traced_dd["short"] if traced_dd else "",
                     next_step=resolved_ns,
                 )
             )
-    attention_items.sort(key=lambda x: STATUS_ORDER.index(x["status"]) if x["status"] in STATUS_ORDER else 99)
+    attention_items.sort(key=attention_key)
 
     bundle = dict(
         source_yaml=str(cards_yaml),

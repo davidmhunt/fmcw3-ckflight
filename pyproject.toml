@@ -19,7 +19,7 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests", "analysis"]
 addopts = "-m 'not sim'"
-norecursedirs = ["archive", "build", ".git", ".venv"]
+norecursedirs = ["archive", "build", ".git", ".venv", ".lanes"]
 markers = [
     "sim: simulator smoke tests (LTspice / ngspice / openEMS); excluded from fast default pytest",
 ]

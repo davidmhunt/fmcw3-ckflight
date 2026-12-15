@@ -32,12 +32,18 @@ OPTIONAL = {"decision": DECISION_KEYS, "proposed_change": PROPOSED_CHANGE_KEYS}
 # Step 5 Depth-backlog ranking & Order-Gate disposition optional fields (PLAN.md §3, §5 Step 3/5)
 DISPOSITIONS = ("accept_risk", "verify_on_bringup", "deferred_post_rev1")
 RANKING_AND_DISPOSITION_FIELDS = (
+    "severity_reason",
+    "fails_at",
     "reversible_after_order",
     "blocked_by",
     "fix_cost",
     "disposition",
     "disposition_rationale",
 )
+# Severity is the consequence if the condition occurs, worst first (A), not the size of the margin. An A names what breaks in
+# `severity_reason`. `fails_at` is the second ranking key of the Depth Backlog: where the limit is missed.
+SEVERITIES = ("A", "B", "C")
+FAILS_AT = ("typical", "worst_case", "unscreened")
 STATUSES = ("open", "confirmed", "corrected", "closed")
 LEGACY_TEMPLATE_RE = re.compile(r"\{data:\s*analysis/\d\d_[^}]+\}")
 
@@ -60,8 +66,12 @@ This file is rendered from `spec/findings.yaml`
 **Board.** The 2-RX is the only board going forward (the 1-RX is shelved, goal `rx1-shelved`,
 2026-12-08). A row for the 1-RX is kept for the record and says so.
 
-**Severity** (the review's): B = marginal or outside a datasheet limit; C = robustness,
-performance or bring-up convenience. No A (will not work, or damage in normal use) was found.
+**Severity.** A = damages the board, or the board will not work without rework, including in foreseeable
+handling such as a reversed supply or hot-plugging; B = marginal or outside a datasheet limit; C = robustness,
+performance or bring-up convenience. A is judged by the consequence, whatever the margin and even when the
+failure cannot be modelled, and its reason is given with the letter. The seeded B and C are the review's of
+2026-12-03, which found no A under a narrower wording (normal use only); each `brd-*` directive checks its own
+findings against A when its domain lands.
 "Inherited" means upstream has it too, so it ran on hardware that way. Numbers called an estimate
 are the reviewers', not re-derived; rows the review marked "checked" were checked against the
 netlist, board file or datasheet by the review's author.
@@ -102,6 +112,15 @@ def optional_problems(findings: list[dict]) -> list[str]:
                     bad.append(f"{fid}.{name}: see {tgt} does not point to an entry that holds the text")
             elif set(v) != set(keys) or not all(str(v[k]).strip() for k in keys):
                 bad.append(f"{fid}.{name}: keys must be exactly {list(keys)} (or only `see`), none empty")
+        if f["severity"] not in SEVERITIES:
+            bad.append(f"{fid}.severity: {f['severity']!r} must be one of {SEVERITIES}")
+        reason = f.get("severity_reason")
+        if (f["severity"] == "A" or "severity_reason" in f) and not (isinstance(reason, str) and reason.strip()):
+            bad.append(f"{fid}.severity_reason: an A needs one line naming what breaks (PLAN.md Rule 9)")
+        elif isinstance(reason, str) and "\n" in reason.strip():
+            bad.append(f"{fid}.severity_reason: must be one line")
+        if "fails_at" in f and f["fails_at"] not in FAILS_AT:
+            bad.append(f"{fid}.fails_at: {f['fails_at']!r} must be one of {FAILS_AT}")
         if "reversible_after_order" in f and not isinstance(f["reversible_after_order"], bool):
             bad.append(f"{fid}.reversible_after_order: must be a boolean")
         if "blocked_by" in f:
@@ -171,7 +190,10 @@ def _cell(s) -> str:
 def render(findings: list[dict]) -> str:
     lines = ["| " + " | ".join(HEADS) + " |", "|" + "---|" * len(HEADS)]
     for f in findings:
-        lines.append("| " + " | ".join(_cell(f[k]) for k in FIELDS) + " |")
+        cells = {k: f[k] for k in FIELDS}
+        if f.get("severity_reason"):
+            cells["severity"] = f"{f['severity']}: {f['severity_reason']}"
+        lines.append("| " + " | ".join(_cell(cells[k]) for k in FIELDS) + " |")
     n = {s: sum(f["status"] == s for f in findings) for s in STATUSES}
     tail = (f"\n{len(findings)} findings: {n['open']} open, {n['confirmed']} confirmed, {n['corrected']} corrected, "
             f"{n['closed']} closed.\n")

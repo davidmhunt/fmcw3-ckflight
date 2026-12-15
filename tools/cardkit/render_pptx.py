@@ -332,7 +332,7 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
             if key not in by_key:
                 rec = dict(
                     card=it["card_short"],
-                    finding=it["finding"],
+                    finding=SC.finding_label(it),
                     status=it["status"],
                     items=[item_txt],
                     deep_dive=it.get("deep_dive_short", ""),
