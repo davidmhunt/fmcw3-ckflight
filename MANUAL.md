@@ -84,7 +84,10 @@ Each analysis is a folder `analysis/NN_name/` containing:
 - `deck.yaml`;
 - `figures.py`, which regenerates every figure and table into `build/`.
 
-Convention: [`analysis/README.md`](analysis/README.md).
+Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubric.md`](docs/analysis-rubric.md).
+
+- `tools/analyze.py [DOMAIN ...] [--check] [--strict-numbers] [--no-placeholders] [--breadth-only] [--cards-only]` is the single entry point for the Pillar 1 semantic domains under `analysis/<domain>/` (`power`, `thermal`, ...): runs the domain's `run.py`, enforces freshness, hand-over DAG/placeholder contracts, `survey.json` + `spec/findings.yaml` validation, and Rule 8 (`deep/` + `raised_by:` traceability), executes `analysis/<domain>/tests/`, and builds the evidence-card report bundle (`reports/<domain>.{html,pptx,pdf}`) via `tools/cardkit/`. `--check` verifies without mutating tracked files. Tested by `tests/test_handover_and_analyze.py`.
+- `tools/handover.py [check|graph|list] [--no-placeholders]` inspects and validates the typed cross-domain hand-over files under `analysis/_shared/handover/*.yaml` (schema, publisher/consumer DAG acyclicity, and placeholder status). Tested by `tests/test_handover_and_analyze.py`.
 
 - `tools/whatif.py` is the shared `--set NAME=VALUE` of the models of `analysis/31_power`: one input changed for one run (an ambient,
   `h`, `load.REF=+20%`, a netlist value such as `L5..L7=4.7u`, a limit id or a target key), written to

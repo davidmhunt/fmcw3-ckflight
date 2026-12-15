@@ -341,10 +341,46 @@ def draw_asc(
     )
 
 
+def _to_mathtext(eq: str) -> str:
+    """Normalize common LaTeX display math into matplotlib mathtext (`$...$`)."""
+    s = str(eq).strip()
+    if not s:
+        return s
+    has_dollar = "$" in s
+    looks_latex = any(tok in s for tok in ("\\", "_{", "^{"))
+    if not has_dollar and not looks_latex:
+        return s
+    # Convert LaTeX commands matplotlib's mathtext doesn't implement natively
+    s = re.sub(r"\\text\{([^}]*)\}", r"\\mathrm{\1}", s)
+    s = s.replace("\\tfrac", "\\frac").replace("\\dfrac", "\\frac")
+    s = re.sub(r"\\le(?![a-zA-Z])", r"\\leq", s)
+    s = re.sub(r"\\ge(?![a-zA-Z])", r"\\geq", s)
+    s = re.sub(r"\\ne(?![a-zA-Z])", r"\\neq", s)
+    s = re.sub(r"\\to(?![a-zA-Z])", r"\\rightarrow", s)
+    s = s.replace("\\qquad", "\\ \\ \\ \\ ").replace("\\quad", "\\ \\ ")
+    s = s.replace("\\,", "\\ ").replace("\\;", "\\ ").replace("\\!", "")
+    if not has_dollar:
+        s = f"${s}$"
+    return s
+
+
 def draw_formula(out_png: Path, title: str, equations: list[str], notes: list[str], width: float = 9.5) -> dict:
     """Render an equation + assumptions card as a crisp PNG with wrapped title/notes so aspect stays readable."""
     import textwrap
+    from matplotlib.mathtext import MathTextParser
 
+    mt_parser = MathTextParser("agg")
+
+    def _safe_eq(raw: str) -> str:
+        cand = _to_mathtext(raw)
+        if "$" in cand:
+            try:
+                mt_parser.parse(cand)
+            except Exception:
+                return str(raw)
+        return cand
+
+    rendered_eqs = [_safe_eq(e) for e in equations]
     title_w = max(40, int(width * 8.5))
     note_w = max(55, int(width * 10.5))
     wrapped_title = textwrap.fill(str(title), width=title_w) if title else ""
@@ -355,34 +391,36 @@ def draw_formula(out_png: Path, title: str, equations: list[str], notes: list[st
     ]
     note_line_counts = [w.count("\n") + 1 for w in wrapped_notes]
 
+    eq_step = 0.68
     H = max(
-        2.2,
-        0.32
+        1.25 if not wrapped_notes else 2.2,
+        0.26
         + (0.32 * title_lines + 0.14 if title_lines else 0.0)
-        + 0.62 * len(equations)
+        + eq_step * len(rendered_eqs)
         + sum(0.24 * n_ln + 0.08 for n_ln in note_line_counts)
-        + 0.18,
+        + 0.14,
     )
     fig, ax = plt.subplots(figsize=(width, H))
     try:
         ax.axis("off")
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
-        # Anchor horizontal span so short formulas keep full panel width under bbox_inches="tight"
-        ax.plot([0.0, 1.0], [0.0, 0.0], alpha=0.0)
-        y = 1.0 - 0.16 / H                                                    # every step below is in inches, divided by H
+        # Anchor horizontal span when notes are present so multi-line notes keep full panel width
+        if wrapped_notes:
+            ax.plot([0.0, 1.0], [0.0, 0.0], alpha=0.0)
+        y = 1.0 - 0.12 / H                                                    # every step below is in inches, divided by H
         if wrapped_title:
             ax.text(0.02, y, wrapped_title, fontsize=11.5, fontweight="bold", color="#0b2a5b", va="top", linespacing=1.25)
             y -= (0.32 * title_lines + 0.14) / H
-        for eq in equations:
-            ax.text(0.04, y, eq, fontsize=12.5, va="top", color="#111111")
-            y -= 0.62 / H
+        for eq in rendered_eqs:
+            ax.text(0.04, y, eq, fontsize=13.0, va="top", color="#111111")
+            y -= eq_step / H
         for wnote, n_ln in zip(wrapped_notes, note_line_counts):
             ax.text(0.03, y, wnote, fontsize=9.2, va="top", color="#333333", linespacing=1.28)
             y -= (0.24 * n_ln + 0.08) / H
         out_png = Path(out_png)
         out_png.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(out_png, dpi=170, bbox_inches="tight", pad_inches=0.12, facecolor="white")
+        fig.savefig(out_png, dpi=180, bbox_inches="tight", pad_inches=0.10, facecolor="white")
     finally:
         plt.close(fig)
     return dict(type="formula", png=out_png, svg=None, board=[], assumed=[], model=[], stepped=False)

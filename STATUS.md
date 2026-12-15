@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-14.** A hand-kept overview across every goal and directive: where we
+**As of 2026-12-15.** A hand-kept overview across every goal and directive: where we
 are, what is waiting on whom, and what comes next. Live directive states come from
 `friday status`; the change record is `docs/board-changes.md`; part choices and the purchase list
 are `docs/par-03-choices.md`. The plan itself (order of work, gates, scope) is `PLAN.md`. This
@@ -32,8 +32,8 @@ this order (`PLAN.md`, section 4, "Order of Work"; Steps 0-3 are interactive wit
 |---|---|---|---|---|
 | 0 | Parts close-out and a clean base | `parts` (done, 23/23), `rf-review` (done, 2/2) | **done 2026-12-14**: par-20, par-21 and par-22 accepted 2026-12-14; `origin/friday/parts` merged into `friday/analysis`; board quantity 4; old `PLAN.md` replaced; `stash@{1}` dropped; PR #4 of `friday/analysis` merged into `falcon_development`; tag `pre-reset-2026-12-14` | par-21 takes "already bought" from your JLC library export of 2026-12-08 |
 | 1 | Repo clean-up, Pillar 2 reorg, Pillar 1 polish | branch `reset` | **done 2026-12-14** | Target layout live with 11 empty domain folders, `parts/reports/{decisions,availability}/` + `parts/legacy/`, `spec/` + `analysis/_shared/`, guards & 4 cardkit fixes, Docker `xelatex` built, full pytest suite green |
-| 2 | Prototype slice `analysis/power/` (rail voltage, P10) | branch `reset` | **next** | Two gates for you: A (breadth cards), B (the P10 deep-dive card) |
-| 3 | Settle the rules and live docs; merge `reset` | `reset` into `falcon_development` | not started | |
+| 2 | Prototype slice `analysis/power/` (rail voltage, P10) | branch `reset` | **done 2026-12-15** | Gate A (breadth: 58 rows, modular `models/`, breadth SPICE consistency check, cardkit HTML/PPTX/PDF upgrades) & Gate B (`P10` headroom deep dive: Option C recommended, settled 1.1 MHz ngspice + Murata `FB13` vendor model anchored to `0.1 dB`) accepted; independent rubric audit + PPT audit defects fixed; `docs/analysis-rubric.md` locked; full build `~27 s`, `--check` `~7 s`, `--set` what-if `1.9 s` |
+| 3 | Settle the rules and live docs; merge `reset` | `reset` into `falcon_development` | **next** | Update `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json`, `analysis/README.md`, then merge `reset` |
 | 4 | **Breadth**: one analysis per domain, every part, rail, net and interface | Friday goal `analysis-breadth` | not planned yet | brd-01 .. brd-11 (ana-06 to ana-09 and ana-11 move here: clocks brd-08, digital I/O brd-09, spurs brd-10, system and design review brd-11) |
 | 5 | **Depth**: probe what breadth flagged | Friday goal `analysis-depth` | not planned yet | You select from the ranked Depth Backlog |
 | 6 | Changes, re-check, build | `changes`, `build` | not planned; 2-RX only | `build` holds par-18, par-05 (par-19 is superseded) |
@@ -77,8 +77,7 @@ Other goals: `layout-review` (lay-01 .. lay-03, 0/3) is proposed and its scope i
 ## What comes next
 
 1. **Step 1 on branch `reset` (done 2026-12-14)**: archived old `analysis/00..35` and 54 retired/1-RX/old-analysis tests to `archive/`, moved parts decks to `parts/reports/{decisions,availability}/` (rebuilt into `reports/parts/`), tidied `parts/legacy/` and `reports/`, created `spec/` + `analysis/_shared/` + 11 empty domain folders, added architecture/git-clean/doc-path guards, applied the 4 cardkit layout fixes, and rebuilt Docker `fmcw3-tools` with `xelatex`.
-2. **Step 2 (next on `reset`)**: the prototype slice `analysis/power/` with your two gates (A breadth cards, B the P10 deep-dive card),
-   then **Step 3** (settle the rules, merge `reset`).
+2. **Step 2 on branch `reset` (done 2026-12-15)**: prototype slice `analysis/power/` (rail voltage + `P10` headroom deep dive), shared `analysis/_shared/{parts,sim,handover}`, `tools/analyze.py` + `tools/handover.py`, cardkit upgrades, and `docs/analysis-rubric.md` accepted by you and verified after independent audit. **Step 3 (next on `reset`)**: settle `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json`, and live docs, then merge `reset` into `falcon_development`.
 3. **Step 4, breadth** (Friday goal `analysis-breadth`, one analysis per domain, 2-RX only, brd-01 .. brd-11; the
    clocks, digital I/O, spurs and system/design-review scopes of ana-06 to ana-09 live in brd-08 to brd-11), then
    **Step 5, depth** on the backlog you select, ending in the design review, the firmware requirements and the first

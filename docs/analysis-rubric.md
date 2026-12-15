@@ -1,0 +1,96 @@
+# Engineering Analysis Review Rubric (`docs/analysis-rubric.md`)
+
+**Locked at Step 2 (`analysis/power/` prototype).** Every breadth domain (`brd-01`..`brd-11`) and every
+deep dive (`dep-01`..`dep-N`) is audited against this rubric by an independent read-only `verifier`
+before acceptance.
+
+---
+
+## 1. Automated Gate (Must Pass First)
+
+Before manual/rubric inspection, a domain MUST pass all automated guards with zero errors and a clean git tree:
+
+```bash
+./run uv run python tools/analyze.py --check --strict-numbers <domain>
+./run uv run pytest tests/test_architecture.py tests/test_handover_and_analyze.py tests/test_docs_paths.py analysis/<domain>/tests -q
+```
+
+Automated checks enforce `PLAN.md` Rules 1–6, 8 (structural `deep/` & `raised_by:`), 9 (`needs_depth` & `spec/findings.yaml` IDs), 10 (`cardkit`-only reporting), 11 (read-only tests & `@pytest.mark.sim`), and 12 (live doc paths).
+
+---
+
+## 2. Domain Architecture & Authoring Standards (Prototype-Locked)
+
+### 2.1 Modular Per-Domain Layout
+- `survey.py` is a **thin assembler** only: loads inputs (`netlist.py`, `corners.yaml`, `spec/`, consumed hand-overs), invokes pure physics modules under `models/`, delegates presentation tables & Rule 9/hand-over builders to `views.py`, and writes `sim/survey.json` + `analysis/_shared/handover/<domain>.yaml`.
+- `models/` holds **pure, independently unit-testable functions** (one file per sub-topic, ~100–250 lines each) that never write to disk unless explicitly passed `write_files=True`.
+- `views.py` separates presentation tables and hand-over serialization cleanly from physics.
+- `diagrams.py` generates KiCad crops (`tools/pictures.py`) and netlist/block diagrams into gitignored `build/fig/`, refreshing mtimes cleanly after `sim/*.json` is written so `cardkit` freshness never false-positives.
+- `deep/<topic>/` stays empty during Step 4 Breadth (except Step 2's prototype `power/deep/headroom/`), and in Step 5 holds focused block simulations and trade-study models derived directly from the domain's breadth models (Rule 8).
+
+### 2.2 Two-Layer Shared Simulation Architecture (`analysis/_shared/sim/`)
+- **`analysis/_shared/sim/` holds building blocks only:**
+  - `cache.py` — simulator-agnostic SHA-256 content-hash cache + atomic sorted JSON (`ngspice`, LTspice, `scikit-rf`, `openEMS`).
+  - `spice/` — deterministic runners (`run_ngspice_op`, `run_ngspice_tran`), vendor `.mod`/`.lib` path index (`VENDOR_MODELS`), and **regime-specific** subcircuit libraries (`regulators_dc.lib`, future `regulators_seq.lib`, `regulators_ac.lib`).
+  - `rf/` — shared Touchstone S-parameter loaders and 6-layer stackup/EM helpers for `rf_chain`, `spurs`, and `layout`.
+- **Domains own focused block testbenches** under `analysis/<domain>/sim/` or `deep/<topic>/` — never build one monolithic full-board SPICE deck across incompatible regimes.
+- **Explicit `freshness.yaml` scoping:** List ONLY the exact shared simulation files the domain actually consumes (e.g., `../_shared/sim/spice/regulators_dc.lib`, never a wildcard `../_shared/sim/**`) so adding new libraries for other domains never triggers cross-domain staleness cascades (Rule 4).
+- **Do not force synthetic SPICE onto analytical domains:** Use SPICE where circuit coupling matters (`power`, `sequencing`, `supply_noise`, `if_adc`); use `scikit-rf` / `openEMS` for `rf_chain`/`spurs`/`layout`; use pure Python physics + board/netlist diagrams for `thermal`, `clocks`, `digital_io`, `system`.
+
+### 2.3 Reporting, Priority Ordering & Traceability (`tools/cardkit/`)
+- **Lead with what needs attention, keep full detail for everything:**
+  - Upfront executive sections appear in order across HTML, PPTX, and XeLaTeX PDF: (1) Scope & System Context, (2) Overview Map (PPTX), (3) **Attention Required** (every `Gap`, `Marginal`, `Decision needed`, with `row_next_steps:` per-row overrides when one card spans multiple findings), (4) **Deep-Dive Recommendations** (traced back to `raised_by` rows and finding IDs), (5) **Decisions Needed** & **Proposed Changes** (data-templated so they never contradict completed deep dives), (6) Full Survey Table (flagged rows first, full coverage retained).
+  - Inside every card's verdict section, flagged rows appear first, followed by **all `Meets` and `Information` rows with full arithmetic preserved** (never silently omitted).
+- **Deep-dive traceability & live Proposed Changes:** Every `kind: deep_dive` card MUST specify `raised_by:`, `findings:`, `moved:`, `dd_verdict:` (concrete recommendation), `next_step:`, and `changes:` (stating that `kicad/` has not been modified yet). Its recommendation must appear on the deep-dive verdict slide/section, in the upfront **Deep-Dive Recommendations** summary, AND in `proposed_changes:` using live `{data: ...}` / `{row: ...}` templates (combining Breadth-flagged items tagged `[Breadth -> Depth]` with Depth-verified changes tagged `[Depth ...]`) so `Proposed Changes and Action Plan` never displays stale register prose.
+- **Visuals & equations:** Every card includes a schematic/circuit/connection visual (`kicad`, `asc`, `image`, or `formula`) with exact KiCad board refdes colored Blue and assumptions colored Orange, plus LaTeX equations (`equations:`) rendered natively in PDF and via mathtext PNG in HTML and PPTX.
+- **Slide-density guardrails:** Keep every `groups:` column and `kind: survey` card to **≤ 7 rows**, provide concise `short_labels:` for every row, and use `{data: ...}` / `{row: ...}` / `{expr: ...}` templates everywhere so `--strict-numbers` passes with zero warnings.
+
+### 2.4 Rule 9 Wide-Band `Marginal` Triage Policy
+- Breadth flags any row with margin `< 10 %` of band/limit or `< 3 dB`, out-of-range, unmodeled, or uncertainty > margin (`needs_depth: true` + valid `finding:` ID in `spec/findings.yaml`).
+- On asymmetric wide-band limits (e.g., `3.0..10.0 V` where `+143 mV` is `2 %` of a `7 V` band, or `-40..125 °C` where `10 %` is `16.5 °C`), Breadth still flags conservatively so nothing slips through — a domain author may close a benign wide-band `Marginal` row during triage with an explicit `no_follow:` engineering justification in `cards.yaml` rather than opening an unnecessary deep dive.
+
+---
+
+## 3. Defect Checklist (Independent Verifier Audit)
+
+Every item below comes from real defects caught in prior board audits (`docs/history/analysis-audit-2026-12-08.md`, `docs/history/analysis-audit-2026-12-12.md`, `format_trial/PROGRESS.md`) and Step 2 prototyping.
+
+### A. Corners & Tolerance Search
+- [ ] **No assumed worst corner:** Extremes are searched exhaustively over sign combinations (`analysis_kit.worst_case`) rather than guessed.
+- [ ] **Search on the final quantity:** Never take worst-case of an intermediate variable and plug it blindly into a non-monotonic downstream formula.
+- [ ] **Component temperature ratings enforced:** Parts are never evaluated electrically above their rated temperature without explicit clamping AND a flagged validity/thermal finding (e.g., `155 °C` clamp on `0402WGF` with `T1`).
+- [ ] **All defined tolerances included:** Resistor tolerance + TCR, regulator reference accuracy + `I_FB`/`I_ADJ` leakage, bead initial vs post-test DCR, capacitor DC-bias derating, and input supply `±5 %` (`REQ-06`).
+- [ ] **Placeholder uncertainty visible:** Any row consuming a `placeholder: true` hand-over propagates `placeholder: true` (Rule 3) and names the upstream placeholder explicitly.
+- [ ] **Monotonic sanity:** Worst-case value is never better than typical; min ≤ typ ≤ max.
+
+### B. Limits & Datasheet Grounding (Rule 7)
+- [ ] **PDF-verified from `datasheets/files/`:** Every limit, test condition, leakage current, and thermal resistance is verified directly from the local PDF (1-indexed PDF page recorded in `analysis/_shared/parts/` and `coverage.yaml`) — zero blind copying from `archive/`.
+- [ ] **Right rail / net / pin behind every limit:** Supply pins behind series beads or series resistors (e.g., `FB1–FB14`, `100 Ω` `R22`/`R23`) include the full series drop.
+- [ ] **Right limit type:** Recommended operating range distinguished from Electrical Characteristics, Operating Note, Typical-Only, and Absolute Maximum (abs max is never presented as a recommended operating pass bound).
+- [ ] **Operating-condition caveats stated:** Whenever a datasheet accuracy spec assumes a condition not met on the board (e.g., `LD39200` `VIN = VOUT + 1.0 V`, `I_ADJ` typical-only with no max), the caveat is stated in `validity_range` and on the card.
+
+### C. Physics Models & Simulations
+- [ ] **Clamped / validity-edge values labeled honestly:** Clamped outputs read *"at least X"* or explicitly state *"clamped at 155 °C"* — never presented as an unconstrained physical value.
+- [ ] **Settled transients only:** Time-domain SPICE runs start from a valid `.op` (avoiding `uic` LC startup artifacts unless startup is the phenomenon studied) and verify steady-state settling before measuring peaks or ripple.
+- [ ] **Missing data never silently zeroed:** Missing datasheets (e.g., `FB4` `BLM18KG221SN1D`, finding `T3`) set `out_of_range:` and flag the row rather than silently assuming `0 mV` with a `Meets` status.
+- [ ] **Full node accounting:** Multi-pin supply groups and shared beads account for the total combined load current (e.g., `FB1` carrying `U6 + Y2`, `FB6` carrying `U11 VCC + V_ENABLE`).
+- [ ] **Depth external anchor & honest model labeling:** Behavioral SPICE decks built from the same datasheet equations as Python models (e.g., breadth `power_tree.cir` matching analytical set points to `0.00 mV`, or a behavioral LDO using a typed `40 dB` typical SVR parameter) MUST be labeled **solver consistency checks** or **datasheet-calibrated behavioral contrasts** — reserve *"independent verification"* / *"external anchor"* strictly for vendor SPICE/Touchstone models (e.g., Murata `BLM18PG181SN1` inside its `1 MHz–3 GHz` valid range), datasheet curve points at actual operating conditions (e.g., `DS10079 Fig. 9` `85 mV @ 1 A, 125 °C`), closed-form impedance transfer checks, or hardware measurements.
+- [ ] **Settling proof & pass/fail physical context:** Every transient SPICE measurement verifies steady-state settling (`|mean_first_half - mean_second_half| < 0.02 * pp`) automatically, and simulated ripple/spurs explicitly note whether the frequency falls inside an active signal band (e.g., `REQ-02` `20 kHz – 2 MHz` IF) with hand-off to `supply_noise` / `spurs`.
+- [ ] **Automated datasheet source-fidelity check (Step 3/4):** `--strict-numbers` verifies internal consistency between JSON and prose, not whether a number was transcribed accurately from a PDF. Before closing `brd-11`, verify that every constant in `analysis/_shared/parts/` and every `coverage.yaml` limit appears verbatim (or via stated unit conversion) on its cited PDF page.
+- [ ] **Seeded-defect verifier validation (Step 3/4):** Periodically test the `verifier` prompt by seeding a known defect (e.g., omitting a series bead drop or substituting abs-max for recommended max) on a scratch copy to confirm the audit catches real physics errors rather than merely checking boxes.
+- [ ] **Depth-backlog ranking metadata (`spec/findings.yaml`):** Ensure findings entering Step 4 `brd-11` ranking carry `severity`, `cost` (fix/BOM/layout impact), `gate`, plus `reversible_after_order` and `blocked_by` (e.g., `thermal` placeholder `brd-02`, `PA current P12`) so Step 5 deep dives can be ranked objectively across all 11 domains.
+
+### D. Coverage, Consistency & Freshness
+- [ ] **100 % netlist-driven subject coverage:** `coverage.yaml` selects rails/parts/nets from the live `kicad/` netlist with explicit `excluded:` justifications — no hand-picked omission of active parts.
+- [ ] **Single truth across Breadth and Depth:** Baseline ("As-Built") numbers in `deep/<topic>/` match `sim/survey.json` within rounding tolerance (zero "two different numbers for one quantity").
+- [ ] **Simulated circuits judged:** Every committed SPICE/EM simulation is tied to a `coverage.yaml` row or a `kind: deep_dive` verdict with explicit pass/fail criteria.
+- [ ] **No cross-board / archive leakage:** Zero imports or path references to `archive/` or `kicad-1rx/` anywhere in `analysis/` or `tools/` (Rule 7).
+
+### E. Tests (Rule 11)
+- [ ] **Independent first-principles hand calculation:** Domain tests compute critical check formulas from scratch rather than calling the model's own helper function to test itself.
+- [ ] **Pure model unit tests:** Each `models/*.py` module is exercised independently without touching disk.
+- [ ] **No tracked-file mutation & `@pytest.mark.sim`:** Fast `pytest` never writes tracked files and skips live simulator invocations; live simulator tests carry `@pytest.mark.sim` and pass under `pytest -m sim`.
+
+### F. Presentation & Auditability
+- [ ] **Zero stale hand-typed numbers:** `--strict-numbers` passes with zero errors and zero warnings; prose never contradicts tables, charts, or corner labels.
+- [ ] **Visual inspection completed:** Rendered PDF pages and PPTX slides are visually inspected for cut-off figures, overlapping legends/labels, overflowing paths, broken equations, and clear recommendation boxes.

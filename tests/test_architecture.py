@@ -1,9 +1,14 @@
-"""Architecture guards enforcing PLAN.md Rules 1, 7, 10, and 11 (Step 1).
+"""Architecture guards enforcing PLAN.md Rules 1-5, 7-11 (Steps 1-2).
 
 - Rule 1 (Stand alone): analysis/<x>/ reads/imports only itself, analysis/_shared/, spec/,
   parts/out/, and tools/. tools/ never imports any analysis/<x>/ (only analysis/_shared/ allowed).
+- Rule 2/3/5 (Hand-overs): schema, owner == stem, freshness.yaml output ownership, placeholder
+  propagation, and acyclic quantity-level DAG via tools/handover.py.
+- Rule 4 (Stale is an error): populated domains pass tools/freshness.py checks.
 - Rule 7 (Port and re-check at breadth): no code or data file under analysis/ or tools/ imports
   or references archive/.
+- Rule 8 (Deep dives are new work): structural deep/ and raised_by: validation.
+- Rule 9 (Breadth flags and stops): sim/survey.json margin/flagging and findings ID validation.
 - Rule 10 (One report flow per pillar): analysis/<domain>/ renders exclusively through cardkit
   (forbids writeup.md, deck.yaml, deck_gen.py, review.yaml, and imports of build_report / deckkit /
   deck_template). parts/reports/ forbids cardkit imports and cards.yaml.
@@ -15,10 +20,16 @@ from __future__ import annotations
 
 import ast
 import re
+import sys
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+import analyze as AN  # noqa: E402
+import handover as HO  # noqa: E402
 ANALYSIS = ROOT / "analysis"
 TOOLS = ROOT / "tools"
 PARTS_REPORTS = ROOT / "parts" / "reports"
@@ -219,3 +230,30 @@ def test_rule11_simulator_tests_carry_sim_marker():
             if "pytest.mark.sim" not in text:
                 violations.append(f"{tf.relative_to(ROOT)}: calls simulator without @pytest.mark.sim")
     assert violations == [], "Rule 11 violations:\n" + "\n".join(violations)
+
+
+# ---------------------------------------------------------------------------- Rules 2, 3, 4, 5, 8, 9 (Step 2)
+def test_rule2_3_5_handovers_valid_owned_and_acyclic():
+    errs = HO.validate_all()
+    assert errs == [], "Hand-over validation errors (Rules 2/3/5):\n" + "\n".join(errs)
+
+
+def test_rule4_populated_domains_are_fresh():
+    doms = AN.populated_domains()
+    stale, details = AN.check_stale(doms)
+    errs = [f"{d}: {p}" for d in stale for p in details[d]]
+    assert errs == [], "Stale analysis domains (Rule 4):\n" + "\n".join(errs)
+
+
+def test_rule8_deep_structure_valid():
+    errs: list[str] = []
+    for dom in AN.populated_domains():
+        errs.extend(AN.check_deep_rule8(dom, breadth_only=True))
+    assert errs == [], "Deep-dive structure errors (Rule 8):\n" + "\n".join(errs)
+
+
+def test_rule9_survey_flagging_and_findings_valid():
+    errs: list[str] = []
+    for dom in AN.populated_domains():
+        errs.extend(AN.check_survey_rule9(dom))
+    assert errs == [], "Survey flagging errors (Rule 9):\n" + "\n".join(errs)

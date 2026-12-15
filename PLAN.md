@@ -1,6 +1,6 @@
 # fmcw3-ckflight plan
 
-**As of 2026-12-14.** The plan of record. It replaces the pre-reset plan of 2026-12-13 (`docs/history/PLAN-2026-12-13.md`), whose phases and open analysis directives (`ana-06`–`ana-09`, `ana-11`, `par-19`) it supersedes.
+**As of 2026-12-15.** The plan of record. It replaces the pre-reset plan of 2026-12-13 (`docs/history/PLAN-2026-12-13.md`), whose phases and open analysis directives (`ana-06`–`ana-09`, `ana-11`, `par-19`) it supersedes.
 
 - **PLAN.md** (this page): what we are building, the repository architecture, the rules, the order of work, and every gate before an order.
 - **STATUS.md**: day-to-day state across goals, what is waiting on whom, and what runs next.
@@ -62,6 +62,7 @@ fmcw3-ckflight/
 │   │   ├── netlist.py              #     Headless kicad/ netlist loader (cached by schematic hash)
 │   │   ├── board.py                #     Part positions, footprints & ratings
 │   │   ├── parts/                  #     Datasheet constants with sheet+page, one file per part family
+│   │   ├── sim/                    #     Shared simulation building blocks (cache.py, spice/ regime libs & runner, rf/ Touchstone & EM helpers)
 │   │   ├── rf_nets.yaml            #     2-RX RF net & stage list
 │   │   ├── corners.yaml            #     Shared varied parameters, ranges, sources & placeholders
 │   │   └── handover/<owner>.yaml   #     Published cross-domain contracts (one file per owning domain)
@@ -79,14 +80,17 @@ fmcw3-ckflight/
 ```text
 README.md           question, scope, hand-overs consumed/published, check & GUI commands, what-if examples
 coverage.yaml       netlist-driven 100 % subject coverage (every part, rail, net & interface accounted for)
-survey.py           fast breadth evaluator -> sim/survey.json + analysis/_shared/handover/<domain>.yaml
+survey.py           thin breadth assembler: loads inputs, calls models/, builds views, writes sim/survey.json + handover/<domain>.yaml
+models/             pure, independently testable physics modules (one per sub-topic; function(netlist, corners, ...) -> data)
+views.py            presentation tables & summaries for cards.yaml (strictly separated from physics)
+diagrams.py         KiCad schematic crops (tools/pictures.py) + netlist-derived connection diagrams -> build/fig/
 run.py              thin CLI via analysis_kit (--check, --survey, --deep, --set NAME=VAL, --show)
-sim/                committed circuits (.cir, .asc) and results (survey.json, deep/*.json)
-deep/<topic>/       populated ONLY during Step 5 (Depth)
-cards.yaml          presentation manifest ONLY (rendered by cardkit -> HTML, PPTX+PDF, MD+PDF, audit.json)
+sim/                committed breadth block testbenches (.cir, .asc, EM scripts) and results (survey.json, deep/*.json)
+deep/<topic>/       populated ONLY during Step 5 Depth (plus Step 2's power/deep/headroom/): physics + specialized sims (.cir/.asc/EM)
+cards.yaml          presentation manifest ONLY (rendered by cardkit -> HTML, PPTX+PDF, MD+styled XeLaTeX PDF, audit.json)
 freshness.yaml      SHA-256 input/output manifest (+ freshness.sha256.json)
-tests/              co-located physics, coverage & card tests (never write tracked files)
-build/              gitignored scratch (.raw, crops, temp figures)
+tests/              co-located physics, model-unit, coverage & card tests (never write tracked files)
+build/              gitignored scratch (.raw caches, crops, generated diagrams)
 ```
 
 ---
@@ -115,10 +119,10 @@ Every rule below has an explicit enforcement path: **10 of 12** are enforced aut
 | Dimension | Breadth (Step 4) | Depth (Step 5) |
 |---|---|---|
 | **Coverage** | 100 % of domain's subject, selected from the live KiCad netlist | Only the flagged rows selected by the user from the Breadth backlog |
-| **Method** | Datasheet arithmetic, S-parameter cascade, compact behavioural screening | Full LTspice transient/AC sweeps, openEMS 3D EM, Monte Carlo, trade studies |
+| **Method** | Datasheet arithmetic, S-parameter cascade, compact behavioural screening, and fast shared-model SPICE cross-checks (e.g. `ngspice` DC/corner tree) where applicable | Full LTspice transient/AC sweeps, openEMS 3D EM, Monte Carlo, trade studies |
 | **Auditability** | Limit with datasheet + page + type; typical & worst with corner; model validity range (clamped values read *"at least X"*, never bare clamp); status | Same, plus an independent hand-calculation physics test and an external anchor (hardware, eval board, or limiting case) |
-| **When something fails** | Flag (`finding: <ID>`, `needs_depth: true`) and **stop** | Add `deep/<topic>/` + `kind: deep_dive` card (`raised_by:`) + evaluated fix options (none applied) |
-| **Output** | Compact breadth deck: scope, system map, survey tables, flagged list | Full `32_sequencing`-grade evidence deck (circuits, waveforms, options, decisions) |
+| **When something fails** | Flag (`finding: <ID>`, `needs_depth: true`), explain the issue + short recommended `next_step:`, and **stop** | Add `deep/<topic>/` + `kind: deep_dive` card (`raised_by:`) + specialized simulation & evaluated fix options (none applied) |
+| **Output** | Compact breadth deck, HTML & styled PDF: scope, Decisions/Gaps summary, KiCad/netlist diagrams, LaTeX equations, survey tables, next steps | Full `32_sequencing`-grade evidence deck, HTML & styled PDF (KiCad/SPICE/EM circuits, waveforms, options, decisions) |
 
 ---
 
@@ -185,10 +189,10 @@ The parts work forked at `e980d6f` (2026-12-08): `origin/friday/parts` holds 18 
 
 Subject: **rail voltage at every supply pin** in `analysis/power/` — small, consumed by most other domains, and requires a placeholder thermal hand-over itself (divider temperature).
 
-- [ ] Populate `analysis/_shared/` for this slice (`board.py`, regulator constants under `parts/`, `corners.yaml`), seed placeholder `analysis/_shared/handover/thermal.yaml`, and implement `tools/analyze.py` + `tools/handover.py` enforcing Rules 2–6, 8 (structural `deep/` & `raised_by:` checks), and 9 (`survey.json` margin/flagging + `spec/findings.yaml` ID validation, `--no-placeholders`, DAG cycle check, `<= 60 s` budget, and git-clean `--check`).
-- [ ] **Gate A — Breadth:** Build `coverage.yaml` + `survey.py` (one row per `(rail, part)` pin with limit, datasheet/page, typ/worst, corner, validity range, status), publish `handover/power.yaml`, render compact breadth cards. **User reviews and accepts breadth layout & density.**
-- [ ] **Gate B — Depth:** Add one deep dive (`analysis/power/deep/headroom/` on flagged row `P10`) rendering a full `32_sequencing`-grade evidence card (circuit, waveform/chart, fix options, independent hand-calc test). **User reviews and accepts depth layout.**
-- [ ] Run an independent read-only check against Appendix B, write finalized **`docs/analysis-rubric.md`**, and measure both `./run tools/analyze.py power` runtime (target `< 60 s`) and the cost of a one-line fix.
+- [x] Populate `analysis/_shared/` for this slice (`board.py`, regulator constants under `parts/`, simulator-agnostic cache + regime-specific SPICE/RF building blocks under `sim/{cache.py,spice/,rf/}`, `corners.yaml`), seed placeholder `analysis/_shared/handover/thermal.yaml`, and implement `tools/analyze.py` + `tools/handover.py` enforcing Rules 2–6, 8 (structural `deep/` & `raised_by:` checks), and 9 (`survey.json` margin/flagging + `spec/findings.yaml` ID validation, `--no-placeholders`, DAG cycle check, `<= 60 s` budget, and git-clean `--check`).
+- [x] **Gate A — Breadth:** Modular layout (`models/`, `views.py`, `diagrams.py`, thin `survey.py`), `coverage.yaml` (one row per `(rail, part)` pin with limit, datasheet/page, typ/worst, corner, validity range, status), fast breadth block SPICE power-tree simulation using `analysis/_shared/sim/spice/`, publish `handover/power.yaml`, upgrade `tools/cardkit/` (styled XeLaTeX PDF, Decisions/Gaps filtering across HTML/PPTX/PDF, rendered LaTeX equations in HTML/PPTX/PDF, `next_step:` recommendations), and render breadth cards with KiCad schematic crops + netlist connection diagrams + SPICE circuit visual. **User reviews and accepts breadth layout & density.**
+- [x] **Gate B — Depth:** Add one deep dive (`analysis/power/deep/headroom/` on flagged row `P10`) with a real cached SPICE circuit (`.cir`/`.asc` simulated via `./run --sim-batch`, hash-verified by `cardkit`) rendering a full `32_sequencing`-grade evidence card (KiCad + SPICE circuit, simulated waveforms/options, independent hand-calc test). **User reviews and accepts depth layout.**
+- [x] Run an independent read-only check against Appendix B, write finalized **`docs/analysis-rubric.md`**, and measure both `./run tools/analyze.py power` runtime (target `< 60 s`) and the cost of a one-line fix. *(Measured 2026-12-15: full build + HTML/PPTX/PDF `~27 s`, `--check` `~7 s`, `--set` what-if `1.9 s`; pure physics models `44–236` lines each.)*
 
 *Explicitly out of scope for Step 2:* the rest of `power/`, `thermal/`, and every other domain.
 
@@ -237,6 +241,7 @@ One self-contained Friday directive per domain, one mid-tier agent each. `power`
 - Prototype is the rail-voltage slice in `analysis/power/` with Gate A (breadth) and Gate B (P10 headroom deep dive).
 - Power↔thermal loop is opened by evaluating FPGA static current at 100 °C rated junction with a check in `thermal/`.
 - Co-located domain tests (`analysis/<domain>/tests/`); top-level `spec/`; per-owner `analysis/_shared/handover/<owner>.yaml`.
+- **Two-layer simulation architecture:** `analysis/_shared/sim/` holds only shared, engine-organized building blocks (`cache.py` for SPICE/RF/EM hashing, `spice/` with regime-specific libraries `regulators_dc.lib` / future `regulators_seq.lib` / `regulators_ac.lib` + runner + vendor model index, and `rf/` for future Touchstone & openEMS stackup helpers). Each domain owns focused block testbenches under `sim/` or `deep/<topic>/` (never one monolithic full-board SPICE deck) and lists only the exact shared sim files it consumes in `freshness.yaml` to avoid cross-domain staleness cascades.
 - Parts decks 13 and 14 move to `parts/reports/{decisions,availability}/`, keep `tools/build_report.py` and `docs/design-review-decks.md`, and deck 13 snapshots its static inputs (including the 1-RX appendix). `19_schematic_changes` is archived (`docs/board-changes.md` is the record).
 - Deck template tracked at `tools/templates/CPSL@Duke_Template.pptx`; `reports/temp/` moved to `reports/archive/temp/`; `runs/` kept except `runs/fnd-01/fw/` and `runs/fnd-06/scratch/`; **4 boards**.
 - Merged parts/rf-review/analysis stack lands in `falcon_development` via one PR; Steps 1–3 run on branch `reset`.
@@ -287,7 +292,7 @@ Edit `PLAN.md` when a step, gate, rule, or board strategy changes, tick each box
 | Buck operating point (f_sw, min on-time, fold-back, ripple I, L, derated C) | `power.yaml` | table per buck | `if_adc`, `supply_noise` |
 | 12 V input capacitance | `power.yaml` | min / typ / max | `supply_noise` |
 | Regulator step response | `power.yaml` | table | `supply_noise` |
-| Power SPICE models with a declared parameter interface | `power.yaml` | file refs + params | `sequencing`, `supply_noise` |
+| Shared simulation building blocks (cache, SPICE regime libs, RF/EM helpers) | `_shared/sim/` (shared library, not a domain hand-over) | `cache.py`, `spice/{runner.py,regulators_dc.lib,...}`, `rf/` | `power`, `sequencing`, `supply_noise`, `if_adc`, `rf_chain`, `spurs`, `layout` |
 | Dissipation per part | `power.yaml` | table per case | `thermal` |
 | Local temperature per part; FPGA junction temperature | `thermal.yaml` | table | `power`, `sequencing`, `rf_chain`, `if_adc` |
 | Front end: gain & NF per channel/case; mixer core | `rf_chain.yaml` | table | `if_adc`, `supply_noise`, `system` |

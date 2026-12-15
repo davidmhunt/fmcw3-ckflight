@@ -1,0 +1,13 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal -44 -26 44 26
+LINE Normal -52 0 -44 0
+LINE Normal 44 0 52 0
+SYMATTR Prefix X
+SYMATTR Value LDO
+PIN -52 0 NONE 0
+PINATTR PinName IN
+PINATTR SpiceOrder 1
+PIN 52 0 NONE 0
+PINATTR PinName OUT
+PINATTR SpiceOrder 2

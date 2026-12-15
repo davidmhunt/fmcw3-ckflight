@@ -299,11 +299,11 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                 deck.rect(s, x, 1.72, colw, 0.42, _rgb("#8a8f98") if is_out else DT.T_NAVY)
                 deck.text(s, x + 0.06, 1.75, colw - 0.12, 0.36, g["name"], 12.5, True, DT.T_WHITE)
                 g_rows = [rid for rid in g["rows"] if rid in rows]
-                row_h = min(0.62, 4.4 / max(len(g_rows), 1) - 0.06)
+                row_h = min(0.58, 4.18 / max(len(g_rows), 1) - 0.06)
                 shown_rows, more = g_rows, 0
                 if row_h < 0.34:                       # too many rows for the column: the rest is counted, not dropped silently
                     row_h = 0.34
-                    fit = int(4.4 // (row_h + 0.06)) - 1
+                    fit = int(4.18 // (row_h + 0.06)) - 1
                     shown_rows, more = g_rows[:fit], len(g_rows) - fit
                 for k, rid in enumerate(shown_rows):
                     r = rows[rid]
@@ -320,6 +320,76 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                 11.5, False, DT.T_GREY,
             )
             deck.sources(s, f"analysis/{bundle['analysis_name']}/coverage.yaml (status by tools/coverage.py)")
+
+    # Optional Attention Required: Flagged Gaps & Next Steps slide (grouped by finding/card so it stays concise)
+    att = bundle.get("attention_items") or []
+    if att:
+        grouped: list[dict] = []
+        by_key: dict[tuple[str, str], dict] = {}
+        for it in att:
+            key = (it["card_id"], it["finding"])
+            item_txt = f"{it['label']} ({it['margin']})" if it["margin"] else it["label"]
+            if key not in by_key:
+                rec = dict(
+                    card=it["card_short"],
+                    finding=it["finding"],
+                    status=it["status"],
+                    items=[item_txt],
+                    deep_dive=it.get("deep_dive_short", ""),
+                    next_step=it["next_step"],
+                )
+                by_key[key] = rec
+                grouped.append(rec)
+            else:
+                rec = by_key[key]
+                rec["items"].append(item_txt)
+                if it.get("deep_dive_short") and not rec["deep_dive"]:
+                    rec["deep_dive"] = it["deep_dive_short"]
+                if SC.STATUS_ORDER.index(it["status"]) < SC.STATUS_ORDER.index(rec["status"]):
+                    rec["status"] = it["status"]
+        att_rows = [
+            [
+                g["finding"],
+                g["status"],
+                "; ".join(g["items"][:3]) + (f" (+{len(g['items']) - 3} more)" if len(g["items"]) > 3 else ""),
+                (
+                    (f"[{g['deep_dive']}] " if (g["deep_dive"] and g["deep_dive"] not in (g["next_step"] or "")) else "")
+                    + (g["next_step"] or "See card")
+                ),
+            ]
+            for g in grouped
+        ]
+        _draw_table_slide(
+            deck,
+            "Attention required: flagged gaps & next steps",
+            dict(headers=["Finding", "Worst", "Flagged items (margin)", "Recommended next step"], rows=att_rows),
+            "Every Gap and Marginal row from the survey grouped by finding, traced to deep dives and next steps.",
+            _repo_rel(bundle["source_yaml"]),
+            next_n,
+            short="Flagged gaps & next steps",
+        )
+
+    # Optional Deep-Dive Recommendations slide (traces deep dives directly to flagged findings & next steps)
+    dd_recs = bundle.get("deep_recommendations") or []
+    if dd_recs:
+        dd_rows = [
+            [
+                r["short"],
+                ", ".join(r["findings"]) + (f" ({', '.join(r['raised_labels'][:3])})" if r["raised_labels"] else ""),
+                r["verdict"],
+                r["next_step"],
+            ]
+            for r in dd_recs
+        ]
+        _draw_table_slide(
+            deck,
+            "Deep-dive recommendations (traced to findings)",
+            dict(headers=["Deep dive", "Traced findings & rows", "Recommendation", "Next step"], rows=dd_rows),
+            "Recommendations produced by completed deep dives, traced directly back to flagged breadth rows and findings.",
+            _repo_rel(bundle["source_yaml"]),
+            next_n,
+            short="Deep-dive recommendations",
+        )
 
     # Optional Decisions slide
     if bundle["decisions"]:
@@ -399,14 +469,19 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
             roles = VIS.roles_note(vis1, c["visual2"], max_names=10)
             legend = roles or (c["visual_note"] or "See diagram.")
 
+            eq_png = c.get("equations_png")
             if aspect > 1.45:
                 y = 1.42
-                hmax = 4.0 / len(pics)
+                hmax = (3.55 if eq_png else 4.0) / len(pics)
                 for pp in pics:
                     got = deck.picture(s, str(pp), 0.35, y, 12.6, max_h=hmax, centre=True)
                     if got:
                         y += got[3] + 0.05
-                ytxt = min(max(y + 0.05, 5.0), 5.55)
+                if eq_png:
+                    got_eq = deck.picture(s, str(eq_png), 0.35, y, 12.6, max_h=0.85, centre=True)
+                    if got_eq:
+                        y += got_eq[3] + 0.04
+                ytxt = min(max(y + 0.05, 5.0), 5.65)
                 bw, bh = 4.05, 6.95 - ytxt
                 items = [("Question. ", _fit_sentences(c["question"], bw, bh, 10.5, "Question. ")),
                          ("What was run. ", _fit_sentences(c["model"], bw, bh, 10.5, "What was run. ")),
@@ -420,11 +495,15 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                     got = deck.picture(s, str(pp), 0.35, y, 8.3, max_h=(avail if len(pics) == 1 else avail * (0.45 if k == 0 else 0.55)))
                     if got:
                         y += got[3] + 0.08
-                bw, bh = 4.2, 5.4              # the card badge owns the top right corner (y 1.04 to 1.34): the text starts below it
-                paras = [[("Question. ", True, DT.T_NAVY, 11.5), (_fit_sentences(c["question"], bw, bh / 3, 11.5, "Question. "), False, DT.T_INK, 11.5)],
-                         [("What was run. ", True, DT.T_NAVY, 11.5), (_fit_sentences(c["model"], bw, bh / 4, 11.5, "What was run. "), False, DT.T_INK, 11.5)],
-                         [("Diagram notes. ", True, DT.T_NAVY, 11.5), (legend if roles else _fit_sentences(legend, bw, bh / 3, 11.5, "Diagram notes. "), False, DT.T_INK, 11.5)]]
-                deck.text(s, 8.85, 1.45, bw, bh, paras, 11.5)
+                bw = 4.2
+                bh = 3.85 if eq_png else 5.4   # card badge owns top-right (y 1.04..1.34); reserve bottom for equations if present
+                pt_r = 10.5 if eq_png else 11.5
+                paras = [[("Question. ", True, DT.T_NAVY, pt_r), (_fit_sentences(c["question"], bw, bh / 3, pt_r, "Question. "), False, DT.T_INK, pt_r)],
+                         [("What was run. ", True, DT.T_NAVY, pt_r), (_fit_sentences(c["model"], bw, bh / 3.5, pt_r, "What was run. "), False, DT.T_INK, pt_r)],
+                         [("Diagram notes. ", True, DT.T_NAVY, pt_r), (legend if roles else _fit_sentences(legend, bw, bh / 3.5, pt_r, "Diagram notes. "), False, DT.T_INK, pt_r)]]
+                deck.text(s, 8.85, 1.45, bw, bh, paras, pt_r)
+                if eq_png:
+                    deck.picture(s, str(eq_png), 8.85, 5.38, bw, max_h=1.52)
             deck.sources(s, c["open_tool"] or (c["commands"][-1] if c["commands"] else ""))
 
         # A result table of a card that is not a table card has its own slide before the verdict
@@ -451,6 +530,8 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
             below_note = None
             if deep and c["moved"]:
                 below_note = ("How the number moved. ", _rgb("#7a4b00"), c["moved"])
+            elif c.get("next_step"):
+                below_note = ("Next step. ", DT.T_NAVY, c["next_step"])
             elif c["changes"]:
                 below_note = ("What would change it. ", DT.T_NAVY, c["changes"])
 
@@ -544,8 +625,41 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                 deck.sources(s, "rerun: " + cmd_src)
                 s = card_slide(full, short, f"verdict, {word}" if word else "verdict", "verdict")
                 _draw_card_badge(deck, s, badge_lbl, badge_col)
-                yv = verdict_body(s, 0.45, 12.4)
-                verdict_extra(s, yv)
+                if deep:
+                    # Dedicated 2-column executive layout for Deep Dive verdict + recommendation + traceability
+                    deck.rect(s, 0.42, 1.42, 6.20, 5.40, _rgb("#eef4fb"))
+                    deck.rect(s, 0.42, 1.42, 0.08, 5.40, DT.T_NAVY)
+                    rec_paras = []
+                    if c["dd_verdict"]:
+                        rec_paras.append([("Recommendation. ", True, DT.T_NAVY, 12), (c["dd_verdict"], False, DT.T_INK, 11.5)])
+                    if c.get("next_step"):
+                        rec_paras.append([("Next step. ", True, _rgb("#1b5e20"), 11.5), (c["next_step"], False, DT.T_INK, 11)])
+                    if c["raised_by"]:
+                        rlabs = ", ".join(short_labels.get(r, r) for r in c["raised_by"])
+                        rec_paras.append([("Traced from. ", True, _rgb("#7a4b00"), 11), (f"{rlabs} (Findings: {lead})", False, DT.T_INK, 10.5)])
+                    if c["findings"]:
+                        for fobj in c["findings"][:3]:
+                            rec_paras.append([(f"• {fobj['id']}: ", True, DT.T_NAVY, 10), (fobj["what"], False, DT.T_INK, 10)])
+                    if c["changes"]:
+                        rec_paras.append([("Board impact. ", True, DT.T_NAVY, 10.5), (c["changes"], False, DT.T_INK, 10)])
+                    deck.text(s, 0.62, 1.52, 5.88, 5.20, rec_paras, 11)
+                    # Right column: How the number moved + Inputs + Run
+                    r_paras = []
+                    if c["moved"]:
+                        r_paras.append([("How the number moved. ", True, _rgb("#7a4b00"), 11), (c["moved"], False, DT.T_INK, 10.5)])
+                    if c["inputs"]:
+                        r_paras.append([("Inputs & datasheets.", True, DT.T_NAVY, 10.5)])
+                        for inp in c["inputs"]:
+                            sh = inp.get("sheet")
+                            r_paras.append([("• " + inp["text"] + (f" ({sh['id']}, p. {sh['page']})" if sh and sh.get("page") else ""), False, DT.T_INK, 9.5)])
+                    if c["commands"]:
+                        r_paras.append([("Run.", True, DT.T_NAVY, 10)])
+                        for cmd in c["commands"]:
+                            r_paras.append([("• " + cmd.split("  #")[0], False, DT.T_GREY, 9)])
+                    deck.text(s, 6.85, 1.45, 5.95, 5.38, r_paras, 10.5)
+                else:
+                    yv = verdict_body(s, 0.45, 12.4)
+                    verdict_extra(s, yv)
             elif c["result_figure"]:
                 got = deck.picture(s, str(c["result_figure"]), 0.35, 1.15, 7.7, max_h=4.2)
                 ybelow = 1.15 + (got[3] if got else 4.0) + 0.1

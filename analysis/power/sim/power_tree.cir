@@ -1,0 +1,78 @@
+* 2-RX Full Power-Tree Breadth SPICE Netlist (corner: typ)
+* Generated from live kicad/ netlist + analysis/_shared/parts/ + analysis/_shared/sim/spice/regulators_dc.lib
+.include ../../_shared/sim/spice/regulators_dc.lib
+
+* --- 12 V Input & FB11 (MPZ2012S101AT000) ---
+V_12V_IN n_j1_12v 0 DC 12.000000
+X_FB11 n_j1_12v n_12v BEAD_DC DCR=0.000001
+I_12V_LOAD n_12v 0 DC 0.000000
+
+* --- Three LMR51420 Bucks (U17 1V0, U18 3V8, U19 5V6) ---
+X_U17 n_12v n_1v0 n_fb17 0 LMR51420_DC VFB=0.600000 IFB=8.000000e-10 ROUT=1u
+R32 n_1v0 n_fb17 68000.0000
+R33 n_fb17 0 100000.0000
+
+X_U18 n_12v n_3v8 n_fb18 0 LMR51420_DC VFB=0.600000 IFB=8.000000e-10 ROUT=1u
+R34 n_3v8 n_fb18 100000.0000
+R35 n_fb18 0 18700.0000
+
+X_U19 n_12v n_5v6 n_fb19 0 LMR51420_DC VFB=0.600000 IFB=8.000000e-10 ROUT=1u
+R36 n_5v6 n_fb19 100000.0000
+R37 n_fb19 0 12000.0000
+
+* --- Seven LDOs (U21 10V, U22 5V, U23 1V8, U24 3V3A, U25 3V3D, U20 3V0, U39 ADC_3V0) ---
+X_U21 n_12v n_10v n_fb21 0 LDO_ADJ_DO VREF=1.185000 IADJ=3.000000e-09 VDO=0.333000 ROUT=1u
+R306 n_10v n_fb21 150000.0000
+R307 n_fb21 0 20000.0000
+
+X_U22 n_5v6 n_5v n_adj22 0 LDO_ADJ_DO VREF=0.500000 IADJ=0.000000e+00 VDO=0.110000 ROUT=1u
+R43 n_5v n_adj22 18000.0000
+R44 n_adj22 0 2000.0000
+
+X_U23 n_3v8 n_1v8 n_adj23 0 LDO_ADJ_DO VREF=0.500000 IADJ=0.000000e+00 VDO=0.135000 ROUT=1u
+R45 n_1v8 n_adj23 49900.0000
+R46 n_adj23 0 18700.0000
+
+X_U24 n_3v8 n_3v3a n_adj24 0 LDO_ADJ_DO VREF=0.500000 IADJ=0.000000e+00 VDO=0.135000 ROUT=1u
+R47 n_3v3a n_adj24 18700.0000
+R48 n_adj24 0 3300.0000
+
+X_U25 n_3v8 n_3v3d 0 LDO_FIX_DO VNOM=3.300000 VDO=0.135000 ROUT=1u
+X_U20 n_3v8 n_3v0 0 LDO_FIX_DO VNOM=3.000000 VDO=0.250000 ROUT=1u
+X_U39 n_3v8 n_adc_3v0 0 LDO_FIX_DO VNOM=3.000000 VDO=0.250000 ROUT=1u
+
+* --- Series Ferrite Beads & Enable Resistors to Critical Supply Pins ---
+X_FB13 n_5v n_u29_vpos BEAD_DC DCR=0.090000
+I_U29 n_u29_vpos 0 DC 0.220000
+X_FB2 n_5v n_u1_vp BEAD_DC DCR=0.090000
+I_U1_VP n_u1_vp 0 DC 0.005000
+
+X_FB5 n_3v0 n_u9_vcc BEAD_DC DCR=0.090000
+I_U9 n_u9_vcc 0 DC 0.055000
+X_FB7 n_3v0 n_u13_vcc BEAD_DC DCR=0.090000
+I_U13 n_u13_vcc 0 DC 0.055000
+X_FB3 n_3v0 n_u10_vcc BEAD_DC DCR=0.090000
+I_U10 n_u10_vcc 0 DC 0.027000
+X_FB6 n_3v0 n_u11_vcc BEAD_DC DCR=0.090000
+I_U11_VCC n_u11_vcc 0 DC 0.011000
+R22 n_u11_vcc n_u11_ven 100.0000
+I_U11_VEN n_u11_ven 0 DC 0.002300
+X_FB8 n_3v0 n_u16_vcc BEAD_DC DCR=0.090000
+I_U16_VCC n_u16_vcc 0 DC 0.011000
+R23 n_u16_vcc n_u16_ven 100.0000
+I_U16_VEN n_u16_ven 0 DC 0.002300
+
+X_FB1 n_3v3d n_u6_y2 BEAD_DC DCR=0.090000
+I_U6_Y2 n_u6_y2 0 DC 0.004000
+X_FB12 n_3v3d n_u33_vphy BEAD_DC DCR=0.090000
+I_U33_PHY n_u33_vphy 0 DC 0.030000
+
+.op
+.control
+set noaskquit
+op
+print v(n_12v) v(n_1v0) v(n_3v8) v(n_5v6) v(n_10v) v(n_5v) v(n_1v8) v(n_3v3a) v(n_3v3d) v(n_3v0) v(n_adc_3v0)
+print v(n_u29_vpos) v(n_u1_vp) v(n_u9_vcc) v(n_u13_vcc) v(n_u10_vcc) v(n_u11_vcc) v(n_u11_ven) v(n_u16_vcc) v(n_u16_ven) v(n_u6_y2) v(n_u33_vphy)
+quit
+.endc
+.end

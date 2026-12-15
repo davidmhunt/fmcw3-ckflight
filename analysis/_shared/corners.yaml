@@ -1,0 +1,58 @@
+# Shared corner parameters, tolerances, operating ranges, and placeholders (PLAN.md Pillar 3).
+# Consumed by standalone domain models so every domain uses one consistent set of corners.
+schema_version: 1
+
+supply:
+  vin_nom_v: 12.0
+  vin_tol_pct: 5.0            # REQ-06 (spec/targets.yaml -> 11.4..12.6 V at board input)
+  vin_min_v: 11.4
+  vin_max_v: 12.6
+  source: "spec/targets.yaml (REQ-06)"
+
+ambient:
+  typ_c: 25.0
+  req_min_c: 0.0              # REQ-05 required ambient lower end
+  req_max_c: 70.0             # REQ-05 required ambient upper end
+  goal_min_c: -40.0           # REQ-05 stretch goal lower end
+  goal_max_c: 85.0            # REQ-05 stretch goal upper end
+  source: "spec/targets.yaml (REQ-05)"
+
+passives:
+  divider_resistor_tol_pct: 1.0
+  divider_resistor_tcr_ppm_c: 100.0
+  divider_resistor_tref_c: 25.0
+  divider_resistor_t_max_c: 155.0
+  divider_resistor_source: "dk-0402wgf6802tce (p2, p5, p6)"
+
+cases:
+  - id: typ
+    label: "Typical (25 C, nominal 12 V, nominal parts)"
+    description: "Nominal reference voltages, nominal divider values, 25 C ambient, 12.0 V input, typical/initial bead drops."
+  - id: ambient
+    label: "Ambient worst (0..70 C, 12 V +-5 %, part tol + TCR)"
+    description: "Worst-case sign combination over Vref/Vout tolerance, +-1% dividers, +-100 ppm/C TCR across 0..70 C, 11.4..12.6 V input, and max bead drops."
+  - id: local_typ
+    label: "Local-temp typical board (0..T_local_typ_max)"
+    description: "Same electrical tolerances with divider temperatures extended to predicted typical-board local maxima (from handover/thermal.yaml)."
+  - id: local_worst
+    label: "Local-temp worst board (0..min(T_local_max, 155 C))"
+    description: "Headline corner: divider temperatures extended to worst-board local maxima clamped at 155 C resistor rating (parts over rating are thermal findings, not electrical corners)."
+
+placeholders:
+  - name: "thermal.local_temperature"
+    file: "analysis/_shared/handover/thermal.yaml"
+    reason: "Seeded from frozen pre-reset thermal model until brd-02 (analysis/thermal/) publishes."
+  - name: "fb4_dcr_max_ohm"
+    value: 0.0
+    finding: "T3"
+    reason: "FB4 (BLM18KG221SN1D) datasheet is not on file; 0 mV drop applied until datasheet is fetched."
+  - name: "qpa9501_icc_24p4dbm"
+    value: 0.650
+    unit: "A"
+    finding: "P12"
+    reason: "QPA9501 datasheet only specifies 520 typ / 650 max mA at 22 dBm LTE; actual current at 24.4 dBm CW is higher."
+  - name: "input_12v_i_max_a"
+    value: 1.119
+    unit: "A"
+    finding: "P12"
+    reason: "Worst-case 12 V input current used for FB11 DC drop (22.4 mV max); refined when full power load table publishes in brd-01."

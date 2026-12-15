@@ -1,18 +1,20 @@
-"""ana-01: the 2-RX netlist, read headless, the one source of refdes, values, MPNs and nets for analysis 31.
+"""Headless 2-RX KiCad netlist loader, cached by schematic content hash.
 
-`kicad-cli sch export netlist` of kicad/fmcw3.kicad_sch (nothing is written under kicad/). Only the 2-RX
-board is read; the 1-RX is shelved (goal rx1-shelved). Every other module of this folder takes its
-component values and its supply connections from here when it builds; a number typed into a model is a
-defect, and tests/test_power.py compares the refdes, value, MPN and net the models rely on with this export.
+`kicad-cli sch export netlist` of `kicad/fmcw3.kicad_sch` (nothing is written under `kicad/` or the
+repository; the schematic-hash cache lives in the system temp directory). Only the 2-RX board is read;
+the 1-RX is shelved (goal `rx1-shelved`).
 
 API
-  read()            -> Netlist (cached per process)
-  Netlist.comps     {ref: dict(value, mpn, footprint, sheet)}
-  Netlist.nets      {net: [(ref, pin), ...]}
-  Netlist.byref     {ref: {pin: net}}
-  ohms(text)        "4.7k" -> 4700.0     farads(text)  "4.7u" -> 4.7e-6
+  schematic_hash(sch) -> sha256 hex digest of all `*.kicad_sch` files in `sch.parent`
+  read(sch=SCH)       -> Netlist (cached in-process and on disk by schematic hash)
+  Netlist.comps       {ref: dict(value, mpn, lcsc, fp, sheet)}
+  Netlist.nets        {net: [(ref, pin), ...]}
+  Netlist.byref       {ref: {pin: net}}
+  ohms(text)          "4.7k" -> 4700.0     farads(text)  "4.7u" -> 4.7e-6
 """
 import functools
+import hashlib
+import os
 import pathlib
 import re
 import shutil
@@ -109,12 +111,49 @@ def parse(text):
     return comps, nets
 
 
-def export(sch=SCH):
+def schematic_hash(sch=SCH) -> str:
+    """SHA-256 over all *.kicad_sch files in sch.parent (order-independent by filename)."""
+    p = pathlib.Path(sch).resolve()
+    h = hashlib.sha256()
+    files = sorted(p.parent.glob("*.kicad_sch"))
+    if not files:
+        files = [p]
+    for f in files:
+        h.update(f.name.encode("utf-8"))
+        h.update(b"\0")
+        h.update(f.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def _cache_dir() -> pathlib.Path:
+    return pathlib.Path(tempfile.gettempdir()) / "fmcw3_netlist_cache"
+
+
+def export(sch=SCH, use_cache: bool = True):
+    p = pathlib.Path(sch).resolve()
+    cache_file = None
+    if use_cache and p.is_file():
+        try:
+            cache_file = _cache_dir() / f"{schematic_hash(p)[:24]}.net"
+            if cache_file.is_file():
+                return Netlist(*parse(cache_file.read_text()))
+        except OSError:
+            cache_file = None
     out = pathlib.Path(tempfile.mkdtemp()) / "n.net"
     try:
         subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr",
-                        "-o", str(out), str(sch)], check=True, capture_output=True)
-        return Netlist(*parse(out.read_text()))
+                        "-o", str(out), str(p)], check=True, capture_output=True)
+        text = out.read_text()
+        if cache_file is not None:
+            try:
+                cache_file.parent.mkdir(parents=True, exist_ok=True)
+                tmp = cache_file.with_suffix(f".{os.getpid()}.tmp")
+                tmp.write_text(text)
+                os.replace(tmp, cache_file)
+            except OSError:
+                pass
+        return Netlist(*parse(text))
     finally:
         shutil.rmtree(out.parent, ignore_errors=True)
 

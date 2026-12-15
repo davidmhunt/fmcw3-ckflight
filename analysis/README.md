@@ -19,6 +19,10 @@ exclusively through `tools/cardkit/` (`cards.yaml`).
 - `spurs/` — Clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (`brd-10`)
 - `system/` — REQ-01..11 compliance, board parameters, ranked depth backlog (`brd-11`)
 
-Shared code & published hand-overs live in `analysis/_shared/`. Pre-reset analyses (`00_baseline`
-through `35_supply_noise`) are temporarily archived in `archive/analysis/` for porting reference and
-deleted at the close of Step 4 (`brd-11`).
+Shared code, PDF-verified part constants (`_shared/parts/`), simulator-agnostic caching and
+regime-specific simulation building blocks (`_shared/sim/{cache.py,spice/,rf/}`), and published
+hand-overs (`_shared/handover/`) live in `analysis/_shared/`. Each domain owns its own focused
+block testbenches (`sim/`, `deep/<topic>/`) and lists only the exact shared libraries it consumes
+in `freshness.yaml` to avoid cross-domain staleness cascades. Pre-reset analyses (`00_baseline`
+through `35_supply_noise`) are temporarily archived in `archive/analysis/` for porting reference
+and deleted at the close of Step 4 (`brd-11`).

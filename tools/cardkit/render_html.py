@@ -59,6 +59,10 @@ summary{cursor:pointer;color:#1a5fb4;font-size:13.5px;font-weight:500}
 .moved{background:#fff6e5;border:1px solid #f0d9a8;padding:9px 13px;border-radius:5px;margin:10px 0}
 .decisions{background:#eef4fc;border:1px solid #c5daf5;border-radius:8px;padding:14px 18px;margin:16px 0}
 .decisions h3{margin-top:0;border-bottom-color:#c5daf5;color:#143d73}
+.attention-box{background:#fff8f6;border:1px solid #f2c4be;border-left:5px solid #b3261e;border-radius:8px;padding:14px 18px;margin:16px 0}
+.attention-box h3{margin-top:0;border-bottom-color:#f2c4be;color:#991b1b}
+.nextstep{background:#eef6ff;border-left:4px solid #0b3d91;padding:8px 12px;margin:10px 0;border-radius:0 5px 5px 0;font-size:13.5px}
+.eq-box{background:#fafbfd;border:1px solid #e1e5ea;border-radius:6px;padding:8px 10px;margin:8px 0}
 .context-box{background:#fff;border:1px solid #dde2e8;border-radius:9px;padding:16px 20px;margin:16px 0}
 .context-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 @media (max-width:960px){.context-grid{grid-template-columns:1fr}}
@@ -77,7 +81,11 @@ JS = """
 var activeStatus='all', activeQuery='';
 function applyRows(){
   document.querySelectorAll('#survey tbody tr').forEach(tr=>{
-    var ok = activeStatus==='all' || (activeStatus==='flagged' ? tr.dataset.flagged==='1' : tr.dataset.status===activeStatus);
+    var st = tr.dataset.status;
+    var ok = activeStatus==='all'
+      || (activeStatus==='flagged' ? tr.dataset.flagged==='1'
+      : activeStatus==='attention' ? (st==='Gap' || st==='Marginal' || st==='Decision needed' || st==='Above reference floor' || st==='Below reference minimum' || tr.dataset.flagged==='1')
+      : st===activeStatus);
     if(ok && activeQuery) ok = tr.innerText.toLowerCase().includes(activeQuery);
     tr.style.display = ok ? '' : 'none';
   });
@@ -249,9 +257,12 @@ def _render_card(c: dict, bundle: dict, card_of_row: dict[str, str]) -> str:
             p.append(f"<p class='muted'>{_esc(c['visual_note'])}</p>")
 
     # Section 3: What was run
-    has_run = any([c["model"], c["inputs"], c["corners"], c["open_tool"], c["corner_table"], c["commands"], c["netlist"]])
+    has_run = any([c["model"], c.get("equations_png"), c["inputs"], c["corners"], c["open_tool"], c["corner_table"], c["commands"], c["netlist"]])
     if has_run:
-        p.append("<h3>3. What was run</h3><table class='kv'>")
+        p.append("<h3>3. What was run</h3>")
+        if c.get("equations_png"):
+            p.append(f"<div class='eq-box'><div class='muted' style='margin-bottom:4px'><b>Governing equations</b></div>{_img64(c['equations_png'])}</div>")
+        p.append("<table class='kv'>")
         if c["model"]:
             p.append(f"<tr><td>Model / method</td><td>{_esc(c['model'])}</td></tr>")
         if c["inputs"]:
@@ -287,19 +298,34 @@ def _render_card(c: dict, bundle: dict, card_of_row: dict[str, str]) -> str:
     if deep and c["dd_verdict"] or c["rows"] or c["changes"]:
         p.append("<h3>5. Verdict</h3>")
         if deep and c["dd_verdict"]:
-            p.append(f"<div class='verdict' style='border-color:#b86b00'><p>{_esc(c['dd_verdict'])}</p></div>")
-        for rid in c["rows"]:
-            if rid not in rows:
-                continue
-            r = rows[rid]
-            v = c["verdicts"][rid]
-            edge = SC.STATUS_EDGE.get(r.status, "#999")
-            p.append(
-                f"<div class='verdict' style='border-color:{edge}'><p><b>{_esc(rid)}</b> "
-                f"({_esc(r.members_text())}) {_chip(r.status)}{_sheet_badge(v.get('sheet'))}</p>"
-                + "".join(f"<p>{_esc(ln)}</p>" for ln in v["lines"])
-                + "</div>"
-            )
+            p.append(f"<div class='verdict' style='border-color:#b86b00'><p><b>Recommendation.</b> {_esc(c['dd_verdict'])}</p></div>")
+        # Lead with Gap / Marginal / Decision rows first; keep every Meets / Information row in full detail after them
+        attn_set = {"Gap", "Above reference floor", "Below reference minimum", "Marginal", "Decision needed", "Not checked yet"}
+        valid_rids = [rid for rid in c["rows"] if rid in rows]
+        flagged_rids = sorted(
+            [rid for rid in valid_rids if rows[rid].status in attn_set],
+            key=lambda rid: SC.STATUS_ORDER.index(rows[rid].status) if rows[rid].status in SC.STATUS_ORDER else 99,
+        )
+        passing_rids = [rid for rid in valid_rids if rows[rid].status not in attn_set]
+        for group_title, group_rids in (
+            (("Items needing attention", flagged_rids), ("Passing & informational items (full arithmetic)", passing_rids))
+            if (flagged_rids and passing_rids)
+            else (("", flagged_rids + passing_rids),)
+        ):
+            if group_title:
+                p.append(f"<p class='muted' style='margin:10px 0 4px'><b>{_esc(group_title)}</b></p>")
+            for rid in group_rids:
+                r = rows[rid]
+                v = c["verdicts"][rid]
+                edge = SC.STATUS_EDGE.get(r.status, "#999")
+                p.append(
+                    f"<div class='verdict' style='border-color:{edge}'><p><b>{_esc(rid)}</b> "
+                    f"({_esc(r.members_text())}) {_chip(r.status)}{_sheet_badge(v.get('sheet'))}</p>"
+                    + "".join(f"<p>{_esc(ln)}</p>" for ln in v["lines"])
+                    + "</div>"
+                )
+        if c.get("next_step"):
+            p.append(f"<div class='nextstep'><b>Recommended next step.</b> {_esc(c['next_step'])}</div>")
         if c["changes"]:
             p.append(f"<p><b>What would change it.</b> {_esc(c['changes'])}</p>")
 
@@ -345,6 +371,8 @@ def render_html(bundle: dict, out_path: Path) -> Path:
     ]
     if bundle.get("context"):
         nav.append("<a href='#context'><span class='dot' style='background:#4a6fa5'></span>Scope &amp; context</a>")
+    if bundle.get("attention_items"):
+        nav.append("<a href='#attention'><span class='dot' style='background:#b3261e'></span>Gaps &amp; next steps</a>")
     if bundle["decisions"]:
         nav.append("<a href='#decisions'><span class='dot' style='background:#1f5fa8'></span>Decisions needed</a>")
     if bundle.get("proposed_changes"):
@@ -401,6 +429,56 @@ def render_html(bundle: dict, out_path: Path) -> Path:
             body.append("".join(left_parts))
         body.append("</div>")
 
+    # Attention Required: Flagged Gaps, Marginals & Next Steps
+    if bundle.get("attention_items"):
+        att_rows = []
+        for it in bundle["attention_items"]:
+            lim_bit = f" vs {_esc(it['limit'])}" if it["limit"] else ""
+            m_bit = f" ({_esc(it['margin'])})" if it["margin"] else ""
+            dd_link = (
+                f" <a href='#{_esc(it['deep_dive_id'])}' style='font-weight:600;color:#8a5300'>[{_esc(it['deep_dive_short'])}]</a>"
+                if it.get("deep_dive_id")
+                else ""
+            )
+            att_rows.append(
+                f"<tr><td><a href='#{_esc(it['card_id'])}'>{_esc(it['label'])}</a></td>"
+                f"<td>{_chip(it['status'])}</td>"
+                f"<td>{_esc(it['worst'])}{lim_bit}{m_bit}</td>"
+                f"<td><b>{_esc(it['finding'])}</b>{dd_link}</td>"
+                f"<td>{_esc(it['next_step'])}</td></tr>"
+            )
+        body.append(
+            "<div class='attention-box' id='attention'>"
+            f"<h3>Attention required: flagged gaps, marginals &amp; next steps ({len(bundle['attention_items'])})</h3>"
+            "<div class='tbl-wrap'><table><thead><tr>"
+            "<th>Item</th><th>Status</th><th>Worst vs Limit (Margin)</th><th>Finding / Deep Dive</th><th>Recommended next step</th>"
+            "</tr></thead><tbody>" + "".join(att_rows) + "</tbody></table></div></div>"
+        )
+
+    # Deep-Dive Recommendations (traced directly to flagged findings & rows)
+    if bundle.get("deep_recommendations"):
+        dd_trs = []
+        for r in bundle["deep_recommendations"]:
+            f_txt = ", ".join(f"<b>{_esc(f)}</b>" for f in r["findings"])
+            r_links = ", ".join(
+                f"<a href='#{_esc(card_of_row.get(rid, 'top'))}'>{_esc(bundle['short_labels'].get(rid, rid))}</a>"
+                for rid in r["raised_by"]
+            )
+            trace_cell = f"{f_txt}" + (f"<br><span class='muted'>{r_links}</span>" if r_links else "")
+            dd_trs.append(
+                f"<tr><td><a href='#{_esc(r['card_id'])}'><b>{_esc(r['short'])}</b></a></td>"
+                f"<td>{trace_cell}</td>"
+                f"<td>{_esc(r['verdict'])}</td>"
+                f"<td>{_esc(r['next_step'])}</td></tr>"
+            )
+        body.append(
+            "<div class='changes-box' id='deep-recs'>"
+            f"<h3>Deep-dive recommendations (traced to findings)</h3>"
+            "<div class='tbl-wrap'><table><thead><tr>"
+            "<th>Deep dive</th><th>Traced findings &amp; rows</th><th>Recommendation</th><th>Next step</th>"
+            "</tr></thead><tbody>" + "".join(dd_trs) + "</tbody></table></div></div>"
+        )
+
     # Decisions box
     if bundle["decisions"]:
         body.append("<div class='decisions' id='decisions'><h3>Decisions needed</h3><ul>")
@@ -427,13 +505,18 @@ def render_html(bundle: dict, out_path: Path) -> Path:
     present_statuses = [st for st in SC.STATUS_ORDER if any(rows[r].status == st for r in slice_rows)]
     btns = [
         "<button class='on' onclick=\"filt('all',this)\">All</button>",
+        "<button onclick=\"filt('attention',this)\">Decisions &amp; Gaps</button>",
         "<button onclick=\"filt('flagged',this)\">Flagged only</button>",
     ] + [f"<button onclick=\"filt('{_esc(s)}',this)\">{_esc(s)}</button>" for s in present_statuses]
     body.append("<div class='filters'>Show: " + "".join(btns) + "</div>")
 
+    ordered_slice = sorted(
+        slice_rows,
+        key=lambda rid: (SC.STATUS_ORDER.index(rows[rid].status) if rows[rid].status in SC.STATUS_ORDER else 99),
+    )
     head = ["Row", "What is checked", "Items", "Method", "Typical", "Worst (corner)", "Limit / ref", "Margin", "Status", "Card"]
     trs = []
-    for rid in slice_rows:
+    for rid in ordered_slice:
         r = rows[rid]
         u = SC.row_unit(r)
         corner = (r.spec.get("result") or {}).get("corner", "")

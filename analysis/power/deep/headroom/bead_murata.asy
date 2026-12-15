@@ -1,0 +1,14 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal -30 -12 30 12
+LINE Normal -40 0 -30 0
+LINE Normal 30 0 40 0
+LINE Normal -14 -12 14 12
+SYMATTR Prefix X
+SYMATTR Value BLM18PG181
+PIN -40 0 NONE 0
+PINATTR PinName P1
+PINATTR SpiceOrder 1
+PIN 40 0 NONE 0
+PINATTR PinName P2
+PINATTR SpiceOrder 2

@@ -666,7 +666,11 @@ def _resolve_visual(spec: dict | None, analysis_dir: Path, resolver: Resolver, f
         title = resolver.expand(spec.get("title", ""), f"card:{card_id}.visual.title")
         eqs = [resolver.expand(e, f"card:{card_id}.visual.eq") for e in spec.get("equations", [])]
         notes = [resolver.expand(n, f"card:{card_id}.visual.note") for n in spec.get("notes", [])]
-        return VIS.draw_formula(out_png, title, eqs, notes, width=float(spec.get("width", 9.5)))
+        vis = VIS.draw_formula(out_png, title, eqs, notes, width=float(spec.get("width", 9.5)))
+        vis["equations"] = eqs
+        vis["notes"] = notes
+        vis["title"] = title
+        return vis
     if vtype in ("image", "kicad"):
         p = resolver.resolve_path(spec["file"])
         if not p.is_file():
@@ -938,6 +942,13 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
             else:
                 resolver.errors.append(f"{where}: unknown coverage row '{rid}'")
 
+        # Optional LaTeX equations attached to the card (independent of visual/visual2)
+        eq_list = [resolver.expand(e, f"{where}.equations") for e in c.get("equations", []) or []]
+        eq_png = None
+        if eq_list:
+            eq_vis = VIS.draw_formula(fig_dir / f"eq_{cid}.png", "Governing Equations", eq_list, [], width=5.8)
+            eq_png = eq_vis.get("png")
+
         cards.append(
             dict(
                 id=cid,
@@ -951,6 +962,8 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 visual=vis1,
                 visual2=vis2,
                 visual_note=resolver.expand(c.get("visual_note", ""), where),
+                equations=eq_list,
+                equations_png=eq_png,
                 model=resolver.expand(c.get("model", ""), where),
                 inputs=inputs_norm,
                 corners=corners_norm,
@@ -967,6 +980,11 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 moved=resolver.expand(c.get("moved", ""), where),
                 dd_verdict=resolver.expand(c.get("dd_verdict", ""), where),
                 changes=resolver.expand(c.get("changes", ""), where),
+                next_step=resolver.expand(c.get("next_step", ""), where),
+                row_next_steps={
+                    str(k): resolver.expand(v, f"{where}.row_next_steps.{k}")
+                    for k, v in (c.get("row_next_steps") or {}).items()
+                },
                 findings=findings_resolved,
                 deep=c.get("deep"),
                 no_follow=resolver.expand(c.get("no_follow", ""), where),
@@ -1010,6 +1028,73 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         ch["finding"] = ", ".join(ch["findings"])
     decisions = build_register_table(raw.get("decisions", []), "decision", findings_reg, resolver, "decisions", extra_texts)
 
+    # Deep-dive recommendations: trace every kind: deep_dive card back to its raised_by rows & findings
+    deep_recommendations: list[dict[str, Any]] = []
+    dd_by_row: dict[str, dict[str, Any]] = {}
+    dd_by_finding: dict[str, dict[str, Any]] = {}
+    for c in cards:
+        if c["kind"] != "deep_dive":
+            continue
+        f_ids = [f["id"] for f in c["findings"]]
+        rec = dict(
+            card_id=c["id"],
+            short=c["short"],
+            title=c["title"],
+            raised_by=list(c["raised_by"]),
+            raised_labels=[short_labels.get(r, r) for r in c["raised_by"]],
+            findings=f_ids,
+            verdict=c["dd_verdict"] or c["next_step"] or c["changes"] or "",
+            next_step=c["next_step"] or c["changes"] or "",
+            moved=c["moved"] or "",
+            changes=c["changes"] or "",
+        )
+        deep_recommendations.append(rec)
+        for rid in c["raised_by"]:
+            dd_by_row[rid] = rec
+        for fid in f_ids:
+            dd_by_finding.setdefault(fid, rec)
+
+    # Attention items: every flagged Gap / Marginal / Decision-needed row across core cards (ordered by severity)
+    attention_statuses = {"Gap", "Above reference floor", "Below reference minimum", "Marginal", "Decision needed", "Not checked yet"}
+    attention_items: list[dict[str, Any]] = []
+    for c in cards:
+        if c["outside"]:
+            continue
+        for rid in c["rows"]:
+            if rid not in rows:
+                continue
+            r = rows[rid]
+            if r.status not in attention_statuses and not getattr(r, "flagged", False):
+                continue
+            u = row_unit(r)
+            worst_txt = f"{r.worst.text} {u}".strip() if r.worst else (f"{r.typ.text} {u}".strip() if r.typ else "-")
+            f_str = str(r.spec.get("finding") or (", ".join(f["id"] for f in c["findings"]) or "—"))
+            traced_dd = dd_by_row.get(rid) or dd_by_finding.get(f_str)
+            row_override_ns = (c.get("row_next_steps") or {}).get(rid)
+            resolved_ns = (
+                row_override_ns
+                if row_override_ns is not None
+                else (traced_dd["next_step"] if (traced_dd and rid in dd_by_row) else (c["next_step"] or c["changes"] or ""))
+            )
+            attention_items.append(
+                dict(
+                    row_id=rid,
+                    label=short_labels.get(rid, rid),
+                    what=r.spec.get("what", ""),
+                    card_id=c["id"],
+                    card_short=c["short"],
+                    status=r.status,
+                    worst=worst_txt,
+                    limit=CH.limit_text(r),
+                    margin=COV.margin_text(r),
+                    finding=f_str,
+                    deep_dive_id=traced_dd["card_id"] if traced_dd else "",
+                    deep_dive_short=traced_dd["short"] if traced_dd else "",
+                    next_step=resolved_ns,
+                )
+            )
+    attention_items.sort(key=lambda x: STATUS_ORDER.index(x["status"]) if x["status"] in STATUS_ORDER else 99)
+
     bundle = dict(
         source_yaml=str(cards_yaml),
         analysis_dir=str(analysis_dir),
@@ -1024,6 +1109,8 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
         short_labels=short_labels,
         conclusions=[resolver.expand(x, "conclusions") for x in raw.get("conclusions", [])],
         decisions=decisions,
+        attention_items=attention_items,
+        deep_recommendations=deep_recommendations,
         cards=cards,
         rows=rows,
         coverage=sv_all,
@@ -1167,6 +1254,7 @@ def audit_summary(bundle: dict) -> dict:
             findings=[f["id"] for f in c["findings"]],
             moved=c["moved"] or None,
             dd_verdict=c["dd_verdict"] or None,
+            next_step=c["next_step"] or None,
             has_result_figure=bool(c["result_figure"]),
             chart=c.get("result_chart"),
             has_result_table=bool(c["result_table"]),
@@ -1184,6 +1272,8 @@ def audit_summary(bundle: dict) -> dict:
         core_rows=len(core_ids),
         status_counts=counts,
         decisions=bundle["decisions"],
+        attention_items=bundle.get("attention_items", []),
+        deep_recommendations=bundle.get("deep_recommendations", []),
         proposed_changes=bundle["proposed_changes"],
         validation_errors=bundle["validation_errors"],
         typed_number_warnings=bundle.get("typed_number_warnings", []),
