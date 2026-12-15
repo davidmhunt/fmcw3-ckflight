@@ -25,12 +25,12 @@
     "total_rails": 11,
     "total_headroom_rows": 7,
     "total_pin_rows": 39,
-    "total_rows": 58,
+    "total_rows": 83,
     "pin_gaps": 5,
     "pin_marginal": 8,
     "headroom_gaps": 3,
     "headroom_marginal": 3,
-    "flagged_rows": 19,
+    "flagged_rows": 27,
     "placeholder_rows": 0
   },
   "rails": {
@@ -7170,6 +7170,2617 @@
       }
     }
   },
+  "loads": {
+    "rows": [
+      {
+        "id": "led_d3",
+        "ref": "D3/R25",
+        "rail": "12V",
+        "what": "indicator LED D3 with R25 1000 ohm",
+        "typ_a": 0.0099,
+        "max_a": 0.010909090909090908,
+        "how": "computed",
+        "src": [
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage min at IF = 20 mA"
+          },
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage max at IF = 20 mA"
+          }
+        ],
+        "assumed": false,
+        "note": "(V - VF)/R with VF 2.1 V typical (middle of the band) and 1.8 V (lowest) for the maximum",
+        "finding": null,
+        "floor_max_a": 0.010909090909090908
+      },
+      {
+        "id": "u30_vccint",
+        "ref": "U30",
+        "rail": "1V0",
+        "what": "XC7A100T VCCINT and VCCBRAM at 100 C junction",
+        "typ_a": 0.397,
+        "max_a": 0.634,
+        "how": "datasheet+assumed",
+        "src": [
+          {
+            "sheet": "amd-ds181-artix7-datasheet",
+            "page": 5,
+            "what": "Table 5 ICCINTQ XC7A100T -1 (typ at 85 C Tj)"
+          },
+          {
+            "sheet": "amd-ds181-artix7-datasheet",
+            "page": 7,
+            "what": "Table 5 ICCBRAMQ XC7A100T -1 (typ at 85 C Tj)"
+          },
+          {
+            "sheet": "amd-ds181-artix7-datasheet",
+            "page": 3,
+            "what": "Table 2 TJ max industrial grade (MPN XC7A100T-1FTG256I)"
+          }
+        ],
+        "assumed": true,
+        "note": "A-FPGA: DS181 Table 5 gives the quiescent current at 85 C junction only; at the rated 100 C junction the leakage is taken as 2.0 times that value (assumed); the dynamic current is the Vivado report's (typical) and 4 times it (maximum), a report made without an activity file (confidence Low)",
+        "finding": null,
+        "floor_max_a": 0.238
+      },
+      {
+        "id": "div_1v0",
+        "ref": "R32/R33",
+        "rail": "1V0",
+        "what": "feedback divider R32 68000 ohm + R33 100000 ohm",
+        "typ_a": 6.000321428571429e-06,
+        "max_a": 6.289646464646465e-06,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "V/(Rt+Rb) from the netlist values; the maximum at the highest rail voltage and -1 % resistors",
+        "finding": null,
+        "floor_max_a": 6.289646464646465e-06
+      },
+      {
+        "id": "led_d1",
+        "ref": "D1/R24",
+        "rail": "3V8",
+        "what": "indicator LED D1 with R24 1000 ohm",
+        "typ_a": 0.001708636,
+        "max_a": 0.002246579797979798,
+        "how": "computed",
+        "src": [
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage min at IF = 20 mA"
+          },
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage max at IF = 20 mA"
+          }
+        ],
+        "assumed": false,
+        "note": "(V - VF)/R with VF 2.1 V typical (middle of the band) and 1.8 V (lowest) for the maximum",
+        "finding": null,
+        "floor_max_a": 0.002246579797979798
+      },
+      {
+        "id": "div_3v8",
+        "ref": "R34/R35",
+        "rail": "3V8",
+        "what": "feedback divider R34 100000 ohm + R35 18700 ohm",
+        "typ_a": 3.208623420387531e-05,
+        "max_a": 3.424399002663535e-05,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "V/(Rt+Rb) from the netlist values; the maximum at the highest rail voltage and -1 % resistors",
+        "finding": null,
+        "floor_max_a": 3.424399002663535e-05
+      },
+      {
+        "id": "u50_vdd",
+        "ref": "U50",
+        "rail": "3V8",
+        "what": "U50 TPS3808 supervisor VDD",
+        "typ_a": 2.4e-06,
+        "max_a": 6e-06,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "ti-tps3808-datasheet",
+            "page": 6,
+            "what": "IDD supply current typ, VDD = 3.3 V"
+          },
+          {
+            "sheet": "ti-tps3808-datasheet",
+            "page": 6,
+            "what": "IDD supply current max, VDD = 6.5 V"
+          }
+        ],
+        "assumed": false,
+        "note": "",
+        "finding": null,
+        "floor_max_a": 6e-06
+      },
+      {
+        "id": "u51_vdd",
+        "ref": "U51",
+        "rail": "3V8",
+        "what": "U51 TPS3808 supervisor VDD",
+        "typ_a": 2.4e-06,
+        "max_a": 6e-06,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "ti-tps3808-datasheet",
+            "page": 6,
+            "what": "IDD supply current typ, VDD = 3.3 V"
+          },
+          {
+            "sheet": "ti-tps3808-datasheet",
+            "page": 6,
+            "what": "IDD supply current max, VDD = 6.5 V"
+          }
+        ],
+        "assumed": false,
+        "note": "",
+        "finding": null,
+        "floor_max_a": 6e-06
+      },
+      {
+        "id": "pullup_r104",
+        "ref": "R104",
+        "rail": "3V8",
+        "what": "pull-up R104 10000 ohm (U23 PG held low)",
+        "typ_a": 0.0,
+        "max_a": 0.0004064761616161616,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "idle high draws nothing; the maximum is the current with the pulled node held low",
+        "finding": null,
+        "floor_max_a": 0.0004064761616161616
+      },
+      {
+        "id": "pullup_r308",
+        "ref": "R308",
+        "rail": "3V8",
+        "what": "pull-up R308 10000 ohm (U23 EN driven low)",
+        "typ_a": 0.0,
+        "max_a": 0.0004064761616161616,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "idle high draws nothing; the maximum is the current with the pulled node held low",
+        "finding": null,
+        "floor_max_a": 0.0004064761616161616
+      },
+      {
+        "id": "led_d7",
+        "ref": "D7/R27",
+        "rail": "5V6",
+        "what": "indicator LED D7 with R27 1000 ohm",
+        "typ_a": 0.00350008,
+        "max_a": 0.004169727272727273,
+        "how": "computed",
+        "src": [
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage min at IF = 20 mA"
+          },
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage max at IF = 20 mA"
+          }
+        ],
+        "assumed": false,
+        "note": "(V - VF)/R with VF 2.1 V typical (middle of the band) and 1.8 V (lowest) for the maximum",
+        "finding": null,
+        "floor_max_a": 0.004169727272727273
+      },
+      {
+        "id": "div_5v6",
+        "ref": "R36/R37",
+        "rail": "5V6",
+        "what": "feedback divider R36 100000 ohm + R37 12000 ohm",
+        "typ_a": 5.0000714285714285e-05,
+        "max_a": 5.3463474025974024e-05,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "V/(Rt+Rb) from the netlist values; the maximum at the highest rail voltage and -1 % resistors",
+        "finding": null,
+        "floor_max_a": 5.3463474025974024e-05
+      },
+      {
+        "id": "u7_iq",
+        "ref": "U7",
+        "rail": "10V",
+        "what": "TLV172 op-amp supply",
+        "typ_a": 0.0016,
+        "max_a": 0.0023,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "ti-tlv172-datasheet",
+            "page": 9,
+            "what": "IQ quiescent current per amplifier typ"
+          },
+          {
+            "sheet": "ti-tlv172-datasheet",
+            "page": 9,
+            "what": "IQ quiescent current per amplifier max"
+          }
+        ],
+        "assumed": false,
+        "note": "",
+        "finding": null,
+        "floor_max_a": 0.0023
+      },
+      {
+        "id": "div_10v",
+        "ref": "R306/R307",
+        "rail": "10V",
+        "what": "feedback divider R306 150000 ohm + R307 20000 ohm",
+        "typ_a": 5.9252647058823536e-05,
+        "max_a": 6.398403446226976e-05,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "V/(Rt+Rb) from the netlist values; the maximum at the highest rail voltage and -1 % resistors",
+        "finding": null,
+        "floor_max_a": 6.398403446226976e-05
+      },
+      {
+        "id": "u29_vpos",
+        "ref": "U29",
+        "rail": "5V",
+        "what": "ADL5802 VPOS pins 6, 13, 24 (includes the IF-output bias through R51 to R54)",
+        "typ_a": 0.22,
+        "max_a": 0.3,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "adi-adl5802-datasheet",
+            "page": 3,
+            "what": "Table 1 Quiescent Current typ (both channels)"
+          },
+          {
+            "sheet": "adi-adl5802-datasheet",
+            "page": 3,
+            "what": "Table 1 Quiescent Current max (both channels)"
+          }
+        ],
+        "assumed": false,
+        "note": "Table 1 quiescent current of the VPOS pins; the IF outputs are biased from the same 5 V through the pull-ups R51 to R54, which the sheet does not list apart, so they are counted inside this figure",
+        "finding": null,
+        "floor_max_a": 0.3
+      },
+      {
+        "id": "u29_vset",
+        "ref": "R49",
+        "rail": "5V",
+        "what": "R49 2000 ohm feeding VSET (pin 12)",
+        "typ_a": 0.0,
+        "max_a": 0.002685819696969697,
+        "how": "bound",
+        "src": [],
+        "assumed": false,
+        "note": "the sheet gives no VSET pin current; the bound is the current if the pin sat at ground (V/R49), typical 0",
+        "finding": null,
+        "floor_max_a": 0.002685819696969697
+      },
+      {
+        "id": "u14_vcc",
+        "ref": "U14",
+        "rail": "5V",
+        "what": "QPA9501 VCC1-3 at the required 24.4 dBm",
+        "typ_a": 0.6211244239631337,
+        "max_a": 0.7635211267605634,
+        "how": "datasheet+assumed",
+        "src": [
+          {
+            "sheet": "qorvo-qpa9501-datasheet",
+            "page": 2,
+            "what": "Icc operating current at Pout = 22 dBm typ"
+          },
+          {
+            "sheet": "qorvo-qpa9501-datasheet",
+            "page": 2,
+            "what": "Icc operating current at Pout = 22 dBm max"
+          },
+          {
+            "sheet": "qorvo-tqp5525-datasheet",
+            "page": 3,
+            "what": "Operating Current at POUT = +21 dBm typ"
+          },
+          {
+            "sheet": "qorvo-tqp5525-datasheet",
+            "page": 3,
+            "what": "Operating Current at POUT = +24 dBm typ"
+          },
+          {
+            "sheet": "qorvo-tqp5525-datasheet",
+            "page": 3,
+            "what": "Operating Current at POUT = +24 dBm max"
+          }
+        ],
+        "assumed": true,
+        "note": "A-PA: the QPA9501 sheet stops at 22 dBm; the current at the required 24.4 dBm is the QPA9501 22 dBm value scaled by the ratio of the TQP5525 current at 24.4 dBm to its current at 22 dBm (TQP5525 is U14's symbol name; its sheet is not the QPA9501's), with 24.4 dBm taken at the PA output",
+        "finding": "P12",
+        "floor_max_a": 0.65
+      },
+      {
+        "id": "u14_en",
+        "ref": "U14",
+        "rail": "3V3D",
+        "what": "QPA9501 PA_EN pin from the FPGA",
+        "typ_a": 0.0,
+        "max_a": 0.0001,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "qorvo-qpa9501-datasheet",
+            "page": 2,
+            "what": "PA Enable Current max (from the PA_EN pin)"
+          }
+        ],
+        "assumed": false,
+        "note": "PA_EN high draws at most 100 uA",
+        "finding": null,
+        "floor_max_a": 0.0001
+      },
+      {
+        "id": "u1_vp",
+        "ref": "U1",
+        "rail": "5V",
+        "what": "ADF4158 VP charge-pump supply",
+        "typ_a": 0.0,
+        "max_a": 0.005,
+        "how": "bound",
+        "src": [
+          {
+            "sheet": "adi-adf4158-datasheet",
+            "page": 4,
+            "what": "Table 1 ICP 5 mA at RSET 5.1 kohm (no VP supply current is given)"
+          }
+        ],
+        "assumed": false,
+        "note": "no VP current is specified; the pump delivers at most ICP (5 mA) and about 0 when locked",
+        "finding": null,
+        "floor_max_a": 0.005
+      },
+      {
+        "id": "div_5v",
+        "ref": "R43/R44",
+        "rail": "5V",
+        "what": "feedback divider R43 18000 ohm + R44 2000 ohm",
+        "typ_a": 0.00025,
+        "max_a": 0.00026858196969696974,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "V/(Rt+Rb) from the netlist values; the maximum at the highest rail voltage and -1 % resistors",
+        "finding": null,
+        "floor_max_a": 0.00026858196969696974
+      },
+      {
+        "id": "u30_vccaux",
+        "ref": "U30",
+        "rail": "1V8",
+        "what": "XC7A100T VCCAUX and VCCADC at 100 C junction",
+        "typ_a": 0.15,
+        "max_a": 0.324,
+        "how": "datasheet+assumed",
+        "src": [
+          {
+            "sheet": "amd-ds181-artix7-datasheet",
+            "page": 6,
+            "what": "Table 5 ICCAUXQ XC7A100T -1 (typ at 85 C Tj)"
+          },
+          {
+            "sheet": "amd-ds181-artix7-datasheet",
+            "page": 3,
+            "what": "Table 2 TJ max industrial grade (MPN XC7A100T-1FTG256I)"
+          }
+        ],
+        "assumed": true,
+        "note": "A-FPGA: DS181 Table 5 gives the quiescent current at 85 C junction only; at the rated 100 C junction the leakage is taken as 2.0 times that value (assumed); the dynamic current is the Vivado report's (typical) and 4 times it (maximum), a report made without an activity file (confidence Low); VCCADC from the report (20 mA, static)",
+        "finding": null,
+        "floor_max_a": 0.114
+      },
+      {
+        "id": "u51_sense",
+        "ref": "U51",
+        "rail": "1V8",
+        "what": "U51 SENSE pin",
+        "typ_a": 0.0,
+        "max_a": 0.0,
+        "how": "datasheet",
+        "src": [],
+        "assumed": false,
+        "note": "the SENSE input draws nanoamperes (not summed)",
+        "finding": null,
+        "floor_max_a": 0.0
+      },
+      {
+        "id": "div_1v8",
+        "ref": "R45/R46",
+        "rail": "1V8",
+        "what": "feedback divider R45 49900 ohm + R46 18700 ohm",
+        "typ_a": 2.6737973760932946e-05,
+        "max_a": 2.8566746178991077e-05,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "V/(Rt+Rb) from the netlist values; the maximum at the highest rail voltage and -1 % resistors",
+        "finding": null,
+        "floor_max_a": 2.8566746178991077e-05
+      },
+      {
+        "id": "u1_avdd",
+        "ref": "U1",
+        "rail": "3V3A",
+        "what": "ADF4158 AVDD, DVDD, SDVDD",
+        "typ_a": 0.023,
+        "max_a": 0.032,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "adi-adf4158-datasheet",
+            "page": 4,
+            "what": "Table 1 IDD typ (AVDD, DVDD, SDVDD)"
+          },
+          {
+            "sheet": "adi-adf4158-datasheet",
+            "page": 4,
+            "what": "Table 1 IDD max (AVDD, DVDD, SDVDD)"
+          }
+        ],
+        "assumed": false,
+        "note": "",
+        "finding": null,
+        "floor_max_a": 0.032
+      },
+      {
+        "id": "u45_is",
+        "ref": "U45",
+        "rail": "3V3A",
+        "what": "LT6232 quad op-amp, 4 amplifiers",
+        "typ_a": 0.0126,
+        "max_a": 0.0176,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "adi-lt6232-datasheet",
+            "page": 4,
+            "what": "IS per amplifier typ at 25 C, VS = 3.3 V and 5 V"
+          },
+          {
+            "sheet": "adi-lt6232-datasheet",
+            "page": 6,
+            "what": "IS per amplifier max, -40 to 85 C"
+          }
+        ],
+        "assumed": false,
+        "note": "all four amplifiers draw their supply current whether used or not",
+        "finding": null,
+        "floor_max_a": 0.0176
+      },
+      {
+        "id": "div_3v3a",
+        "ref": "R47/R48",
+        "rail": "3V3A",
+        "what": "feedback divider R47 18700 ohm + R48 3300 ohm",
+        "typ_a": 0.00015151513636363638,
+        "max_a": 0.00016244100091827363,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "V/(Rt+Rb) from the netlist values; the maximum at the highest rail voltage and -1 % resistors",
+        "finding": null,
+        "floor_max_a": 0.00016244100091827363
+      },
+      {
+        "id": "u30_vcco",
+        "ref": "U30",
+        "rail": "3V3D",
+        "what": "XC7A100T VCCO of the 3.3 V banks",
+        "typ_a": 0.009000000000000001,
+        "max_a": 0.019880000000000002,
+        "how": "datasheet+assumed",
+        "src": [
+          {
+            "sheet": "amd-ds181-artix7-datasheet",
+            "page": 5,
+            "what": "Table 5 ICCOQ XC7A100T (typ at 85 C Tj, per device)"
+          },
+          {
+            "sheet": "amd-ds181-artix7-datasheet",
+            "page": 3,
+            "what": "Table 2 TJ max industrial grade (MPN XC7A100T-1FTG256I)"
+          }
+        ],
+        "assumed": true,
+        "note": "A-FPGA: DS181 Table 5 gives the quiescent current at 85 C junction only; at the rated 100 C junction the leakage is taken as 2.0 times that value (assumed); the dynamic current is the Vivado report's (typical) and 4 times it (maximum), a report made without an activity file (confidence Low); A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states the board's pin loads; the maximum adds 12 output pins (8 FIFO data and 4 control) toggling at 30 MHz",
+        "finding": null,
+        "floor_max_a": 0.005
+      },
+      {
+        "id": "u8_ovdd",
+        "ref": "U8",
+        "rail": "3V3D",
+        "what": "LTC2292 OVDD pins 32, 49 (24 output pins at 40 Msps)",
+        "typ_a": 0.008983333333333331,
+        "max_a": 0.0323136,
+        "how": "datasheet+computed",
+        "src": [
+          {
+            "sheet": "adi-ltc2293-2292-2291-datasheet",
+            "page": 9,
+            "what": "Fig. LTC2292 IOVDD vs sample rate at 40 Msps, OVDD = 1.8 V (read from the plot)"
+          }
+        ],
+        "assumed": false,
+        "note": "typical is the plot value at 40 Msps and OVDD 1.8 V scaled by 3.3/1.8; the maximum is 24 pins x CV f with every pin toggling every cycle; A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states the board's pin loads",
+        "finding": null,
+        "floor_max_a": 0.0323136
+      },
+      {
+        "id": "u6_vdd",
+        "ref": "U6",
+        "rail": "3V3D",
+        "what": "PL133-37 clock buffer at 40 MHz",
+        "typ_a": 0.0019199999999999996,
+        "max_a": 0.0079788,
+        "how": "datasheet+computed",
+        "src": [
+          {
+            "sheet": "microchip-pl133-37-datasheet",
+            "page": 3,
+            "what": "Supply Current, Dynamic at VDD = 3.3 V, 25 MHz, no load"
+          }
+        ],
+        "assumed": false,
+        "note": "the no-load figure scaled from 25 to 40 MHz; the maximum adds 3 outputs of 15 pF at 3.3 V and 40 MHz; the sheet gives no maximum",
+        "finding": null,
+        "floor_max_a": 0.0079788
+      },
+      {
+        "id": "y2_icc",
+        "ref": "Y2",
+        "rail": "3V3D",
+        "what": "TG2520SMN 40 MHz oscillator",
+        "typ_a": 0.0018,
+        "max_a": 0.0018,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "epson-tg2520smn-datasheet",
+            "page": 1,
+            "what": "Current consumption Icc max (10 kohm // 10 pF)"
+          }
+        ],
+        "assumed": false,
+        "note": "the sheet gives a maximum only; typical is taken equal",
+        "finding": null,
+        "floor_max_a": 0.0018
+      },
+      {
+        "id": "u32_icc",
+        "ref": "U32",
+        "rail": "3V3D",
+        "what": "93LC46B EEPROM",
+        "typ_a": 1e-06,
+        "max_a": 0.002,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "microchip-93lc46b-datasheet",
+            "page": 3,
+            "what": "D10 ICCS standby current max, I-temp"
+          },
+          {
+            "sheet": "microchip-93lc46b-datasheet",
+            "page": 3,
+            "what": "D8 ICC write current max, FCLK = 3 MHz"
+          }
+        ],
+        "assumed": false,
+        "note": "standby between USB enumerations; the maximum is a write cycle",
+        "finding": null,
+        "floor_max_a": 0.002
+      },
+      {
+        "id": "u33_core",
+        "ref": "U33",
+        "rail": "3V3D",
+        "what": "FT2232H core through its internal 1.8 V regulator (VREGIN pin 50)",
+        "typ_a": 0.07,
+        "max_a": 0.15,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "ftdi-ft2232h-datasheet",
+            "page": 47,
+            "what": "Icc1 core operating supply current, normal operation, typ"
+          },
+          {
+            "sheet": "ftdi-ft2232h-datasheet",
+            "page": 47,
+            "what": "Ireg regulator current max (VREGIN = 3.3 V)"
+          }
+        ],
+        "assumed": false,
+        "note": "the core current comes through the regulator from the 3.3 V pin one for one; the maximum is the regulator's rated current",
+        "finding": null,
+        "floor_max_a": 0.15
+      },
+      {
+        "id": "u33_phy",
+        "ref": "U33",
+        "rail": "3V3D",
+        "what": "FT2232H PHY VPHY and VPLL (pins 4, 9)",
+        "typ_a": 0.03,
+        "max_a": 0.06,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "ftdi-ft2232h-datasheet",
+            "page": 49,
+            "what": "Iccphy PHY operating current typ at 480 Mbit/s"
+          },
+          {
+            "sheet": "ftdi-ft2232h-datasheet",
+            "page": 49,
+            "what": "Iccphy PHY operating current max at 480 Mbit/s"
+          }
+        ],
+        "assumed": false,
+        "note": "through FB12 and FB14",
+        "finding": null,
+        "floor_max_a": 0.06
+      },
+      {
+        "id": "u33_vccio",
+        "ref": "U33",
+        "rail": "3V3D",
+        "what": "FT2232H VCCIO pins (8 FIFO pins toggling at 30 MHz)",
+        "typ_a": 0.007919999999999998,
+        "max_a": 0.0121176,
+        "how": "computed",
+        "src": [],
+        "assumed": true,
+        "note": "A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states the board's pin loads; the sheet lists no VCCIO current",
+        "finding": null,
+        "floor_max_a": 0.0
+      },
+      {
+        "id": "u40_icc",
+        "ref": "U40",
+        "rail": "3V3D",
+        "what": "W25Q128JV flash",
+        "typ_a": 1e-05,
+        "max_a": 0.02,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "winbond-w25q128jv-datasheet",
+            "page": 63,
+            "what": "ICC1 standby current typ"
+          },
+          {
+            "sheet": "winbond-w25q128jv-datasheet",
+            "page": 63,
+            "what": "ICC3 current read data, dual/quad 104 MHz, max"
+          }
+        ],
+        "assumed": false,
+        "note": "standby after configuration; the maximum is a 104 MHz quad read",
+        "finding": null,
+        "floor_max_a": 0.02
+      },
+      {
+        "id": "pullup_r14",
+        "ref": "R14",
+        "rail": "3V3D",
+        "what": "pull-up R14 4700 ohm (held low)",
+        "typ_a": 0.0,
+        "max_a": 0.0007234042553191489,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "idle high draws nothing; the maximum is the current with the pulled node held low",
+        "finding": null,
+        "floor_max_a": 0.0007234042553191489
+      },
+      {
+        "id": "pullup_r112",
+        "ref": "R112",
+        "rail": "3V3D",
+        "what": "pull-up R112 4700 ohm (held low)",
+        "typ_a": 0.0,
+        "max_a": 0.0007234042553191489,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "idle high draws nothing; the maximum is the current with the pulled node held low",
+        "finding": null,
+        "floor_max_a": 0.0007234042553191489
+      },
+      {
+        "id": "pullup_r117",
+        "ref": "R117",
+        "rail": "3V3D",
+        "what": "pull-up R117 4700 ohm (held low)",
+        "typ_a": 0.0,
+        "max_a": 0.0007234042553191489,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "idle high draws nothing; the maximum is the current with the pulled node held low",
+        "finding": null,
+        "floor_max_a": 0.0007234042553191489
+      },
+      {
+        "id": "pullup_r118",
+        "ref": "R118",
+        "rail": "3V3D",
+        "what": "pull-up R118 4700 ohm (held low)",
+        "typ_a": 0.0,
+        "max_a": 0.0007234042553191489,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "idle high draws nothing; the maximum is the current with the pulled node held low",
+        "finding": null,
+        "floor_max_a": 0.0007234042553191489
+      },
+      {
+        "id": "pullup_r72",
+        "ref": "R72",
+        "rail": "3V3D",
+        "what": "pull-up R72 1000 ohm (held low)",
+        "typ_a": 0.0,
+        "max_a": 0.0034000000000000002,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "idle high draws nothing; the maximum is the current with the pulled node held low",
+        "finding": null,
+        "floor_max_a": 0.0034000000000000002
+      },
+      {
+        "id": "pullup_r73",
+        "ref": "R73",
+        "rail": "3V3D",
+        "what": "pull-up R73 10000 ohm (held low)",
+        "typ_a": 0.0,
+        "max_a": 0.00034,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "idle high draws nothing; the maximum is the current with the pulled node held low",
+        "finding": null,
+        "floor_max_a": 0.00034
+      },
+      {
+        "id": "led_d2",
+        "ref": "D2/R111",
+        "rail": "3V3D",
+        "what": "indicator LED D2 with R111 1000 ohm",
+        "typ_a": 0.0011999999999999997,
+        "max_a": 0.0015818181818181818,
+        "how": "computed",
+        "src": [
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage min at IF = 20 mA"
+          },
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage max at IF = 20 mA"
+          }
+        ],
+        "assumed": false,
+        "note": "(V - VF)/R with VF 2.1 V typical (middle of the band) and 1.8 V (lowest) for the maximum",
+        "finding": null,
+        "floor_max_a": 0.0015818181818181818
+      },
+      {
+        "id": "led_d5",
+        "ref": "D5/R301",
+        "rail": "3V3D",
+        "what": "indicator LED D5 with R301 1000 ohm",
+        "typ_a": 0.0011999999999999997,
+        "max_a": 0.0015818181818181818,
+        "how": "computed",
+        "src": [
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage min at IF = 20 mA"
+          },
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage max at IF = 20 mA"
+          }
+        ],
+        "assumed": false,
+        "note": "(V - VF)/R with VF 2.1 V typical (middle of the band) and 1.8 V (lowest) for the maximum",
+        "finding": null,
+        "floor_max_a": 0.0015818181818181818
+      },
+      {
+        "id": "led_d6",
+        "ref": "D6/R109",
+        "rail": "3V3D",
+        "what": "indicator LED D6 with R109 1000 ohm",
+        "typ_a": 0.0011999999999999997,
+        "max_a": 0.0015818181818181818,
+        "how": "computed",
+        "src": [
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage min at IF = 20 mA"
+          },
+          {
+            "sheet": "kento-kt-0603-led-datasheet",
+            "page": 3,
+            "what": "VF forward voltage max at IF = 20 mA"
+          }
+        ],
+        "assumed": false,
+        "note": "(V - VF)/R with VF 2.1 V typical (middle of the band) and 1.8 V (lowest) for the maximum",
+        "finding": null,
+        "floor_max_a": 0.0015818181818181818
+      },
+      {
+        "id": "con1_sd",
+        "ref": "CON1",
+        "rail": "3V3D",
+        "what": "SD card in socket CON1",
+        "typ_a": 0.0,
+        "max_a": 0.2,
+        "how": "bound",
+        "src": [],
+        "assumed": true,
+        "note": "A-SD: no SD card sheet is on file; the socket CON1 is given a card current of 0 typical and 200 mA maximum (the high-speed card limit of the SD specification, not on file)",
+        "finding": "P13",
+        "floor_max_a": 0.0
+      },
+      {
+        "id": "j2_ext",
+        "ref": "J2",
+        "rail": "3V3D",
+        "what": "header J2 pins 13 and 15 (3V3D out)",
+        "typ_a": 0.0,
+        "max_a": 0.1,
+        "how": "bound",
+        "src": [],
+        "assumed": true,
+        "note": "A-J2: header J2 pins 13 and 15 may draw 100 mA of 3V3D: an allowance, not a datasheet value; the user sets it (P13)",
+        "finding": "P13",
+        "floor_max_a": 0.0
+      },
+      {
+        "id": "r110_strap",
+        "ref": "R110",
+        "rail": "3V3D",
+        "what": "R110 0 ohm tying FPGA M0 to 3V3D",
+        "typ_a": 0.0,
+        "max_a": 0.0,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "a pin tie, no resistive path to ground",
+        "finding": null,
+        "floor_max_a": 0.0
+      },
+      {
+        "id": "u9_icc",
+        "ref": "U9",
+        "rail": "3V0",
+        "what": "TRF37A73 U9 VCC (through the choke)",
+        "typ_a": 0.055,
+        "max_a": 0.065,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "ti-trf37a73-datasheet",
+            "page": 5,
+            "what": "Total supply current typ"
+          },
+          {
+            "sheet": "ti-trf37a73-datasheet",
+            "page": 5,
+            "what": "Total supply current max"
+          }
+        ],
+        "assumed": false,
+        "note": "sheet figure at 3.3 V; the board rail is 3.0 V",
+        "finding": null,
+        "floor_max_a": 0.065
+      },
+      {
+        "id": "u13_icc",
+        "ref": "U13",
+        "rail": "3V0",
+        "what": "TRF37A73 U13 VCC (through the choke)",
+        "typ_a": 0.055,
+        "max_a": 0.065,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "ti-trf37a73-datasheet",
+            "page": 5,
+            "what": "Total supply current typ"
+          },
+          {
+            "sheet": "ti-trf37a73-datasheet",
+            "page": 5,
+            "what": "Total supply current max"
+          }
+        ],
+        "assumed": false,
+        "note": "sheet figure at 3.3 V; the board rail is 3.0 V",
+        "finding": null,
+        "floor_max_a": 0.065
+      },
+      {
+        "id": "u10_icc",
+        "ref": "U10",
+        "rail": "3V0",
+        "what": "HMC431LP4 VCO",
+        "typ_a": 0.027,
+        "max_a": 0.034,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "adi-hmc431lp4-datasheet",
+            "page": 1,
+            "what": "Supply Current (Icc) at Vcc = 3.0 V typ"
+          },
+          {
+            "sheet": "adi-hmc431lp4-datasheet",
+            "page": 3,
+            "what": "Typical Supply Current vs. Vcc at 3.25 V (the highest row; no maximum is published)"
+          }
+        ],
+        "assumed": false,
+        "note": "the maximum is the 3.25 V row of the typical-current table; the sheet gives no maximum",
+        "finding": null,
+        "floor_max_a": 0.034
+      },
+      {
+        "id": "u11_icc",
+        "ref": "U11",
+        "rail": "3V0",
+        "what": "SKY65404-31 U11: drain and V_ENABLE current",
+        "typ_a": 0.0133,
+        "max_a": 0.018,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "skyworks-sky65404-datasheet",
+            "page": 3,
+            "what": "Drain current typ at V_ENABLE = 3 V"
+          },
+          {
+            "sheet": "skyworks-sky65404-datasheet",
+            "page": 3,
+            "what": "Drain current max at V_ENABLE = 3 V"
+          },
+          {
+            "sheet": "skyworks-sky65404-datasheet",
+            "page": 3,
+            "what": "V_ENABLE current IEN_HIGH typ at V_ENABLE = 3 V"
+          },
+          {
+            "sheet": "skyworks-sky65404-datasheet",
+            "page": 3,
+            "what": "V_ENABLE current IEN_HIGH max at V_ENABLE = 3 V"
+          }
+        ],
+        "assumed": false,
+        "note": "",
+        "finding": null,
+        "floor_max_a": 0.018
+      },
+      {
+        "id": "u16_icc",
+        "ref": "U16",
+        "rail": "3V0",
+        "what": "SKY65404-31 U16: drain and V_ENABLE current",
+        "typ_a": 0.0133,
+        "max_a": 0.018,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "skyworks-sky65404-datasheet",
+            "page": 3,
+            "what": "Drain current typ at V_ENABLE = 3 V"
+          },
+          {
+            "sheet": "skyworks-sky65404-datasheet",
+            "page": 3,
+            "what": "Drain current max at V_ENABLE = 3 V"
+          },
+          {
+            "sheet": "skyworks-sky65404-datasheet",
+            "page": 3,
+            "what": "V_ENABLE current IEN_HIGH typ at V_ENABLE = 3 V"
+          },
+          {
+            "sheet": "skyworks-sky65404-datasheet",
+            "page": 3,
+            "what": "V_ENABLE current IEN_HIGH max at V_ENABLE = 3 V"
+          }
+        ],
+        "assumed": false,
+        "note": "",
+        "finding": null,
+        "floor_max_a": 0.018
+      },
+      {
+        "id": "u8_vdd",
+        "ref": "U8",
+        "rail": "ADC_3V0",
+        "what": "LTC2292 VDD pins 7, 10, 18, 63 (both ADCs at 40 Msps)",
+        "typ_a": 0.078,
+        "max_a": 0.095,
+        "how": "datasheet",
+        "src": [
+          {
+            "sheet": "adi-ltc2293-2292-2291-datasheet",
+            "page": 5,
+            "what": "IVDD both ADCs at fS(MAX), LTC2292 column typ"
+          },
+          {
+            "sheet": "adi-ltc2293-2292-2291-datasheet",
+            "page": 5,
+            "what": "IVDD both ADCs at fS(MAX), LTC2292 column max"
+          }
+        ],
+        "assumed": false,
+        "note": "",
+        "finding": null,
+        "floor_max_a": 0.095
+      },
+      {
+        "id": "r91_mode",
+        "ref": "R91/R92",
+        "rail": "ADC_3V0",
+        "what": "MODE divider R91 4700 ohm + R92 10000 ohm",
+        "typ_a": 0.00020408163265306123,
+        "max_a": 0.00021026592455163884,
+        "how": "computed",
+        "src": [],
+        "assumed": false,
+        "note": "a standing divider that sets MODE to 2/3 VDD",
+        "finding": null,
+        "floor_max_a": 0.00021026592455163884
+      }
+    ],
+    "reg_inputs": [
+      {
+        "id": "in_u21",
+        "ref": "U21",
+        "rail_in": "12V",
+        "rail_out": "10V",
+        "family": "tps7a49",
+        "typ_a": 0.0017082526470588236,
+        "max_a": 0.0031639840344622697,
+        "floor_max_a": 0.0031639840344622697,
+        "iq_typ_a": 4.9e-05,
+        "iq_max_a": 0.0008,
+        "out_typ_a": 0.0016592526470588236,
+        "out_max_a": 0.00236398403446227,
+        "src": [
+          {
+            "sheet": "ti-tps7a49-datasheet",
+            "page": 6,
+            "what": "IGND ground current typ at IOUT = 0 mA"
+          },
+          {
+            "sheet": "ti-tps7a49-datasheet",
+            "page": 6,
+            "what": "IGND ground current typ at IOUT = 100 mA (no maximum at load is given)"
+          }
+        ],
+        "note": "ground current: typical at 0 mA, the 100 mA typical figure as the maximum (no maximum at load is given)",
+        "assumed": false
+      },
+      {
+        "id": "in_u22",
+        "ref": "U22",
+        "rail_in": "5V6",
+        "rail_out": "5V",
+        "family": "ld39200",
+        "typ_a": 0.8423744239631337,
+        "max_a": 1.07447552842723,
+        "floor_max_a": 0.9609544016666667,
+        "iq_typ_a": 0.001,
+        "iq_max_a": 0.003,
+        "out_typ_a": 0.8413744239631337,
+        "out_max_a": 1.0714755284272302,
+        "src": [
+          {
+            "sheet": "st-ld39200-datasheet",
+            "page": 7,
+            "what": "IQ quiescent current typ at IOUT = 2 A (the largest row)"
+          },
+          {
+            "sheet": "st-ld39200-datasheet",
+            "page": 7,
+            "what": "IQ quiescent current max at IOUT = 2 A, -40 to 125 C"
+          }
+        ],
+        "note": "IQ at 2 A, the largest row, bounds every load",
+        "assumed": false
+      },
+      {
+        "id": "in_u23",
+        "ref": "U23",
+        "rail_in": "3V8",
+        "rail_out": "1V8",
+        "family": "ld39200",
+        "typ_a": 0.15102673797376093,
+        "max_a": 0.32702856674617903,
+        "floor_max_a": 0.117028566746179,
+        "iq_typ_a": 0.001,
+        "iq_max_a": 0.003,
+        "out_typ_a": 0.15002673797376093,
+        "out_max_a": 0.324028566746179,
+        "src": [
+          {
+            "sheet": "st-ld39200-datasheet",
+            "page": 7,
+            "what": "IQ quiescent current typ at IOUT = 2 A (the largest row)"
+          },
+          {
+            "sheet": "st-ld39200-datasheet",
+            "page": 7,
+            "what": "IQ quiescent current max at IOUT = 2 A, -40 to 125 C"
+          }
+        ],
+        "note": "IQ at 2 A, the largest row, bounds every load",
+        "assumed": false
+      },
+      {
+        "id": "in_u24",
+        "ref": "U24",
+        "rail_in": "3V8",
+        "rail_out": "3V3A",
+        "family": "ld39200",
+        "typ_a": 0.036751515136363634,
+        "max_a": 0.05276244100091828,
+        "floor_max_a": 0.05276244100091828,
+        "iq_typ_a": 0.001,
+        "iq_max_a": 0.003,
+        "out_typ_a": 0.03575151513636363,
+        "out_max_a": 0.04976244100091828,
+        "src": [
+          {
+            "sheet": "st-ld39200-datasheet",
+            "page": 7,
+            "what": "IQ quiescent current typ at IOUT = 2 A (the largest row)"
+          },
+          {
+            "sheet": "st-ld39200-datasheet",
+            "page": 7,
+            "what": "IQ quiescent current max at IOUT = 2 A, -40 to 125 C"
+          }
+        ],
+        "note": "IQ at 2 A, the largest row, bounds every load",
+        "assumed": false
+      },
+      {
+        "id": "in_u25",
+        "ref": "U25",
+        "rail_in": "3V8",
+        "rail_out": "3V3D",
+        "family": "ld39200",
+        "typ_a": 0.13423433333333334,
+        "max_a": 0.6205690715667311,
+        "floor_max_a": 0.29357147156673113,
+        "iq_typ_a": 0.001,
+        "iq_max_a": 0.003,
+        "out_typ_a": 0.13323433333333334,
+        "out_max_a": 0.6175690715667311,
+        "src": [
+          {
+            "sheet": "st-ld39200-datasheet",
+            "page": 7,
+            "what": "IQ quiescent current typ at IOUT = 2 A (the largest row)"
+          },
+          {
+            "sheet": "st-ld39200-datasheet",
+            "page": 7,
+            "what": "IQ quiescent current max at IOUT = 2 A, -40 to 125 C"
+          }
+        ],
+        "note": "IQ at 2 A, the largest row, bounds every load",
+        "assumed": false
+      },
+      {
+        "id": "in_u20",
+        "ref": "U20",
+        "rail_in": "3V8",
+        "rail_out": "3V0",
+        "family": "lp5907",
+        "typ_a": 0.16385,
+        "max_a": 0.20042500000000002,
+        "floor_max_a": 0.20042500000000002,
+        "iq_typ_a": 0.00025,
+        "iq_max_a": 0.000425,
+        "out_typ_a": 0.1636,
+        "out_max_a": 0.2,
+        "src": [
+          {
+            "sheet": "ti-lp5907-datasheet",
+            "page": 5,
+            "what": "IQ quiescent current typ at IOUT = 250 mA (input minus load)"
+          },
+          {
+            "sheet": "ti-lp5907-datasheet",
+            "page": 5,
+            "what": "IQ quiescent current max at IOUT = 250 mA (input minus load)"
+          }
+        ],
+        "note": "IQ at 250 mA is defined as input current minus load current",
+        "assumed": false
+      },
+      {
+        "id": "in_u39",
+        "ref": "U39",
+        "rail_in": "3V8",
+        "rail_out": "ADC_3V0",
+        "family": "lp5907",
+        "typ_a": 0.07845408163265306,
+        "max_a": 0.09563526592455164,
+        "floor_max_a": 0.09563526592455164,
+        "iq_typ_a": 0.00025,
+        "iq_max_a": 0.000425,
+        "out_typ_a": 0.07820408163265306,
+        "out_max_a": 0.09521026592455165,
+        "src": [
+          {
+            "sheet": "ti-lp5907-datasheet",
+            "page": 5,
+            "what": "IQ quiescent current typ at IOUT = 250 mA (input minus load)"
+          },
+          {
+            "sheet": "ti-lp5907-datasheet",
+            "page": 5,
+            "what": "IQ quiescent current max at IOUT = 250 mA (input minus load)"
+          }
+        ],
+        "note": "IQ at 250 mA is defined as input current minus load current",
+        "assumed": false
+      },
+      {
+        "id": "in_u18",
+        "ref": "U18",
+        "rail_in": "12V",
+        "rail_out": "3V8",
+        "family": "lmr51420",
+        "typ_a": 0.19522448974903336,
+        "max_a": 0.5190626255829679,
+        "floor_max_a": 0.30013737791264095,
+        "loss_typ_w": 0.18676904073368453,
+        "loss_max_w": 0.6878726733571343,
+        "out_typ_a": 0.5660621903103148,
+        "out_max_a": 1.2995261213496188,
+        "src": [
+          {
+            "sheet": "ti-lmr51420-datasheet",
+            "page": 7,
+            "what": "Fig. 7-3 1.1 MHz, VOUT 3.3 V, FPWM, VIN 12 V: efficiency at 0.2 A (read from the plot)"
+          }
+        ],
+        "note": "input power = output power + the loss of the 3.3 V curve at the same load current (Fig. 7-3, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower; no 3.8 V curve exists: the 3.3 V curve is the nearest",
+        "assumed": false
+      },
+      {
+        "id": "in_u19",
+        "ref": "U19",
+        "rail_in": "12V",
+        "rail_out": "5V6",
+        "family": "lmr51420",
+        "typ_a": 0.42080905504012783,
+        "max_a": 0.6154164315014742,
+        "floor_max_a": 0.5487972531803355,
+        "loss_typ_w": 0.31246376032761114,
+        "loss_max_w": 0.6211889508918579,
+        "out_typ_a": 0.8459245046774194,
+        "out_max_a": 1.0786987191739832,
+        "src": [
+          {
+            "sheet": "ti-lmr51420-datasheet",
+            "page": 7,
+            "what": "Fig. 7-2 1.1 MHz, VOUT 5 V, FPWM, VIN 12 V: efficiency at 0.2 A (read from the plot)"
+          }
+        ],
+        "note": "input power = output power + the loss of the 5 V curve at the same load current (Fig. 7-2, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower",
+        "assumed": false
+      },
+      {
+        "id": "in_u17",
+        "ref": "U17",
+        "rail_in": "12V",
+        "rail_out": "1V0",
+        "family": "lmr51420",
+        "typ_a": 0.045660261759089014,
+        "max_a": 0.08361137531607031,
+        "floor_max_a": 0.03461861436241331,
+        "loss_typ_w": 0.14771965446105073,
+        "loss_max_w": 0.2899395030417726,
+        "out_typ_a": 0.3970060003214286,
+        "out_max_a": 0.6340062896464647,
+        "src": [
+          {
+            "sheet": "ti-lmr51420-datasheet",
+            "page": 7,
+            "what": "Fig. 7-3 1.1 MHz, VOUT 3.3 V, FPWM, VIN 12 V: efficiency at 0.2 A (read from the plot)"
+          }
+        ],
+        "note": "input power = output power + the loss of the 3.3 V curve at the same load current (Fig. 7-3, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower; no 1 V curve exists: the 3.3 V curve's loss at the same current is taken (assumed)",
+        "assumed": true
+      }
+    ],
+    "rails": {
+      "10V": {
+        "typ_a": 0.0016592526470588236,
+        "max_a": 0.00236398403446227,
+        "floor_max_a": 0.00236398403446227,
+        "direct_typ_a": 0.0016592526470588236,
+        "direct_max_a": 0.00236398403446227,
+        "child_typ_a": 0,
+        "child_max_a": 0,
+        "limit_a": 0.15,
+        "limit_sheet": "ti-tps7a49-datasheet",
+        "limit_page": 5,
+        "margin_a": 0.14763601596553771,
+        "margin_rel_pct": 98.42401064369182
+      },
+      "5V": {
+        "typ_a": 0.8413744239631337,
+        "max_a": 1.0714755284272302,
+        "floor_max_a": 0.9579544016666667,
+        "direct_typ_a": 0.8413744239631337,
+        "direct_max_a": 1.0714755284272302,
+        "child_typ_a": 0,
+        "child_max_a": 0,
+        "limit_a": 2.0,
+        "limit_sheet": "st-ld39200-datasheet",
+        "limit_page": 1,
+        "margin_a": 0.9285244715727698,
+        "margin_rel_pct": 46.42622357863849
+      },
+      "1V8": {
+        "typ_a": 0.15002673797376093,
+        "max_a": 0.324028566746179,
+        "floor_max_a": 0.11402856674617899,
+        "direct_typ_a": 0.15002673797376093,
+        "direct_max_a": 0.324028566746179,
+        "child_typ_a": 0,
+        "child_max_a": 0,
+        "limit_a": 2.0,
+        "limit_sheet": "st-ld39200-datasheet",
+        "limit_page": 1,
+        "margin_a": 1.675971433253821,
+        "margin_rel_pct": 83.79857166269105
+      },
+      "3V3A": {
+        "typ_a": 0.03575151513636363,
+        "max_a": 0.04976244100091828,
+        "floor_max_a": 0.04976244100091828,
+        "direct_typ_a": 0.03575151513636363,
+        "direct_max_a": 0.04976244100091828,
+        "child_typ_a": 0,
+        "child_max_a": 0,
+        "limit_a": 2.0,
+        "limit_sheet": "st-ld39200-datasheet",
+        "limit_page": 1,
+        "margin_a": 1.9502375589990817,
+        "margin_rel_pct": 97.51187794995408
+      },
+      "3V3D": {
+        "typ_a": 0.13323433333333334,
+        "max_a": 0.6175690715667311,
+        "floor_max_a": 0.29057147156673113,
+        "direct_typ_a": 0.13323433333333334,
+        "direct_max_a": 0.6175690715667311,
+        "child_typ_a": 0,
+        "child_max_a": 0,
+        "limit_a": 2.0,
+        "limit_sheet": "st-ld39200-datasheet",
+        "limit_page": 1,
+        "margin_a": 1.3824309284332688,
+        "margin_rel_pct": 69.12154642166344
+      },
+      "3V0": {
+        "typ_a": 0.1636,
+        "max_a": 0.2,
+        "floor_max_a": 0.2,
+        "direct_typ_a": 0.1636,
+        "direct_max_a": 0.2,
+        "child_typ_a": 0,
+        "child_max_a": 0,
+        "limit_a": 0.25,
+        "limit_sheet": "ti-lp5907-datasheet",
+        "limit_page": 5,
+        "margin_a": 0.04999999999999999,
+        "margin_rel_pct": 19.999999999999996
+      },
+      "ADC_3V0": {
+        "typ_a": 0.07820408163265306,
+        "max_a": 0.09521026592455165,
+        "floor_max_a": 0.09521026592455165,
+        "direct_typ_a": 0.07820408163265306,
+        "direct_max_a": 0.09521026592455165,
+        "child_typ_a": 0,
+        "child_max_a": 0,
+        "limit_a": 0.25,
+        "limit_sheet": "ti-lp5907-datasheet",
+        "limit_page": 5,
+        "margin_a": 0.15478973407544835,
+        "margin_rel_pct": 61.91589363017934
+      },
+      "3V8": {
+        "typ_a": 0.5660621903103148,
+        "max_a": 1.2995261213496188,
+        "floor_max_a": 0.7625285213496188,
+        "direct_typ_a": 0.0017455222342038753,
+        "direct_max_a": 0.0031057761112387567,
+        "child_typ_a": 0.5643166680761109,
+        "child_max_a": 1.29642034523838,
+        "limit_a": 2.0,
+        "limit_sheet": "ti-lmr51420-datasheet",
+        "limit_page": 4,
+        "margin_a": 0.7004738786503812,
+        "margin_rel_pct": 35.02369393251906
+      },
+      "5V6": {
+        "typ_a": 0.8459245046774194,
+        "max_a": 1.0786987191739832,
+        "floor_max_a": 0.9651775924134199,
+        "direct_typ_a": 0.0035500807142857145,
+        "direct_max_a": 0.004223190746753247,
+        "child_typ_a": 0.8423744239631337,
+        "child_max_a": 1.07447552842723,
+        "limit_a": 2.0,
+        "limit_sheet": "ti-lmr51420-datasheet",
+        "limit_page": 4,
+        "margin_a": 0.9213012808260168,
+        "margin_rel_pct": 46.06506404130084
+      },
+      "1V0": {
+        "typ_a": 0.3970060003214286,
+        "max_a": 0.6340062896464647,
+        "floor_max_a": 0.23800628964646464,
+        "direct_typ_a": 0.3970060003214286,
+        "direct_max_a": 0.6340062896464647,
+        "child_typ_a": 0,
+        "child_max_a": 0,
+        "limit_a": 2.0,
+        "limit_sheet": "ti-lmr51420-datasheet",
+        "limit_page": 4,
+        "margin_a": 1.3659937103535353,
+        "margin_rel_pct": 68.29968551767676
+      },
+      "12V": {
+        "typ_a": 0.673302059195309,
+        "max_a": 1.2321635073440655,
+        "floor_max_a": 0.8976263203989429,
+        "direct_typ_a": 0.0099,
+        "direct_max_a": 0.010909090909090908,
+        "child_typ_a": 0.663402059195309,
+        "child_max_a": 1.2212544164349746,
+        "limit_a": 3.0,
+        "limit_sheet": "REQ-06",
+        "limit_page": null,
+        "margin_a": 1.7678364926559345,
+        "margin_rel_pct": 58.92788308853115,
+        "report_a": 5.0,
+        "vin_typ_v": 12.0,
+        "vin_min_v": 11.399999999999999,
+        "vin_max_v": 12.600000000000001,
+        "max_without_assumptions_a": 0.8976263203989429
+      }
+    },
+    "assumptions": [
+      "A-PA: the QPA9501 sheet stops at 22 dBm; the current at the required 24.4 dBm is the QPA9501 22 dBm value scaled by the ratio of the TQP5525 current at 24.4 dBm to its current at 22 dBm (TQP5525 is U14's symbol name; its sheet is not the QPA9501's), with 24.4 dBm taken at the PA output",
+      "A-J2: header J2 pins 13 and 15 may draw 100 mA of 3V3D: an allowance, not a datasheet value; the user sets it (P13)",
+      "A-SD: no SD card sheet is on file; the socket CON1 is given a card current of 0 typical and 200 mA maximum (the high-speed card limit of the SD specification, not on file)",
+      "A-FPGA: DS181 Table 5 gives the quiescent current at 85 C junction only; at the rated 100 C junction the leakage is taken as 2.0 times that value (assumed); the dynamic current is the Vivado report's (typical) and 4 times it (maximum), a report made without an activity file (confidence Low)",
+      "A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states the board's pin loads"
+    ]
+  },
+  "dissipation": [
+    {
+      "ref": "FB11",
+      "kind": "bead",
+      "rail": "12V",
+      "typ_w": 0.00906671325833287,
+      "max_w": 0.030364538176608582,
+      "basis": "I^2 R, 20 mohm max (no typical on the sheet), the 12 V input current",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "tdk-mpz2012s101a-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "U17",
+      "kind": "buck",
+      "rail": "1V0",
+      "typ_w": 0.1196644044172139,
+      "max_w": 0.2183899154363653,
+      "basis": "efficiency-curve loss (Fig. 7-2 or 7-3) less the board inductor's I^2 R",
+      "assumed": true,
+      "note": "input power = output power + the loss of the 3.3 V curve at the same load current (Fig. 7-3, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower; no 1 V curve exists: the 3.3 V curve's loss at the same current is taken (assumed)",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "ti-lmr51420-datasheet",
+          "page": 7,
+          "what": "Fig. 7-3 1.1 MHz, VOUT 3.3 V, FPWM, VIN 12 V: efficiency at 0.2 A (read from the plot)"
+        }
+      ]
+    },
+    {
+      "ref": "L5",
+      "kind": "inductor",
+      "rail": "1V0",
+      "typ_w": 0.02805525004383683,
+      "max_w": 0.07154958760540728,
+      "basis": "I^2 R at 178 mohm max (no typical DCR on the sheet), output current",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "coilank-aps-series-datasheet",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ref": "U18",
+      "kind": "buck",
+      "rail": "3V8",
+      "typ_w": 0.12973314094647836,
+      "max_w": 0.38727194442467716,
+      "basis": "efficiency-curve loss (Fig. 7-2 or 7-3) less the board inductor's I^2 R",
+      "assumed": false,
+      "note": "input power = output power + the loss of the 3.3 V curve at the same load current (Fig. 7-3, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower; no 3.8 V curve exists: the 3.3 V curve is the nearest",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "ti-lmr51420-datasheet",
+          "page": 7,
+          "what": "Fig. 7-3 1.1 MHz, VOUT 3.3 V, FPWM, VIN 12 V: efficiency at 0.2 A (read from the plot)"
+        }
+      ]
+    },
+    {
+      "ref": "L6",
+      "kind": "inductor",
+      "rail": "3V8",
+      "typ_w": 0.05703589978720616,
+      "max_w": 0.30060072893245715,
+      "basis": "I^2 R at 178 mohm max (no typical DCR on the sheet), output current",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "coilank-aps-series-datasheet",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ref": "U19",
+      "kind": "buck",
+      "rail": "5V6",
+      "typ_w": 0.1850890486923659,
+      "max_w": 0.41406976593078654,
+      "basis": "efficiency-curve loss (Fig. 7-2 or 7-3) less the board inductor's I^2 R",
+      "assumed": false,
+      "note": "input power = output power + the loss of the 5 V curve at the same load current (Fig. 7-2, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "ti-lmr51420-datasheet",
+          "page": 7,
+          "what": "Fig. 7-2 1.1 MHz, VOUT 5 V, FPWM, VIN 12 V: efficiency at 0.2 A (read from the plot)"
+        }
+      ]
+    },
+    {
+      "ref": "L7",
+      "kind": "inductor",
+      "rail": "5V6",
+      "typ_w": 0.12737471163524525,
+      "max_w": 0.20711918496107135,
+      "basis": "I^2 R at 178 mohm max (no typical DCR on the sheet), output current",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "coilank-aps-series-datasheet",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ref": "U20",
+      "kind": "ldo",
+      "rail": "3V0",
+      "typ_w": 0.1332450086,
+      "max_w": 0.21853304845000002,
+      "basis": "(Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "ti-lp5907-datasheet",
+          "page": 5,
+          "what": "IQ quiescent current typ at IOUT = 250 mA (input minus load)"
+        },
+        {
+          "sheet": "ti-lp5907-datasheet",
+          "page": 5,
+          "what": "IQ quiescent current max at IOUT = 250 mA (input minus load)"
+        }
+      ]
+    },
+    {
+      "ref": "U21",
+      "kind": "ldo",
+      "rail": "10V",
+      "typ_w": 0.003785462813514705,
+      "max_w": 0.017605892104704805,
+      "basis": "(Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "ti-tps7a49-datasheet",
+          "page": 6,
+          "what": "IGND ground current typ at IOUT = 0 mA"
+        },
+        {
+          "sheet": "ti-tps7a49-datasheet",
+          "page": 6,
+          "what": "IGND ground current typ at IOUT = 100 mA (no maximum at load is given)"
+        }
+      ]
+    },
+    {
+      "ref": "U22",
+      "kind": "ldo",
+      "rail": "5V",
+      "typ_w": 0.5104920443317974,
+      "max_w": 1.333623541866929,
+      "basis": "(Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "what": "IQ quiescent current typ at IOUT = 2 A (the largest row)"
+        },
+        {
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "what": "IQ quiescent current max at IOUT = 2 A, -40 to 125 C"
+        }
+      ]
+    },
+    {
+      "ref": "U23",
+      "kind": "ldo",
+      "rail": "1V8",
+      "typ_w": 0.30002307774951126,
+      "max_w": 0.7541745546190689,
+      "basis": "(Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "what": "IQ quiescent current typ at IOUT = 2 A (the largest row)"
+        },
+        {
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "what": "IQ quiescent current max at IOUT = 2 A, -40 to 125 C"
+        }
+      ]
+    },
+    {
+      "ref": "U24",
+      "kind": "ldo",
+      "rail": "3V3A",
+      "typ_w": 0.020801438398859038,
+      "max_w": 0.05606801276308585,
+      "basis": "(Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "what": "IQ quiescent current typ at IOUT = 2 A (the largest row)"
+        },
+        {
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "what": "IQ quiescent current max at IOUT = 2 A, -40 to 125 C"
+        }
+      ]
+    },
+    {
+      "ref": "U25",
+      "kind": "ldo",
+      "rail": "3V3D",
+      "typ_w": 0.07157641436933336,
+      "max_w": 0.5000223114118761,
+      "basis": "(Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "what": "IQ quiescent current typ at IOUT = 2 A (the largest row)"
+        },
+        {
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "what": "IQ quiescent current max at IOUT = 2 A, -40 to 125 C"
+        }
+      ]
+    },
+    {
+      "ref": "U39",
+      "kind": "ldo",
+      "rail": "ADC_3V0",
+      "typ_w": 0.06419079475510203,
+      "max_w": 0.10492903068252937,
+      "basis": "(Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "ti-lp5907-datasheet",
+          "page": 5,
+          "what": "IQ quiescent current typ at IOUT = 250 mA (input minus load)"
+        },
+        {
+          "sheet": "ti-lp5907-datasheet",
+          "page": 5,
+          "what": "IQ quiescent current max at IOUT = 250 mA (input minus load)"
+        }
+      ]
+    },
+    {
+      "ref": "FB1",
+      "kind": "bead",
+      "rail": "3V3D",
+      "typ_w": 1.2454559999999994e-06,
+      "max_w": 1.7212487299199995e-05,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB2",
+      "kind": "bead",
+      "rail": "5V",
+      "typ_w": 0.0,
+      "max_w": 4.5e-06,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB3",
+      "kind": "bead",
+      "rail": "3V0",
+      "typ_w": 6.560999999999999e-05,
+      "max_w": 0.00020808000000000003,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB4",
+      "kind": "bead",
+      "rail": "5V",
+      "typ_w": 0.03472159950391812,
+      "max_w": 0.10493361198174966,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D); FB4's MPN is BLM18KG221SN1D and its sheet is not on file, so the BLM18PG181 figures stand in",
+      "assumed": true,
+      "note": "",
+      "finding": "T3",
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB5",
+      "kind": "bead",
+      "rail": "3V0",
+      "typ_w": 0.00027225,
+      "max_w": 0.0007605000000000001,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB6",
+      "kind": "bead",
+      "rail": "3V0",
+      "typ_w": 1.59201e-05,
+      "max_w": 5.831999999999999e-05,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB7",
+      "kind": "bead",
+      "rail": "3V0",
+      "typ_w": 0.00027225,
+      "max_w": 0.0007605000000000001,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB8",
+      "kind": "bead",
+      "rail": "3V0",
+      "typ_w": 1.59201e-05,
+      "max_w": 5.831999999999999e-05,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB12",
+      "kind": "bead",
+      "rail": "3V3D",
+      "typ_w": 8.099999999999999e-05,
+      "max_w": 0.0006479999999999999,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB13",
+      "kind": "bead",
+      "rail": "5V",
+      "typ_w": 0.004356,
+      "max_w": 0.0162,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "FB14",
+      "kind": "bead",
+      "rail": "3V3D",
+      "typ_w": 8.099999999999999e-05,
+      "max_w": 0.0006479999999999999,
+      "basis": "I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "murata-blm18pg181sn1d-datasheet",
+          "page": 1
+        }
+      ]
+    },
+    {
+      "ref": "L1",
+      "kind": "choke",
+      "rail": "3V0",
+      "typ_w": 0.000245025,
+      "max_w": 0.00034222500000000004,
+      "basis": "I^2 R at DCR max (no typical on the sheet)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "dk-lqw15an9n9j80d",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ref": "L2",
+      "kind": "choke",
+      "rail": "3V0",
+      "typ_w": 1.7689e-05,
+      "max_w": 3.2399999999999995e-05,
+      "basis": "I^2 R at DCR max (no typical on the sheet)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "dk-mlg1005s0n6bt000",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "ref": "L3",
+      "kind": "choke",
+      "rail": "3V0",
+      "typ_w": 0.000245025,
+      "max_w": 0.00034222500000000004,
+      "basis": "I^2 R at DCR max (no typical on the sheet)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "dk-lqw15an9n9j80d",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ref": "L4",
+      "kind": "choke",
+      "rail": "3V0",
+      "typ_w": 1.7689e-05,
+      "max_w": 3.2399999999999995e-05,
+      "basis": "I^2 R at DCR max (no typical on the sheet)",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "dk-mlg1005s0n6bt000",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "kind": "led",
+      "rail": "3V8",
+      "typ_w": 0.0035881356,
+      "max_w": 0.005391791515151515,
+      "basis": "I VF with VF 2.1 V typical and 2.4 V maximum",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "kento-kt-0603-led-datasheet",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "ref": "R24",
+      "kind": "resistor",
+      "rail": "3V8",
+      "typ_w": 0.002919436980496,
+      "max_w": 0.00509759199657786,
+      "basis": "I^2 R of the LED series resistor",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "D2",
+      "kind": "led",
+      "rail": "3V3D",
+      "typ_w": 0.0025199999999999992,
+      "max_w": 0.0037963636363636363,
+      "basis": "I VF with VF 2.1 V typical and 2.4 V maximum",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "kento-kt-0603-led-datasheet",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "ref": "R111",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0014399999999999992,
+      "max_w": 0.002527170247933885,
+      "basis": "I^2 R of the LED series resistor",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "D3",
+      "kind": "led",
+      "rail": "12V",
+      "typ_w": 0.020790000000000003,
+      "max_w": 0.026181818181818178,
+      "basis": "I VF with VF 2.1 V typical and 2.4 V maximum",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "kento-kt-0603-led-datasheet",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "ref": "R25",
+      "kind": "resistor",
+      "rail": "12V",
+      "typ_w": 0.09801000000000001,
+      "max_w": 0.12019834710743799,
+      "basis": "I^2 R of the LED series resistor",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "D5",
+      "kind": "led",
+      "rail": "3V3D",
+      "typ_w": 0.0025199999999999992,
+      "max_w": 0.0037963636363636363,
+      "basis": "I VF with VF 2.1 V typical and 2.4 V maximum",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "kento-kt-0603-led-datasheet",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "ref": "R301",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0014399999999999992,
+      "max_w": 0.002527170247933885,
+      "basis": "I^2 R of the LED series resistor",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "D6",
+      "kind": "led",
+      "rail": "3V3D",
+      "typ_w": 0.0025199999999999992,
+      "max_w": 0.0037963636363636363,
+      "basis": "I VF with VF 2.1 V typical and 2.4 V maximum",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "kento-kt-0603-led-datasheet",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "ref": "R109",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0014399999999999992,
+      "max_w": 0.002527170247933885,
+      "basis": "I^2 R of the LED series resistor",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "D7",
+      "kind": "led",
+      "rail": "5V6",
+      "typ_w": 0.007350168000000001,
+      "max_w": 0.010007345454545454,
+      "basis": "I VF with VF 2.1 V typical and 2.4 V maximum",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": [
+        {
+          "sheet": "kento-kt-0603-led-datasheet",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "ref": "R27",
+      "kind": "resistor",
+      "rail": "5V6",
+      "typ_w": 0.0122505600064,
+      "max_w": 0.017560491784214878,
+      "basis": "I^2 R of the LED series resistor",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R49",
+      "kind": "resistor",
+      "rail": "5V",
+      "typ_w": 0.0,
+      "max_w": 0.014427254889260792,
+      "basis": "I^2 R at the bound current of the VSET feed",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R14",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0,
+      "max_w": 0.0024595744680851062,
+      "basis": "I^2 R with the pulled node held low",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R112",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0,
+      "max_w": 0.0024595744680851062,
+      "basis": "I^2 R with the pulled node held low",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R117",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0,
+      "max_w": 0.0024595744680851062,
+      "basis": "I^2 R with the pulled node held low",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R118",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0,
+      "max_w": 0.0024595744680851062,
+      "basis": "I^2 R with the pulled node held low",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R72",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0,
+      "max_w": 0.01156,
+      "basis": "I^2 R with the pulled node held low",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R73",
+      "kind": "resistor",
+      "rail": "3V3D",
+      "typ_w": 0.0,
+      "max_w": 0.0011560000000000001,
+      "basis": "I^2 R with the pulled node held low",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R104",
+      "kind": "resistor",
+      "rail": "3V8",
+      "typ_w": 0.0,
+      "max_w": 0.0016522286996220794,
+      "basis": "I^2 R with the pulled node held low",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R308",
+      "kind": "resistor",
+      "rail": "3V8",
+      "typ_w": 0.0,
+      "max_w": 0.0016522286996220794,
+      "basis": "I^2 R with the pulled node held low",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R91",
+      "kind": "resistor",
+      "rail": "ADC_3V0",
+      "typ_w": 0.00019575177009579345,
+      "max_w": 0.00020779526742951073,
+      "basis": "I^2 R of the MODE divider",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "R302",
+      "kind": "resistor",
+      "rail": "5V",
+      "typ_w": 0.0,
+      "max_w": 0.0,
+      "basis": "not computed: the QPA9501 sheet gives no per-stage current, so the VCC1 share carried by the 27 ohm R302 is unknown",
+      "assumed": true,
+      "note": "",
+      "finding": "T3",
+      "src": []
+    },
+    {
+      "ref": "U14",
+      "kind": "pa",
+      "rail": "5V",
+      "typ_w": 2.8301992494818524,
+      "max_w": 4.060683160985915,
+      "basis": "sum of rail voltage x current over the part's supply pins, less 0.28 W of RF power out",
+      "assumed": true,
+      "note": "A-PA: the QPA9501 sheet stops at 22 dBm; the current at the required 24.4 dBm is the QPA9501 22 dBm value scaled by the ratio of the TQP5525 current at 24.4 dBm to its current at 22 dBm (TQP5525 is U14's symbol name; its sheet is not the QPA9501's), with 24.4 dBm taken at the PA output",
+      "finding": "P12",
+      "src": []
+    },
+    {
+      "ref": "U30",
+      "kind": "fpga",
+      "rail": "1V0/1V8/3V3D",
+      "typ_w": 0.705031188,
+      "max_w": 1.358726244,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": true,
+      "note": "A-FPGA: DS181 Table 5 gives the quiescent current at 85 C junction only; at the rated 100 C junction the leakage is taken as 2.0 times that value (assumed); the dynamic current is the Vivado report's (typical) and 4 times it (maximum), a report made without an activity file (confidence Low)",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U29",
+      "kind": "mixer",
+      "rail": "5V",
+      "typ_w": 1.1,
+      "max_w": 1.5953769,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U33",
+      "kind": "usb",
+      "rail": "3V3D",
+      "typ_w": 0.356136,
+      "max_w": 0.7476478416,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U8",
+      "kind": "adc",
+      "rail": "ADC_3V0/3V3D",
+      "typ_w": 0.26364499999999996,
+      "max_w": 0.3994675776,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U1",
+      "kind": "pll",
+      "rail": "3V3A/5V",
+      "typ_w": 0.076666659,
+      "max_w": 0.139804495,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U45",
+      "kind": "opamp",
+      "rail": "3V3A",
+      "typ_w": 0.0419999958,
+      "max_w": 0.062268184,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U7",
+      "kind": "opamp",
+      "rail": "10V",
+      "typ_w": 0.01611672,
+      "max_w": 0.0247675799,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U6",
+      "kind": "clock",
+      "rail": "3V3D",
+      "typ_w": 0.006335999999999999,
+      "max_w": 0.026856640799999998,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "Y2",
+      "kind": "clock",
+      "rail": "3V3D",
+      "typ_w": 0.005939999999999999,
+      "max_w": 0.0060588,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U32",
+      "kind": "memory",
+      "rail": "3V3D",
+      "typ_w": 3.2999999999999997e-06,
+      "max_w": 0.006732,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U40",
+      "kind": "memory",
+      "rail": "3V3D",
+      "typ_w": 3.3e-05,
+      "max_w": 0.06732,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U9",
+      "kind": "rf",
+      "rail": "3V0",
+      "typ_w": 0.165,
+      "max_w": 0.19890000000000002,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U13",
+      "kind": "rf",
+      "rail": "3V0",
+      "typ_w": 0.165,
+      "max_w": 0.19890000000000002,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U10",
+      "kind": "rf",
+      "rail": "3V0",
+      "typ_w": 0.081,
+      "max_w": 0.10404000000000001,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U11",
+      "kind": "rf",
+      "rail": "3V0",
+      "typ_w": 0.0399,
+      "max_w": 0.05508,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U16",
+      "kind": "rf",
+      "rail": "3V0",
+      "typ_w": 0.0399,
+      "max_w": 0.05508,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U50",
+      "kind": "supervisor",
+      "rail": "3V8",
+      "typ_w": 9.1407264e-06,
+      "max_w": 2.4144684e-05,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    },
+    {
+      "ref": "U51",
+      "kind": "supervisor",
+      "rail": "3V8",
+      "typ_w": 9.1407264e-06,
+      "max_w": 2.4144684e-05,
+      "basis": "sum of rail voltage x current over the part's supply pins; no RF credit",
+      "assumed": false,
+      "note": "",
+      "finding": null,
+      "src": []
+    }
+  ],
   "tables": {
     "rails": [
       {
@@ -7874,9 +10485,719 @@
         "dropout_spice_v": "3.060",
         "behavior": "In regulation"
       }
+    ],
+    "loads": [
+      {
+        "rail": "10V",
+        "typ_ma": "1.7",
+        "max_ma": "2.4",
+        "floor_ma": "2.4",
+        "limit_ma": "150",
+        "margin_pct": "98"
+      },
+      {
+        "rail": "5V",
+        "typ_ma": "841.4",
+        "max_ma": "1071.5",
+        "floor_ma": "958.0",
+        "limit_ma": "2000",
+        "margin_pct": "46"
+      },
+      {
+        "rail": "1V8",
+        "typ_ma": "150.0",
+        "max_ma": "324.0",
+        "floor_ma": "114.0",
+        "limit_ma": "2000",
+        "margin_pct": "84"
+      },
+      {
+        "rail": "3V3A",
+        "typ_ma": "35.8",
+        "max_ma": "49.8",
+        "floor_ma": "49.8",
+        "limit_ma": "2000",
+        "margin_pct": "98"
+      },
+      {
+        "rail": "3V3D",
+        "typ_ma": "133.2",
+        "max_ma": "617.6",
+        "floor_ma": "290.6",
+        "limit_ma": "2000",
+        "margin_pct": "69"
+      },
+      {
+        "rail": "3V0",
+        "typ_ma": "163.6",
+        "max_ma": "200.0",
+        "floor_ma": "200.0",
+        "limit_ma": "250",
+        "margin_pct": "20"
+      },
+      {
+        "rail": "ADC_3V0",
+        "typ_ma": "78.2",
+        "max_ma": "95.2",
+        "floor_ma": "95.2",
+        "limit_ma": "250",
+        "margin_pct": "62"
+      },
+      {
+        "rail": "3V8",
+        "typ_ma": "566.1",
+        "max_ma": "1299.5",
+        "floor_ma": "762.5",
+        "limit_ma": "2000",
+        "margin_pct": "35"
+      },
+      {
+        "rail": "5V6",
+        "typ_ma": "845.9",
+        "max_ma": "1078.7",
+        "floor_ma": "965.2",
+        "limit_ma": "2000",
+        "margin_pct": "46"
+      },
+      {
+        "rail": "1V0",
+        "typ_ma": "397.0",
+        "max_ma": "634.0",
+        "floor_ma": "238.0",
+        "limit_ma": "2000",
+        "margin_pct": "68"
+      },
+      {
+        "rail": "12V",
+        "typ_ma": "673.3",
+        "max_ma": "1232.2",
+        "floor_ma": "897.6",
+        "limit_ma": "3000",
+        "margin_pct": "59"
+      }
+    ],
+    "assumed_loads": [
+      {
+        "rail": "1V0",
+        "ref": "U30",
+        "what": "XC7A100T VCCINT and VCCBRAM at 100 C junction",
+        "typ_ma": "397.00",
+        "max_ma": "634.00",
+        "how": "datasheet+assumed (assumed)"
+      },
+      {
+        "rail": "5V",
+        "ref": "U14",
+        "what": "QPA9501 VCC1-3 at the required 24.4 dBm",
+        "typ_ma": "621.12",
+        "max_ma": "763.52",
+        "how": "datasheet+assumed (assumed)"
+      },
+      {
+        "rail": "1V8",
+        "ref": "U30",
+        "what": "XC7A100T VCCAUX and VCCADC at 100 C junction",
+        "typ_ma": "150.00",
+        "max_ma": "324.00",
+        "how": "datasheet+assumed (assumed)"
+      },
+      {
+        "rail": "3V3D",
+        "ref": "U30",
+        "what": "XC7A100T VCCO of the 3.3 V banks",
+        "typ_ma": "9.00",
+        "max_ma": "19.88",
+        "how": "datasheet+assumed (assumed)"
+      },
+      {
+        "rail": "3V3D",
+        "ref": "U33",
+        "what": "FT2232H VCCIO pins (8 FIFO pins toggling at 30 MHz)",
+        "typ_ma": "7.92",
+        "max_ma": "12.12",
+        "how": "computed (assumed)"
+      },
+      {
+        "rail": "3V3D",
+        "ref": "CON1",
+        "what": "SD card in socket CON1",
+        "typ_ma": "0.00",
+        "max_ma": "200.00",
+        "how": "bound (assumed)"
+      },
+      {
+        "rail": "3V3D",
+        "ref": "J2",
+        "what": "header J2 pins 13 and 15 (3V3D out)",
+        "typ_ma": "0.00",
+        "max_ma": "100.00",
+        "how": "bound (assumed)"
+      }
+    ],
+    "dissipation": [
+      {
+        "ref": "U14",
+        "kind": "pa",
+        "rail": "5V",
+        "typ_mw": "2830.2",
+        "max_mw": "4060.7"
+      },
+      {
+        "ref": "U29",
+        "kind": "mixer",
+        "rail": "5V",
+        "typ_mw": "1100.0",
+        "max_mw": "1595.4"
+      },
+      {
+        "ref": "U30",
+        "kind": "fpga",
+        "rail": "1V0/1V8/3V3D",
+        "typ_mw": "705.0",
+        "max_mw": "1358.7"
+      },
+      {
+        "ref": "U22",
+        "kind": "ldo",
+        "rail": "5V",
+        "typ_mw": "510.5",
+        "max_mw": "1333.6"
+      },
+      {
+        "ref": "U23",
+        "kind": "ldo",
+        "rail": "1V8",
+        "typ_mw": "300.0",
+        "max_mw": "754.2"
+      },
+      {
+        "ref": "U33",
+        "kind": "usb",
+        "rail": "3V3D",
+        "typ_mw": "356.1",
+        "max_mw": "747.6"
+      },
+      {
+        "ref": "U25",
+        "kind": "ldo",
+        "rail": "3V3D",
+        "typ_mw": "71.6",
+        "max_mw": "500.0"
+      },
+      {
+        "ref": "U19",
+        "kind": "buck",
+        "rail": "5V6",
+        "typ_mw": "185.1",
+        "max_mw": "414.1"
+      },
+      {
+        "ref": "U8",
+        "kind": "adc",
+        "rail": "ADC_3V0/3V3D",
+        "typ_mw": "263.6",
+        "max_mw": "399.5"
+      },
+      {
+        "ref": "U18",
+        "kind": "buck",
+        "rail": "3V8",
+        "typ_mw": "129.7",
+        "max_mw": "387.3"
+      },
+      {
+        "ref": "L6",
+        "kind": "inductor",
+        "rail": "3V8",
+        "typ_mw": "57.0",
+        "max_mw": "300.6"
+      },
+      {
+        "ref": "U20",
+        "kind": "ldo",
+        "rail": "3V0",
+        "typ_mw": "133.2",
+        "max_mw": "218.5"
+      },
+      {
+        "ref": "U17",
+        "kind": "buck",
+        "rail": "1V0",
+        "typ_mw": "119.7",
+        "max_mw": "218.4"
+      },
+      {
+        "ref": "L7",
+        "kind": "inductor",
+        "rail": "5V6",
+        "typ_mw": "127.4",
+        "max_mw": "207.1"
+      }
     ]
   },
   "rows": {
+    "load_10v": {
+      "id": "load_10v",
+      "kind": "rail",
+      "rail": "10V",
+      "typ": 0.00166,
+      "worst": 0.00236,
+      "unit": "A",
+      "limit": 0.15,
+      "limit_type": "max",
+      "margin": 0.14764,
+      "margin_rel_pct": 98.4,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; no named assumption in the sum",
+      "out_of_range": false,
+      "floor_max_a": 0.00236,
+      "direct_max_a": 0.00236,
+      "child_max_a": 0,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_5v": {
+      "id": "load_5v",
+      "kind": "rail",
+      "rail": "5V",
+      "typ": 0.84137,
+      "worst": 1.07148,
+      "unit": "A",
+      "limit": 2.0,
+      "limit_type": "max",
+      "margin": 0.92852,
+      "margin_rel_pct": 46.4,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the PA current at 24.4 dBm (A-PA)",
+      "out_of_range": "the sum holds the PA current at 24.4 dBm (A-PA): an assumption, not a datasheet value",
+      "floor_max_a": 0.95795,
+      "direct_max_a": 1.07148,
+      "child_max_a": 0,
+      "status": "Meets",
+      "needs_depth": true,
+      "finding": "P12",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_1v8": {
+      "id": "load_1v8",
+      "kind": "rail",
+      "rail": "1V8",
+      "typ": 0.15003,
+      "worst": 0.32403,
+      "unit": "A",
+      "limit": 2.0,
+      "limit_type": "max",
+      "margin": 1.67597,
+      "margin_rel_pct": 83.8,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; no named assumption in the sum",
+      "out_of_range": false,
+      "floor_max_a": 0.11403,
+      "direct_max_a": 0.32403,
+      "child_max_a": 0,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_3v3a": {
+      "id": "load_3v3a",
+      "kind": "rail",
+      "rail": "3V3A",
+      "typ": 0.03575,
+      "worst": 0.04976,
+      "unit": "A",
+      "limit": 2.0,
+      "limit_type": "max",
+      "margin": 1.95024,
+      "margin_rel_pct": 97.5,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; no named assumption in the sum",
+      "out_of_range": false,
+      "floor_max_a": 0.04976,
+      "direct_max_a": 0.04976,
+      "child_max_a": 0,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_3v3d": {
+      "id": "load_3v3d",
+      "kind": "rail",
+      "rail": "3V3D",
+      "typ": 0.13323,
+      "worst": 0.61757,
+      "unit": "A",
+      "limit": 2.0,
+      "limit_type": "max",
+      "margin": 1.38243,
+      "margin_rel_pct": 69.1,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the J2 and SD allowances (A-J2, A-SD)",
+      "out_of_range": "the sum holds the J2 and SD allowances (A-J2, A-SD): an assumption, not a datasheet value",
+      "floor_max_a": 0.29057,
+      "direct_max_a": 0.61757,
+      "child_max_a": 0,
+      "status": "Meets",
+      "needs_depth": true,
+      "finding": "P13",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_3v0": {
+      "id": "load_3v0",
+      "kind": "rail",
+      "rail": "3V0",
+      "typ": 0.1636,
+      "worst": 0.2,
+      "unit": "A",
+      "limit": 0.25,
+      "limit_type": "max",
+      "margin": 0.05,
+      "margin_rel_pct": 20.0,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; no named assumption in the sum",
+      "out_of_range": false,
+      "floor_max_a": 0.2,
+      "direct_max_a": 0.2,
+      "child_max_a": 0,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_adc_3v0": {
+      "id": "load_adc_3v0",
+      "kind": "rail",
+      "rail": "ADC_3V0",
+      "typ": 0.0782,
+      "worst": 0.09521,
+      "unit": "A",
+      "limit": 0.25,
+      "limit_type": "max",
+      "margin": 0.15479,
+      "margin_rel_pct": 61.9,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; no named assumption in the sum",
+      "out_of_range": false,
+      "floor_max_a": 0.09521,
+      "direct_max_a": 0.09521,
+      "child_max_a": 0,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_3v8": {
+      "id": "load_3v8",
+      "kind": "rail",
+      "rail": "3V8",
+      "typ": 0.56606,
+      "worst": 1.29953,
+      "unit": "A",
+      "limit": 2.0,
+      "limit_type": "max",
+      "margin": 0.70047,
+      "margin_rel_pct": 35.0,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the J2 and SD allowances (A-J2, A-SD) through U25",
+      "out_of_range": "the sum holds the J2 and SD allowances (A-J2, A-SD) through U25: an assumption, not a datasheet value",
+      "floor_max_a": 0.76253,
+      "direct_max_a": 0.00311,
+      "child_max_a": 1.29642,
+      "status": "Meets",
+      "needs_depth": true,
+      "finding": "P13",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_5v6": {
+      "id": "load_5v6",
+      "kind": "rail",
+      "rail": "5V6",
+      "typ": 0.84592,
+      "worst": 1.0787,
+      "unit": "A",
+      "limit": 2.0,
+      "limit_type": "max",
+      "margin": 0.9213,
+      "margin_rel_pct": 46.1,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the PA current at 24.4 dBm (A-PA) through U22",
+      "out_of_range": "the sum holds the PA current at 24.4 dBm (A-PA) through U22: an assumption, not a datasheet value",
+      "floor_max_a": 0.96518,
+      "direct_max_a": 0.00422,
+      "child_max_a": 1.07448,
+      "status": "Meets",
+      "needs_depth": true,
+      "finding": "P12",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_1v0": {
+      "id": "load_1v0",
+      "kind": "rail",
+      "rail": "1V0",
+      "typ": 0.39701,
+      "worst": 0.63401,
+      "unit": "A",
+      "limit": 2.0,
+      "limit_type": "max",
+      "margin": 1.36599,
+      "margin_rel_pct": 68.3,
+      "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; no named assumption in the sum",
+      "out_of_range": false,
+      "floor_max_a": 0.23801,
+      "direct_max_a": 0.63401,
+      "child_max_a": 0,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_12v": {
+      "id": "load_12v",
+      "kind": "rail",
+      "rail": "12V",
+      "typ": 0.6733,
+      "worst": 1.23216,
+      "unit": "A",
+      "limit": 3.0,
+      "limit_type": "max",
+      "margin": 1.76784,
+      "margin_rel_pct": 58.9,
+      "corner": "typical at 12.0 V; maximum at 11.4 V with every regulator at its maximum current (constant-power load), buck efficiency 3 points under the curve",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the PA current at 24.4 dBm (A-PA) and the J2 and SD allowances (A-J2, A-SD)",
+      "out_of_range": "the sum holds the PA current at 24.4 dBm (A-PA) and the J2 and SD allowances (A-J2, A-SD): an assumption, not a datasheet value",
+      "floor_max_a": 0.89763,
+      "direct_max_a": 0.01091,
+      "child_max_a": 1.22125,
+      "status": "Meets",
+      "needs_depth": true,
+      "finding": "P12",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_u14_pa": {
+      "id": "load_u14_pa",
+      "kind": "part",
+      "typ": 0.62112,
+      "worst": 0.76352,
+      "unit": "A",
+      "corner": "QPA9501 at 24.4 dBm: its 22 dBm sheet value (0.520 A typ, 0.650 A max) scaled by the TQP5525 ratio; the sheet-only floor is 0.650 A",
+      "validity_range": "the sheet stops at 22 dBm; A-PA: the QPA9501 sheet stops at 22 dBm; the current at the required 24.4 dBm is the QPA9501 22 dBm value scaled by the ratio of the TQP5525 current at 24.4 dBm to its current at 22 dBm (TQP5525 is U14's symbol name; its sheet is not the QPA9501's), with 24.4 dBm taken at the PA output",
+      "out_of_range": "the QPA9501 current at 24.4 dBm is not published: a scaled assumption on the 22 dBm value (A-PA)",
+      "status": "Information",
+      "needs_depth": true,
+      "finding": "P12",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_j2_sd": {
+      "id": "load_j2_sd",
+      "kind": "part",
+      "typ": 0.0,
+      "worst": 0.3,
+      "unit": "A",
+      "corner": "header J2 allowance 0.100 A plus SD card 0.200 A on 3V3D, none typical",
+      "validity_range": "no datasheet gives either; the user sets both (P13)",
+      "out_of_range": "the J2 allowance and the SD card current are assumptions the user has not set (A-J2, A-SD)",
+      "status": "Information",
+      "needs_depth": true,
+      "finding": "P13",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_leds": {
+      "id": "load_leds",
+      "kind": "part",
+      "typ": 9.9,
+      "worst": 10.909,
+      "unit": "mA",
+      "limit": 25.0,
+      "limit_type": "max",
+      "corner": "largest of the four indicator LEDs D1, D2, D3, D7, at the highest rail voltage with VF 1.8 V and -1 % resistor",
+      "validity_range": "VF band of the KT-0603R, 1.8 to 2.4 V at 20 mA; typical VF 2.1 V is the middle of the band",
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_pullups": {
+      "id": "load_pullups",
+      "kind": "part",
+      "typ": 0.204,
+      "worst": 6.844,
+      "unit": "mA",
+      "corner": "sum of the 3V3D pull-ups (each held low) and the ADC MODE divider; the SENSE ties R20, R93 and the strap R110 carry no resistive current",
+      "validity_range": "static current only; idle high draws nothing",
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "load_u29_bias": {
+      "id": "load_u29_bias",
+      "kind": "part",
+      "typ": 0.0,
+      "worst": 2.686,
+      "unit": "mA",
+      "corner": "R49 to VSET bounded by the current if the pin sat at ground; the IF pull-ups R51-R54 are inside the ADL5802's 0.220 A quiescent current",
+      "validity_range": "the sheet gives no VSET pin current and does not separate the IF-output bias current",
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_bucks": {
+      "id": "dis_bucks",
+      "kind": "part",
+      "typ": 0.18509,
+      "worst": 0.41407,
+      "unit": "W",
+      "corner": "largest part of converter loss of the three LMR51420 (U17-U19), board inductor taken apart: U19; typical / maximum of the first six: U19 185.1 mW / 414.1 mW; U18 129.7 mW / 387.3 mW; U17 119.7 mW / 218.4 mW",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": false,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_ldos": {
+      "id": "dis_ldos",
+      "kind": "part",
+      "typ": 0.51049,
+      "worst": 1.33362,
+      "unit": "W",
+      "corner": "largest part of seven linear regulators (U20-U25, U39): U22; typical / maximum of the first six: U22 510.5 mW / 1.33 W; U23 300.0 mW / 754.2 mW; U25 71.6 mW / 500.0 mW; U20 133.2 mW / 218.5 mW; U39 64.2 mW / 104.9 mW; U24 20.8 mW / 56.1 mW",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": false,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_u14_pa": {
+      "id": "dis_u14_pa",
+      "kind": "part",
+      "typ": 2.8302,
+      "worst": 4.06068,
+      "unit": "W",
+      "corner": "largest part of QPA9501 power amplifier U14: U14; typical / maximum of the first six: U14 2.83 W / 4.06 W",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": "A-PA: the QPA9501 sheet stops at 22 dBm; the current at the required 24.4 dBm is the QPA9501 22 dBm value scaled by the ratio of the TQP5525 current at 24.4 dBm to its current at 22 dBm (TQP5525 is U14's symbol name; its sheet is not the QPA9501's), with 24.4 dBm taken at the PA output",
+      "status": "Information",
+      "needs_depth": true,
+      "finding": "P12",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_u30_fpga": {
+      "id": "dis_u30_fpga",
+      "kind": "part",
+      "typ": 0.70503,
+      "worst": 1.35873,
+      "unit": "W",
+      "corner": "largest part of XC7A100T U30 on its three rails at 100 C junction: U30; typical / maximum of the first six: U30 705.0 mW / 1.36 W",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": false,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_u29_mixer": {
+      "id": "dis_u29_mixer",
+      "kind": "part",
+      "typ": 1.1,
+      "worst": 1.59538,
+      "unit": "W",
+      "corner": "largest part of ADL5802 mixer U29: U29; typical / maximum of the first six: U29 1.10 W / 1.60 W",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": false,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_ics_other": {
+      "id": "dis_ics_other",
+      "kind": "part",
+      "typ": 0.35614,
+      "worst": 0.74765,
+      "unit": "W",
+      "corner": "largest part of the other ICs and the oscillator: U33; typical / maximum of the first six: U33 356.1 mW / 747.6 mW; U8 263.6 mW / 399.5 mW; U9 165.0 mW / 198.9 mW; U13 165.0 mW / 198.9 mW; U1 76.7 mW / 139.8 mW; U10 81.0 mW / 104.0 mW",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": false,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_beads": {
+      "id": "dis_beads",
+      "kind": "part",
+      "typ": 0.03472,
+      "worst": 0.10493,
+      "unit": "W",
+      "corner": "largest part of series beads FB1-FB8, FB11-FB14: FB4; typical / maximum of the first six: FB4 34.7 mW / 104.9 mW; FB11 9.1 mW / 30.4 mW; FB13 4.4 mW / 16.2 mW; FB5 0.3 mW / 0.8 mW; FB7 0.3 mW / 0.8 mW; FB12 0.1 mW / 0.6 mW",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": false,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_chokes": {
+      "id": "dis_chokes",
+      "kind": "part",
+      "typ": 0.00025,
+      "worst": 0.00034,
+      "unit": "W",
+      "corner": "largest part of RF chokes L1-L4: L1; typical / maximum of the first six: L1 0.2 mW / 0.3 mW; L3 0.2 mW / 0.3 mW; L2 0.0 mW / 0.0 mW; L4 0.0 mW / 0.0 mW",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": false,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "dis_passives": {
+      "id": "dis_passives",
+      "kind": "part",
+      "typ": 0.09801,
+      "worst": 0.1202,
+      "unit": "W",
+      "corner": "largest part of indicator LEDs and the resistors that bias, pull or divide: R25; typical / maximum of the first six: R25 98.0 mW / 120.2 mW; D3 20.8 mW / 26.2 mW; R27 12.3 mW / 17.6 mW; R49 0.0 mW / 14.4 mW; R72 0.0 mW / 11.6 mW; D7 7.4 mW / 10.0 mW",
+      "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+      "out_of_range": false,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
     "rail_12v": {
       "id": "rail_12v",
       "kind": "rail",

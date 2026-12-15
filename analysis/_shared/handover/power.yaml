@@ -3,7 +3,7 @@
 owner: power
 schema_version: 1
 producer: analysis/power/survey.py
-producer_hash: 1eb32a83b7124658c743aef7056678bbfb4a8e5c78f7080172f561cfbd75332e
+producer_hash: 62335964ae97903ea3829cd9291a0337130719b3cada80ea8f09ce8bcf1b41ae
 placeholder: false
 consumes: []
 quantities:
@@ -740,3 +740,1404 @@ quantities:
         margin_v: 0.29399
         margin_curve_125c_mv: null
         status: Marginal
+  rail_load_current:
+    description: Load current per rail (typical, maximum, and the maximum with no named assumption) and at the 12
+      V input, with every load row and its source
+    unit: A
+    case: typ | max | max_without_assumptions
+    validity_range: datasheet currents at 25 C; FPGA at the rated 100 C junction (A-FPGA); 12 V input taken at 12.0
+      V (typical) and 11.4 V (maximum); named assumptions A-PA (QPA9501 at 24.4 dBm, P12), A-J2 and A-SD (P13),
+      A-FPGA, A-IO
+    placeholder: false
+    depends_on: []
+    assumptions:
+    - 'A-PA: the QPA9501 sheet stops at 22 dBm; the current at the required 24.4 dBm is the QPA9501 22 dBm value
+      scaled by the ratio of the TQP5525 current at 24.4 dBm to its current at 22 dBm (TQP5525 is U14''s symbol
+      name; its sheet is not the QPA9501''s), with 24.4 dBm taken at the PA output'
+    - 'A-J2: header J2 pins 13 and 15 may draw 100 mA of 3V3D: an allowance, not a datasheet value; the user sets
+      it (P13)'
+    - 'A-SD: no SD card sheet is on file; the socket CON1 is given a card current of 0 typical and 200 mA maximum
+      (the high-speed card limit of the SD specification, not on file)'
+    - 'A-FPGA: DS181 Table 5 gives the quiescent current at 85 C junction only; at the rated 100 C junction the
+      leakage is taken as 2.0 times that value (assumed); the dynamic current is the Vivado report''s (typical)
+      and 4 times it (maximum), a report made without an activity file (confidence Low)'
+    - 'A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states
+      the board''s pin loads'
+    value:
+      rails:
+        10V:
+          typ_a: 0.00166
+          max_a: 0.00236
+          max_without_assumptions_a: 0.00236
+          limit_a: 0.15
+          margin_rel_pct: 98.4
+        5V:
+          typ_a: 0.84137
+          max_a: 1.07148
+          max_without_assumptions_a: 0.95795
+          limit_a: 2.0
+          margin_rel_pct: 46.4
+        1V8:
+          typ_a: 0.15003
+          max_a: 0.32403
+          max_without_assumptions_a: 0.11403
+          limit_a: 2.0
+          margin_rel_pct: 83.8
+        3V3A:
+          typ_a: 0.03575
+          max_a: 0.04976
+          max_without_assumptions_a: 0.04976
+          limit_a: 2.0
+          margin_rel_pct: 97.5
+        3V3D:
+          typ_a: 0.13323
+          max_a: 0.61757
+          max_without_assumptions_a: 0.29057
+          limit_a: 2.0
+          margin_rel_pct: 69.1
+        3V0:
+          typ_a: 0.1636
+          max_a: 0.2
+          max_without_assumptions_a: 0.2
+          limit_a: 0.25
+          margin_rel_pct: 20.0
+        ADC_3V0:
+          typ_a: 0.0782
+          max_a: 0.09521
+          max_without_assumptions_a: 0.09521
+          limit_a: 0.25
+          margin_rel_pct: 61.9
+        3V8:
+          typ_a: 0.56606
+          max_a: 1.29953
+          max_without_assumptions_a: 0.76253
+          limit_a: 2.0
+          margin_rel_pct: 35.0
+        5V6:
+          typ_a: 0.84592
+          max_a: 1.0787
+          max_without_assumptions_a: 0.96518
+          limit_a: 2.0
+          margin_rel_pct: 46.1
+        1V0:
+          typ_a: 0.39701
+          max_a: 0.63401
+          max_without_assumptions_a: 0.23801
+          limit_a: 2.0
+          margin_rel_pct: 68.3
+        12V:
+          typ_a: 0.6733
+          max_a: 1.23216
+          max_without_assumptions_a: 0.89763
+          limit_a: 3.0
+          margin_rel_pct: 58.9
+      input_12v:
+        typ_a_at_12v: 0.6733
+        max_a_at_11v4: 1.23216
+        goal_a: 3.0
+        report_above_a: 5.0
+      loads:
+      - id: led_d3
+        ref: D3/R25
+        rail: 12V
+        typ_a: 0.0099
+        max_a: 0.010909
+        how: computed
+        assumed: false
+        finding: null
+        src:
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage min at IF = 20 mA
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage max at IF = 20 mA
+      - id: u30_vccint
+        ref: U30
+        rail: 1V0
+        typ_a: 0.397
+        max_a: 0.634
+        how: datasheet+assumed
+        assumed: true
+        finding: null
+        src:
+        - sheet: amd-ds181-artix7-datasheet
+          page: 5
+          what: Table 5 ICCINTQ XC7A100T -1 (typ at 85 C Tj)
+        - sheet: amd-ds181-artix7-datasheet
+          page: 7
+          what: Table 5 ICCBRAMQ XC7A100T -1 (typ at 85 C Tj)
+        - sheet: amd-ds181-artix7-datasheet
+          page: 3
+          what: Table 2 TJ max industrial grade (MPN XC7A100T-1FTG256I)
+      - id: div_1v0
+        ref: R32/R33
+        rail: 1V0
+        typ_a: 6.0e-06
+        max_a: 6.0e-06
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: led_d1
+        ref: D1/R24
+        rail: 3V8
+        typ_a: 0.001709
+        max_a: 0.002247
+        how: computed
+        assumed: false
+        finding: null
+        src:
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage min at IF = 20 mA
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage max at IF = 20 mA
+      - id: div_3v8
+        ref: R34/R35
+        rail: 3V8
+        typ_a: 3.2e-05
+        max_a: 3.4e-05
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: u50_vdd
+        ref: U50
+        rail: 3V8
+        typ_a: 2.0e-06
+        max_a: 6.0e-06
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: ti-tps3808-datasheet
+          page: 6
+          what: IDD supply current typ, VDD = 3.3 V
+        - sheet: ti-tps3808-datasheet
+          page: 6
+          what: IDD supply current max, VDD = 6.5 V
+      - id: u51_vdd
+        ref: U51
+        rail: 3V8
+        typ_a: 2.0e-06
+        max_a: 6.0e-06
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: ti-tps3808-datasheet
+          page: 6
+          what: IDD supply current typ, VDD = 3.3 V
+        - sheet: ti-tps3808-datasheet
+          page: 6
+          what: IDD supply current max, VDD = 6.5 V
+      - id: pullup_r104
+        ref: R104
+        rail: 3V8
+        typ_a: 0.0
+        max_a: 0.000406
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: pullup_r308
+        ref: R308
+        rail: 3V8
+        typ_a: 0.0
+        max_a: 0.000406
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: led_d7
+        ref: D7/R27
+        rail: 5V6
+        typ_a: 0.0035
+        max_a: 0.00417
+        how: computed
+        assumed: false
+        finding: null
+        src:
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage min at IF = 20 mA
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage max at IF = 20 mA
+      - id: div_5v6
+        ref: R36/R37
+        rail: 5V6
+        typ_a: 5.0e-05
+        max_a: 5.3e-05
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: u7_iq
+        ref: U7
+        rail: 10V
+        typ_a: 0.0016
+        max_a: 0.0023
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: ti-tlv172-datasheet
+          page: 9
+          what: IQ quiescent current per amplifier typ
+        - sheet: ti-tlv172-datasheet
+          page: 9
+          what: IQ quiescent current per amplifier max
+      - id: div_10v
+        ref: R306/R307
+        rail: 10V
+        typ_a: 5.9e-05
+        max_a: 6.4e-05
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: u29_vpos
+        ref: U29
+        rail: 5V
+        typ_a: 0.22
+        max_a: 0.3
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: adi-adl5802-datasheet
+          page: 3
+          what: Table 1 Quiescent Current typ (both channels)
+        - sheet: adi-adl5802-datasheet
+          page: 3
+          what: Table 1 Quiescent Current max (both channels)
+      - id: u29_vset
+        ref: R49
+        rail: 5V
+        typ_a: 0.0
+        max_a: 0.002686
+        how: bound
+        assumed: false
+        finding: null
+        src: []
+      - id: u14_vcc
+        ref: U14
+        rail: 5V
+        typ_a: 0.621124
+        max_a: 0.763521
+        how: datasheet+assumed
+        assumed: true
+        finding: P12
+        src:
+        - sheet: qorvo-qpa9501-datasheet
+          page: 2
+          what: Icc operating current at Pout = 22 dBm typ
+        - sheet: qorvo-qpa9501-datasheet
+          page: 2
+          what: Icc operating current at Pout = 22 dBm max
+        - sheet: qorvo-tqp5525-datasheet
+          page: 3
+          what: Operating Current at POUT = +21 dBm typ
+        - sheet: qorvo-tqp5525-datasheet
+          page: 3
+          what: Operating Current at POUT = +24 dBm typ
+        - sheet: qorvo-tqp5525-datasheet
+          page: 3
+          what: Operating Current at POUT = +24 dBm max
+      - id: u14_en
+        ref: U14
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.0001
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: qorvo-qpa9501-datasheet
+          page: 2
+          what: PA Enable Current max (from the PA_EN pin)
+      - id: u1_vp
+        ref: U1
+        rail: 5V
+        typ_a: 0.0
+        max_a: 0.005
+        how: bound
+        assumed: false
+        finding: null
+        src:
+        - sheet: adi-adf4158-datasheet
+          page: 4
+          what: Table 1 ICP 5 mA at RSET 5.1 kohm (no VP supply current is given)
+      - id: div_5v
+        ref: R43/R44
+        rail: 5V
+        typ_a: 0.00025
+        max_a: 0.000269
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: u30_vccaux
+        ref: U30
+        rail: 1V8
+        typ_a: 0.15
+        max_a: 0.324
+        how: datasheet+assumed
+        assumed: true
+        finding: null
+        src:
+        - sheet: amd-ds181-artix7-datasheet
+          page: 6
+          what: Table 5 ICCAUXQ XC7A100T -1 (typ at 85 C Tj)
+        - sheet: amd-ds181-artix7-datasheet
+          page: 3
+          what: Table 2 TJ max industrial grade (MPN XC7A100T-1FTG256I)
+      - id: u51_sense
+        ref: U51
+        rail: 1V8
+        typ_a: 0.0
+        max_a: 0.0
+        how: datasheet
+        assumed: false
+        finding: null
+        src: []
+      - id: div_1v8
+        ref: R45/R46
+        rail: 1V8
+        typ_a: 2.7e-05
+        max_a: 2.9e-05
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: u1_avdd
+        ref: U1
+        rail: 3V3A
+        typ_a: 0.023
+        max_a: 0.032
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: adi-adf4158-datasheet
+          page: 4
+          what: Table 1 IDD typ (AVDD, DVDD, SDVDD)
+        - sheet: adi-adf4158-datasheet
+          page: 4
+          what: Table 1 IDD max (AVDD, DVDD, SDVDD)
+      - id: u45_is
+        ref: U45
+        rail: 3V3A
+        typ_a: 0.0126
+        max_a: 0.0176
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: adi-lt6232-datasheet
+          page: 4
+          what: IS per amplifier typ at 25 C, VS = 3.3 V and 5 V
+        - sheet: adi-lt6232-datasheet
+          page: 6
+          what: IS per amplifier max, -40 to 85 C
+      - id: div_3v3a
+        ref: R47/R48
+        rail: 3V3A
+        typ_a: 0.000152
+        max_a: 0.000162
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: u30_vcco
+        ref: U30
+        rail: 3V3D
+        typ_a: 0.009
+        max_a: 0.01988
+        how: datasheet+assumed
+        assumed: true
+        finding: null
+        src:
+        - sheet: amd-ds181-artix7-datasheet
+          page: 5
+          what: Table 5 ICCOQ XC7A100T (typ at 85 C Tj, per device)
+        - sheet: amd-ds181-artix7-datasheet
+          page: 3
+          what: Table 2 TJ max industrial grade (MPN XC7A100T-1FTG256I)
+      - id: u8_ovdd
+        ref: U8
+        rail: 3V3D
+        typ_a: 0.008983
+        max_a: 0.032314
+        how: datasheet+computed
+        assumed: false
+        finding: null
+        src:
+        - sheet: adi-ltc2293-2292-2291-datasheet
+          page: 9
+          what: Fig. LTC2292 IOVDD vs sample rate at 40 Msps, OVDD = 1.8 V (read from the plot)
+      - id: u6_vdd
+        ref: U6
+        rail: 3V3D
+        typ_a: 0.00192
+        max_a: 0.007979
+        how: datasheet+computed
+        assumed: false
+        finding: null
+        src:
+        - sheet: microchip-pl133-37-datasheet
+          page: 3
+          what: Supply Current, Dynamic at VDD = 3.3 V, 25 MHz, no load
+      - id: y2_icc
+        ref: Y2
+        rail: 3V3D
+        typ_a: 0.0018
+        max_a: 0.0018
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: epson-tg2520smn-datasheet
+          page: 1
+          what: Current consumption Icc max (10 kohm // 10 pF)
+      - id: u32_icc
+        ref: U32
+        rail: 3V3D
+        typ_a: 1.0e-06
+        max_a: 0.002
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: microchip-93lc46b-datasheet
+          page: 3
+          what: D10 ICCS standby current max, I-temp
+        - sheet: microchip-93lc46b-datasheet
+          page: 3
+          what: D8 ICC write current max, FCLK = 3 MHz
+      - id: u33_core
+        ref: U33
+        rail: 3V3D
+        typ_a: 0.07
+        max_a: 0.15
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: ftdi-ft2232h-datasheet
+          page: 47
+          what: Icc1 core operating supply current, normal operation, typ
+        - sheet: ftdi-ft2232h-datasheet
+          page: 47
+          what: Ireg regulator current max (VREGIN = 3.3 V)
+      - id: u33_phy
+        ref: U33
+        rail: 3V3D
+        typ_a: 0.03
+        max_a: 0.06
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: ftdi-ft2232h-datasheet
+          page: 49
+          what: Iccphy PHY operating current typ at 480 Mbit/s
+        - sheet: ftdi-ft2232h-datasheet
+          page: 49
+          what: Iccphy PHY operating current max at 480 Mbit/s
+      - id: u33_vccio
+        ref: U33
+        rail: 3V3D
+        typ_a: 0.00792
+        max_a: 0.012118
+        how: computed
+        assumed: true
+        finding: null
+        src: []
+      - id: u40_icc
+        ref: U40
+        rail: 3V3D
+        typ_a: 1.0e-05
+        max_a: 0.02
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: winbond-w25q128jv-datasheet
+          page: 63
+          what: ICC1 standby current typ
+        - sheet: winbond-w25q128jv-datasheet
+          page: 63
+          what: ICC3 current read data, dual/quad 104 MHz, max
+      - id: pullup_r14
+        ref: R14
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.000723
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: pullup_r112
+        ref: R112
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.000723
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: pullup_r117
+        ref: R117
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.000723
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: pullup_r118
+        ref: R118
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.000723
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: pullup_r72
+        ref: R72
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.0034
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: pullup_r73
+        ref: R73
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.00034
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: led_d2
+        ref: D2/R111
+        rail: 3V3D
+        typ_a: 0.0012
+        max_a: 0.001582
+        how: computed
+        assumed: false
+        finding: null
+        src:
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage min at IF = 20 mA
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage max at IF = 20 mA
+      - id: led_d5
+        ref: D5/R301
+        rail: 3V3D
+        typ_a: 0.0012
+        max_a: 0.001582
+        how: computed
+        assumed: false
+        finding: null
+        src:
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage min at IF = 20 mA
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage max at IF = 20 mA
+      - id: led_d6
+        ref: D6/R109
+        rail: 3V3D
+        typ_a: 0.0012
+        max_a: 0.001582
+        how: computed
+        assumed: false
+        finding: null
+        src:
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage min at IF = 20 mA
+        - sheet: kento-kt-0603-led-datasheet
+          page: 3
+          what: VF forward voltage max at IF = 20 mA
+      - id: con1_sd
+        ref: CON1
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.2
+        how: bound
+        assumed: true
+        finding: P13
+        src: []
+      - id: j2_ext
+        ref: J2
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.1
+        how: bound
+        assumed: true
+        finding: P13
+        src: []
+      - id: r110_strap
+        ref: R110
+        rail: 3V3D
+        typ_a: 0.0
+        max_a: 0.0
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      - id: u9_icc
+        ref: U9
+        rail: 3V0
+        typ_a: 0.055
+        max_a: 0.065
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: ti-trf37a73-datasheet
+          page: 5
+          what: Total supply current typ
+        - sheet: ti-trf37a73-datasheet
+          page: 5
+          what: Total supply current max
+      - id: u13_icc
+        ref: U13
+        rail: 3V0
+        typ_a: 0.055
+        max_a: 0.065
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: ti-trf37a73-datasheet
+          page: 5
+          what: Total supply current typ
+        - sheet: ti-trf37a73-datasheet
+          page: 5
+          what: Total supply current max
+      - id: u10_icc
+        ref: U10
+        rail: 3V0
+        typ_a: 0.027
+        max_a: 0.034
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: adi-hmc431lp4-datasheet
+          page: 1
+          what: Supply Current (Icc) at Vcc = 3.0 V typ
+        - sheet: adi-hmc431lp4-datasheet
+          page: 3
+          what: Typical Supply Current vs. Vcc at 3.25 V (the highest row; no maximum is published)
+      - id: u11_icc
+        ref: U11
+        rail: 3V0
+        typ_a: 0.0133
+        max_a: 0.018
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: skyworks-sky65404-datasheet
+          page: 3
+          what: Drain current typ at V_ENABLE = 3 V
+        - sheet: skyworks-sky65404-datasheet
+          page: 3
+          what: Drain current max at V_ENABLE = 3 V
+        - sheet: skyworks-sky65404-datasheet
+          page: 3
+          what: V_ENABLE current IEN_HIGH typ at V_ENABLE = 3 V
+        - sheet: skyworks-sky65404-datasheet
+          page: 3
+          what: V_ENABLE current IEN_HIGH max at V_ENABLE = 3 V
+      - id: u16_icc
+        ref: U16
+        rail: 3V0
+        typ_a: 0.0133
+        max_a: 0.018
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: skyworks-sky65404-datasheet
+          page: 3
+          what: Drain current typ at V_ENABLE = 3 V
+        - sheet: skyworks-sky65404-datasheet
+          page: 3
+          what: Drain current max at V_ENABLE = 3 V
+        - sheet: skyworks-sky65404-datasheet
+          page: 3
+          what: V_ENABLE current IEN_HIGH typ at V_ENABLE = 3 V
+        - sheet: skyworks-sky65404-datasheet
+          page: 3
+          what: V_ENABLE current IEN_HIGH max at V_ENABLE = 3 V
+      - id: u8_vdd
+        ref: U8
+        rail: ADC_3V0
+        typ_a: 0.078
+        max_a: 0.095
+        how: datasheet
+        assumed: false
+        finding: null
+        src:
+        - sheet: adi-ltc2293-2292-2291-datasheet
+          page: 5
+          what: IVDD both ADCs at fS(MAX), LTC2292 column typ
+        - sheet: adi-ltc2293-2292-2291-datasheet
+          page: 5
+          what: IVDD both ADCs at fS(MAX), LTC2292 column max
+      - id: r91_mode
+        ref: R91/R92
+        rail: ADC_3V0
+        typ_a: 0.000204
+        max_a: 0.00021
+        how: computed
+        assumed: false
+        finding: null
+        src: []
+      regulator_inputs:
+      - ref: U21
+        rail_in: 12V
+        rail_out: 10V
+        typ_a: 0.001708
+        max_a: 0.003164
+      - ref: U22
+        rail_in: 5V6
+        rail_out: 5V
+        typ_a: 0.842374
+        max_a: 1.074476
+      - ref: U23
+        rail_in: 3V8
+        rail_out: 1V8
+        typ_a: 0.151027
+        max_a: 0.327029
+      - ref: U24
+        rail_in: 3V8
+        rail_out: 3V3A
+        typ_a: 0.036752
+        max_a: 0.052762
+      - ref: U25
+        rail_in: 3V8
+        rail_out: 3V3D
+        typ_a: 0.134234
+        max_a: 0.620569
+      - ref: U20
+        rail_in: 3V8
+        rail_out: 3V0
+        typ_a: 0.16385
+        max_a: 0.200425
+      - ref: U39
+        rail_in: 3V8
+        rail_out: ADC_3V0
+        typ_a: 0.078454
+        max_a: 0.095635
+      - ref: U18
+        rail_in: 12V
+        rail_out: 3V8
+        typ_a: 0.195224
+        max_a: 0.519063
+      - ref: U19
+        rail_in: 12V
+        rail_out: 5V6
+        typ_a: 0.420809
+        max_a: 0.615416
+      - ref: U17
+        rail_in: 12V
+        rail_out: 1V0
+        typ_a: 0.04566
+        max_a: 0.083611
+  dissipation_per_part:
+    description: 'Dissipation of every part on the rails: typical (nominal rail voltages, typical currents) and
+      maximum (highest rail voltage, maximum currents)'
+    unit: W
+    case: typ | max
+    validity_range: 'no thermal feedback: junction and local temperatures are thermal''s; FPGA currents at 100 C
+      junction (A-FPGA); IC power has no RF credit except U14 typical (24.4 dBm out); buck IC loss from the LMR51420
+      efficiency curve less the board inductor''s I^2 R; U14 current assumed (A-PA, P12)'
+    placeholder: false
+    depends_on: []
+    value:
+    - ref: U14
+      kind: pa
+      rail: 5V
+      typ_w: 2.830199
+      max_w: 4.060683
+      basis: sum of rail voltage x current over the part's supply pins, less 0.28 W of RF power out
+      assumed: true
+      finding: P12
+    - ref: U29
+      kind: mixer
+      rail: 5V
+      typ_w: 1.1
+      max_w: 1.595377
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U30
+      kind: fpga
+      rail: 1V0/1V8/3V3D
+      typ_w: 0.705031
+      max_w: 1.358726
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: true
+      finding: null
+    - ref: U22
+      kind: ldo
+      rail: 5V
+      typ_w: 0.510492
+      max_w: 1.333624
+      basis: (Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output
+      assumed: false
+      finding: null
+    - ref: U23
+      kind: ldo
+      rail: 1V8
+      typ_w: 0.300023
+      max_w: 0.754175
+      basis: (Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output
+      assumed: false
+      finding: null
+    - ref: U33
+      kind: usb
+      rail: 3V3D
+      typ_w: 0.356136
+      max_w: 0.747648
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U25
+      kind: ldo
+      rail: 3V3D
+      typ_w: 0.071576
+      max_w: 0.500022
+      basis: (Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output
+      assumed: false
+      finding: null
+    - ref: U19
+      kind: buck
+      rail: 5V6
+      typ_w: 0.185089
+      max_w: 0.41407
+      basis: efficiency-curve loss (Fig. 7-2 or 7-3) less the board inductor's I^2 R
+      assumed: false
+      finding: null
+    - ref: U8
+      kind: adc
+      rail: ADC_3V0/3V3D
+      typ_w: 0.263645
+      max_w: 0.399468
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U18
+      kind: buck
+      rail: 3V8
+      typ_w: 0.129733
+      max_w: 0.387272
+      basis: efficiency-curve loss (Fig. 7-2 or 7-3) less the board inductor's I^2 R
+      assumed: false
+      finding: null
+    - ref: L6
+      kind: inductor
+      rail: 3V8
+      typ_w: 0.057036
+      max_w: 0.300601
+      basis: I^2 R at 178 mohm max (no typical DCR on the sheet), output current
+      assumed: false
+      finding: null
+    - ref: U20
+      kind: ldo
+      rail: 3V0
+      typ_w: 0.133245
+      max_w: 0.218533
+      basis: (Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output
+      assumed: false
+      finding: null
+    - ref: U17
+      kind: buck
+      rail: 1V0
+      typ_w: 0.119664
+      max_w: 0.21839
+      basis: efficiency-curve loss (Fig. 7-2 or 7-3) less the board inductor's I^2 R
+      assumed: true
+      finding: null
+    - ref: L7
+      kind: inductor
+      rail: 5V6
+      typ_w: 0.127375
+      max_w: 0.207119
+      basis: I^2 R at 178 mohm max (no typical DCR on the sheet), output current
+      assumed: false
+      finding: null
+    - ref: U9
+      kind: rf
+      rail: 3V0
+      typ_w: 0.165
+      max_w: 0.1989
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U13
+      kind: rf
+      rail: 3V0
+      typ_w: 0.165
+      max_w: 0.1989
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U1
+      kind: pll
+      rail: 3V3A/5V
+      typ_w: 0.076667
+      max_w: 0.139804
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: R25
+      kind: resistor
+      rail: 12V
+      typ_w: 0.09801
+      max_w: 0.120198
+      basis: I^2 R of the LED series resistor
+      assumed: false
+      finding: null
+    - ref: FB4
+      kind: bead
+      rail: 5V
+      typ_w: 0.034722
+      max_w: 0.104934
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D); FB4''s
+        MPN is BLM18KG221SN1D and its sheet is not on file, so the BLM18PG181 figures stand in'
+      assumed: true
+      finding: T3
+    - ref: U39
+      kind: ldo
+      rail: ADC_3V0
+      typ_w: 0.064191
+      max_w: 0.104929
+      basis: (Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output
+      assumed: false
+      finding: null
+    - ref: U10
+      kind: rf
+      rail: 3V0
+      typ_w: 0.081
+      max_w: 0.10404
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: L5
+      kind: inductor
+      rail: 1V0
+      typ_w: 0.028055
+      max_w: 0.07155
+      basis: I^2 R at 178 mohm max (no typical DCR on the sheet), output current
+      assumed: false
+      finding: null
+    - ref: U40
+      kind: memory
+      rail: 3V3D
+      typ_w: 3.3e-05
+      max_w: 0.06732
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U45
+      kind: opamp
+      rail: 3V3A
+      typ_w: 0.042
+      max_w: 0.062268
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U24
+      kind: ldo
+      rail: 3V3A
+      typ_w: 0.020801
+      max_w: 0.056068
+      basis: (Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output
+      assumed: false
+      finding: null
+    - ref: U11
+      kind: rf
+      rail: 3V0
+      typ_w: 0.0399
+      max_w: 0.05508
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U16
+      kind: rf
+      rail: 3V0
+      typ_w: 0.0399
+      max_w: 0.05508
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: FB11
+      kind: bead
+      rail: 12V
+      typ_w: 0.009067
+      max_w: 0.030365
+      basis: I^2 R, 20 mohm max (no typical on the sheet), the 12 V input current
+      assumed: false
+      finding: null
+    - ref: U6
+      kind: clock
+      rail: 3V3D
+      typ_w: 0.006336
+      max_w: 0.026857
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: D3
+      kind: led
+      rail: 12V
+      typ_w: 0.02079
+      max_w: 0.026182
+      basis: I VF with VF 2.1 V typical and 2.4 V maximum
+      assumed: false
+      finding: null
+    - ref: U7
+      kind: opamp
+      rail: 10V
+      typ_w: 0.016117
+      max_w: 0.024768
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U21
+      kind: ldo
+      rail: 10V
+      typ_w: 0.003785
+      max_w: 0.017606
+      basis: (Vin - Vout) Iout + Vin Iq; maximum at the highest input and lowest output
+      assumed: false
+      finding: null
+    - ref: R27
+      kind: resistor
+      rail: 5V6
+      typ_w: 0.012251
+      max_w: 0.01756
+      basis: I^2 R of the LED series resistor
+      assumed: false
+      finding: null
+    - ref: FB13
+      kind: bead
+      rail: 5V
+      typ_w: 0.004356
+      max_w: 0.0162
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: R49
+      kind: resistor
+      rail: 5V
+      typ_w: 0.0
+      max_w: 0.014427
+      basis: I^2 R at the bound current of the VSET feed
+      assumed: false
+      finding: null
+    - ref: R72
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.0
+      max_w: 0.01156
+      basis: I^2 R with the pulled node held low
+      assumed: false
+      finding: null
+    - ref: D7
+      kind: led
+      rail: 5V6
+      typ_w: 0.00735
+      max_w: 0.010007
+      basis: I VF with VF 2.1 V typical and 2.4 V maximum
+      assumed: false
+      finding: null
+    - ref: U32
+      kind: memory
+      rail: 3V3D
+      typ_w: 3.0e-06
+      max_w: 0.006732
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: Y2
+      kind: clock
+      rail: 3V3D
+      typ_w: 0.00594
+      max_w: 0.006059
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: D1
+      kind: led
+      rail: 3V8
+      typ_w: 0.003588
+      max_w: 0.005392
+      basis: I VF with VF 2.1 V typical and 2.4 V maximum
+      assumed: false
+      finding: null
+    - ref: R24
+      kind: resistor
+      rail: 3V8
+      typ_w: 0.002919
+      max_w: 0.005098
+      basis: I^2 R of the LED series resistor
+      assumed: false
+      finding: null
+    - ref: D2
+      kind: led
+      rail: 3V3D
+      typ_w: 0.00252
+      max_w: 0.003796
+      basis: I VF with VF 2.1 V typical and 2.4 V maximum
+      assumed: false
+      finding: null
+    - ref: D5
+      kind: led
+      rail: 3V3D
+      typ_w: 0.00252
+      max_w: 0.003796
+      basis: I VF with VF 2.1 V typical and 2.4 V maximum
+      assumed: false
+      finding: null
+    - ref: D6
+      kind: led
+      rail: 3V3D
+      typ_w: 0.00252
+      max_w: 0.003796
+      basis: I VF with VF 2.1 V typical and 2.4 V maximum
+      assumed: false
+      finding: null
+    - ref: R111
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.00144
+      max_w: 0.002527
+      basis: I^2 R of the LED series resistor
+      assumed: false
+      finding: null
+    - ref: R301
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.00144
+      max_w: 0.002527
+      basis: I^2 R of the LED series resistor
+      assumed: false
+      finding: null
+    - ref: R109
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.00144
+      max_w: 0.002527
+      basis: I^2 R of the LED series resistor
+      assumed: false
+      finding: null
+    - ref: R14
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.0
+      max_w: 0.00246
+      basis: I^2 R with the pulled node held low
+      assumed: false
+      finding: null
+    - ref: R112
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.0
+      max_w: 0.00246
+      basis: I^2 R with the pulled node held low
+      assumed: false
+      finding: null
+    - ref: R117
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.0
+      max_w: 0.00246
+      basis: I^2 R with the pulled node held low
+      assumed: false
+      finding: null
+    - ref: R118
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.0
+      max_w: 0.00246
+      basis: I^2 R with the pulled node held low
+      assumed: false
+      finding: null
+    - ref: R104
+      kind: resistor
+      rail: 3V8
+      typ_w: 0.0
+      max_w: 0.001652
+      basis: I^2 R with the pulled node held low
+      assumed: false
+      finding: null
+    - ref: R308
+      kind: resistor
+      rail: 3V8
+      typ_w: 0.0
+      max_w: 0.001652
+      basis: I^2 R with the pulled node held low
+      assumed: false
+      finding: null
+    - ref: R73
+      kind: resistor
+      rail: 3V3D
+      typ_w: 0.0
+      max_w: 0.001156
+      basis: I^2 R with the pulled node held low
+      assumed: false
+      finding: null
+    - ref: FB5
+      kind: bead
+      rail: 3V0
+      typ_w: 0.000272
+      max_w: 0.000761
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: FB7
+      kind: bead
+      rail: 3V0
+      typ_w: 0.000272
+      max_w: 0.000761
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: FB12
+      kind: bead
+      rail: 3V3D
+      typ_w: 8.1e-05
+      max_w: 0.000648
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: FB14
+      kind: bead
+      rail: 3V3D
+      typ_w: 8.1e-05
+      max_w: 0.000648
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: L1
+      kind: choke
+      rail: 3V0
+      typ_w: 0.000245
+      max_w: 0.000342
+      basis: I^2 R at DCR max (no typical on the sheet)
+      assumed: false
+      finding: null
+    - ref: L3
+      kind: choke
+      rail: 3V0
+      typ_w: 0.000245
+      max_w: 0.000342
+      basis: I^2 R at DCR max (no typical on the sheet)
+      assumed: false
+      finding: null
+    - ref: FB3
+      kind: bead
+      rail: 3V0
+      typ_w: 6.6e-05
+      max_w: 0.000208
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: R91
+      kind: resistor
+      rail: ADC_3V0
+      typ_w: 0.000196
+      max_w: 0.000208
+      basis: I^2 R of the MODE divider
+      assumed: false
+      finding: null
+    - ref: FB6
+      kind: bead
+      rail: 3V0
+      typ_w: 1.6e-05
+      max_w: 5.8e-05
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: FB8
+      kind: bead
+      rail: 3V0
+      typ_w: 1.6e-05
+      max_w: 5.8e-05
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: L2
+      kind: choke
+      rail: 3V0
+      typ_w: 1.8e-05
+      max_w: 3.2e-05
+      basis: I^2 R at DCR max (no typical on the sheet)
+      assumed: false
+      finding: null
+    - ref: L4
+      kind: choke
+      rail: 3V0
+      typ_w: 1.8e-05
+      max_w: 3.2e-05
+      basis: I^2 R at DCR max (no typical on the sheet)
+      assumed: false
+      finding: null
+    - ref: U50
+      kind: supervisor
+      rail: 3V8
+      typ_w: 9.0e-06
+      max_w: 2.4e-05
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: U51
+      kind: supervisor
+      rail: 3V8
+      typ_w: 9.0e-06
+      max_w: 2.4e-05
+      basis: sum of rail voltage x current over the part's supply pins; no RF credit
+      assumed: false
+      finding: null
+    - ref: FB1
+      kind: bead
+      rail: 3V3D
+      typ_w: 1.0e-06
+      max_w: 1.7e-05
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: FB2
+      kind: bead
+      rail: 5V
+      typ_w: 0.0
+      max_w: 5.0e-06
+      basis: 'I^2 R: 90 mohm initial max typical, 180 mohm after-test max for the maximum (BLM18PG181SN1D)'
+      assumed: false
+      finding: null
+    - ref: R302
+      kind: resistor
+      rail: 5V
+      typ_w: 0.0
+      max_w: 0.0
+      basis: 'not computed: the QPA9501 sheet gives no per-stage current, so the VCC1 share carried by the 27 ohm
+        R302 is unknown'
+      assumed: true
+      finding: T3

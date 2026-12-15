@@ -183,6 +183,31 @@ short_labels:
   pin_3v3d_u33_vregin: "U33 VREGIN (3V3D)"
   pin_3v3d_u33_vphy_vpll: "U33 VPHY/PLL"
   pin_3v3d_u40_vcc: "U40 VCC (3V3D)"
+  load_12v: "12V input current"
+  load_1v0: "1V0 load"
+  load_3v8: "3V8 load"
+  load_5v6: "5V6 load"
+  load_10v: "10V load"
+  load_5v: "5V load"
+  load_1v8: "1V8 load"
+  load_3v3a: "3V3A load"
+  load_3v3d: "3V3D load"
+  load_3v0: "3V0 load"
+  load_adc_3v0: "ADC 3V0 load"
+  load_u14_pa: "U14 PA current"
+  load_j2_sd: "J2 and SD allowance"
+  load_leds: "Indicator LEDs"
+  load_pullups: "Pull-ups and ties"
+  load_u29_bias: "U29 VSET and IF bias"
+  dis_bucks: "Buck loss"
+  dis_ldos: "LDO dissipation"
+  dis_u14_pa: "U14 PA dissipation"
+  dis_u30_fpga: "U30 FPGA dissipation"
+  dis_u29_mixer: "U29 mixer dissipation"
+  dis_ics_other: "Other ICs"
+  dis_beads: "Bead I^2 R"
+  dis_chokes: "Choke I^2 R"
+  dis_passives: "LEDs and resistors"
 
 groups:
   - name: "Input, Bucks & SPICE"
@@ -203,6 +228,16 @@ groups:
     rows: [pin_3v0_u9_vcc, pin_3v0_u13_vcc, pin_3v0_u10_vcc, pin_3v0_u11_vcc, pin_3v0_u11_ven, pin_3v0_u16_vcc, pin_3v0_u16_ven]
   - name: "1V8 & 3V3D Core Pins"
     rows: [pin_1v8_u30_vccaux, pin_1v8_u51_sense, pin_3v3d_u30_vcco, pin_3v3d_u8_ovdd, pin_3v3d_u6_vdd, pin_3v3d_y2_vcc]
+  - name: "Loads: 12V and Bucks"
+    rows: [load_12v, load_1v0, load_3v8, load_5v6, load_10v]
+  - name: "Loads: LDO Rails"
+    rows: [load_5v, load_1v8, load_3v3a, load_3v3d, load_3v0, load_adc_3v0]
+  - name: "Assumed and Small Loads"
+    rows: [load_u14_pa, load_j2_sd, load_leds, load_pullups, load_u29_bias]
+  - name: "Dissipation: Regulators"
+    rows: [dis_bucks, dis_ldos, dis_u14_pa, dis_u30_fpga]
+  - name: "Dissipation: Other"
+    rows: [dis_u29_mixer, dis_ics_other, dis_beads, dis_chokes, dis_passives]
   - name: "3V3D USB & Flash"
     rows: [pin_3v3d_u32_vcc, pin_3v3d_u33_vccio, pin_3v3d_u33_vregin, pin_3v3d_u33_vphy_vpll, pin_3v3d_u40_vcc]
 
@@ -314,6 +349,169 @@ cards:
         input. Fixed-output regulators (U20, U25, U39) have no divider and appear only in the rail table.
     next_step: "Read the divider and bead currents in the load sums (PWR-02) and the resistor power against rating (PWR-08)."
     changes: "None: this card lists the parts behind each rail row so every set-point part has a row."
+
+  # -------------------------------------------------------------------------- Card 1c: Rail load currents (PWR-02)
+  - id: rail_loads
+    short: "Rail Loads (PWR-02)"
+    kind: table
+    title: "Load Current per Rail and at the 12 V Input"
+    literal: ["3 A", "11.4 V", "24.4 dBm"]
+    row_next_steps:
+      load_12v: "Settle the QPA9501 current at 24.4 dBm and the J2 and SD allowances; the sum is then a datasheet sum (P12)."
+      load_3v8: "The user sets the J2 and SD allowances, which load 3V3D and so 3V8 (P13)."
+      load_5v6: "Settle the QPA9501 current at 24.4 dBm (P12)."
+      load_5v: "Settle the QPA9501 current at 24.4 dBm (P12)."
+      load_3v3d: "The user sets the J2 and SD allowances (P13)."
+    rows:
+      - load_12v
+      - load_1v0
+      - load_3v8
+      - load_5v6
+      - load_10v
+      - load_5v
+      - load_1v8
+      - load_3v3a
+      - load_3v3d
+      - load_3v0
+      - load_adc_3v0
+    question: >-
+      What does each rail carry, typical and maximum, and how much of its regulator's rated output current
+      and of the 3 A input goal does that use?
+    visual:
+      type: kicad
+      file: build/fig/sch_power_all.png
+    visual_note: "KiCad power sheet: the regulators whose load sums are listed (U17-U25, U39)."
+    equations:
+      - "I_{\\text{in,LDO}} = I_{\\text{out}} + I_{\\text{Q}}"
+      - "I_{\\text{in,buck}} = \\frac{V_{\\text{out}} I_{\\text{out}}}{\\eta(I_{\\text{out}})\\, V_{\\text{in}}}, \\quad V_{\\text{in}} = 11.4\\ \\text{V (maximum)}"
+    model: >-
+      models/loads.py lists every load of the live netlist's rails (datasheet current with its page, or a value computed from the
+      netlist) and sums them from the leaf rails to the 3.8 V and 5.6 V bucks and then to the 12 V input. A buck's input current uses
+      the efficiency curve of the LMR51420 (Fig. 7-2, 7-3) with 3 points taken off for the maximum.
+    inputs:
+      - {text: "FPGA quiescent currents at 85 °C (ICCINTQ 155 mA, ICCAUXQ 36 mA, ICCOQ 4 mA, ICCBRAMQ 4 mA), taken at 2.0 times for the rated 100 °C junction (assumed)", sheet: amd-ds181-artix7-datasheet, page: 5}
+      - {text: "QPA9501 22 dBm current 0.520 A typ, 0.650 A max; the 24.4 dBm current is scaled by the TQP5525 ratio (assumed)", sheet: qorvo-qpa9501-datasheet, page: 2}
+      - {text: "ADL5802 quiescent current 220 mA typ, 300 mA max", sheet: adi-adl5802-datasheet, page: 3}
+      - {text: "LMR51420 efficiency curves at 12 V, 1.1 MHz, FPWM", sheet: ti-lmr51420-datasheet, page: 7}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+      - "./run uv run python tools/analyze.py --check power"
+    result:
+      table:
+        data: "sim/survey.json#tables.loads"
+        columns:
+          - {key: rail, label: "Rail"}
+          - {key: typ_ma, label: "Typ (mA)"}
+          - {key: max_ma, label: "Max (mA)"}
+          - {key: floor_ma, label: "Max, no assumption (mA)"}
+          - {key: limit_ma, label: "Limit (mA)"}
+          - {key: margin_pct, label: "Margin (%)"}
+      note: >-
+        The 12 V input draws {data: sim/survey.json#rows.load_12v.typ:.2f} A typical and {data: sim/survey.json#rows.load_12v.worst:.2f} A at 11.4 V
+        in the worst case, against the 3 A goal. The sums for 12 V, 5 V, 5.6 V (P12) and 3.3 V digital, 3.8 V (P13) hold a named assumption
+        and are flagged.
+    findings: [P12, P13]
+    next_step: "Settle the QPA9501 current at 24.4 dBm (Qorvo evaluation data or a bench reading), the J2 allowance and the SD card current; then the sums need no assumption."
+    changes: "Breadth sums; the assumptions are listed on the next card."
+
+  # -------------------------------------------------------------------------- Card 1d: Loads with an assumed or bounded current
+  - id: assumed_loads
+    short: "Assumed Loads (PWR-02)"
+    kind: table
+    title: "Loads No Datasheet Gives: PA, J2, SD Card, VSET Feed and Small Static Loads"
+    literal: ["24.4 dBm", "22 dBm", "100 mA", "200 mA"]
+    row_next_steps:
+      load_u14_pa: "The PA current at 24.4 dBm comes from Qorvo or a bench reading (P12)."
+      load_j2_sd: "The user sets the J2 and SD allowances (P13)."
+    rows:
+      - load_u14_pa
+      - load_j2_sd
+      - load_leds
+      - load_pullups
+      - load_u29_bias
+    question: >-
+      Which loads rest on a named assumption instead of a datasheet value, and how large are they?
+    visual:
+      type: kicad
+      file: build/fig/sch_power_all.png
+    visual_note: "KiCad power sheet (the PA, mixer and header loads hang on the 5 V and 3.3 V digital rails)."
+    equations:
+      - "I_{\\text{PA}}(24.4\\ \\text{dBm}) = I_{\\text{QPA9501}}(22\\ \\text{dBm}) \\cdot \\frac{I_{\\text{TQP5525}}(24.4)}{I_{\\text{TQP5525}}(22)}"
+    model: >-
+      Each assumption has a name (A-PA, A-J2, A-SD, A-FPGA, A-IO) in models/loads.py and is published with the load table in the
+      power hand-over. The sheet-only maximum of every rail is published beside the maximum with the assumptions.
+    inputs:
+      - {text: "QPA9501 Icc 520 typ / 650 max mA at Pout = 22 dBm; nothing above 22 dBm", sheet: qorvo-qpa9501-datasheet, page: 2}
+      - {text: "TQP5525 operating current 475/550 mA at 21 dBm, 600/675 mA at 24 dBm, 750/850 mA at 27.5 dBm", sheet: qorvo-tqp5525-datasheet, page: 3}
+      - {text: "KT-0603R forward voltage 1.8 to 2.4 V and 25 mA DC at 20 mA test", sheet: kento-kt-0603-led-datasheet, page: 3}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.assumed_loads"
+        columns:
+          - {key: rail, label: "Rail"}
+          - {key: ref, label: "Part"}
+          - {key: what, label: "Load"}
+          - {key: typ_ma, label: "Typ (mA)"}
+          - {key: max_ma, label: "Max (mA)"}
+          - {key: how, label: "Basis"}
+      note: >-
+        The J2 allowance (100 mA) and the SD card (200 mA) are stated allowances; the user sets them (P13). The PA row is scaled from the
+        22 dBm sheet value (P12).
+    findings: [P12, P13]
+    next_step: "The user sets the J2 and SD allowances; the PA current at 24.4 dBm comes from Qorvo or a bench reading."
+    changes: "None: this card lists what the load sums assume."
+
+  # -------------------------------------------------------------------------- Card 1e: Dissipation per part (PWR-10)
+  - id: dissipation_per_part
+    short: "Dissipation (PWR-10)"
+    kind: table
+    title: "Dissipation of the Largest Parts on the Rails, Published for Thermal"
+    rows:
+      - dis_bucks
+      - dis_ldos
+      - dis_u14_pa
+      - dis_u30_fpga
+      - dis_u29_mixer
+      - dis_ics_other
+      - dis_beads
+      - dis_chokes
+      - dis_passives
+    question: >-
+      How much does each part dissipate, typical and maximum, for the thermal analysis to place on the board?
+    visual:
+      type: kicad
+      file: build/fig/sch_power_all.png
+    visual_note: "KiCad power sheet: regulators, beads and chokes whose losses are listed."
+    equations:
+      - "P_{\\text{LDO}} = (V_{\\text{in}} - V_{\\text{out}})\\, I_{\\text{out}} + V_{\\text{in}} I_{\\text{Q}}"
+      - "P_{\\text{buck}} = V_{\\text{out}} I_{\\text{out}} \\left(\\frac{1}{\\eta} - 1\\right) - I_{\\text{out}}^2 R_{\\text{L}}"
+    model: >-
+      models/dissipation.py takes each part's current from models/loads.py and its voltage from the set-point model; the maximum uses
+      the highest rail voltage, the maximum current and, for a linear regulator, the lowest output voltage. Temperatures are not
+      evaluated (thermal, brd-02).
+    inputs:
+      - {text: "FPGA rated junction 100 °C (industrial grade)", sheet: amd-ds181-artix7-datasheet, page: 3}
+      - {text: "BLM18PG181SN1D DCR 0.09 Ω initial max, 0.18 Ω after test", sheet: murata-blm18pg181sn1d-datasheet, page: 1}
+      - {text: "APS0650M330A DCR 178 mΩ max", sheet: coilank-aps-series-datasheet, page: 6}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.dissipation"
+        columns:
+          - {key: ref, label: "Part"}
+          - {key: kind, label: "Kind"}
+          - {key: rail, label: "Rail"}
+          - {key: typ_mw, label: "Typ (mW)"}
+          - {key: max_mw, label: "Max (mW)"}
+      note: >-
+        The table lists the largest parts; the whole table of every part is in the power hand-over.
+        The 12 V LED resistor R25 dissipates {data: sim/survey.json#rows.dis_passives.typ:.3f} W typical in a 0402 part: its rating is checked in PWR-08.
+    findings: [P12]
+    next_step: "thermal (brd-02) reads this table; the PA figure moves with the QPA9501 current (P12)."
+    changes: "None: published for thermal."
 
   # -------------------------------------------------------------------------- Card 2: Breadth SPICE Power-Tree Simulation
   - id: spice_power_tree

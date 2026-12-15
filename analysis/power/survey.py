@@ -38,7 +38,7 @@ import whatif  # noqa: E402
 from analysis._shared import netlist as NL  # noqa: E402
 from analysis._shared.sim.spice import REGULATORS_DC_LIB  # noqa: E402
 from analysis.power import views  # noqa: E402
-from analysis.power.models import bucks, input_rail, ldos, spice_tree, supply_pins  # noqa: E402
+from analysis.power.models import bucks, dissipation, input_rail, ldos, loads, spice_tree, supply_pins  # noqa: E402
 from analysis.power.models.common import HEADLINE_CASE  # noqa: E402
 
 CORNERS_PATH = ROOT / "analysis" / "_shared" / "corners.yaml"
@@ -72,7 +72,15 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
         write_files=write_spice_files,
     )
 
-    rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data)
+    goal_a = float(tgt["design"]["supply_current_goal_a"]["value"])
+    report_a = float(tgt["design"]["supply_current_report_a"]["value"])
+    load_res = loads.evaluate(nl, rails, vin_min_v=vin_min, vin_nom_v=vin_nom, vin_max_v=vin_max, goal_a=goal_a, report_a=report_a)
+    gaps = loads.unaccounted(nl, load_res["rows"])
+    if gaps:
+        raise RuntimeError(f"consumers on a rail with no load row: {gaps}")
+    diss = dissipation.evaluate(nl, rails, load_res)
+
+    rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss)
     return {
         "domain": "power",
         "stage": "prototype",
@@ -87,7 +95,9 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
         "pins": {p["id"]: p for p in pin_rows},
         "pin_list": pin_rows,
         "spice": spice_data,
-        "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data),
+        "loads": load_res,
+        "dissipation": diss,
+        "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss),
         "rows": rows_by_id,
     }
 
@@ -103,6 +113,7 @@ def _producer_input_files() -> list[pathlib.Path]:
         CORNERS_PATH,
         ROOT / "spec" / "targets.yaml",
         ROOT / "spec" / "limits.yaml",
+        ROOT / "spec" / "firmware" / "power_routed_excerpt.rpt",
         # Named, not globbed: another domain's new part file must not change this hand-over (Rule 4).
         *(ROOT / "analysis" / "_shared" / "parts" / f"{n}.py"
           for n in ("consumers", "ld39200", "lmr51420", "lp5907", "passives", "tps7a49")),

@@ -36,6 +36,7 @@ inputs:
   - ../../datasheets/files/murata/blm18pg181sn1d.mod
   - ../../spec/targets.yaml
   - ../../spec/limits.yaml
+  - ../../spec/firmware/power_routed_excerpt.rpt
   - ../../kicad/*.kicad_sch
   - ../../tools/limits.py
   - ../../tools/targets.py

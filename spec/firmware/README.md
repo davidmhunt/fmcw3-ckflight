@@ -9,3 +9,6 @@ Frozen extracts from `davidmhunt/fmcw3-ckflight-fw` at commit `cb7f097eaf21b407d
 - `fir_hpf_400khz_gain16.coe`: byte-for-byte copy of the FIR filter loaded by `fir_compiler_0.xci`
   in as-built firmware `cb7f097`.
 - `firmware_chirp_registers.csv`: ADF4158 chirp register configuration extracted from firmware `cb7f097`.
+- `power_routed_excerpt.rpt`: excerpt (header, sections 1, 1.2, 1.3, 2.1) of the Vivado routed power report of the
+  firmware (`FMCW3.runs/impl_1/top_module_power_routed.rpt`, last committed at `1b354b5`, 2026-08-04; overall
+  confidence Low: no activity file). `analysis/power` reads the dynamic supply currents of the FPGA from it.

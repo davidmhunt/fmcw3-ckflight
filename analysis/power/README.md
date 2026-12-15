@@ -29,7 +29,7 @@ until then.
 
 ## Layout
 
-- `models/` — pure, independently testable physics & SPICE modules (`common.py`, `input_rail.py`, `bucks.py`, `ldos.py`, `supply_pins.py`, `spice_tree.py`)
+- `models/` — pure, independently testable physics & SPICE modules (`common.py`, `input_rail.py`, `bucks.py`, `ldos.py`, `supply_pins.py`, `spice_tree.py`, `loads.py` (PWR-02: typical and maximum current of every load, sums per rail and at 12 V; named assumptions A-PA, A-J2, A-SD, A-FPGA, A-IO), `dissipation.py` (PWR-10: dissipation of every part on the rails, published as `dissipation_per_part`))
 - `sim/` — committed SPICE netlist (`power_tree.cir`), LTspice schematic (`power_tree.asc`), custom symbols (`reg_ic.asy`, `bead.asy`), and `survey.json` (uses shared building blocks in `analysis/_shared/sim/spice/regulators_dc.lib` and `runner.py`)
 - `views.py` — presentation tables, Rule 9 row assembly, and hand-over payload formatting (separated from physics)
 - `diagrams.py` — generates KiCad schematic crops (`tools/pictures.py`) and netlist-derived connection diagrams into `build/fig/`

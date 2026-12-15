@@ -215,7 +215,8 @@ def test_coverage_and_rule9_clean():
     cov = COV.evaluate(DOM)
     assert cov.errors == [], cov.errors
     assert len(cov.missing) == 0
-    assert len(cov.rows) == 66  # 58 rail, headroom and pin rows + input path + 7 feedback dividers
+    # 58 rail, headroom and pin rows + input path + 7 feedback dividers + 16 load rows (PWR-02) + 9 dissipation rows (PWR-10)
+    assert len(cov.rows) == 91
     assert AN.check_survey_rule9("power") == []
 
 
@@ -228,3 +229,47 @@ def test_survey_whatif_set_override(capsys):
     # R47=17.4k shifts 3V3A nominal from 3.320 V down to 3.136 V (U24 headroom -> +26 mV at 155 C rated_bound)
     assert "3.136" in out
     assert "+26mV" in out
+
+
+# ---- PWR-02 / PWR-10: loads and dissipation (hand arithmetic, not the model's helpers) ----
+
+def test_loads_hand_arithmetic():
+    """LED, LDO input current and buck input current by hand against the published rows."""
+    from analysis.power.models import loads
+
+    sv = _survey()
+    # LED D3 on the 12 V rail: (12.0 V - 2.1 V typical VF) / 1 kOhm = 9.9 mA
+    assert abs(sv["rows"]["load_leds"]["typ"] - (12.0 - 2.1) / 1000.0 * 1000.0) < 0.01
+    # LDO input current = output current + quiescent current (U22: 1 mA typical IQ at the 2 A row)
+    u22 = next(r for r in sv["loads"]["reg_inputs"] if r["ref"] == "U22")
+    assert abs(u22["typ_a"] - (u22["out_typ_a"] + 0.001)) < 1e-9
+    # Buck input power = Vout*Iout + loss; the input current is that power over the 12.0 V input
+    u18 = next(r for r in sv["loads"]["reg_inputs"] if r["ref"] == "U18")
+    v3v8 = float(next(r for r in sv["tables"]["rails"] if r["rail"] == "3V8")["typ_v"])
+    p_in = v3v8 * u18["out_typ_a"] + u18["loss_typ_w"]
+    assert abs(u18["typ_a"] - p_in / 12.0) < 1e-4  # the table voltage is rounded to 1 mV
+    # The same formula on a flat 80 % curve: P_in = Vout*I/0.8
+    p, loss = loads.buck_input_power(3.3, 0.5, 3.3, [(0.01, 0.8), (2.0, 0.8)], derate=0.0)
+    assert abs(p - 3.3 * 0.5 / 0.8) < 1e-9 and abs(loss - (3.3 * 0.5 / 0.8 - 3.3 * 0.5)) < 1e-9
+    # The 12 V sum is the direct 12 V loads plus the three bucks and the 10 V LDO input
+    r12 = sv["rows"]["load_12v"]
+    ins = sum(r["typ_a"] for r in sv["loads"]["reg_inputs"] if r["rail_in"] == "12V")
+    assert abs(r12["typ"] - (ins + 0.0099)) < 1e-3  # the only direct 12 V load is LED D3 (9.9 mA typical)
+    assert r12["worst"] <= 3.0  # REQ-06 goal
+
+
+def test_loads_every_load_is_accounted_and_constants_match_manifest():
+    from analysis.power.models import loads
+
+    nl = NL.read()
+    sv = _survey()
+    assert sv["rows"]["load_12v"]["floor_max_a"] <= sv["rows"]["load_12v"]["worst"]
+    manifest = yaml.safe_load((ROOT / "datasheets" / "manifest.yaml").read_text())
+    entries = manifest["entries"]
+    ids = {e["id"] for e in entries}
+    assert loads.TABLE.problems(ids) == [], loads.TABLE.problems(ids)
+    errs = loads.TABLE.verify_pdf_tables(entries)
+    assert errs == [], "\n".join(errs)
+    assert sv["loads"]["assumptions"], "named assumptions must be published"
+    assert loads.fpga_report()["Vccint"]["dynamic"] > 0.0
+    assert nl is not None

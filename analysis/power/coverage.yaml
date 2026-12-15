@@ -35,19 +35,9 @@ excluded:
   - parts: [{class: "C", sheet: '(?!/power/).*', value: '(?!DNP$).*'}]
     reason: "Local decoupling and filter capacitors at the supply pins of the other sheets (including C49 and C58 behind FB6 and FB8): voltage rating is PWR-08 (brd-01 step 8); their capacitance is part of the output capacitance PWR-05 reads (step 6)."
   - parts: [{class: "L", ref: "L5|L6|L7"}]
-    reason: "Buck inductors L5-L7: ripple, peak current against saturation and fold-back are PWR-03 (brd-01 step 4); their DC resistance enters the load-regulation of the bucks there."
-  - parts: [{class: "L", ref: "L1|L2|L3|L4"}]
-    reason: "RF bias chokes L1-L4 in the supply path of U9, U13, U11, U16: their DC resistance is not in the pin rows (a few mV at 18 to 65 mA, small against the P17 gap but not read here); read from the choke datasheets in brd-01 step 3 when the load currents are fixed, RF behaviour is rf_chain."
-  - parts: [{class: "R", sheet: "/fpga/.*"}]
-    reason: "Pull-ups, strap, sense-tie and indicator resistors on 3V3D and ADC 3V0 (R10, R14, R20, R69, R72, R73, R91, R93, R110-R112, R117, R118): static load of one pin each, counted in the load sums of PWR-02 (brd-01 step 3); no rail-voltage content."
-  - parts: [{class: "D"}, {class: "R", on_net: 'Net-\(D(1|3|7)-A\)'}]
-    reason: "Power-indicator LEDs D1, D2, D3, D7 and their series resistors R24, R25, R27: LED current and resistor power are PWR-08 (brd-01 step 8); the current is a load in PWR-02 (step 3)."
+    reason: "Buck inductors L5-L7: ripple, peak current against saturation and fold-back are PWR-03 (brd-01 step 4); their DC resistance enters the load-regulation of the bucks there; their I^2 R is already in the dissipation table of PWR-10 (models/dissipation.py)."
   - parts: [{class: "R", on_net: 'Net-\(U23-(EN|PG)\)'}]
-    reason: "U23 enable and power-good pull-ups R308 and R104 to 3V8: they set the enable and release order of U23, U25 and the supervisors, evaluated in brd-03 (power sequencing); no rail-voltage content."
-  - parts: [{class: "R", on_net: '/mixer/5VF'}]
-    reason: "U29 (ADL5802) VSET resistor R49 and IF-output bias resistors R51-R54 behind FB13: the DC current they carry is part of the U29 load, summed in PWR-02 (brd-01 step 3), where the datasheet's quiescent-current definition is checked against them; they are not in the 0.22 to 0.30 A used for the FB13 drop here."
-  - parts: [{ref: "CON1|J2"}]
-    reason: "SD-card socket CON1 and the J2 header on 3V3D: external load allowance, summed in PWR-02 (brd-01 step 3); the J2 allowance needs the user."
+    reason: "U23 enable and power-good pull-ups R308 and R104 to 3V8: they set the enable and release order of U23, U25 and the supervisors, evaluated in brd-03 (power sequencing); their held-low current is in the 3V8 load sum (PWR-02), their power in the dissipation table (PWR-10); no rail-voltage content."
 
 rows:
   # ========================================================================== 11 Power Rails
@@ -973,4 +963,384 @@ rows:
     limit: {lo: {value: 2.7, sheet: winbond-w25q128jv-datasheet, page: 61}, hi: {value: 3.6, sheet: winbond-w25q128jv-datasheet, page: 61}, type: band, kind: "operating range (3.0..3.6 V for 133 MHz)"}
     margin: {data: "sim/survey.json#rows.pin_3v3d_u40_vcc.margin"}
     unit: V
+    digits: 3
+
+  # ========================================================================== PWR-02: load current per rail and at 12 V
+  - id: load_12v
+    answers: [PWR-02]
+    what: "Load current of the 12 V input (U17-U19 and U21 inputs, LED D3): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/power/12V]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_12v.typ"}
+      worst: {data: "sim/survey.json#rows.load_12v.worst"}
+      corner: {data: "sim/survey.json#rows.load_12v.corner"}
+    limit: {data: "sim/survey.json#rows.load_12v.limit", type: max, kind: "REQ-06 goal: 12 V current at most 3 A (spec/targets.yaml supply_current_goal_a)"}
+    out_of_range: "the sum holds the QPA9501 current at 24.4 dBm, which no datasheet gives (assumption A-PA, scaled from the 22 dBm sheet value), and the J2 and SD allowances (A-J2, A-SD)"
+    finding: P12
+    unit: A
+    digits: 3
+
+  - id: load_1v0
+    answers: [PWR-02]
+    what: "Load current of the 1.0 V rail (FPGA core): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/1V0]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_1v0.typ"}
+      worst: {data: "sim/survey.json#rows.load_1v0.worst"}
+      corner: {data: "sim/survey.json#rows.load_1v0.corner"}
+    limit: {data: "sim/survey.json#rows.load_1v0.limit", type: max, kind: "rated output current of U17 (LMR51420, 2 A, TI SLUSEF6C p4)"}
+    unit: A
+    digits: 3
+
+  - id: load_3v8
+    answers: [PWR-02]
+    what: "Load current of the 3.8 V rail (five LDOs, supervisors, LED D1): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/3V8]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_3v8.typ"}
+      worst: {data: "sim/survey.json#rows.load_3v8.worst"}
+      corner: {data: "sim/survey.json#rows.load_3v8.corner"}
+    limit: {data: "sim/survey.json#rows.load_3v8.limit", type: max, kind: "rated output current of U18 (LMR51420, 2 A, TI SLUSEF6C p4)"}
+    out_of_range: "the sum holds the J2 allowance and the SD card current, which no datasheet gives (assumptions A-J2, A-SD); the user sets them"
+    finding: P13
+    unit: A
+    digits: 3
+
+  - id: load_5v6
+    answers: [PWR-02]
+    what: "Load current of the 5.6 V rail (U22, LED D7): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/power/5V6]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_5v6.typ"}
+      worst: {data: "sim/survey.json#rows.load_5v6.worst"}
+      corner: {data: "sim/survey.json#rows.load_5v6.corner"}
+    limit: {data: "sim/survey.json#rows.load_5v6.limit", type: max, kind: "rated output current of U19 (LMR51420, 2 A, TI SLUSEF6C p4)"}
+    out_of_range: "the sum holds the QPA9501 current at 24.4 dBm, which no datasheet gives (assumption A-PA, scaled from the 22 dBm sheet value)"
+    finding: P12
+    unit: A
+    digits: 3
+
+  - id: load_10v
+    answers: [PWR-02]
+    what: "Load current of the 10 V rail (U7): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/10V]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_10v.typ"}
+      worst: {data: "sim/survey.json#rows.load_10v.worst"}
+      corner: {data: "sim/survey.json#rows.load_10v.corner"}
+    limit: {data: "sim/survey.json#rows.load_10v.limit", type: max, kind: "rated output current of U21 (TPS7A4901, 150 mA, TI SBVS121E p5)"}
+    unit: A
+    digits: 3
+
+  - id: load_5v
+    answers: [PWR-02]
+    what: "Load current of the 5 V rail (mixer, PA, PLL charge pump): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/5V]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_5v.typ"}
+      worst: {data: "sim/survey.json#rows.load_5v.worst"}
+      corner: {data: "sim/survey.json#rows.load_5v.corner"}
+    limit: {data: "sim/survey.json#rows.load_5v.limit", type: max, kind: "rated output current of U22 (LD39200, 2 A, ST p1)"}
+    out_of_range: "the sum holds the QPA9501 current at 24.4 dBm, which no datasheet gives (assumption A-PA, scaled from the 22 dBm sheet value)"
+    finding: P12
+    unit: A
+    digits: 3
+
+  - id: load_1v8
+    answers: [PWR-02]
+    what: "Load current of the 1.8 V rail (FPGA VCCAUX and VCCADC): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/1V8]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_1v8.typ"}
+      worst: {data: "sim/survey.json#rows.load_1v8.worst"}
+      corner: {data: "sim/survey.json#rows.load_1v8.corner"}
+    limit: {data: "sim/survey.json#rows.load_1v8.limit", type: max, kind: "rated output current of U23 (LD39200, 2 A, ST p1)"}
+    unit: A
+    digits: 3
+
+  - id: load_3v3a
+    answers: [PWR-02]
+    what: "Load current of the 3.3 V analog rail (PLL, op-amp): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/3V3A]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_3v3a.typ"}
+      worst: {data: "sim/survey.json#rows.load_3v3a.worst"}
+      corner: {data: "sim/survey.json#rows.load_3v3a.corner"}
+    limit: {data: "sim/survey.json#rows.load_3v3a.limit", type: max, kind: "rated output current of U24 (LD39200, 2 A, ST p1)"}
+    unit: A
+    digits: 3
+
+  - id: load_3v3d
+    answers: [PWR-02]
+    what: "Load current of the 3.3 V digital rail (FPGA I/O, ADC output, USB, memory, J2, SD): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/3V3D]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_3v3d.typ"}
+      worst: {data: "sim/survey.json#rows.load_3v3d.worst"}
+      corner: {data: "sim/survey.json#rows.load_3v3d.corner"}
+    limit: {data: "sim/survey.json#rows.load_3v3d.limit", type: max, kind: "rated output current of U25 (LD39200, 2 A, ST p1)"}
+    out_of_range: "the sum holds the J2 allowance and the SD card current, which no datasheet gives (assumptions A-J2, A-SD); the user sets them"
+    finding: P13
+    unit: A
+    digits: 3
+
+  - id: load_3v0
+    answers: [PWR-02]
+    what: "Load current of the 3.0 V RF rail (two TRF37A73, VCO, two LNAs): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/3V0]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.load_3v0.worst"}
+      corner: {data: "sim/survey.json#rows.load_3v0.corner"}
+    limit: {data: "sim/survey.json#rows.load_3v0.limit", type: max, kind: "rated output current of U20 (LP5907, 250 mA, TI SNVS798Q p5)"}
+    unit: A
+    digits: 3
+
+  - id: load_adc_3v0
+    answers: [PWR-02]
+    what: "Load current of the 3.0 V ADC rail (LTC2292 VDD): every load row of models/loads.py and the regulators' inputs, typical and maximum"
+    kind: rail
+    also: {nets: [/fpga/adc/3V0]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_adc_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.load_adc_3v0.worst"}
+      corner: {data: "sim/survey.json#rows.load_adc_3v0.corner"}
+    limit: {data: "sim/survey.json#rows.load_adc_3v0.limit", type: max, kind: "rated output current of U39 (LP5907, 250 mA, TI SNVS798Q p5)"}
+    unit: A
+    digits: 3
+
+  - id: load_u14_pa
+    answers: [PWR-02]
+    what: "U14 (QPA9501) supply current at the required 24.4 dBm: the 22 dBm sheet value scaled by the TQP5525 ratio"
+    kind: part
+    also: {parts: [U14]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_u14_pa.typ"}
+      worst: {data: "sim/survey.json#rows.load_u14_pa.worst"}
+      corner: {data: "sim/survey.json#rows.load_u14_pa.corner"}
+    out_of_range: "the QPA9501 sheet stops at 22 dBm (0.520 A typ, 0.650 A max, p2); the current at 24.4 dBm is an assumption (A-PA)"
+    finding: P12
+    unit: A
+    digits: 3
+
+  - id: load_j2_sd
+    answers: [PWR-02]
+    what: "Header J2 (pins 13, 15) and SD-card socket CON1 on 3V3D: allowances, no datasheet load"
+    kind: part
+    parts: [CON1, J2]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_j2_sd.typ"}
+      worst: {data: "sim/survey.json#rows.load_j2_sd.worst"}
+      corner: {data: "sim/survey.json#rows.load_j2_sd.corner"}
+    out_of_range: "J2 allowance 0.100 A and SD card 0.200 A are assumptions the user has not set (A-J2, A-SD)"
+    finding: P13
+    unit: A
+    digits: 3
+
+  - id: load_leds
+    answers: [PWR-02]
+    what: "Indicator LEDs D1, D2, D3, D7 with their series resistors R24, R25, R27, R111: largest LED current"
+    kind: part
+    parts: [D1, D2, D3, D7, R24, R25, R27, R111]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_leds.typ"}
+      worst: {data: "sim/survey.json#rows.load_leds.worst"}
+      corner: {data: "sim/survey.json#rows.load_leds.corner"}
+    limit: {value: 25.0, sheet: kento-kt-0603-led-datasheet, page: 3, type: max, kind: "LED DC forward current rating (KT-0603R, 25 mA)"}
+    unit: mA
+    digits: 2
+
+  - id: load_pullups
+    answers: [PWR-02]
+    what: "Pull-ups, SENSE ties, strap and the ADC MODE divider on 3V3D and ADC 3V0 (R14, R20, R72, R73, R91, R93, R110, R112, R117, R118): static load"
+    kind: part
+    parts: [R14, R20, R72, R73, R91, R93, R110, R112, R117, R118]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_pullups.typ"}
+      worst: {data: "sim/survey.json#rows.load_pullups.worst"}
+      corner: {data: "sim/survey.json#rows.load_pullups.corner"}
+    unit: mA
+    digits: 2
+
+  - id: load_u29_bias
+    answers: [PWR-02]
+    what: "U29 (ADL5802) VSET resistor R49 and IF-output pull-ups R51-R54 behind FB13: DC current beside the quiescent current"
+    kind: part
+    parts: [R49, R51, R52, R53, R54]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.load_u29_bias.typ"}
+      worst: {data: "sim/survey.json#rows.load_u29_bias.worst"}
+      corner: {data: "sim/survey.json#rows.load_u29_bias.corner"}
+    unit: mA
+    digits: 2
+
+  # ========================================================================== PWR-10: dissipation per part, published for thermal
+  - id: dis_bucks
+    answers: [PWR-10]
+    what: "Converter loss of the buck regulators U17-U19 (efficiency curve less the board inductor)"
+    kind: part
+    also: {parts: [U17, U18, U19]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_bucks.typ"}
+      worst: {data: "sim/survey.json#rows.dis_bucks.worst"}
+      corner: {data: "sim/survey.json#rows.dis_bucks.corner"}
+    unit: W
+    digits: 3
+
+  - id: dis_ldos
+    answers: [PWR-10]
+    what: "Dissipation of the linear regulators U20-U25, U39: (Vin - Vout) Iout + Vin Iq"
+    kind: part
+    also: {parts: [U20, U21, U22, U23, U24, U25, U39]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_ldos.typ"}
+      worst: {data: "sim/survey.json#rows.dis_ldos.worst"}
+      corner: {data: "sim/survey.json#rows.dis_ldos.corner"}
+    unit: W
+    digits: 3
+
+  - id: dis_u14_pa
+    answers: [PWR-10]
+    what: "Dissipation of the power amplifier U14 (QPA9501): supply power less the RF power out"
+    kind: part
+    also: {parts: [U14]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_u14_pa.typ"}
+      worst: {data: "sim/survey.json#rows.dis_u14_pa.worst"}
+      corner: {data: "sim/survey.json#rows.dis_u14_pa.corner"}
+    out_of_range: "the PA current at 24.4 dBm is an assumption (A-PA); the RF output power taken out of the typical figure is the required 24.4 dBm at the PA output"
+    finding: P12
+    unit: W
+    digits: 3
+
+  - id: dis_u30_fpga
+    answers: [PWR-10]
+    what: "Dissipation of the FPGA U30 on 1V0, 1V8 and 3V3D at its rated 100 C junction"
+    kind: part
+    also: {parts: [U30]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_u30_fpga.typ"}
+      worst: {data: "sim/survey.json#rows.dis_u30_fpga.worst"}
+      corner: {data: "sim/survey.json#rows.dis_u30_fpga.corner"}
+    unit: W
+    digits: 3
+
+  - id: dis_u29_mixer
+    answers: [PWR-10]
+    what: "Dissipation of the mixer U29 (ADL5802)"
+    kind: part
+    also: {parts: [U29]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_u29_mixer.typ"}
+      worst: {data: "sim/survey.json#rows.dis_u29_mixer.worst"}
+      corner: {data: "sim/survey.json#rows.dis_u29_mixer.corner"}
+    unit: W
+    digits: 3
+
+  - id: dis_ics_other
+    answers: [PWR-10]
+    what: "Dissipation of the other ICs and the oscillator (PLL, ADC, USB, op-amps, clock, memory, RF amplifiers, supervisors)"
+    kind: part
+    also: {parts: [U1, U6, U7, U8, U9, U10, U11, U13, U16, U32, U33, U40, U45, U50, U51, Y2]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_ics_other.typ"}
+      worst: {data: "sim/survey.json#rows.dis_ics_other.worst"}
+      corner: {data: "sim/survey.json#rows.dis_ics_other.corner"}
+    unit: W
+    digits: 3
+
+  - id: dis_beads
+    answers: [PWR-10]
+    what: "I^2 R of the series beads FB1-FB8 and FB11-FB14"
+    kind: part
+    also: {parts: [FB1, FB2, FB3, FB4, FB5, FB6, FB7, FB8, FB11, FB12, FB13, FB14]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_beads.typ"}
+      worst: {data: "sim/survey.json#rows.dis_beads.worst"}
+      corner: {data: "sim/survey.json#rows.dis_beads.corner"}
+    unit: W
+    digits: 3
+
+  - id: dis_chokes
+    answers: [PWR-10]
+    what: "I^2 R of the RF bias chokes L1-L4 in the supply paths of U9, U13, U11, U16"
+    kind: part
+    parts: [L1, L2, L3, L4]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_chokes.typ"}
+      worst: {data: "sim/survey.json#rows.dis_chokes.worst"}
+      corner: {data: "sim/survey.json#rows.dis_chokes.corner"}
+    unit: W
+    digits: 3
+
+  - id: dis_passives
+    answers: [PWR-10]
+    what: "Indicator LEDs and the resistors that bias, pull or divide (LED D3 with R25 is the largest)"
+    kind: part
+    also: {parts: [D1, D2, D3, D7, R24, R25, R27, R111, R14, R112, R117, R118, R72, R73, R91]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.dis_passives.typ"}
+      worst: {data: "sim/survey.json#rows.dis_passives.worst"}
+      corner: {data: "sim/survey.json#rows.dis_passives.corner"}
+    unit: W
     digits: 3
