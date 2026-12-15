@@ -135,8 +135,8 @@ Steps 0–3 run **interactively with the user** on a dedicated `reset` branch so
 | **0** | Join parts fork, close `parts` & `rf-review`, land clean base | Interactive (`friday/analysis` → `falcon_development`) | `par-20`, `par-21`, `par-22` accepted; single PR merged into `falcon_development`; tag `pre-reset-2026-12-14`; `PLAN.md` replaced; `board_quantity: 4` |
 | **1** | Repo clean-up, Pillar 2 reorg, Pillar 1 polish | Interactive (`reset`, 1 commit per move) | Target layout live with empty domain folders; `parts`, `cardkit`, architecture & doc-path tests all green; Docker `xelatex` built |
 | **2** | Prototype vertical slice (`analysis/power/` rail voltage + P10) | Interactive (`reset`, **2 user gates**) | Gate A (breadth cards) & Gate B (P10 deep-dive card) accepted; `tools/analyze.py` & `docs/analysis-rubric.md` locked; `<60 s` check proven |
-| **3** | Settle rules & live docs; merge `reset` | Interactive (`reset` → `falcon_development`) | `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json`, `analysis/README.md`, `STATUS.md`, `PLAN.md` match prototype; `reset` merged |
-| **4** | **Breadth** (Friday goal `analysis-breadth`) | Friday (10 standalone domains + `system`) | Every part, rail, net & interface auditable; placeholders converged; independent rubric audit done; ranked Depth Backlog accepted; `archive/` deleted |
+| **3** | Hardening, settle rules & live docs; merge `reset` | Interactive (`reset` → `falcon_development`) | Step 2 audit-prevention guards landed, `verifier` calibrated, `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json`, `analysis/README.md`, `STATUS.md`, `PLAN.md` match prototype; `reset` merged |
+| **4** | **Breadth** (Friday goal `analysis-breadth`) | Friday (10 standalone domains + `system`) | Every domain audited per-directive against `docs/analysis-rubric.md`; placeholders converged; cross-domain consistency & ranked Depth Backlog accepted; `archive/` deleted |
 | **5** | **Depth** (Friday goal `analysis-depth`) | Friday (scoped to user-selected backlog) | Targeted evidence decks, `docs/firmware-requirements.md`, and Schematic Change List #1 accepted |
 | **6** | **Changes → Re-check → Build** | Friday + KiCad GUI | Approved schematic edits applied (`changes`) → `analyze.py --all` green → single outline resize & layout pass, post-layout checks, ordering BOMs, 2-RX fab package (`build`) |
 
@@ -196,19 +196,27 @@ Subject: **rail voltage at every supply pin** in `analysis/power/` — small, co
 
 *Explicitly out of scope for Step 2:* the rest of `power/`, `thermal/`, and every other domain.
 
-### Step 3: Settle Rules & Live Docs; Merge `reset`
+### Step 3: Audit-Prevention Hardening, Settle Rules & Live Docs; Merge `reset`
 
-- [ ] Update `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json` (remove legacy `analysis/NN_name/writeup.md` rule and require `pytest` + `./run tools/analyze.py --check` as the mandatory rule-enforcement gate for Step 4–5 directives), `analysis/README.md`, `STATUS.md`, and this `PLAN.md` to match what the prototype locked.
-- [ ] Run full live-doc path check (`tests/test_docs_paths.py`) and read-through; merge `reset` into `falcon_development`.
+- [ ] **Automated defect-prevention guards (from Step 2 audit lessons):**
+  - **Default transient settling & `uic` guard (`analysis/_shared/sim/spice/runner.py`):** Make `run_ngspice_tran(...)` enforce steady-state settling (`drift_ratio < 0.02`) and reject `uic` by default unless `startup_transient=True` is explicitly set.
+  - **SPICE-vs-KiCad topology & MPN check (`analysis/_shared/netlist.py`):** Add a netlist connectivity & MPN/footprint verification helper so every committed `.cir`/`.asc` test asserts exact pin-net topology and fitted MPN/package suffix (e.g. `LMR51420YFDDCR` 1.1 MHz, `LD39200` DFN8 `40 °C/W`, `C96` across `R43`) directly against live `kicad/`.
+  - **Cardkit anti-drift checks (`tools/cardkit/schema.py`):** Warn/error if a card spans multiple distinct finding IDs without `row_next_steps:`, or if a `kind: deep_dive` card's finding ID is missing from `proposed_changes:`.
+  - **Datasheet source-fidelity check:** Add an automated check (under `tools/` or `tests/`) verifying that numeric constants in `analysis/_shared/parts/` appear verbatim (or via stated unit conversion) on their cited local PDF pages in `datasheets/files/`.
+  - **CLI smoke & repo-guard checks (`tools/analyze.py`):** Exercise `--show` during `--check`, require a `--set` smoke test in each domain's `tests/`, and run repo-wide guard tests (`tests/test_architecture.py`, `tests/test_docs_paths.py`, `tests/test_manual.py`) as part of the mandatory directive gate.
+  - **Step 5 backlog metadata (`spec/findings.yaml`):** Extend the schema & `tests/test_findings.py` with optional ranking fields (`reversible_after_order`, `blocked_by`, `fix_cost`) so `brd-01`..`brd-10` populate them incrementally.
+- [ ] **Two-part `verifier` protocol & seeded-defect calibration:** Lock a two-part independent `verifier` workflow in `.claude/friday.json` and `docs/analysis-rubric.md` — (1) rubric checklist pass, plus (2) adversarial physics spot-check of the 3–5 highest-risk rows/circuits directly against `kicad/` netlist, raw PDF datasheet pages, and characteristic time/frequency scales before trusting prose. Calibrate once on a temporary scratch copy of `analysis/power/` with 2–3 planted defects (e.g. dropped bead, abs-max swapped for rec-max, unsettled transient) to confirm detection without hints.
+- [ ] **Settle live docs & rules:** Update `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json` (remove legacy `analysis/NN_name/writeup.md` rule; require `pytest` + `./run tools/analyze.py --check --strict-numbers` + per-directive `verifier` audit as mandatory gates for Step 4–5 directives), `analysis/README.md`, `STATUS.md`, and this `PLAN.md` to match what the prototype locked.
+- [ ] Run full live-doc path check (`tests/test_docs_paths.py`), full `pytest` suite, and read-through; merge `reset` into `falcon_development`.
 
 ### Step 4: Breadth Goal (Friday goal `analysis-breadth`)
 
-One self-contained Friday directive per domain, one mid-tier agent each. `power` and `thermal` run first to replace their placeholders; `brd-03` through `brd-10` run **in parallel**.
+One self-contained Friday directive per domain, one mid-tier agent each, **each gated by its own independent read-only `verifier` audit against `docs/analysis-rubric.md` before being marked `done`** (plus `--breadth-only` enforcement). `brd-01` (`power`) and `brd-02` (`thermal`) run and pass audit first so downstream domains inherit verified hand-overs; `brd-03` through `brd-10` then run **in parallel**.
 
 | Directive | Domain | Subject | Port Source (`archive/`) | Notes |
 |---|---|---|---|---|
-| `brd-01` | `power` | 12 V input, bucks, LDOs, rails, loads, passives | old `31_power` | Extends prototype; publishes 8 power hand-overs |
-| `brd-02` | `thermal` | Board heat, junction temps, full BOM rated-temp audit | old `31_power` | Runs once with FPGA 100 °C bound check; publishes `thermal.yaml` |
+| `brd-01` | `power` | 12 V input, bucks, LDOs, rails, loads, passives | old `31_power` | Extends prototype; publishes 8 power hand-overs; **audited before `brd-03..10`** |
+| `brd-02` | `thermal` | Board heat, junction temps, full BOM rated-temp audit | old `31_power` | Runs once with FPGA 100 °C bound check; publishes `thermal.yaml`; **audited before `brd-03..10`** |
 | `brd-03` | `sequencing` | Power-up, power-down, 12 V removal, supervisors, cross-rail pins | old `32_sequencing` | Strips 1-RX files; consumes `power`, `thermal`, `supply_noise` hand-overs |
 | `brd-04` | `rf_chain` | VCO→PA→TX, LO→mixer, RX1/RX2 LNA/balun/mixer & bias | old `33_rf_chain` | Publishes TX, front-end, leakage & mixer-IF hand-overs |
 | `brd-05` | `if_adc` | Mixer→IF amp→LTC2292 ADC→decimator response, noise, overload | old `34_if_adc` | Publishes IF gain & mixer-chain NF hand-overs |
@@ -217,14 +225,14 @@ One self-contained Friday directive per domain, one mid-tier agent each. `power`
 | `brd-08` | `clocks` | 40 MHz TCXO, U6 buffer, ADF4158 PLL loop (20 vs 40 MHz PFD), phase noise, chirp | — (`ana-06` notes) | **New** |
 | `brd-09` | `digital_io` | FPGA banks/VCCO, config/JTAG, USB FT2232H 20–32 MB/s, SD, SPI/enables | — (`ana-07` scope) | **New** |
 | `brd-10` | `spurs` | All clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (11.6 GHz) | — (`ana-08` scope) | **New** |
-| `brd-11` | `system` | Convergence pass replacing all placeholders (`./run tools/analyze.py --check --no-placeholders`); REQ-01..11 compliance table; refreshed `docs/board-parameters.md`; **independent check of all 10 domains against `docs/analysis-rubric.md`**; ranked Depth Backlog; live-doc read-through | old `30_requirements` | **`Accept: user`** |
+| `brd-11` | `system` | Convergence pass replacing all placeholders (`./run tools/analyze.py --check --no-placeholders`); REQ-01..11 compliance table; refreshed `docs/board-parameters.md`; **cross-domain consistency audit across all 10 domains**; ranked Depth Backlog (using `spec/findings.yaml` ranking metadata); live-doc read-through | old `30_requirements` | **`Accept: user`** |
 
 - [ ] **Post-`brd-11` close-out:** Delete `archive/` and retire legacy report/scaffold tools (`tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`, `tools/analysis_index.py`, `tools/new_analysis.py`, `tools/cardkit/examples/`).
 
 ### Step 5: Depth Goal (Friday goal `analysis-depth`)
 
 - [ ] User selects high-priority flagged items from `brd-11`'s ranked Depth Backlog.
-- [ ] Plan directives (`dep-01`..`dep-N`) — each builds new deep-dive models on top of its breadth domain under `analysis/<domain>/deep/<topic>/`, adds `kind: deep_dive` cards with evaluated fix options (none applied), and verifies against an independent physics calculation and external anchor.
+- [ ] Plan directives (`dep-01`..`dep-N`) — each builds new deep-dive models on top of its breadth domain under `analysis/<domain>/deep/<topic>/`, adds `kind: deep_dive` cards with evaluated fix options (none applied), verifies against an independent physics calculation and external anchor, and passes its own per-directive two-part `verifier` audit.
 - [ ] Final directive (`Accept: user`): Design Review, updated `docs/firmware-requirements.md`, and prioritized **Schematic Change List #1**.
 
 ### Step 6: Changes → Re-Check → Build
@@ -244,6 +252,7 @@ One self-contained Friday directive per domain, one mid-tier agent each. `power`
 - **Two-layer simulation architecture:** `analysis/_shared/sim/` holds only shared, engine-organized building blocks (`cache.py` for SPICE/RF/EM hashing, `spice/` with regime-specific libraries `regulators_dc.lib` / future `regulators_seq.lib` / `regulators_ac.lib` + runner + vendor model index, and `rf/` for future Touchstone & openEMS stackup helpers). Each domain owns focused block testbenches under `sim/` or `deep/<topic>/` (never one monolithic full-board SPICE deck) and lists only the exact shared sim files it consumes in `freshness.yaml` to avoid cross-domain staleness cascades.
 - Parts decks 13 and 14 move to `parts/reports/{decisions,availability}/`, keep `tools/build_report.py` and `docs/design-review-decks.md`, and deck 13 snapshots its static inputs (including the 1-RX appendix). `19_schematic_changes` is archived (`docs/board-changes.md` is the record).
 - Deck template tracked at `tools/templates/CPSL@Duke_Template.pptx`; `reports/temp/` moved to `reports/archive/temp/`; `runs/` kept except `runs/fnd-01/fw/` and `runs/fnd-06/scratch/`; **4 boards**.
+- **Per-directive two-part audit:** Every Step 4 (`brd-01`..`brd-10`) and Step 5 (`dep-01`..`dep-N`) directive passes its own independent read-only `verifier` audit (rubric checklist + adversarial physics spot-check against live `kicad/` netlist, raw PDF pages, and characteristic time/frequency scales) before being marked `done`; `brd-01` and `brd-02` pass audit before `brd-03`..`brd-10` fan out, and `brd-11` performs the cross-domain consistency audit.
 - Merged parts/rf-review/analysis stack lands in `falcon_development` via one PR; Steps 1–3 run on branch `reset`.
 
 ---

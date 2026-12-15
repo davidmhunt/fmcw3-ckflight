@@ -1,8 +1,10 @@
 # Engineering Analysis Review Rubric (`docs/analysis-rubric.md`)
 
 **Locked at Step 2 (`analysis/power/` prototype).** Every breadth domain (`brd-01`..`brd-11`) and every
-deep dive (`dep-01`..`dep-N`) is audited against this rubric by an independent read-only `verifier`
-before acceptance.
+deep dive (`dep-01`..`dep-N`) is audited **per directive** (before being marked `done`) by an independent
+read-only `verifier` running two passes:
+1. **Rubric checklist pass** (Sections 1–3 below), and
+2. **Adversarial physics spot-check** — before trusting the author's prose, select the 3–5 highest-risk rows or circuits and independently verify them directly against the live `kicad/` netlist (pin connectivity & fitted MPN/footprint), raw local PDF datasheet pages (`datasheets/files/`), and characteristic time/frequency scales (`τ`, `f_sw`, active signal bands).
 
 ---
 
