@@ -232,7 +232,7 @@ As each `brd-*` domain lands, clean or migrate any legacy `{data: analysis/NN_..
 | Wave | Directive | Domain | Subject | Port Source (`archive/`) | Notes |
 |---|---|---|---|---|---|
 | 1 | `brd-01` | `power` | 12 V input, bucks, LDOs, rails, loads, passives | old `31_power` | Extends prototype; non-placeholder (Option A); publishes all `power.yaml` hand-overs (Appendix A) |
-| 1 | `brd-07` | `layout` | 2-RX RF trace impedance, ERC/DRC triage, datasheet layout screen | old `18_impedance`, `lay-01..03` | Publishes `layout.yaml` (RF line/via loss, Z0, ε_eff, 12 V trace L); hashes `kicad/fmcw3.kicad_pcb` |
+| 1 | `brd-07` | `layout` | 2-RX RF trace impedance, ERC/DRC triage, datasheet layout screen | old `18_impedance`, `lay-01..03` | Uses §7 `JLC06161H-3313` baseline stackup (`docs/references/jlc-impedance-2026-12-02.md`); publishes `layout.yaml` (RF line/via loss, Z0, ε_eff, 12 V trace L); hashes `kicad/fmcw3.kicad_pcb` |
 | 2 | `brd-02` | `thermal` | Board heat, junction temps, full BOM rated-temp audit | old `31_power` | **Address §7 Housing & airflow first** (or run declared `h=10/20` baseline); asserts FPGA `Tj <= 100 °C` & BOM ratings; publishes `thermal.yaml` |
 | 2 | `brd-08` | `clocks` | 40 MHz TCXO, U6 buffer, ADF4158 PLL loop (20 vs 40 MHz PFD), intrinsic phase noise, chirp | — (`ana-06` notes) | **New**; check §7 PLL PFD decision; creates `spec/chirp.yaml`; hashes `spec/firmware/`; publishes `clocks.yaml` (supply-spur folding stays in `supply_noise`) |
 | 2 | `brd-09` | `digital_io` | FPGA banks/VCCO, config/JTAG, USB FT2232H 20–32 MB/s, SD, SPI/enables | — (`ana-07` scope) | **New**; cross-checks `docs/firmware-asbuilt.md` pin/bank table; publishes `digital_io.yaml` summary |
@@ -288,12 +288,13 @@ As each `brd-*` domain lands, clean or migrate any legacy `{data: analysis/NN_..
 
 | Status | Decision | Needed By | Declared Breadth Baseline / Fallback |
 |---|---|---|---|
+| [ ] | **Controlled-impedance stackup:** sets RF trace `Z0`, `ε_eff`, and line loss feeding `rf_chain` and `supply_noise`. | **Before `brd-07` (`layout`, Wave 1)** | **`JLC06161H-3313`** (JLCPCB 6-layer 1.6 mm: 1 oz outer / 0.5 oz inner, L1–L2 / L5–L6 prepreg 3313 `0.0994 mm`, `ε_r = 4.1`; `docs/references/jlc-impedance-2026-12-02.md`); `brd-07` flags mismatch vs. `kicad/fmcw3.kicad_pcb`'s hand-entered upstream stackup until Step 6 `build`. |
 | [ ] | **Housing & airflow:** sets every part's local temperature and cooling feasibility. | **Before `brd-02` (`thermal`)** | Open-bench still air (`h = 10 W/m²·K`) primary + vented/forced (`h = 20 W/m²·K`) sensitivity in `analysis/_shared/corners.yaml` so `brd-02` does not block Wave 3–4 if final enclosure is still TBD. |
 | [ ] | **PLL PFD frequency:** 20 MHz "for now" while upstream firmware programs 40 MHz (above ADF4158's 32 MHz limit). | **Before `brd-08` (`clocks`)** | Evaluate both 20 MHz (compliant) and 40 MHz (as-built firmware gap) cases; lock final choice in `docs/firmware-requirements.md`. |
 | [ ] | **Placeholders in the link budget:** TX-to-RX isolation (40 dB), antenna gain & VSWR, target RCS/range, chirp duration, spur limit, channel phase-match requirement. | **Before `brd-11` (`system`) / Step 5** | Use current `spec/targets.yaml` & `spec/firmware/firmware_chirp_registers.csv` (and `spec/chirp.yaml` once created by `brd-08`) tagged as planning assumptions until finalized. |
 | [ ] | **Regulatory position:** 5.60–5.90 GHz at 24.4 dBm extends outside the 5.725–5.875 GHz ISM band (`spec/regulatory.md`). | **Before `brd-11` (`system`) / Step 5** | Report compliance against both REQ-01 (`5.60–5.90 GHz`) and ISM (`5.725–5.875 GHz`) limits. |
 | [ ] | **TX power:** 23.6 dBm typical vs. 24.4 dBm required (finding R16) — accept or adjust pad/gain? | **At `brd-11` / Step 5 Design Review** | Flag against 24.4 dBm REQ-04; evaluate pad/gain options in Depth if selected. |
-| [ ] | **Physical & order choices:** antennas, RF u.FL tap placement & rail isolation option (a/b/c) from `brd-12`, TX 11.6 GHz harmonic filter footprint, controlled-impedance stackup, GPLv3 licence comfort. | **Before Step 6 (`changes` / `build`)** | Keep as-built schematic footprints during Breadth/Depth; apply chosen additions in Change Pass 1 (`changes`) and `build`. |
+| [ ] | **Physical & order choices:** antennas, RF u.FL tap placement & rail isolation option (a/b/c) from `brd-12`, TX 11.6 GHz harmonic filter footprint, GPLv3 licence comfort. | **Before Step 6 (`changes` / `build`)** | Keep as-built schematic footprints during Breadth/Depth; apply chosen additions in Change Pass 1 (`changes`) and `build`. |
 
 ---
 
@@ -327,7 +328,7 @@ The 10 physics domains publish their cross-domain outputs and `REQ-01..11` / boa
 
 | Hand-over | Owner File | Form | Consumed By |
 |---|---|---|---|
-| Rail voltage at each pin (typ/min/max per case, bead drop, limits) | `power.yaml` | table `(rail, part)` | `rf_chain`, `if_adc`, `supply_noise`, `bringup`, `system` |
+| Rail voltage at each pin (typ/min/max per case, bead drop, limits) | `power.yaml` | table `(rail, part)` | `clocks`, `digital_io`, `rf_chain`, `if_adc`, `supply_noise`, `bringup`, `system` |
 | Rail set point by case | `power.yaml` | table `(rail, case)` | `sequencing`, `if_adc`, `supply_noise`, `bringup`, `system` |
 | LDO headroom margins by regulator & case | `power.yaml` | table `(regulator, case)` | `supply_noise`, `system` |
 | Rail load current | `power.yaml` | table | `sequencing`, `supply_noise`, `bringup`, `system` |
