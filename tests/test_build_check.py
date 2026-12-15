@@ -1,6 +1,6 @@
 """tools/build_report.py --check writes no tracked file (PLAN.md Rule 11).
 
-Tests --check on synthetic tmp_path analyses (both review.yaml/deckkit and figures.py-generated
+Tests --check on synthetic tmp_path analyses (figures.py-generated
 deck.yaml) and read-only on the two Pillar 2 parts decks (parts/reports/{decisions,availability}),
 verifying that tracked files are never mutated and stale decks are detected and restored cleanly.
 """

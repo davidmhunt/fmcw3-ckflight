@@ -120,7 +120,7 @@ def test_rule1_domains_stand_alone():
 
 def test_rule1_tools_never_import_analysis_domains():
     violations: list[str] = []
-    # Literal references to analysis/<domain>/ (excluding _shared and new_analysis scaffold templates)
+    # Literal references to analysis/<domain>/ (excluding _shared)
     analysis_ref_re = re.compile(r"analysis/([a-z0-9_]+)/")
     for py in _iter_py(TOOLS):
         tree = ast.parse(py.read_text(), filename=str(py))
@@ -128,8 +128,6 @@ def test_rule1_tools_never_import_analysis_domains():
             parts = mod.split(".")
             if parts[0] == "analysis" and (len(parts) < 2 or parts[1] != "_shared"):
                 violations.append(f"{py.relative_to(ROOT)}: imports {mod}")
-        if py.name == "new_analysis.py":
-            continue
         for lit in _ast_string_literals(tree):
             for m in analysis_ref_re.finditer(lit):
                 target = m.group(1)

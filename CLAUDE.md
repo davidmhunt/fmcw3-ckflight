@@ -3,8 +3,7 @@
 Fork of `ckflight/FMCW3-Kicad`: a 6-layer, Artix-7 (XC7A100T, U30, per
 `docs/surveys/upstream-survey.md`), 5.8 GHz FMCW radar board. `production/` is the as-ordered
 XC7A35T build, not the current design.
-Used as a submodule of the Falcon parent repo (under `hardware/`); directive ids like
-hw-17..19 in `README.md` refer to that parent repo, not to `docs/directives/` here.
+Used as a submodule of the Falcon parent repo (under `hardware/`).
 Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPLv3 (`LICENSE`).
 
 ## Tools
@@ -12,7 +11,7 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   open `kicad/fmcw3.kicad_pcb`.
 - Run commands through the wrapper: `./run <cmd...>` (Docker image `fmcw3-tools` if available,
   else native); `./run --docker ...` / `./run --native ...` force one. Tests:
-  `./run uv run pytest tests -q`.
+  `./run uv run pytest -q`.
 - Checks: `./run checks/run_checks.sh` (ERC + DRC on `kicad/` against `checks/baseline.json`);
   `./run checks/run_checks.sh --record` re-records the baseline and reports (use `--native`;
   Docker ERC has extra library-config warnings, see `checks/README.md`).
@@ -28,9 +27,10 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   `./run tools/build_report.py parts/reports/{decisions,availability} [--targets NAME] [--check]`
   builds gitignored `reports/parts/{decisions,availability}.{pdf,pptx,_ppt.pdf}` (never commit built reports).
 - Tests: `./run uv run pytest -q` (default excludes `@pytest.mark.sim`; repo guards live in
-  `tests/test_{architecture,handover_and_analyze,docs_paths,manual,findings}.py`, co-located domain tests in
+  `tests/test_{architecture,handover_and_analyze,docs_paths,manual,findings,evaluations,status}.py`, co-located domain tests in
   `analysis/<domain>/tests/`). Target sets: `spec/targets.yaml` (`tools/targets.py`), limits `spec/limits.yaml`
-  (`tools/limits.py`), findings register `spec/findings.yaml` (`tools/render_findings.py`).
+  (`tools/limits.py`), findings register `spec/findings.yaml` (`tools/render_findings.py`), live status block
+  `STATUS.md` (`tools/render_status.py`).
 - Parallel lanes for the breadth waves: `./run --native uv run python tools/lane.py {new,status,check,sync,land,clean,drop}`
   (worktrees in `.lanes/<id>`; rules in `PLAN.md` §5 Step 4 "Lanes", commands in `MANUAL.md` §10).
 - Planned evaluations: `spec/evaluations.yaml` is the one register (ids like `PWR-07`; only the user adds, drops or rewords one).
@@ -77,9 +77,10 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   `tests/test_manual.py` enforces the coverage.
 
 ## Keep STATUS.md and PLAN.md current
-- `STATUS.md` is the cross-goal overview (where we are, waiting on the user, next, open decisions).
-  Update it, including its "As of" date, when a directive is accepted, blocked or landed, a goal
-  is approved, a listed decision is made, or an order is placed.
+- `STATUS.md` is the cross-goal overview (auto-generated live snapshot block + human-maintained
+  "Waiting on you"). Run `./run uv run python tools/render_status.py` whenever goals, directives,
+  domains, evaluations, or findings change (`tests/test_status.py` checks sync on non-lane branches),
+  and update its "As of" date and "Waiting on you" when a decision is made or an order is placed.
 - `PLAN.md` is the plan of record. Update it when scope, phases, order gates or board strategy
   change (a new goal or board, a decision that moves a gate), and tick its boxes as directives
   are accepted.
@@ -106,5 +107,5 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
 - `spec/`: board-level specs (`targets.yaml`, `limits.yaml`, `evaluations.yaml`, `findings.yaml`, `regulatory.md`, `firmware/`).
 - `parts/`: BOM groups (`parts.csv`), DigiKey/JLC/global availability checks, and operational decks (`parts/reports/{decisions,availability}/`).
 - `analysis/`, `reports/`, `datasheets/`, `docker/`: standalone Pillar 3 domains (`analysis/<domain>/`, `analysis/_shared/`), gitignored reports, datasheet manifest, Docker images; each has its own README.
-- `archive/`: temporary pre-reset porting reference (`archive/analysis/`, `archive/tests/`; never imported from `analysis/` or `tools/`; deleted at end of Step 4).
+- `archive/`: temporary pre-reset porting reference (`archive/{analysis,tests,tools}/`; never imported from `analysis/` or `tools/`; deleted at `brd-13`).
 - `runs/<id>/notes.md` (untracked): findings from measure-only steps.

@@ -27,13 +27,11 @@ parts decks pass.
    to a file that a domain's `freshness.yaml` names is followed by a rebuild and check of that domain.
 5. Tag the last commit before the deletion `pre-archive-removal`, the place to recover `archive/` from, beside
    `pre-reset-2026-12-14`. The tag stays local; the user pushes it at review.
-6. In one commit: `git rm -r archive/` (635 tracked files: 581 under `archive/analysis/`, 54 under `archive/tests/`),
-   and retire `tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`, `tools/analysis_index.py`,
-   `tools/new_analysis.py` and `tools/cardkit/examples/` (3 manifests), with `tests/test_deckkit.py`,
-   `tests/test_build_all.py` and the parts of kept files that use them: the `deckkit` import and status-word check in
-   `tests/test_coverage.py`, `test_fallback_analysis_is_not_in_build_all` in `tests/test_build_report.py`, the
-   `review.yaml`/`deckkit` branch and `build_all.py` mentions in `tools/build_report.py`, the example-manifest tests in
-   `tests/test_cardkit.py` (a kept test's fixture moves to `tests/fixtures/cardkit/`), and their `MANUAL.md` entries.
+6. In one commit: `git rm -r archive/` (642 tracked files: 581 under `archive/analysis/`, 56 under `archive/tests/`
+   including `test_deckkit.py` and `test_build_all.py`, and 5 retired tools under `archive/tools/`: `deckkit.py`,
+   `where.py`, `build_all.py`, `analysis_index.py`, `new_analysis.py`), and retire `tools/cardkit/examples/` (3
+   manifests) along with the example-manifest tests in `tests/test_cardkit.py` (a kept test's fixture moves to
+   `tests/fixtures/cardkit/`).
    Keep `tools/build_report.py`, `tools/deck_template.py` and the drawing helpers `parts/reports/` uses
    (`pictures.py`, `board_geom.py`, `board_locator.py`, `sch_geom.py`, `project.py`).
 7. Add to `tests/test_architecture.py` a guard: no tracked file outside the history list of the Inventory matches the
@@ -61,7 +59,7 @@ Live files that refer to `archive/` or an old analysis, found on 2026-12-15, and
 | `parts/reports/decisions/decisions.yaml` | `archive/analysis/20_adc_2rx_apply` (fallback text) | cited at the tag; deck rebuilt (step 8) |
 | `parts/final_parts.csv` | `analysis` column names `01_parts`, `11_board_1rx`, `12_rail_loads`, `15_rx1_powerup` | cited at the tag; `parts/final_parts.py --check` passes |
 | `docs/design-review-decks.md` | `analysis/30_requirements` as the reference deck | `parts/reports/decisions` |
-| `MANUAL.md` | `archive/analysis/` commands (31, 16, 20, 30, 34, 18) and the retired tools | entries removed or pointed at `analysis/<domain>/`; history cited at the tag |
+| `MANUAL.md` | any remaining `archive/` notes (the 5 legacy tools and `archive/analysis/` examples were removed on 2026-12-15) | update `archive/` wording if needed; history cited at the tag |
 | `CLAUDE.md`, `.claude/friday.json`, `STATUS.md`, `analysis/README.md`, `docs/analysis-rubric.md` | `archive/` as a live folder | described as deleted, recoverable from `pre-archive-removal` |
 | `PLAN.md` | ticked Step 1-3 checklists, target layout, Rules 7-8 | layout and rules updated; the ticked checklists move to `docs/history/` (the user decides, see Review) |
 | `tests/test_deck_standard.py`, `test_availability_deck.py`, `test_par13_deck.py`, `test_par13_figures.py`, `test_cardkit.py` | docstrings and a skip on `13_parts_final`, `14_parts_availability`, `30_requirements`, `31_power` | pointed at `parts/reports/*`; the `31_power` test goes with the examples |
@@ -78,13 +76,13 @@ reference: `reports/archive/` (another folder; `.gitignore`, `reports/README.md`
 `tools/render_findings.py`) and the upstream tags `archive/<branch>` in `README.md`.
 
 ## Acceptance
-- `archive/` and the six retired tools are gone, and nothing tracked imports or runs them.
+- `archive/` (including `archive/tools/`) and `tools/cardkit/examples/` are gone, and nothing tracked imports or runs them.
 - The guard of step 7 passes, and fails on a planted `archive/` reference.
 - The full test suite passes, and both parts decks build in full without changing a tracked file.
 - Every domain still passes `tools/analyze.py --check --all --no-placeholders`.
 
 ## Review
-- Read the list of what goes: `archive/` (635 files), `tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`, `tools/analysis_index.py`, `tools/new_analysis.py`, `tools/cardkit/examples/`, `tests/test_deckkit.py`, `tests/test_build_all.py`. Recover any of it from tag `pre-archive-removal`; push the tag if you want it on the remote.
+- Read the list of what goes: `archive/` (642 files: `archive/analysis/`, `archive/tests/`, `archive/tools/`) and `tools/cardkit/examples/` (3 manifests). Recover any of it from tag `pre-archive-removal`; push the tag if you want it on the remote.
 - Check the history list of the Inventory, and whether the ticked Step 1-3 checklists of `PLAN.md` move to `docs/history/` or stay.
 - Check where the two filter candidates went, and that `docs/firmware-requirements.md` finds them.
 

@@ -17,3 +17,9 @@ They are kept as the record and are not edited, except for links that a move wou
 
 To bring a shelved goal back, `git mv` its file to `docs/goals/` and its directives (the files whose `Goal:` line names
 it) to `docs/directives/`, then run `friday check`.
+
+## Archived plans, audits and snapshots
+
+- [`PLAN-2026-12-13.md`](PLAN-2026-12-13.md): pre-reset plan superseded by `PLAN.md` (2026-12-14).
+- [`pre-reset-status-2026-12-14.md`](pre-reset-status-2026-12-14.md): pre-reset `STATUS.md` summary (`ana-01`..`ana-05` headlines and 2026-12-01..2026-12-08 decision log).
+- `analysis-audit-2026-12-08.md`, `analysis-audit-2026-12-12.md`: pre-reset analysis audit records.

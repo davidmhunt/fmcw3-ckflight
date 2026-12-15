@@ -1,9 +1,9 @@
 # Cardkit: the evidence-card report and deck
 
-`tools/cardkit/` renders one declarative manifest per analysis, `cards.yaml`, into four outputs: an HTML audit page, a PowerPoint
-deck (and its PDF), a Markdown report (and its PDF) and an audit JSON. It is the coming report format. The older flow
-(`review.yaml`, `writeup.md`, `deck.yaml`, `tools/deckkit.py`, `tools/build_report.py`) still builds the existing decks and is not
-changed by it; analyses move over one at a time (see section 9). The command reference is in `MANUAL.md` ("Evidence cards"); this
+`tools/cardkit/` renders one declarative manifest per Pillar 3 engineering analysis, `cards.yaml`, into four outputs: an HTML audit page, a PowerPoint
+deck (and its PDF), a Markdown report (and its PDF) and an audit JSON. Under `PLAN.md` Rule 10, every engineering analysis under `analysis/<domain>/`
+renders exclusively through `tools/cardkit/`; `tools/build_report.py` builds only the two Pillar 2 operational parts decks under
+`parts/reports/{decisions,availability}/`. The command reference is in `MANUAL.md`; this
 document is the specification. The tests are `tests/test_cardkit.py`.
 
 ## 1. Design goals

@@ -83,17 +83,6 @@ def test_repo_archive_set():
             assert br.is_archived(d) == (d.name in old), d.name
 
 
-def test_fallback_analysis_is_not_in_build_all(tmp_path):
-    import build_all
-    for name, extra in (("01_a", ""), ("02_b", "fallback: true\n")):
-        (tmp_path / name).mkdir()
-        (tmp_path / name / "deck.yaml").write_text(extra + "slides: []\n")
-    assert [d.name for d in build_all.find_analyses(tmp_path)] == ["01_a"]
-    root = Path(__file__).resolve().parent.parent / "analysis"
-    names = [d.name for d in build_all.find_analyses(root)]
-    assert "20_adc_2rx_apply" not in names and "12_rail_loads" not in names and "15_rx1_powerup" not in names
-
-
 def test_check_missing_figure(fixture, capsys):
     (fixture / "deck.yaml").write_text(DECK.replace("fig.png", "nope.png"))
     assert br.main([str(fixture), "--check"]) == 1

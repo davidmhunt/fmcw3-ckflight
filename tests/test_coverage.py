@@ -2,8 +2,7 @@
 
 Unit tests on a small hand-written netlist (tests/fixtures/coverage/mini.net): an item with no row, an item in two rows,
 a row naming what the netlist no longer has, each flag threshold, draft and strict modes, the computed status. Then every
-`analysis/*/coverage.yaml` is checked against the export of `kicad/` (the netlist path the analyses use), and the Survey
-section of a deck built by tools/deckkit.py is held to the design-review standard.
+`analysis/*/coverage.yaml` is checked against the export of `kicad/` (the netlist path the analyses use).
 """
 import copy
 import json
@@ -17,7 +16,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import coverage as C  # noqa: E402
-import deckkit  # noqa: E402
 
 NL = C.parse_netlist((ROOT / "tests" / "fixtures" / "coverage" / "mini.net").read_text())
 EVALS = ({"resp": "Response", "noise": "Noise"}, {"resp": [], "noise": []})
@@ -286,12 +284,13 @@ def test_a_minimum_reference_takes_the_words_of_its_wrong_side(adir):
                             uncertainty={"data": "sim/r.json#unc.big"})), "amp")
     assert (under.status, over.status, at.status) == ("Below reference minimum", "Above reference minimum", "At reference minimum")
     assert under.flags == ["worst case on the wrong side of the reference"] and not over.flagged
-    # the same words from deckkit's rule, for both kinds of reference and every side
-    for m, u, t in ((-2.0, None, "max"), (2.0, None, "max"), (0.3, 0.5, "max"), (-2.0, None, "min"), (2.0, 0.5, "min"),
-                    (-0.3, 0.5, "min")):
-        assert C.ref_status(m, u, t) == deckkit.ref_status(m, u, t)
-    assert deckkit.SEVERITY[deckkit.MIN_BELOW_REF] == deckkit.SEVERITY[deckkit.ABOVE_REF]
-    assert deckkit.SEVERITY[deckkit.MIN_ABOVE_REF] == deckkit.SEVERITY[deckkit.BELOW_REF]
+    # both kinds of reference and every side
+    assert C.ref_status(-2.0, None, "max") == C.ABOVE_REF
+    assert C.ref_status(2.0, None, "max") == C.BELOW_REF
+    assert C.ref_status(0.3, 0.5, "max") == C.AT_REF
+    assert C.ref_status(-2.0, None, "min") == C.MIN_BELOW_REF
+    assert C.ref_status(2.0, 0.5, "min") == C.MIN_ABOVE_REF
+    assert C.ref_status(-0.3, 0.5, "min") == C.MIN_AT_REF
 
 
 def test_a_margin_of_levels_in_dbm_is_printed_in_db(adir):
@@ -343,10 +342,10 @@ def test_strict_mode_requires_a_row_behind_every_evaluation(adir):
     assert any("'nope' is not a row" in e for e in run(adir, evals=evals).errors)
 
 
-def test_status_words_are_deckkits():
+def test_status_words_defined():
     for name in ("MEETS", "MARGINAL", "GAP", "NOTYET", "DECIDE", "INFO", "ABOVE_REF", "BELOW_REF", "AT_REF", "MIN_BELOW_REF",
                  "MIN_ABOVE_REF", "MIN_AT_REF"):
-        assert getattr(C, name) == getattr(deckkit, name)
+        assert isinstance(getattr(C, name), str) and getattr(C, name)
 
 
 def test_build_tables_and_facts(adir):
@@ -363,53 +362,6 @@ def test_build_tables_and_facts(adir):
 def test_the_schema_text_names_every_row_field():
     for k in C.ROW_KEYS:
         assert f"{k}:" in C.SCHEMA, k
-
-
-# ------------------------------------------------------------------------------------------------ the deck
-def test_the_survey_section_of_a_deck(adir, tmp_path):
-    import test_deck_standard as std
-    import test_deckkit as tdk
-    sv = run(adir)
-    review = copy.deepcopy(tdk.REVIEW)
-    review["evaluations"][0]["key"] = "resp"
-    review["evaluations"][1]["key"] = "noise"
-    for c in review["checks"]:
-        if c.get("method") == "cascade":
-            c["method"] = "resp"
-        elif c.get("method") == "supply":
-            c["method"] = "noise"
-    s = copy.deepcopy(sv.spec)
-    s["rows"][0]["result"]["worst"] = {"data": "sim/r.json#gain.lo"}
-    s["rows"][0]["limit"] = {"value": 16.0, "sheet": "adi-lt6232-datasheet", "page": 4, "type": "min", "kind": "absolute maximum"}
-    s["rows"][0]["deep_dive"] = "noise"
-    sv = run(adir, s)
-    assert sv.errors == [] and [r.id for r in sv.flagged] == ["amp"]
-    deck, b = deckkit.build_deck(review, deckkit.Facts(dict(tdk.FACTS), tdk.SRC), ROOT / "analysis" / "xx_synth", survey=sv)
-    assert std.survey_problems(deck) == []
-    p = tmp_path / "xx_synth" / "deck.yaml"
-    p.parent.mkdir()
-    p.write_text(yaml.safe_dump(deck, sort_keys=False))
-    for t in (std.test_opening_slides_and_backup, std.test_main_slides_read_as_a_review, std.test_survey_section,
-              std.test_method_references_point_into_the_methods_section):
-        t(p)
-    titles = [x["title"] for x in deck["slides"]]
-    first = deck["slides"][titles.index(std.SURVEY_FIRST)]
-    cells = {r[0]: r[1] for r in first["rows"]}
-    assert cells["Items"].startswith("8 parts and 3 nets") and "test pads (1)" in cells["Excluded"]
-    assert "simulated 3" in cells["By method"]
-    flags = next(x for x in deck["slides"] if x["title"].startswith(std.SURVEY_FLAGS))
-    assert flags["rows"][0][3].startswith("Method 2: Supply, slide ")
-    # a survey with an error does not build
-    bad = copy.deepcopy(s)
-    bad["rows"] = bad["rows"][:-1]
-    with pytest.raises(deckkit.DeckError, match="coverage.yaml"):
-        deckkit.build_deck(review, deckkit.Facts(dict(tdk.FACTS), tdk.SRC), ROOT / "analysis" / "xx_synth", survey=run(adir, bad))
-
-
-def test_a_draft_or_absent_coverage_leaves_the_deck_as_it_was(tmp_path):
-    assert deckkit.load_survey(tmp_path, deckkit.Facts({})) is None
-    (tmp_path / "coverage.yaml").write_text("survey: draft\nsubject: {parts: [{sheet: x}]}\n")
-    assert deckkit.load_survey(tmp_path, deckkit.Facts({})) is None
 
 
 # ------------------------------------------------------------------------------------------------ the analyses
