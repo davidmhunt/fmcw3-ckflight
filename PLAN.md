@@ -20,7 +20,7 @@ Review and rebuild the upstream FMCW3 board (`ckflight/FMCW3-Kicad`, 5.8 GHz FMC
 | **Fab & assembly** | KiCad 10; JLCPCB 6-layer fabrication and assembly; SMAs (`CONSMA003.062`) hand-soldered |
 | **Sourcing rule** | Buy from JLC stock or, where JLC is short, through JLC global sourcing from DigiKey stock ordered early. Replace a part only when neither has it or the design requires the change. |
 | **Core requirements** | Band **5.60–5.90 GHz** (REQ-01); IF **20 kHz–2 MHz** with 3 MHz stretch (REQ-02); **5 MSPS/ch** decimated / 8 MSPS stretch (REQ-03); TX **24.4 dBm** at SMA (REQ-04); ambient **0–70 °C** with -40–85 °C goal (REQ-05); **12 V ±5 %** (REQ-06); board outline may grow **10–20 mm** per non-SMA edge (REQ-07). Range, antennas, and chirp stay in the user's link budget. |
-| **Order gate** | Breadth and depth analyses accepted → schematic change pass applied → full analysis suite re-run green → outline resize & single 2-RX layout pass → post-layout layout/ERC/DRC checks → 2-RX fab package (new path, never `production/`) + all sourced parts in hand. |
+| **Order gate** | Breadth and depth analyses accepted → zero un-dispositioned non-closed findings (every finding with `status != "closed"` not resolved by Schematic Change List #1 explicitly marked `accept_risk`, `verify_on_bringup`, or `deferred_post_rev1`) → `docs/bringup-procedure.md` (staged first-power-up + `verify_on_bringup` checklist) & Schematic Change List #1 approved → schematic change pass applied → full analysis suite re-run green → outline resize & single 2-RX layout pass → post-layout layout/test-point/ERC/DRC checks → 2-RX fab package (new path, never `production/`) + all sourced parts in hand (external schedule anchor: JLC global-sourcing ETA **2027-01-07**). |
 | **Firmware** | Separate repo (`davidmhunt/fmcw3-ckflight-fw`); `docs/firmware-requirements.md` is the hand-off. |
 
 ---
@@ -46,10 +46,10 @@ fmcw3-ckflight/
 │   ├── targets.yaml                #   REQ-01..11 parameters (board_quantity: 4)
 │   ├── limits.yaml                 #   Derived pass limits
 │   ├── findings.yaml               #   Single findings, decisions & proposed-changes register
-│   ├── board_parameters.yaml       #   Board link-budget parameters
-│   ├── chirp.yaml                  #   As-built & planning chirp definitions (one source)
+│   ├── board_parameters.yaml       #   Board link-budget parameters (created at brd-11)
+│   ├── chirp.yaml                  #   As-built & planning chirp definitions (created at brd-08)
 │   ├── regulatory.md               #   Cited ISM/band regulatory texts (from old 30_requirements)
-│   └── firmware/                   #   Tracked extracts from fw cb7f097 (fir20.coe, fir_hpf_400khz_gain16.coe, XCI metadata)
+│   └── firmware/                   #   Tracked extracts from fw cb7f097 (fir20.coe, fir_hpf_400khz_gain16.coe, firmware_chirp_registers.csv; XCI/XDC notes in docs/firmware-asbuilt.md)
 ├── parts/                          # Pillar 2: BOM, stock checks, routes, inventory, orders
 │   └── reports/
 │       ├── decisions/              #   2-RX parts decisions deck (was analysis/13_parts_final)
@@ -63,11 +63,11 @@ fmcw3-ckflight/
 │   │   ├── board.py                #     Part positions, footprints & ratings
 │   │   ├── parts/                  #     Datasheet constants with sheet+page, one file per part family
 │   │   ├── sim/                    #     Shared simulation building blocks (cache.py, spice/ regime libs & runner, rf/ Touchstone & EM helpers)
-│   │   ├── rf_nets.yaml            #     2-RX RF net & stage list
+│   │   ├── rf_nets.yaml            #     2-RX RF net & stage list (created at brd-04)
 │   │   ├── corners.yaml            #     Shared varied parameters, ranges, sources & placeholders
 │   │   └── handover/<owner>.yaml   #     Published cross-domain contracts (one file per owning domain)
 │   ├── power/  thermal/  sequencing/  rf_chain/  if_adc/  supply_noise/
-│   ├── clocks/  digital_io/  spurs/  layout/
+│   ├── clocks/  digital_io/  spurs/  layout/  bringup/
 │   └── system/                     #   Requirement compliance, board parameters, ranked depth backlog
 ├── docs/                           # Requirements, findings.md, board-changes, rubric, goals/, directives/, history/
 ├── reports/                        # Gitignored outputs: reports/cards/<domain>/, reports/parts/{decisions,availability}.*
@@ -84,7 +84,7 @@ survey.py           thin breadth assembler: loads inputs, calls models/, builds 
 models/             pure, independently testable physics modules (one per sub-topic; function(netlist, corners, ...) -> data)
 views.py            presentation tables & summaries for cards.yaml (strictly separated from physics)
 diagrams.py         KiCad schematic crops (tools/pictures.py) + netlist-derived connection diagrams -> build/fig/
-run.py              thin CLI via analysis_kit (--check, --survey, --deep, --set NAME=VAL, --show)
+run.py              thin domain CLI (--check, --survey, --deep, --set NAME=VAL, --show)
 sim/                committed breadth block testbenches (.cir, .asc, EM scripts) and results (survey.json, deep/*.json)
 deep/<topic>/       populated ONLY during Step 5 Depth (plus Step 2's power/deep/headroom/): physics + specialized sims (.cir/.asc/EM)
 cards.yaml          presentation manifest ONLY (rendered by cardkit -> HTML, PPTX+PDF, MD+styled XeLaTeX PDF, audit.json)
@@ -97,22 +97,22 @@ build/              gitignored scratch (.raw caches, crops, generated diagrams)
 
 ## 3. Rules of the Analysis Suite
 
-Every rule below has an explicit enforcement path: **10 of 12** are enforced automatically by `pytest` (`tests/test_architecture.py`, `tests/test_docs_paths.py`) and `./run tools/analyze.py --check`, and the remaining **2** engineering-judgment checks are enforced by the read-only `verifier` against `docs/analysis-rubric.md`.
+Every rule below has an explicit enforcement path: **10 of 12** are enforced automatically by `pytest` (`tests/test_architecture.py`, `tests/test_docs_paths.py`, `tests/test_manual.py`, `tests/test_findings.py`, `tests/test_handover_and_analyze.py`) and `./run uv run python tools/analyze.py --check` (with Step 3 completing the Rule 4/5/8/9 hardening additions tagged below), and the remaining **2** engineering-judgment checks are enforced by the read-only `verifier` against `docs/analysis-rubric.md`.
 
 | # | Rule | Requirement | Enforced By |
 |---|---|---|---|
-| **1** | **Stand alone** | `analysis/<x>/` reads/imports only itself, `analysis/_shared/`, `spec/`, `parts/out/` outputs, and `tools/`. `tools/` never imports any `analysis/<x>/`. | **Auto** — `tests/test_architecture.py` (AST import & path-literal scan; Step 1) |
-| **2** | **One hand-over file per owner** | Any result another domain needs is published in `analysis/_shared/handover/<owner>.yaml` with value, unit, case, validity range, and producer hash (Appendix A). Parallel agents never edit the same hand-over file; consumers read the published value and never re-run the owner's model. | **Auto** — `tools/handover.py` + `tests/test_architecture.py` (schema, `owner == stem`, `freshness.yaml` output ownership; Step 2) |
-| **3** | **Placeholders + convergence** | Until an owner publishes, its hand-over carries frozen values from `archive/` tagged `placeholder: true`; every row computed from one says so. Breadth ends with one convergence pass replacing all placeholders. | **Auto** — `tools/handover.py` (placeholder propagation check) + `tools/analyze.py --check --no-placeholders` (required at `brd-11`; Step 2) |
-| **4** | **Stale is an error** | A changed schematic, spec, or hand-over marks downstream consumers stale (`./run tools/analyze.py --stale`); `--check` fails on stale data and nothing re-runs silently. | **Auto** — `tools/analyze.py --check` via `tools/freshness.py` SHA-256 hashes (also invoked by `pytest`; Step 2) |
-| **5** | **No loop between power and thermal** | `power/` evaluates FPGA static current at its rated 100 °C junction (DS181 p3) and publishes dissipation; `thermal/` runs in one pass and fails its check if the predicted FPGA junction exceeds that bound. | **Auto** — hand-over DAG cycle check in `tools/handover.py` + `analysis/thermal/tests/` bound assertion (`Tj_max <= 100 °C`; Step 2 / `brd-02`) |
-| **6** | **One fast command** | `./run tools/analyze.py <domain>` runs survey, tests, and card render in **~1 minute** (simulations cached by input hash); `--all` runs independent domains in parallel; `--check` validates without writing tracked files. | **Auto** — `tools/analyze.py --check` wall-clock budget (`<= 60 s`) + `git status --porcelain` cleanliness check (Step 2) |
+| **1** | **Stand alone** | `analysis/<x>/` reads/imports only itself, `analysis/_shared/`, `spec/`, `parts/out/` outputs, and `tools/`. `tools/` never imports any `analysis/<x>/`. Cross-domain aggregation in `system` (`brd-11`) reads published `analysis/_shared/handover/*.yaml` contracts (plus `analysis/index.yaml` and `spec/`), never sibling `sim/survey.json` files directly. | **Auto** — `tests/test_architecture.py` (AST import & path-literal scan; Step 1) |
+| **2** | **One hand-over file per owner** | Any result another domain (or `system`) needs is published in `analysis/_shared/handover/<owner>.yaml` with value, unit, case, validity range, and producer hash (Appendix A). Parallel agents never edit the same hand-over file; consumers read the published value and never re-run the owner's model. | **Auto** — `tools/handover.py` + `tests/test_architecture.py` (schema, `owner == stem`, `freshness.yaml` output ownership; Step 2) |
+| **3** | **Placeholders + wave convergence** | Until an owner publishes, its hand-over carries frozen values from `archive/` tagged `placeholder: true`; every row computed from one says so. Breadth runs in topological waves and closes at `brd-11` with a wave-ordered convergence sweep (`./run uv run python tools/analyze.py --all --no-placeholders`), re-triaging and re-auditing any domain whose statuses shift when placeholders are replaced. | **Auto** — `tools/handover.py` (placeholder propagation check) + `tools/analyze.py --all --no-placeholders` & `--check --no-placeholders` (required at `brd-11`; Step 2) |
+| **4** | **Stale is an error** | A changed schematic, PCB (`kicad/fmcw3.kicad_pcb` for geometry-reading domains), spec, firmware extract (`spec/firmware/`), consumed `parts/out/` CSV, or hand-over marks downstream consumers stale (`./run uv run python tools/analyze.py --stale`); `--check` fails on stale data and nothing re-runs silently. | **Auto** — `tools/analyze.py --check` via `tools/freshness.py` SHA-256 hashes + `tests/test_architecture.py` input-coverage guard (Step 2 / Step 3) |
+| **5** | **No loop between power and thermal** | Strictly acyclic at both the quantity AND domain/file level: `power/` does **not** consume `thermal.yaml`. `power/` evaluates FPGA static current at its rated 100 °C junction (DS181 p3) and divider/passive TCR at `ambient` (`0–70 °C`) plus a fixed `rated_bound` component-rating corner, publishing `power.yaml` non-placeholder in one pass; `thermal/` runs in one pass consuming `power.dissipation` and fails its check if predicted FPGA `Tj > 100 °C` or any BOM part exceeds its rated temperature bound. | **Auto** — quantity + domain-level DAG cycle check in `tools/handover.py` + `analysis/thermal/tests/` bound assertions (`Tj_max <= 100 °C`, BOM rating bounds; Step 3 / `brd-02`) |
+| **6** | **One fast command** | `./run uv run python tools/analyze.py <domain>` runs survey, tests, and card render in **~1 minute** (simulations cached by input hash); `--all` runs independent domains in parallel waves; `--check` validates without writing tracked files. | **Auto** — `tools/analyze.py --check` wall-clock budget (`<= 60 s`) + `git status --porcelain` cleanliness check (Step 2) |
 | **7** | **Port and re-check at breadth** | New domain folders start empty. Survey-level models port from `archive/` only after re-checking against their datasheet/schematic source — no bulk copying. | **Auto + Verifier** — `tests/test_architecture.py` forbids any import/path reference to `archive/` from `analysis/` (Step 1); `verifier` checks datasheet/schematic re-verification against `docs/analysis-rubric.md` |
-| **8** | **Deep dives are new work** | Every deep dive in Step 5 derives from the new breadth models rather than porting legacy deep-dive folders from `archive/`. | **Auto + Verifier** — `tests/test_architecture.py` asserts `analysis/<domain>/deep/` stays empty during Step 4 (except Step 2's `power/deep/headroom/`) and requires `raised_by: <finding-ID>` in Step 5 (Step 2); `verifier` confirms new derivation vs. legacy copy |
-| **9** | **Breadth flags and stops** | A breadth row is flagged when its worst-case margin is **< 3 dB** or **< 10 %**, it is out of range, it has no runnable model, or its uncertainty exceeds its margin. Flagged rows get a finding ID in `spec/findings.yaml` and are deferred to Depth — never chased during Breadth. | **Auto** — `tools/analyze.py --check` validates every `sim/survey.json` row meeting a flag criterion carries `needs_depth: true` and a valid `finding:` ID in `spec/findings.yaml` (Step 2) |
-| **10** | **One report flow per pillar** | All engineering analyses render exclusively through `tools/cardkit/` (`cards.yaml`). The two operational parts decks keep `tools/build_report.py` and `docs/design-review-decks.md`. | **Auto** — `tests/test_architecture.py` enforces `cards.yaml` only in `analysis/<domain>/` (forbidding `writeup.md`, `deck.yaml`, `deck_gen.py`, `build_report`/`deckkit`/`deck_template`) and forbids `cardkit` imports in `parts/reports/` (Step 1) |
+| **8** | **Deep dives are new work** | Every deep dive in Step 5 derives from the new breadth models rather than porting legacy deep-dive folders from `archive/`. | **Auto + Verifier** — `tools/analyze.py --check --breadth-only` (Step 4 directive gates; exempts only Step 2 prototype `power/deep/headroom/` & card `p10_headroom_deep`) + `tests/test_architecture.py` structural `raised_by:` validation (Step 2 / Step 3); `verifier` confirms new derivation vs. legacy copy |
+| **9** | **Breadth flags and stops** | A breadth row is flagged when its worst-case margin is **< 3 dB** or **< 10 %**, it is out of range, it has no runnable model, or its uncertainty exceeds its margin. For `bringup`, a missing required test point or a powered state not judged by `sequencing` counts as "out of range" and is flagged like any other row. Flagged rows get a finding ID in `spec/findings.yaml` and are deferred to Depth — never chased during Breadth. Every non-closed finding (`status != "closed"`) not fixed by Change List #1 must receive an explicit disposition before the Order Gate. | **Auto** — `tools/analyze.py --check` validates `sim/survey.json` flagging & finding IDs + `tools/render_findings.py` & `tests/test_findings.py` validate `spec/findings.yaml` schema, preserved seeded IDs, `docs/findings.md` sync, and Step 5 disposition gate (Step 2 / Step 3) |
+| **10** | **One report flow per pillar** | All engineering analyses render exclusively through `tools/cardkit/` (`cards.yaml`) with zero hand-typed stale numbers. The two operational parts decks keep `tools/build_report.py` and `docs/design-review-decks.md`. | **Auto** — `tests/test_architecture.py` enforces `cards.yaml` only in `analysis/<domain>/` (forbidding `writeup.md`, `deck.yaml`, `deck_gen.py`, `build_report`/`deckkit`/`deck_template`) and forbids `cardkit` imports in `parts/reports/` + `tools/analyze.py --check --strict-numbers` (Step 1 / Step 2) |
 | **11** | **Tests never write tracked files** | No test mutates tracked files; simulator smoke tests carry `@pytest.mark.sim` and stay out of the fast default `pytest` run. | **Auto** — session-scoped `pytest` guard checking `git diff --name-only` before/after + `pyproject.toml` `addopts = "-m 'not sim'"` + `tests/test_architecture.py` checking simulator-calling tests carry `@pytest.mark.sim` (Step 1) |
-| **12** | **Docs move with the change** | Any commit that moves, renames, or retires a file updates live docs in the same commit. | **Auto** — `tests/test_docs_paths.py` fails on broken paths in live docs (Step 1) |
+| **12** | **Docs move with the change** | Any commit that moves, renames, adds, or retires a file or CLI tool updates live docs (`MANUAL.md`, `PLAN.md`, `STATUS.md`, `docs/analysis-rubric.md`, `README.md`, etc.) in the same commit. | **Auto** — `tests/test_docs_paths.py` (broken links in live docs) + `tests/test_manual.py` (every CLI tool registered in `MANUAL.md`; Step 1 / Step 3) |
 
 ### Breadth vs. Depth Contract
 
@@ -123,6 +123,8 @@ Every rule below has an explicit enforcement path: **10 of 12** are enforced aut
 | **Auditability** | Limit with datasheet + page + type; typical & worst with corner; model validity range (clamped values read *"at least X"*, never bare clamp); status | Same, plus an independent hand-calculation physics test and an external anchor (hardware, eval board, or limiting case) |
 | **When something fails** | Flag (`finding: <ID>`, `needs_depth: true`), explain the issue + short recommended `next_step:`, and **stop** | Add `deep/<topic>/` + `kind: deep_dive` card (`raised_by:`) + specialized simulation & evaluated fix options (none applied) |
 | **Output** | Compact breadth deck, HTML & styled PDF: scope, Decisions/Gaps summary, KiCad/netlist diagrams, LaTeX equations, survey tables, next steps | Full `32_sequencing`-grade evidence deck, HTML & styled PDF (KiCad/SPICE/EM circuits, waveforms, options, decisions) |
+
+**Mandatory-Depth / Bench-Required Topics (never closed via Breadth `no_follow:`):** Un-screenable dynamic/EM physics — specifically **buck & LDO loop stability** (`P2`, `P18`, `P36`), **PLL loop filter stability** (`N1`, `N2`), **12 V hot-plug transient** (`P4`, `P22`), and **RF matching & TX-to-RX isolation** (`R4`, `R5`, `R7`, `R15`, `I9`) — must carry `needs_depth: true` at Breadth and either enter Step 5 Depth or receive an explicit user-approved `verify_on_bringup` disposition in `spec/findings.yaml`. (Cardkit's `no_follow:` is forbidden on these finding IDs.)
 
 ---
 
@@ -135,10 +137,10 @@ Steps 0–3 run **interactively with the user** on a dedicated `reset` branch so
 | **0** | Join parts fork, close `parts` & `rf-review`, land clean base | Interactive (`friday/analysis` → `falcon_development`) | `par-20`, `par-21`, `par-22` accepted; single PR merged into `falcon_development`; tag `pre-reset-2026-12-14`; `PLAN.md` replaced; `board_quantity: 4` |
 | **1** | Repo clean-up, Pillar 2 reorg, Pillar 1 polish | Interactive (`reset`, 1 commit per move) | Target layout live with empty domain folders; `parts`, `cardkit`, architecture & doc-path tests all green; Docker `xelatex` built |
 | **2** | Prototype vertical slice (`analysis/power/` rail voltage + P10) | Interactive (`reset`, **2 user gates**) | Gate A (breadth cards) & Gate B (P10 deep-dive card) accepted; `tools/analyze.py` & `docs/analysis-rubric.md` locked; `<60 s` check proven |
-| **3** | Hardening, settle rules & live docs; merge `reset` | Interactive (`reset` → `falcon_development`) | Step 2 audit-prevention guards landed, `verifier` calibrated, `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json`, `analysis/README.md`, `STATUS.md`, `PLAN.md` match prototype; `reset` merged |
-| **4** | **Breadth** (Friday goal `analysis-breadth`) | Friday (10 standalone domains + `system`) | Every domain audited per-directive against `docs/analysis-rubric.md`; placeholders converged; cross-domain consistency & ranked Depth Backlog accepted; `archive/` deleted |
-| **5** | **Depth** (Friday goal `analysis-depth`) | Friday (scoped to user-selected backlog) | Targeted evidence decks, `docs/firmware-requirements.md`, and Schematic Change List #1 accepted |
-| **6** | **Changes → Re-check → Build** | Friday + KiCad GUI | Approved schematic edits applied (`changes`) → `analyze.py --all` green → single outline resize & layout pass, post-layout checks, ordering BOMs, 2-RX fab package (`build`) |
+| **3** | Hardening, cycle removal, settle rules & live docs; merge `reset` | Interactive (`reset` → `falcon_development`) | `power`↔`thermal` cycle eliminated (Option A); Step 2 audit-prevention guards & findings-test updates landed; `verifier` calibrated on undisclosed defects; `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json`, `analysis/README.md`, `STATUS.md`, `PLAN.md` match prototype; `reset` merged |
+| **4** | **Breadth** (Friday goal `analysis-breadth`) | Friday (11 standalone domains in topological waves + `system`) | Housing & airflow confirmed/baselined before `brd-02`; every domain audited per-directive against `docs/analysis-rubric.md` (with 2nd verifier calibration on `rf_chain`); `brd-12` generates `docs/bringup-procedure.md`; wave-ordered convergence pass `--no-placeholders` green; cross-domain consistency & ranked Depth Backlog accepted; `archive/` deleted |
+| **5** | **Depth** (Friday goal `analysis-depth`) | Friday (scoped to user-selected backlog) | Targeted evidence decks, `docs/firmware-requirements.md`, updated `docs/bringup-procedure.md` (with `verify_on_bringup` checklist), zero un-dispositioned non-closed findings, and Schematic Change List #1 accepted |
+| **6** | **Changes → Re-check → Build** | Friday + KiCad GUI (anchor: JLC ETA `2027-01-07`) | Approved schematic edits applied (`changes`) → `analyze.py --all` green → single outline resize & layout pass, post-layout checks, ordering BOMs, 2-RX fab package (`build`) |
 
 ---
 
@@ -196,75 +198,102 @@ Subject: **rail voltage at every supply pin** in `analysis/power/` — small, co
 
 *Explicitly out of scope for Step 2:* the rest of `power/`, `thermal/`, and every other domain.
 
-### Step 3: Audit-Prevention Hardening, Settle Rules & Live Docs; Merge `reset`
+### Step 3: Cycle Removal, Audit-Prevention Hardening, Settle Rules & Live Docs; Merge `reset`
 
+- [ ] **Break the `power` ↔ `thermal` staleness cycle (Option A — fix first):**
+  - Remove `analysis/_shared/handover/thermal.yaml` as an input to `analysis/power/` across all Step 2 files (`survey.py`, `models/`, `views.py`, `diagrams.py`, `deep/headroom/headroom_deep.py`, `freshness.yaml`, `cards.yaml`, `README.md`, `tests/test_power_voltage.py`, and `power.yaml` `consumes:`) and delete the stale placeholder `analysis/_shared/handover/thermal.yaml` seed until `brd-02` publishes (so `--check --no-placeholders power` passes cleanly). Evaluate divider/passive TCR in `power/` over `ambient` (`0–70 °C`) plus a fixed `rated_bound` component-rating corner (updating `analysis/_shared/corners.yaml`) so `power.yaml` publishes cleanly non-placeholder in one pass; `thermal/` (`brd-02`) asserts FPGA `Tj <= 100 °C` and every BOM part's `T_local` against its rating.
+  - Remove the mutual-cycle special case in `tools/analyze.py` (`_execution_waves`), register `bringup` in `DOMAINS` (creating the empty `analysis/bringup/` folder in Step 3), extend `HANDOVER_OWNERS` (and `analysis/_shared/handover/README.md`) to cover all 10 publishing physics domains (Appendix A; `bringup` publishes no hand-over file), tighten `tools/handover.py` to reject domain-level hand-over cycles as well as quantity-level cycles, and update `tests/test_handover_and_analyze.py` (`test_rule5_*`) to assert that domain-level `power`↔`thermal` cycles are rejected.
+  - Lock the declared Breadth thermal convection baseline (`h_still_w_m2k: 10.0` primary + `h_vented_w_m2k: 20.0` sensitivity) in `analysis/_shared/corners.yaml` so `brd-02` cannot stall downstream waves if final enclosure selection is still pending (user reviews Housing & airflow explicitly before `brd-02`).
 - [ ] **Automated defect-prevention guards (from Step 2 audit lessons):**
-  - **Default transient settling & `uic` guard (`analysis/_shared/sim/spice/runner.py`):** Make `run_ngspice_tran(...)` enforce steady-state settling (`drift_ratio < 0.02`) and reject `uic` by default unless `startup_transient=True` is explicitly set.
-  - **SPICE-vs-KiCad topology & MPN check (`analysis/_shared/netlist.py`):** Add a netlist connectivity & MPN/footprint verification helper so every committed `.cir`/`.asc` test asserts exact pin-net topology and fitted MPN/package suffix (e.g. `LMR51420YFDDCR` 1.1 MHz, `LD39200` DFN8 `40 °C/W`, `C96` across `R43`) directly against live `kicad/`.
-  - **Cardkit anti-drift checks (`tools/cardkit/schema.py`):** Warn/error if a card spans multiple distinct finding IDs without `row_next_steps:`, or if a `kind: deep_dive` card's finding ID is missing from `proposed_changes:`.
-  - **Datasheet source-fidelity check:** Add an automated check (under `tools/` or `tests/`) verifying that numeric constants in `analysis/_shared/parts/` appear verbatim (or via stated unit conversion) on their cited local PDF pages in `datasheets/files/`.
-  - **CLI smoke & repo-guard checks (`tools/analyze.py`):** Exercise `--show` during `--check`, require a `--set` smoke test in each domain's `tests/`, and run repo-wide guard tests (`tests/test_architecture.py`, `tests/test_docs_paths.py`, `tests/test_manual.py`) as part of the mandatory directive gate.
-  - **Step 5 backlog metadata (`spec/findings.yaml`):** Extend the schema & `tests/test_findings.py` with optional ranking fields (`reversible_after_order`, `blocked_by`, `fix_cost`) so `brd-01`..`brd-10` populate them incrementally.
-- [ ] **Two-part `verifier` protocol & seeded-defect calibration:** Lock a two-part independent `verifier` workflow in `.claude/friday.json` and `docs/analysis-rubric.md` — (1) rubric checklist pass, plus (2) adversarial physics spot-check of the 3–5 highest-risk rows/circuits directly against `kicad/` netlist, raw PDF datasheet pages, and characteristic time/frequency scales before trusting prose. Calibrate once on a temporary scratch copy of `analysis/power/` with 2–3 planted defects (e.g. dropped bead, abs-max swapped for rec-max, unsettled transient) to confirm detection without hints.
-- [ ] **Settle live docs & rules:** Update `CLAUDE.md`, `MANUAL.md`, `.claude/friday.json` (remove legacy `analysis/NN_name/writeup.md` rule; require `pytest` + `./run tools/analyze.py --check --strict-numbers` + per-directive `verifier` audit as mandatory gates for Step 4–5 directives), `analysis/README.md`, `STATUS.md`, and this `PLAN.md` to match what the prototype locked.
-- [ ] Run full live-doc path check (`tests/test_docs_paths.py`), full `pytest` suite, and read-through; merge `reset` into `falcon_development`.
+  - **Mode-separated, period- & time-scale-aware transient settling + `uic` guard (`analysis/_shared/sim/spice/runner.py`):** Reject `uic` by default unless `startup_transient=True`. Separate DC operating-point settling (`mode="dc"`: `|mean_2 - mean_1| <= max(1e-4 * |mean|, 1e-6)`) from AC ripple settling (`mode="ripple"`: require `period_s`, align half-windows to exact integer cycles, and assert both DC drift `|mean_2 - mean_1| <= max(0.02 * pp, 1e-9)` and cycle-to-cycle amplitude stability `|pp_2 - pp_1| <= max(0.02 * pp, 1e-9)` so a 5 V DC bias never swallows sub-mV ripple), plus `max_tau_s` asserting `settle_start >= 5 * max_tau_s` (and `verifier` verifies `max_tau_s` against the `.cir` RC time constants).
+  - **SPICE-vs-KiCad topology & MPN check (`analysis/_shared/netlist.py`):** Add a netlist connectivity & MPN/footprint verification helper so every committed `.cir`/`.asc` test asserts exact pin-net topology and fitted MPN/package suffix directly against live `kicad/`, and wire it into `analysis/power/tests/`.
+  - **Cardkit anti-drift checks (`tools/cardkit/schema.py`):** Warn/error if a card spans multiple distinct finding IDs without `row_next_steps:`, if a `kind: deep_dive` card's finding ID is missing from `proposed_changes:`, or if `no_follow:` is applied to a mandatory-depth finding ID (and add per-row `row_no_follow:` support so wide-band triage does not blanket an entire multi-row card).
+  - **Curve-aware datasheet table-text check:** Add `source_kind` (`table` | `curve` | `derived`, default `table`) to `analysis_kit.Constants.const(...)` and add a lightweight PDF text extractor (`pypdf` in `pyproject.toml`, or `pdftotext`) with SI-to-datasheet unit normalization (`nA`, `µA`, `mV`, `MHz`, `kΩ`, etc.). Verify that `table`-sourced constants in `analysis/_shared/parts/` match both their normalized numeric value and an identifying parameter symbol/keyword on their cited local PDF page in `datasheets/files/`; exempt `curve`/`derived` entries for visual `verifier` inspection, and document that passing is **necessary, not sufficient** (catches transcription typos/wrong pages, while `verifier` checks row/condition/limit-type).
+  - **Staleness graph, `PROTOTYPE_DEEP` scoping & stage-aware architecture guards (`tests/test_architecture.py`, `tools/analyze.py`):** Enforce that any domain importing `board` lists `kicad/fmcw3.kicad_pcb` in `freshness.yaml`, and any domain reading `parts/out/` or `spec/firmware/` lists those inputs in `freshness.yaml`. Scope `PROTOTYPE_DEEP` card exemption in `tools/analyze.py` strictly to `p10_headroom_deep` (not all `kind: deep_dive` cards on `power/`). Stop hard-coding `breadth_only=True` in global `tests/test_architecture.py` (keep `--breadth-only` enforced in Step 4 directive gates so Step 5 `deep/` directories do not break `pytest`).
+  - **CLI smoke & repo-guard gate (`tools/analyze.py` & `.claude/friday.json`):** Exercise `--show` during `tools/analyze.py --check`, require a `--set` smoke test in each domain's `tests/`, and require the separate repo-guard `pytest` command (`tests/test_architecture.py`, `tests/test_handover_and_analyze.py`, `tests/test_docs_paths.py`, `tests/test_manual.py`, `tests/test_findings.py`) in `.claude/friday.json` (kept separate from `analyze.py --check` to avoid recursion). Also register `docs/analysis-rubric.md` in `tests/test_docs_paths.py`.
+  - **Findings register modernization (`spec/findings.yaml`, `tools/render_findings.py`, `tests/test_findings.py`):** Extend `tools/render_findings.py` (`OPTIONAL`, `optional_problems()`) and `spec/findings.yaml` schema with optional Step 5 ranking fields (`reversible_after_order`, `blocked_by`, `fix_cost`) and Order-Gate `disposition` (`accept_risk` | `verify_on_bringup` | `deferred_post_rev1`). Update `tests/test_findings.py` to preserve all 94 seeded IDs while allowing new Step 4/5 findings, accepting `brd-*`/`dep-*` directives and `analysis-breadth`/`analysis-depth` goals in `DIRECTIVE`/`goal_of`, relaxing legacy `ana-06`–`ana-09` cross-checks as findings migrate, and removing frozen `94`/`73 open` count pins. Flag legacy `{data: analysis/NN_...}` template paths in `spec/findings.yaml` for cleanup/migration as each owning domain lands in Step 4.
+- [ ] **Two-part `verifier` protocol & undisclosed seeded-defect calibration:** Lock the two-part independent `verifier` workflow in `.claude/friday.json` and `docs/analysis-rubric.md` — (1) rubric checklist pass, plus (2) adversarial physics spot-check of **3–4 highest-risk/flagged rows or circuits PLUS 2–3 randomly sampled `Meets` rows (all if `< 3`)** directly against `kicad/` netlist, raw PDF datasheet pages, and characteristic time/frequency scales before trusting prose. Calibrate once in Step 3 on a temporary scratch copy of `analysis/power/` with **3–4 undisclosed defects not named in any doc**, measuring **both defect recall and false-positive rate on clean rows** (repeated once more on `rf_chain` in Step 4).
+- [ ] **Settle live docs & rules:** Update `CLAUDE.md`, `MANUAL.md` (fixing `analyze.py`/`handover.py` CLI flags), `README.md` (replacing legacy `analysis/00_baseline` / `build_all.py` examples), `.claude/friday.json` (remove legacy `analysis/NN_name/writeup.md` rule; require repo-guard `pytest` + `./run uv run python tools/analyze.py --check --strict-numbers` [`--breadth-only` in Step 4] + per-directive `verifier` audit as mandatory gates for Step 4–5 directives), `analysis/README.md`, `STATUS.md`, and this `PLAN.md` to match what the prototype locked.
+- [ ] Run full live-doc path check (`tests/test_docs_paths.py`), full `pytest` suite, `./run uv run python tools/analyze.py --check --strict-numbers --no-placeholders power`, and read-through; merge `reset` into `falcon_development`.
 
 ### Step 4: Breadth Goal (Friday goal `analysis-breadth`)
 
-One self-contained Friday directive per domain, one mid-tier agent each, **each gated by its own independent read-only `verifier` audit against `docs/analysis-rubric.md` before being marked `done`** (plus `--breadth-only` enforcement). `brd-01` (`power`) and `brd-02` (`thermal`) run and pass audit first so downstream domains inherit verified hand-overs; `brd-03` through `brd-10` then run **in parallel**.
+One self-contained Friday directive per domain, one mid-tier agent each, **each gated by its own independent read-only `verifier` audit against `docs/analysis-rubric.md` before being marked `done`** (plus `./run uv run python tools/analyze.py --check --breadth-only --strict-numbers <domain>`). Directives execute in **topological waves** matching Appendix A so downstream domains inherit audited real hand-overs with minimal placeholder churn:
 
-| Directive | Domain | Subject | Port Source (`archive/`) | Notes |
-|---|---|---|---|---|
-| `brd-01` | `power` | 12 V input, bucks, LDOs, rails, loads, passives | old `31_power` | Extends prototype; publishes 8 power hand-overs; **audited before `brd-03..10`** |
-| `brd-02` | `thermal` | Board heat, junction temps, full BOM rated-temp audit | old `31_power` | Runs once with FPGA 100 °C bound check; publishes `thermal.yaml`; **audited before `brd-03..10`** |
-| `brd-03` | `sequencing` | Power-up, power-down, 12 V removal, supervisors, cross-rail pins | old `32_sequencing` | Strips 1-RX files; consumes `power`, `thermal`, `supply_noise` hand-overs |
-| `brd-04` | `rf_chain` | VCO→PA→TX, LO→mixer, RX1/RX2 LNA/balun/mixer & bias | old `33_rf_chain` | Publishes TX, front-end, leakage & mixer-IF hand-overs |
-| `brd-05` | `if_adc` | Mixer→IF amp→LTC2292 ADC→decimator response, noise, overload | old `34_if_adc` | Publishes IF gain & mixer-chain NF hand-overs |
-| `brd-06` | `supply_noise` | Buck & PA-keying ripple/noise at every sensitive supply pin | old `35_supply_noise` | Consumes hand-overs only (no re-running 31/34); publishes 10 V ripple |
-| `brd-07` | `layout` | 2-RX RF trace impedance, ERC/DRC triage, datasheet layout screen | old `18_impedance`, `lay-01..03` | Publishes RF line/via loss, Z0, ε_eff & 12 V trace L |
-| `brd-08` | `clocks` | 40 MHz TCXO, U6 buffer, ADF4158 PLL loop (20 vs 40 MHz PFD), phase noise, chirp | — (`ana-06` notes) | **New** |
-| `brd-09` | `digital_io` | FPGA banks/VCCO, config/JTAG, USB FT2232H 20–32 MB/s, SD, SPI/enables | — (`ana-07` scope) | **New** |
-| `brd-10` | `spurs` | All clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (11.6 GHz) | — (`ana-08` scope) | **New** |
-| `brd-11` | `system` | Convergence pass replacing all placeholders (`./run tools/analyze.py --check --no-placeholders`); REQ-01..11 compliance table; refreshed `docs/board-parameters.md`; **cross-domain consistency audit across all 10 domains**; ranked Depth Backlog (using `spec/findings.yaml` ranking metadata); live-doc read-through | old `30_requirements` | **`Accept: user`** |
+- **Wave 1 (parallel roots):** `brd-01` (`power`), `brd-07` (`layout`)
+- **Wave 2 (parallel — confirm §7 Housing & airflow decision/baseline before `brd-02`):** `brd-02` (`thermal`), `brd-08` (`clocks` — scoped to TCXO, U6 buffer, ADF4158 PLL loop & intrinsic phase-noise spectrum, publishing `clocks.yaml`; clock-supply spur folding & leakage phase-noise floor stay downstream in `supply_noise` / `system`), `brd-09` (`digital_io`)
+- **Wave 3 (parallel):** `brd-04` (`rf_chain` — creates `analysis/_shared/rf_nets.yaml` and includes the **2nd undisclosed seeded-defect `verifier` calibration** to confirm cross-domain recall & false-positive rate outside power), `brd-10` (`spurs` — consumes `power.yaml` & `clocks.yaml`)
+- **Wave 4 (dependency tail — sequential, or parallel on placeholders converged at `brd-11`):** `brd-05` (`if_adc`) → `brd-06` (`supply_noise` — consumes `power.yaml`, `layout.yaml`, `clocks.yaml`, `rf_chain.yaml`, `if_adc.yaml`) → `brd-03` (`sequencing`)
+- **Wave 5 (`brd-12`):** `bringup` — runs after `brd-03`, `brd-08`, and `brd-09` pass audit and before `brd-11`; consumes `power`, `sequencing`, `clocks`, and `digital_io` hand-overs; generates `docs/bringup-procedure.md`; publishes no hand-over file.
+- **Wave 6 (`brd-11`, `Accept: user`):** `system` topological wave convergence sweep (`./run uv run python tools/analyze.py --all --no-placeholders`), cross-domain audit across all 11 domains (via published `analysis/_shared/handover/*.yaml` contracts, `analysis/index.yaml`, and `spec/findings.yaml`), and ranked Depth Backlog.
 
-- [ ] **Post-`brd-11` close-out:** Delete `archive/` and retire legacy report/scaffold tools (`tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`, `tools/analysis_index.py`, `tools/new_analysis.py`, `tools/cardkit/examples/`).
+As each `brd-*` domain lands, clean or migrate any legacy `{data: analysis/NN_...}` template paths belonging to its findings in `spec/findings.yaml`.
+
+| Wave | Directive | Domain | Subject | Port Source (`archive/`) | Notes |
+|---|---|---|---|---|---|
+| 1 | `brd-01` | `power` | 12 V input, bucks, LDOs, rails, loads, passives | old `31_power` | Extends prototype; non-placeholder (Option A); publishes all `power.yaml` hand-overs (Appendix A) |
+| 1 | `brd-07` | `layout` | 2-RX RF trace impedance, ERC/DRC triage, datasheet layout screen | old `18_impedance`, `lay-01..03` | Publishes `layout.yaml` (RF line/via loss, Z0, ε_eff, 12 V trace L); hashes `kicad/fmcw3.kicad_pcb` |
+| 2 | `brd-02` | `thermal` | Board heat, junction temps, full BOM rated-temp audit | old `31_power` | **Address §7 Housing & airflow first** (or run declared `h=10/20` baseline); asserts FPGA `Tj <= 100 °C` & BOM ratings; publishes `thermal.yaml` |
+| 2 | `brd-08` | `clocks` | 40 MHz TCXO, U6 buffer, ADF4158 PLL loop (20 vs 40 MHz PFD), intrinsic phase noise, chirp | — (`ana-06` notes) | **New**; check §7 PLL PFD decision; creates `spec/chirp.yaml`; hashes `spec/firmware/`; publishes `clocks.yaml` (supply-spur folding stays in `supply_noise`) |
+| 2 | `brd-09` | `digital_io` | FPGA banks/VCCO, config/JTAG, USB FT2232H 20–32 MB/s, SD, SPI/enables | — (`ana-07` scope) | **New**; cross-checks `docs/firmware-asbuilt.md` pin/bank table; publishes `digital_io.yaml` summary |
+| 3 | `brd-04` | `rf_chain` | VCO→PA→TX, LO→mixer, RX1/RX2 LNA/balun/mixer & bias | old `33_rf_chain` | Creates `analysis/_shared/rf_nets.yaml`; consumes real `power`, `layout`, `thermal`; publishes `rf_chain.yaml`; **2nd verifier calibration** |
+| 3 | `brd-10` | `spurs` | All clocks/bucks/USB/PFD harmonics vs IF & RF bands, TX 2nd harmonic (11.6 GHz) | — (`ana-08` scope) | **New**; consumes `power.yaml` & `clocks.yaml`; publishes `spurs.yaml` summary |
+| 4 | `brd-05` | `if_adc` | Mixer→IF amp→LTC2292 ADC→decimator response, noise, overload | old `34_if_adc` | Consumes real `power`, `thermal`, `rf_chain`; publishes `if_adc.yaml`; hashes `spec/firmware/` |
+| 4 | `brd-06` | `supply_noise` | Buck & PA-keying ripple/noise at every sensitive supply pin (incl. clock & VCO/PLL tune) | old `35_supply_noise` | Consumes hand-overs only (`power`, `layout`, `clocks`, `rf_chain`, `if_adc`); publishes `supply_noise.yaml` |
+| 4 | `brd-03` | `sequencing` | Power-up, power-down, 12 V removal, supervisors, cross-rail pins | old `32_sequencing` | Strips 1-RX files; consumes real `power`, `thermal`, `supply_noise`; publishes `sequencing.yaml` (incl. `safe_powered_states` for `bringup`) |
+| 5 | `brd-12` | `bringup` | Test-point coverage, rail isolation options, first-power-up procedure | — (new) | **New**; runs after `brd-03`, `brd-08`, `brd-09` pass audit and before `brd-11`; consumes `power`, `sequencing`, `clocks`, `digital_io` hand-overs; publishes nothing; generates `docs/bringup-procedure.md`; gated by the same per-directive `verifier` audit |
+| 6 | `brd-11` | `system` | Topological wave convergence sweep (`./run uv run python tools/analyze.py --all --no-placeholders`, re-triaging/re-auditing any status flips); firmware provenance check (`spec/firmware/README.md` & `docs/firmware-asbuilt.md` vs `fmcw3-ckflight-fw` `cb7f097`); REQ-01..11 compliance table; creates `spec/board_parameters.yaml` & refreshes `docs/board-parameters.md`; **cross-domain consistency audit across all 11 domains**; ranked Depth Backlog (using `spec/findings.yaml` ranking metadata); live-doc read-through | old `30_requirements` | **`Accept: user`** |
+
+**`brd-12` (`bringup`) directive scope:**
+- *Coverage (selected from the live netlist):* every rail has a test point with a ground pad nearby; every enable, power-good, clock, reset, and config signal is reachable. No test pads on RF traces, the VCO tune line, the PLL loop filter, or IF inputs; RF access is via u.FL taps only.
+- *Isolation (evaluated options, none applied):* (a) one break per regulator output feeding the FPGA, placed after the regulator's feedback sense point, using a 0 Ω resistor or an existing bead on high-current rails rather than a solder jumper; (b) one break between the RF/PA supply and the digital side; (c) no breaks, current-limited bench supply only.
+- *Sequencing safety rule:* every powered state in the procedure must be a state the `sequencing` domain has judged safe. FPGA rail breaks are closed together with power off, never one at a time.
+- *Deliverable:* generated `docs/bringup-procedure.md` with stage order, expected voltage per test point, and bench-supply current limit per stage, all taken from the `power` hand-over.
+
+- [ ] **Post-`brd-11` close-out:** Delete `archive/` and retire legacy report/scaffold tools (`tools/deckkit.py`, `tools/where.py`, `tools/build_all.py`, `tools/analysis_index.py`, `tools/new_analysis.py`, `tools/cardkit/examples/`, plus their unit tests and `MANUAL.md` entries in the same commit).
 
 ### Step 5: Depth Goal (Friday goal `analysis-depth`)
 
-- [ ] User selects high-priority flagged items from `brd-11`'s ranked Depth Backlog.
+- [ ] User selects high-priority flagged items from `brd-11`'s ranked Depth Backlog (`bringup` findings join the ranked Depth Backlog alongside all other domains, including mandatory-depth topics unless explicitly dispositioned `verify_on_bringup`).
 - [ ] Plan directives (`dep-01`..`dep-N`) — each builds new deep-dive models on top of its breadth domain under `analysis/<domain>/deep/<topic>/`, adds `kind: deep_dive` cards with evaluated fix options (none applied), verifies against an independent physics calculation and external anchor, and passes its own per-directive two-part `verifier` audit.
-- [ ] Final directive (`Accept: user`): Design Review, updated `docs/firmware-requirements.md`, and prioritized **Schematic Change List #1**.
+- [ ] **Order-Gate Finding Disposition & Bring-Up Verification Section:** Before Step 5 closes, enforce **zero un-dispositioned non-closed findings** in `spec/findings.yaml` — every finding with `status != "closed"` (covering `open`, `confirmed`, and `corrected`) not resolved by Schematic Change List #1 must carry a user-approved `disposition` (`accept_risk`, `verify_on_bringup`, or `deferred_post_rev1`) with rationale. Accepted test points and rail isolation breaks from `brd-12` go into **Schematic Change List #1**, and all `verify_on_bringup` findings are aggregated into the bench-verification checklist section of `docs/bringup-procedure.md` alongside the final Design Review.
+- [ ] Final directive (`Accept: user`): Design Review, firmware provenance check + updated `docs/firmware-requirements.md`, updated `docs/bringup-procedure.md` (staged power-up + `verify_on_bringup` checklist), zero un-dispositioned non-closed findings check, and prioritized **Schematic Change List #1**.
 
 ### Step 6: Changes → Re-Check → Build
 
-- [ ] **`changes` goal (iterative, `Accept: user` per pass):** Apply accepted schematic changes to `kicad/` → run `./run tools/analyze.py --stale` then `--all` to verify findings close and no regressions appear.
-- [ ] **`build` goal (2-RX only, rewritten after Change Pass 1):** Board outline resize (+10–20 mm as needed on non-SMA edges), interactive Update PCB & single layout pass (`par-18`), post-layout `layout` + ERC/DRC + full `analyze.py --all` rerun, ordering BOMs (`par-05`), and 2-RX fab package at a new path (never `production/`).
+*External schedule anchor:* JLC global-sourcing order `COB202612150136857` ETA **2027-01-07** (target window for completing Change Pass 1 & `build` readiness before board order).
+
+- [ ] **`changes` goal (iterative, `Accept: user` per pass):** Apply accepted schematic changes to `kicad/` → run `./run uv run python tools/analyze.py --stale` then `--all` to verify findings close and no regressions appear.
+- [ ] **`build` goal (2-RX only, rewritten after Change Pass 1):** Board outline resize (+10–20 mm as needed on non-SMA edges), interactive Update PCB & single layout pass (`par-18`), post-layout `layout` + `thermal` (triggered via `kicad/fmcw3.kicad_pcb` freshness) + ERC/DRC + full `./run uv run python tools/analyze.py --all` rerun, post-layout check that every required test point exists and is probe-accessible, regenerate `docs/bringup-procedure.md` with final reference designators, ordering BOMs (`par-05`), and 2-RX fab package at a new path (never `production/`).
 
 ---
 
 ## 6. Locked Reset Decisions (2026-12-14)
 
-- Ten standalone semantic domains (`power`, `thermal`, `sequencing`, `rf_chain`, `if_adc`, `supply_noise`, `layout`, `clocks`, `digital_io`, `spurs`) plus `system`; no `NN_` prefixes; thermal separate from power.
+- Eleven standalone semantic domains (`power`, `thermal`, `sequencing`, `rf_chain`, `if_adc`, `supply_noise`, `layout`, `clocks`, `digital_io`, `spurs`, `bringup`) plus `system`; no `NN_` prefixes; thermal separate from power.
 - Old tree and 54 retired/1-RX/old-analysis test files move to `archive/` during porting and are deleted once `brd-11` is accepted (`pre-reset-2026-12-14` tag preserved). Survey models are ported and re-checked; deep dives are new work built on the breadth models.
 - Prototype is the rail-voltage slice in `analysis/power/` with Gate A (breadth) and Gate B (P10 headroom deep dive).
-- Power↔thermal loop is opened by evaluating FPGA static current at 100 °C rated junction with a check in `thermal/`.
+- **Power↔thermal decoupling (Option A):** `power/` does **not** consume `thermal.yaml`; it evaluates FPGA static current at 100 °C rated junction and divider/passive TCR at `ambient` (`0–70 °C`) plus a fixed `rated_bound` component-rating corner, while `thermal/` consumes `power.dissipation` and asserts FPGA `Tj <= 100 °C` and every BOM part's temperature rating. Strictly acyclic at both quantity and domain/file level.
 - Co-located domain tests (`analysis/<domain>/tests/`); top-level `spec/`; per-owner `analysis/_shared/handover/<owner>.yaml`.
 - **Two-layer simulation architecture:** `analysis/_shared/sim/` holds only shared, engine-organized building blocks (`cache.py` for SPICE/RF/EM hashing, `spice/` with regime-specific libraries `regulators_dc.lib` / future `regulators_seq.lib` / `regulators_ac.lib` + runner + vendor model index, and `rf/` for future Touchstone & openEMS stackup helpers). Each domain owns focused block testbenches under `sim/` or `deep/<topic>/` (never one monolithic full-board SPICE deck) and lists only the exact shared sim files it consumes in `freshness.yaml` to avoid cross-domain staleness cascades.
 - Parts decks 13 and 14 move to `parts/reports/{decisions,availability}/`, keep `tools/build_report.py` and `docs/design-review-decks.md`, and deck 13 snapshots its static inputs (including the 1-RX appendix). `19_schematic_changes` is archived (`docs/board-changes.md` is the record).
 - Deck template tracked at `tools/templates/CPSL@Duke_Template.pptx`; `reports/temp/` moved to `reports/archive/temp/`; `runs/` kept except `runs/fnd-01/fw/` and `runs/fnd-06/scratch/`; **4 boards**.
-- **Per-directive two-part audit:** Every Step 4 (`brd-01`..`brd-10`) and Step 5 (`dep-01`..`dep-N`) directive passes its own independent read-only `verifier` audit (rubric checklist + adversarial physics spot-check against live `kicad/` netlist, raw PDF pages, and characteristic time/frequency scales) before being marked `done`; `brd-01` and `brd-02` pass audit before `brd-03`..`brd-10` fan out, and `brd-11` performs the cross-domain consistency audit.
+- **Per-directive two-part audit & dual calibration:** Every Step 4 (`brd-01`..`brd-10`, `brd-12`) and Step 5 (`dep-01`..`dep-N`) directive passes its own independent read-only `verifier` audit — (1) rubric checklist + (2) adversarial physics spot-check of 3–4 highest-risk rows **plus 2–3 randomly sampled `Meets` rows** against live `kicad/` netlist, raw PDF pages, and characteristic time/frequency scales — before being marked `done`. Calibrated on undisclosed defects (tracking recall & false-positive rate) once on `power/` (Step 3) and once on `rf_chain/` (Step 4). Step 4 executes in topological waves, and `brd-11` performs the final wave convergence sweep and cross-domain consistency audit.
+- **Order-gate finding disposition & bring-up plan:** Zero un-dispositioned non-closed findings may remain before Step 6 `build`/order; every finding with `status != "closed"` not resolved by Schematic Change List #1 receives an explicit user-approved `disposition` (`accept_risk`, `verify_on_bringup`, or `deferred_post_rev1`), and all `verify_on_bringup` items feed the bench-verification section of `docs/bringup-procedure.md`.
 - Merged parts/rf-review/analysis stack lands in `falcon_development` via one PR; Steps 1–3 run on branch `reset`.
 
 ---
 
 ## 7. Open Engineering Decisions (Yours)
 
-- [ ] **Housing & airflow:** sets every part's local temperature and cooling feasibility.
-- [ ] **TX power:** 23.6 dBm typical vs. 24.4 dBm required (finding R16) — accept or adjust pad/gain?
-- [ ] **PLL PFD frequency:** 20 MHz "for now" while upstream firmware programs 40 MHz (above ADF4158's 32 MHz limit).
-- [ ] **Placeholders in the link budget:** TX-to-RX isolation (40 dB), antenna gain & VSWR, target RCS/range, chirp duration, spur limit, channel phase-match requirement.
-- [ ] **Regulatory position:** 5.60–5.90 GHz at 24.4 dBm extends outside the 5.725–5.875 GHz ISM band (`spec/regulatory.md`).
-- [ ] **Physical & order choices:** antennas, test points & RF u.FL taps, TX 11.6 GHz harmonic filter footprint, controlled-impedance stackup, GPLv3 licence comfort.
+| Status | Decision | Needed By | Declared Breadth Baseline / Fallback |
+|---|---|---|---|
+| [ ] | **Housing & airflow:** sets every part's local temperature and cooling feasibility. | **Before `brd-02` (`thermal`)** | Open-bench still air (`h = 10 W/m²·K`) primary + vented/forced (`h = 20 W/m²·K`) sensitivity in `analysis/_shared/corners.yaml` so `brd-02` does not block Wave 3–4 if final enclosure is still TBD. |
+| [ ] | **PLL PFD frequency:** 20 MHz "for now" while upstream firmware programs 40 MHz (above ADF4158's 32 MHz limit). | **Before `brd-08` (`clocks`)** | Evaluate both 20 MHz (compliant) and 40 MHz (as-built firmware gap) cases; lock final choice in `docs/firmware-requirements.md`. |
+| [ ] | **Placeholders in the link budget:** TX-to-RX isolation (40 dB), antenna gain & VSWR, target RCS/range, chirp duration, spur limit, channel phase-match requirement. | **Before `brd-11` (`system`) / Step 5** | Use current `spec/targets.yaml` & `spec/firmware/firmware_chirp_registers.csv` (and `spec/chirp.yaml` once created by `brd-08`) tagged as planning assumptions until finalized. |
+| [ ] | **Regulatory position:** 5.60–5.90 GHz at 24.4 dBm extends outside the 5.725–5.875 GHz ISM band (`spec/regulatory.md`). | **Before `brd-11` (`system`) / Step 5** | Report compliance against both REQ-01 (`5.60–5.90 GHz`) and ISM (`5.725–5.875 GHz`) limits. |
+| [ ] | **TX power:** 23.6 dBm typical vs. 24.4 dBm required (finding R16) — accept or adjust pad/gain? | **At `brd-11` / Step 5 Design Review** | Flag against 24.4 dBm REQ-04; evaluate pad/gain options in Depth if selected. |
+| [ ] | **Physical & order choices:** antennas, RF u.FL tap placement & rail isolation option (a/b/c) from `brd-12`, TX 11.6 GHz harmonic filter footprint, controlled-impedance stackup, GPLv3 licence comfort. | **Before Step 6 (`changes` / `build`)** | Keep as-built schematic footprints during Breadth/Depth; apply chosen additions in Change Pass 1 (`changes`) and `build`. |
 
 ---
 
@@ -279,6 +308,7 @@ One self-contained Friday directive per domain, one mid-tier agent each, **each 
 | `analysis/README.md`, `analysis/INDEX.md` | Analysis layout, rules, live domain status | Step 1, then generated by `tools/analyze.py` |
 | `analysis/<domain>/README.md` | Per-domain runbook & what-if examples | By the owning agent; verified by its check |
 | `docs/analysis-rubric.md` | Breadth & depth review rubric | Step 2, and whenever an audit catches a new error class |
+| `docs/bringup-procedure.md` | Generated staged first-power-up procedure & bench-verification checklist (`bringup`) | Generated at `brd-12`, updated with `verify_on_bringup` items at Step 5, regenerated after Step 6 layout pass |
 | `docs/history/` | Superseded plans, audits, historical notes | Append-only |
 
 A live-doc read-through closes Steps 0, 1, 2, `brd-11`, and Step 5, backed by `tests/test_docs_paths.py`.
@@ -293,25 +323,34 @@ Edit `PLAN.md` when a step, gate, rule, or board strategy changes, tick each box
 
 ## Appendix A: Hand-Over Contract (`analysis/_shared/handover/<owner>.yaml`)
 
+The 10 physics domains publish their cross-domain outputs and `REQ-01..11` / board-parameter summaries in `analysis/_shared/handover/<owner>.yaml`; `bringup` is the 11th standalone domain, consuming hand-overs and generating `docs/bringup-procedure.md` without publishing a hand-over file (`system` reads published hand-overs, `analysis/index.yaml`, and `spec/findings.yaml` under Rule 1 rather than reading sibling `sim/survey.json` files).
+
 | Hand-over | Owner File | Form | Consumed By |
 |---|---|---|---|
-| Rail voltage at each pin (typ/min/max per case, bead drop, limits) | `power.yaml` | table `(rail, part)` | `rf_chain`, `if_adc`, `supply_noise` |
-| Rail set point by case | `power.yaml` | table `(rail, case)` | `sequencing`, `if_adc`, `supply_noise` |
-| Rail load current | `power.yaml` | table | `sequencing`, `supply_noise` |
-| Buck operating point (f_sw, min on-time, fold-back, ripple I, L, derated C) | `power.yaml` | table per buck | `if_adc`, `supply_noise` |
-| 12 V input capacitance | `power.yaml` | min / typ / max | `supply_noise` |
-| Regulator step response | `power.yaml` | table | `supply_noise` |
+| Rail voltage at each pin (typ/min/max per case, bead drop, limits) | `power.yaml` | table `(rail, part)` | `rf_chain`, `if_adc`, `supply_noise`, `bringup`, `system` |
+| Rail set point by case | `power.yaml` | table `(rail, case)` | `sequencing`, `if_adc`, `supply_noise`, `bringup`, `system` |
+| LDO headroom margins by regulator & case | `power.yaml` | table `(regulator, case)` | `supply_noise`, `system` |
+| Rail load current | `power.yaml` | table | `sequencing`, `supply_noise`, `bringup`, `system` |
+| Buck operating point (f_sw, min on-time, fold-back, ripple I, L, derated C) | `power.yaml` | table per buck | `if_adc`, `supply_noise`, `spurs`, `system` |
+| 12 V input capacitance | `power.yaml` | min / typ / max | `supply_noise`, `system` |
+| Regulator step response | `power.yaml` | table | `supply_noise`, `system` |
+| Dissipation per part | `power.yaml` | table per case | `thermal`, `system` |
 | Shared simulation building blocks (cache, SPICE regime libs, RF/EM helpers) | `_shared/sim/` (shared library, not a domain hand-over) | `cache.py`, `spice/{runner.py,regulators_dc.lib,...}`, `rf/` | `power`, `sequencing`, `supply_noise`, `if_adc`, `rf_chain`, `spurs`, `layout` |
-| Dissipation per part | `power.yaml` | table per case | `thermal` |
-| Local temperature per part; FPGA junction temperature | `thermal.yaml` | table | `power`, `sequencing`, `rf_chain`, `if_adc` |
+| Local temperature per part; FPGA junction temperature; BOM rating checks | `thermal.yaml` | table | `sequencing`, `rf_chain`, `if_adc`, `system` |
+| Clock frequencies, PFD rate, chirp timing, PLL loop transfer, intrinsic phase noise & probe levels | `clocks.yaml` | table / scalars | `spurs`, `supply_noise`, `bringup`, `system` |
+| FPGA bank VCCO, config/JTAG/USB/SD throughput, enable/reset/PG polarity & interface summary | `digital_io.yaml` | table | `bringup`, `system` |
+| Line loss, Z0, ε_eff per RF segment; via loss; 12 V trace inductance | `layout.yaml` | table | `rf_chain`, `supply_noise`, `system` |
 | Front end: gain & NF per channel/case; mixer core | `rf_chain.yaml` | table | `if_adc`, `supply_noise`, `system` |
 | TX power at connector | `rf_chain.yaml` | typ / high / low | `system`, `if_adc`, `supply_noise` |
-| TX→RX leakage (delay, beat, slope, isolation) | `rf_chain.yaml` | table | `if_adc`, `supply_noise` |
-| Mixer IF source impedance & level | `rf_chain.yaml` | scalars | `if_adc` |
-| IF gain vs. frequency | `if_adc.yaml` | table | `supply_noise` |
-| Mixer-chain noise figure | `if_adc.yaml` | table per case | `supply_noise` |
-| Ripple on 10 V tune rail | `supply_noise.yaml` | typ / bound | `sequencing` |
-| Line loss, Z0, ε_eff per RF segment; via loss; 12 V trace inductance | `layout.yaml` | table | `rf_chain`, `supply_noise` |
+| TX→RX leakage (delay, beat, slope, isolation) | `rf_chain.yaml` | table | `if_adc`, `supply_noise`, `system` |
+| Mixer IF source impedance & level | `rf_chain.yaml` | scalars | `if_adc`, `system` |
+| Spur table (clocks/bucks/USB/PFD harmonics vs IF & RF bands, 11.6 GHz TX 2nd) | `spurs.yaml` | table | `system` |
+| IF gain vs. frequency | `if_adc.yaml` | table | `supply_noise`, `system` |
+| Mixer-chain noise figure | `if_adc.yaml` | table per case | `supply_noise`, `system` |
+| Ripple on 10 V tune rail & sensitive supply pins (incl. clock-supply folding) | `supply_noise.yaml` | typ / bound | `sequencing`, `system` |
+| Power-up/down ramp, supervisor, cross-rail sequencing compliance & `safe_powered_states` (partial/isolated rail states) | `sequencing.yaml` | table | `bringup`, `system` |
+
+*Strict domain-level DAG (Rule 5 Option A):* `power` does **not** consume `thermal.yaml` (it uses fixed `ambient` + `rated_bound` temperature corners; `thermal` asserts FPGA `Tj <= 100 °C` and BOM part ratings). Upstream waves flow strictly one way (`power`/`layout` [Wave 1] → `thermal`/`clocks`/`digital_io` [Wave 2] → `rf_chain`/`spurs` [Wave 3] → `if_adc` → `supply_noise` → `sequencing` [Wave 4] → `bringup` [Wave 5] → `system` [Wave 6]).
 
 *Known open couplings stated (not closed) at breadth:* PA operating point from `rf_chain` is not fed back into `thermal`; U45 self-dissipation is not folded into its local temperature.
 
