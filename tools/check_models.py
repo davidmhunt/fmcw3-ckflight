@@ -46,8 +46,10 @@ def load_entries(path):
 
 
 def directive_status(directives, did):
-    """The Status line of docs/directives/<did>.md, or '' when absent."""
+    """The Status line of docs/directives/<did>.md (or docs/history/directives/<did>.md), or '' when absent."""
     p = Path(directives) / f"{did}.md"
+    if not p.is_file():
+        p = Path(directives).parent / "history" / "directives" / f"{did}.md"
     if not p.is_file():
         return ""
     m = re.search(r"^Status:\s*(\S+)", p.read_text(), re.M)

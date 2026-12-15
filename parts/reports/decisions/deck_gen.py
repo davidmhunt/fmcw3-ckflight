@@ -337,7 +337,7 @@ def shelved_slide(items: list[dict], dec: dict) -> dict:
     return {"layout": "table", "title": "The 1-RX items, shelved 2026-12-08", "head": ["Item", "Decision", "What it was", "Decided"],
             "rows": rows, "widths": [0.7, 4.3, 5.1, 2.5], "size": 11, "max_h": 4.4,
             "note": d["decision"] + " Its record stays in the register; nothing is bought for it.",
-            "sources": ["parts/reports/decisions/decisions.yaml", "docs/directives/rx1-07.md"]}
+            "sources": ["parts/reports/decisions/decisions.yaml", "docs/history/directives/rx1-07.md"]}
 
 
 def reproduce_slide() -> dict:

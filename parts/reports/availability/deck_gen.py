@@ -479,7 +479,7 @@ def provenance_slide(data: ad.Data) -> dict:
 def shelved_slide() -> dict:
     return {"layout": "bullet", "title": "The 1-RX board is shelved",
             "bullets": [SHELVED],
-            "sources": ["docs/directives/par-21.md"]}
+            "sources": ["docs/history/directives/par-21.md"]}
 
 
 def rerun_slide() -> dict:

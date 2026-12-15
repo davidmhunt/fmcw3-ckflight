@@ -503,7 +503,7 @@ class Builder:
 
     def survey_section(self):
         """Survey: what was looked at (counts by method and status, what was excluded and why), the coverage table, and what
-        the survey flags with the deep dive each flagged row leads to (the survey-first rule of docs/goals/analysis.md)."""
+        the survey flags with the deep dive each flagged row leads to (the survey-first rule of docs/history/goals/analysis.md)."""
         import coverage as cov
         sv = self.survey
         self.where = "coverage.yaml"

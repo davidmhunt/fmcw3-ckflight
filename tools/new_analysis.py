@@ -223,7 +223,7 @@ reproduce:                                                 # the commands of the
 reproduce_sources: "analysis/{folder}/README.md"   # Sources line of the How to reproduce slide
 '''
 
-COVERAGE = '''# The survey of {folder}: written FIRST, before any deep dive (docs/goals/analysis.md, "Survey first, then deep dives").
+COVERAGE = '''# The survey of {folder}: written FIRST, before any deep dive (docs/history/goals/analysis.md, "Survey first, then deep dives").
 # tools/coverage.py checks it against the netlist; `./run --native python3 tools/coverage.py --help` prints the whole schema.
 #   ./run --native python3 tools/coverage.py analysis/{folder} --missing    the items of the subject with no row yet, by sheet
 #   ./run --native python3 tools/coverage.py analysis/{folder} --check      fails on a missing, doubled or stale item
@@ -265,7 +265,7 @@ rows:                               # every item of the subject in exactly one r
 WRITEUP = '''# TITLE of the {folder} analysis
 
 One or two lines: what the analysis answers for the 2-RX board. The survey comes first: the whole subject, then the deep dives the
-survey's flags lead to (docs/goals/analysis.md). Numbers are `{{{{fact:NAME}}}}` from build/facts.json; the survey's facts and tables
+survey's flags lead to (docs/history/goals/analysis.md). Numbers are `{{{{fact:NAME}}}}` from build/facts.json; the survey's facts and tables
 are written by the facts step with `coverage.for_writeup(HERE)` (tools/coverage.py): merge its facts into build/facts.json.
 
 ## Survey

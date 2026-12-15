@@ -892,7 +892,7 @@ slides:
   bullets:
   - 'The 1-RX is shelved (the user, 2026-12-08) and not checked: it has no route, count or purchase here.'
   sources:
-  - docs/directives/par-21.md
+  - docs/history/directives/par-21.md
 - layout: steps
   title: How to reproduce
   steps:

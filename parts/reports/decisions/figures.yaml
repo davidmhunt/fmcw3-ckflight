@@ -262,7 +262,7 @@ matrices:
                         ["?", "not compared"]]]
       - ["ADS4229IRGCT", [[n, "redesign: 1.8 V,\n250 MSPS"], [n, "{choice:adc:F:1:1}"],
                           [y, "{choice:adc:F:2:0}, ${choice:adc:F:2:1}"], ["?", "not compared"]]]
-    sources: ["parts/reports/decisions/data/01_parts (choice adc)", "docs/par-03-choices.md (sourcing)", "docs/directives/par-09.md (U8 options)"]
+    sources: ["parts/reports/decisions/data/01_parts (choice adc)", "docs/par-03-choices.md (sourcing)", "docs/history/directives/par-09.md (U8 options)"]
   fb4_matrix:
     W: 2.4
     L: 3.0
@@ -287,7 +287,7 @@ matrices:
                        [n, "{pa:4:5:1}\n({pa:4:5:0})"], ["?", "not checked"]]]
       - ["AWL9924", [[n, "gap 5.85-5.90 GHz"], [n, "29 dB / 27 dBm"], [n, "3.3 V part,\nnew footprint"], [n, "{pa:5:5:1}"],
                      [n, "broker stock only"]]]
-    sources: ["parts/reports/decisions/data/02_pa (comparison.csv)", "docs/directives/par-07.md (comparison, JLC and DigiKey 2026-11-21)"]
+    sources: ["parts/reports/decisions/data/02_pa (comparison.csv)", "docs/history/directives/par-07.md (comparison, JLC and DigiKey 2026-11-21)"]
 
 # ------------------------------------------------------------------------------------- charts
 charts:

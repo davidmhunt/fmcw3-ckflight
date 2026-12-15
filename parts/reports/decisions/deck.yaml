@@ -209,7 +209,7 @@ slides:
   - parts/reports/decisions/decisions.yaml
   - parts/out/routes.csv
   - docs/par-03-choices.md (adc)
-  - 'docs/directives/par-03.md (choice adc: DigiKey C 43.73, I 51.64)'
+  - 'docs/history/directives/par-03.md (choice adc: DigiKey C 43.73, I 51.64)'
   - docs/par-03-choices.md (sourcing)
   - adi-ltc2292-datasheet p.2
 - layout: followup
@@ -403,7 +403,7 @@ slides:
   - parts/reports/decisions/decisions.yaml
   - parts/out/routes.csv
   - docs/par-03-choices.md (ldo)
-  - 'docs/directives/par-09.md (U21: DigiKey 26 weeks)'
+  - 'docs/history/directives/par-09.md (U21: DigiKey 26 weeks)'
   - ti-tps7a49-datasheet p.5
   - ti-tps7a49-datasheet p.6
 - layout: followup
@@ -484,7 +484,7 @@ slides:
   sources:
   - parts/reports/decisions/decisions.yaml
   - parts/out/routes.csv
-  - 'docs/directives/par-03.md (choice fpga: options A to D, JLC and DigiKey 2026-11-21)'
+  - 'docs/history/directives/par-03.md (choice fpga: options A to D, JLC and DigiKey 2026-11-21)'
   - amd-ds180-7series-overview p.15
   - amd-ds180-7series-overview p.16
   - amd-xc7a100t-ftg256-pinout
@@ -1363,7 +1363,7 @@ slides:
   note: The 1-RX board (kicad-1rx/) is on hold; the parts work is 2-RX only. Its items stay in report 13 as the record, in appendix A2 only; rx1-04, rx1-06 and rx1-07 are blocked in the goal rx1-shelved. Its record stays in the register; nothing is bought for it.
   sources:
   - parts/reports/decisions/decisions.yaml
-  - docs/directives/rx1-07.md
+  - docs/history/directives/rx1-07.md
 - layout: steps
   title: How to reproduce
   steps:

@@ -100,7 +100,7 @@ sourcing:
     fallback: "None: the 1-RX is picked up again by a new plan, not by this report."
     items: [14, 15, 16, 17, 18]
     sources:
-      - "docs/directives/rx1-07.md"
+      - "docs/history/directives/rx1-07.md"
       - "PLAN.md (board strategy)"
 # Items whose whole section is about the shelved 1-RX; the other items keep their 1-RX parts as history.
 shelved_items: [14, 15, 16, 17, 18]
@@ -138,7 +138,7 @@ items:
         figure: board_U30
         note: "Same position on the 1-RX board. The close-up shows the 256-ball footprint, which is unchanged."
       sources:
-        - "docs/directives/par-03.md (choice fpga: options A to D, JLC and DigiKey 2026-11-21)"
+        - "docs/history/directives/par-03.md (choice fpga: options A to D, JLC and DigiKey 2026-11-21)"
         - "amd-ds180-7series-overview p.15"
         - "amd-ds180-7series-overview p.16"
         - "amd-xc7a100t-ftg256-pinout"
@@ -161,7 +161,7 @@ items:
           - "parts/reports/decisions/data/01_parts (choice fpga; pin check 256 of 256)"
           - "amd-ds180-7series-overview p.3"
           - "amd-ds180-7series-overview p.15"
-          - "docs/directives/par-03.md (choice fpga, JLC and DigiKey 2026-11-21)"
+          - "docs/history/directives/par-03.md (choice fpga, JLC and DigiKey 2026-11-21)"
     followups: []
     sources:
       - "docs/par-03-choices.md (fpga)"
@@ -229,7 +229,7 @@ items:
         sources:
           - "parts/reports/decisions/data/02_pa (comparison)"
           - "skyworks-se5004l-datasheet p.4"
-          - "docs/directives/par-07.md (comparison, JLC and DigiKey 2026-11-21)"
+          - "docs/history/directives/par-07.md (comparison, JLC and DigiKey 2026-11-21)"
       - type: figure
         role: analysis
         title: "Power amplifier: gain across the band"
@@ -269,7 +269,7 @@ items:
         sources:
           - "docs/board-changes.md (open design findings)"
           - "spec/targets.yaml"
-          - "docs/directives/par-07.md (R1 band)"
+          - "docs/history/directives/par-07.md (R1 band)"
     sources:
       - "parts/reports/decisions/data/02_pa"
       - "docs/par-03-choices.md (library)"
@@ -342,7 +342,7 @@ items:
         figure: fu_U12
         sources:
           - "docs/par-03-choices.md (atten; land pattern from minicircuits-mc1630-case)"
-          - "docs/directives/par-12.md (steps 2 and 5)"
+          - "docs/history/directives/par-12.md (steps 2 and 5)"
           - "minicircuits-yat-3a-datasheet p.3"
     sources:
       - "docs/par-03-choices.md (atten)"
@@ -423,7 +423,7 @@ items:
           - [Also open, "No simulation covers the clock path yet (spur and signal-chain simulations, planned)."]
         figure: board_Y2
         sources:
-          - "docs/directives/par-12.md (step 5)"
+          - "docs/history/directives/par-12.md (step 5)"
           - "epson-tg2520smn-datasheet p.1"
           - "epson-tg2520smn-datasheet p.14"
     sources:
@@ -503,7 +503,7 @@ items:
           - [Also open, "In a short circuit the regulator limit (up to 5.1 A) can exceed the 3.53 A saturation current."]
         figure: fu_L5
         sources:
-          - "docs/directives/par-12.md (steps 4 and 5)"
+          - "docs/history/directives/par-12.md (steps 4 and 5)"
           - "coilank-aps-series-datasheet p.1"
           - "coilank-aps-series-datasheet p.6"
           - "ti-lmr51420-datasheet p.5"
@@ -538,7 +538,7 @@ items:
         note: "Amber: C85 and C102, the capacitors that may move. Same position on the 1-RX board."
       sources:
         - "docs/par-03-choices.md (ldo)"
-        - "docs/directives/par-09.md (U21: DigiKey 26 weeks)"
+        - "docs/history/directives/par-09.md (U21: DigiKey 26 weeks)"
         - "ti-tps7a49-datasheet p.5"
         - "ti-tps7a49-datasheet p.6"
         - "ti-lp2985-datasheet p.4"
@@ -561,7 +561,7 @@ items:
           - "TI wants these parts on the same side as the regulator, close, with no vias."
           - "Fallback, open since 2026-12-03 and needing no layout change: the original LP2985A-10DBVR through JLC global sourcing (DigiKey 2,467 on 2026-12-03). The 1-RX (shelved) would have taken the TPS7A2401 (same 5-pin footprint) with a divider and a noise check."
         sources:
-          - "docs/directives/par-12.md (steps 2 and 5)"
+          - "docs/history/directives/par-12.md (steps 2 and 5)"
           - "ti-tps7a49-datasheet p.4"
           - "ti-tps7a49-datasheet p.14"
           - "ti-tps7a49-datasheet p.19"
@@ -589,7 +589,7 @@ items:
         decision: "Only if par-12 stops: the fallback above."
         figure: fu_U21
         sources:
-          - "docs/directives/par-12.md (step 5)"
+          - "docs/history/directives/par-12.md (step 5)"
           - "docs/par-03-choices.md (ldo)"
           - "ti-tps7a49-datasheet p.19"
     sources:
@@ -867,7 +867,7 @@ items:
         sources:
           - "parts/reports/decisions/data/01_parts (choice tgrade)"
           - "microchip-pl133-37-datasheet p.5"
-          - "docs/directives/par-03.md (choice tgrade, JLC 2026-11-21)"
+          - "docs/history/directives/par-03.md (choice tgrade, JLC 2026-11-21)"
     followups: []
     sources:
       - "docs/par-03-choices.md (tgrade)"
@@ -1010,7 +1010,7 @@ items:
           - "johanson-5400bl15b0050001e-datasheet p.1"
           - "tdk-hhm1907b1-datasheet p.2"
           - "tdk-hhm1907b1-datasheet p.3"
-          - "docs/directives/par-03.md (choice balun, JLC 2026-11-21)"
+          - "docs/history/directives/par-03.md (choice balun, JLC 2026-11-21)"
     followups:
       - id: fu-12-sim
         slide_title: "Baluns: follow-up, simulation coverage"
@@ -1056,7 +1056,7 @@ items:
         note: "The 1-RX (shelved 2026-12-08) placed the AD9237 here instead (item 15)."
       sources:
         - "docs/par-03-choices.md (adc)"
-        - "docs/directives/par-03.md (choice adc: DigiKey C 43.73, I 51.64)"
+        - "docs/history/directives/par-03.md (choice adc: DigiKey C 43.73, I 51.64)"
         - "docs/par-03-choices.md (sourcing)"
         - "adi-ltc2292-datasheet p.2"
     schematic:
@@ -1076,7 +1076,7 @@ items:
         sources:
           - "parts/reports/decisions/data/01_parts (choice adc)"
           - "docs/par-03-choices.md (sourcing)"
-          - "docs/directives/par-09.md (U8 options, JLC and DigiKey 2026-11-21)"
+          - "docs/history/directives/par-09.md (U8 options, JLC and DigiKey 2026-11-21)"
       - type: table
         role: analysis
         title: "ADC: the 2-RX JLC sourcing order"
@@ -1092,7 +1092,7 @@ items:
         sources:
           - "docs/par-03-choices.md (sourcing rule and purchase list)"
           - "parts/out/purchase_list.csv"
-          - "docs/directives/par-09.md (lead time, JLC global sourcing how-to)"
+          - "docs/history/directives/par-09.md (lead time, JLC global sourcing how-to)"
     followups:
       - id: fu-13-order
         slide_title: "ADC: follow-up, place the sourcing order"
@@ -1130,7 +1130,7 @@ items:
         - "Record: 97 rows in parts/legacy/rx1_changes.csv. rx1-03 applies them to kicad-1rx/; rx1-04 builds the JLC order."
         - "Quantity: 3 boards. Decided 2026-11-22."
       sources:
-        - "docs/goals/parts.md (amended 2026-11-22)"
+        - "docs/history/goals/parts.md (amended 2026-11-22)"
         - "parts/legacy/rx1_changes.csv"
     no_schematic: "A board-level decision: the schematic changes are shown in items 10 to 12 and 15 to 17, each on its own sheet."
     slides:
@@ -1194,7 +1194,7 @@ items:
     sources:
       - "parts/legacy/rx1_changes.csv"
       - "parts/reports/decisions/data/11_board_1rx"
-      - "docs/goals/parts.md"
+      - "docs/history/goals/parts.md"
 
   # ------------------------------------------------------------------------------------ 15 AD9237
   - id: 15
