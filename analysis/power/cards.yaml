@@ -1,8 +1,8 @@
-# Step 2 Prototype (Gate A — Breadth): Power rail voltage at every supply pin & LDO headroom.
+# Power domain cards: rail voltage at every supply pin and LDO headroom (PWR-01).
 # Rendered exclusively through tools/cardkit/ (PLAN.md Rule 10).
 analysis: analysis/power
-title: "2-RX Power Breadth Prototype: Rail Voltage & LDO Headroom"
-subtitle: "Step 2 Prototype (Gates A & B) — Breadth + P10 Deep Dive | Prepared by: David Hunt"
+title: "2-RX Power Tree: Rail Voltage and LDO Headroom"
+subtitle: "Prepared by: David Hunt"
 slice_only: false
 board: kicad
 
@@ -55,7 +55,7 @@ literal:
   - "125 °C"
 
 summary: >-
-  Breadth prototype of rail voltage at all {data: sim/survey.json#summary.total_pin_rows:d} supply-pin
+  Rail voltage at all {data: sim/survey.json#summary.total_pin_rows:d} supply-pin
   groups and headroom of all {data: sim/survey.json#summary.total_headroom_rows:d} LDOs across the
   {data: sim/survey.json#summary.total_rails:d} power rails of the 2-RX board.
   Of {data: sim/survey.json#summary.total_rows:d} total rows, {data: sim/survey.json#summary.pin_gaps:d}
@@ -128,6 +128,14 @@ short_labels:
   rail_3v3d: "3V3D LDO rail"
   rail_3v0: "3V0 LDO rail"
   rail_adc_3v0: "ADC 3V0 rail"
+  input_path_12v: "12V input path (CON2, FB11)"
+  divider_1v0: "1V0 divider (R32/R33)"
+  divider_3v8: "3V8 divider (R34/R35)"
+  divider_5v6: "5V6 divider (R36/R37)"
+  divider_10v: "10V divider (R306/R307)"
+  divider_5v: "5V divider (R43/R44)"
+  divider_1v8: "1V8 divider (R45/R46)"
+  divider_3v3a: "3V3A divider (R47/R48)"
   spice_power_tree: "SPICE power tree"
   u22_headroom: "U22 5V headroom"
   u24_headroom: "U24 3V3A headroom"
@@ -181,6 +189,8 @@ groups:
     rows: [rail_12v, rail_1v0, rail_3v8, rail_5v6, rail_10v, spice_power_tree]
   - name: "LDO Output Rails"
     rows: [rail_5v, rail_1v8, rail_3v3a, rail_3v3d, rail_3v0, rail_adc_3v0]
+  - name: "Set-Point Networks"
+    rows: [input_path_12v, divider_1v0, divider_3v8, divider_5v6, divider_10v, divider_5v, divider_1v8, divider_3v3a]
   - name: "LDO Headroom (P10)"
     rows: [u22_headroom, u24_headroom, u25_headroom, u21_headroom, u20_headroom, u39_headroom, u23_headroom]
   - name: "12V, 10V & 1V0 Pins"
@@ -258,6 +268,52 @@ cards:
         when VIN >= VOUT + 1.0 V (not met at worst case on 3V8).
     next_step: "Evaluate 0.1 %, 25 ppm/°C feedback dividers on adjustable rails to collapse rail spread across P10, P14, P15, and P16; brd-02 (thermal) independently checks every part against its rated temperature."
     changes: "Breadth summary; rail limits are judged at each downstream load pin and LDO headroom row."
+
+  # -------------------------------------------------------------------------- Card 1b: Set-point networks
+  - id: setpoint_networks
+    short: "Set-Point Networks"
+    kind: table
+    title: "Input Path and Feedback Dividers That Set Each Rail"
+    rows:
+      - input_path_12v
+      - divider_1v0
+      - divider_3v8
+      - divider_5v6
+      - divider_10v
+      - divider_5v
+      - divider_1v8
+      - divider_3v3a
+    question: >-
+      Which parts set the voltage of the 12 V input and of each adjustable rail, and what window does each
+      network give at the rated_bound corner?
+    visual:
+      type: kicad
+      file: build/fig/sch_power_all.png
+    visual_note: "KiCad power sheet: barrel jack CON2 and bead FB11 at the input, feedback dividers beside U17-U19 and U21-U24."
+    equations:
+      - "V_{\\text{out}} = V_{\\text{ref}} \\left(1 + \\frac{R_t}{R_b}\\right) + I_{\\text{fb}} R_t"
+    model: >-
+      Each divider is read from the live netlist: the top resistor joins the rail to the feedback or adjust net,
+      the bottom resistor joins that net to ground. The window comes from the same exhaustive sign-combination
+      search as the rail table (models/common.py), so a divider row and its rail row show one result.
+    inputs:
+      - {text: "0402WGF divider resistors: ±1 %, ±100 ppm/°C, max 155 °C", sheet: dk-0402wgf6802tce, page: 6}
+      - {text: "FB11 MPZ2012S101AT000: 20 mΩ max", sheet: tdk-mpz2012s101a-datasheet, page: 1}
+    commands:
+      - "./run uv run python analysis/power/run.py --show"
+    result:
+      table:
+        data: "sim/survey.json#tables.setpoints"
+        columns:
+          - {key: rail, label: "Rail"}
+          - {key: network, label: "Network"}
+          - {key: typ_v, label: "Typ (V)"}
+          - {key: rated_bound_v, label: "Rated Bound (V)"}
+      note: >-
+        The network is the resistor pair that sets each adjustable output, and the barrel jack with FB11 at the
+        input. Fixed-output regulators (U20, U25, U39) have no divider and appear only in the rail table.
+    next_step: "Read the divider and bead currents in the load sums (PWR-02) and the resistor power against rating (PWR-08)."
+    changes: "None: this card lists the parts behind each rail row so every set-point part has a row."
 
   # -------------------------------------------------------------------------- Card 2: Breadth SPICE Power-Tree Simulation
   - id: spice_power_tree

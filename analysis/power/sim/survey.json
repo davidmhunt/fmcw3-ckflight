@@ -7250,6 +7250,56 @@
         "rated_bound_v": "2.940 .. 3.060"
       }
     ],
+    "setpoints": [
+      {
+        "rail": "12V",
+        "network": "CON2 -> FB11 (22.4 mV max drop)",
+        "typ_v": "12.000",
+        "rated_bound_v": "11.378 .. 12.600"
+      },
+      {
+        "rail": "1V0",
+        "network": "U17: R32 68000 ohm / R33 100000 ohm",
+        "typ_v": "1.008",
+        "rated_bound_v": "0.971 .. 1.046"
+      },
+      {
+        "rail": "3V8",
+        "network": "U18: R34 100000 ohm / R35 18700 ohm",
+        "typ_v": "3.809",
+        "rated_bound_v": "3.604 .. 4.024"
+      },
+      {
+        "rail": "5V6",
+        "network": "U19: R36 100000 ohm / R37 12000 ohm",
+        "typ_v": "5.600",
+        "rated_bound_v": "5.290 .. 5.928"
+      },
+      {
+        "rail": "10V",
+        "network": "U21: R306 150000 ohm / R307 20000 ohm",
+        "typ_v": "10.073",
+        "rated_bound_v": "9.416 .. 10.769"
+      },
+      {
+        "rail": "5V",
+        "network": "U22: R43 18000 ohm / R44 2000 ohm",
+        "typ_v": "5.000",
+        "rated_bound_v": "4.700 .. 5.318"
+      },
+      {
+        "rail": "1V8",
+        "network": "U23: R45 49900 ohm / R46 18700 ohm",
+        "typ_v": "1.834",
+        "rated_bound_v": "1.734 .. 1.940"
+      },
+      {
+        "rail": "3V3A",
+        "network": "U24: R47 18700 ohm / R48 3300 ohm",
+        "typ_v": "3.333",
+        "rated_bound_v": "3.140 .. 3.538"
+      }
+    ],
     "headroom": [
       {
         "reg": "U21 (10V)",

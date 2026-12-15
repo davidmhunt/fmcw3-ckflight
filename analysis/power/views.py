@@ -164,6 +164,23 @@ def build_tables(
         for rname, rinfo in rails.items()
     ]
 
+    setpoint_table = []
+    for rname, rinfo in rails.items():
+        rb = rinfo["cases"][HEADLINE_CASE]
+        if rinfo.get("divider"):
+            d = rinfo["divider"]
+            network = f"{rinfo['source']}: {d['r_top']} {d['r_top_ohm']:g} ohm / {d['r_bot']} {d['r_bot_ohm']:g} ohm"
+        elif rname == "12V":
+            network = f"CON2 -> {rinfo['source']} ({rinfo['fb11_drop_max_v'] * 1000.0:.1f} mV max drop)"
+        else:
+            continue  # fixed-output LDOs have no divider
+        setpoint_table.append({
+            "rail": rname,
+            "network": network,
+            "typ_v": f"{rinfo['cases']['typ']['nom']:.3f}",
+            "rated_bound_v": f"{rb['min']:.3f} .. {rb['max']:.3f}",
+        })
+
     headroom_table = [
         {
             "reg": f"{h['ref']} ({h['rail']})",
@@ -196,6 +213,7 @@ def build_tables(
 
     return {
         "rails": rail_table,
+        "setpoints": setpoint_table,
         "headroom": headroom_table,
         "pins_12v_1v0_10v": _pin_rows(lambda p: p["rail"] in ("12V", "1V0", "10V")),
         "pins_3v8": _pin_rows(lambda p: p["rail"] == "3V8"),

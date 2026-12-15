@@ -215,7 +215,7 @@ def test_coverage_and_rule9_clean():
     cov = COV.evaluate(DOM)
     assert cov.errors == [], cov.errors
     assert len(cov.missing) == 0
-    assert len(cov.rows) == 58
+    assert len(cov.rows) == 66  # 58 rail, headroom and pin rows + input path + 7 feedback dividers
     assert AN.check_survey_rule9("power") == []
 
 

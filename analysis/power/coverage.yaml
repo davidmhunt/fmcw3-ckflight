@@ -1,21 +1,53 @@
-# Netlist-driven 100 % subject coverage for the Step 2 power prototype:
-# rail voltage at every supply pin and LDO input headroom across the 2-RX board.
+# Netlist-driven coverage of the power tree of the 2-RX board: the 11 rails, the 3 bucks and 7 LDOs,
+# every active IC on a rail, and every supply passive (input connector and bead, feedback dividers,
+# beads, chokes, inductors, capacitors, pull-ups, LEDs) on a rail or on a net a regulator drives.
+# PWR-01 (rail voltage at every supply pin, regulator headroom) is answered by the rail, headroom
+# and supply-pin rows. A passive whose own result belongs to a later evaluation of brd-01 is
+# excluded below with the evaluation named in its reason; that step moves it into a row.
 survey: normal
 kicad: kicad
 
 subject:
-  title: "All 11 power rails, 7 LDO headroom paths, and every active IC supply pin on the 2-RX board"
+  title: "All 11 power rails, 10 regulators, every IC supply pin and every supply passive of the 2-RX board"
   nets:
     - {net: "^(/power/12V|/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0|/fpga/adc/3V0)$"}
   parts:
     - {class: "U"}
     - {ref: "Y2"}
+    # supply passives: on a rail, behind a rail bead or choke, or on a regulator's SW, bootstrap, feedback, adjust or LED net
+    - {class: "C|R|L|FB|D|CON|J", on_net: '/power/12V|/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0|/fpga/adc/3V0|/mixer/5VF|Net-\((C64-Pad1|C49-Pad1|C58-Pad1|U1-VP|U6-VDD|U9-VCC|U10-VCC|U13-VCC|U14-VCC[12]|U33-VPHY|U33-VPLL|U(17|18|19)-(SW|CB|FB)|U21-FB|U21-NR\{slash\}SS|U(22|23|24)-ADJ|U23-EN|U23-PG|D(1|2|3|7)-A)\)'}
 
 excluded:
   - parts: [{value: "SolderPad_1_Circle"}]
     reason: "Test / probe solder pads have no active power supply pin."
   - parts: [{value: "(5400BL15B0050001E|PAT1220-6dB|YAT-3A\\+|SMA)"}]
     reason: "Passive RF baluns, attenuators, and SMA connectors have no DC supply pin."
+  - parts: [{class: "C|R", value: "DNP"}]
+    reason: "Not fitted (value DNP): carries no current and has no voltage to evaluate."
+  - parts: [{class: "C", value: '(?!DNP$).*', on_net: '/power/12V|Net-\(C64-Pad1\)'}]
+    reason: "Input capacitors of the 12 V rail (C64 at the jack, C60-C62, C70, C71, C89): capacitance, ripple current and plug-in surge belong to PWR-07 (brd-01 step 7) and voltage rating to PWR-08 (step 8); no rail-voltage content."
+  - parts: [{class: "C", on_net: 'Net-\(U(17|18|19)-CB\)'}]
+    reason: "Bootstrap capacitors C73-C75 (CB to SW of U17-U19): switching-node stress is PWR-03 (brd-01 step 4) and voltage rating PWR-08 (step 8); no rail-voltage content."
+  - parts: [{class: "C", on_net: 'Net-\(U21-NR\{slash\}SS\)|Net-\(U(22|23|24)-ADJ\)|Net-\(U21-FB\)'}]
+    reason: "Noise-reduction and feed-forward capacitors C95-C97, C99, C309 on the LDO adjust and feedback nets: start-up and stability are PWR-04/PWR-05 (brd-01 steps 5, 6); no DC rail-voltage content."
+  - parts: [{class: "C", sheet: "/power/", value: '(?!DNP$).*', on_net: '/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0'}]
+    reason: "Regulator input and output capacitors of the power sheet (C76-C88, C93, C94, C98, C100-C102, C106): derated capacitance and ESR belong to PWR-05 (brd-01 step 6), voltage rating to PWR-08 (step 8); the buck ripple the pin rows use is in models/bucks.py."
+  - parts: [{class: "C", sheet: '(?!/power/).*', value: '(?!DNP$).*'}]
+    reason: "Local decoupling and filter capacitors at the supply pins of the other sheets (including C49 and C58 behind FB6 and FB8): voltage rating is PWR-08 (brd-01 step 8); their capacitance is part of the output capacitance PWR-05 reads (step 6)."
+  - parts: [{class: "L", ref: "L5|L6|L7"}]
+    reason: "Buck inductors L5-L7: ripple, peak current against saturation and fold-back are PWR-03 (brd-01 step 4); their DC resistance enters the load-regulation of the bucks there."
+  - parts: [{class: "L", ref: "L1|L2|L3|L4"}]
+    reason: "RF bias chokes L1-L4 in the supply path of U9, U13, U11, U16: their DC resistance is not in the pin rows (a few mV at 18 to 65 mA, small against the P17 gap but not read here); read from the choke datasheets in brd-01 step 3 when the load currents are fixed, RF behaviour is rf_chain."
+  - parts: [{class: "R", sheet: "/fpga/.*"}]
+    reason: "Pull-ups, strap, sense-tie and indicator resistors on 3V3D and ADC 3V0 (R10, R14, R20, R69, R72, R73, R91, R93, R110-R112, R117, R118): static load of one pin each, counted in the load sums of PWR-02 (brd-01 step 3); no rail-voltage content."
+  - parts: [{class: "D"}, {class: "R", on_net: 'Net-\(D(1|3|7)-A\)'}]
+    reason: "Power-indicator LEDs D1, D2, D3, D7 and their series resistors R24, R25, R27: LED current and resistor power are PWR-08 (brd-01 step 8); the current is a load in PWR-02 (step 3)."
+  - parts: [{class: "R", on_net: 'Net-\(U23-(EN|PG)\)'}]
+    reason: "U23 enable and power-good pull-ups R308 and R104 to 3V8: they set the enable and release order of U23, U25 and the supervisors, evaluated in brd-03 (power sequencing); no rail-voltage content."
+  - parts: [{class: "R", on_net: '/mixer/5VF'}]
+    reason: "U29 (ADL5802) VSET resistor R49 and IF-output bias resistors R51-R54 behind FB13: the DC current they carry is part of the U29 load, summed in PWR-02 (brd-01 step 3), where the datasheet's quiescent-current definition is checked against them; they are not in the 0.22 to 0.30 A used for the FB13 drop here."
+  - parts: [{ref: "CON1|J2"}]
+    reason: "SD-card socket CON1 and the J2 header on 3V3D: external load allowance, summed in PWR-02 (brd-01 step 3); the J2 allowance needs the user."
 
 rows:
   # ========================================================================== 11 Power Rails
@@ -170,6 +202,119 @@ rows:
       typ: {data: "sim/survey.json#rows.rail_adc_3v0.typ"}
       worst: {data: "sim/survey.json#rows.rail_adc_3v0.min_v"}
       corner: {data: "sim/survey.json#rows.rail_adc_3v0.corner"}
+    unit: V
+    digits: 3
+
+  # ========================================================================== Set-point networks (divider resistors, input path)
+  - id: input_path_12v
+    answers: [PWR-01]
+    what: "12 V input path: barrel jack CON2 and bead FB11 (MPZ2012S101AT000, 20 mohm max) feeding /power/12V"
+    kind: interface
+    parts: [CON2, FB11]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_12v.typ"}
+      worst: {data: "sim/survey.json#rows.rail_12v.min_v"}
+      corner: {data: "sim/survey.json#rows.rail_12v.corner"}
+    unit: V
+    digits: 3
+
+  - id: divider_1v0
+    answers: [PWR-01]
+    what: "Feedback divider of the 1V0 rail (U17 LMR51420, R32 68k / R33 100k): sets the output voltage, +-1 % and +-100 ppm/C"
+    kind: interface
+    parts: [R32, R33]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_1v0.typ"}
+      worst: {data: "sim/survey.json#rows.rail_1v0.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_1v0.corner"}
+    unit: V
+    digits: 3
+
+  - id: divider_3v8
+    answers: [PWR-01]
+    what: "Feedback divider of the 3V8 rail (U18 LMR51420, R34 100k / R35 18.7k): sets the output voltage, +-1 % and +-100 ppm/C"
+    kind: interface
+    parts: [R34, R35]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_3v8.typ"}
+      worst: {data: "sim/survey.json#rows.rail_3v8.min_v"}
+      corner: {data: "sim/survey.json#rows.rail_3v8.corner"}
+    unit: V
+    digits: 3
+
+  - id: divider_5v6
+    answers: [PWR-01]
+    what: "Feedback divider of the 5V6 rail (U19 LMR51420, R36 100k / R37 12k): sets the output voltage, +-1 % and +-100 ppm/C"
+    kind: interface
+    parts: [R36, R37]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_5v6.typ"}
+      worst: {data: "sim/survey.json#rows.rail_5v6.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_5v6.corner"}
+    unit: V
+    digits: 3
+
+  - id: divider_10v
+    answers: [PWR-01]
+    what: "Feedback divider of the 10V rail (U21 TPS7A4901, R306 150k / R307 20k): sets the output voltage, +-1 % and +-100 ppm/C"
+    kind: interface
+    parts: [R306, R307]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_10v.typ"}
+      worst: {data: "sim/survey.json#rows.rail_10v.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_10v.corner"}
+    unit: V
+    digits: 3
+
+  - id: divider_5v
+    answers: [PWR-01]
+    what: "Feedback divider of the 5V rail (U22 LD39200, R43 18k / R44 2k): sets the output voltage, +-1 % and +-100 ppm/C"
+    kind: interface
+    parts: [R43, R44]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_5v.typ"}
+      worst: {data: "sim/survey.json#rows.rail_5v.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_5v.corner"}
+    unit: V
+    digits: 3
+
+  - id: divider_1v8
+    answers: [PWR-01]
+    what: "Feedback divider of the 1V8 rail (U23 LD39200, R45 49.9k / R46 18.7k): sets the output voltage, +-1 % and +-100 ppm/C"
+    kind: interface
+    parts: [R45, R46]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_1v8.typ"}
+      worst: {data: "sim/survey.json#rows.rail_1v8.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_1v8.corner"}
+    unit: V
+    digits: 3
+
+  - id: divider_3v3a
+    answers: [PWR-01]
+    what: "Feedback divider of the 3V3A rail (U24 LD39200, R47 18.7k / R48 3.3k): sets the output voltage, +-1 % and +-100 ppm/C"
+    kind: interface
+    parts: [R47, R48]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.rail_3v3a.typ"}
+      worst: {data: "sim/survey.json#rows.rail_3v3a.max_v"}
+      corner: {data: "sim/survey.json#rows.rail_3v3a.corner"}
     unit: V
     digits: 3
 
@@ -505,7 +650,7 @@ rows:
     answers: [PWR-01]
     what: "U29 (ADL5802) VPOS on 5V via FB13"
     kind: part
-    parts: [U29]
+    parts: [U29, FB13]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.pin_5v_u29_vpos.typ"}, worst: {data: "sim/survey.json#rows.pin_5v_u29_vpos.worst"}, corner: {data: "sim/survey.json#rows.pin_5v_u29_vpos.corner"}}
@@ -519,7 +664,7 @@ rows:
     answers: [PWR-01]
     what: "U14 (QPA9501) VCC1-3 on 5V via FB4 (FB4 sheet missing)"
     kind: part
-    parts: [U14]
+    parts: [U14, FB4, R302]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.pin_5v_u14_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_5v_u14_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_5v_u14_vcc.corner"}}
@@ -534,6 +679,7 @@ rows:
     answers: [PWR-01]
     what: "U1 (ADF4158) VP on 5V via FB2"
     kind: part
+    parts: [FB2]
     also: {parts: [U1]}
     method: calculated
     evaluation: survey.py
@@ -548,7 +694,7 @@ rows:
     answers: [PWR-01]
     what: "U9 (TRF37A73) VCC on 3V0 via FB5"
     kind: part
-    parts: [U9]
+    parts: [U9, FB5]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.pin_3v0_u9_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u9_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u9_vcc.corner"}}
@@ -562,7 +708,7 @@ rows:
     answers: [PWR-01]
     what: "U13 (TRF37A73) VCC on 3V0 via FB7"
     kind: part
-    parts: [U13]
+    parts: [U13, FB7]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.pin_3v0_u13_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u13_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u13_vcc.corner"}}
@@ -576,7 +722,7 @@ rows:
     answers: [PWR-01]
     what: "U10 (HMC431LP4E) Vcc on 3V0 via FB3"
     kind: part
-    parts: [U10]
+    parts: [U10, FB3]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.pin_3v0_u10_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u10_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u10_vcc.corner"}}
@@ -589,7 +735,7 @@ rows:
     answers: [PWR-01]
     what: "U11 (SKY65404-31) VCC on 3V0 via FB6"
     kind: part
-    parts: [U11]
+    parts: [U11, FB6]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.pin_3v0_u11_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u11_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u11_vcc.corner"}}
@@ -603,6 +749,7 @@ rows:
     answers: [PWR-01]
     what: "U11 (SKY65404-31) V_ENABLE on 3V0 via FB6 and R22 (100 ohm)"
     kind: part
+    parts: [R22]
     also: {parts: [U11]}
     method: calculated
     evaluation: survey.py
@@ -616,7 +763,7 @@ rows:
     answers: [PWR-01]
     what: "U16 (SKY65404-31) VCC on 3V0 via FB8"
     kind: part
-    parts: [U16]
+    parts: [U16, FB8]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.pin_3v0_u16_vcc.typ"}, worst: {data: "sim/survey.json#rows.pin_3v0_u16_vcc.worst"}, corner: {data: "sim/survey.json#rows.pin_3v0_u16_vcc.corner"}}
@@ -630,6 +777,7 @@ rows:
     answers: [PWR-01]
     what: "U16 (SKY65404-31) V_ENABLE on 3V0 via FB8 and R23 (100 ohm)"
     kind: part
+    parts: [R23]
     also: {parts: [U16]}
     method: calculated
     evaluation: survey.py
@@ -739,7 +887,7 @@ rows:
     answers: [PWR-01]
     what: "U6 (PL133-37) VDD on 3V3D via FB1"
     kind: part
-    parts: [U6]
+    parts: [U6, FB1]
     method: calculated
     evaluation: survey.py
     result: {typ: {data: "sim/survey.json#rows.pin_3v3d_u6_vdd.typ"}, worst: {data: "sim/survey.json#rows.pin_3v3d_u6_vdd.worst"}, corner: {data: "sim/survey.json#rows.pin_3v3d_u6_vdd.corner"}}
@@ -804,6 +952,7 @@ rows:
     answers: [PWR-01]
     what: "U33 (FT2232H) VPHY/VPLL on 3V3D via FB12/FB14"
     kind: part
+    parts: [FB12, FB14]
     also: {parts: [U33]}
     method: calculated
     evaluation: survey.py

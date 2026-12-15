@@ -24,7 +24,7 @@
   "analysis/power/models/supply_pins.py": "57f86c17e9faf7bad3071fc1ebd725dbb8a3b90bb18acf524ca8b6f3e4a0d65a",
   "analysis/power/run.py": "032cc7dd3807117f7ea88f983843fe00f40a950237f64b3277410ca76da54373",
   "analysis/power/survey.py": "6fdcaad261f1de78138f2a2d5df0b8ae65b247ae9191b576dc90a71e752e40ee",
-  "analysis/power/views.py": "bb78a298f761fec0d0890adeb089ede3d76175223ef9b068f8536facedf4ac5b",
+  "analysis/power/views.py": "d28a59867cbc464fbf49966cb0fe1cbe38725428b32fbbd1a46cd8b4c6243db3",
   "datasheets/files/murata/blm18pg181sn1d.mod": "a87a6050b355260a39a50216088b96dacdee141541a122e723880de608360b5c",
   "kicad/adc.kicad_sch": "94a738e45480d6e8b4b1af53f2dc03bb30da60ae9d67bb43b58ede1ce16f3c8c",
   "kicad/clock.kicad_sch": "11d394e77e4c545aff849b408394abb38da8af87a3b8cb891007df76c7dd25ad",
