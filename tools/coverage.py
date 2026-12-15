@@ -54,7 +54,8 @@ TIGHT_DB, TIGHT_PCT = 3.0, 10.0
 PART_KEYS = {"sheet", "ref", "class", "value", "mpn", "footprint", "on_net"}
 NET_KEYS = {"net", "sheet", "of_part", "auto"}
 ROW_KEYS = {"id", "what", "kind", "parts", "nets", "result", "limit", "margin", "uncertainty", "unit", "method", "reason",
-            "finding", "evaluation", "deep_dive", "status", "out_of_range", "runnable", "note", "digits", "also"}
+            "finding", "evaluation", "deep_dive", "status", "out_of_range", "runnable", "note", "digits", "also",
+            "answers"}
 ALSO_KEYS = {"parts", "nets"}
 # the status words of tools/deckkit.py (kept equal by tests/test_coverage.py)
 MEETS, MARGINAL, GAP, NOTYET, DECIDE, INFO = "Meets", "Marginal", "Gap", "Not checked yet", "Decision needed", "Information"
@@ -72,8 +73,11 @@ subject:                           WHAT the analysis covers, read from the netli
   parts: [SELECTOR...]             a part is in the subject when any selector matches it
   nets:  [SELECTOR...]             a net likewise
 excluded: [{parts: [..], nets: [..], reason: "why"}]    items of the subject left out, each group with its reason
+method_changes: {PWR-07: "why"}    a planned evaluation answered by a weaker method than spec/evaluations.yaml plans, and why
+                                   (checked by tools/evaluations.py)
 rows:                              every item of the subject lands in exactly one row or one exclusion
   - id: u45_noise                  lower case, unique; review.yaml evaluations may list it under `rows: [ids]`
+    answers: [PWR-01]              the evaluations of spec/evaluations.yaml this row answers (tools/evaluations.py)
     what: "plain words"            what the item is (deck prose: numbers as {fact}, as in review.yaml)
     kind: part | rail | net | interface
     parts: [U45 | SELECTOR...]     the members: a refdes, or a selector (matched inside the subject; like items grouped)

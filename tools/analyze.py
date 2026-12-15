@@ -14,6 +14,10 @@ Commands:
       --breadth-only        enforce empty deep/ (Step 4 mode; Step 2 prototype power/headroom exempted)
       --skip-tests          skip invoking pytest on domain tests (used when called from inside pytest)
       --budget SEC          wall-clock budget per domain in seconds (default 180.0, Rule 6)
+
+`--check` also runs the domain part of `tools/evaluations.py --check` (every planned evaluation of `spec/evaluations.yaml`
+answered by a coverage.yaml row, by the planned method): a missing evaluation fails it. A run only warns about missing
+evaluations, and refreshes `docs/evaluations.md` with the index.
 """
 from __future__ import annotations
 
@@ -422,6 +426,11 @@ def check_domain(
             tail = (r.stderr.strip() or r.stdout.strip())[-1500:]
             errs.append(f"{dom}: pytest failed:\n{tail}")
 
+    # 8. Evaluations register: every planned evaluation answered, by the planned method (tools/evaluations.py)
+    import evaluations as EV  # late: evaluations imports this module
+
+    errs.extend(f"evaluations ({dom}): {e}" for e in EV.domain_problems(Path(analysis_dir).resolve().parent, dom))
+
     elapsed = time.monotonic() - t0
     if elapsed > budget_s:
         errs.append(f"Rule 6 ({dom}): check took {elapsed:.1f} s, exceeding {budget_s:.0f} s wall-clock budget")
@@ -471,6 +480,17 @@ def run_domain(
         if r.returncode != 0:
             tail = (r.stderr.strip() or r.stdout.strip())[-1500:]
             errs.append(f"{dom}: cardkit render failed:\n{tail}")
+
+    # Planned evaluations not answered yet: a warning here, an error of --check
+    import evaluations as EV  # late: evaluations imports this module
+
+    try:
+        gone = EV.missing(Path(analysis_dir).resolve().parent, dom)
+    except EV.EvalError as exc:
+        print(f"[analyze] warning: {dom}: {exc}")
+        gone = []
+    if gone:
+        print(f"[analyze] warning: {dom}: {len(gone)} planned evaluation(s) not answered yet: {', '.join(gone)}")
 
     elapsed = time.monotonic() - t0
     if elapsed > budget_s:
@@ -626,6 +646,12 @@ def main(argv: list[str] | None = None) -> int:
     # Validate hand-overs after run and refresh index
     all_errs.extend(HO.validate_all(no_placeholders=args.no_placeholders))
     update_index()
+    import evaluations as EV  # late: evaluations imports this module
+
+    try:
+        EV.write_status(REPO_ROOT)
+    except EV.EvalError as exc:
+        print(f"[analyze] warning: docs/evaluations.md not refreshed: {exc}")
 
     if all_errs:
         print(f"[analyze] FAILED ({len(all_errs)} error(s), {time.monotonic() - t_total:.1f} s):", file=sys.stderr)

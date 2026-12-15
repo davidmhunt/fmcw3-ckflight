@@ -113,7 +113,7 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   deck carries the Survey section after the purpose ("Survey: what was looked at", the coverage table, "What the survey flags") and
   `build/coverage*.csv` are written.
 - `tools/coverage.py ANALYSIS [--check] [--show [--flagged] [--method M] [--status S]] [--missing] [--build]` checks an analysis's
-  survey, `ANALYSIS/coverage.yaml` (survey first, then deep dives: `docs/goals/analysis.md`), against the netlist export of
+  survey, `ANALYSIS/coverage.yaml` (survey first, then deep dives: `docs/history/goals/analysis.md`), against the netlist export of
   `kicad/` (through `analysis/_shared/netlist.py`): the subject is selected from the netlist (sheet, net-name pattern, part class
   or refdes pattern, with exclusions and their reasons), and every item of it must be in exactly one row or one exclusion; a row
   naming what the netlist no longer has is an error. A row's `also: {parts: [..], nets: [..]}` names items it evaluates in a
@@ -358,6 +358,19 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   flags remaining pre-reset `{data: analysis/NN_...}` template paths for Step 4 migration;
   `--check-order-gate` enforces Step 5's zero un-dispositioned non-closed findings gate). Severity A (damages the
   board, or it will not work without rework) needs a one-line `severity_reason`, and evidence reports list its rows first.
+- **Evaluations register**: every planned evaluation (`PWR-07`) is one entry of `spec/evaluations.yaml` (the user's to change;
+  never a freshness input, never changed in a lane). A `coverage.yaml` row names what it answers (`answers: [PWR-07]`); a weaker
+  method than planned needs `method_changes: {PWR-07: "why"}` at the top of the file. `./run uv run python tools/evaluations.py`
+  prints the status per domain (`planned`, `done`, `flagged`, `not evaluated`, worked out from the results; a row's flag is read
+  from `sim/survey.json`); `--check [DOMAIN...]` exits 1 when the register is malformed, an `answers` id is unknown or of another
+  domain, a planned evaluation has no row with a result (or `not evaluated` with reason and finding), a row answers none, the
+  planned method is not met without a reason, a hand-over's `consumes` differs from the register, an `audit.yaml` is malformed,
+  a non-closed finding is not owned by exactly one evaluation whose directive is the first brd-NN of its `answered_by`, or a
+  generated file is stale; `--write` regenerates the block between the `evaluations:begin`/`end` markers of each
+  `docs/directives/<id>.md` (no status: a directive is frozen once approved) and [`docs/evaluations.md`](docs/evaluations.md);
+  `--audits` requires `analysis/<domain>/audit.yaml` (every populated domain but `system`; each evaluation owning a severity A or
+  mandatory-depth finding recorded); `--complete` fails while a breadth evaluation is still `planned`. `tools/analyze.py --check`
+  runs the domain part as an error, a run warns and refreshes `docs/evaluations.md`. Tested by `tests/test_evaluations.py`.
 
 ## 4a. Reports & Analyses: how to reproduce
 
@@ -658,7 +671,7 @@ lanes: temporary worktrees under `.lanes/` (gitignored). `tools/lane.py` opens, 
 
 | Command | What it does |
 |---|---|
-| `new brd-08` | opens `.lanes/brd-08` on branch `lane/brd-08`, with its own copy of the datasheets (about 210 MB); `--early` skips the wait for earlier waves |
+| `new brd-08` | opens `.lanes/brd-08` on branch `lane/brd-08`, with its own copy of the datasheets (about 210 MB); `--early` skips the wait for earlier waves and their open lanes |
 | `status` | lists the lanes; `--strict` exits 1 while any exists (run it at the end of a wave) |
 | `check brd-08` | says whether the lane changed only its own files |
 | `sync brd-08` | merges the main checkout's branch into the lane; conflicts are resolved there |
@@ -666,7 +679,8 @@ lanes: temporary worktrees under `.lanes/` (gitignored). `tools/lane.py` opens, 
 | `clean` | removes landed lanes whose directive is done |
 | `drop brd-08` | gives a lane up; refuses while it holds unsaved work, which `--discard` deletes |
 
-The rules (which files a lane may change, and the order of the waves) are in [`PLAN.md`](PLAN.md), section 5, Step 4.
+The order of the waves is the `## Waves` table of the goal file (`docs/goals/<goal>.md`). `tools/lane.py` reads it there, so a
+change of schedule is an edit of that table. Which files a lane may change is in [`PLAN.md`](PLAN.md), section 5, Step 4.
 Tested by `tests/test_lane.py`.
 
 The repo-wide rules every agent follows are in `.claude/friday.json` and

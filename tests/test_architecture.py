@@ -31,6 +31,7 @@ if str(ROOT / "tools") not in sys.path:
 import analyze as AN  # noqa: E402
 import handover as HO  # noqa: E402
 import yaml  # noqa: E402
+from helpers.old_refs import find_old_refs  # noqa: E402
 
 ANALYSIS = ROOT / "analysis"
 TOOLS = ROOT / "tools"
@@ -163,6 +164,59 @@ def test_rule7_no_archive_references_in_analysis_or_tools():
                     if archive_re.search(ln):
                         violations.append(f"{p.relative_to(ROOT)}:{i}: references archive/")
     assert violations == [], "Rule 7 violations:\n" + "\n".join(violations)
+
+
+# ---------------------------------------------------------------------------- Rule 7b: a new analysis never names an old one
+ANALYSIS_TEXT_SUFFIXES = (".py", ".yaml", ".yml", ".json", ".cir", ".asc", ".md")
+
+
+def old_reference_hits(suffix: str, text: str) -> list[str]:
+    """Old-analysis references in one analysis/ file: every spelling in raw text (comments, docstrings and
+    prose included), plus, in Python, a string literal "archive" (a path component) and archive imports."""
+    hits = [f"{kind}: {frag!r}" for kind, frag in find_old_refs(text)]
+    if suffix == ".py":
+        tree = ast.parse(text)
+        hits += [f"import: {m}" for m in sorted(_ast_imports(tree)) if m.split(".")[0] == "archive"]
+        hits += [
+            "archive path component: 'archive'"
+            for n in ast.walk(tree)
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.strip("/\\").lower() == "archive"
+        ]
+    return hits
+
+
+def test_rule7b_analysis_never_references_old_analyses():
+    violations: list[str] = []
+    for p in sorted(ANALYSIS.rglob("*")):
+        if not p.is_file() or "__pycache__" in p.parts or "build" in p.parts or p.suffix not in ANALYSIS_TEXT_SUFFIXES:
+            continue
+        for h in old_reference_hits(p.suffix, p.read_text(errors="ignore")):
+            violations.append(f"{p.relative_to(ROOT)}: {h}")
+    assert violations == [], "Rule 7b violations (a new analysis stands alone):\n" + "\n".join(violations)
+
+
+def test_rule7b_guard_catches_every_hole_and_passes_clean_text():
+    py = lambda t: old_reference_hits(".py", t)  # noqa: E731
+    md = lambda t: old_reference_hits(".md", t)  # noqa: E731
+    # holes of the old Rule 7
+    assert py('p = ROOT / "archive" / "analysis"\n')
+    assert py('p = Path("archive")\n')
+    assert py("import archive.analysis.x\n")
+    assert py("# see archive/analysis/x\n")
+    assert md("See the old results in `archive/analysis/` for context.")
+    assert md("see ..\\archive\\x") and md("path: ../archive")
+    assert md("Ported from analysis/33_rf_chain/tx.py")
+    assert py("x = 1  # analysis/31_power")
+    for name in ("00_baseline", "02_pa", "35_supply_noise", "20_adc_2rx_apply"):
+        assert md(f"the {name} model"), name
+    for ident in ("ana-03", "lay-02", "rf-01", "rx1-05"):
+        assert py(f"# {ident} step 7\n"), ident
+        assert md(f"(see {ident})"), ident
+    # clean
+    assert py('p = ROOT / "analysis" / "power"\n# par-17 changes C97\n') == []
+    assert md("Each domain stands alone. The archived-data flag is unrelated; par-20 and par-17 are parts records.") == []
+    assert md("Use analyze.py; the rf-chain domain, a tx-lay-1 net, ana-1 and rx1-5 are ordinary words.") == []
+    assert py("n = 'archives'\ndef f(layer_01): return 31_000 if False else 0\n".replace("31_000", "310")) == []
 
 
 # ---------------------------------------------------------------------------- Rule 10: One report flow per pillar

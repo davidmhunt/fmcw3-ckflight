@@ -3,7 +3,8 @@
 
 friday runs a goal's directives one at a time in the main checkout. A lane is a temporary worktree, `.lanes/<id>` on the
 local branch `lane/<id>`, where one domain is drafted while other lanes draft theirs. The finished draft is brought back to
-the main checkout as one commit, and friday verifies, audits and finishes it there.
+the main checkout as one commit, and friday verifies, audits and finishes it there. Which directives may run side by side, and
+in what order, is read from the `## Waves` table of the goal file: to change the schedule, edit that table, not this tool.
 
     ./run --native uv run python tools/lane.py new brd-08      open a lane from the main checkout's current commit
     ./run --native uv run python tools/lane.py status          list the lanes (--strict: exit 1 when there is any; end of a wave)
@@ -40,16 +41,7 @@ if str(TOOLS) not in sys.path:
 from analyze import DIRECTIVE_MAP  # noqa: E402
 
 DOMAIN_OF = {did: dom for dom, did in DIRECTIVE_MAP.items()}
-# PLAN.md §5 Step 4: a wave starts when every directive of the waves before it is done.
-WAVES = (
-    ("brd-01", "brd-07"),
-    ("brd-02", "brd-08", "brd-09"),
-    ("brd-04", "brd-10"),
-    ("brd-05", "brd-06", "brd-03"),
-    ("brd-12",),
-    ("brd-11",),
-)
-WAVE_OF = {did: n for n, ids in enumerate(WAVES, 1) for did in ids}
+DIRECTIVE_ID = re.compile(r"\b[a-z0-9][a-z0-9_]*-\d{2,}\b")
 # The prefix of every finding a domain adds after the seeded 94 (spec/findings.yaml; tests/test_findings.py).
 FINDING_PREFIX = {
     "power": "P", "thermal": "T", "rf_chain": "R", "if_adc": "I", "sequencing": "SQ", "supply_noise": "SN",
@@ -58,7 +50,9 @@ FINDING_PREFIX = {
 REGISTER = "spec/findings.yaml"
 MANIFEST = "datasheets/manifest.yaml"
 # Written by tools in every checkout: a lane's copy is thrown away and the files are generated again after landing.
-GENERATED = ("docs/findings.md", "analysis/index.yaml", "analysis/INDEX.md")
+GENERATED = ("docs/findings.md", "docs/evaluations.md", "analysis/index.yaml", "analysis/INDEX.md")
+# The evaluations register is the user's plan: a lane never changes it, whatever the change.
+EVALUATIONS = "spec/evaluations.yaml"
 # New documents a directive creates outside its domain folder.
 EXTRA_NEW = {"brd-12": ("docs/bringup-procedure.md",)}
 # Gitignored inputs a fresh worktree lacks. New files in them are copied back by `land`. Copies, not links: a link out of
@@ -105,9 +99,9 @@ def exists(cwd: Path, ref: str) -> bool:
 
 class Lane:
     def __init__(self, root: Path, did: str):
-        if did not in WAVE_OF:
-            raise LaneError(f"{did} is not a Step 4 directive ({', '.join(sorted(WAVE_OF))})")
-        self.root, self.did, self.domain, self.wave = root, did, DOMAIN_OF[did], WAVE_OF[did]
+        if did not in DOMAIN_OF:
+            raise LaneError(f"{did} drafts no domain, so it has no lane ({', '.join(sorted(DOMAIN_OF))})")
+        self.root, self.did, self.domain = root, did, DOMAIN_OF[did]
         self.branch = f"lane/{did}"
         self.path = root / ".lanes" / did
         self.record = root / ".git" / "lanes" / f"{did}.json"
@@ -203,17 +197,55 @@ def directive_status(root: Path, did: str) -> str:
     return m.group(1).lower() if m else "not planned"
 
 
+def goal_waves(root: Path, goal: str) -> list[tuple[str, list[str]]]:
+    """The waves of a goal, in order, as (name, directive ids): the `## Waves` table of docs/goals/<goal>.md.
+
+    The table is the only copy of the schedule. A row starts when every row above it is done, and the directives of one row
+    may run in parallel lanes. It must hold the directives of `## Directives`, each once and in the same order, because
+    `friday start` follows that list."""
+    p = root / "docs" / "goals" / f"{goal}.md"
+    if not p.is_file():
+        raise LaneError(f"docs/goals/{goal}.md does not exist")
+
+    def section(name: str) -> list[str]:
+        m = re.search(rf"(?ms)^## {name}[ \t]*$(.*?)(?=^## |\Z)", p.read_text())
+        return m.group(1).splitlines() if m else []
+
+    rows = [[c.strip() for c in x.strip().strip("|").split("|")] for x in section("Waves") if x.lstrip().startswith("|")]
+    if not rows or rows[0][:2] != ["Wave", "Directives"]:
+        raise LaneError(f"docs/goals/{goal}.md needs a `## Waves` table whose first two columns are Wave and Directives")
+    plan = [(r[0], ids) for r in rows[1:] if len(r) > 1 and (ids := DIRECTIVE_ID.findall(r[1]))]
+    listed = [m.group(0) for x in section("Directives") if (m := DIRECTIVE_ID.search(x)) and re.match(r"\d+\. ", x)]
+    if (scheduled := [d for _, ids in plan for d in ids]) != listed:
+        raise LaneError(f"docs/goals/{goal}.md: the Waves table ({', '.join(scheduled)}) and the Directives list "
+                        f"({', '.join(listed)}) must name the same directives in the same order")
+    return plan
+
+
+def waves(root: Path, did: str) -> tuple[list[tuple[str, list[str]]], int]:
+    """The waves of the goal a directive belongs to, and the index of its own."""
+    p = root / "docs" / "directives" / f"{did}.md"
+    m = re.search(r"^Goal:\s*(\S+)\s*$", p.read_text(), re.M) if p.is_file() else None
+    if not m:
+        raise LaneError(f"{did} is not planned yet: docs/directives/{did}.md does not exist or names no goal")
+    plan = goal_waves(root, m.group(1))
+    for n, (_, ids) in enumerate(plan):
+        if did in ids:
+            return plan, n
+    raise LaneError(f"docs/goals/{m.group(1)}.md does not list {did}")
+
+
 def lanes(root: Path) -> list[Lane]:
-    return [x for x in (Lane(root, d) for ids in WAVES for d in ids) if x.open()]
+    return [x for x in (Lane(root, d) for d in DOMAIN_OF) if x.open()]
 
 
 def strays(root: Path) -> list[str]:
     """lane/* branches and .lanes/ folders that belong to no directive."""
     names = out(root, "for-each-ref", "--format=%(refname:short)", "refs/heads/lane/").splitlines()
-    bad = [f"branch {n}" for n in names if n.removeprefix("lane/") not in WAVE_OF]
+    bad = [f"branch {n}" for n in names if n.removeprefix("lane/") not in DOMAIN_OF]
     d = root / ".lanes"
     for p in sorted(d.iterdir()) if d.is_dir() else []:
-        if p.name not in WAVE_OF or not (p / ".git").is_file():
+        if p.name not in DOMAIN_OF or not (p / ".git").is_file():
             bad.append(f"folder .lanes/{p.name}")
     return bad
 
@@ -245,6 +277,9 @@ def violations(ln: Lane) -> list[str]:
     own_dir, own_handover = f"analysis/{ln.domain}/", f"analysis/_shared/handover/{ln.domain}.yaml"
     fields = out(ln.root, "diff", "--name-status", "--no-renames", "-z", base, ln.branch).split("\0")
     for st, path in zip(fields[::2], fields[1::2]):
+        if path == EVALUATIONS:
+            bad.append(f"{path}: the evaluations register is changed only in the main checkout, on the user's decision")
+            continue
         if path.startswith(own_dir) or path == own_handover or path in GENERATED or path in (REGISTER, MANIFEST):
             continue
         shared = path.startswith(("analysis/_shared/", "spec/")) and not path.startswith("analysis/_shared/handover/")
@@ -272,7 +307,9 @@ def violations(ln: Lane) -> list[str]:
 # ---------------------------------------------------------------- commands
 def regenerate(cwd: Path) -> None:
     for tool, argv in (("render_findings.py", ["tools/render_findings.py"]),
-                       ("analyze.py", ["-c", "import sys; sys.path.insert(0, 'tools'); import analyze; analyze.update_index()"])):
+                       ("analyze.py", ["-c", "import sys; sys.path.insert(0, 'tools'); import analyze; analyze.update_index()"]),
+                       ("evaluations.py", ["-c", "import sys; sys.path.insert(0, 'tools'); import evaluations; "
+                                                 "evaluations.write_status()"])):
         if (cwd / "tools" / tool).is_file():
             r = subprocess.run([sys.executable, *argv], cwd=cwd, capture_output=True, text=True)
             if r.returncode:
@@ -286,11 +323,13 @@ def cmd_new(root: Path, a) -> int:
         raise LaneError(f"lane {a.id} exists already")
     if s := strays(root):
         raise LaneError("leftovers of earlier lanes, remove them first: " + ", ".join(s))
-    if other := [x.did for x in lanes(root) if x.wave != ln.wave]:
-        raise LaneError(f"wave {ln.wave} cannot start while a lane of another wave is open: {', '.join(other)}")
-    late = [d for ids in WAVES[: ln.wave - 1] for d in ids if directive_status(root, d) != "done"]
+    plan, at = waves(root, a.id)
+    wave, beside = plan[at]
+    if (other := [x.did for x in lanes(root) if x.did not in beside]) and not a.early:
+        raise LaneError(f"wave {wave} cannot start while a lane of another wave is open: {', '.join(other)}")
+    late = [d for _, ids in plan[:at] for d in ids if directive_status(root, d) != "done"]
     if late and not a.early:
-        raise LaneError(f"wave {ln.wave} waits for {', '.join(late)} (--early opens the lane on placeholder hand-overs)")
+        raise LaneError(f"wave {wave} waits for {', '.join(late)} (--early opens the lane on placeholder hand-overs)")
     if ln.done():
         raise LaneError(f"{a.id} is done")
     branch = out(root, "branch", "--show-current")
@@ -307,7 +346,7 @@ def cmd_new(root: Path, a) -> int:
     except BaseException:
         ln.remove()
         raise
-    print(f"lane {a.id} ({ln.domain}, wave {ln.wave}) open at {ln.path.relative_to(root)} on {ln.branch}, from {branch}")
+    print(f"lane {a.id} ({ln.domain}, wave {wave}) open at {ln.path.relative_to(root)} on {ln.branch}, from {branch}")
     return 0
 
 
@@ -324,7 +363,7 @@ def cmd_status(root: Path, a) -> int:
         else:
             n = len(dirty(ln.path))
             state = f"open, {ln.ahead()} commit(s), {n} uncommitted file(s), {ln.behind()} behind the main checkout"
-        print(f"{ln.did}  wave {ln.wave}  {ln.domain:<13} {state}")
+        print(f"{ln.did}  {ln.domain:<13} {state}")
         left.append(ln.did)
     if not left:
         print("no lanes")
@@ -467,7 +506,7 @@ def main(argv: list[str] | None = None, cwd: Path | None = None) -> int:
         p = sp.add_parser(name)
         p.add_argument("id")
         if name == "new":
-            p.add_argument("--early", action="store_true", help="do not wait for the earlier waves")
+            p.add_argument("--early", action="store_true", help="do not wait for earlier waves or their open lanes")
         if name == "drop":
             p.add_argument("--discard", action="store_true", help="delete unsaved work too")
     sp.add_parser("clean")

@@ -16,7 +16,7 @@ every software download in one place.
 | `kicad/` | The KiCad 10 project: `fmcw3.kicad_pro`, `fmcw3.kicad_sch` + ten sheets, `fmcw3.kicad_pcb`, `fmcw3.pretty/`, `libs/`, lib tables. |
 | `production/` | Upstream's as-ordered JLCPCB fab package, the XC7A35T build. Not regenerated. |
 | `checks/` | ERC/DRC gate (`run_checks.sh`), `baseline.json`, recorded reports. |
-| `spec/` | Board-level specs (`targets.yaml`, `limits.yaml`, `findings.yaml`, `regulatory.md`, `firmware/`). |
+| `spec/` | Board-level specs (`targets.yaml`, `limits.yaml`, `evaluations.yaml`, `findings.yaml`, `regulatory.md`, `firmware/`). |
 | `parts/` | BOM groups, DigiKey/JLC/global availability checks, order packs, and operational parts decks (`parts/reports/{decisions,availability}/`). |
 | `docs/` | `goals/`, `directives/` (friday plan), `analysis-rubric.md`, `findings.md`, `requirements.md`, `board-changes.md`, `surveys/`, `references/`. |
 | `analysis/`, `reports/`, `datasheets/`, `docker/` | Standalone Pillar 3 domains (`analysis/<domain>/`, `analysis/_shared/`), built reports (gitignored), datasheet/model manifest, Docker images. |

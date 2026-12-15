@@ -22,8 +22,16 @@ if str(ROOT / "tools") not in sys.path:
 
 import analyze as AN  # noqa: E402
 import lane  # noqa: E402
+from helpers.old_refs import finding_old_refs  # noqa: E402
 
 DIRS = ROOT / "docs" / "directives"
+HISTORY_DIRS = ROOT / "docs" / "history" / "directives"
+
+
+def directive_path(d: str) -> Path:
+    """docs/directives/<d>.md, or docs/history/directives/<d>.md once the directive has been moved there."""
+    live = DIRS / f"{d}.md"
+    return live if live.is_file() else HISTORY_DIRS / f"{d}.md"
 _spec = importlib.util.spec_from_file_location("render_findings", ROOT / "tools/render_findings.py")
 rf = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rf)
@@ -45,7 +53,7 @@ PLANNED = {"lay-04"} | {f"brd-{i:02d}" for i in range(1, 13)}
 
 
 def goal_of(directive: str) -> str:
-    m = re.search(r"^Goal: (\S+)", (DIRS / f"{directive}.md").read_text(), re.M)
+    m = re.search(r"^Goal: (\S+)", directive_path(directive).read_text(), re.M)
     return m.group(1)
 
 
@@ -149,7 +157,7 @@ def test_every_open_row_names_a_valid_directive():
         for d in named:
             if d in PLANNED or d.startswith("dep-"):
                 continue
-            assert (DIRS / f"{d}.md").is_file(), (f["id"], d)
+            assert directive_path(d).is_file(), (f["id"], d)
             assert goal_of(d) in VALID_GOALS, (f["id"], d)
 
 
@@ -157,7 +165,7 @@ def test_each_completed_analysis_directive_agrees_with_register_unless_migrated(
     """Pre-reset completed directives (ana-01..05) agree with the register unless migrated to brd-*/dep-*."""
     checked = 0
     for n in range(1, 6):
-        p = DIRS / f"ana-0{n}.md"
+        p = directive_path(f"ana-0{n}")
         if not p.is_file():
             continue
         text = p.read_text()
@@ -193,3 +201,46 @@ def test_findings_md_is_the_rendered_register():
         f"{n['corrected']} corrected, {n['closed']} closed."
     )
     assert expected_summary in text
+
+
+BRD = re.compile(r"\bbrd-\d{2}\b")
+
+
+def _directive_done(d: str) -> bool:
+    p = directive_path(d)
+    return p.is_file() and re.search(r"^Status:\s*done\b", p.read_text(), re.M) is not None
+
+
+def old_refs_in_answered_findings(findings: list[dict], is_done=_directive_done) -> dict[str, list[tuple[str, str]]]:
+    """Per finding id: old-analysis references in its text, for findings answered by a done brd-* directive."""
+    out: dict[str, list[tuple[str, str]]] = {}
+    for f in findings:
+        if any(is_done(d) for d in BRD.findall(str(f.get("answered_by", "")))):
+            hits = finding_old_refs(f)
+            if hits:
+                out[f["id"]] = hits
+    return out
+
+
+def test_findings_answered_by_a_done_brd_directive_cite_no_old_analysis():
+    assert old_refs_in_answered_findings(F) == {}
+
+
+def test_old_reference_check_on_made_up_findings():
+    done = lambda d: d == "brd-01"  # noqa: E731
+    base = {"id": "P99", "what": "A rail sags.", "answered_by": "brd-01 (power)", "evidence": "par-17 swap; margin 3 %"}
+    check = lambda f: old_refs_in_answered_findings([f], done)  # noqa: E731
+    assert check(base) == {}
+    assert check({**base, "evidence": "ana-01 step 2 confirms it"}).get("P99")
+    assert check({**base, "what": "see lay-02"}).get("P99")
+    assert check({**base, "what": "rf-01 result"}).get("P99")
+    assert check({**base, "what": "rx1-05"}).get("P99")
+    assert check({**base, "evidence": "from analysis/31_power/sim"}).get("P99")
+    assert check({**base, "evidence": "33_rf_chain cascade"}).get("P99")
+    assert check({**base, "evidence": "archive/analysis/x"}).get("P99")
+    # nested decision / proposed_change are scanned
+    assert check({**base, "decision": {"options": ["keep", "ana-03 option"]}}).get("P99")
+    assert check({**base, "proposed_change": {"note": "34_if_adc"}}).get("P99")
+    # a finding not answered by a done brd directive is not checked
+    assert check({**base, "answered_by": "brd-02", "evidence": "ana-01"}) == {}
+    assert check({**base, "answered_by": "ana-01", "evidence": "ana-01"}) == {}

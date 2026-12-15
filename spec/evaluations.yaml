@@ -1,0 +1,653 @@
+# The evaluations register: every planned analysis of the 2-RX board, one entry each, with a permanent id.
+# This is the only place an evaluation is planned. tools/evaluations.py checks it against the results and generates
+# the tables in docs/directives/ and the status page docs/evaluations.md; never edit those by hand.
+#
+# An analysis row names the evaluation it answers in its coverage.yaml (`answers: [PWR-07]`). No status is kept here:
+# it is worked out from the results. Adding, dropping or rewording an evaluation is the user's decision. Ids are never
+# reused or renumbered. This file is not an input of any domain's freshness.yaml: a change here makes no result stale.
+#
+# domains:     id prefix, the breadth directive, the hand-overs the domain consumes, its requirements, files it creates
+# evaluations: domain and directive that answer it; `what` is evaluated; `how` it is screened;
+#   method     the least that counts: simulation (a circuit or EM run), calculation (a model or arithmetic), datasheet
+#   findings   the open findings of spec/findings.yaml it has to answer
+#   raised_by  (Step 5 deep dives only) the evaluation that raised it
+domains:
+  power: {prefix: PWR, directive: brd-01, consumes: [], requirements: [REQ-06, REQ-04], creates: []}
+  layout: {prefix: LAY, directive: brd-07, consumes: [], requirements: [REQ-01], creates: []}
+  thermal: {prefix: THM, directive: brd-02, consumes: [power], requirements: [REQ-05], creates: []}
+  clocks: {prefix: CLK, directive: brd-08, consumes: [power], requirements: [REQ-01, REQ-08], creates: [spec/chirp.yaml]}
+  digital_io: {prefix: DIO, directive: brd-09, consumes: [power], requirements: [REQ-03], creates: []}
+  rf_chain: {prefix: RFC, directive: brd-04, consumes: [power, layout, thermal], requirements: [REQ-01, REQ-04], creates: [analysis/_shared/rf_nets.yaml]}
+  if_adc: {prefix: IFA, directive: brd-05, consumes: [power, thermal, clocks, rf_chain], requirements: [REQ-02, REQ-03, REQ-10], creates: [spec/firmware/decimator.yaml]}
+  supply_noise: {prefix: SNS, directive: brd-06, consumes: [power, layout, clocks, rf_chain, if_adc], requirements: [REQ-11], creates: []}
+  sequencing: {prefix: SEQ, directive: brd-03, consumes: [power, thermal, supply_noise], requirements: [REQ-06], creates: []}
+  spurs: {prefix: SPR, directive: brd-10, consumes: [power, clocks, rf_chain, if_adc, supply_noise], requirements: [REQ-01, REQ-11], creates: []}
+  bringup: {prefix: BRU, directive: brd-12, consumes: [power, sequencing, clocks, digital_io], requirements: [], creates: [docs/bringup-procedure.md]}
+  system: {prefix: SYS, directive: brd-11, consumes: all, requirements: [REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11], creates: [spec/board_parameters.yaml]}
+
+evaluations:
+  # ---- power (brd-01) ----
+  - id: PWR-01
+    domain: power
+    directive: brd-01
+    what: "Rail voltage at every supply pin, regulator headroom"
+    how: "corner arithmetic, SPICE DC tree"
+    method: simulation
+    findings: [P10, P14, P15, P16, P17, R20, I13]
+  - id: PWR-02
+    domain: power
+    directive: brd-01
+    what: "Load current per rail and the 12 V total, with the PA, J2, SD and USB"
+    how: "sum of datasheet typical and maximum"
+    method: calculation
+    findings: [P12, P13]
+  - id: PWR-03
+    domain: power
+    directive: brd-01
+    what: "Bucks U17-U19: on-time, fold-back, ripple, inductor peak against saturation"
+    how: "datasheet equations"
+    method: calculation
+    findings: [P1, P2]
+  - id: PWR-04
+    domain: power
+    directive: brd-01
+    what: "Buck loop phase margin and start-up peak"
+    how: "behavioural SPICE"
+    method: simulation
+    findings: [P18]
+  - id: PWR-05
+    domain: power
+    directive: brd-01
+    what: "Regulator output capacitance and stability, U20-U25 and U39"
+    how: "derated value against the datasheet window"
+    method: calculation
+    findings: [P6, P11, P36]
+  - id: PWR-06
+    domain: power
+    directive: brd-01
+    what: "Load-step response per rail, PA enable included"
+    how: "behavioural SPICE"
+    method: simulation
+    findings: [P19]
+  - id: PWR-07
+    domain: power
+    directive: brd-01
+    what: "12 V input: steady range, hot plug, plug-in current, reverse polarity, capacitor ripple current"
+    how: "compact SPICE, datasheet limits"
+    method: simulation
+    findings: [P4, P20, P21, P22, P31]
+  - id: PWR-08
+    domain: power
+    directive: brd-01
+    what: "Ratings on the rails: capacitor voltage, bead current, resistor and LED power"
+    how: "stress against rating"
+    method: calculation
+    findings: [T5]
+  - id: PWR-09
+    domain: power
+    directive: brd-01
+    what: "Overload or short on each regulator output"
+    how: "current limit against inductor, bead and source"
+    method: calculation
+    findings: []
+  - id: PWR-10
+    domain: power
+    directive: brd-01
+    what: "Dissipation per part, published for `thermal`"
+    how: "from rows 1 to 3"
+    method: calculation
+    findings: []
+
+  # ---- layout (brd-07) ----
+  - id: LAY-01
+    domain: layout
+    directive: brd-07
+    what: "Schematic against board file: parts with no valid geometry, reported as \"no geometry yet\""
+    how: "netlist against `fmcw3.kicad_pcb`"
+    method: calculation
+    findings: []
+  - id: LAY-02
+    domain: layout
+    directive: brd-07
+    what: "RF line impedance, loss and length per segment on JLC06161H-3313, mask openings included; the board file's own stackup reported as a mismatch"
+    how: "KiCad calculator's line formulas, calibrated to JLC's calculator with and without solder mask; both readings given"
+    method: calculation
+    findings: [R7]
+  - id: LAY-03
+    domain: layout
+    directive: brd-07
+    what: "SMA launches and RF vias"
+    how: "one EM run per structure, modelled and run in this domain; no 3D parameter study"
+    method: simulation
+    findings: []
+  - id: LAY-04
+    domain: layout
+    directive: brd-07
+    what: "12 V trace inductance from the bucks to U21"
+    how: "geometry estimate"
+    method: calculation
+    findings: []
+  - id: LAY-05
+    domain: layout
+    directive: brd-07
+    what: "ERC and DRC: a disposition per violation type; project rules against JLC limits"
+    how: "report join"
+    method: datasheet
+    findings: []
+  - id: LAY-06
+    domain: layout
+    directive: brd-07
+    what: "Decoupling per power pin: value and distance"
+    how: "board extraction against datasheet"
+    method: calculation
+    findings: []
+  - id: LAY-07
+    domain: layout
+    directive: brd-07
+    what: "Exposed-pad vias and land patterns"
+    how: "board extraction against datasheet"
+    method: calculation
+    findings: []
+  - id: LAY-08
+    domain: layout
+    directive: brd-07
+    what: "Buck switch nodes, distance to RF and IF, ground continuity under RF and IF"
+    how: "board extraction"
+    method: calculation
+    findings: []
+  - id: LAY-09
+    domain: layout
+    directive: brd-07
+    what: "RX1/RX2 length match, TX-RX and RX-RX connector spacing"
+    how: "board extraction"
+    method: calculation
+    findings: []
+
+  # ---- thermal (brd-02) ----
+  - id: THM-01
+    domain: thermal
+    directive: brd-02
+    what: "Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs"
+    how: "plate model, still air (10 W/m2K, pessimistic) and vented (20 W/m2K, the likely drone case) side by side"
+    method: calculation
+    findings: [P9]
+  - id: THM-02
+    domain: thermal
+    directive: brd-02
+    what: "Junction temperature of every heat-making part, FPGA at most 100 C"
+    how: "thermal resistance on local temperature"
+    method: calculation
+    findings: [T2, T7]
+  - id: THM-03
+    domain: thermal
+    directive: brd-02
+    what: "Temperature rating of every BOM line"
+    how: "rating against local temperature"
+    method: calculation
+    findings: [T1, T3, T4]
+
+  # ---- clocks (brd-08) ----
+  - id: CLK-01
+    domain: clocks
+    directive: brd-08
+    what: "PLL loop stability as fitted, over the tuning-gain range, at the as-built 40 MHz PFD, with 20 MHz as a special case"
+    how: "linear loop model"
+    method: calculation
+    findings: [R2, N2]
+  - id: CLK-02
+    domain: clocks
+    directive: brd-08
+    what: "PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words"
+    how: "register decode"
+    method: datasheet
+    findings: []
+  - id: CLK-03
+    domain: clocks
+    directive: brd-08
+    what: "VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate"
+    how: "loop model"
+    method: calculation
+    findings: [N1]
+  - id: CLK-04
+    domain: clocks
+    directive: brd-08
+    what: "Intrinsic phase noise at the VCO output"
+    how: "noise budget"
+    method: calculation
+    findings: []
+  - id: CLK-05
+    domain: clocks
+    directive: brd-08
+    what: "Clock tree Y2, U6, FPGA, ADC, REFIN as fitted: level and edge at each load"
+    how: "datasheet levels, RC"
+    method: calculation
+    findings: [N4]
+  - id: CLK-06
+    domain: clocks
+    directive: brd-08
+    what: "Clock jitter against ADC signal-to-noise at 2 and 3 MHz"
+    how: "arithmetic"
+    method: calculation
+    findings: []
+  - id: CLK-07
+    domain: clocks
+    directive: brd-08
+    what: "PLL spur positions over the chirp"
+    how: "arithmetic"
+    method: calculation
+    findings: []
+  - id: CLK-08
+    domain: clocks
+    directive: brd-08
+    what: "TCXO accuracy, drift and ageing as a range-scale error"
+    how: "arithmetic"
+    method: calculation
+    findings: []
+  - id: CLK-09
+    domain: clocks
+    directive: brd-08
+    what: "USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H"
+    how: "datasheet arithmetic"
+    method: calculation
+    findings: []
+
+  # ---- digital_io (brd-09) ----
+  - id: DIO-01
+    domain: digital_io
+    directive: brd-09
+    what: "Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit"
+    how: "netlist and firmware constraints"
+    method: datasheet
+    findings: []
+  - id: DIO-02
+    domain: digital_io
+    directive: brd-09
+    what: "ADC bus: levels, setup and hold, channel order"
+    how: "timing sum"
+    method: calculation
+    findings: []
+  - id: DIO-03
+    domain: digital_io
+    directive: brd-09
+    what: "Overstress in steady state and during configuration"
+    how: "level against absolute maximum"
+    method: calculation
+    findings: [P30]
+  - id: DIO-04
+    domain: digital_io
+    directive: brd-09
+    what: "Boot: mode pins, flash, configuration signals, JTAG through the FT2232H"
+    how: "datasheet check"
+    method: datasheet
+    findings: []
+  - id: DIO-05
+    domain: digital_io
+    directive: brd-09
+    what: "USB stream rate, SD card and the J2 header"
+    how: "throughput arithmetic"
+    method: calculation
+    findings: []
+  - id: DIO-06
+    domain: digital_io
+    directive: brd-09
+    what: "ESD on USB, SD and J2; digital LEDs and buttons"
+    how: "datasheet check"
+    method: datasheet
+    findings: [P7]
+  - id: DIO-07
+    domain: digital_io
+    directive: brd-09
+    what: "FPGA decoupling count per rail"
+    how: "count against the Xilinx guide"
+    method: datasheet
+    findings: []
+
+  # ---- rf_chain (brd-04) ----
+  - id: RFC-01
+    domain: rf_chain
+    directive: brd-04
+    what: "VCO level, star splitter and the PLL arm"
+    how: "S-parameter cascade"
+    method: calculation
+    findings: [R5, R10]
+  - id: RFC-02
+    domain: rf_chain
+    directive: brd-04
+    what: "PA: drive, pin 9, first-stage feed, supply, enable, detector"
+    how: "datasheet, DC bias"
+    method: calculation
+    findings: [R1, R21, R22]
+  - id: RFC-03
+    domain: rf_chain
+    directive: brd-04
+    what: "TX power at the SMA over band and temperature"
+    how: "cascade with corners"
+    method: calculation
+    findings: [R16, R17, N7]
+  - id: RFC-04
+    domain: rf_chain
+    directive: brd-04
+    what: "Coupler Z1, LO path and LO level at the mixer, with the TX load as a corner"
+    how: "cascade on one coupler EM run made in this domain"
+    method: simulation
+    findings: [R6, R18, R19, R23]
+  - id: RFC-05
+    domain: rf_chain
+    directive: brd-04
+    what: "RX1 and RX2: match, gain and noise figure to the mixer output"
+    how: "cascade"
+    method: calculation
+    findings: [R12, R13, R24]
+  - id: RFC-06
+    domain: rf_chain
+    directive: brd-04
+    what: "Mixer bias, VSET, IF pull-ups and their resistor power"
+    how: "DC solve"
+    method: calculation
+    findings: [R8, R11, T6]
+  - id: RFC-07
+    domain: rf_chain
+    directive: brd-04
+    what: "TX leakage, compression and the isolation the receiver needs"
+    how: "level plan"
+    method: calculation
+    findings: [R4, R15]
+  - id: RFC-08
+    domain: rf_chain
+    directive: brd-04
+    what: "ESD and DC return at the antenna ports"
+    how: "datasheet check"
+    method: datasheet
+    findings: [R14]
+  - id: RFC-09
+    domain: rf_chain
+    directive: brd-04
+    what: "Linearity, IIP3 and IIP2, with leakage and strong targets"
+    how: "cascade"
+    method: calculation
+    findings: []
+  - id: RFC-10
+    domain: rf_chain
+    directive: brd-04
+    what: "Stability of the LNAs, gain blocks and PA"
+    how: "stability factor where a file exists, else flagged"
+    method: calculation
+    findings: []
+  - id: RFC-11
+    domain: rf_chain
+    directive: brd-04
+    what: "RX1-RX2 isolation through the shared mixer and LO"
+    how: "datasheet, cascade"
+    method: calculation
+    findings: []
+  - id: RFC-12
+    domain: rf_chain
+    directive: brd-04
+    what: "TX harmonic levels at the SMA, second and third"
+    how: "datasheet harmonics of the VCO, gain block and PA through the chain; flagged where no sheet gives one"
+    method: calculation
+    findings: []
+
+  # ---- if_adc (brd-05) ----
+  - id: IFA-01
+    domain: if_adc
+    directive: brd-05
+    what: "IF gain, corners and flatness, 20 kHz to 3 MHz"
+    how: "SPICE AC"
+    method: simulation
+    findings: [N3]
+  - id: IFA-02
+    domain: if_adc
+    directive: brd-05
+    what: "Board noise figure and noise floor, antenna port to the decimated output, clock jitter included"
+    how: "noise cascade on the `rf_chain` and `clocks` results"
+    method: calculation
+    findings: [I3]
+  - id: IFA-03
+    domain: if_adc
+    directive: brd-05
+    what: "As-built decimator: alias rejection, rate and output width against the limits"
+    how: "filter response"
+    method: calculation
+    findings: [I1, I14]
+  - id: IFA-04
+    domain: if_adc
+    directive: brd-05
+    what: "Leakage step at the ramp start, headroom, overdrive at the ADC pins"
+    how: "compact SPICE transient"
+    method: simulation
+    findings: [I7, I9, I12]
+  - id: IFA-05
+    domain: if_adc
+    directive: brd-05
+    what: "U45 loop margin, common mode and settling into the ADC"
+    how: "SPICE, datasheet"
+    method: simulation
+    findings: [I6]
+  - id: IFA-06
+    domain: if_adc
+    directive: brd-05
+    what: "ADC supply, references and straps"
+    how: "datasheet check"
+    method: datasheet
+    findings: []
+  - id: IFA-07
+    domain: if_adc
+    directive: brd-05
+    what: "Thermal-noise range for the planning chirp"
+    how: "range equation on placeholders"
+    method: calculation
+    findings: [I10]
+  - id: IFA-08
+    domain: if_adc
+    directive: brd-05
+    what: "Harmonics of the leakage beat in U45 and the ADC, which look like targets"
+    how: "datasheet, level plan"
+    method: calculation
+    findings: []
+  - id: IFA-09
+    domain: if_adc
+    directive: brd-05
+    what: "RX1-RX2 gain and phase match, and crosstalk in U45 and the ADC"
+    how: "tolerances, datasheet"
+    method: calculation
+    findings: [I11]
+
+  # ---- supply_noise (brd-06) ----
+  - id: SNS-01
+    domain: supply_noise
+    directive: brd-06
+    what: "Buck ripple through each regulator to every sensitive pin"
+    how: "SPICE AC, rejection curves"
+    method: simulation
+    findings: [P34]
+  - id: SNS-02
+    domain: supply_noise
+    directive: brd-06
+    what: "12 V tones on the 10 V tune line as a VCO spur"
+    how: "transfer chain"
+    method: calculation
+    findings: [P33]
+  - id: SNS-03
+    domain: supply_noise
+    directive: brd-06
+    what: "Ripple as AM and FM on the VCO, PA, gain blocks, LNAs and mixer"
+    how: "sensitivity times ripple"
+    method: calculation
+    findings: [P42]
+  - id: SNS-04
+    domain: supply_noise
+    directive: brd-06
+    what: "PA keying step on 5V6, 5 V and in the IF band"
+    how: "compact SPICE transient"
+    method: simulation
+    findings: [P35]
+  - id: SNS-05
+    domain: supply_noise
+    directive: brd-06
+    what: "Buck tone level at the converter"
+    how: "SPICE AC"
+    method: simulation
+    findings: [I8]
+  - id: SNS-06
+    domain: supply_noise
+    directive: brd-06
+    what: "Clock supply ripple as jitter and reference spurs; digital load noise on 3V3D"
+    how: "sensitivity times ripple"
+    method: calculation
+    findings: [P5]
+  - id: SNS-07
+    domain: supply_noise
+    directive: brd-06
+    what: "Receive floor set by phase noise on the TX leakage"
+    how: "range correlation on the `clocks` phase noise"
+    method: calculation
+    findings: [R3]
+  - id: SNS-08
+    domain: supply_noise
+    directive: brd-06
+    what: "Regulator output noise at the VCO, tune line and gain blocks"
+    how: "datasheet noise density"
+    method: calculation
+    findings: []
+
+  # ---- sequencing (brd-03) ----
+  - id: SEQ-01
+    domain: sequencing
+    directive: brd-03
+    what: "Power-up ramps, overshoot and order of the FPGA and ADC rails"
+    how: "compact SPICE transient"
+    method: simulation
+    findings: [P3, P23, N6]
+  - id: SEQ-02
+    domain: sequencing
+    directive: brd-03
+    what: "Supervisor release margins, U50 and U51"
+    how: "corner arithmetic"
+    method: calculation
+    findings: [P26]
+  - id: SEQ-03
+    domain: sequencing
+    directive: brd-03
+    what: "12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground"
+    how: "compact SPICE transient"
+    method: simulation
+    findings: [P25, P27, P39]
+  - id: SEQ-04
+    domain: sequencing
+    directive: brd-03
+    what: "Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp"
+    how: "level difference over time"
+    method: calculation
+    findings: [P24, P29, P32, P37, P38, P40, P41, N5]
+  - id: SEQ-05
+    domain: sequencing
+    directive: brd-03
+    what: "USB plugged in with 12 V off"
+    how: "back-power path"
+    method: calculation
+    findings: [P28]
+  - id: SEQ-06
+    domain: sequencing
+    directive: brd-03
+    what: "Short 12 V dip, and off-on into charged rails"
+    how: "compact SPICE transient"
+    method: simulation
+    findings: []
+  - id: SEQ-07
+    domain: sequencing
+    directive: brd-03
+    what: "Table of safe powered states, for `bringup`"
+    how: "from rows 1 to 6"
+    method: datasheet
+    findings: []
+
+  # ---- spurs (brd-10) ----
+  - id: SPR-01
+    domain: spurs
+    directive: brd-10
+    what: "Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included"
+    how: "arithmetic"
+    method: calculation
+    findings: []
+  - id: SPR-02
+    domain: spurs
+    directive: brd-10
+    what: "Level of each in-band spur against the limit"
+    how: "published hand-overs only"
+    method: calculation
+    findings: []
+  - id: SPR-03
+    domain: spurs
+    directive: brd-10
+    what: "TX harmonics against the cited emission text"
+    how: "level from `rf_chain`"
+    method: calculation
+    findings: [R9]
+
+  # ---- bringup (brd-12) ----
+  - id: BRU-01
+    domain: bringup
+    directive: brd-12
+    what: "Probe access per rail, enable, clock, reset and configuration signal"
+    how: "netlist and board file"
+    method: datasheet
+    findings: []
+  - id: BRU-02
+    domain: bringup
+    directive: brd-12
+    what: "The three rail-isolation options named in `PLAN.md`, stated side by side"
+    how: "option table, none applied"
+    method: datasheet
+    findings: []
+  - id: BRU-03
+    domain: bringup
+    directive: brd-12
+    what: "Staged first power-up: order, expected voltages, supply current limits"
+    how: "generated from hand-overs"
+    method: datasheet
+    findings: []
+  - id: BRU-04
+    domain: bringup
+    directive: brd-12
+    what: "RF access, and the bench measurements the findings already ask for"
+    how: "findings register"
+    method: datasheet
+    findings: []
+
+  # ---- system (brd-11) ----
+  - id: SYS-01
+    domain: system
+    directive: brd-11
+    what: "Convergence sweep with no placeholders and with `archive/` absent, cross-domain consistency, re-audit of changed results"
+    how: "`analyze.py --all` in a checkout without `archive/`"
+    method: datasheet
+    findings: []
+  - id: SYS-02
+    domain: system
+    directive: brd-11
+    what: "Requirement compliance and the board parameter sheet"
+    how: "published hand-overs"
+    method: datasheet
+    findings: []
+  - id: SYS-03
+    domain: system
+    directive: brd-11
+    what: "Findings reconciled, one severity per consequence, Depth Backlog ranked"
+    how: "findings register"
+    method: datasheet
+    findings: [I5]
+  - id: SYS-04
+    domain: system
+    directive: brd-11
+    what: "Every part and net is in at least one domain's coverage, or excluded with a reason"
+    how: "union of every domain's coverage, through `analysis/index.yaml`"
+    method: datasheet
+    findings: []
+  - id: SYS-05
+    domain: system
+    directive: brd-11
+    what: "Firmware extracts against the firmware commit they came from"
+    how: "file comparison"
+    method: datasheet
+    findings: []

@@ -24,7 +24,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-import whatif  # noqa: E402  (`--set REF=VALUE` replaces a part value for one run, ana-12 step 7)
+import whatif  # noqa: E402  (`--set REF=VALUE` replaces a part value for one run, step 7)
 SCH = ROOT / "kicad" / "fmcw3.kicad_sch"
 
 _SI = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9}

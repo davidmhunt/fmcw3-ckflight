@@ -33,6 +33,9 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   (`tools/limits.py`), findings register `spec/findings.yaml` (`tools/render_findings.py`).
 - Parallel lanes for the breadth waves: `./run --native uv run python tools/lane.py {new,status,check,sync,land,clean,drop}`
   (worktrees in `.lanes/<id>`; rules in `PLAN.md` §5 Step 4 "Lanes", commands in `MANUAL.md` §10).
+- Planned evaluations: `spec/evaluations.yaml` is the one register (ids like `PWR-07`; only the user adds, drops or rewords one).
+  `coverage.yaml` rows name what they answer (`answers:`). `./run uv run python tools/evaluations.py --check [domain]` finds planned
+  work with no result; `--write` regenerates the directive tables and `docs/evaluations.md` (never edit those by hand).
 - Finding severity (`spec/findings.yaml`): A = damages the board or it will not work without rework (needs
   `severity_reason`), B = marginal or outside a datasheet limit, C = robustness. Judged by consequence, not margin.
 - Rubric & per-directive audit: `docs/analysis-rubric.md` (two-part read-only `verifier` audit required before
@@ -97,9 +100,10 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
 - `PLAN.md`: the current plan of record (phases, goals, order gates for both boards, open
   questions). The source for `/friday:plan`. Supersedes `docs/references/pcb-review-plan.md`
   (and the PDF), the user's original 7-phase review plan, kept unchanged as history.
-- `docs/goals/`, `docs/directives/`: friday plan files (written by `/friday:plan`).
+- `docs/goals/`, `docs/directives/`: live friday plan files (written by `/friday:plan`). Finished, superseded and
+  shelved goals and directives are in `docs/history/{goals,directives}/` (see `docs/history/README.md`).
   `docs/surveys/`: upstream survey. `docs/upstream-readme.md`: upstream's README.
-- `spec/`: board-level specs (`targets.yaml`, `limits.yaml`, `findings.yaml`, `regulatory.md`, `firmware/`).
+- `spec/`: board-level specs (`targets.yaml`, `limits.yaml`, `evaluations.yaml`, `findings.yaml`, `regulatory.md`, `firmware/`).
 - `parts/`: BOM groups (`parts.csv`), DigiKey/JLC/global availability checks, and operational decks (`parts/reports/{decisions,availability}/`).
 - `analysis/`, `reports/`, `datasheets/`, `docker/`: standalone Pillar 3 domains (`analysis/<domain>/`, `analysis/_shared/`), gitignored reports, datasheet manifest, Docker images; each has its own README.
 - `archive/`: temporary pre-reset porting reference (`archive/analysis/`, `archive/tests/`; never imported from `analysis/` or `tools/`; deleted at end of Step 4).

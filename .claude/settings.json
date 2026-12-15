@@ -20,7 +20,9 @@
       "Bash(friday nodes --check)",
       "Bash(friday nodes --clean * --dry-run)",
       "Bash(friday dispatch --goal * --dry-run)",
-      "Bash(friday nodes --waiting)"
+      "Bash(friday nodes --waiting)",
+      "Bash(friday path)",
+      "Bash(friday path *)"
     ]
   }
 }

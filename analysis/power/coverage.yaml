@@ -20,6 +20,7 @@ excluded:
 rows:
   # ========================================================================== 11 Power Rails
   - id: rail_12v
+    answers: [PWR-01]
     what: "12 V input rail after FB11 (MPZ2012S101AT000)"
     kind: rail
     nets: [/power/12V]
@@ -33,6 +34,7 @@ rows:
     digits: 3
 
   - id: rail_1v0
+    answers: [PWR-01]
     what: "1.0 V buck rail (U17 LMR51420, R32/R33)"
     kind: rail
     nets: [/1V0]
@@ -46,6 +48,7 @@ rows:
     digits: 3
 
   - id: rail_3v8
+    answers: [PWR-01]
     what: "3.8 V intermediate buck rail (U18 LMR51420, R34/R35)"
     kind: rail
     nets: [/3V8]
@@ -59,6 +62,7 @@ rows:
     digits: 3
 
   - id: rail_5v6
+    answers: [PWR-01]
     what: "5.6 V intermediate buck rail (U19 LMR51420, R36/R37)"
     kind: rail
     nets: [/power/5V6]
@@ -72,6 +76,7 @@ rows:
     digits: 3
 
   - id: rail_10v
+    answers: [PWR-01]
     what: "10 V tune-amp LDO rail (U21 TPS7A4901, R306/R307)"
     kind: rail
     nets: [/10V]
@@ -85,6 +90,7 @@ rows:
     digits: 3
 
   - id: rail_5v
+    answers: [PWR-01]
     what: "5.0 V RF/PA/mixer LDO rail (U22 LD39200DPUR, R43/R44)"
     kind: rail
     nets: [/5V]
@@ -98,6 +104,7 @@ rows:
     digits: 3
 
   - id: rail_1v8
+    answers: [PWR-01]
     what: "1.8 V FPGA auxiliary LDO rail (U23 LD39200DPUR, R45/R46)"
     kind: rail
     nets: [/1V8]
@@ -111,6 +118,7 @@ rows:
     digits: 3
 
   - id: rail_3v3a
+    answers: [PWR-01]
     what: "3.3 V analog LDO rail (U24 LD39200DPUR, R47/R48)"
     kind: rail
     nets: [/3V3A]
@@ -124,6 +132,7 @@ rows:
     digits: 3
 
   - id: rail_3v3d
+    answers: [PWR-01]
     what: "3.3 V digital fixed LDO rail (U25 LD39200PU33R)"
     kind: rail
     nets: [/3V3D]
@@ -137,6 +146,7 @@ rows:
     digits: 3
 
   - id: rail_3v0
+    answers: [PWR-01]
     what: "3.0 V RF fixed LDO rail (U20 LP5907-3.0)"
     kind: rail
     nets: [/3V0]
@@ -150,6 +160,7 @@ rows:
     digits: 3
 
   - id: rail_adc_3v0
+    answers: [PWR-01]
     what: "3.0 V ADC fixed LDO rail (U39 LP5907-3.0)"
     kind: rail
     nets: [/fpga/adc/3V0]
@@ -164,6 +175,7 @@ rows:
 
   # ========================================================================== Breadth SPICE Cross-Check
   - id: spice_power_tree
+    answers: [PWR-01]
     what: "Full 11-rail ngspice DC power-tree solver consistency check vs analytical models (shared spice/regulators_dc.lib)"
     kind: interface
     also: {parts: [U17, U18, U19, U20, U21, U22, U23, U24, U25, U39]}
@@ -179,6 +191,7 @@ rows:
 
   # ========================================================================== 7 LDO Headroom Rows
   - id: u22_headroom
+    answers: [PWR-01]
     what: "U22 (LD39200DPUR, 5V6 -> 5V) input voltage vs Vout_max + Vdo_max"
     kind: part
     parts: [U22]
@@ -194,6 +207,7 @@ rows:
     digits: 3
 
   - id: u24_headroom
+    answers: [PWR-01]
     what: "U24 (LD39200DPUR, 3V8 -> 3V3A) input voltage vs Vout_max + Vdo_max"
     kind: part
     parts: [U24]
@@ -209,6 +223,7 @@ rows:
     digits: 3
 
   - id: u25_headroom
+    answers: [PWR-01]
     what: "U25 (LD39200PU33R, 3V8 -> 3V3D) input voltage vs Vout_max + Vdo_max"
     kind: part
     parts: [U25]
@@ -224,6 +239,7 @@ rows:
     digits: 3
 
   - id: u21_headroom
+    answers: [PWR-01]
     what: "U21 (TPS7A4901DGNR, 12V -> 10V) input voltage vs Vout_max + Vdo_max"
     kind: part
     parts: [U21]
@@ -239,6 +255,7 @@ rows:
     digits: 3
 
   - id: u20_headroom
+    answers: [PWR-01]
     what: "U20 (LP5907-3.0, 3V8 -> 3V0) input voltage vs Vout_max + Vdo_max"
     kind: part
     parts: [U20]
@@ -254,6 +271,7 @@ rows:
     digits: 3
 
   - id: u39_headroom
+    answers: [PWR-01]
     what: "U39 (LP5907-3.0, 3V8 -> ADC 3V0) input voltage vs Vout_max + Vdo_max"
     kind: part
     parts: [U39]
@@ -269,6 +287,7 @@ rows:
     digits: 3
 
   - id: u23_headroom
+    answers: [PWR-01]
     what: "U23 (LD39200DPUR, 3V8 -> 1V8) input voltage vs Vout_max + Vdo_max"
     kind: part
     parts: [U23]
@@ -285,6 +304,7 @@ rows:
   # ========================================================================== 39 (Rail, Part) Supply-Pin Rows
   # --- 12V, 1V0, 3V8, 5V6, 10V ---
   - id: pin_12v_u17_vin
+    answers: [PWR-01]
     what: "U17 (LMR51420) VIN on 12V"
     kind: part
     parts: [U17]
@@ -297,6 +317,7 @@ rows:
     digits: 3
 
   - id: pin_12v_u18_vin
+    answers: [PWR-01]
     what: "U18 (LMR51420) VIN on 12V"
     kind: part
     parts: [U18]
@@ -309,6 +330,7 @@ rows:
     digits: 3
 
   - id: pin_12v_u19_vin
+    answers: [PWR-01]
     what: "U19 (LMR51420) VIN on 12V"
     kind: part
     parts: [U19]
@@ -321,6 +343,7 @@ rows:
     digits: 3
 
   - id: pin_12v_u21_in
+    answers: [PWR-01]
     what: "U21 (TPS7A4901) IN on 12V"
     kind: part
     also: {parts: [U21]}
@@ -333,6 +356,7 @@ rows:
     digits: 3
 
   - id: pin_10v_u7_vplus
+    answers: [PWR-01]
     what: "U7 (TLV172) V+ on 10V"
     kind: part
     parts: [U7]
@@ -345,6 +369,7 @@ rows:
     digits: 3
 
   - id: pin_1v0_u30_vccint
+    answers: [PWR-01]
     what: "U30 (XC7A100T) VCCINT/VCCBRAM on 1V0"
     kind: part
     also: {parts: [U30]}
@@ -358,6 +383,7 @@ rows:
     digits: 3
 
   - id: pin_1v0_u50_sense
+    answers: [PWR-01]
     what: "U50 (TPS3808G09) SENSE on 1V0"
     kind: part
     also: {parts: [U50]}
@@ -370,6 +396,7 @@ rows:
     digits: 3
 
   - id: pin_3v8_u20_in
+    answers: [PWR-01]
     what: "U20 (LP5907-3.0) IN/EN on 3V8"
     kind: part
     also: {parts: [U20]}
@@ -382,6 +409,7 @@ rows:
     digits: 3
 
   - id: pin_3v8_u39_in
+    answers: [PWR-01]
     what: "U39 (LP5907-3.0) IN/EN on 3V8"
     kind: part
     also: {parts: [U39]}
@@ -394,6 +422,7 @@ rows:
     digits: 3
 
   - id: pin_3v8_u23_in
+    answers: [PWR-01]
     what: "U23 (LD39200DPUR) IN on 3V8"
     kind: part
     also: {parts: [U23]}
@@ -406,6 +435,7 @@ rows:
     digits: 3
 
   - id: pin_3v8_u24_in
+    answers: [PWR-01]
     what: "U24 (LD39200DPUR) IN/EN on 3V8"
     kind: part
     also: {parts: [U24]}
@@ -418,6 +448,7 @@ rows:
     digits: 3
 
   - id: pin_3v8_u25_in
+    answers: [PWR-01]
     what: "U25 (LD39200PU33R) IN on 3V8"
     kind: part
     also: {parts: [U25]}
@@ -430,6 +461,7 @@ rows:
     digits: 3
 
   - id: pin_3v8_u50_vdd
+    answers: [PWR-01]
     what: "U50 (TPS3808G09) VDD on 3V8"
     kind: part
     parts: [U50]
@@ -442,6 +474,7 @@ rows:
     digits: 3
 
   - id: pin_3v8_u51_vdd
+    answers: [PWR-01]
     what: "U51 (TPS3808G18) VDD on 3V8"
     kind: part
     parts: [U51]
@@ -454,6 +487,7 @@ rows:
     digits: 3
 
   - id: pin_5v6_u22_in
+    answers: [PWR-01]
     what: "U22 (LD39200DPUR) IN/EN on 5V6"
     kind: part
     also: {parts: [U22]}
@@ -468,6 +502,7 @@ rows:
 
   # --- RF & Analog LDO Rails (5V, 3V0, ADC_3V0, 3V3A) ---
   - id: pin_5v_u29_vpos
+    answers: [PWR-01]
     what: "U29 (ADL5802) VPOS on 5V via FB13"
     kind: part
     parts: [U29]
@@ -481,6 +516,7 @@ rows:
     digits: 3
 
   - id: pin_5v_u14_vcc
+    answers: [PWR-01]
     what: "U14 (QPA9501) VCC1-3 on 5V via FB4 (FB4 sheet missing)"
     kind: part
     parts: [U14]
@@ -495,6 +531,7 @@ rows:
     digits: 3
 
   - id: pin_5v_u1_vp
+    answers: [PWR-01]
     what: "U1 (ADF4158) VP on 5V via FB2"
     kind: part
     also: {parts: [U1]}
@@ -508,6 +545,7 @@ rows:
     digits: 3
 
   - id: pin_3v0_u9_vcc
+    answers: [PWR-01]
     what: "U9 (TRF37A73) VCC on 3V0 via FB5"
     kind: part
     parts: [U9]
@@ -521,6 +559,7 @@ rows:
     digits: 3
 
   - id: pin_3v0_u13_vcc
+    answers: [PWR-01]
     what: "U13 (TRF37A73) VCC on 3V0 via FB7"
     kind: part
     parts: [U13]
@@ -534,6 +573,7 @@ rows:
     digits: 3
 
   - id: pin_3v0_u10_vcc
+    answers: [PWR-01]
     what: "U10 (HMC431LP4E) Vcc on 3V0 via FB3"
     kind: part
     parts: [U10]
@@ -546,6 +586,7 @@ rows:
     digits: 3
 
   - id: pin_3v0_u11_vcc
+    answers: [PWR-01]
     what: "U11 (SKY65404-31) VCC on 3V0 via FB6"
     kind: part
     parts: [U11]
@@ -559,6 +600,7 @@ rows:
     digits: 3
 
   - id: pin_3v0_u11_ven
+    answers: [PWR-01]
     what: "U11 (SKY65404-31) V_ENABLE on 3V0 via FB6 and R22 (100 ohm)"
     kind: part
     also: {parts: [U11]}
@@ -571,6 +613,7 @@ rows:
     digits: 3
 
   - id: pin_3v0_u16_vcc
+    answers: [PWR-01]
     what: "U16 (SKY65404-31) VCC on 3V0 via FB8"
     kind: part
     parts: [U16]
@@ -584,6 +627,7 @@ rows:
     digits: 3
 
   - id: pin_3v0_u16_ven
+    answers: [PWR-01]
     what: "U16 (SKY65404-31) V_ENABLE on 3V0 via FB8 and R23 (100 ohm)"
     kind: part
     also: {parts: [U16]}
@@ -596,6 +640,7 @@ rows:
     digits: 3
 
   - id: pin_adc_3v0_u8_vdd
+    answers: [PWR-01]
     what: "U8 (LTC2292) VDD on ADC 3V0"
     kind: part
     parts: [U8]
@@ -608,6 +653,7 @@ rows:
     digits: 3
 
   - id: pin_3v3a_u1_avdd
+    answers: [PWR-01]
     what: "U1 (ADF4158) AVDD/DVDD/SDVDD on 3V3A"
     kind: part
     parts: [U1]
@@ -621,6 +667,7 @@ rows:
     digits: 3
 
   - id: pin_3v3a_u45_vplus
+    answers: [PWR-01]
     what: "U45 (LT6232) V+ on 3V3A"
     kind: part
     parts: [U45]
@@ -635,6 +682,7 @@ rows:
 
   # --- Digital LDO Rails (1V8, 3V3D) ---
   - id: pin_1v8_u30_vccaux
+    answers: [PWR-01]
     what: "U30 (XC7A100T) VCCAUX/VCCADC on 1V8"
     kind: part
     parts: [U30]
@@ -648,6 +696,7 @@ rows:
     digits: 3
 
   - id: pin_1v8_u51_sense
+    answers: [PWR-01]
     what: "U51 (TPS3808G18) SENSE on 1V8"
     kind: part
     also: {parts: [U51]}
@@ -660,6 +709,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_u30_vcco
+    answers: [PWR-01]
     what: "U30 (XC7A100T) VCCO 3.3 V HR banks on 3V3D"
     kind: part
     also: {parts: [U30]}
@@ -672,6 +722,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_u8_ovdd
+    answers: [PWR-01]
     what: "U8 (LTC2292) OVDD on 3V3D"
     kind: part
     also: {parts: [U8]}
@@ -685,6 +736,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_u6_vdd
+    answers: [PWR-01]
     what: "U6 (PL133-37) VDD on 3V3D via FB1"
     kind: part
     parts: [U6]
@@ -697,6 +749,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_y2_vcc
+    answers: [PWR-01]
     what: "Y2 (TG2520SMN) Vcc on 3V3D via FB1"
     kind: part
     parts: [Y2]
@@ -709,6 +762,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_u32_vcc
+    answers: [PWR-01]
     what: "U32 (93LC46B) VCC on 3V3D"
     kind: part
     parts: [U32]
@@ -721,6 +775,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_u33_vccio
+    answers: [PWR-01]
     what: "U33 (FT2232H) VCCIO on 3V3D"
     kind: part
     parts: [U33]
@@ -733,6 +788,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_u33_vregin
+    answers: [PWR-01]
     what: "U33 (FT2232H) VREGIN on 3V3D"
     kind: part
     also: {parts: [U33]}
@@ -745,6 +801,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_u33_vphy_vpll
+    answers: [PWR-01]
     what: "U33 (FT2232H) VPHY/VPLL on 3V3D via FB12/FB14"
     kind: part
     also: {parts: [U33]}
@@ -757,6 +814,7 @@ rows:
     digits: 3
 
   - id: pin_3v3d_u40_vcc
+    answers: [PWR-01]
     what: "U40 (W25Q128JV) VCC on 3V3D"
     kind: part
     parts: [U40]

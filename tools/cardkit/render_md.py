@@ -192,9 +192,10 @@ def render_md(bundle: dict, out_path: Path) -> Path:
         r = rows[rid]
         u = SC.row_unit(r)
         corner = (r.spec.get("result") or {}).get("corner", "")
+        answers = ", ".join(str(x) for x in (r.spec.get("answers") or []))     # the evaluation ids of spec/evaluations.yaml
         s_rows.append(
             [
-                short_labels.get(rid, rid),
+                short_labels.get(rid, rid) + (f" ({answers})" if answers else ""),
                 r.members_text(),
                 f"{r.typ.text} {u}".strip() if r.typ else "",
                 (f"{r.worst.text} {u}".strip() + (f" ({corner})" if corner else "")) if r.worst else "",

@@ -133,6 +133,12 @@ def _esc(s) -> str:
     return html.escape(str(s))
 
 
+def _answers_html(r) -> str:
+    """The evaluation ids of spec/evaluations.yaml a coverage row answers (`answers:`), under its id."""
+    ids = [str(x) for x in (r.spec.get("answers") or [])]
+    return f"<br><span class='muted'>{_esc(', '.join(ids))}</span>" if ids else ""
+
+
 def _chip(status: str) -> str:
     fill = SC.STATUS_FILL.get(status, "#eee")
     edge = SC.STATUS_EDGE.get(status, "#888")
@@ -529,7 +535,7 @@ def render_html(bundle: dict, out_path: Path) -> Path:
         worst_s = (f"{r.worst.text} {u}".strip() + (f" ({corner})" if corner else "")) if r.worst else ""
         trs.append(
             f"<tr data-status='{_esc(r.status)}' data-flagged='{flagged}'>"
-            f"<td><a href='#{_esc(cid)}'>{_esc(rid)}</a></td>"
+            f"<td><a href='#{_esc(cid)}'>{_esc(rid)}</a>{_answers_html(r)}</td>"
             f"<td>{_esc(r.spec.get('what', ''))}</td>"
             f"<td>{_esc(r.members_text())}</td>"
             f"<td>{_esc(r.method)}</td>"

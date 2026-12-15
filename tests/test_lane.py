@@ -34,7 +34,18 @@ def commit(root: Path, msg: str = "work") -> str:
 
 
 def status(root: Path, did: str, value: str) -> None:
-    put(root, f"docs/directives/{did}.md", f"# {did}: x\nStatus: {value}\n")
+    put(root, f"docs/directives/{did}.md", f"# {did}: x\nStatus: {value}\nGoal: breadth\n")
+
+
+# A schedule of the tests' own, so that a change of the real plan does not break them.
+WAVES = (("1", "brd-01"), ("2", "brd-02, brd-08, brd-09"), ("3", "brd-04"), ("4", "brd-03, brd-10"), ("5", "brd-13"))
+
+
+def goal(root: Path, waves=WAVES, listed: list[str] | None = None) -> None:
+    listed = listed or [d for _, ids in waves for d in ids.split(", ")]
+    put(root, "docs/goals/breadth.md", "# breadth: x\n\n## Directives\n" + "".join(f"{n}. {d}: x\n" for n, d in enumerate(listed, 1))
+        + "\n## Waves\n\n| Wave | Directives | Needed |\n|---|---|---|\n"
+        + "".join(f"| {w} | {ids} | a decision before brd-07 |\n" for w, ids in waves) + "\n## Log\n")
 
 
 def register(*rows: dict) -> str:
@@ -56,8 +67,10 @@ def repo(tmp_path: Path) -> Path:
     put(r, "datasheets/manifest.yaml", yaml.safe_dump({"entries": [{"id": "a", "file": "a.pdf"}]}))
     put(r, "docs/findings.md", "generated\n")
     put(r, "analysis/_shared/corners.yaml", "x: 1\n")
-    for did in LN.WAVE_OF:
-        status(r, did, "done" if did in LN.WAVES[0] else "approved")
+    goal(r)
+    for _, ids in WAVES:
+        for did in ids.split(", "):
+            status(r, did, "done" if did == "brd-01" else "approved")
     commit(r, "start")
     put(r, "datasheets/files/a.pdf", "sheet a")
     return r
@@ -85,10 +98,36 @@ def draft(repo: Path, did: str = "brd-08") -> Path:
     return d
 
 
-def test_waves_and_prefixes_cover_every_domain():
-    assert set(LN.WAVE_OF) == set(AN.DIRECTIVE_MAP.values())
-    assert sum(len(w) for w in LN.WAVES) == len(LN.WAVE_OF)
+def test_the_breadth_goal_schedules_every_domain():
+    """The real plan: its table parses, agrees with its directive list and leaves no domain out."""
+    ids = [d for _, row in LN.goal_waves(ROOT, "analysis-breadth") for d in row]
+    assert set(AN.DIRECTIVE_MAP.values()) <= set(ids) and len(ids) == len(set(ids))
     assert set(LN.FINDING_PREFIX) == set(AN.DOMAINS)
+
+
+def test_the_goal_file_alone_sets_the_schedule(repo, capsys):
+    assert run(repo, "new", "brd-10") == 1
+    assert "wave 4 waits for brd-02, brd-08, brd-09, brd-04" in capsys.readouterr().err
+    goal(repo, (("1", "brd-01"), ("2", "brd-10, brd-08"), ("3", "brd-02, brd-09, brd-04, brd-03, brd-13")))
+    commit(repo, "replan")
+    assert run(repo, "new", "brd-10") == 0
+    assert run(repo, "new", "brd-08") == 0
+    assert run(repo, "new", "brd-02") == 1
+
+
+def test_a_schedule_that_disagrees_with_the_goal_is_refused(repo, capsys):
+    goal(repo, listed=["brd-01", "brd-02"])
+    commit(repo, "bad")
+    assert run(repo, "new", "brd-08") == 1
+    assert "same directives in the same order" in capsys.readouterr().err
+    put(repo, "docs/goals/breadth.md", "# breadth: x\n")
+    commit(repo, "no table")
+    assert run(repo, "new", "brd-08") == 1
+    assert "`## Waves` table" in capsys.readouterr().err
+    assert run(repo, "new", "brd-05") == 1                                   # no directive file
+    assert "not planned yet" in capsys.readouterr().err
+    assert run(repo, "new", "brd-13") == 1                                   # planned, but drafts no domain
+    assert run(repo, "status", "--strict") == 0
 
 
 def test_round_trip_lands_one_commit_and_cleans_up(repo, capsys):
@@ -178,6 +217,7 @@ def test_sync_without_conflict_commits_the_merge(repo):
     ("spec/findings.yaml", "# new rules\n" + register(P1)),                  # the header
     ("spec/findings.yaml", register(P1) + "extra: 1\n"),
     ("spec/findings.yaml", register()),                                      # a finding removed
+    ("spec/evaluations.yaml", "evaluations: []\n"),                          # the register, even added: the user's plan
     ("datasheets/manifest.yaml", yaml.safe_dump({"entries": [{"id": "a", "file": "other.pdf"}]})),
 ])
 def test_changes_outside_the_lane_are_refused(repo, rel, text):

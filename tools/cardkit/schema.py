@@ -1158,7 +1158,7 @@ CARD_KINDS = ("survey", "deep_dive", "table")
 # PLAN.md §3 Mandatory-Depth / Bench-Required Topics: may NEVER be closed via Breadth no_follow / row_no_follow
 MANDATORY_DEPTH_FINDINGS = frozenset({
     "P2", "P18", "P36",          # buck & LDO loop stability
-    "N1", "N2",                  # PLL loop filter stability
+    "R2", "N2",                  # PLL loop filter stability
     "P4", "P22",                 # 12 V hot-plug transient
     "R4", "R5", "R7", "R15", "I9",  # RF matching & TX-to-RX isolation
 })
