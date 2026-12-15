@@ -32,7 +32,7 @@ Every command goes through `./run`, so it runs the same way on any machine.
 | `./run --sim <cmd>` | `fmcw3-sim` (ngspice, LTspice under Wine with spicelib, openEMS, scikit-rf) | simulations and their tests | `./run --sim python3 -m pytest tests/test_sim_smoke.py -q` |
 | `./run --sim-gui <cmd>` | `fmcw3-sim`, shown on your X11 desktop | GUI tools in the container | `./run --sim-gui ltspice tests/sim/rc_lowpass_ltspice.net` |
 
-| `./run --sim-batch <cmd>` | `fmcw3-sim`, under a virtual display (no desktop) | batch runs of a Wine tool (LTspice) | `./run --sim-batch python3 -u analysis/31_power/hotplug_ltspice.py ltspice analysis/31_power/build/hotplug_ltspice` |
+| `./run --sim-batch <cmd>` | `fmcw3-sim`, under a virtual display (no desktop) | batch runs of a Wine tool (LTspice) | `./run --sim-batch python3 -u archive/analysis/31_power/hotplug_ltspice.py ltspice /tmp/hotplug_ltspice` |
 
 `--sim-batch` wraps the command in `sh -c 'xvfb-run -a "$@"'` (given as the container's own process, `xvfb-run` hangs).
 
@@ -91,9 +91,7 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
 - `tools/analyze.py [DOMAIN ...] [--all] [--stale] [--check] [--strict-numbers] [--no-placeholders] [--breadth-only] [--no-pdf] [--skip-tests] [--budget SEC] [--jobs N]` is the single entry point for the Pillar 3 semantic domains under `analysis/<domain>/`: runs each domain's `run.py` in parallel topological waves, refreshes `freshness.sha256.json`, validates hand-over DAG/placeholder contracts (Rules 2, 3, 5), Rule 9 (`sim/survey.json` + `spec/findings.yaml`), Rule 8 (`deep/` + `raised_by:` traceability, scoping `--breadth-only` prototype exemption strictly to `power/headroom` & `p10_headroom_deep`), exercises `--show`, runs `analysis/<domain>/tests/`, renders evidence cards (`reports/cards/<domain>/`) via `tools/cardkit/`, and regenerates `analysis/index.yaml` + `analysis/INDEX.md`. `--check` validates within the wall-clock budget without mutating tracked files. Tested by `tests/test_handover_and_analyze.py`.
 - `tools/handover.py [--check] [--no-placeholders] [--list] [--graph]` inspects and validates the typed cross-domain hand-over files under `analysis/_shared/handover/*.yaml` (10 publishing physics domains; enforces Rule 2 ownership, Rule 3 placeholder propagation, and Rule 5 strict quantity-level + domain-level DAG acyclicity including Option A `power`→`thermal` decoupling). Tested by `tests/test_handover_and_analyze.py`.
 
-- `tools/whatif.py` is the shared `--set NAME=VALUE` of the models of `analysis/31_power`: one input changed for one run (an ambient,
-  `h`, `load.REF=+20%`, a netlist value such as `L5..L7=4.7u`, a limit id or a target key), written to
-  `analysis/31_power/build/whatif/` and printed beside the committed result; `--check` never writes. See that runbook's "What if".
+- `tools/whatif.py` is the shared `--set NAME=VALUE` override helper used by Pillar 3 domains (e.g. `./run uv run python analysis/power/run.py --set R47=17.4k`): changes one input for one run (a netlist part value such as `R47=17.4k` or `L5..L7=4.7u`, a limit id, or a target key) without mutating committed files; `--check` never writes. See `analysis/<domain>/README.md` "What-If Examples".
 - `tools/where.py ANALYSIS NUMBER` (a number as printed, a unit optional: `"24.4 dBm"`; or `--slide N`, `--fact NAME`) traces a printed number, a slide
   or a fact to its data file and key, the model and line that writes it, and the command that reruns the model with `--show`. It reads the exact
   index `build/sources.csv` that `tools/deckkit.py` writes for the kit analyses (33, 34, 35; columns `slide,title,fact,value,file,key,model,line,inputs`)
@@ -134,13 +132,13 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   `tests/test_coverage.py` (a fixture netlist, and every `analysis/*/coverage.yaml` against `kicad/`).
 - `tools/analysis_kit.py` (a module, no command line) is what the analysis folders share: `Driver` behind each `run.py`
   (models in order, the loop repeated to its fixed point, `--from`, `--check` that never writes, `--show`, `--set`, `--whatif LABEL`,
-  `--case` hook; a whole run writes `freshness.sha256.json`; `analysis/31_power/run.py` and `analysis/33_rf_chain/run.py` are
+  `--case` hook; a whole run writes `freshness.sha256.json`; archived pre-reset `archive/analysis/31_power/run.py` and `archive/analysis/33_rf_chain/run.py` were
   built on it), the corner search (`sign_combinations`, `worst_case`, `three_cases` for typical / worst / worst with the local
   temperature, `clamp_temperature` at the rated maximum, `assert_monotonic`), `SimRunner` (LTspice cases cached by the hash of the
   netlist, at most 4 jobs, a printed estimate, `.meas` results and a short `.save` list; run under `./run --sim-batch`;
-  `analysis/32_sequencing/simcache.py` is built on it) and `Constants` (datasheet constants with sheet, 1-indexed PDF page,
+  archived `archive/analysis/32_sequencing/simcache.py` was built on it) and `Constants` (datasheet constants with sheet, 1-indexed PDF page,
   `source_kind="table"|"curve"|"derived"`, `lookup(name)`, and curve-aware PDF table-text verification via `verify_pdf_tables()`
-  using `pypdf` — necessary, not sufficient; `verifier` checks row/condition/limit-type and `curve`/`derived` entries). Tested by
+  using `pypdf` — necessary, not sufficient; `verifier` checks row/condition/limit-type and `curve`/`derived` entries; used across `analysis/_shared/parts/`). Tested by
   `tests/test_analysis_kit.py` and `tests/test_cardkit_and_pdf_guards.py`.
 - `tools/new_analysis.py NN name [--out DIR] [--dry-run]` starts an analysis from the kit: it writes `analysis/NN_name/` (`run.py`
   on `analysis_kit.Driver`, `review.yaml` with every section of `tools/deckkit.py` and a comment per field, `coverage.yaml` (the
@@ -233,16 +231,8 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   `open` (no value; it says what settles it); the file fails to load when a stored value is stale.
   `tests/test_limits.py` works each by hand. What the board gives the user's own link budget is
   [`docs/board-parameters.md`](docs/board-parameters.md).
-- **Capability charts**: `analysis/30_requirements/capability.py [--targets NAME]` draws beat
-  frequency, range window, IF response, resolution, velocity, range, noise floor, the band and the
-  IF-limit trade from the existing rf-01 models into `analysis/30_requirements/capability/`
-  (committed for the default set; `build/NAME/` for another).
-- **Requirements deck** (`analysis/30_requirements`): styled like the final parts deck. `plain.yaml` holds the plain titles,
-  one-line reasons, board-today text and finding lines (numbers are `{tokens}` filled from the records); `deck_figs.py` draws the
-  charts and the board images (via `tools/board_locator.py`); `figures.py` writes `deck.yaml` and the
-  report text. The deck layouts `outline` (per-slide `col_x`/`col_w`, text cells), `summary` (`pills`, `val_w`, `size`, `gap`: the space between rows, 0.24 in, 0.12 for an item slide of nine rows) and the new
-  `figure_table` (figure over a table with highlighted rows) are in `tools/deck_template.py`; `tests/test_requirements_deck.py`
-  checks the plain text and the slide list.
+- **Pre-reset requirements scripts (archived, superseded by `brd-11` `analysis/system/`):**
+  `archive/analysis/30_requirements/capability.py` drew the legacy capability charts and requirements deck (`plain.yaml`, `deck_figs.py`, `figures.py`); kept under `archive/analysis/30_requirements/` only for porting reference until `brd-11` closes. The deck layouts `outline`, `summary`, and `figure_table` remain in `tools/deck_template.py` for the Pillar 2 parts decks.
 - **Deck pictures** (`tools/pictures.py`, ana-10): the pictures the "Methods" slides of every analysis deck use.
   `sch_crop(root_sch, refs, out, cache_dir)` crops the sheet that holds the refs from the headless PDF export
   (`kicad-cli sch export pdf`, Ghostscript) with each part boxed; `board_picture(pcb, refs, out, cache_dir, zoom=)` draws the
@@ -253,7 +243,7 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   `tools/sch_geom.py`, `tools/board_geom.py`, and `tools/board_locator.py`. By hand:
   `./run uv run python tools/pictures.py sch kicad/fmcw3.kicad_sch out.png C64 FB11`,
   `./run --native uv run python tools/pictures.py board kicad/fmcw3.kicad_pcb out.png U17 U18 --zoom 12`,
-  `./run uv run python tools/pictures.py circuit analysis/31_power/sim/hotplug_jack.cir out.png V1="adapter (CON2)"`
+  `./run uv run python tools/pictures.py circuit analysis/power/sim/power_tree.cir out.png`
   (output paths inside the repository for the Docker mode). `tests/test_pictures.py` checks that every netlist element is drawn.
 - **LTspice schematics a person can read** (`tools/asc_draw.py`, analysis audit 2026-12-12): the shared drawer of the committed
   `.asc` files. A generator describes rows (`Drawing(elements, title=, source=, refs=, directives=, labels=)`, then per row
@@ -263,7 +253,7 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   block (title, sheets, board refdes, visible directives). It refuses a drawing with a missing or overlapping part, a crossing
   wire, or a circuit other than the netlist (`read_asc` + `same_circuit`, the check the tests share). Analysis 34 uses it
   (`if_model.asc_text`); the module text lists the steps for 31, 32, 33 and 35. By hand:
-  `./run --native python3 tools/asc_draw.py --check analysis/34_if_adc/sim/if_chain.asc analysis/34_if_adc/sim/if_chain.net`
+  `./run --native python3 tools/asc_draw.py --check archive/analysis/34_if_adc/sim/if_chain.asc archive/analysis/34_if_adc/sim/if_chain.net`
   (Python read-back), `./run --sim-batch python3 tools/asc_draw.py --readback ASC NET [--ignore-directive REGEX]` (LTspice's own
   netlist of the `.asc`, `-netlist` through spicelib), `./run python3 tools/asc_draw.py --png ASC [-o OUT]` (a matplotlib picture
   of the schematic, default `analysis/NN/build/<stem>.png`; LTspice cannot export one headless) and `--stats ASC` (symbol, wire and
@@ -361,8 +351,7 @@ Convention: [`analysis/README.md`](analysis/README.md) and [`docs/analysis-rubri
   against `build/<run>/ltspice.json` (the hash of its `.cir`; a mismatch is a validation error), and a missing raw (build/ is
   gitignored) is an error that names the card's rerun command unless `samples:`/`curves:` are given. What each chart marked is
   in the audit JSON (`cards[].chart`).
-- `analysis/31_power/crops.py`: draws the KiCad schematic crops and the power-tree picture the 31_power evidence cards show (`build/crops/*.png`, read-only on `kicad/`; `--only NAME` for one). `./run --native python3 analysis/31_power/crops.py`; `survey.py --tables` writes the tracked `sim/survey_tables.json` (limits, worst cases, anchors) the cards read; `tests/test_cards_31.py` checks the cards.
-- `analysis/32_sequencing/crops.py`: draws the KiCad schematic crops the 32_sequencing evidence cards show (`build/crops/*.png`, read-only on `kicad/`; `--only NAME` for one). `./run --native python3 analysis/32_sequencing/crops.py`; `tests/test_cards_32.py` checks the cards.
+- `analysis/power/diagrams.py`: draws KiCad schematic crops (`tools/pictures.py sch_crop`) and netlist-derived connection diagrams into gitignored `analysis/power/build/fig/` (cached by schematic + survey hash; read-only on `kicad/`). Pre-reset crop scripts (`archive/analysis/{31_power,32_sequencing}/crops.py`) are archived for reference.
 - **Findings register**: edit `spec/findings.yaml`, then
   `./run uv run python tools/render_findings.py` rewrites
   [`docs/findings.md`](docs/findings.md) (`--check` fails when it is stale; `--list-legacy-paths`
@@ -398,7 +387,7 @@ In short:
 | LTspice (ADI), through `spicelib` | `./run --sim` (batch), `./run --sim-gui ltspice` (GUI) | circuits with ADI models, and mixed ADI and TI circuits |
 | ngspice | `./run --sim` | TI-only circuits (PSpice mode `ngbehavior=psa`) |
 | PSpice for TI | under Wine in `fmcw3-sim`, **not planned (waiting on TI access; was sim-05)** | TI-encrypted models such as the LMR51420 buck |
-| openEMS | `./run --sim` | 3D EM fallback and cross-check (SMA launch, vias); used by `analysis/18_impedance` (`sim_launch.py`, `sim_via.py`); the image has no AppCSXCAD viewer, the geometry XML in `analysis/18_impedance/sim/` opens in AppCSXCAD on a host that has it |
+| openEMS | `./run --sim` | 3D EM fallback and cross-check (SMA launch, vias); pre-reset models archived in `archive/analysis/18_impedance/` (`sim_launch.py`, `sim_via.py`) and ported to `analysis/layout/` in `brd-07`; the image has no AppCSXCAD viewer, geometry XML opens in AppCSXCAD on a host that has it |
 | scikit-rf | `./run --sim` | RF cascade and S-parameters |
 
 Every circuit simulated in goals `analysis` and `rf-review` is committed both as a netlist and
@@ -418,7 +407,7 @@ run `./run tools/fetch_sources.py --record` to pin its hash, and `--check` to ve
 | `freerouting-2.5.0-jar` | Freerouting v2.5.0 autorouter (GPLv3, Java 25); the tools image downloads it at build and checks its sha256 | https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-2.5.0.jar | no | `software/files/freerouting/freerouting-2.5.0.jar` |
 | `freerouting-cli-2.5.0-linux-x64` | Freerouting v2.5.0 native Linux build; in the image but not used (it crashes on this board) | https://github.com/freerouting/freerouting/releases/download/v2.5.0/freerouting-cli-2.5.0-linux-x64.tar.gz | no | `software/files/freerouting/freerouting-cli-2.5.0-linux-x64.tar.gz` |
 
-**Freerouting** (the par-15 routing study, `analysis/16_adc_2rx/route.py`): the `fmcw3-tools`
+**Freerouting** (historical par-15 routing study, archived at `archive/analysis/16_adc_2rx/route.py`): the `fmcw3-tools`
 image has OpenJDK 25 and the jar at `/opt/freerouting/freerouting-2.5.0.jar`, with a wrapper
 `freerouting` on PATH (`FREEROUTING_JAVA_OPTS` passes JVM options). Example:
 `./run --docker freerouting -de board.dsn -do board.ses --gui.enabled=false`. The analysis exports
@@ -427,7 +416,7 @@ the DSN and imports the SES natively with KiCad's `pcbnew` and runs the router t
 autorouter pass is single-threaded (the thread settings only speed the optimizer, which the study
 turns off) and nothing uses a GPU; more cores help by routing several runs at once, which
 `route.py` does (A1, A2, A2m and the flexible-placement A2f and A2mf in parallel, about 10 minutes
-each). Run it with `./run --native python3 -I analysis/16_adc_2rx/route.py` (`--runs`, `--prep-only`,
+each). Run it with `./run --native python3 -I archive/analysis/16_adc_2rx/route.py` (`--runs`, `--prep-only`,
 `--analyse-only`, `--figures-only`; `--flex-variant N` picks the flexible-placement iteration,
 `--explore` writes a variant under `build/route/vN/` and `sim/route_vN.json` without touching
 `sim/route.json`, `--merge` updates only the runs named in `sim/route.json`). Freerouting is not

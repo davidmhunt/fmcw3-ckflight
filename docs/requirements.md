@@ -190,7 +190,7 @@ requirement of this board.
 ## Capabilities that follow from the requirements
 
 The numbers are arithmetic from REQ-01, REQ-02, REQ-03 and REQ-08 (`tools/limits.py`,
-`analysis/30_requirements/capability.py`); none is a requirement.
+archived `archive/analysis/30_requirements/capability.py`); none is a requirement.
 
 - **Range resolution** 0.4996 m for 300 MHz (c / 2B); a window function in the range FFT widens it.
 - **Range window** R = c T f / (2 B): **999.3 m per millisecond of ramp time** at 2 MHz, 1499 m per

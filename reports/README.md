@@ -9,11 +9,12 @@ locally from source:
   - `reports/parts/availability.{pdf,pptx,_ppt.pdf}` — `./run tools/build_report.py parts/reports/availability`
     (from `parts/out/routes.csv`, `parts/out/purchase_list.csv`, and `parts/reports/availability/actions.yaml`)
 - **Pillar 3 evidence-card analyses (`reports/cards/<domain>/`):**
-  - Built by `tools/render_cards.py` (and `tools/analyze.py` from Step 2 onward) into
-    `reports/cards/<domain>/` (`index.html`, `<domain>.pptx`, `<domain>_ppt.pdf`, `<domain>.md`,
-    `<domain>.pdf`, `audit_summary.json`).
-  - `reports/cards/32_sequencing/` is kept locally as the accepted visual style reference during
-    Steps 2–4.
+  - Built by `tools/render_cards.py` and `tools/analyze.py` into `reports/cards/<domain>/`
+    (`<domain>_cards.html`, `<domain>_cards.pptx`, `<domain>_cards_ppt.pdf`, `<domain>_cards.md`,
+    `<domain>_cards.pdf`, `<domain>_cards.audit.json`).
+  - `reports/cards/power/` is the locked Step 2/3 prototype reference; only live Pillar 3 domains
+    live under `reports/cards/`.
 - **Archive (`reports/archive/`):**
-  - Gitignored pre-reset built PDFs/PPTXs (`00_baseline`–`35_supply_noise`) and archived scratch
+  - Gitignored pre-reset built PDFs/PPTXs (`00_baseline`–`35_supply_noise`), archived pre-reset
+    card trial outputs (`reports/archive/cards/32_sequencing/`), and archived scratch
     (`reports/archive/temp/`).

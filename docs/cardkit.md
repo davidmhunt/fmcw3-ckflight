@@ -75,16 +75,19 @@ cards:
     inputs: [{text, sheet: manifest-id, page: 18}]
     corners: [...]
     corner_table: {...}
-    open_tool: "./run --sim-gui ltspice analysis/NN/sim/x.asc"
-    commands: ["./run python3 analysis/NN/survey.py"]
+    open_tool: "./run --sim-gui ltspice analysis/<domain>/sim/x.asc"
+    commands: ["./run uv run python analysis/<domain>/run.py --show"]
     netlist: sim/x.cir                # or netlists: [...]
     result: {figure: build/x.png | chart: {...}, table: {...}, note: "..."}
     moved: "..."                      # deep dives: how the number moved
     dd_verdict: "..."
+    next_step: "..."
+    row_next_steps: {row_id: "..."}   # required when a survey/table card spans multiple distinct finding IDs
     changes: "..."
     findings: [P18]                   # merged with the rows' findings; checked against the register
     deep: other_card_id
-    no_follow: "why no deep dive"
+    no_follow: "why no deep dive"     # forbidden on mandatory-depth findings at Breadth
+    row_no_follow: {row_id: "why"}    # per-row wide-band triage (does not blanket the whole card; forbidden on mandatory-depth findings)
 conclusions: ["... {row: tx_port_power.worst} dBm ..."]
 ```
 
@@ -158,12 +161,15 @@ computed) and `xy`; `panels:` places several side by side. The full key list is 
 
 ## 7. What `--check` verifies
 
-`./run uv run python tools/render_cards.py analysis/NN/cards.yaml --check [--strict-numbers] [--no-freshness]` writes nothing and exits 1
+`./run uv run python tools/render_cards.py analysis/<domain>/cards.yaml --check [--strict-numbers] [--strict-freshness] [--no-freshness]` writes nothing and exits 1
 on any error.
 
-Linkage: every `{...}` reference resolves; every `rows:` and `raised_by:` id exists in `coverage.yaml` and no row is on two survey
-cards; with `slice_only: false` every row is on a card; every flagged row has a deep dive, a finding or `no_follow`; every `sheet:`
-and finding id exists; every `.asc`, `.cir`, CSV and image file exists; every chart builds.
+Linkage & anti-drift guards: every `{...}` reference resolves; every `rows:` and `raised_by:` id exists in `coverage.yaml` and no row is on two survey
+cards; with `slice_only: false` every row is on a card; every flagged row has a deep dive, a finding, `no_follow:`, or per-row `row_no_follow:`; every `sheet:`
+and finding id exists; every `.asc`, `.cir`, CSV and image file exists; every chart builds. In addition, `schema.validate()` enforces three Step 3 anti-drift rules:
+- a `survey`/`table` card spanning multiple distinct finding IDs must provide per-row `row_next_steps:` overrides;
+- every finding ID listed on a `kind: deep_dive` card must appear in top-level `proposed_changes:`;
+- `no_follow:` and `row_no_follow:` are forbidden on mandatory-depth finding IDs (`P2, P18, P36, N1, N2, P4, P22, R4, R5, R7, R15, I9`) on non-`deep_dive` cards (`PLAN.md` §3).
 
 **Stale data** (`tools/cardkit/checks.py`; skipped by `--no-freshness`, which exists for synthetic test fixtures):
 - *Freshness record.* `tools/freshness.py` compares the sha256 of the model sources listed in the analysis's `freshness.yaml` with

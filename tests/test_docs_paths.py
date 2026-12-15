@@ -100,6 +100,9 @@ def test_live_doc_markdown_links_resolve():
     assert broken == [], "Broken Markdown links in live docs:\n" + "\n".join(broken)
 
 
+UNARCHIVED_LEGACY_ANALYSIS_RE = re.compile(r"(?<![/a-zA-Z0-9_])analysis/\d{2}_[a-z0-9_]+")
+
+
 def test_operational_docs_have_no_stale_moved_paths():
     stale: list[str] = []
     for doc in OPERATIONAL_DOCS:
@@ -108,4 +111,11 @@ def test_operational_docs_have_no_stale_moved_paths():
             for pat in STALE_MOVED_PATHS:
                 if pat in line:
                     stale.append(f"{doc.relative_to(ROOT)}:{i}: stale path {pat!r}")
+            # docs/findings.md renders historical pre-reset evidence strings tracked by render_findings --list-legacy-paths
+            if doc.name != "findings.md":
+                for m in UNARCHIVED_LEGACY_ANALYSIS_RE.finditer(line):
+                    stale.append(
+                        f"{doc.relative_to(ROOT)}:{i}: stale pre-reset analysis path {m.group(0)!r} "
+                        "(use analysis/<domain>/ or archive/analysis/NN_...)"
+                    )
     assert stale == [], "Stale moved paths in live docs (Rule 12):\n" + "\n".join(stale)

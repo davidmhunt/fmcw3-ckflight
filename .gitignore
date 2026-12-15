@@ -47,8 +47,9 @@ __pycache__/
 # rendered cards (tools/render_cards.py): rebuilt locally, never committed
 reports/cards/
 
-# scratch, archived temp & mockups, and local Claude lock
+# scratch, archived temp, cards & mockups, and local Claude lock
 reports/temp/
 reports/archive/temp/
+reports/archive/cards/
 reports/archive/mockups/
 .claude/scheduled_tasks.lock
