@@ -513,6 +513,119 @@ cards:
     next_step: "thermal (brd-02) reads this table; the PA figure moves with the QPA9501 current (P12)."
     changes: "None: published for thermal."
 
+  # -------------------------------------------------------------------------- Card 1f: Bucks U17-U19 on-time, fold-back, ripple, inductor peak (PWR-03)
+  - id: buck_ontime_foldback
+    short: "Buck On-Time (PWR-03)"
+    kind: table
+    title: "Bucks U17-U19: On-Time Against the Minimum and Frequency Fold-Back"
+    literal: ["70 ns", "12.6 V", "11.4 to 12.6 V", "500 kHz", "0.95 to 1.25 MHz"]
+    row_next_steps:
+      buck_ton_u17: "The user decides U17: accept fold-back, the 500 kHz part or a feed from 5V6 (P1)."
+      buck_fold_u17: "Same decision as the on-time row (P1)."
+    rows:
+      - buck_ton_u17
+      - buck_fold_u17
+      - buck_ton_u18
+      - buck_fold_u18
+      - buck_ton_u19
+      - buck_fold_u19
+    question: >-
+      Does each LMR51420 keep its on-time above the minimum over the 11.4 to 12.6 V input and the part tolerances, and where does
+      its frequency fold back?
+    visual:
+      type: kicad
+      file: build/fig/sch_input_bucks.png
+    visual_note: "KiCad power sheet: FB11, the bucks U17-U19 with their inductors L5-L7 and feedback dividers."
+    equations:
+      - "t_{\\text{on}} = \\frac{V_{\\text{out}}}{V_{\\text{in}}\\, f_{\\text{sw}}} \\ge t_{\\text{on,min}}, \\qquad V_{\\text{in,fold}} = \\frac{V_{\\text{out}}}{f_{\\text{sw}}\\, t_{\\text{on,min}}}"
+    model: >-
+      models/bucks.py takes the output voltage corners of each buck from the set-point model (feedback reference, divider tolerance),
+      the switching frequency band of the sheet (0.95 to 1.25 MHz) and the board input of 11.4 to 12.6 V, and evaluates every
+      combination (81 per buck, with the inductance). The duty is ideal: a conduction drop only lengthens the on-time, so the
+      minimum on-time is the pessimistic side. Above the fold-back input the frequency is Vout / (Vin tON_min).
+    inputs:
+      - {text: "tON(min) 70 ns typical at 12 V and 2 A (no minimum or maximum given); tOFF(min) 150 ns; fSW 0.95 / 1.1 / 1.25 MHz", sheet: ti-lmr51420-datasheet, page: 5}
+      - {text: "Fold-back at tON(min), Equations 4 to 7", sheet: ti-lmr51420-datasheet, page: 13}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.buck_ontime"
+        columns:
+          - {key: buck, label: "Buck"}
+          - {key: vout, label: "Vout corners (V)"}
+          - {key: ton_typ_ns, label: "tON typ (ns)"}
+          - {key: ton_min_ns, label: "tON worst (ns)"}
+          - {key: vin_fold_typ, label: "Fold-back above, typ (V)"}
+          - {key: vin_fold_min, label: "Fold-back above, worst (V)"}
+          - {key: f_fold_khz, label: "Folded f at the top of the input (kHz)"}
+          - {key: toff_min_ns, label: "tOFF worst (ns)"}
+      note: >-
+        U17 demands {data: sim/survey.json#rows.buck_ton_u17.worst:.0f} ns at the worst corner, under the sheet's typical minimum of 70 ns; a unit
+        near the top of the frequency band folds back from {data: sim/survey.json#rows.buck_fold_u17.worst:.1f} V, inside the input range (P1).
+        U18 and U19 are far from it. The sheet gives tON(min) only as a typical value, so no part is guaranteed to meet 70 ns.
+    findings: [P1]
+    next_step: "The user decides U17: accept fold-back, the 500 kHz part or a feed from 5V6."
+    changes: "None: evaluated, nothing changed."
+
+  # -------------------------------------------------------------------------- Card 1g: Bucks U17-U19 ripple and inductor peak (PWR-03)
+  - id: buck_ripple_peak
+    short: "Buck Inductor (PWR-03)"
+    kind: table
+    title: "Bucks U17-U19: Inductor Ripple Current and Peak Against Saturation"
+    literal: ["33 µH", "3.53 A", "5.1 A", "20 to 60 %", "2 A", "20 %", "40 %"]
+    row_next_steps:
+      buck_ripple_u17: "The user sizes L5 to L7 (P2); the loop is PWR-04."
+      buck_ripple_u18: "Same decision (P2)."
+      buck_ripple_u19: "Same decision (P2)."
+    rows:
+      - buck_ripple_u17
+      - buck_peak_u17
+      - buck_ripple_u18
+      - buck_peak_u18
+      - buck_ripple_u19
+      - buck_peak_u19
+    question: >-
+      How much ripple current does the 33 µH inductor carry, and does its peak stay under the saturation current?
+    visual:
+      type: kicad
+      file: build/fig/sch_input_bucks.png
+    visual_note: "KiCad power sheet: the inductors L5-L7 of U17-U19."
+    equations:
+      - "\\Delta i_L = \\frac{V_{\\text{out}} \\left(1 - V_{\\text{out}}/V_{\\text{in}}\\right)}{L\\, f_{\\text{run}}}, \\qquad K_{\\text{IND}} = \\frac{\\Delta i_L}{I_{\\text{out,rated}}}"
+      - "I_{\\text{peak}} = I_{\\text{out,max}} + \\frac{\\Delta i_L}{2} \\le I_{\\text{sat}}"
+    model: >-
+      models/bucks.py takes the inductance from the live netlist (33 µH, ±20 %) and the same 81 corners as the on-time card. The
+      ripple is taken at the running frequency, which is the folded one above the fold-back input. The load maximum is the PWR-02
+      sum of the rail; the inductance is not reduced for DC bias (the sheet gives Isat only, at a 40 % drop).
+    inputs:
+      - {text: "Recommended KIND 20 to 60 % of the maximum output current, Equations 10 and 11; rated output current 2 A", sheet: ti-lmr51420-datasheet, page: 18}
+      - {text: "High-side current limit 2.7 / 3.5 / 5.1 A", sheet: ti-lmr51420-datasheet, page: 5}
+      - {text: "APS0650M330A 33 µH, tolerance M = 20 %, saturation current 3.53 A typical (L down about 40 %), Irms 2.32 A", sheet: coilank-aps-series-datasheet, page: 6}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.buck_inductor"
+        columns:
+          - {key: buck, label: "Buck / inductor"}
+          - {key: ripple_a, label: "Ripple min / typ / max (A)"}
+          - {key: kind_pct, label: "Ripple, % of 2 A"}
+          - {key: iout_a, label: "Load typ / max (A)"}
+          - {key: peak_a, label: "Peak typ / max (A)"}
+          - {key: isat_a, label: "Isat (A)"}
+          - {key: ilim_a, label: "HS current limit (A)"}
+          - {key: ilim_ratio, label: "Limit max / Isat"}
+      note: >-
+        The ripple current is {data: sim/survey.json#rows.buck_ripple_u17.ripple_max_pct:.1f} to
+        {data: sim/survey.json#rows.buck_ripple_u19.ripple_max_pct:.1f} % of the 2 A rating at most, below the sheet's 20 to 60 % window on all three (P2).
+        The peak inductor current stays under the 3.53 A saturation current (margin {data: sim/survey.json#rows.buck_peak_u18.margin:.1f} A on the tightest buck, U18),
+        but the high-side current limit of up to 5.1 A is {data: sim/survey.json#rows.buck_peak_u17.ilim_over_isat:.2f} times the saturation current: a fault saturates the inductor (P2, PWR-09).
+        The saturation current is the sheet's typical value at a 40 % drop of L; it has no tolerance.
+    findings: [P2]
+    next_step: "The user sizes the inductors L5 to L7 (P2); PWR-04 shows the loop with the same inductor."
+    changes: "None: evaluated, nothing changed."
+
   # -------------------------------------------------------------------------- Card 2: Breadth SPICE Power-Tree Simulation
   - id: spice_power_tree
     short: "SPICE Power Tree"

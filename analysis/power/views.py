@@ -109,6 +109,75 @@ def build_load_rows(loadres: dict[str, Any], diss: list[dict[str, Any]]) -> dict
     return rows
 
 
+def _judge(margin: float, ref: float) -> tuple[float, str]:
+    rel = 100.0 * margin / ref if ref else 0.0
+    return rel, ("Gap" if margin < 0 else ("Marginal" if rel < 10.0 else "Meets"))
+
+
+def build_buck_rows(ops: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Rows of PWR-03 (on-time, fold-back, ripple, inductor peak of U17-U19) keyed by `coverage.yaml` row id."""
+    rows: dict[str, dict[str, Any]] = {}
+    for rail, o in ops.items():
+        u = o["ref"].lower()
+        common = {"kind": "part", "rail": rail, "ref": o["ref"], "uses_handover": [], "placeholder": False}
+
+        # on-time against the minimum on-time (typical value only on the sheet)
+        lim_ns = o["t_on_limit_s"] * 1e9
+        worst_ns = o["t_on_min_s"] * 1e9
+        m = worst_ns - lim_ns
+        rel, st = _judge(m, lim_ns)
+        fl = st != "Meets"
+        rows[f"buck_ton_{u}"] = {
+            **common, "id": f"buck_ton_{u}", "typ": round(o["t_on_typ_s"] * 1e9, 1), "worst": round(worst_ns, 1), "unit": "ns",
+            "limit": round(lim_ns, 1), "limit_type": "min", "margin": round(m, 1), "margin_rel_pct": round(rel, 1),
+            "corner": f"shortest demanded on-time Vout / (Vin fsw): {o['t_on_corner']}",
+            "validity_range": "ideal duty (a conduction drop only lengthens the on-time); the sheet gives a typical minimum on-time of 70 ns and no minimum or maximum, so the limit is a typical value",
+            "status": st, "needs_depth": fl, "finding": "P1" if fl else None,
+        }
+        # input voltage at which the frequency folds back, against the top of the input range
+        m = o["vin_foldback_min_v"] - o["vin_max_v"]
+        rel, st = _judge(m, o["vin_max_v"])
+        fl = st != "Meets"
+        rows[f"buck_fold_{u}"] = {
+            **common, "id": f"buck_fold_{u}", "typ": round(o["vin_foldback_typ_v"], 2), "worst": round(o["vin_foldback_min_v"], 2), "unit": "V",
+            "limit": round(o["vin_max_v"], 3), "limit_type": "min", "margin": round(m, 2), "margin_rel_pct": round(rel, 1),
+            "corner": f"lowest input without fold-back Vout / (fsw tON_min): {o['vin_foldback_corner']}" + (f"; folds to {o['f_fold_worst_hz'] / 1e3:.0f} kHz at {o['vin_max_v']:.1f} V" if o["folds_in_range"] else "; no fold-back in the input range"),
+            "f_fold_worst_khz": round(o["f_fold_worst_hz"] / 1e3, 1), "f_fold_worst_corner": o["f_fold_worst_corner"],
+            "validity_range": "tON_min 70 ns is the sheet's typical value; Eq. 6 of the sheet; frequency folds to Vout / (Vin tON_min) above that input",
+            "status": st, "needs_depth": fl, "finding": "P1" if fl else None,
+        }
+        # ripple current as a fraction of the 2 A rating, against the sheet's 20 to 60 % recommendation (a reference, not a limit)
+        lo_pct = o["kind_min"] * 100.0
+        m = lo_pct - o["kind_window"][0] * 100.0
+        below = m < 0
+        rows[f"buck_ripple_{u}"] = {
+            **common, "id": f"buck_ripple_{u}", "typ": round(o["kind_typ"] * 100.0, 2), "worst": round(lo_pct, 2), "unit": "%",
+            "ripple_max_pct": round(o["kind_max"] * 100.0, 2), "ripple_typ_a": round(o["ripple_typ_a"], 4),
+            "ripple_max_a": round(o["ripple_max_a"], 4), "ripple_min_a": round(o["ripple_min_a"], 4),
+            "limit": round(o["kind_window"][0] * 100.0, 1), "limit_type": "min", "limit_role": "reference",
+            "margin": round(m, 2), "margin_rel_pct": round(100.0 * m / (o["kind_window"][0] * 100.0), 1),
+            "corner": f"smallest ripple {o['ripple_min_corner']}; largest {o['kind_max'] * 100:.1f} % at {o['ripple_max_corner']}",
+            "validity_range": "ripple current over the 2 A rated output (KIND); 33 uH +-20 %, no bias loss of L (the sheet gives L at 100 kHz, 1 V); sheet window 20 to 60 % (Sec. 9.2.2.4)",
+            "status": "Below reference minimum" if below else "Meets", "needs_depth": below, "finding": "P2" if below else None,
+        }
+        # inductor peak against the saturation current
+        m = o["peak_margin_a"]
+        rel, st = _judge(m, o["isat_a"])
+        fl = st != "Meets"
+        rows[f"buck_peak_{u}"] = {
+            **common, "id": f"buck_peak_{u}", "typ": round(o["peak_typ_a"], 3), "worst": round(o["peak_max_a"], 3), "unit": "A",
+            "limit": o["isat_a"], "limit_type": "max", "margin": round(m, 3), "margin_rel_pct": round(rel, 1),
+            "corner": f"maximum load {o['i_out_max_a']:.3f} A plus half the largest ripple {o['ripple_max_a']:.3f} A ({o['ripple_max_corner']})",
+            "peak_floor_a": round(o["peak_floor_a"], 3), "peak_at_rated_a": round(o["peak_at_rated_a"], 3),
+            "ilim_max_a": o["ilim_max_a"], "ilim_over_isat": round(o["ilim_over_isat"], 2),
+            "irms_max_a": round(o["irms_max_a"], 3), "irms_rating_a": o["irms_rating_a"],
+            "validity_range": "Isat is the typical value at which L has dropped 40 % (APS0650M330A p6), no tolerance on the sheet; "
+                              "the load maximum of this rail holds " + ("a named assumption (P12 or P13)" if o["i_out_assumed"] else "no named assumption"),
+            "status": st, "needs_depth": fl, "finding": "P2" if fl else None,
+        }
+    return rows
+
+
 def build_rule9_rows(
     rails: dict[str, dict[str, Any]],
     headroom_list: list[dict[str, Any]],
@@ -117,11 +186,14 @@ def build_rule9_rows(
     spice_data: dict[str, Any] | None = None,
     loadres: dict[str, Any] | None = None,
     diss: list[dict[str, Any]] | None = None,
+    buck_ops: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Assemble the unified Rule 9 `rows` mapping keyed by `coverage.yaml` row ID."""
     rows_by_id: dict[str, dict[str, Any]] = {}
     if loadres is not None and diss is not None:
         rows_by_id.update(build_load_rows(loadres, diss))
+    if buck_ops is not None:
+        rows_by_id.update(build_buck_rows(buck_ops))
 
     for rname, rinfo in rails.items():
         rid = f"rail_{rname.lower()}"
@@ -256,6 +328,7 @@ def build_tables(
     spice_data: dict[str, Any] | None = None,
     loadres: dict[str, Any] | None = None,
     diss: list[dict[str, Any]] | None = None,
+    buck_ops: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Build compact table views consumed by `cards.yaml`."""
     rail_table = [
@@ -364,6 +437,32 @@ def build_tables(
             }
             for r in (loadres or {}).get("rows", [])
             if r["assumed"]
+        ],
+        "buck_ontime": [
+            {
+                "buck": f"{o['ref']} ({o['rail']})",
+                "vout": f"{o['vout_min_v']:.3f} .. {o['vout_max_v']:.3f}",
+                "ton_typ_ns": f"{o['t_on_typ_s'] * 1e9:.0f}",
+                "ton_min_ns": f"{o['t_on_min_s'] * 1e9:.0f}",
+                "vin_fold_typ": f"{o['vin_foldback_typ_v']:.1f}",
+                "vin_fold_min": f"{o['vin_foldback_min_v']:.1f}",
+                "f_fold_khz": f"{o['f_fold_worst_hz'] / 1e3:.0f}" if o["folds_in_range"] else "none",
+                "toff_min_ns": f"{o['t_off_min_s'] * 1e9:.0f}",
+            }
+            for o in (buck_ops or {}).values()
+        ],
+        "buck_inductor": [
+            {
+                "buck": f"{o['ref']} / {o['inductor']}",
+                "ripple_a": f"{o['ripple_min_a']:.2f} / {o['ripple_typ_a']:.2f} / {o['ripple_max_a']:.2f}",
+                "kind_pct": f"{o['kind_min'] * 100:.1f} / {o['kind_typ'] * 100:.1f} / {o['kind_max'] * 100:.1f}",
+                "iout_a": f"{o['i_out_typ_a']:.2f} / {o['i_out_max_a']:.2f}",
+                "peak_a": f"{o['peak_typ_a']:.2f} / {o['peak_max_a']:.2f}",
+                "isat_a": f"{o['isat_a']:.2f}",
+                "ilim_a": f"{o['ilim_min_a']:.1f} / {o['ilim_typ_a']:.1f} / {o['ilim_max_a']:.1f}",
+                "ilim_ratio": f"{o['ilim_over_isat']:.2f}",
+            }
+            for o in (buck_ops or {}).values()
         ],
         "dissipation": [
             {
@@ -480,6 +579,31 @@ def build_handover_quantities(data: dict[str, Any]) -> dict[str, dict[str, Any]]
                     {"ref": ri["ref"], "rail_in": ri["rail_in"], "rail_out": ri["rail_out"], "typ_a": round(ri["typ_a"], 6), "max_a": round(ri["max_a"], 6)}
                     for ri in loads_["reg_inputs"]
                 ],
+            },
+        },
+        "buck_operating_point": {
+            "description": "Operating point of each buck U17-U19: on-time and the input at which the frequency folds back (typical and worst), ripple current (smallest, typical, largest), inductor, load, "
+                           "peak against saturation and the high-side current limit",
+            "unit": "mixed (s, V, A, Hz, H)",
+            "case": "typ | worst",
+            "validity_range": "board input 11.4 to 12.6 V; set point, switching frequency 0.95 to 1.25 MHz and inductance +-20 % taken at every combination; tON_min 70 ns is the sheet's "
+                              "typical value; load maximum of U18 and U19 holds named assumptions (P12, P13); derated output capacitance follows from PWR-05",
+            "placeholder": False,
+            "depends_on": [],
+            "value": {
+                o["ref"]: {
+                    "rail": o["rail"], "inductor": o["inductor"], "l_nom_uh": round(o["l_nom_h"] * 1e6, 3),
+                    "fsw_typ_khz": round(o["fsw_typ_hz"] / 1e3, 1), "fsw_max_khz": round(o["fsw_max_hz"] / 1e3, 1),
+                    "t_on_min_limit_ns": round(o["t_on_limit_s"] * 1e9, 1),
+                    "t_on_typ_ns": round(o["t_on_typ_s"] * 1e9, 1), "t_on_worst_ns": round(o["t_on_min_s"] * 1e9, 1),
+                    "vin_foldback_typ_v": round(o["vin_foldback_typ_v"], 3), "vin_foldback_worst_v": round(o["vin_foldback_min_v"], 3),
+                    "f_fold_worst_khz": round(o["f_fold_worst_hz"] / 1e3, 1), "folds_in_range": o["folds_in_range"],
+                    "ripple_typ_a": round(o["ripple_typ_a"], 4), "ripple_min_a": round(o["ripple_min_a"], 4), "ripple_max_a": round(o["ripple_max_a"], 4),
+                    "i_out_typ_a": round(o["i_out_typ_a"], 4), "i_out_max_a": round(o["i_out_max_a"], 4),
+                    "peak_typ_a": round(o["peak_typ_a"], 4), "peak_max_a": round(o["peak_max_a"], 4), "isat_a": o["isat_a"],
+                    "ilim_min_a": o["ilim_min_a"], "ilim_max_a": o["ilim_max_a"],
+                }
+                for o in data["buck_ops"].values()
             },
         },
         "dissipation_per_part": {

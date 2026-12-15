@@ -216,7 +216,8 @@ def test_coverage_and_rule9_clean():
     assert cov.errors == [], cov.errors
     assert len(cov.missing) == 0
     # 58 rail, headroom and pin rows + input path + 7 feedback dividers + 16 load rows (PWR-02) + 9 dissipation rows (PWR-10)
-    assert len(cov.rows) == 91
+    # + 12 buck rows (PWR-03: on-time, fold-back, ripple and inductor peak of U17, U18, U19)
+    assert len(cov.rows) == 103
     assert AN.check_survey_rule9("power") == []
 
 
@@ -273,3 +274,51 @@ def test_loads_every_load_is_accounted_and_constants_match_manifest():
     assert sv["loads"]["assumptions"], "named assumptions must be published"
     assert loads.fpga_report()["Vccint"]["dynamic"] > 0.0
     assert nl is not None
+
+
+# ---- PWR-03: the bucks U17-U19 (hand arithmetic from the netlist and the sheet numbers, not the model's helpers) ----
+
+def test_buck_operating_points_hand_arithmetic():
+    nl = NL.read()
+    sv = _survey()
+    # U17: R32 / R33 divider from the live netlist, Vfb 0.600 V typical (TI SLUSEF6C p5)
+    rt, rb = nl.r("R32"), nl.r("R33")
+    vo = 0.600 * (1.0 + rt / rb)
+    # typical on-time at 12.0 V and 1.1 MHz: D / fsw
+    assert abs(sv["rows"]["buck_ton_u17"]["typ"] - vo / 12.0 / 1.1e6 * 1e9) < 0.1
+    # worst on-time: lowest set point of the rated-bound case, 12.6 V, 1.25 MHz (shortest period)
+    vlo = sv["rails"]["1V0"]["cases"]["rated_bound"]["min"]
+    assert abs(sv["rows"]["buck_ton_u17"]["worst"] - vlo / 12.6 / 1.25e6 * 1e9) < 0.1
+    assert sv["rows"]["buck_ton_u17"]["worst"] < 70.0 <= sv["rows"]["buck_ton_u17"]["typ"]   # folds back at the corner, not typically
+    # input above which the frequency folds back: Vout / (fsw tON_min), 70 ns typical
+    assert abs(sv["rows"]["buck_fold_u17"]["typ"] - vo / (1.1e6 * 70e-9)) < 0.01
+    assert abs(sv["rows"]["buck_fold_u17"]["worst"] - vlo / (1.25e6 * 70e-9)) < 0.01
+    assert sv["rows"]["buck_fold_u17"]["worst"] < 12.6 < sv["rows"]["buck_fold_u17"]["typ"]
+    # typical ripple of 5V6 (U19, L7 33 uH): Vout (1 - Vout / Vin) / (L fsw); share of the 2 A rating
+    rt, rb = nl.r("R36"), nl.r("R37")
+    vo = 0.600 * (1.0 + rt / rb)
+    di = vo * (1.0 - vo / 12.0) / (33e-6 * 1.1e6)
+    assert abs(sv["rows"]["buck_ripple_u19"]["typ"] - 100.0 * di / 2.0) < 0.01
+    # peak: load + half the ripple. 5V6: the maximum load of the rail from the load sums (PWR-02)
+    row = sv["rows"]["buck_peak_u19"]
+    rrow = sv["rows"]["buck_ripple_u19"]
+    imax = sv["loads"]["rails"]["5V6"]["max_a"]
+    assert abs(row["worst"] - (imax + rrow["ripple_max_a"] / 2.0)) < 1e-3
+    # the largest ripple: highest set point, 12.6 V, 0.95 MHz, 33 uH - 20 %
+    vhi = sv["rails"]["5V6"]["cases"]["rated_bound"]["max"]
+    assert abs(rrow["ripple_max_a"] - vhi * (1.0 - vhi / 12.6) / (0.8 * 33e-6 * 0.95e6)) < 1e-3
+    assert row["worst"] < 3.53                      # saturation current of the APS0650M330A (sheet p6)
+    assert abs(row["ilim_over_isat"] - 5.1 / 3.53) < 0.01    # the high-side current limit maximum is above saturation
+    # ripple is under the sheet's 20 % on every buck, so P2 stays on the rows
+    assert all(sv["rows"][f"buck_ripple_u{n}"]["status"] == "Below reference minimum" for n in (17, 18, 19))
+
+
+def test_buck_constants_match_manifest():
+    from analysis.power.models import bucks
+
+    manifest = yaml.safe_load((ROOT / "datasheets" / "manifest.yaml").read_text())
+    entries = manifest["entries"]
+    ids = {e["id"] for e in entries}
+    assert bucks.TABLE.problems(ids) == [], bucks.TABLE.problems(ids)
+    errs = bucks.TABLE.verify_pdf_tables(entries)
+    assert errs == [], "\n".join(errs)

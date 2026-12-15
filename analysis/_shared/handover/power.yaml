@@ -3,7 +3,7 @@
 owner: power
 schema_version: 1
 producer: analysis/power/survey.py
-producer_hash: 62335964ae97903ea3829cd9291a0337130719b3cada80ea8f09ce8bcf1b41ae
+producer_hash: 9f92fbfccd0b83565695370c6627d1e3ff918f43536cb62b91ebfc81919e96f6
 placeholder: false
 consumes: []
 quantities:
@@ -1560,6 +1560,87 @@ quantities:
         rail_out: 1V0
         typ_a: 0.04566
         max_a: 0.083611
+  buck_operating_point:
+    description: 'Operating point of each buck U17-U19: on-time and the input at which the frequency folds back
+      (typical and worst), ripple current (smallest, typical, largest), inductor, load, peak against saturation
+      and the high-side current limit'
+    unit: mixed (s, V, A, Hz, H)
+    case: typ | worst
+    validity_range: board input 11.4 to 12.6 V; set point, switching frequency 0.95 to 1.25 MHz and inductance +-20
+      % taken at every combination; tON_min 70 ns is the sheet's typical value; load maximum of U18 and U19 holds
+      named assumptions (P12, P13); derated output capacitance follows from PWR-05
+    placeholder: false
+    depends_on: []
+    value:
+      U17:
+        rail: 1V0
+        inductor: L5
+        l_nom_uh: 33.0
+        fsw_typ_khz: 1100.0
+        fsw_max_khz: 1250.0
+        t_on_min_limit_ns: 70.0
+        t_on_typ_ns: 76.4
+        t_on_worst_ns: 61.7
+        vin_foldback_typ_v: 13.092
+        vin_foldback_worst_v: 11.103
+        f_fold_worst_khz: 1101.5
+        folds_in_range: true
+        ripple_typ_a: 0.0254
+        ripple_min_a: 0.0184
+        ripple_max_a: 0.0382
+        i_out_typ_a: 0.397
+        i_out_max_a: 0.634
+        peak_typ_a: 0.4097
+        peak_max_a: 0.6531
+        isat_a: 3.53
+        ilim_min_a: 2.7
+        ilim_max_a: 5.1
+      U18:
+        rail: 3V8
+        inductor: L6
+        l_nom_uh: 33.0
+        fsw_typ_khz: 1100.0
+        fsw_max_khz: 1250.0
+        t_on_min_limit_ns: 70.0
+        t_on_typ_ns: 288.5
+        t_on_worst_ns: 228.9
+        vin_foldback_typ_v: 49.463
+        vin_foldback_worst_v: 41.194
+        f_fold_worst_khz: 1250.0
+        folds_in_range: false
+        ripple_typ_a: 0.0716
+        ripple_min_a: 0.0498
+        ripple_max_a: 0.1092
+        i_out_typ_a: 0.5661
+        i_out_max_a: 1.2995
+        peak_typ_a: 0.6019
+        peak_max_a: 1.3541
+        isat_a: 3.53
+        ilim_min_a: 2.7
+        ilim_max_a: 5.1
+      U19:
+        rail: 5V6
+        inductor: L7
+        l_nom_uh: 33.0
+        fsw_typ_khz: 1100.0
+        fsw_max_khz: 1250.0
+        t_on_min_limit_ns: 70.0
+        t_on_typ_ns: 424.2
+        t_on_worst_ns: 335.9
+        vin_foldback_typ_v: 72.728
+        vin_foldback_worst_v: 60.454
+        f_fold_worst_khz: 1250.0
+        folds_in_range: false
+        ripple_typ_a: 0.0823
+        ripple_min_a: 0.0573
+        ripple_max_a: 0.1252
+        i_out_typ_a: 0.8459
+        i_out_max_a: 1.0787
+        peak_typ_a: 0.8871
+        peak_max_a: 1.1413
+        isat_a: 3.53
+        ilim_min_a: 2.7
+        ilim_max_a: 5.1
   dissipation_per_part:
     description: 'Dissipation of every part on the rails: typical (nominal rail voltages, typical currents) and
       maximum (highest rail voltage, maximum currents)'

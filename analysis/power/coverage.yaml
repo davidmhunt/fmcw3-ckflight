@@ -27,15 +27,13 @@ excluded:
   - parts: [{class: "C", value: '(?!DNP$).*', on_net: '/power/12V|Net-\(C64-Pad1\)'}]
     reason: "Input capacitors of the 12 V rail (C64 at the jack, C60-C62, C70, C71, C89): capacitance, ripple current and plug-in surge belong to PWR-07 (brd-01 step 7) and voltage rating to PWR-08 (step 8); no rail-voltage content."
   - parts: [{class: "C", on_net: 'Net-\(U(17|18|19)-CB\)'}]
-    reason: "Bootstrap capacitors C73-C75 (CB to SW of U17-U19): switching-node stress is PWR-03 (brd-01 step 4) and voltage rating PWR-08 (step 8); no rail-voltage content."
+    reason: "Bootstrap capacitors C73-C75 (CB to SW of U17-U19): the bootstrap capacitor sets no PWR-03 quantity (on-time, fold-back, ripple and inductor peak do not depend on it); its voltage rating is PWR-08 (step 8); no rail-voltage content."
   - parts: [{class: "C", on_net: 'Net-\(U21-NR\{slash\}SS\)|Net-\(U(22|23|24)-ADJ\)|Net-\(U21-FB\)'}]
     reason: "Noise-reduction and feed-forward capacitors C95-C97, C99, C309 on the LDO adjust and feedback nets: start-up and stability are PWR-04/PWR-05 (brd-01 steps 5, 6); no DC rail-voltage content."
   - parts: [{class: "C", sheet: "/power/", value: '(?!DNP$).*', on_net: '/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0'}]
     reason: "Regulator input and output capacitors of the power sheet (C76-C88, C93, C94, C98, C100-C102, C106): derated capacitance and ESR belong to PWR-05 (brd-01 step 6), voltage rating to PWR-08 (step 8); the buck ripple the pin rows use is in models/bucks.py."
   - parts: [{class: "C", sheet: '(?!/power/).*', value: '(?!DNP$).*'}]
     reason: "Local decoupling and filter capacitors at the supply pins of the other sheets (including C49 and C58 behind FB6 and FB8): voltage rating is PWR-08 (brd-01 step 8); their capacitance is part of the output capacitance PWR-05 reads (step 6)."
-  - parts: [{class: "L", ref: "L5|L6|L7"}]
-    reason: "Buck inductors L5-L7: ripple, peak current against saturation and fold-back are PWR-03 (brd-01 step 4); their DC resistance enters the load-regulation of the bucks there; their I^2 R is already in the dissipation table of PWR-10 (models/dissipation.py)."
   - parts: [{class: "R", on_net: 'Net-\(U23-(EN|PG)\)'}]
     reason: "U23 enable and power-good pull-ups R308 and R104 to 3V8: they set the enable and release order of U23, U25 and the supervisors, evaluated in brd-03 (power sequencing); their held-low current is in the 3V8 load sum (PWR-02), their power in the dissipation table (PWR-10); no rail-voltage content."
 
@@ -1343,4 +1341,190 @@ rows:
       worst: {data: "sim/survey.json#rows.dis_passives.worst"}
       corner: {data: "sim/survey.json#rows.dis_passives.corner"}
     unit: W
+    digits: 3
+
+  # ========================================================================== PWR-03: bucks U17-U19, on-time, fold-back, ripple, inductor peak
+  - id: buck_ton_u17
+    answers: [PWR-03]
+    what: "On-time of U17 (1.0 V buck) Vout / (Vin fsw) against the LMR51420 minimum on-time, over 11.4 to 12.6 V, set point, 0.95 to 1.25 MHz and inductance"
+    kind: part
+    also: {parts: [U17]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_ton_u17.typ"}
+      worst: {data: "sim/survey.json#rows.buck_ton_u17.worst"}
+      corner: {data: "sim/survey.json#rows.buck_ton_u17.corner"}
+    limit: {data: "sim/survey.json#rows.buck_ton_u17.limit", type: min, kind: "tON(min) 70 ns typical at 12 V, 2 A (TI SLUSEF6C p5; the sheet gives no minimum or maximum)"}
+    finding: P1
+    unit: ns
+    digits: 3
+
+  - id: buck_fold_u17
+    answers: [PWR-03]
+    what: "Input voltage above which U17 (1.0 V buck) folds its switching frequency back (Vout / (fsw tON_min)), against the top of the input range"
+    kind: part
+    also: {parts: [U17]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_fold_u17.typ"}
+      worst: {data: "sim/survey.json#rows.buck_fold_u17.worst"}
+      corner: {data: "sim/survey.json#rows.buck_fold_u17.corner"}
+    limit: {data: "sim/survey.json#rows.buck_fold_u17.limit", type: min, kind: "highest board input 12.6 V (REQ-06); fold-back is allowed by the sheet (Sec. 8.3.4) but moves the switching tone"}
+    finding: P1
+    unit: V
+    digits: 3
+
+  - id: buck_ripple_u17
+    answers: [PWR-03]
+    what: "Inductor ripple current of U17 (1.0 V buck) with L5 (33 uH +-20 %) as a share of the 2 A rated output, against the sheet's recommended 20 to 60 %"
+    kind: part
+    also: {parts: [U17, L5]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_ripple_u17.typ"}
+      worst: {data: "sim/survey.json#rows.buck_ripple_u17.worst"}
+      corner: {data: "sim/survey.json#rows.buck_ripple_u17.corner"}
+    limit: {data: "sim/survey.json#rows.buck_ripple_u17.limit", type: min, role: reference, kind: "recommended KIND 20 to 60 % of the maximum output current (TI SLUSEF6C p18, Sec. 9.2.2.4)"}
+    finding: P2
+    unit: "%"
+    digits: 3
+
+  - id: buck_peak_u17
+    answers: [PWR-03]
+    what: "Peak current of inductor L5 (1.0 V buck U17): maximum load plus half the largest ripple, against the saturation current of the APS0650M330A"
+    kind: part
+    parts: [L5]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_peak_u17.typ"}
+      worst: {data: "sim/survey.json#rows.buck_peak_u17.worst"}
+      corner: {data: "sim/survey.json#rows.buck_peak_u17.corner"}
+    limit: {data: "sim/survey.json#rows.buck_peak_u17.limit", type: max, kind: "Isat 3.53 A typical, L down 40 % (Coilank APS series sheet p6; no tolerance given)"}
+    unit: A
+    digits: 3
+
+  - id: buck_ton_u18
+    answers: [PWR-03]
+    what: "On-time of U18 (3.8 V buck) Vout / (Vin fsw) against the LMR51420 minimum on-time, over 11.4 to 12.6 V, set point, 0.95 to 1.25 MHz and inductance"
+    kind: part
+    also: {parts: [U18]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_ton_u18.typ"}
+      worst: {data: "sim/survey.json#rows.buck_ton_u18.worst"}
+      corner: {data: "sim/survey.json#rows.buck_ton_u18.corner"}
+    limit: {data: "sim/survey.json#rows.buck_ton_u18.limit", type: min, kind: "tON(min) 70 ns typical at 12 V, 2 A (TI SLUSEF6C p5; the sheet gives no minimum or maximum)"}
+    unit: ns
+    digits: 3
+
+  - id: buck_fold_u18
+    answers: [PWR-03]
+    what: "Input voltage above which U18 (3.8 V buck) folds its switching frequency back (Vout / (fsw tON_min)), against the top of the input range"
+    kind: part
+    also: {parts: [U18]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_fold_u18.typ"}
+      worst: {data: "sim/survey.json#rows.buck_fold_u18.worst"}
+      corner: {data: "sim/survey.json#rows.buck_fold_u18.corner"}
+    limit: {data: "sim/survey.json#rows.buck_fold_u18.limit", type: min, kind: "highest board input 12.6 V (REQ-06); fold-back is allowed by the sheet (Sec. 8.3.4) but moves the switching tone"}
+    unit: V
+    digits: 3
+
+  - id: buck_ripple_u18
+    answers: [PWR-03]
+    what: "Inductor ripple current of U18 (3.8 V buck) with L6 (33 uH +-20 %) as a share of the 2 A rated output, against the sheet's recommended 20 to 60 %"
+    kind: part
+    also: {parts: [U18, L6]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_ripple_u18.typ"}
+      worst: {data: "sim/survey.json#rows.buck_ripple_u18.worst"}
+      corner: {data: "sim/survey.json#rows.buck_ripple_u18.corner"}
+    limit: {data: "sim/survey.json#rows.buck_ripple_u18.limit", type: min, role: reference, kind: "recommended KIND 20 to 60 % of the maximum output current (TI SLUSEF6C p18, Sec. 9.2.2.4)"}
+    finding: P2
+    unit: "%"
+    digits: 3
+
+  - id: buck_peak_u18
+    answers: [PWR-03]
+    what: "Peak current of inductor L6 (3.8 V buck U18): maximum load plus half the largest ripple, against the saturation current of the APS0650M330A"
+    kind: part
+    parts: [L6]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_peak_u18.typ"}
+      worst: {data: "sim/survey.json#rows.buck_peak_u18.worst"}
+      corner: {data: "sim/survey.json#rows.buck_peak_u18.corner"}
+    limit: {data: "sim/survey.json#rows.buck_peak_u18.limit", type: max, kind: "Isat 3.53 A typical, L down 40 % (Coilank APS series sheet p6; no tolerance given)"}
+    unit: A
+    digits: 3
+
+  - id: buck_ton_u19
+    answers: [PWR-03]
+    what: "On-time of U19 (5.6 V buck) Vout / (Vin fsw) against the LMR51420 minimum on-time, over 11.4 to 12.6 V, set point, 0.95 to 1.25 MHz and inductance"
+    kind: part
+    also: {parts: [U19]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_ton_u19.typ"}
+      worst: {data: "sim/survey.json#rows.buck_ton_u19.worst"}
+      corner: {data: "sim/survey.json#rows.buck_ton_u19.corner"}
+    limit: {data: "sim/survey.json#rows.buck_ton_u19.limit", type: min, kind: "tON(min) 70 ns typical at 12 V, 2 A (TI SLUSEF6C p5; the sheet gives no minimum or maximum)"}
+    unit: ns
+    digits: 3
+
+  - id: buck_fold_u19
+    answers: [PWR-03]
+    what: "Input voltage above which U19 (5.6 V buck) folds its switching frequency back (Vout / (fsw tON_min)), against the top of the input range"
+    kind: part
+    also: {parts: [U19]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_fold_u19.typ"}
+      worst: {data: "sim/survey.json#rows.buck_fold_u19.worst"}
+      corner: {data: "sim/survey.json#rows.buck_fold_u19.corner"}
+    limit: {data: "sim/survey.json#rows.buck_fold_u19.limit", type: min, kind: "highest board input 12.6 V (REQ-06); fold-back is allowed by the sheet (Sec. 8.3.4) but moves the switching tone"}
+    unit: V
+    digits: 3
+
+  - id: buck_ripple_u19
+    answers: [PWR-03]
+    what: "Inductor ripple current of U19 (5.6 V buck) with L7 (33 uH +-20 %) as a share of the 2 A rated output, against the sheet's recommended 20 to 60 %"
+    kind: part
+    also: {parts: [U19, L7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_ripple_u19.typ"}
+      worst: {data: "sim/survey.json#rows.buck_ripple_u19.worst"}
+      corner: {data: "sim/survey.json#rows.buck_ripple_u19.corner"}
+    limit: {data: "sim/survey.json#rows.buck_ripple_u19.limit", type: min, role: reference, kind: "recommended KIND 20 to 60 % of the maximum output current (TI SLUSEF6C p18, Sec. 9.2.2.4)"}
+    finding: P2
+    unit: "%"
+    digits: 3
+
+  - id: buck_peak_u19
+    answers: [PWR-03]
+    what: "Peak current of inductor L7 (5.6 V buck U19): maximum load plus half the largest ripple, against the saturation current of the APS0650M330A"
+    kind: part
+    parts: [L7]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_peak_u19.typ"}
+      worst: {data: "sim/survey.json#rows.buck_peak_u19.worst"}
+      corner: {data: "sim/survey.json#rows.buck_peak_u19.corner"}
+    limit: {data: "sim/survey.json#rows.buck_peak_u19.limit", type: max, kind: "Isat 3.53 A typical, L down 40 % (Coilank APS series sheet p6; no tolerance given)"}
+    unit: A
     digits: 3

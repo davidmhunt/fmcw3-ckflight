@@ -79,8 +79,9 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
     if gaps:
         raise RuntimeError(f"consumers on a rail with no load row: {gaps}")
     diss = dissipation.evaluate(nl, rails, load_res)
+    buck_ops = bucks.operating_points(nl, rails, load_res, vin_min_v=vin_min, vin_max_v=vin_max, vin_nom_v=vin_nom, case=HEADLINE_CASE)
 
-    rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss)
+    rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops)
     return {
         "domain": "power",
         "stage": "prototype",
@@ -97,7 +98,8 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
         "spice": spice_data,
         "loads": load_res,
         "dissipation": diss,
-        "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss),
+        "buck_ops": buck_ops,
+        "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops),
         "rows": rows_by_id,
     }
 
