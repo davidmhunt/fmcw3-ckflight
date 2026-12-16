@@ -3,7 +3,7 @@
 owner: power
 schema_version: 1
 producer: analysis/power/survey.py
-producer_hash: 161484eb23ee912a8a293f51f85909663d4a8db80272364fc6122c23061446d6
+producer_hash: a87bff7719f8e0f436f0770471715ff5cd17c3824d2cc4cb578e929ff82df700
 placeholder: false
 consumes: []
 quantities:
@@ -1641,6 +1641,520 @@ quantities:
         isat_a: 3.53
         ilim_min_a: 2.7
         ilim_max_a: 5.1
+  input_capacitance:
+    description: 'Capacitance and ESR of the 12 V input: the capacitors on /power/12V behind FB11 and the jack capacitor
+      C64 ahead of it, derated for DC bias, tolerance and temperature (minimum, typical, maximum)'
+    unit: F, ohm
+    case: min | typ | max
+    validity_range: bias 11.4 to 12.6 V (minimum at the highest input, maximum at the lowest); 70 C board ambient;
+      DC-bias curve of the CL21A106KAYNNN scaled to the other parts at the same fraction of rated voltage (A-CBIAS);
+      ESR a single 100 kHz value, no spread (A-CESR)
+    placeholder: false
+    depends_on: []
+    value:
+      rail:
+        min_f: 7.189e-06
+        typ_f: 9.711e-06
+        max_f: 1.1336e-05
+        nom_f: 5.1e-05
+        esr_min_ohm: 0.0011
+        esr_typ_ohm: 0.0011
+        esr_max_ohm: 0.0011
+        parts:
+        - ref: C60
+          nominal_uf: 10.0
+          min_uf: 1.4217
+          typ_uf: 1.86
+          max_uf: 2.1714
+        - ref: C61
+          nominal_uf: 10.0
+          min_uf: 1.4217
+          typ_uf: 1.86
+          max_uf: 2.1714
+        - ref: C62
+          nominal_uf: 10.0
+          min_uf: 1.4217
+          typ_uf: 1.86
+          max_uf: 2.1714
+        - ref: C70
+          nominal_uf: 10.0
+          min_uf: 1.4217
+          typ_uf: 1.86
+          max_uf: 2.1714
+        - ref: C71
+          nominal_uf: 10.0
+          min_uf: 1.4217
+          typ_uf: 1.86
+          max_uf: 2.1714
+        - ref: C89
+          nominal_uf: 1.0
+          min_uf: 0.0807
+          typ_uf: 0.411
+          max_uf: 0.4792
+      jack:
+        min_f: 1.422e-06
+        typ_f: 1.86e-06
+        max_f: 2.171e-06
+        nom_f: 1.0e-05
+        esr_min_ohm: 0.0066
+        esr_typ_ohm: 0.0066
+        esr_max_ohm: 0.0066
+        parts:
+        - ref: C64
+          nominal_uf: 10.0
+          min_uf: 1.4217
+          typ_uf: 1.86
+          max_uf: 2.1714
+  output_capacitance:
+    description: Capacitance and ESR at each regulator output as its loop sees it (ceramics directly on the output
+      net), derated for bias, tolerance and temperature; for U20-U25 and U39 also the datasheet stability window
+      and the margin of its binding side
+    unit: F, ohm
+    case: min | typ | max
+    validity_range: output at its nominal set point; 70 C board ambient; capacitors behind a bead or choke left
+      out; bias curve and ESR as for input_capacitance (A-CBIAS, A-CESR); for a linear regulator the minimum is
+      the pin capacitors on the regulator's own sheet and the maximum every capacitor on the rail (PWR-05); the
+      buck value is the whole output net (PWR-04)
+    placeholder: false
+    depends_on: []
+    value:
+      U17:
+        rail: 1V0
+        kind: buck
+        min_f: 9.7359e-05
+        typ_f: 0.000147262
+        max_f: 0.000173764
+        esr_min_ohm: 0.0011
+        esr_typ_ohm: 0.0011
+        esr_max_ohm: 0.0011
+        window: null
+      U18:
+        rail: 3V8
+        kind: buck
+        min_f: 4.0412e-05
+        typ_f: 5.0058e-05
+        max_f: 5.5064e-05
+        esr_min_ohm: 0.000825
+        esr_typ_ohm: 0.000825
+        esr_max_ohm: 0.000825
+        window: null
+      U19:
+        rail: 5V6
+        kind: buck
+        min_f: 1.7914e-05
+        typ_f: 2.219e-05
+        max_f: 2.4409e-05
+        esr_min_ohm: 0.00132
+        esr_typ_ohm: 0.00132
+        esr_max_ohm: 0.00132
+        window: null
+      U21:
+        rail: 10V
+        kind: ldo
+        min_f: 1.805e-06
+        typ_f: 2.239e-06
+        max_f: 2.463e-06
+        pin_min_f: 1.797e-06
+        esr_min_ohm: 0.0066
+        esr_typ_ohm: 0.0066
+        esr_max_ohm: 0.0066
+        window:
+          sheet: ti-tps7a49-datasheet
+          page: 5
+          cap_sides:
+          - type: min
+            limit: 2.2e-06
+            value: 1.7971624183500005e-06
+            margin: -4.0283758164999957e-07
+          esr_sides:
+          - type: max
+            limit: 0.2
+            value: 0.0066
+            margin: 0.19340000000000002
+          cap_binding_rel_pct: -18.3
+          esr_binding_rel_pct: 96.7
+      U22:
+        rail: 5V
+        kind: ldo
+        min_f: 3.988e-06
+        typ_f: 4.94e-06
+        max_f: 5.434e-06
+        pin_min_f: 3.988e-06
+        esr_min_ohm: 0.0066
+        esr_typ_ohm: 0.0066
+        esr_max_ohm: 0.0066
+        window:
+          sheet: st-ld39200-datasheet
+          page: 13
+          cap_sides:
+          - type: min
+            limit: 1.0e-06
+            value: 3.988062e-06
+            margin: 2.9880620000000005e-06
+          - type: max
+            limit: 2.2e-05
+            value: 9.999999999999999e-06
+            margin: 1.2e-05
+          esr_sides:
+          - type: min
+            limit: 0.01
+            value: 0.0066
+            margin: -0.0034000000000000002
+          - type: max
+            limit: 3.3
+            value: 0.0066
+            margin: 3.2933999999999997
+          cap_binding_rel_pct: 54.5
+          esr_binding_rel_pct: -34.0
+      U23:
+        rail: 1V8
+        kind: ldo
+        min_f: 2.2622e-05
+        typ_f: 4.2124e-05
+        max_f: 4.8853e-05
+        pin_min_f: 7.171e-06
+        esr_min_ohm: 0.00165
+        esr_typ_ohm: 0.00165
+        esr_max_ohm: 0.0066
+        window:
+          sheet: st-ld39200-datasheet
+          page: 13
+          cap_sides:
+          - type: min
+            limit: 1.0e-06
+            value: 7.1707663638e-06
+            margin: 6.1707663638e-06
+          - type: max
+            limit: 2.2e-05
+            value: 6.828e-05
+            margin: -4.6280000000000004e-05
+          esr_sides:
+          - type: min
+            limit: 0.01
+            value: 0.00165
+            margin: -0.00835
+          - type: max
+            limit: 3.3
+            value: 0.0066
+            margin: 3.2933999999999997
+          cap_binding_rel_pct: -210.4
+          esr_binding_rel_pct: -83.5
+      U24:
+        rail: 3V3A
+        kind: ldo
+        min_f: 5.616e-06
+        typ_f: 7.061e-06
+        max_f: 7.767e-06
+        pin_min_f: 5.546e-06
+        esr_min_ohm: 0.0066
+        esr_typ_ohm: 0.0066
+        esr_max_ohm: 0.0066
+        window:
+          sheet: st-ld39200-datasheet
+          page: 13
+          cap_sides:
+          - type: min
+            limit: 1.0e-06
+            value: 5.546151371358e-06
+            margin: 4.546151371358001e-06
+          - type: max
+            limit: 2.2e-05
+            value: 1.0400020000000003e-05
+            margin: 1.1599979999999996e-05
+          esr_sides:
+          - type: min
+            limit: 0.01
+            value: 0.0066
+            margin: -0.0034000000000000002
+          - type: max
+            limit: 3.3
+            value: 0.0066
+            margin: 3.2933999999999997
+          cap_binding_rel_pct: 52.7
+          esr_binding_rel_pct: -34.0
+      U25:
+        rail: 3V3D
+        kind: ldo
+        min_f: 1.1232e-05
+        typ_f: 2.6746e-05
+        max_f: 3.0757e-05
+        pin_min_f: 5.583e-06
+        esr_min_ohm: 0.00165
+        esr_typ_ohm: 0.00165
+        esr_max_ohm: 0.0066
+        window:
+          sheet: st-ld39200-datasheet
+          page: 13
+          cap_sides:
+          - type: min
+            limit: 1.0e-06
+            value: 5.5832868e-06
+            margin: 4.5832868e-06
+          - type: max
+            limit: 2.2e-05
+            value: 7.257000000000002e-05
+            margin: -5.057000000000002e-05
+          esr_sides:
+          - type: min
+            limit: 0.01
+            value: 0.00165
+            margin: -0.00835
+          - type: max
+            limit: 3.3
+            value: 0.0066
+            margin: 3.2933999999999997
+          cap_binding_rel_pct: -229.9
+          esr_binding_rel_pct: -83.5
+      U20:
+        rail: 3V0
+        kind: ldo
+        min_f: 5.918e-06
+        typ_f: 7.33e-06
+        max_f: 8.063e-06
+        pin_min_f: 5.918e-06
+        esr_min_ohm: 0.0066
+        esr_typ_ohm: 0.0066
+        esr_max_ohm: 0.0066
+        window:
+          sheet: ti-lp5907-datasheet
+          page: 6
+          cap_sides:
+          - type: min
+            limit: 7.0e-07
+            value: 5.917509e-06
+            margin: 5.217509e-06
+          - type: max
+            limit: 1.0e-05
+            value: 8.062999999999999e-06
+            margin: 1.937000000000002e-06
+          esr_sides:
+          - type: min
+            limit: 0.005
+            value: 0.0066
+            margin: 0.0015999999999999999
+          - type: max
+            limit: 0.5
+            value: 0.0066
+            margin: 0.4934
+          cap_binding_rel_pct: 19.4
+          esr_binding_rel_pct: 32.0
+      U39:
+        rail: ADC_3V0
+        kind: ldo
+        min_f: 1.521e-06
+        typ_f: 2.056e-06
+        max_f: 2.262e-06
+        pin_min_f: 1.521e-06
+        esr_min_ohm: 0.0033
+        esr_typ_ohm: 0.0033
+        esr_max_ohm: 0.0033
+        window:
+          sheet: ti-lp5907-datasheet
+          page: 6
+          cap_sides:
+          - type: min
+            limit: 7.0e-07
+            value: 1.5210742950000002e-06
+            margin: 8.210742950000002e-07
+          - type: max
+            limit: 1.0e-05
+            value: 2.2617099999999997e-06
+            margin: 7.738290000000001e-06
+          esr_sides:
+          - type: min
+            limit: 0.005
+            value: 0.0033
+            margin: -0.0017000000000000001
+          - type: max
+            limit: 0.5
+            value: 0.0033
+            margin: 0.4967
+          cap_binding_rel_pct: 77.4
+          esr_binding_rel_pct: -34.0
+  regulator_step_response:
+    description: 'Load-step response of each regulator: step size and edge, peak output deviation, time to recover
+      to within 20 % of the deviation, and for the bucks the loop phase margin, crossover and the start-up overshoot
+      (typical and worst corner)'
+    unit: A, s, V, deg, Hz
+    case: typ | worst
+    validity_range: behavioural model fitted to the datasheet (the LMR51420 inner loop is not published) checked
+      by a switching deck and a second method; step typical to maximum load of the rail, the PA enable (0 to the
+      QPA9501 current, A-PA, P12) on U19 and U22; worst corner 11.4 V, 0.95 MHz, +20 % inductance, minimum derated
+      output capacitance; U24 and U25 steps hold the named load assumptions of PWR-02
+    placeholder: false
+    depends_on: []
+    value:
+      U17:
+        rail: 1V0
+        kind: buck
+        step_typ_a: 0.237
+        step_max_a: 0.237
+        edge_s: 1.0e-06
+        step_what: typical to maximum load of the rail (PWR-02)
+        peak_dev_typ_v: 0.01402
+        peak_dev_worst_v: 0.01915
+        t20_typ_us: 43.63
+        t20_worst_us: 30.74
+        pm_typ_deg: 47.9
+        pm_worst_deg: 15.3
+        fc_typ_hz: 15005.0
+        fc_worst_hz: 33718.0
+        start_over_typ_v: 0.00191
+        start_over_worst_v: 0.06033
+        start_worst_settled: false
+        corner_typ: H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (147.3 uF),
+          load 0.397 A, KS 0.75
+        corner_worst: H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (97.4
+          uF), load 0.397 A, KS 1.0
+      U18:
+        rail: 3V8
+        kind: buck
+        step_typ_a: 0.7335
+        step_max_a: 0.7335
+        edge_s: 1.0e-06
+        step_what: typical to maximum load of the rail (PWR-02)
+        peak_dev_typ_v: 0.1474
+        peak_dev_worst_v: 0.1803
+        t20_typ_us: 50.3
+        t20_worst_us: 41.47
+        pm_typ_deg: 48.3
+        pm_worst_deg: 18.5
+        fc_typ_hz: 12438.0
+        fc_worst_hz: 26450.0
+        start_over_typ_v: 0.00839
+        start_over_worst_v: 0.00625
+        start_worst_settled: true
+        corner_typ: H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (50.1 uF),
+          load 0.566 A, KS 0.75
+        corner_worst: H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (40.4
+          uF), load 0.566 A, KS 1.0
+      U19:
+        rail: 5V6
+        kind: buck
+        step_typ_a: 0.6211
+        step_max_a: 0.7635
+        edge_s: 4.0e-07
+        step_what: 'PA enable through U22: 0 to the QPA9501 current (A-PA of PWR-02)'
+        peak_dev_typ_v: 0.20626
+        peak_dev_worst_v: 0.31826
+        t20_typ_us: 41.21
+        t20_worst_us: 31.39
+        pm_typ_deg: 52.7
+        pm_worst_deg: 18.1
+        fc_typ_hz: 17466.0
+        fc_worst_hz: 34370.0
+        start_over_typ_v: 0.00816
+        start_over_worst_v: 0.00753
+        start_worst_settled: true
+        corner_typ: H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (22.2 uF),
+          load 0.846 A, KS 0.75
+        corner_worst: H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (17.9
+          uF), load 0.846 A, KS 1.0
+      U21:
+        rail: 10V
+        kind: ldo
+        step_typ_a: 0.0007
+        step_max_a: 0.0007
+        edge_s: 1.0e-06
+        step_what: typical to maximum load of the rail (PWR-02)
+        peak_dev_typ_v: 0.000159
+        peak_dev_worst_v: 0.000194
+        t20_typ_us: 14.7
+        t20_worst_us: 12.48
+        pm_typ_deg: 55.5
+        pm_worst_deg: 39.4
+        corner_typ: fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (2.24 uF), step 0.001 A in 1.0 us
+        corner_worst: fit figc1.0, COUT min (1.81 uF), step 0.001 A in 1.0 us
+      U22:
+        rail: 5V
+        kind: ldo
+        step_typ_a: 0.6211
+        step_max_a: 0.7635
+        edge_s: 4.0e-07
+        step_what: 'PA enable: 0 to the QPA9501 current (A-PA of PWR-02)'
+        peak_dev_typ_v: 0.023296
+        peak_dev_worst_v: 0.035925
+        t20_typ_us: 9.7
+        t20_worst_us: 7.8
+        pm_typ_deg: 35.2
+        pm_worst_deg: 18.2
+        corner_typ: fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (4.94 uF), step 0.621 A in 0.4 us
+        corner_worst: fit pm30, COUT min (3.99 uF), step 0.764 A in 0.4 us
+      U23:
+        rail: 1V8
+        kind: ldo
+        step_typ_a: 0.174
+        step_max_a: 0.174
+        edge_s: 1.0e-06
+        step_what: typical to maximum load of the rail (PWR-02)
+        peak_dev_typ_v: 0.004231
+        peak_dev_worst_v: 0.004887
+        t20_typ_us: 12.87
+        t20_worst_us: 11.63
+        pm_typ_deg: 80.6
+        pm_worst_deg: 61.8
+        corner_typ: fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (42.12 uF), step 0.174 A in 1.0 us
+        corner_worst: fit pm30, COUT min (22.62 uF), step 0.174 A in 1.0 us
+      U24:
+        rail: 3V3A
+        kind: ldo
+        step_typ_a: 0.014
+        step_max_a: 0.014
+        edge_s: 1.0e-06
+        step_what: typical to maximum load of the rail (PWR-02)
+        peak_dev_typ_v: 0.00044
+        peak_dev_worst_v: 0.000493
+        t20_typ_us: 10.86
+        t20_worst_us: 9.86
+        pm_typ_deg: 45.2
+        pm_worst_deg: 24.9
+        corner_typ: fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (7.06 uF), step 0.014 A in 1.0 us
+        corner_worst: fit pm30, COUT min (5.62 uF), step 0.014 A in 1.0 us
+      U25:
+        rail: 3V3D
+        kind: ldo
+        step_typ_a: 0.4843
+        step_max_a: 0.4843
+        edge_s: 1.0e-06
+        step_what: typical to maximum load of the rail (PWR-02)
+        peak_dev_typ_v: 0.010559
+        peak_dev_worst_v: 0.011921
+        t20_typ_us: 115.79
+        t20_worst_us: 109.81
+        pm_typ_deg: 75.3
+        pm_worst_deg: 48.3
+        corner_typ: fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (26.75 uF), step 0.484 A in 1.0 us
+        corner_worst: fit figc1.0, COUT min (11.23 uF), step 0.484 A in 1.0 us
+      U20:
+        rail: 3V0
+        kind: ldo
+        step_typ_a: 0.0364
+        step_max_a: 0.0364
+        edge_s: 1.0e-06
+        step_what: typical to maximum load of the rail (PWR-02)
+        peak_dev_typ_v: 0.006338
+        peak_dev_worst_v: 0.006655
+        t20_typ_us: 29.52
+        t20_worst_us: 28.85
+        pm_typ_deg: 86.2
+        pm_worst_deg: 81.8
+        corner_typ: fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (7.33 uF), step 0.036 A in 1.0 us
+        corner_worst: fit pm30, COUT min (5.92 uF), step 0.036 A in 1.0 us
+      U39:
+        rail: ADC_3V0
+        kind: ldo
+        step_typ_a: 0.017
+        step_max_a: 0.017
+        edge_s: 1.0e-06
+        step_what: typical to maximum load of the rail (PWR-02)
+        peak_dev_typ_v: 0.003357
+        peak_dev_worst_v: 0.003685
+        t20_typ_us: 27.03
+        t20_worst_us: 25.67
+        pm_typ_deg: 76.6
+        pm_worst_deg: 60.8
+        corner_typ: fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (2.06 uF), step 0.017 A in 1.0 us
+        corner_worst: fit pm30, COUT min (1.52 uF), step 0.017 A in 1.0 us
   dissipation_per_part:
     description: 'Dissipation of every part on the rails: typical (nominal rail voltages, typical currents) and
       maximum (highest rail voltage, maximum currents)'

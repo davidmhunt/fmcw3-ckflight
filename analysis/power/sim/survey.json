@@ -12507,6 +12507,82 @@
         "why": "the sheet has no 1.1 MHz curve; from 400 to 800 kHz the heating falls, so 800 kHz is the nearer and 400 kHz the higher; the pulse current's harmonics above 1.1 MHz meet a higher ESR, which the curves do not show"
       }
     ],
+    "capacitance": {
+      "rail": {
+        "min_f": 7.189006500000002e-06,
+        "typ_f": 9.710999999999997e-06,
+        "max_f": 1.1336159999999995e-05,
+        "nom_f": 5.099999999999999e-05,
+        "esr_ohm": 0.0011,
+        "n_bulk": 6,
+        "parts": [
+          {
+            "ref": "C60",
+            "nominal_uf": 10.0,
+            "min_uf": 1.4217,
+            "typ_uf": 1.86,
+            "max_uf": 2.1714
+          },
+          {
+            "ref": "C61",
+            "nominal_uf": 10.0,
+            "min_uf": 1.4217,
+            "typ_uf": 1.86,
+            "max_uf": 2.1714
+          },
+          {
+            "ref": "C62",
+            "nominal_uf": 10.0,
+            "min_uf": 1.4217,
+            "typ_uf": 1.86,
+            "max_uf": 2.1714
+          },
+          {
+            "ref": "C70",
+            "nominal_uf": 10.0,
+            "min_uf": 1.4217,
+            "typ_uf": 1.86,
+            "max_uf": 2.1714
+          },
+          {
+            "ref": "C71",
+            "nominal_uf": 10.0,
+            "min_uf": 1.4217,
+            "typ_uf": 1.86,
+            "max_uf": 2.1714
+          },
+          {
+            "ref": "C89",
+            "nominal_uf": 1.0,
+            "min_uf": 0.0807,
+            "typ_uf": 0.411,
+            "max_uf": 0.4792
+          }
+        ]
+      },
+      "jack": {
+        "min_f": 1.4216553000000004e-06,
+        "typ_f": 1.8599999999999993e-06,
+        "max_f": 2.171399999999999e-06,
+        "nom_f": 9.999999999999999e-06,
+        "esr_ohm": 0.0066,
+        "n_bulk": 1,
+        "parts": [
+          {
+            "ref": "C64",
+            "nominal_uf": 10.0,
+            "min_uf": 1.4217,
+            "typ_uf": 1.86,
+            "max_uf": 2.1714
+          }
+        ]
+      },
+      "bias_v": {
+        "min": 12.600000000000001,
+        "typ": 12.0,
+        "max": 11.399999999999999
+      }
+    },
     "steady": {
       "i_typ_a": 0.673302059195309,
       "i_max_a": 1.2321635073440655,

@@ -162,6 +162,34 @@ def cap_curve(nl: NL.Netlist, ref: str, corner: str, v: float) -> float:
     return output_caps.part_capacitance(nl.comps[ref]["mpn"], NL.farads(nl.value(ref)), abs(v))[corner]
 
 
+def input_capacitance(nl: NL.Netlist, *, vin_min_v: float, vin_nom_v: float, vin_max_v: float) -> dict[str, Any]:
+    """Derated capacitance and ESR of the 12 V input capacitors (published as `input_capacitance`).
+
+    Typical: each part at the nominal input, its DC-bias value. Minimum: the part's minimum (tolerance, temperature, bias
+    loss) at the highest input (most bias). Maximum: the part's maximum at the lowest input (least bias). The rule of each
+    corner is `output_caps.part_capacitance`. The rail group is the capacitors on /power/12V behind FB11 (they see the
+    buck input pulses), the jack group is C64 ahead of FB11. ESR is the single CL21A106 value at 100 kHz (A-CESR) over
+    the number of parts of 1 uF or more, with no spread, so min, typ and max ESR are equal."""
+    def group(refs: tuple[str, ...]) -> dict[str, Any]:
+        tot = {"min_f": 0.0, "typ_f": 0.0, "max_f": 0.0, "nom_f": 0.0}
+        n_bulk = 0
+        parts = []
+        for ref in refs:
+            cn = NL.farads(nl.value(ref))
+            mn, ty, mx = (cap_curve(nl, ref, k, v) for k, v in (("min", vin_max_v), ("typ", vin_nom_v), ("max", vin_min_v)))
+            tot["min_f"] += mn
+            tot["typ_f"] += ty
+            tot["max_f"] += mx
+            tot["nom_f"] += cn
+            n_bulk += cn >= 1e-6
+            parts.append({"ref": ref, "nominal_uf": round(cn * 1e6, 4), "min_uf": round(mn * 1e6, 4), "typ_uf": round(ty * 1e6, 4),
+                          "max_uf": round(mx * 1e6, 4)})
+        return {**tot, "esr_ohm": output_caps.ESR_100K_OHM / max(n_bulk, 1), "n_bulk": n_bulk, "parts": parts}
+
+    return {"rail": group(RAIL_CAPS), "jack": group((JACK_CAP,)),
+            "bias_v": {"min": vin_max_v, "typ": vin_nom_v, "max": vin_min_v}}
+
+
 V_GRID = [0.25 * i for i in range(0, 241)]       # 0 to 60 V
 
 
@@ -303,6 +331,7 @@ def evaluate_input(nl: NL.Netlist, loadres: dict[str, Any], buck_ops: dict[str, 
     bead_abs = BEAD_MOD.resolve().as_posix()
     files: dict[pathlib.Path, str] = {}
     out: dict[str, Any] = {"network": netw, "assumptions": ASSUMPTIONS}
+    out["capacitance"] = input_capacitance(nl, vin_min_v=vin_min_v, vin_nom_v=vin_nom_v, vin_max_v=vin_max_v)
 
     # (1) steady range
     i_typ, i_max = loadres["rails"]["12V"]["typ_a"], loadres["rails"]["12V"]["max_a"]

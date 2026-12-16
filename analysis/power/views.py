@@ -1111,6 +1111,93 @@ def build_handover_quantities(data: dict[str, Any]) -> dict[str, dict[str, Any]]
                 for o in data["buck_ops"].values()
             },
         },
+        "input_capacitance": {
+            "description": "Capacitance and ESR of the 12 V input: the capacitors on /power/12V behind FB11 and the jack capacitor C64 ahead of it, "
+                           "derated for DC bias, tolerance and temperature (minimum, typical, maximum)",
+            "unit": "F, ohm",
+            "case": "min | typ | max",
+            "validity_range": "bias 11.4 to 12.6 V (minimum at the highest input, maximum at the lowest); 70 C board ambient; DC-bias curve of the CL21A106KAYNNN "
+                              "scaled to the other parts at the same fraction of rated voltage (A-CBIAS); ESR a single 100 kHz value, no spread (A-CESR)",
+            "placeholder": False,
+            "depends_on": [],
+            "value": {
+                g: {"min_f": round(x["min_f"], 9), "typ_f": round(x["typ_f"], 9), "max_f": round(x["max_f"], 9), "nom_f": round(x["nom_f"], 9),
+                    "esr_min_ohm": round(x["esr_ohm"], 6), "esr_typ_ohm": round(x["esr_ohm"], 6), "esr_max_ohm": round(x["esr_ohm"], 6),
+                    "parts": x["parts"]}
+                for g, x in data["input_12v"]["capacitance"].items() if g in ("rail", "jack")
+            },
+        },
+        "output_capacitance": {
+            "description": "Capacitance and ESR at each regulator output as its loop sees it (ceramics directly on the output net), derated for bias, tolerance "
+                           "and temperature; for U20-U25 and U39 also the datasheet stability window and the margin of its binding side",
+            "unit": "F, ohm",
+            "case": "min | typ | max",
+            "validity_range": "output at its nominal set point; 70 C board ambient; capacitors behind a bead or choke left out; bias curve and ESR as for input_capacitance "
+                              "(A-CBIAS, A-CESR); for a linear regulator the minimum is the pin capacitors on the regulator's own sheet and the maximum every capacitor "
+                              "on the rail (PWR-05); the buck value is the whole output net (PWR-04)",
+            "placeholder": False,
+            "depends_on": [],
+            "value": {
+                **{
+                    b["ref"]: {"rail": b["rail"], "kind": "buck", "min_f": round(b["caps"]["min_f"], 9), "typ_f": round(b["caps"]["typ_f"], 9),
+                               "max_f": round(b["caps"]["max_f"], 9), "esr_min_ohm": round(b["caps"]["esr_ohm"], 6),
+                               "esr_typ_ohm": round(b["caps"]["esr_ohm"], 6), "esr_max_ohm": round(b["caps"]["esr_ohm"], 6), "window": None}
+                    for b in data["buck_loop"]["bucks"].values()
+                },
+                **{
+                    r["ref"]: {
+                        "rail": r["rail"], "kind": "ldo", "min_f": round(r["rail_caps"]["min_f"], 9), "typ_f": round(r["rail_caps"]["typ_f"], 9),
+                        "max_f": round(r["rail_caps"]["max_f"], 9), "pin_min_f": round(r["pin"]["min_f"], 9),
+                        "esr_min_ohm": round(r["rail_caps"]["esr_ohm"], 6), "esr_typ_ohm": round(r["rail_caps"]["esr_ohm"], 6),
+                        "esr_max_ohm": round(r["pin"]["esr_ohm"], 6),
+                        "window": {
+                            "sheet": r["window"]["source"]["sheet"], "page": r["window"]["source"]["page"],
+                            "cap_sides": [{k: s[k] for k in ("type", "limit", "value", "margin")} for s in r["window"]["cap"]],
+                            "esr_sides": [{k: s[k] for k in ("type", "limit", "value", "margin")} for s in r["window"]["esr"]],
+                            "cap_binding_rel_pct": round(r["window"]["cap_binding"]["rel_pct"], 1),
+                            "esr_binding_rel_pct": round(r["window"]["esr_binding"]["rel_pct"], 1),
+                        },
+                    }
+                    for r in data["output_caps"]["regs"].values()
+                },
+            },
+        },
+        "regulator_step_response": {
+            "description": "Load-step response of each regulator: step size and edge, peak output deviation, time to recover to within 20 % of the deviation, and for "
+                           "the bucks the loop phase margin, crossover and the start-up overshoot (typical and worst corner)",
+            "unit": "A, s, V, deg, Hz",
+            "case": "typ | worst",
+            "validity_range": "behavioural model fitted to the datasheet (the LMR51420 inner loop is not published) checked by a switching deck and a second method; "
+                              "step typical to maximum load of the rail, the PA enable (0 to the QPA9501 current, A-PA, P12) on U19 and U22; worst corner 11.4 V, "
+                              "0.95 MHz, +20 % inductance, minimum derated output capacitance; U24 and U25 steps hold the named load assumptions of PWR-02",
+            "placeholder": False,
+            "depends_on": [],
+            "value": {
+                **{
+                    b["ref"]: {
+                        "rail": b["rail"], "kind": "buck", "step_typ_a": round(b["step"]["typ_a"], 4), "step_max_a": round(b["step"]["max_a"], 4), "edge_s": b["step"]["edge_s"], "step_what": b["step"]["what"],
+                        "peak_dev_typ_v": round(b["step_resp"]["typ_v"], 5), "peak_dev_worst_v": round(b["step_resp"]["worst_v"], 5),
+                        "t20_typ_us": round(b["step_resp"]["t20_typ_us"], 2), "t20_worst_us": round(b["step_resp"]["t20_worst_us"], 2),
+                        "pm_typ_deg": round(b["pm"]["typ_deg"], 1), "pm_worst_deg": round(b["pm"]["worst_deg"], 1),
+                        "fc_typ_hz": round(b["pm"]["fc_typ_hz"], 0), "fc_worst_hz": round(b["pm"]["fc_worst_hz"], 0),
+                        "start_over_typ_v": round(b["start"]["typ_over_v"], 5), "start_over_worst_v": round(b["start"]["worst_over_v"], 5),
+                        "start_worst_settled": b["start"]["worst_settled"],
+                        "corner_typ": b["step_resp"]["corner_typ"], "corner_worst": b["step_resp"]["corner_worst"],
+                    }
+                    for b in data["buck_loop"]["bucks"].values()
+                },
+                **{
+                    d["ref"]: {
+                        "rail": d["rail"], "kind": "ldo", "step_typ_a": round(d["step"]["typ_a"], 4), "step_max_a": round(d["step"]["max_a"], 4), "edge_s": d["step"]["edge_s"], "step_what": d["step"]["what"],
+                        "peak_dev_typ_v": round(d["typ_v"], 6), "peak_dev_worst_v": round(d["worst_v"], 6),
+                        "t20_typ_us": round(d["t20_typ_us"], 2), "t20_worst_us": round(d["t20_worst_us"], 2),
+                        "pm_typ_deg": round(d["pm_typ_deg"], 1), "pm_worst_deg": round(d["pm_worst_deg"], 1),
+                        "corner_typ": d["corner_typ"], "corner_worst": d["corner_worst"],
+                    }
+                    for d in data["ldo_step"]["ldos"].values()
+                },
+            },
+        },
         "dissipation_per_part": {
             "description": "Dissipation of every part on the rails: typical (nominal rail voltages, typical currents) and maximum (highest rail voltage, maximum currents)",
             "unit": "W",
