@@ -1,5 +1,5 @@
 # analysis-breadth: Every circuit of the 2-RX board screened once, and a ranked list of what needs depth
-Status: running
+Status: blocked: brd-07
 Base: falcon_development
 Land: pr
 
