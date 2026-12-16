@@ -28,9 +28,12 @@ domains:
   directive: brd-06
   handover: analysis/_shared/handover/supply_noise.yaml
 - name: layout
-  stage: empty
+  stage: breadth
   directive: brd-07
   handover: analysis/_shared/handover/layout.yaml
+  rows: 71
+  flagged: 22
+  placeholder: false
 - name: clocks
   stage: empty
   directive: brd-08

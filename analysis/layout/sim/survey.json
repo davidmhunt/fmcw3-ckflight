@@ -1,0 +1,4985 @@
+{
+ "domain": "layout",
+ "stage": "breadth",
+ "board_file": "kicad/fmcw3.kicad_pcb",
+ "validity": "kicad/fmcw3.kicad_pcb as it is today (2-RX), JLC06161H-3313, 5.8 GHz (band 5.725 to 5.875 GHz)",
+ "summary": {
+  "total_rows": 71,
+  "flagged_rows": 22,
+  "by_status": {
+   "Gap": 21,
+   "Information": 24,
+   "Marginal": 1,
+   "Meets": 25
+  },
+  "coverage_errors": [],
+  "coverage_warnings": []
+ },
+ "rows": {
+  "geom_parts": {
+   "id": "geom_parts",
+   "typ": 18,
+   "corner": "18 of 389 parts have no geometry yet",
+   "parts_total": 389,
+   "parts_screened": 371,
+   "parts_no_geometry": 18,
+   "status": "Information",
+   "unit": "parts",
+   "answers": [
+    "LAY-01"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "rf_lo": {
+   "id": "rf_lo",
+   "net": "/LO",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 29.605,
+   "loss_db": 0.7949,
+   "phase_deg": 343.1,
+   "pieces": 27,
+   "line_pieces": 13,
+   "em_pieces": 6,
+   "em_length_mm": 0.619,
+   "uncertain_pieces": 12,
+   "model_verdict": "Marginal",
+   "no_geometry": [],
+   "typ_ohm": 49.69,
+   "worst_ohm": 41.78,
+   "unc_ohm": 0.28,
+   "formula_typ_ohm": 52.16,
+   "formula_worst_ohm": 43.91,
+   "corner": "track 2189 on F.Cu, 0.23 mm wide, 0.05 mm long, mask open, reference In1.Cu:GND; 6 more piece(s), 0.62 mm, sit in a plane void and are judged by the EM runs (LAY-03)",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -3.22,
+   "margin_rel_pct": -32.2,
+   "uncertainty": 0.28,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_rf1": {
+   "id": "rf_rf1",
+   "net": "/RF1",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 7.716,
+   "loss_db": 0.2118,
+   "phase_deg": 89.3,
+   "pieces": 12,
+   "line_pieces": 10,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.53,
+   "worst_ohm": 49.53,
+   "unc_ohm": 0.27,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2733 on F.Cu, 0.17 mm wide, 0.42 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.53,
+   "margin_rel_pct": 45.3,
+   "uncertainty": 0.27,
+   "limit_role": "limit"
+  },
+  "rf_rf2": {
+   "id": "rf_rf2",
+   "net": "/RF2",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 7.716,
+   "loss_db": 0.2118,
+   "phase_deg": 89.3,
+   "pieces": 6,
+   "line_pieces": 4,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.71,
+   "worst_ohm": 49.71,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2724 on F.Cu, 0.17 mm wide, 1.18 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.71,
+   "margin_rel_pct": 47.1,
+   "uncertainty": 0.37,
+   "limit_role": "limit"
+  },
+  "rf_c11_pad1": {
+   "id": "rf_c11_pad1",
+   "net": "Net-(C11-Pad1)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.885,
+   "loss_db": 0.0517,
+   "phase_deg": 21.8,
+   "pieces": 7,
+   "line_pieces": 4,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.72,
+   "worst_ohm": 49.71,
+   "unc_ohm": 0.38,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2168 on F.Cu, 0.17 mm wide, 0.51 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.71,
+   "margin_rel_pct": 47.1,
+   "uncertainty": 0.38,
+   "limit_role": "limit"
+  },
+  "rf_c300_pad1": {
+   "id": "rf_c300_pad1",
+   "net": "Net-(C300-Pad1)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 0.885,
+   "loss_db": 0.0243,
+   "phase_deg": 10.3,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [
+    "C300",
+    "U12"
+   ],
+   "typ_ohm": 49.75,
+   "worst_ohm": 49.75,
+   "unc_ohm": 0.38,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2359 on F.Cu, 0.17 mm wide, 0.30 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.75,
+   "margin_rel_pct": 47.5,
+   "uncertainty": 0.38,
+   "limit_role": "limit"
+  },
+  "rf_r11_pad1": {
+   "id": "rf_r11_pad1",
+   "net": "Net-(R11-Pad1)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 0.914,
+   "loss_db": 0.0251,
+   "phase_deg": 10.6,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [
+    "R11",
+    "U12"
+   ],
+   "typ_ohm": 49.75,
+   "worst_ohm": 49.75,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2187 on F.Cu, 0.17 mm wide, 0.27 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.75,
+   "margin_rel_pct": 47.5,
+   "uncertainty": 0.37,
+   "limit_role": "limit"
+  },
+  "rf_r11_pad2": {
+   "id": "rf_r11_pad2",
+   "net": "Net-(R11-Pad2)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.38,
+   "loss_db": 0.0379,
+   "phase_deg": 16.0,
+   "pieces": 6,
+   "line_pieces": 2,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [
+    "R11"
+   ],
+   "typ_ohm": 49.76,
+   "worst_ohm": 49.76,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2173 on F.Cu, 0.17 mm wide, 0.10 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.76,
+   "margin_rel_pct": 47.6,
+   "uncertainty": 0.37,
+   "limit_role": "limit"
+  },
+  "rf_r17_pad2": {
+   "id": "rf_r17_pad2",
+   "net": "Net-(R17-Pad2)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 0.705,
+   "loss_db": 0.0193,
+   "phase_deg": 8.2,
+   "pieces": 5,
+   "line_pieces": 2,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.74,
+   "worst_ohm": 49.74,
+   "unc_ohm": 0.39,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 8 on F.Cu, 0.17 mm wide, 0.39 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.74,
+   "margin_rel_pct": 47.4,
+   "uncertainty": 0.39,
+   "limit_role": "limit"
+  },
+  "rf_u1_rfina": {
+   "id": "rf_u1_rfina",
+   "net": "Net-(U1-RFINA)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.301,
+   "loss_db": 0.0357,
+   "phase_deg": 15.1,
+   "pieces": 6,
+   "line_pieces": 3,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.75,
+   "worst_ohm": 49.73,
+   "unc_ohm": 0.38,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 821 on F.Cu, 0.17 mm wide, 0.25 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.73,
+   "margin_rel_pct": 47.3,
+   "uncertainty": 0.38,
+   "limit_role": "limit"
+  },
+  "rf_u1_rfinb": {
+   "id": "rf_u1_rfinb",
+   "net": "Net-(U1-RFINB)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.531,
+   "loss_db": 0.0382,
+   "phase_deg": 18.3,
+   "pieces": 7,
+   "line_pieces": 4,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 3,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 46.54,
+   "worst_ohm": 46.42,
+   "unc_ohm": 0.48,
+   "formula_typ_ohm": 54.36,
+   "formula_worst_ohm": 54.54,
+   "corner": "track 782 on F.Cu, 0.17 mm wide, 0.40 mm long, mask covered, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 1.42,
+   "margin_rel_pct": 14.2,
+   "uncertainty": 0.48,
+   "limit_role": "limit"
+  },
+  "rf_u10_rfout": {
+   "id": "rf_u10_rfout",
+   "net": "Net-(U10-RFOUT)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 0.909,
+   "loss_db": 0.0249,
+   "phase_deg": 10.5,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.74,
+   "worst_ohm": 49.74,
+   "unc_ohm": 0.39,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 767 on F.Cu, 0.17 mm wide, 0.34 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.74,
+   "margin_rel_pct": 47.4,
+   "uncertainty": 0.39,
+   "limit_role": "limit"
+  },
+  "rf_u11_rf_in": {
+   "id": "rf_u11_rf_in",
+   "net": "Net-(U11-RF_IN)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 5.717,
+   "loss_db": 0.135,
+   "phase_deg": 66.6,
+   "pieces": 9,
+   "line_pieces": 2,
+   "em_pieces": 1,
+   "em_length_mm": 0.199,
+   "uncertain_pieces": 2,
+   "model_verdict": "Marginal",
+   "no_geometry": [],
+   "typ_ohm": 49.53,
+   "worst_ohm": 49.53,
+   "unc_ohm": 0.34,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 759 on F.Cu, 0.17 mm wide, 0.87 mm long, mask open, reference In1.Cu:GND; 1 more piece(s), 0.20 mm, sit in a plane void and are judged by the EM runs (LAY-03)",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.53,
+   "margin_rel_pct": 45.3,
+   "uncertainty": 0.34,
+   "limit_role": "limit"
+  },
+  "rf_u11_rf_out": {
+   "id": "rf_u11_rf_out",
+   "net": "Net-(U11-RF_OUT)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.144,
+   "loss_db": 0.0314,
+   "phase_deg": 13.2,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.53,
+   "worst_ohm": 49.53,
+   "unc_ohm": 0.38,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 762 on F.Cu, 0.17 mm wide, 0.77 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.53,
+   "margin_rel_pct": 45.3,
+   "uncertainty": 0.38,
+   "limit_role": "limit"
+  },
+  "rf_u13_rfin": {
+   "id": "rf_u13_rfin",
+   "net": "Net-(U13-RFIN)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.229,
+   "loss_db": 0.0337,
+   "phase_deg": 14.2,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.55,
+   "worst_ohm": 49.55,
+   "unc_ohm": 0.39,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2844 on F.Cu, 0.17 mm wide, 0.67 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.55,
+   "margin_rel_pct": 45.5,
+   "uncertainty": 0.39,
+   "limit_role": "limit"
+  },
+  "rf_u13_rfout": {
+   "id": "rf_u13_rfout",
+   "net": "Net-(U13-RFOUT)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 2.414,
+   "loss_db": 0.0662,
+   "phase_deg": 27.9,
+   "pieces": 8,
+   "line_pieces": 2,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.62,
+   "worst_ohm": 49.53,
+   "unc_ohm": 0.38,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2847 on F.Cu, 0.17 mm wide, 0.72 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.53,
+   "margin_rel_pct": 45.3,
+   "uncertainty": 0.38,
+   "limit_role": "limit"
+  },
+  "rf_u14_rfin": {
+   "id": "rf_u14_rfin",
+   "net": "Net-(U14-RFIN)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.129,
+   "loss_db": 0.031,
+   "phase_deg": 13.1,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [
+    "C300"
+   ],
+   "typ_ohm": 49.71,
+   "worst_ohm": 49.71,
+   "unc_ohm": 0.39,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 3072 on F.Cu, 0.17 mm wide, 0.52 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.71,
+   "margin_rel_pct": 47.1,
+   "uncertainty": 0.39,
+   "limit_role": "limit"
+  },
+  "rf_u14_rfout": {
+   "id": "rf_u14_rfout",
+   "net": "Net-(U14-RFOUT)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.951,
+   "loss_db": 0.0536,
+   "phase_deg": 22.6,
+   "pieces": 7,
+   "line_pieces": 5,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.83,
+   "worst_ohm": 49.74,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 52.29,
+   "formula_worst_ohm": 52.34,
+   "corner": "track 10 on F.Cu, 0.17 mm wide, 0.17 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.74,
+   "margin_rel_pct": 47.4,
+   "uncertainty": 0.37,
+   "limit_role": "limit"
+  },
+  "rf_u15_pad1": {
+   "id": "rf_u15_pad1",
+   "net": "Net-(U15-Pad1)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 3.056,
+   "loss_db": 0.0617,
+   "phase_deg": 35.8,
+   "pieces": 9,
+   "line_pieces": 4,
+   "em_pieces": 2,
+   "em_length_mm": 0.349,
+   "uncertain_pieces": 4,
+   "model_verdict": "Marginal",
+   "no_geometry": [],
+   "typ_ohm": 49.74,
+   "worst_ohm": 49.73,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 4 on F.Cu, 0.17 mm wide, 0.07 mm long, mask open, reference In1.Cu:GND; 2 more piece(s), 0.35 mm, sit in a plane void and are judged by the EM runs (LAY-03)",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.73,
+   "margin_rel_pct": 47.3,
+   "uncertainty": 0.37,
+   "limit_role": "limit"
+  },
+  "rf_u16_rf_in": {
+   "id": "rf_u16_rf_in",
+   "net": "Net-(U16-RF_IN)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 5.746,
+   "loss_db": 0.1358,
+   "phase_deg": 67.0,
+   "pieces": 9,
+   "line_pieces": 2,
+   "em_pieces": 1,
+   "em_length_mm": 0.2,
+   "uncertain_pieces": 3,
+   "model_verdict": "Marginal",
+   "no_geometry": [],
+   "typ_ohm": 49.53,
+   "worst_ohm": 49.53,
+   "unc_ohm": 0.34,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 747 on F.Cu, 0.17 mm wide, 0.92 mm long, mask open, reference In1.Cu:GND; 1 more piece(s), 0.20 mm, sit in a plane void and are judged by the EM runs (LAY-03)",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.53,
+   "margin_rel_pct": 45.3,
+   "uncertainty": 0.34,
+   "limit_role": "limit"
+  },
+  "rf_u16_rf_out": {
+   "id": "rf_u16_rf_out",
+   "net": "Net-(U16-RF_OUT)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 0.919,
+   "loss_db": 0.0252,
+   "phase_deg": 10.6,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.53,
+   "worst_ohm": 49.53,
+   "unc_ohm": 0.38,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 751 on F.Cu, 0.17 mm wide, 0.54 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.53,
+   "margin_rel_pct": 45.3,
+   "uncertainty": 0.38,
+   "limit_role": "limit"
+  },
+  "rf_u26_outn": {
+   "id": "rf_u26_outn",
+   "net": "Net-(U26-OUTN)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 1.942,
+   "loss_db": 0.0486,
+   "phase_deg": 23.9,
+   "pieces": 8,
+   "line_pieces": 5,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 1,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.36,
+   "worst_ohm": 29.42,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 30.66,
+   "formula_worst_ohm": 31.42,
+   "corner": "track 3003 on F.Cu, 0.4 mm wide, 0.05 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.92,
+   "margin_rel_pct": -38.4,
+   "uncertainty": 0.37,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u26_outp": {
+   "id": "rf_u26_outp",
+   "net": "Net-(U26-OUTP)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 1.59,
+   "loss_db": 0.0419,
+   "phase_deg": 19.5,
+   "pieces": 7,
+   "line_pieces": 2,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.41,
+   "worst_ohm": 29.42,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 30.58,
+   "formula_worst_ohm": 30.58,
+   "corner": "track 3010 on F.Cu, 0.4 mm wide, 0.07 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.92,
+   "margin_rel_pct": -38.4,
+   "uncertainty": 0.37,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u27_outn": {
+   "id": "rf_u27_outn",
+   "net": "Net-(U27-OUTN)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 1.483,
+   "loss_db": 0.0388,
+   "phase_deg": 18.2,
+   "pieces": 6,
+   "line_pieces": 2,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Marginal",
+   "no_geometry": [],
+   "typ_ohm": 29.42,
+   "worst_ohm": 29.42,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 30.58,
+   "formula_worst_ohm": 30.58,
+   "corner": "track 3020 on F.Cu, 0.4 mm wide, 0.15 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.92,
+   "margin_rel_pct": -38.4,
+   "uncertainty": 0.37,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u27_outp": {
+   "id": "rf_u27_outp",
+   "net": "Net-(U27-OUTP)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 1.817,
+   "loss_db": 0.0455,
+   "phase_deg": 22.3,
+   "pieces": 6,
+   "line_pieces": 3,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.38,
+   "worst_ohm": 29.39,
+   "unc_ohm": 0.43,
+   "formula_typ_ohm": 30.58,
+   "formula_worst_ohm": 30.58,
+   "corner": "track 3030 on F.Cu, 0.4 mm wide, 0.35 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.89,
+   "margin_rel_pct": -37.8,
+   "uncertainty": 0.43,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u28_outn": {
+   "id": "rf_u28_outn",
+   "net": "Net-(U28-OUTN)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 1.805,
+   "loss_db": 0.0478,
+   "phase_deg": 22.0,
+   "pieces": 8,
+   "line_pieces": 3,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Marginal",
+   "no_geometry": [],
+   "typ_ohm": 29.41,
+   "worst_ohm": 29.42,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 30.58,
+   "formula_worst_ohm": 30.58,
+   "corner": "track 3041 on F.Cu, 0.4 mm wide, 0.10 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.92,
+   "margin_rel_pct": -38.4,
+   "uncertainty": 0.37,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u28_outp": {
+   "id": "rf_u28_outp",
+   "net": "Net-(U28-OUTP)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 1.768,
+   "loss_db": 0.0443,
+   "phase_deg": 21.7,
+   "pieces": 7,
+   "line_pieces": 2,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.38,
+   "worst_ohm": 29.4,
+   "unc_ohm": 0.4,
+   "formula_typ_ohm": 30.58,
+   "formula_worst_ohm": 30.58,
+   "corner": "track 3049 on F.Cu, 0.4 mm wide, 0.62 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.9,
+   "margin_rel_pct": -38.0,
+   "uncertainty": 0.4,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u29_loin": {
+   "id": "rf_u29_loin",
+   "net": "Net-(U29-LOIN)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 2.186,
+   "loss_db": 0.0573,
+   "phase_deg": 26.9,
+   "pieces": 7,
+   "line_pieces": 3,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 1,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.34,
+   "worst_ohm": 29.42,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 30.62,
+   "formula_worst_ohm": 31.41,
+   "corner": "track 3008 on F.Cu, 0.4 mm wide, 0.10 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.92,
+   "margin_rel_pct": -38.4,
+   "uncertainty": 0.37,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u29_loip": {
+   "id": "rf_u29_loip",
+   "net": "Net-(U29-LOIP)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 2.144,
+   "loss_db": 0.0562,
+   "phase_deg": 26.4,
+   "pieces": 4,
+   "line_pieces": 2,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 1,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.33,
+   "worst_ohm": 29.38,
+   "unc_ohm": 0.4,
+   "formula_typ_ohm": 30.62,
+   "formula_worst_ohm": 31.33,
+   "corner": "track 2999 on F.Cu, 0.4 mm wide, 1.37 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.88,
+   "margin_rel_pct": -37.6,
+   "uncertainty": 0.4,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u29_rf1_p": {
+   "id": "rf_u29_rf1_p",
+   "net": "Net-(U29-RF1+)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 4.674,
+   "loss_db": 0.1261,
+   "phase_deg": 57.5,
+   "pieces": 7,
+   "line_pieces": 5,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 1,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.31,
+   "worst_ohm": 29.4,
+   "unc_ohm": 0.45,
+   "formula_typ_ohm": 30.61,
+   "formula_worst_ohm": 31.46,
+   "corner": "track 3044 on F.Cu, 0.4 mm wide, 0.27 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.9,
+   "margin_rel_pct": -38.0,
+   "uncertainty": 0.45,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u29_rf1_n": {
+   "id": "rf_u29_rf1_n",
+   "net": "Net-(U29-RF1-)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 4.612,
+   "loss_db": 0.123,
+   "phase_deg": 56.8,
+   "pieces": 8,
+   "line_pieces": 5,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 1,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.32,
+   "worst_ohm": 29.42,
+   "unc_ohm": 0.37,
+   "formula_typ_ohm": 30.6,
+   "formula_worst_ohm": 31.47,
+   "corner": "track 3037 on F.Cu, 0.4 mm wide, 0.54 mm long, mask open, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -1.92,
+   "margin_rel_pct": -38.4,
+   "uncertainty": 0.37,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u29_rf2_p": {
+   "id": "rf_u29_rf2_p",
+   "net": "Net-(U29-RF2+)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 4.34,
+   "loss_db": 0.1154,
+   "phase_deg": 53.4,
+   "pieces": 9,
+   "line_pieces": 6,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 2,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.43,
+   "worst_ohm": 31.86,
+   "unc_ohm": 0.86,
+   "formula_typ_ohm": 30.78,
+   "formula_worst_ohm": 35.34,
+   "corner": "track 3024 on F.Cu, 0.34 mm wide, 0.00 mm long, mask uncertain, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -4.36,
+   "margin_rel_pct": -87.2,
+   "uncertainty": 0.86,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u29_rf2_n": {
+   "id": "rf_u29_rf2_n",
+   "net": "Net-(U29-RF2-)",
+   "target_ohm": 25.0,
+   "lo_ohm": 22.5,
+   "hi_ohm": 27.5,
+   "routed_length_mm": 4.619,
+   "loss_db": 0.1224,
+   "phase_deg": 56.8,
+   "pieces": 10,
+   "line_pieces": 8,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 3,
+   "model_verdict": "Gap",
+   "no_geometry": [],
+   "typ_ohm": 29.4,
+   "worst_ohm": 31.84,
+   "unc_ohm": 0.86,
+   "formula_typ_ohm": 30.65,
+   "formula_worst_ohm": 34.21,
+   "corner": "track 3019 on F.Cu, 0.34 mm wide, 0.00 mm long, mask uncertain, reference In1.Cu:GND",
+   "status": "Gap",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -4.34,
+   "margin_rel_pct": -86.8,
+   "uncertainty": 0.86,
+   "limit_role": "limit",
+   "finding": "R7"
+  },
+  "rf_u3_pad2": {
+   "id": "rf_u3_pad2",
+   "net": "Net-(U3-Pad2)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.083,
+   "loss_db": 0.0297,
+   "phase_deg": 12.5,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.71,
+   "worst_ohm": 49.71,
+   "unc_ohm": 0.4,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 6 on F.Cu, 0.17 mm wide, 0.59 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.71,
+   "margin_rel_pct": 47.1,
+   "uncertainty": 0.4,
+   "limit_role": "limit"
+  },
+  "rf_u9_rfin": {
+   "id": "rf_u9_rfin",
+   "net": "Net-(U9-RFIN)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 1.252,
+   "loss_db": 0.0344,
+   "phase_deg": 14.5,
+   "pieces": 4,
+   "line_pieces": 1,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.53,
+   "worst_ohm": 49.53,
+   "unc_ohm": 0.38,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2825 on F.Cu, 0.17 mm wide, 0.70 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.53,
+   "margin_rel_pct": 45.3,
+   "uncertainty": 0.38,
+   "limit_role": "limit"
+  },
+  "rf_u9_rfout": {
+   "id": "rf_u9_rfout",
+   "net": "Net-(U9-RFOUT)",
+   "target_ohm": 50.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "routed_length_mm": 2.499,
+   "loss_db": 0.0686,
+   "phase_deg": 28.9,
+   "pieces": 7,
+   "line_pieces": 2,
+   "em_pieces": 0,
+   "em_length_mm": 0.0,
+   "uncertain_pieces": 0,
+   "model_verdict": "Meets",
+   "no_geometry": [],
+   "typ_ohm": 49.57,
+   "worst_ohm": 49.53,
+   "unc_ohm": 0.38,
+   "formula_typ_ohm": 52.17,
+   "formula_worst_ohm": 52.17,
+   "corner": "track 2826 on F.Cu, 0.17 mm wide, 0.77 mm long, mask open, reference In1.Cu:GND",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 4.53,
+   "margin_rel_pct": 45.3,
+   "uncertainty": 0.38,
+   "limit_role": "limit"
+  },
+  "rf_stackup": {
+   "id": "rf_stackup",
+   "typ_ohm": 52.17,
+   "worst_ohm": 53.0,
+   "lo_ohm": 45.0,
+   "hi_ohm": 55.0,
+   "matches": false,
+   "layers_differing": 11,
+   "layers": 11,
+   "corner": "0.17 mm microstrip on the first prepreg, formula reading, with the board file's own stackup (0.1107 mm, er 4.5)",
+   "status": "Meets",
+   "unit": "ohm",
+   "answers": [
+    "LAY-02"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 2.0,
+   "margin_rel_pct": 20.0,
+   "limit_role": "limit"
+  },
+  "em_p1": {
+   "id": "em_p1",
+   "ref": "P1",
+   "kind": "launch",
+   "view": "conn",
+   "typ_db": -22.95,
+   "s11_db": -22.95,
+   "s11_db_band_worst": -22.86,
+   "s21_db": 0.053,
+   "d_s11_lin": 0.0064,
+   "d_s21_db": 0.012,
+   "mesh_settled": true,
+   "status": "Information",
+   "unit": "dB",
+   "answers": [
+    "LAY-03"
+   ],
+   "method": "simulated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "em_p2": {
+   "id": "em_p2",
+   "ref": "P2",
+   "kind": "launch",
+   "view": "conn",
+   "typ_db": -25.04,
+   "s11_db": -25.04,
+   "s11_db_band_worst": -24.89,
+   "s21_db": 0.061,
+   "d_s11_lin": 0.0113,
+   "d_s21_db": 0.013,
+   "mesh_settled": true,
+   "status": "Information",
+   "unit": "dB",
+   "answers": [
+    "LAY-03"
+   ],
+   "method": "simulated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "em_u15": {
+   "id": "em_u15",
+   "ref": "U15",
+   "kind": "launch",
+   "view": "conn",
+   "typ_db": -23.71,
+   "s11_db": -23.71,
+   "s11_db_band_worst": -23.6,
+   "s21_db": 0.055,
+   "d_s11_lin": 0.0109,
+   "d_s21_db": 0.014,
+   "mesh_settled": true,
+   "status": "Information",
+   "unit": "dB",
+   "answers": [
+    "LAY-03"
+   ],
+   "method": "simulated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "em_f1": {
+   "id": "em_f1",
+   "ref": "F1",
+   "kind": "via",
+   "view": "line",
+   "typ_db": -16.58,
+   "s11_db": -16.58,
+   "s11_db_band_worst": -16.52,
+   "s21_db": -0.1,
+   "d_s11_lin": 0.015,
+   "d_s21_db": 0.018,
+   "mesh_settled": true,
+   "status": "Information",
+   "unit": "dB",
+   "answers": [
+    "LAY-03"
+   ],
+   "method": "simulated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "em_f2": {
+   "id": "em_f2",
+   "ref": "F2",
+   "kind": "via",
+   "view": "line",
+   "typ_db": -14.73,
+   "s11_db": -14.73,
+   "s11_db_band_worst": -14.65,
+   "s21_db": -0.153,
+   "d_s11_lin": 0.0058,
+   "d_s21_db": 0.006,
+   "mesh_settled": true,
+   "status": "Information",
+   "unit": "dB",
+   "answers": [
+    "LAY-03"
+   ],
+   "method": "simulated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "em_mesh": {
+   "id": "em_mesh",
+   "worst": 0.015,
+   "limit": 0.02,
+   "ref": "F1",
+   "s21_worst": 0.018,
+   "s21_limit": 0.1,
+   "n": 5,
+   "corner": "F1: coarse against fine mesh",
+   "status": "Meets",
+   "unit": "lin",
+   "answers": [
+    "LAY-03"
+   ],
+   "method": "simulated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 0.005,
+   "margin_rel_pct": 25.0,
+   "limit_role": "limit"
+  },
+  "v12_inductance": {
+   "id": "v12_inductance",
+   "typ_nh": 1.42,
+   "worst_nh": 1.529,
+   "low_nh": 1.42,
+   "path_mm": 60.0,
+   "pairs": 7,
+   "corner": "IN to U21, high end of the stated range; U21's pads are those of the SOT-23-5 on the board, not the netlist's HVSSOP-8 (U21 has no geometry yet)",
+   "status": "Information",
+   "unit": "nH",
+   "answers": [
+    "LAY-04"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "erc_drc_types": {
+   "id": "erc_drc_types",
+   "typ": 11,
+   "undisposed": 0,
+   "n_fix": 1,
+   "n_exclude": 3,
+   "n_accept": 5,
+   "n_per_error": 2,
+   "status": "Information",
+   "unit": "types",
+   "answers": [
+    "LAY-05"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "erc_drc_errors": {
+   "id": "erc_drc_errors",
+   "typ": 5,
+   "undisposed": 0,
+   "n_fix": 1,
+   "n_exclude": 4,
+   "status": "Information",
+   "unit": "errors",
+   "answers": [
+    "LAY-05"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "jlc_track_width": {
+   "id": "jlc_track_width",
+   "typ": 0.1016,
+   "limit": 0.09,
+   "corner": "narrowest track of the board file (the project's rule is the same 0.1016 mm)",
+   "status": "Meets",
+   "unit": "mm",
+   "answers": [
+    "LAY-05"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": [],
+   "margin": 0.0116,
+   "margin_rel_pct": 12.889,
+   "limit_role": "limit"
+  },
+  "jlc_via_size": {
+   "id": "jlc_via_size",
+   "typ": 0.46,
+   "limit": 0.45,
+   "n_vias": 1412,
+   "n_smallest": 1378,
+   "n_extra_cost": 0,
+   "corner": "smallest via land of the board file (0.46 mm, hole 0.25 mm), JLC charges extra under 0.45 mm for a 0.2 or 0.25 mm hole",
+   "status": "Marginal",
+   "unit": "mm",
+   "answers": [
+    "LAY-05"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": 0.01,
+   "margin_rel_pct": 2.222,
+   "limit_role": "limit",
+   "finding": "LY3"
+  },
+  "jlc_rules": {
+   "id": "jlc_rules",
+   "typ": 23,
+   "worst": 13,
+   "n_flagged": 6,
+   "n_weaker": 13,
+   "corner": "13 of 23 JLC limits are looser in the project than JLC's",
+   "status": "Information",
+   "unit": "rules",
+   "answers": [
+    "LAY-05"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "dec_u17_vin": {
+   "id": "dec_u17_vin",
+   "worst": 0.0,
+   "limit": 0.05,
+   "ref": "U17",
+   "pin": "3",
+   "total_uf": 10.0,
+   "nearest": "C60",
+   "nearest_uf": 10.0,
+   "corner": "U17 pin 3 (VIN): largest capacitor of 0.05 to 0.5 uF within 6 mm",
+   "status": "Gap",
+   "unit": "uF",
+   "answers": [
+    "LAY-06"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -0.05,
+   "margin_rel_pct": -100.0,
+   "limit_role": "limit",
+   "finding": "LY1"
+  },
+  "dec_u18_vin": {
+   "id": "dec_u18_vin",
+   "worst": 0.0,
+   "limit": 0.05,
+   "ref": "U18",
+   "pin": "3",
+   "total_uf": 10.0,
+   "nearest": "C61",
+   "nearest_uf": 10.0,
+   "corner": "U18 pin 3 (VIN): largest capacitor of 0.05 to 0.5 uF within 6 mm",
+   "status": "Gap",
+   "unit": "uF",
+   "answers": [
+    "LAY-06"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -0.05,
+   "margin_rel_pct": -100.0,
+   "limit_role": "limit",
+   "finding": "LY1"
+  },
+  "dec_u19_vin": {
+   "id": "dec_u19_vin",
+   "worst": 0.0,
+   "limit": 0.05,
+   "ref": "U19",
+   "pin": "3",
+   "total_uf": 10.0,
+   "nearest": "C62",
+   "nearest_uf": 10.0,
+   "corner": "U19 pin 3 (VIN): largest capacitor of 0.05 to 0.5 uF within 6 mm",
+   "status": "Gap",
+   "unit": "uF",
+   "answers": [
+    "LAY-06"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -0.05,
+   "margin_rel_pct": -100.0,
+   "limit_role": "limit",
+   "finding": "LY1"
+  },
+  "dec_u29_vpos": {
+   "id": "dec_u29_vpos",
+   "worst": 0.0,
+   "limit": 5.0,
+   "ref": "U29",
+   "pins": [
+    "13",
+    "24",
+    "6"
+   ],
+   "corner": "U29 pins 13, 24, 6 (VPOS): largest capacitor of 5 to 20 pF within 6 mm",
+   "status": "Gap",
+   "unit": "pF",
+   "answers": [
+    "LAY-06"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -5.0,
+   "margin_rel_pct": -100.0,
+   "limit_role": "limit",
+   "finding": "LY1"
+  },
+  "dec_met": {
+   "id": "dec_met",
+   "typ": 33,
+   "corner": "pins whose datasheet requirement the board meets",
+   "status": "Information",
+   "unit": "pins",
+   "answers": [
+    "LAY-06"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "dec_no_limit": {
+   "id": "dec_no_limit",
+   "typ": 56,
+   "corner": "pins whose datasheet gives no value or distance",
+   "status": "Information",
+   "unit": "pins",
+   "answers": [
+    "LAY-06"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "dec_no_geometry": {
+   "id": "dec_no_geometry",
+   "typ": 8,
+   "corner": "pins of parts with no geometry yet",
+   "status": "Information",
+   "unit": "pins",
+   "answers": [
+    "LAY-06"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "ep_u1_clearance": {
+   "id": "ep_u1_clearance",
+   "worst": 0.2,
+   "limit": 0.25,
+   "corner": "U1 ADF4158: pad-pattern edge to thermal pad",
+   "status": "Gap",
+   "unit": "mm",
+   "answers": [
+    "LAY-07"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -0.05,
+   "margin_rel_pct": -20.0,
+   "limit_role": "limit",
+   "finding": "LY2"
+  },
+  "ep_u1_via_drill": {
+   "id": "ep_u1_via_drill",
+   "worst": 0.254,
+   "lo": 0.3,
+   "hi": 0.33,
+   "corner": "U1 ADF4158: via hole",
+   "status": "Gap",
+   "unit": "mm",
+   "answers": [
+    "LAY-07"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -0.046,
+   "margin_rel_pct": -153.333,
+   "limit_role": "limit",
+   "finding": "LY2"
+  },
+  "ep_u14_via_count": {
+   "id": "ep_u14_via_count",
+   "worst": 9,
+   "limit": 25,
+   "corner": "U14 QPA9501: vias in the exposed pad",
+   "status": "Gap",
+   "unit": "vias",
+   "answers": [
+    "LAY-07"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "margin under 10 %"
+   ],
+   "margin": -16.0,
+   "margin_rel_pct": -64.0,
+   "limit_role": "limit",
+   "finding": "LY2"
+  },
+  "ep_u40_via_count": {
+   "id": "ep_u40_via_count",
+   "worst": 4,
+   "limit": 0,
+   "corner": "U40 W25Q128JV: vias in the exposed pad",
+   "status": "Gap",
+   "unit": "vias",
+   "answers": [
+    "LAY-07"
+   ],
+   "method": "calculated",
+   "needs_depth": true,
+   "flags": [
+    "the limit is zero: a margin in percent has no meaning (use a dB unit or a non-zero reference)"
+   ],
+   "margin": -4.0,
+   "limit_role": "limit",
+   "finding": "LY2"
+  },
+  "ep_differs": {
+   "id": "ep_differs",
+   "typ": 23,
+   "corner": "land-pattern dimensions more than the tolerance from the datasheet's",
+   "status": "Information",
+   "unit": "items",
+   "answers": [
+    "LAY-07"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "ep_met": {
+   "id": "ep_met",
+   "typ": 51,
+   "n_meets": 40,
+   "n_no_limit": 11,
+   "corner": "items inside the tolerance, or with no datasheet value",
+   "status": "Information",
+   "unit": "items",
+   "answers": [
+    "LAY-07"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "sw_u17": {
+   "id": "sw_u17",
+   "typ": 58.1,
+   "reach_mm": 10.5,
+   "vias": 0,
+   "nearest_rf_mm": 52.7,
+   "nearest_if_mm": 41.9,
+   "status": "Information",
+   "unit": "mm2",
+   "answers": [
+    "LAY-08"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "sw_u18": {
+   "id": "sw_u18",
+   "typ": 58.4,
+   "reach_mm": 10.4,
+   "vias": 0,
+   "nearest_rf_mm": 37.0,
+   "nearest_if_mm": 32.5,
+   "status": "Information",
+   "unit": "mm2",
+   "answers": [
+    "LAY-08"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "sw_u19": {
+   "id": "sw_u19",
+   "typ": 59.8,
+   "reach_mm": 10.5,
+   "vias": 0,
+   "nearest_rf_mm": 21.9,
+   "nearest_if_mm": 27.0,
+   "status": "Information",
+   "unit": "mm2",
+   "answers": [
+    "LAY-08"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "sw_to_rf": {
+   "id": "sw_to_rf",
+   "typ": 21.9,
+   "ref": "U19",
+   "net": "Net-(U10-RFOUT)",
+   "status": "Information",
+   "unit": "mm",
+   "answers": [
+    "LAY-08"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "sw_to_if": {
+   "id": "sw_to_if",
+   "typ": 27.0,
+   "ref": "U19",
+   "net": "Net-(U8-AINA+)",
+   "status": "Information",
+   "unit": "mm",
+   "answers": [
+    "LAY-08"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "ground_rf": {
+   "id": "ground_rf",
+   "typ": 8.63,
+   "worst": 0.0,
+   "nets": 35,
+   "nets_with_break": 4,
+   "breaks": 8,
+   "explained": 8,
+   "partial_mm": 0.1,
+   "status": "Information",
+   "unit": "mm",
+   "answers": [
+    "LAY-08"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "ground_if": {
+   "id": "ground_if",
+   "typ": 17.75,
+   "worst": 0.0,
+   "nets": 32,
+   "nets_with_break": 14,
+   "breaks": 57,
+   "explained": 57,
+   "partial_mm": 3.15,
+   "status": "Information",
+   "unit": "mm",
+   "answers": [
+    "LAY-08"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "rx_match": {
+   "id": "rx_match",
+   "typ": 0.128,
+   "delta_length_mm": 0.0053,
+   "delta_delay_ps": 0.061,
+   "aoa_error_deg": 0.041,
+   "rx1_length_mm": 27.159,
+   "rx2_length_mm": 27.153,
+   "corner": "copper length of the RX1 chain against RX2, from the SMA to the mixer legs; in-part delays not counted",
+   "status": "Information",
+   "unit": "deg",
+   "answers": [
+    "LAY-09"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  },
+  "connector_pitch": {
+   "id": "connector_pitch",
+   "typ": 13.33,
+   "worst": 13.33,
+   "corner": "RX1 to RX2 pitch (0.258 wavelengths at 5.8 GHz)",
+   "copper_gap_mm": 6.73,
+   "body_gap_mm": 6.98,
+   "status": "Information",
+   "unit": "mm",
+   "answers": [
+    "LAY-09"
+   ],
+   "method": "calculated",
+   "needs_depth": false,
+   "flags": []
+  }
+ },
+ "tables": {
+  "no_geometry": [
+   {
+    "ref": "C300",
+    "reason": "no geometry yet: 1: board 'Net-(C300-Pad1)', netlist 'Net-(U12-RF-OUT)'",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "C308",
+    "reason": "no geometry yet: in the netlist, no footprint of this reference on the board",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "C309",
+    "reason": "no geometry yet: in the netlist, no footprint of this reference on the board",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "C95",
+    "reason": "no geometry yet: 1: board 'Net-(U21-BYPASS)', netlist 'Net-(U21-NR{slash}SS)'",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "L5",
+    "reason": "no geometry yet: board has 'SRR6040A', netlist wants 'APS0650'",
+    "affects": "LAY-08 (switch node of U17: inductor footprint differs)"
+   },
+   {
+    "ref": "L6",
+    "reason": "no geometry yet: board has 'SRR6040A', netlist wants 'APS0650'",
+    "affects": "LAY-08 (switch node of U18)"
+   },
+   {
+    "ref": "L7",
+    "reason": "no geometry yet: board has 'SRR6040A', netlist wants 'APS0650'",
+    "affects": "LAY-08 (switch node of U19)"
+   },
+   {
+    "ref": "R11",
+    "reason": "no geometry yet: 1: board 'Net-(R11-Pad1)', netlist 'Net-(U12-RF-IN)'",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "R306",
+    "reason": "no geometry yet: in the netlist, no footprint of this reference on the board",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "R307",
+    "reason": "no geometry yet: in the netlist, no footprint of this reference on the board",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "R308",
+    "reason": "no geometry yet: in the netlist, no footprint of this reference on the board",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "SW1",
+    "reason": "no geometry yet: board has 'EVP-AWBA2A', netlist wants 'SW_SPST_B3U-1000P'",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "SW2",
+    "reason": "no geometry yet: board has 'EVP-AWBA2A', netlist wants 'SW_SPST_B3U-1000P'",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "U12",
+    "reason": "no geometry yet: board has 'PAT1220', netlist wants 'MC1630'",
+    "affects": "LAY-02 (nets Net-(C300-Pad1), Net-(R11-Pad1), Net-(R11-Pad2) end at its pads), LAY-06"
+   },
+   {
+    "ref": "U21",
+    "reason": "no geometry yet: board has 'SOT-23-5', netlist wants 'HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm_ThermalVias'",
+    "affects": "LAY-04 (the 12 V path ends at its SOT-23-5 pads, not at the TPS7A4901's), LAY-06"
+   },
+   {
+    "ref": "U23",
+    "reason": "no geometry yet: 6: board '/3V8', netlist 'Net-(U23-EN)'",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "U50",
+    "reason": "no geometry yet: in the netlist, no footprint of this reference on the board",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   },
+   {
+    "ref": "U51",
+    "reason": "no geometry yet: in the netlist, no footprint of this reference on the board",
+    "affects": "LAY-06 and any evaluation that needs its pads"
+   }
+  ],
+  "rf_nets": [
+   {
+    "net": "/LO",
+    "target": "50",
+    "jlc": "49.69 (41.78)",
+    "formula": "52.16 (43.91)",
+    "length": "29.60",
+    "loss": "0.795",
+    "phase": "343",
+    "status": "Gap"
+   },
+   {
+    "net": "/RF1",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "7.72",
+    "loss": "0.212",
+    "phase": "89",
+    "status": "Meets"
+   },
+   {
+    "net": "/RF2",
+    "target": "50",
+    "jlc": "49.71 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "7.72",
+    "loss": "0.212",
+    "phase": "89",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(C11-Pad1)",
+    "target": "50",
+    "jlc": "49.72 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.89",
+    "loss": "0.052",
+    "phase": "22",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(C300-Pad1)",
+    "target": "50",
+    "jlc": "49.75 (49.75)",
+    "formula": "52.17 (52.17)",
+    "length": "0.89",
+    "loss": "0.024",
+    "phase": "10",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R11-Pad1)",
+    "target": "50",
+    "jlc": "49.75 (49.75)",
+    "formula": "52.17 (52.17)",
+    "length": "0.91",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R11-Pad2)",
+    "target": "50",
+    "jlc": "49.76 (49.76)",
+    "formula": "52.17 (52.17)",
+    "length": "1.38",
+    "loss": "0.038",
+    "phase": "16",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R17-Pad2)",
+    "target": "50",
+    "jlc": "49.74 (49.74)",
+    "formula": "52.17 (52.17)",
+    "length": "0.71",
+    "loss": "0.019",
+    "phase": "8",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U1-RFINA)",
+    "target": "50",
+    "jlc": "49.75 (49.73)",
+    "formula": "52.17 (52.17)",
+    "length": "1.30",
+    "loss": "0.036",
+    "phase": "15",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U1-RFINB)",
+    "target": "50",
+    "jlc": "46.54 (46.42)",
+    "formula": "54.36 (54.54)",
+    "length": "1.53",
+    "loss": "0.038",
+    "phase": "18",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U10-RFOUT)",
+    "target": "50",
+    "jlc": "49.74 (49.74)",
+    "formula": "52.17 (52.17)",
+    "length": "0.91",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U11-RF_IN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "5.72",
+    "loss": "0.135",
+    "phase": "67",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U11-RF_OUT)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "1.14",
+    "loss": "0.031",
+    "phase": "13",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U13-RFIN)",
+    "target": "50",
+    "jlc": "49.55 (49.55)",
+    "formula": "52.17 (52.17)",
+    "length": "1.23",
+    "loss": "0.034",
+    "phase": "14",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U13-RFOUT)",
+    "target": "50",
+    "jlc": "49.62 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "2.41",
+    "loss": "0.066",
+    "phase": "28",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U14-RFIN)",
+    "target": "50",
+    "jlc": "49.71 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.13",
+    "loss": "0.031",
+    "phase": "13",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U14-RFOUT)",
+    "target": "50",
+    "jlc": "49.83 (49.74)",
+    "formula": "52.29 (52.34)",
+    "length": "1.95",
+    "loss": "0.054",
+    "phase": "23",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U15-Pad1)",
+    "target": "50",
+    "jlc": "49.74 (49.73)",
+    "formula": "52.17 (52.17)",
+    "length": "3.06",
+    "loss": "0.062",
+    "phase": "36",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U16-RF_IN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "5.75",
+    "loss": "0.136",
+    "phase": "67",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U16-RF_OUT)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "0.92",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U26-OUTN)",
+    "target": "25",
+    "jlc": "29.36 (29.42)",
+    "formula": "30.66 (31.42)",
+    "length": "1.94",
+    "loss": "0.049",
+    "phase": "24",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U26-OUTP)",
+    "target": "25",
+    "jlc": "29.41 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.59",
+    "loss": "0.042",
+    "phase": "20",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U27-OUTN)",
+    "target": "25",
+    "jlc": "29.42 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.48",
+    "loss": "0.039",
+    "phase": "18",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U27-OUTP)",
+    "target": "25",
+    "jlc": "29.38 (29.39)",
+    "formula": "30.58 (30.58)",
+    "length": "1.82",
+    "loss": "0.046",
+    "phase": "22",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U28-OUTN)",
+    "target": "25",
+    "jlc": "29.41 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.80",
+    "loss": "0.048",
+    "phase": "22",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U28-OUTP)",
+    "target": "25",
+    "jlc": "29.38 (29.40)",
+    "formula": "30.58 (30.58)",
+    "length": "1.77",
+    "loss": "0.044",
+    "phase": "22",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-LOIN)",
+    "target": "25",
+    "jlc": "29.34 (29.42)",
+    "formula": "30.62 (31.41)",
+    "length": "2.19",
+    "loss": "0.057",
+    "phase": "27",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-LOIP)",
+    "target": "25",
+    "jlc": "29.33 (29.38)",
+    "formula": "30.62 (31.33)",
+    "length": "2.14",
+    "loss": "0.056",
+    "phase": "26",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF1+)",
+    "target": "25",
+    "jlc": "29.31 (29.40)",
+    "formula": "30.61 (31.46)",
+    "length": "4.67",
+    "loss": "0.126",
+    "phase": "58",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF1-)",
+    "target": "25",
+    "jlc": "29.32 (29.42)",
+    "formula": "30.60 (31.47)",
+    "length": "4.61",
+    "loss": "0.123",
+    "phase": "57",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF2+)",
+    "target": "25",
+    "jlc": "29.43 (31.86)",
+    "formula": "30.78 (35.34)",
+    "length": "4.34",
+    "loss": "0.115",
+    "phase": "53",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF2-)",
+    "target": "25",
+    "jlc": "29.40 (31.84)",
+    "formula": "30.65 (34.21)",
+    "length": "4.62",
+    "loss": "0.122",
+    "phase": "57",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U3-Pad2)",
+    "target": "50",
+    "jlc": "49.71 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.08",
+    "loss": "0.030",
+    "phase": "13",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U9-RFIN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "1.25",
+    "loss": "0.034",
+    "phase": "14",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U9-RFOUT)",
+    "target": "50",
+    "jlc": "49.57 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "2.50",
+    "loss": "0.069",
+    "phase": "29",
+    "status": "Meets"
+   }
+  ],
+  "rf_nets_ports": [
+   {
+    "net": "/LO",
+    "target": "50",
+    "jlc": "49.69 (41.78)",
+    "formula": "52.16 (43.91)",
+    "length": "29.60",
+    "loss": "0.795",
+    "phase": "343",
+    "status": "Gap"
+   },
+   {
+    "net": "/RF1",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "7.72",
+    "loss": "0.212",
+    "phase": "89",
+    "status": "Meets"
+   },
+   {
+    "net": "/RF2",
+    "target": "50",
+    "jlc": "49.71 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "7.72",
+    "loss": "0.212",
+    "phase": "89",
+    "status": "Meets"
+   }
+  ],
+  "rf_nets_balun": [
+   {
+    "net": "Net-(U26-OUTN)",
+    "target": "25",
+    "jlc": "29.36 (29.42)",
+    "formula": "30.66 (31.42)",
+    "length": "1.94",
+    "loss": "0.049",
+    "phase": "24",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U26-OUTP)",
+    "target": "25",
+    "jlc": "29.41 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.59",
+    "loss": "0.042",
+    "phase": "20",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U27-OUTN)",
+    "target": "25",
+    "jlc": "29.42 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.48",
+    "loss": "0.039",
+    "phase": "18",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U27-OUTP)",
+    "target": "25",
+    "jlc": "29.38 (29.39)",
+    "formula": "30.58 (30.58)",
+    "length": "1.82",
+    "loss": "0.046",
+    "phase": "22",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U28-OUTN)",
+    "target": "25",
+    "jlc": "29.41 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.80",
+    "loss": "0.048",
+    "phase": "22",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U28-OUTP)",
+    "target": "25",
+    "jlc": "29.38 (29.40)",
+    "formula": "30.58 (30.58)",
+    "length": "1.77",
+    "loss": "0.044",
+    "phase": "22",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-LOIN)",
+    "target": "25",
+    "jlc": "29.34 (29.42)",
+    "formula": "30.62 (31.41)",
+    "length": "2.19",
+    "loss": "0.057",
+    "phase": "27",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-LOIP)",
+    "target": "25",
+    "jlc": "29.33 (29.38)",
+    "formula": "30.62 (31.33)",
+    "length": "2.14",
+    "loss": "0.056",
+    "phase": "26",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF1+)",
+    "target": "25",
+    "jlc": "29.31 (29.40)",
+    "formula": "30.61 (31.46)",
+    "length": "4.67",
+    "loss": "0.126",
+    "phase": "58",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF1-)",
+    "target": "25",
+    "jlc": "29.32 (29.42)",
+    "formula": "30.60 (31.47)",
+    "length": "4.61",
+    "loss": "0.123",
+    "phase": "57",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF2+)",
+    "target": "25",
+    "jlc": "29.43 (31.86)",
+    "formula": "30.78 (35.34)",
+    "length": "4.34",
+    "loss": "0.115",
+    "phase": "53",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF2-)",
+    "target": "25",
+    "jlc": "29.40 (31.84)",
+    "formula": "30.65 (34.21)",
+    "length": "4.62",
+    "loss": "0.122",
+    "phase": "57",
+    "status": "Gap"
+   }
+  ],
+  "rf_nets_chain": [
+   {
+    "net": "Net-(C11-Pad1)",
+    "target": "50",
+    "jlc": "49.72 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.89",
+    "loss": "0.052",
+    "phase": "22",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(C300-Pad1)",
+    "target": "50",
+    "jlc": "49.75 (49.75)",
+    "formula": "52.17 (52.17)",
+    "length": "0.89",
+    "loss": "0.024",
+    "phase": "10",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R11-Pad1)",
+    "target": "50",
+    "jlc": "49.75 (49.75)",
+    "formula": "52.17 (52.17)",
+    "length": "0.91",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R11-Pad2)",
+    "target": "50",
+    "jlc": "49.76 (49.76)",
+    "formula": "52.17 (52.17)",
+    "length": "1.38",
+    "loss": "0.038",
+    "phase": "16",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R17-Pad2)",
+    "target": "50",
+    "jlc": "49.74 (49.74)",
+    "formula": "52.17 (52.17)",
+    "length": "0.71",
+    "loss": "0.019",
+    "phase": "8",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U1-RFINA)",
+    "target": "50",
+    "jlc": "49.75 (49.73)",
+    "formula": "52.17 (52.17)",
+    "length": "1.30",
+    "loss": "0.036",
+    "phase": "15",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U1-RFINB)",
+    "target": "50",
+    "jlc": "46.54 (46.42)",
+    "formula": "54.36 (54.54)",
+    "length": "1.53",
+    "loss": "0.038",
+    "phase": "18",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U10-RFOUT)",
+    "target": "50",
+    "jlc": "49.74 (49.74)",
+    "formula": "52.17 (52.17)",
+    "length": "0.91",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U11-RF_IN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "5.72",
+    "loss": "0.135",
+    "phase": "67",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U11-RF_OUT)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "1.14",
+    "loss": "0.031",
+    "phase": "13",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U13-RFIN)",
+    "target": "50",
+    "jlc": "49.55 (49.55)",
+    "formula": "52.17 (52.17)",
+    "length": "1.23",
+    "loss": "0.034",
+    "phase": "14",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U13-RFOUT)",
+    "target": "50",
+    "jlc": "49.62 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "2.41",
+    "loss": "0.066",
+    "phase": "28",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U14-RFIN)",
+    "target": "50",
+    "jlc": "49.71 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.13",
+    "loss": "0.031",
+    "phase": "13",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U14-RFOUT)",
+    "target": "50",
+    "jlc": "49.83 (49.74)",
+    "formula": "52.29 (52.34)",
+    "length": "1.95",
+    "loss": "0.054",
+    "phase": "23",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U15-Pad1)",
+    "target": "50",
+    "jlc": "49.74 (49.73)",
+    "formula": "52.17 (52.17)",
+    "length": "3.06",
+    "loss": "0.062",
+    "phase": "36",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U16-RF_IN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "5.75",
+    "loss": "0.136",
+    "phase": "67",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U16-RF_OUT)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "0.92",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U3-Pad2)",
+    "target": "50",
+    "jlc": "49.71 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.08",
+    "loss": "0.030",
+    "phase": "13",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U9-RFIN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "1.25",
+    "loss": "0.034",
+    "phase": "14",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U9-RFOUT)",
+    "target": "50",
+    "jlc": "49.57 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "2.50",
+    "loss": "0.069",
+    "phase": "29",
+    "status": "Meets"
+   }
+  ],
+  "rf_nets_balun_a": [
+   {
+    "net": "Net-(U26-OUTN)",
+    "target": "25",
+    "jlc": "29.36 (29.42)",
+    "formula": "30.66 (31.42)",
+    "length": "1.94",
+    "loss": "0.049",
+    "phase": "24",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U26-OUTP)",
+    "target": "25",
+    "jlc": "29.41 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.59",
+    "loss": "0.042",
+    "phase": "20",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U27-OUTN)",
+    "target": "25",
+    "jlc": "29.42 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.48",
+    "loss": "0.039",
+    "phase": "18",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U27-OUTP)",
+    "target": "25",
+    "jlc": "29.38 (29.39)",
+    "formula": "30.58 (30.58)",
+    "length": "1.82",
+    "loss": "0.046",
+    "phase": "22",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U28-OUTN)",
+    "target": "25",
+    "jlc": "29.41 (29.42)",
+    "formula": "30.58 (30.58)",
+    "length": "1.80",
+    "loss": "0.048",
+    "phase": "22",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U28-OUTP)",
+    "target": "25",
+    "jlc": "29.38 (29.40)",
+    "formula": "30.58 (30.58)",
+    "length": "1.77",
+    "loss": "0.044",
+    "phase": "22",
+    "status": "Gap"
+   }
+  ],
+  "rf_nets_balun_b": [
+   {
+    "net": "Net-(U29-LOIN)",
+    "target": "25",
+    "jlc": "29.34 (29.42)",
+    "formula": "30.62 (31.41)",
+    "length": "2.19",
+    "loss": "0.057",
+    "phase": "27",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-LOIP)",
+    "target": "25",
+    "jlc": "29.33 (29.38)",
+    "formula": "30.62 (31.33)",
+    "length": "2.14",
+    "loss": "0.056",
+    "phase": "26",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF1+)",
+    "target": "25",
+    "jlc": "29.31 (29.40)",
+    "formula": "30.61 (31.46)",
+    "length": "4.67",
+    "loss": "0.126",
+    "phase": "58",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF1-)",
+    "target": "25",
+    "jlc": "29.32 (29.42)",
+    "formula": "30.60 (31.47)",
+    "length": "4.61",
+    "loss": "0.123",
+    "phase": "57",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF2+)",
+    "target": "25",
+    "jlc": "29.43 (31.86)",
+    "formula": "30.78 (35.34)",
+    "length": "4.34",
+    "loss": "0.115",
+    "phase": "53",
+    "status": "Gap"
+   },
+   {
+    "net": "Net-(U29-RF2-)",
+    "target": "25",
+    "jlc": "29.40 (31.84)",
+    "formula": "30.65 (34.21)",
+    "length": "4.62",
+    "loss": "0.122",
+    "phase": "57",
+    "status": "Gap"
+   }
+  ],
+  "rf_nets_chain_a": [
+   {
+    "net": "Net-(C11-Pad1)",
+    "target": "50",
+    "jlc": "49.72 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.89",
+    "loss": "0.052",
+    "phase": "22",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(C300-Pad1)",
+    "target": "50",
+    "jlc": "49.75 (49.75)",
+    "formula": "52.17 (52.17)",
+    "length": "0.89",
+    "loss": "0.024",
+    "phase": "10",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R11-Pad1)",
+    "target": "50",
+    "jlc": "49.75 (49.75)",
+    "formula": "52.17 (52.17)",
+    "length": "0.91",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R11-Pad2)",
+    "target": "50",
+    "jlc": "49.76 (49.76)",
+    "formula": "52.17 (52.17)",
+    "length": "1.38",
+    "loss": "0.038",
+    "phase": "16",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(R17-Pad2)",
+    "target": "50",
+    "jlc": "49.74 (49.74)",
+    "formula": "52.17 (52.17)",
+    "length": "0.71",
+    "loss": "0.019",
+    "phase": "8",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U1-RFINA)",
+    "target": "50",
+    "jlc": "49.75 (49.73)",
+    "formula": "52.17 (52.17)",
+    "length": "1.30",
+    "loss": "0.036",
+    "phase": "15",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U1-RFINB)",
+    "target": "50",
+    "jlc": "46.54 (46.42)",
+    "formula": "54.36 (54.54)",
+    "length": "1.53",
+    "loss": "0.038",
+    "phase": "18",
+    "status": "Meets"
+   }
+  ],
+  "rf_nets_chain_b": [
+   {
+    "net": "Net-(U10-RFOUT)",
+    "target": "50",
+    "jlc": "49.74 (49.74)",
+    "formula": "52.17 (52.17)",
+    "length": "0.91",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U11-RF_IN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "5.72",
+    "loss": "0.135",
+    "phase": "67",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U11-RF_OUT)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "1.14",
+    "loss": "0.031",
+    "phase": "13",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U13-RFIN)",
+    "target": "50",
+    "jlc": "49.55 (49.55)",
+    "formula": "52.17 (52.17)",
+    "length": "1.23",
+    "loss": "0.034",
+    "phase": "14",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U13-RFOUT)",
+    "target": "50",
+    "jlc": "49.62 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "2.41",
+    "loss": "0.066",
+    "phase": "28",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U14-RFIN)",
+    "target": "50",
+    "jlc": "49.71 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.13",
+    "loss": "0.031",
+    "phase": "13",
+    "status": "Meets"
+   }
+  ],
+  "rf_nets_chain_c": [
+   {
+    "net": "Net-(U14-RFOUT)",
+    "target": "50",
+    "jlc": "49.83 (49.74)",
+    "formula": "52.29 (52.34)",
+    "length": "1.95",
+    "loss": "0.054",
+    "phase": "23",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U15-Pad1)",
+    "target": "50",
+    "jlc": "49.74 (49.73)",
+    "formula": "52.17 (52.17)",
+    "length": "3.06",
+    "loss": "0.062",
+    "phase": "36",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U16-RF_IN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "5.75",
+    "loss": "0.136",
+    "phase": "67",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U16-RF_OUT)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "0.92",
+    "loss": "0.025",
+    "phase": "11",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U3-Pad2)",
+    "target": "50",
+    "jlc": "49.71 (49.71)",
+    "formula": "52.17 (52.17)",
+    "length": "1.08",
+    "loss": "0.030",
+    "phase": "13",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U9-RFIN)",
+    "target": "50",
+    "jlc": "49.53 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "1.25",
+    "loss": "0.034",
+    "phase": "14",
+    "status": "Meets"
+   },
+   {
+    "net": "Net-(U9-RFOUT)",
+    "target": "50",
+    "jlc": "49.57 (49.53)",
+    "formula": "52.17 (52.17)",
+    "length": "2.50",
+    "loss": "0.069",
+    "phase": "29",
+    "status": "Meets"
+   }
+  ],
+  "rf_uncertain": [
+   {
+    "net": "/LO",
+    "track": "2189",
+    "length": "0.15",
+    "mask": "open",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2189",
+    "length": "0.27",
+    "mask": "pad",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2190",
+    "length": "0.01",
+    "mask": "pad",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2191",
+    "length": "0.15",
+    "mask": "open",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2191",
+    "length": "0.27",
+    "mask": "pad",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2192",
+    "length": "0.10",
+    "mask": "open",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2192",
+    "length": "0.28",
+    "mask": "pad",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2196",
+    "length": "0.07",
+    "mask": "open",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2196",
+    "length": "0.26",
+    "mask": "pad",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2199",
+    "length": "0.01",
+    "mask": "pad",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2203",
+    "length": "0.10",
+    "mask": "open",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "/LO",
+    "track": "2204",
+    "length": "0.05",
+    "mask": "open",
+    "reference": "none",
+    "why": "no filled copper under the track on any layer below; reference not certain: reference is absent, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U1-RFINB)",
+    "track": "781",
+    "length": "0.22",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U1-RFINB)",
+    "track": "782",
+    "length": "0.22",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U1-RFINB)",
+    "track": "782",
+    "length": "0.07",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U11-RF_IN)",
+    "track": "758",
+    "length": "2.07",
+    "mask": "pad",
+    "reference": "In4.Cu:GND",
+    "why": "reference not certain: reference is In4.Cu:GND, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U11-RF_IN)",
+    "track": "758",
+    "length": "0.20",
+    "mask": "open",
+    "reference": "In4.Cu:GND",
+    "why": "reference not certain: reference is In4.Cu:GND, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U15-Pad1)",
+    "track": "1",
+    "length": "2.05",
+    "mask": "pad",
+    "reference": "In4.Cu:GND",
+    "why": "reference not certain: reference is In4.Cu:GND, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U15-Pad1)",
+    "track": "4",
+    "length": "0.02",
+    "mask": "pad",
+    "reference": "In4.Cu:GND",
+    "why": "reference not certain: reference is In4.Cu:GND, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U15-Pad1)",
+    "track": "4",
+    "length": "0.22",
+    "mask": "open",
+    "reference": "In4.Cu:GND",
+    "why": "reference not certain: reference is In4.Cu:GND, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U15-Pad1)",
+    "track": "4",
+    "length": "0.12",
+    "mask": "open",
+    "reference": "In1.Cu:GND",
+    "why": "reference not certain: adjacent plane fill ends within one dielectric height of the track edge"
+   },
+   {
+    "net": "Net-(U16-RF_IN)",
+    "track": "748",
+    "length": "0.20",
+    "mask": "open",
+    "reference": "In4.Cu:GND",
+    "why": "reference not certain: reference is In4.Cu:GND, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U16-RF_IN)",
+    "track": "748",
+    "length": "2.02",
+    "mask": "pad",
+    "reference": "In4.Cu:GND",
+    "why": "reference not certain: reference is In4.Cu:GND, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U16-RF_IN)",
+    "track": "749",
+    "length": "0.05",
+    "mask": "pad",
+    "reference": "In4.Cu:GND",
+    "why": "reference not certain: reference is In4.Cu:GND, not the adjacent GND plane; reference is not the adjacent plane: JLC's correction is applied outside its rows"
+   },
+   {
+    "net": "Net-(U26-OUTN)",
+    "track": "3004",
+    "length": "0.05",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-LOIN)",
+    "track": "3005",
+    "length": "0.07",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-LOIP)",
+    "track": "2999",
+    "length": "0.07",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-RF1+)",
+    "track": "3044",
+    "length": "0.12",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-RF1-)",
+    "track": "3037",
+    "length": "0.20",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-RF2+)",
+    "track": "3024",
+    "length": "0.00",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-RF2+)",
+    "track": "3027",
+    "length": "0.22",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-RF2-)",
+    "track": "3014",
+    "length": "0.07",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-RF2-)",
+    "track": "3018",
+    "length": "0.02",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   },
+   {
+    "net": "Net-(U29-RF2-)",
+    "track": "3019",
+    "length": "0.00",
+    "mask": "uncertain",
+    "reference": "In1.Cu:GND",
+    "why": "mask state not certain: an opening edge lies within 0.09 mm of the track edge"
+   }
+  ],
+  "stackup": [
+   {
+    "board": "F.Cu",
+    "jlc": "L1",
+    "board_mm": "0.0432",
+    "jlc_mm": "0.0350",
+    "board_er": "-",
+    "jlc_er": "-",
+    "differs": "yes"
+   },
+   {
+    "board": "dielectric 1",
+    "jlc": "prepreg_L1_L2",
+    "board_mm": "0.1107",
+    "jlc_mm": "0.0994",
+    "board_er": "4.5",
+    "jlc_er": "4.10",
+    "differs": "yes"
+   },
+   {
+    "board": "In1.Cu",
+    "jlc": "L2",
+    "board_mm": "0.0175",
+    "jlc_mm": "0.0152",
+    "board_er": "-",
+    "jlc_er": "-",
+    "differs": "yes"
+   },
+   {
+    "board": "dielectric 2",
+    "jlc": "core_L2_L3",
+    "board_mm": "0.1016",
+    "jlc_mm": "0.5500",
+    "board_er": "4.5",
+    "jlc_er": "4.60",
+    "differs": "yes"
+   },
+   {
+    "board": "In2.Cu",
+    "jlc": "L3",
+    "board_mm": "0.0175",
+    "jlc_mm": "0.0152",
+    "board_er": "-",
+    "jlc_er": "-",
+    "differs": "yes"
+   },
+   {
+    "board": "dielectric 3",
+    "jlc": "prepreg_L3_L4",
+    "board_mm": "0.9256",
+    "jlc_mm": "0.1088",
+    "board_er": "4.5",
+    "jlc_er": "4.16",
+    "differs": "yes"
+   },
+   {
+    "board": "In3.Cu",
+    "jlc": "L4",
+    "board_mm": "0.0175",
+    "jlc_mm": "0.0152",
+    "board_er": "-",
+    "jlc_er": "-",
+    "differs": "yes"
+   },
+   {
+    "board": "dielectric 4",
+    "jlc": "core_L4_L5",
+    "board_mm": "0.1016",
+    "jlc_mm": "0.5500",
+    "board_er": "4.5",
+    "jlc_er": "4.60",
+    "differs": "yes"
+   },
+   {
+    "board": "In4.Cu",
+    "jlc": "L5",
+    "board_mm": "0.0175",
+    "jlc_mm": "0.0152",
+    "board_er": "-",
+    "jlc_er": "-",
+    "differs": "yes"
+   },
+   {
+    "board": "dielectric 5",
+    "jlc": "prepreg_L5_L6",
+    "board_mm": "0.1107",
+    "jlc_mm": "0.0994",
+    "board_er": "4.5",
+    "jlc_er": "4.10",
+    "differs": "yes"
+   },
+   {
+    "board": "B.Cu",
+    "jlc": "L6",
+    "board_mm": "0.0432",
+    "jlc_mm": "0.0350",
+    "board_er": "-",
+    "jlc_er": "-",
+    "differs": "yes"
+   }
+  ],
+  "stackup_impact": [
+   {
+    "width": "0.169",
+    "board_file": "53.16",
+    "jlc": "52.34",
+    "delta": "0.82"
+   },
+   {
+    "width": "0.170",
+    "board_file": "53.00",
+    "jlc": "52.17",
+    "delta": "0.82"
+   },
+   {
+    "width": "0.230",
+    "board_file": "44.87",
+    "jlc": "43.91",
+    "delta": "0.96"
+   },
+   {
+    "width": "0.340",
+    "board_file": "35.23",
+    "jlc": "34.21",
+    "delta": "1.02"
+   },
+   {
+    "width": "0.400",
+    "board_file": "31.58",
+    "jlc": "30.58",
+    "delta": "1.00"
+   }
+  ],
+  "calibration": [
+   {
+    "kind": "microstrip",
+    "mask": "mask",
+    "gap": "-",
+    "jlc_ohm": "50.00",
+    "jlc_w": "0.1509",
+    "model_w": "0.1500",
+    "dz": "-0.14"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "mask",
+    "gap": "-",
+    "jlc_ohm": "48.00",
+    "jlc_w": "0.1638",
+    "model_w": "0.1630",
+    "dz": "-0.12"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "mask",
+    "gap": "-",
+    "jlc_ohm": "47.00",
+    "jlc_w": "0.1684",
+    "model_w": "0.1700",
+    "dz": "0.22"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "mask",
+    "gap": "-",
+    "jlc_ohm": "46.00",
+    "jlc_w": "0.1770",
+    "model_w": "0.1773",
+    "dz": "0.04"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "mask",
+    "gap": "-",
+    "jlc_ohm": "30.00",
+    "jlc_w": "0.3729",
+    "model_w": "0.3749",
+    "dz": "0.10"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "mask",
+    "gap": "-",
+    "jlc_ohm": "29.00",
+    "jlc_w": "0.4011",
+    "model_w": "0.3958",
+    "dz": "-0.24"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "mask",
+    "gap": "-",
+    "jlc_ohm": "28.00",
+    "jlc_w": "0.4153",
+    "model_w": "0.4185",
+    "dz": "0.14"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "56.00",
+    "jlc_w": "0.1349",
+    "model_w": "0.1349",
+    "dz": "0.01"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "54.00",
+    "jlc_w": "0.1455",
+    "model_w": "0.1452",
+    "dz": "-0.06"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "52.00",
+    "jlc_w": "0.1565",
+    "model_w": "0.1563",
+    "dz": "-0.03"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "50.00",
+    "jlc_w": "0.1707",
+    "model_w": "0.1685",
+    "dz": "-0.35"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "36.00",
+    "jlc_w": "0.2916",
+    "model_w": "0.2952",
+    "dz": "0.28"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "34.00",
+    "jlc_w": "0.3203",
+    "model_w": "0.3225",
+    "dz": "0.15"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "33.00",
+    "jlc_w": "0.3345",
+    "model_w": "0.3375",
+    "dz": "0.20"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "32.00",
+    "jlc_w": "0.3487",
+    "model_w": "0.3535",
+    "dz": "0.29"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "31.00",
+    "jlc_w": "0.3772",
+    "model_w": "0.3706",
+    "dz": "-0.37"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "30.00",
+    "jlc_w": "0.3914",
+    "model_w": "0.3889",
+    "dz": "-0.13"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "29.00",
+    "jlc_w": "0.4056",
+    "model_w": "0.4085",
+    "dz": "0.14"
+   },
+   {
+    "kind": "microstrip",
+    "mask": "bare",
+    "gap": "-",
+    "jlc_ohm": "28.00",
+    "jlc_w": "0.4341",
+    "model_w": "0.4296",
+    "dz": "-0.20"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "mask",
+    "gap": "0.20",
+    "jlc_ohm": "50.00",
+    "jlc_w": "0.1420",
+    "model_w": "0.1433",
+    "dz": "0.21"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "mask",
+    "gap": "0.20",
+    "jlc_ohm": "48.00",
+    "jlc_w": "0.1565",
+    "model_w": "0.1559",
+    "dz": "-0.10"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "mask",
+    "gap": "0.20",
+    "jlc_ohm": "46.00",
+    "jlc_w": "0.1707",
+    "model_w": "0.1697",
+    "dz": "-0.13"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "mask",
+    "gap": "0.20",
+    "jlc_ohm": "44.00",
+    "jlc_w": "0.1849",
+    "model_w": "0.1851",
+    "dz": "0.02"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "52.00",
+    "jlc_w": "0.1529",
+    "model_w": "0.1523",
+    "dz": "-0.11"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "51.00",
+    "jlc_w": "0.1565",
+    "model_w": "0.1581",
+    "dz": "0.27"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "50.00",
+    "jlc_w": "0.1636",
+    "model_w": "0.1642",
+    "dz": "0.09"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "49.00",
+    "jlc_w": "0.1707",
+    "model_w": "0.1706",
+    "dz": "-0.02"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "48.00",
+    "jlc_w": "0.1778",
+    "model_w": "0.1772",
+    "dz": "-0.09"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "46.00",
+    "jlc_w": "0.1920",
+    "model_w": "0.1915",
+    "dz": "-0.07"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "31.00",
+    "jlc_w": "0.3630",
+    "model_w": "0.3632",
+    "dz": "0.01"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "30.00",
+    "jlc_w": "0.3772",
+    "model_w": "0.3812",
+    "dz": "0.22"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.20",
+    "jlc_ohm": "29.00",
+    "jlc_w": "0.4056",
+    "model_w": "0.4005",
+    "dz": "-0.25"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.15",
+    "jlc_ohm": "49.00",
+    "jlc_w": "0.1636",
+    "model_w": "0.1641",
+    "dz": "0.08"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.15",
+    "jlc_ohm": "48.00",
+    "jlc_w": "0.1707",
+    "model_w": "0.1706",
+    "dz": "-0.02"
+   },
+   {
+    "kind": "coplanar",
+    "mask": "bare",
+    "gap": "0.15",
+    "jlc_ohm": "47.00",
+    "jlc_w": "0.1778",
+    "model_w": "0.1774",
+    "dz": "-0.06"
+   }
+  ],
+  "em": [
+   {
+    "ref": "P1",
+    "kind": "launch",
+    "s11": "-22.9",
+    "s11w": "-22.9",
+    "s21": "0.053",
+    "ds11": "0.0064",
+    "ds21": "0.012",
+    "settled": "yes"
+   },
+   {
+    "ref": "P2",
+    "kind": "launch",
+    "s11": "-25.0",
+    "s11w": "-24.9",
+    "s21": "0.061",
+    "ds11": "0.0113",
+    "ds21": "0.013",
+    "settled": "yes"
+   },
+   {
+    "ref": "U15",
+    "kind": "launch",
+    "s11": "-23.7",
+    "s11w": "-23.6",
+    "s21": "0.055",
+    "ds11": "0.0109",
+    "ds21": "0.014",
+    "settled": "yes"
+   },
+   {
+    "ref": "F1",
+    "kind": "via",
+    "s11": "-16.6",
+    "s11w": "-16.5",
+    "s21": "-0.100",
+    "ds11": "0.0150",
+    "ds21": "0.018",
+    "settled": "yes"
+   },
+   {
+    "ref": "F2",
+    "kind": "via",
+    "s11": "-14.7",
+    "s11w": "-14.7",
+    "s21": "-0.153",
+    "ds11": "0.0058",
+    "ds21": "0.006",
+    "settled": "yes"
+   }
+  ],
+  "v12": [
+   {
+    "pair": "IN-U17",
+    "l": "0.461",
+    "range": "0.441 to 0.494",
+    "path": "14.7",
+    "per_mm": "0.0313",
+    "mesh": "4.4 %"
+   },
+   {
+    "pair": "U17-U18",
+    "l": "0.623",
+    "range": "0.618 to 0.657",
+    "path": "19.1",
+    "per_mm": "0.0327",
+    "mesh": "0.8 %"
+   },
+   {
+    "pair": "U18-U19",
+    "l": "0.612",
+    "range": "0.602 to 0.641",
+    "path": "17.9",
+    "per_mm": "0.0343",
+    "mesh": "1.6 %"
+   },
+   {
+    "pair": "U19-U21",
+    "l": "0.984",
+    "range": "0.980 to 1.022",
+    "path": "17.1",
+    "per_mm": "0.0576",
+    "mesh": "0.5 %"
+   },
+   {
+    "pair": "U17-U21",
+    "l": "1.379",
+    "range": "1.379 to 1.465",
+    "path": "48.3",
+    "per_mm": "0.0286",
+    "mesh": "1.0 %"
+   },
+   {
+    "pair": "U18-U21",
+    "l": "1.160",
+    "range": "1.160 to 1.221",
+    "path": "32.7",
+    "per_mm": "0.0355",
+    "mesh": "0.6 %"
+   },
+   {
+    "pair": "IN-U21",
+    "l": "1.420",
+    "range": "1.420 to 1.529",
+    "path": "60.0",
+    "per_mm": "0.0237",
+    "mesh": "0.2 %"
+   }
+  ],
+  "erc_drc_types": [
+   {
+    "check": "DRC",
+    "type": "clearance",
+    "count": "4",
+    "action": "per_error",
+    "reason": "Severity error. Judged on its own below (DRC-E1 to DRC-E4); all four are coupler Z1."
+   },
+   {
+    "check": "DRC",
+    "type": "isolated_copper",
+    "count": "6",
+    "action": "accept",
+    "reason": "Six items in three zones: the 12V zone on L6 near (102.8, 76.4), the 3V3A zone on L3 near (170.1, 77.5), the 5V6 zone on L3 near (136.4, 72.2). Each is a fill island with no connection to its net: floating copper on a power plane layer, no effect on the netlist. The 3V3A island lies in the RF area; whether a floating island there breaks the ground continuity under an RF line is LAY-08's question, not this one's."
+   },
+   {
+    "check": "DRC",
+    "type": "lib_footprint_issues",
+    "count": "199",
+    "action": "exclude",
+    "reason": "The footprint library names (Footprints, Housings_*) are not in this machine's library table; the footprints are embedded in the board file. Same cause as the ERC footprint_link_issues. Not a design fault."
+   },
+   {
+    "check": "DRC",
+    "type": "nonmirrored_text_on_back_layer",
+    "count": "1",
+    "action": "fix",
+    "reason": "The text \"DET\" on B.Silkscreen near (171.8, 71.0) is not mirrored, so it reads backwards seen from the back of the board. Cosmetic: set the text's mirror flag. The user's change; nothing here depends on it."
+   },
+   {
+    "check": "DRC",
+    "type": "solder_mask_bridge",
+    "count": "199",
+    "action": "accept",
+    "reason": "About 200 (the count jitters). All lie in the RF area, x 165 to 196 mm, y 74 to 101 mm, and every one is a mask aperture drawn as a F.Mask or B.Mask graphic along an RF line (the same openings LAY-02 reads as the mask state of each piece) touching copper of another net: the next track, the ground pour, a pad of C112, C109, U26, Z1 or the F1 pad. The openings are deliberate, so the copper is bare there and no aperture shorts anything. What remains is JLC's rule that mask openings keep 0.09 mm from neighbouring traces and a bridge of 0.10 mm: where the web is narrower the fab removes it, which bares the copper between. Not measured here; check it in JLC's order review. The effect on impedance is in LAY-02, both readings."
+   },
+   {
+    "check": "ERC",
+    "type": "endpoint_off_grid",
+    "count": "224",
+    "action": "accept",
+    "reason": "Wire or pin ends off the connection grid, about 224 of them, many as wire stubs a few hundredths of a mm long (left by upstream's migration from an older KiCad). They would matter only where a wire looks joined and is not; the board's netlist parity (0 issues) and 0 unconnected items in the DRC, and LAY-01's comparison of every part against the netlist, show the connectivity the board was built from is whole."
+   },
+   {
+    "check": "ERC",
+    "type": "footprint_link_issues",
+    "count": "351",
+    "action": "exclude",
+    "reason": "The footprint libraries named in the schematic (Footprints, Housings_DFN_QFN, Housings_QFP, TO_SOT_Packages_SMD) are not in this machine's library table. The footprints are embedded in the board file; LAY-01 compares each board footprint name with the netlist's. An environment setting, not a design fault."
+   },
+   {
+    "check": "ERC",
+    "type": "lib_symbol_issues",
+    "count": "547",
+    "action": "exclude",
+    "reason": "The symbol libraries the schematic names (the old fmcw3-rescue library, GND and others) are not in this machine's library table. The symbols are embedded in the schematic, which is what the netlist is built from. An environment setting, not a design fault; the Docker and native runs differ by a few of these."
+   },
+   {
+    "check": "ERC",
+    "type": "lib_symbol_mismatch",
+    "count": "34",
+    "action": "accept",
+    "reason": "The schematic's embedded copy of about 35 symbols differs from the library copy. The netlist comes from the schematic copy, so the board follows it. Updating from the library would change pin definitions without a design reason; do it symbol by symbol when that symbol is next edited. The pins of each mismatched symbol were not compared here."
+   },
+   {
+    "check": "ERC",
+    "type": "pin_to_pin",
+    "count": "2",
+    "action": "accept",
+    "reason": "U40 (W25Q128JV configuration flash) pins 3 and 7 (WP# / IO2 and HOLD# / IO3) are on /3V3D, which is U25's output (pin 2). Tying write-protect and hold high is the usual wiring for a flash used as a single or dual SPI device. It rules out quad-SPI configuration (IO2 and IO3 are not driven by the FPGA), so the bitstream's SPI bus width must be x1 or x2. Whether it is, is for firmware and bring-up, not decided here."
+   },
+   {
+    "check": "ERC",
+    "type": "power_pin_not_driven",
+    "count": "1",
+    "action": "per_error",
+    "reason": "Severity error. Judged on its own below (ERC-E1)."
+   }
+  ],
+  "erc_drc_errors": [
+   {
+    "id": "ERC-E1",
+    "type": "power_pin_not_driven",
+    "action": "fix",
+    "what": "Symbol #PWR01 Hidden pin 1 [GND, Power input, Line]",
+    "reason": "Pin 1 of the hidden GND power symbol #PWR01 (sheet /power/) is \"not driven by any Output Power pin\". The reason is general: none of the 11 schematic sheets holds a PWR_FLAG, and nothing in the schematic is a power output on GND, so the checker reports the GND net by one of its pins. The board is not affected (the ground net is a return, not a supply). Fix is one PWR_FLAG on GND, a schematic edit and the user's; with it the only ERC error goes. Until then it stays in the baseline."
+   },
+   {
+    "id": "DRC-E1",
+    "type": "clearance",
+    "action": "exclude",
+    "what": "Track [Net-(R17-Pad2)] on L1_SIG, length 0.6770 mm; Polygon [<no net>] of Z1 on L1_SIG",
+    "reason": "Track of net Net-(R17-Pad2) (0.68 mm, the port-4 stub) meets the net-less polygon 965c3299 of Z1 at (192.71, 75.17). The polygon is Z1's coupled line, drawn as copper in the footprint (x -4.40 to 4.17 mm, y -0.06 to 0.34 mm from the footprint origin) between pad 3 and port 4; the stub ends at its far end, so the contact is the line's own termination to R17 (49.9 ohm to GND). Distance 0 is the design. KiCad 10.0.5 reports it as clearance; the project file already holds this pair as a shorting_items exclusion, which no longer matches the type, so a clearance exclusion is still to be added in KiCad. Z1 as an RF part is brd-04's."
+   },
+   {
+    "id": "DRC-E2",
+    "type": "clearance",
+    "action": "exclude",
+    "what": "Pad 1 [Net-(U14-RFOUT)] of Z1 on L1_SIG; Polygon [<no net>] of Z1 on L1_SIG",
+    "reason": "Pad 1 of Z1 (net Net-(U14-RFOUT), the power amplifier output) (at 184.51, 74.60) overlaps the net-less polygon 9585d044 at its left end; the polygon is Z1's through line (x -4.07 to 3.85 mm, y -0.37 to -0.20 mm), which runs from pad 1 to pad 2. Overlap is how the footprint joins the pad to the line. Same exclusion remark as DRC-E1. One thing this does not settle and brd-04 should: the through line is DC-continuous from U14 RFOUT to the SMA pad (Net-(U15-Pad1) has no series part), so whether the TQP5525 output is DC-blocked inside is a datasheet question, not checked here."
+   },
+   {
+    "id": "DRC-E3",
+    "type": "clearance",
+    "action": "exclude",
+    "what": "Pad 2 [Net-(U15-Pad1)] of Z1 on L1_SIG; Polygon [<no net>] of Z1 on L1_SIG",
+    "reason": "Pad 2 of Z1 (net Net-(U15-Pad1), the SMA U15 centre pin) (at 192.51, 74.60) overlaps the right end of the same through-line polygon 9585d044. Same cause as DRC-E2: the pad is the through line's other end. It is the join of pad 2 to the line that carries the transmit signal to the connector."
+   },
+   {
+    "id": "DRC-E4",
+    "type": "clearance",
+    "action": "exclude",
+    "what": "Pad 3 [Net-(U3-Pad2)] of Z1 on L1_SIG; Polygon [<no net>] of Z1 on L1_SIG",
+    "reason": "Pad 3 of Z1 (net Net-(U3-Pad2), the coupled output to the PAT1220-6dB U3) overlaps the near end of the coupled-line polygon 965c3299 (x -4.40 mm from the footprint origin; pad 3 at -4.315 mm). Same cause as DRC-E1: the polygon is the coupled line and pad 3 is its port. The two lines, 9585d044 and 965c3299, are separate polygons, at least 0.139 mm apart in y (by the polygons' extents: -0.20 and -0.06 mm), so the coupler's ports are not shorted to each other."
+   }
+  ],
+  "jlc_rules": [
+   {
+    "rule": "Min. track width and spacing (1 oz) (clearance)",
+    "jlc": "0.090",
+    "project": "0.1016",
+    "verdict": "meets",
+    "mark": "published"
+   },
+   {
+    "rule": "Min. track width and spacing (1 oz) (track width)",
+    "jlc": "0.090",
+    "project": "0.1016",
+    "verdict": "meets",
+    "mark": "published"
+   },
+   {
+    "rule": "Pad to track clearance (1oz)",
+    "jlc": "0.100",
+    "project": "0.1016",
+    "verdict": "meets",
+    "mark": "published"
+   },
+   {
+    "rule": "SMD pad to pad clearance (different nets)",
+    "jlc": "0.150",
+    "project": "0.1016",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Via note 3 (cost)",
+    "jlc": "0.450",
+    "project": "0.4064",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Min. Via hole size/diameter",
+    "jlc": "0.150",
+    "project": "0.2032",
+    "verdict": "meets",
+    "mark": "published"
+   },
+   {
+    "rule": "PTH annular ring",
+    "jlc": "0.150",
+    "project": "0.1016",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Via hole to Track",
+    "jlc": "0.200",
+    "project": "0.1500",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "PTH to Track",
+    "jlc": "0.280",
+    "project": "0.1500",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Inner layer via hole to copper clearance",
+    "jlc": "0.200",
+    "project": "0.1500",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Inner layer PTH pad hole to copper clearance",
+    "jlc": "0.300",
+    "project": "0.1500",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Via Hole-to-Hole Spacing",
+    "jlc": "0.200",
+    "project": "0.2500",
+    "verdict": "meets",
+    "mark": "published"
+   },
+   {
+    "rule": "Pad Hole-to-Hole Spacing",
+    "jlc": "0.450",
+    "project": "0.2500",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Routed",
+    "jlc": "0.200",
+    "project": "0.3810",
+    "verdict": "meets",
+    "mark": "published"
+   },
+   {
+    "rule": "V-Cut",
+    "jlc": "0.400",
+    "project": "0.3810",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Soldermask Expansion",
+    "jlc": "0.090",
+    "project": "0.0050",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Soldermask bridge",
+    "jlc": "0.100",
+    "project": "not set",
+    "verdict": "not_set",
+    "mark": "published"
+   },
+   {
+    "rule": "Pad To Silkscreen",
+    "jlc": "0.150",
+    "project": "0.0000",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Minimum text height",
+    "jlc": "1.000",
+    "project": "0.2000",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Minimum Line Width",
+    "jlc": "0.150",
+    "project": "0.0500",
+    "verdict": "weaker",
+    "mark": "published"
+   },
+   {
+    "rule": "Minimum SMD pad",
+    "jlc": "0.250",
+    "project": "not set",
+    "verdict": "not_set",
+    "mark": "published"
+   },
+   {
+    "rule": "BGA",
+    "jlc": "0.200",
+    "project": "not set",
+    "verdict": "not_set",
+    "mark": "unconfirmed"
+   },
+   {
+    "rule": "NPTH hole size tolerance",
+    "jlc": "-",
+    "project": "not set",
+    "verdict": "not_comparable",
+    "mark": "unpublished"
+   }
+  ],
+  "vias": [
+   {
+    "land": "0.460",
+    "hole": "0.250",
+    "n": "116",
+    "ring": "0.105",
+    "extra_cost": "no"
+   },
+   {
+    "land": "0.460",
+    "hole": "0.254",
+    "n": "1262",
+    "ring": "0.103",
+    "extra_cost": "no"
+   },
+   {
+    "land": "0.700",
+    "hole": "0.400",
+    "n": "34",
+    "ring": "0.150",
+    "extra_cost": "no"
+   }
+  ],
+  "dec_pins": [
+   {
+    "pin": "U8 7 VDD",
+    "net": "/fpga/adc/3V0",
+    "verdict": "meets",
+    "nearest": "C27 100n 1.4 mm",
+    "total": "1.300",
+    "page": "adi-ltc2292-datasheet p8"
+   },
+   {
+    "pin": "U8 10 VDD",
+    "net": "/fpga/adc/3V0",
+    "verdict": "meets",
+    "nearest": "C24 100n 1.4 mm",
+    "total": "0.300",
+    "page": "adi-ltc2292-datasheet p8"
+   },
+   {
+    "pin": "U8 18 VDD",
+    "net": "/fpga/adc/3V0",
+    "verdict": "meets",
+    "nearest": "C224 100n 1.3 mm",
+    "total": "0.300",
+    "page": "adi-ltc2292-datasheet p8"
+   },
+   {
+    "pin": "U8 63 VDD",
+    "net": "/fpga/adc/3V0",
+    "verdict": "meets",
+    "nearest": "C222 1u 2.0 mm",
+    "total": "1.300",
+    "page": "adi-ltc2292-datasheet p8"
+   },
+   {
+    "pin": "U8 32 OVDD",
+    "net": "/3V3D",
+    "verdict": "meets",
+    "nearest": "C225 100n 1.3 mm",
+    "total": "0.100",
+    "page": "adi-ltc2292-datasheet p8"
+   },
+   {
+    "pin": "U8 49 OVDD",
+    "net": "/3V3D",
+    "verdict": "meets",
+    "nearest": "C25 100n 0.5 mm",
+    "total": "0.100",
+    "page": "adi-ltc2292-datasheet p8"
+   },
+   {
+    "pin": "U10 20 VCC",
+    "net": "Net-(U10-VCC)",
+    "verdict": "meets",
+    "nearest": "C28 10n 1.1 mm",
+    "total": "10.010",
+    "page": "adi-hmc431lp4-datasheet p5"
+   },
+   {
+    "pin": "U29 6 VPOS",
+    "net": "/mixer/5VF",
+    "verdict": "differs",
+    "nearest": "C115 100n 1.6 mm",
+    "total": "0.500",
+    "page": "adi-adl5802-datasheet p28"
+   },
+   {
+    "pin": "U29 13 VPOS",
+    "net": "/mixer/5VF",
+    "verdict": "differs",
+    "nearest": "C117 100p 1.5 mm",
+    "total": "10.400",
+    "page": "adi-adl5802-datasheet p28"
+   },
+   {
+    "pin": "U29 24 VPOS",
+    "net": "/mixer/5VF",
+    "verdict": "differs",
+    "nearest": "C119 100p 1.8 mm",
+    "total": "0.500",
+    "page": "adi-adl5802-datasheet p28"
+   },
+   {
+    "pin": "U33 20 VCCIO",
+    "net": "/3V3D",
+    "verdict": "meets",
+    "nearest": "C210 100n 0.6 mm",
+    "total": "0.200",
+    "page": "ftdi-ft2232h-datasheet p28"
+   },
+   {
+    "pin": "U33 31 VCCIO",
+    "net": "/3V3D",
+    "verdict": "meets",
+    "nearest": "C158 100n 0.2 mm",
+    "total": "0.200",
+    "page": "ftdi-ft2232h-datasheet p28"
+   },
+   {
+    "pin": "U33 42 VCCIO",
+    "net": "/3V3D",
+    "verdict": "meets",
+    "nearest": "C160 100n 0.6 mm",
+    "total": "0.200",
+    "page": "ftdi-ft2232h-datasheet p28"
+   },
+   {
+    "pin": "U33 56 VCCIO",
+    "net": "/3V3D",
+    "verdict": "meets",
+    "nearest": "C161 100n 0.3 mm",
+    "total": "0.200",
+    "page": "ftdi-ft2232h-datasheet p28"
+   },
+   {
+    "pin": "U33 12 VCORE",
+    "net": "/fpga/usb/1V8",
+    "verdict": "meets",
+    "nearest": "C152 100n 0.5 mm",
+    "total": "0.100",
+    "page": "ftdi-ft2232h-datasheet p28"
+   },
+   {
+    "pin": "U33 37 VCORE",
+    "net": "/fpga/usb/1V8",
+    "verdict": "meets",
+    "nearest": "C154 100n 0.1 mm",
+    "total": "0.100",
+    "page": "ftdi-ft2232h-datasheet p28"
+   },
+   {
+    "pin": "U33 64 VCORE",
+    "net": "/fpga/usb/1V8",
+    "verdict": "meets",
+    "nearest": "C153 100n 1.5 mm",
+    "total": "0.100",
+    "page": "ftdi-ft2232h-datasheet p28"
+   },
+   {
+    "pin": "U33 49 VREGOUT",
+    "net": "/fpga/usb/1V8",
+    "verdict": "meets",
+    "nearest": "C156 4.7u 1.8 mm",
+    "total": "4.700",
+    "page": "ftdi-ft2232h-datasheet p10"
+   },
+   {
+    "pin": "U7 5 V+",
+    "net": "/10V",
+    "verdict": "meets",
+    "nearest": "C21 100n 1.5 mm",
+    "total": "10.100",
+    "page": "ti-tlv172-datasheet p22"
+   },
+   {
+    "pin": "U6 5 VDD",
+    "net": "Net-(U6-VDD)",
+    "verdict": "meets",
+    "nearest": "C1 100n 0.5 mm",
+    "total": "0.100",
+    "page": "microchip-pl133-37-datasheet p2"
+   },
+   {
+    "pin": "Y2 4 VDD",
+    "net": "Net-(U6-VDD)",
+    "verdict": "meets",
+    "nearest": "C17 100n 1.4 mm",
+    "total": "1.100",
+    "page": "epson-tg2520smn-datasheet p14"
+   },
+   {
+    "pin": "U17 3 VIN",
+    "net": "/power/12V",
+    "verdict": "differs",
+    "nearest": "C60 10u 1.7 mm",
+    "total": "10.000",
+    "page": "ti-lmr51420-datasheet p19"
+   },
+   {
+    "pin": "U18 3 VIN",
+    "net": "/power/12V",
+    "verdict": "differs",
+    "nearest": "C61 10u 1.9 mm",
+    "total": "10.000",
+    "page": "ti-lmr51420-datasheet p19"
+   },
+   {
+    "pin": "U19 3 VIN",
+    "net": "/power/12V",
+    "verdict": "differs",
+    "nearest": "C62 10u 1.5 mm",
+    "total": "10.000",
+    "page": "ti-lmr51420-datasheet p19"
+   },
+   {
+    "pin": "U20 1 IN",
+    "net": "/3V8",
+    "verdict": "meets",
+    "nearest": "C85 10u 1.9 mm",
+    "total": "10.000",
+    "page": "ti-lp5907-datasheet p6"
+   },
+   {
+    "pin": "U39 1 IN",
+    "net": "/3V8",
+    "verdict": "meets",
+    "nearest": "C248 10u 3.7 mm",
+    "total": "10.000",
+    "page": "ti-lp5907-datasheet p6"
+   },
+   {
+    "pin": "U20 5 OUT",
+    "net": "/3V0",
+    "verdict": "meets",
+    "nearest": "C93 10u 2.2 mm",
+    "total": "10.000",
+    "page": "ti-lp5907-datasheet p6"
+   },
+   {
+    "pin": "U39 5 OUT",
+    "net": "/fpga/adc/3V0",
+    "verdict": "meets",
+    "nearest": "C249 1u 1.5 mm",
+    "total": "1.000",
+    "page": "ti-lp5907-datasheet p6"
+   },
+   {
+    "pin": "U22 7 VIN",
+    "net": "/power/5V6",
+    "verdict": "meets",
+    "nearest": "C86 10u 2.1 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U22 8 VIN",
+    "net": "/power/5V6",
+    "verdict": "meets",
+    "nearest": "C86 10u 1.8 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U24 7 VIN",
+    "net": "/3V8",
+    "verdict": "meets",
+    "nearest": "C88 10u 1.8 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U24 8 VIN",
+    "net": "/3V8",
+    "verdict": "meets",
+    "nearest": "C88 10u 1.4 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U22 1 OUT",
+    "net": "/5V",
+    "verdict": "meets",
+    "nearest": "C100 10u 2.1 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U22 2 OUT",
+    "net": "/5V",
+    "verdict": "meets",
+    "nearest": "C100 10u 2.9 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U24 1 OUT",
+    "net": "/3V3A",
+    "verdict": "meets",
+    "nearest": "C102 10u 2.0 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U24 2 OUT",
+    "net": "/3V3A",
+    "verdict": "meets",
+    "nearest": "C102 10u 2.2 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U25 6 VIN",
+    "net": "/3V8",
+    "verdict": "meets",
+    "nearest": "C94 10u 1.6 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U25 1 OUT",
+    "net": "/3V3D",
+    "verdict": "meets",
+    "nearest": "C106 10u 2.6 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   },
+   {
+    "pin": "U25 2 OUT",
+    "net": "/3V3D",
+    "verdict": "meets",
+    "nearest": "C106 10u 2.1 mm",
+    "total": "10.000",
+    "page": "st-ld39200-datasheet p4"
+   }
+  ],
+  "pad_items": [
+   {
+    "part": "U1",
+    "item": "pad_len",
+    "board": "0.700",
+    "datasheet": "0.500",
+    "verdict": "differs",
+    "delta": "larger by 0.200 mm (tolerance 0.1)",
+    "page": "adi-adf4158-datasheet p33"
+   },
+   {
+    "part": "U1",
+    "item": "ep_clear",
+    "board": "0.200",
+    "datasheet": "0.250",
+    "verdict": "flag",
+    "delta": "below by 0.050",
+    "page": "adi-adf4158-datasheet p33"
+   },
+   {
+    "part": "U1",
+    "item": "via_pitch",
+    "board": "0.650",
+    "datasheet": "1.200",
+    "verdict": "differs",
+    "delta": "smaller by 0.550 mm (tolerance 0.1)",
+    "page": "adi-adf4158-datasheet p33"
+   },
+   {
+    "part": "U1",
+    "item": "via_drill",
+    "board": "0.254",
+    "datasheet": "0.300",
+    "verdict": "flag",
+    "delta": "outside 0.3 to 0.33",
+    "page": "adi-adf4158-datasheet p33"
+   },
+   {
+    "part": "U8",
+    "item": "pad_len",
+    "board": "0.850",
+    "datasheet": "0.700",
+    "verdict": "differs",
+    "delta": "larger by 0.150 mm (tolerance 0.1)",
+    "page": "adi-ltc2292-datasheet p23"
+   },
+   {
+    "part": "U8",
+    "item": "outer_span",
+    "board": "9.750",
+    "datasheet": "9.500",
+    "verdict": "differs",
+    "delta": "larger by 0.250 mm (tolerance 0.1)",
+    "page": "adi-ltc2292-datasheet p23"
+   },
+   {
+    "part": "U8",
+    "item": "ep_long",
+    "board": "7.350",
+    "datasheet": "7.150",
+    "verdict": "differs",
+    "delta": "larger by 0.200 mm (tolerance 0.1)",
+    "page": "adi-ltc2292-datasheet p23"
+   },
+   {
+    "part": "U8",
+    "item": "ep_short",
+    "board": "7.350",
+    "datasheet": "7.150",
+    "verdict": "differs",
+    "delta": "larger by 0.200 mm (tolerance 0.1)",
+    "page": "adi-ltc2292-datasheet p23"
+   },
+   {
+    "part": "U9",
+    "item": "ep_long",
+    "board": "1.760",
+    "datasheet": "1.600",
+    "verdict": "differs",
+    "delta": "larger by 0.160 mm (tolerance 0.1)",
+    "page": "ti-trf37a73-datasheet p19"
+   },
+   {
+    "part": "U9",
+    "item": "ep_short",
+    "board": "1.060",
+    "datasheet": "0.900",
+    "verdict": "differs",
+    "delta": "larger by 0.160 mm (tolerance 0.1)",
+    "page": "ti-trf37a73-datasheet p19"
+   },
+   {
+    "part": "U13",
+    "item": "ep_long",
+    "board": "1.760",
+    "datasheet": "1.600",
+    "verdict": "differs",
+    "delta": "larger by 0.160 mm (tolerance 0.1)",
+    "page": "ti-trf37a73-datasheet p19"
+   },
+   {
+    "part": "U13",
+    "item": "ep_short",
+    "board": "1.060",
+    "datasheet": "0.900",
+    "verdict": "differs",
+    "delta": "larger by 0.160 mm (tolerance 0.1)",
+    "page": "ti-trf37a73-datasheet p19"
+   },
+   {
+    "part": "U14",
+    "item": "pad_len",
+    "board": "0.825",
+    "datasheet": "0.700",
+    "verdict": "differs",
+    "delta": "larger by 0.125 mm (tolerance 0.1)",
+    "page": "qorvo-qpa9501-datasheet p7"
+   },
+   {
+    "part": "U14",
+    "item": "outer_span",
+    "board": "4.700",
+    "datasheet": "4.400",
+    "verdict": "differs",
+    "delta": "larger by 0.300 mm (tolerance 0.1)",
+    "page": "qorvo-qpa9501-datasheet p7"
+   },
+   {
+    "part": "U14",
+    "item": "ep_long",
+    "board": "2.500",
+    "datasheet": "2.700",
+    "verdict": "differs",
+    "delta": "smaller by 0.200 mm (tolerance 0.1)",
+    "page": "qorvo-qpa9501-datasheet p7"
+   },
+   {
+    "part": "U14",
+    "item": "ep_short",
+    "board": "2.500",
+    "datasheet": "2.700",
+    "verdict": "differs",
+    "delta": "smaller by 0.200 mm (tolerance 0.1)",
+    "page": "qorvo-qpa9501-datasheet p7"
+   },
+   {
+    "part": "U14",
+    "item": "via_count",
+    "board": "9.000",
+    "datasheet": "25.000",
+    "verdict": "flag",
+    "delta": "below by 16.000",
+    "page": "qorvo-qpa9501-datasheet p7"
+   },
+   {
+    "part": "U14",
+    "item": "via_pitch",
+    "board": "0.800",
+    "datasheet": "0.508",
+    "verdict": "differs",
+    "delta": "larger by 0.292 mm (tolerance 0.1)",
+    "page": "qorvo-qpa9501-datasheet p7"
+   },
+   {
+    "part": "U22",
+    "item": "pad_len",
+    "board": "0.950",
+    "datasheet": "0.600",
+    "verdict": "differs",
+    "delta": "larger by 0.350 mm (tolerance 0.1)",
+    "page": "st-ld39200-datasheet p21"
+   },
+   {
+    "part": "U22",
+    "item": "outer_span",
+    "board": "4.750",
+    "datasheet": "4.100",
+    "verdict": "differs",
+    "delta": "larger by 0.650 mm (tolerance 0.1)",
+    "page": "st-ld39200-datasheet p21"
+   },
+   {
+    "part": "U24",
+    "item": "pad_len",
+    "board": "0.950",
+    "datasheet": "0.600",
+    "verdict": "differs",
+    "delta": "larger by 0.350 mm (tolerance 0.1)",
+    "page": "st-ld39200-datasheet p21"
+   },
+   {
+    "part": "U24",
+    "item": "outer_span",
+    "board": "4.750",
+    "datasheet": "4.100",
+    "verdict": "differs",
+    "delta": "larger by 0.650 mm (tolerance 0.1)",
+    "page": "st-ld39200-datasheet p21"
+   },
+   {
+    "part": "U25",
+    "item": "pad_len",
+    "board": "0.630",
+    "datasheet": "0.500",
+    "verdict": "differs",
+    "delta": "larger by 0.130 mm (tolerance 0.1)",
+    "page": "st-ld39200-datasheet p17"
+   },
+   {
+    "part": "U25",
+    "item": "outer_span",
+    "board": "3.310",
+    "datasheet": "3.100",
+    "verdict": "differs",
+    "delta": "larger by 0.210 mm (tolerance 0.1)",
+    "page": "st-ld39200-datasheet p17"
+   },
+   {
+    "part": "U40",
+    "item": "ep_long",
+    "board": "4.100",
+    "datasheet": "4.300",
+    "verdict": "differs",
+    "delta": "smaller by 0.200 mm (tolerance 0.1)",
+    "page": "winbond-w25q128jv-datasheet p70"
+   },
+   {
+    "part": "U40",
+    "item": "ep_short",
+    "board": "2.400",
+    "datasheet": "3.400",
+    "verdict": "differs",
+    "delta": "smaller by 1.000 mm (tolerance 0.1)",
+    "page": "winbond-w25q128jv-datasheet p70"
+   },
+   {
+    "part": "U40",
+    "item": "via_count",
+    "board": "4.000",
+    "datasheet": "0.000",
+    "verdict": "flag",
+    "delta": "above by 4.000",
+    "page": "winbond-w25q128jv-datasheet p70"
+   }
+  ],
+  "switch": [
+   {
+    "ref": "U17",
+    "net": "Net-(U17-SW)",
+    "area": "58.1",
+    "reach": "10.5",
+    "vias": "0",
+    "rf": "52.7 (Net-(U10-RFOUT))",
+    "if": "41.9 (Net-(U8-AINA+))"
+   },
+   {
+    "ref": "U18",
+    "net": "Net-(U18-SW)",
+    "area": "58.4",
+    "reach": "10.4",
+    "vias": "0",
+    "rf": "37.0 (Net-(U10-RFOUT))",
+    "if": "32.5 (Net-(U8-AINA+))"
+   },
+   {
+    "ref": "U19",
+    "net": "Net-(U19-SW)",
+    "area": "59.8",
+    "reach": "10.5",
+    "vias": "0",
+    "rf": "21.9 (Net-(U10-RFOUT))",
+    "if": "27.0 (Net-(U8-AINA+))"
+   }
+  ],
+  "ground": [
+   {
+    "net": "/LO",
+    "kind": "RF",
+    "length": "29.6",
+    "void": "1.76",
+    "partial": "0.00",
+    "breaks": "4"
+   },
+   {
+    "net": "Net-(U11-RF_IN)",
+    "kind": "RF",
+    "length": "5.7",
+    "void": "2.28",
+    "partial": "0.00",
+    "breaks": "1"
+   },
+   {
+    "net": "Net-(U15-Pad1)",
+    "kind": "RF",
+    "length": "3.1",
+    "void": "2.30",
+    "partial": "0.10",
+    "breaks": "2"
+   },
+   {
+    "net": "Net-(U16-RF_IN)",
+    "kind": "RF",
+    "length": "5.7",
+    "void": "2.30",
+    "partial": "0.00",
+    "breaks": "1"
+   },
+   {
+    "net": "/ADC2+",
+    "kind": "IF",
+    "length": "23.2",
+    "void": "1.61",
+    "partial": "1.34",
+    "breaks": "6"
+   },
+   {
+    "net": "/ADC2-",
+    "kind": "IF",
+    "length": "22.9",
+    "void": "1.62",
+    "partial": "0.78",
+    "breaks": "6"
+   },
+   {
+    "net": "/mixer/IF1+",
+    "kind": "IF",
+    "length": "24.1",
+    "void": "1.56",
+    "partial": "0.10",
+    "breaks": "4"
+   },
+   {
+    "net": "/mixer/IF1-",
+    "kind": "IF",
+    "length": "24.9",
+    "void": "1.63",
+    "partial": "0.05",
+    "breaks": "5"
+   },
+   {
+    "net": "/mixer/IF2+",
+    "kind": "IF",
+    "length": "23.4",
+    "void": "1.63",
+    "partial": "0.00",
+    "breaks": "6"
+   },
+   {
+    "net": "/mixer/IF2-",
+    "kind": "IF",
+    "length": "24.5",
+    "void": "1.55",
+    "partial": "0.73",
+    "breaks": "4"
+   },
+   {
+    "net": "Net-(C33-Pad1)",
+    "kind": "IF",
+    "length": "6.3",
+    "void": "0.79",
+    "partial": "0.00",
+    "breaks": "3"
+   },
+   {
+    "net": "Net-(C34-Pad1)",
+    "kind": "IF",
+    "length": "10.4",
+    "void": "0.81",
+    "partial": "0.00",
+    "breaks": "3"
+   },
+   {
+    "net": "Net-(C39-Pad1)",
+    "kind": "IF",
+    "length": "10.0",
+    "void": "0.84",
+    "partial": "0.05",
+    "breaks": "3"
+   },
+   {
+    "net": "Net-(C40-Pad1)",
+    "kind": "IF",
+    "length": "6.8",
+    "void": "0.81",
+    "partial": "0.05",
+    "breaks": "3"
+   },
+   {
+    "net": "Net-(U45A--)",
+    "kind": "IF",
+    "length": "3.6",
+    "void": "1.23",
+    "partial": "0.00",
+    "breaks": "3"
+   },
+   {
+    "net": "Net-(U45B--)",
+    "kind": "IF",
+    "length": "3.5",
+    "void": "1.20",
+    "partial": "0.05",
+    "breaks": "4"
+   },
+   {
+    "net": "Net-(U45C--)",
+    "kind": "IF",
+    "length": "3.5",
+    "void": "1.22",
+    "partial": "0.00",
+    "breaks": "3"
+   },
+   {
+    "net": "Net-(U45D--)",
+    "kind": "IF",
+    "length": "3.5",
+    "void": "1.23",
+    "partial": "0.00",
+    "breaks": "4"
+   }
+  ],
+  "rx": [
+   {
+    "pair": "U15-P2",
+    "kind": "TX-RX",
+    "pitch": "13.40",
+    "wl": "0.259",
+    "gap": "6.80",
+    "body": "7.05"
+   },
+   {
+    "pair": "U15-P1",
+    "kind": "TX-RX",
+    "pitch": "26.73",
+    "wl": "0.517",
+    "gap": "20.13",
+    "body": "20.38"
+   },
+   {
+    "pair": "P1-P2",
+    "kind": "RX-RX",
+    "pitch": "13.33",
+    "wl": "0.258",
+    "gap": "6.73",
+    "body": "6.98"
+   }
+  ]
+ }
+}

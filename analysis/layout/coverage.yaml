@@ -1,0 +1,1817 @@
+# Netlist-driven coverage of the layout domain (brd-07): the nine evaluations LAY-01 to LAY-09 of kicad/fmcw3.kicad_pcb as it is today.
+# The subject is every part of the netlist (LAY-01 is the one row that holds them; the rows of LAY-03 to LAY-09 name the parts they
+# are about under `also:`), the 35 RF nets (one row each, LAY-02), the 32 IF nets (LAY-08), the /power/12V pour (LAY-04) and the
+# three buck switch nodes (LAY-08). Numbers are written by survey.py into sim/survey.json; a row with no limit says so in its note.
+survey: normal
+kicad: kicad
+subject:
+  title: Every part of the 2-RX board file, the 35 RF nets, 32 IF nets, the 12 V pour and the three buck switch nodes
+  parts:
+  - class: .+
+  nets:
+  - net: ^(/LO|/RF1|/RF2|Net\-\(C11\-Pad1\)|Net\-\(U12\-RF\-OUT\)|Net\-\(U12\-RF\-IN\)|Net\-\(R11\-Pad2\)|Net\-\(R17\-Pad2\)|Net\-\(U1\-RFINA\)|Net\-\(U1\-RFINB\)|Net\-\(U10\-RFOUT\)|Net\-\(U11\-RF_IN\)|Net\-\(U11\-RF_OUT\)|Net\-\(U13\-RFIN\)|Net\-\(U13\-RFOUT\)|Net\-\(U14\-RFIN\)|Net\-\(U14\-RFOUT\)|Net\-\(U15\-Pad1\)|Net\-\(U16\-RF_IN\)|Net\-\(U16\-RF_OUT\)|Net\-\(U26\-OUTN\)|Net\-\(U26\-OUTP\)|Net\-\(U27\-OUTN\)|Net\-\(U27\-OUTP\)|Net\-\(U28\-OUTN\)|Net\-\(U28\-OUTP\)|Net\-\(U29\-LOIN\)|Net\-\(U29\-LOIP\)|Net\-\(U29\-RF1\+\)|Net\-\(U29\-RF1\-\)|Net\-\(U29\-RF2\+\)|Net\-\(U29\-RF2\-\)|Net\-\(U3\-Pad2\)|Net\-\(U9\-RFIN\)|Net\-\(U9\-RFOUT\))$
+  - net: ^(/ADC1\+|/ADC1\-|/ADC2\+|/ADC2\-|/mixer/IF1\+|/mixer/IF1\-|/mixer/IF2\+|/mixer/IF2\-|Net\-\(C16\-Pad1\)|Net\-\(C33\-Pad1\)|Net\-\(C34\-Pad1\)|Net\-\(C37\-Pad1\)|Net\-\(C38\-Pad1\)|Net\-\(C39\-Pad1\)|Net\-\(C40\-Pad1\)|Net\-\(C9\-Pad1\)|Net\-\(JP10\-B\)|Net\-\(JP11\-B\)|Net\-\(JP12\-A\)|Net\-\(JP5\-A\)|Net\-\(JP6\-B\)|Net\-\(JP7\-B\)|Net\-\(JP8\-A\)|Net\-\(JP9\-A\)|Net\-\(U45A\-\-\)|Net\-\(U45B\-\-\)|Net\-\(U45C\-\-\)|Net\-\(U45D\-\-\)|Net\-\(U8\-AINA\+\)|Net\-\(U8\-AINA\-\)|Net\-\(U8\-AINB\+\)|Net\-\(U8\-AINB\-\))$
+  - net: /power/12V
+  - net: ^(Net\-\(U17\-SW\)|Net\-\(U18\-SW\)|Net\-\(U19\-SW\))$
+rows:
+- id: geom_parts
+  answers:
+  - LAY-01
+  what: 'Every part of the schematic against the board file: parts whose footprint is missing, on another footprint than the netlist''s, or on
+    other nets, reported as no geometry yet'
+  kind: part
+  parts:
+  - class: .+
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.geom_parts.typ
+  unit: parts
+  note: 'A count of parts, no limit: a part with no geometry is listed with its reason and the evaluations that cannot use it.'
+  digits: 0
+- id: rf_lo
+  answers:
+  - LAY-02
+  what: 'RF net /LO: line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane of every piece'
+  kind: net
+  nets:
+  - /LO
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_lo.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_lo.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_lo.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_lo.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_lo.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_lo.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_rf1
+  answers:
+  - LAY-02
+  what: 'RF net /RF1: line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane of every
+    piece'
+  kind: net
+  nets:
+  - /RF1
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_rf1.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_rf1.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_rf1.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_rf1.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_rf1.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_rf1.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_rf2
+  answers:
+  - LAY-02
+  what: 'RF net /RF2: line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane of every
+    piece'
+  kind: net
+  nets:
+  - /RF2
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_rf2.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_rf2.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_rf2.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_rf2.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_rf2.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_rf2.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_c11_pad1
+  answers:
+  - LAY-02
+  what: 'RF net Net-(C11-Pad1): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(C11-Pad1)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_c11_pad1.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_c11_pad1.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_c11_pad1.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_c11_pad1.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_c11_pad1.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_c11_pad1.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_c300_pad1
+  answers:
+  - LAY-02
+  what: 'RF net Net-(C300-Pad1) (the schematic''s Net-(U12-RF-OUT)): line impedance by JLC''s calculator (decides) and by the formulas, loss,
+    phase, mask state and reference plane of every piece'
+  kind: net
+  nets:
+  - Net-(U12-RF-OUT)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_c300_pad1.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_c300_pad1.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_c300_pad1.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_c300_pad1.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_c300_pad1.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_c300_pad1.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_r11_pad1
+  answers:
+  - LAY-02
+  what: 'RF net Net-(R11-Pad1) (the schematic''s Net-(U12-RF-IN)): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase,
+    mask state and reference plane of every piece'
+  kind: net
+  nets:
+  - Net-(U12-RF-IN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_r11_pad1.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_r11_pad1.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_r11_pad1.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_r11_pad1.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_r11_pad1.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_r11_pad1.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_r11_pad2
+  answers:
+  - LAY-02
+  what: 'RF net Net-(R11-Pad2): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(R11-Pad2)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_r11_pad2.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_r11_pad2.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_r11_pad2.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_r11_pad2.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_r11_pad2.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_r11_pad2.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_r17_pad2
+  answers:
+  - LAY-02
+  what: 'RF net Net-(R17-Pad2): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(R17-Pad2)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_r17_pad2.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_r17_pad2.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_r17_pad2.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_r17_pad2.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_r17_pad2.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_r17_pad2.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u1_rfina
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U1-RFINA): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U1-RFINA)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u1_rfina.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u1_rfina.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u1_rfina.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u1_rfina.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u1_rfina.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u1_rfina.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u1_rfinb
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U1-RFINB): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U1-RFINB)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u1_rfinb.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u1_rfinb.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u1_rfinb.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u1_rfinb.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u1_rfinb.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u1_rfinb.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u10_rfout
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U10-RFOUT): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U10-RFOUT)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u10_rfout.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u10_rfout.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u10_rfout.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u10_rfout.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u10_rfout.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u10_rfout.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u11_rf_in
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U11-RF_IN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U11-RF_IN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u11_rf_in.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u11_rf_in.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u11_rf_in.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u11_rf_in.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u11_rf_in.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u11_rf_in.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u11_rf_out
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U11-RF_OUT): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U11-RF_OUT)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u11_rf_out.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u11_rf_out.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u11_rf_out.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u11_rf_out.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u11_rf_out.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u11_rf_out.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u13_rfin
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U13-RFIN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U13-RFIN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u13_rfin.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u13_rfin.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u13_rfin.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u13_rfin.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u13_rfin.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u13_rfin.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u13_rfout
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U13-RFOUT): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U13-RFOUT)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u13_rfout.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u13_rfout.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u13_rfout.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u13_rfout.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u13_rfout.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u13_rfout.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u14_rfin
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U14-RFIN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U14-RFIN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u14_rfin.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u14_rfin.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u14_rfin.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u14_rfin.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u14_rfin.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u14_rfin.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u14_rfout
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U14-RFOUT): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U14-RFOUT)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u14_rfout.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u14_rfout.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u14_rfout.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u14_rfout.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u14_rfout.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u14_rfout.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u15_pad1
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U15-Pad1): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U15-Pad1)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u15_pad1.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u15_pad1.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u15_pad1.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u15_pad1.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u15_pad1.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u15_pad1.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u16_rf_in
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U16-RF_IN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U16-RF_IN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u16_rf_in.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u16_rf_in.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u16_rf_in.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u16_rf_in.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u16_rf_in.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u16_rf_in.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u16_rf_out
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U16-RF_OUT): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U16-RF_OUT)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u16_rf_out.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u16_rf_out.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u16_rf_out.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u16_rf_out.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u16_rf_out.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u16_rf_out.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u26_outn
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U26-OUTN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U26-OUTN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u26_outn.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u26_outn.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u26_outn.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u26_outn.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u26_outn.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u26_outn.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u26_outp
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U26-OUTP): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U26-OUTP)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u26_outp.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u26_outp.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u26_outp.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u26_outp.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u26_outp.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u26_outp.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u27_outn
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U27-OUTN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U27-OUTN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u27_outn.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u27_outn.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u27_outn.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u27_outn.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u27_outn.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u27_outn.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u27_outp
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U27-OUTP): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U27-OUTP)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u27_outp.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u27_outp.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u27_outp.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u27_outp.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u27_outp.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u27_outp.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u28_outn
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U28-OUTN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U28-OUTN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u28_outn.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u28_outn.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u28_outn.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u28_outn.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u28_outn.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u28_outn.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u28_outp
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U28-OUTP): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U28-OUTP)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u28_outp.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u28_outp.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u28_outp.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u28_outp.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u28_outp.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u28_outp.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u29_loin
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U29-LOIN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U29-LOIN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u29_loin.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u29_loin.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u29_loin.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u29_loin.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u29_loin.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u29_loin.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u29_loip
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U29-LOIP): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U29-LOIP)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u29_loip.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u29_loip.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u29_loip.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u29_loip.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u29_loip.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u29_loip.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u29_rf1_p
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U29-RF1+): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U29-RF1+)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u29_rf1_p.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u29_rf1_p.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u29_rf1_p.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u29_rf1_p.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u29_rf1_p.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u29_rf1_p.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u29_rf1_n
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U29-RF1-): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U29-RF1-)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u29_rf1_n.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u29_rf1_n.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u29_rf1_n.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u29_rf1_n.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u29_rf1_n.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u29_rf1_n.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u29_rf2_p
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U29-RF2+): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U29-RF2+)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u29_rf2_p.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u29_rf2_p.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u29_rf2_p.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u29_rf2_p.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u29_rf2_p.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u29_rf2_p.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u29_rf2_n
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U29-RF2-): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U29-RF2-)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u29_rf2_n.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u29_rf2_n.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u29_rf2_n.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u29_rf2_n.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u29_rf2_n.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u29_rf2_n.unc_ohm
+  unit: ohm
+  digits: 1
+  finding: R7
+- id: rf_u3_pad2
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U3-Pad2): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U3-Pad2)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u3_pad2.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u3_pad2.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u3_pad2.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u3_pad2.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u3_pad2.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u3_pad2.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u9_rfin
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U9-RFIN): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U9-RFIN)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u9_rfin.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u9_rfin.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u9_rfin.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u9_rfin.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u9_rfin.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u9_rfin.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_u9_rfout
+  answers:
+  - LAY-02
+  what: 'RF net Net-(U9-RFOUT): line impedance by JLC''s calculator (decides) and by the formulas, loss, phase, mask state and reference plane
+    of every piece'
+  kind: net
+  nets:
+  - Net-(U9-RFOUT)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_u9_rfout.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_u9_rfout.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_u9_rfout.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_u9_rfout.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_u9_rfout.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of the target impedance (docs/references/jlc-capabilities-2026-12-15.md)
+  uncertainty:
+    data: sim/survey.json#rows.rf_u9_rfout.unc_ohm
+  unit: ohm
+  digits: 1
+- id: rf_stackup
+  answers:
+  - LAY-02
+  what: 'The board file''s own stackup against JLC06161H-3313: thickness, dielectric and copper of every layer, and what the difference does to
+    a 0.17 mm line'
+  kind: interface
+  also:
+    nets:
+    - /RF1
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rf_stackup.typ_ohm
+    worst:
+      data: sim/survey.json#rows.rf_stackup.worst_ohm
+    corner:
+      data: sim/survey.json#rows.rf_stackup.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.rf_stackup.lo_ohm
+    hi:
+      data: sim/survey.json#rows.rf_stackup.hi_ohm
+    role: limit
+    kind: JLC controlled-impedance tolerance, 10 % of 50 ohm (docs/references/jlc-capabilities-2026-12-15.md)
+  unit: ohm
+  digits: 1
+  note: typ is the 0.17 mm line on JLC06161H-3313, worst the same line on the board file's stackup.
+- id: em_p1
+  answers:
+  - LAY-03
+  what: 'SMA launch P1 (RX1 input): one openEMS run, return loss at 5.8 GHz, insertion loss, and a coarser mesh to show the result has settled;
+    connector body not modelled'
+  kind: interface
+  also:
+    parts:
+    - P1
+  method: simulated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.em_p1.typ_db
+  unit: dB
+  digits: 1
+  note: 'No limit: spec/ gives no return-loss requirement for the launch or the via; the result is read against the line''s own S11.'
+- id: em_p2
+  answers:
+  - LAY-03
+  what: 'SMA launch P2 (RX2 input): one openEMS run, return loss at 5.8 GHz, insertion loss, and a coarser mesh to show the result has settled;
+    connector body not modelled'
+  kind: interface
+  also:
+    parts:
+    - P2
+  method: simulated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.em_p2.typ_db
+  unit: dB
+  digits: 1
+  note: 'No limit: spec/ gives no return-loss requirement for the launch or the via; the result is read against the line''s own S11.'
+- id: em_u15
+  answers:
+  - LAY-03
+  what: 'SMA launch U15 (TX output): one openEMS run, return loss at 5.8 GHz, insertion loss, and a coarser mesh to show the result has settled;
+    connector body not modelled'
+  kind: interface
+  also:
+    parts:
+    - U15
+  method: simulated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.em_u15.typ_db
+  unit: dB
+  digits: 1
+  note: 'No limit: spec/ gives no return-loss requirement for the launch or the via; the result is read against the line''s own S11.'
+- id: em_f1
+  answers:
+  - LAY-03
+  what: 'RF via F1 (LO line): one openEMS run, return loss at 5.8 GHz, insertion loss, and a coarser mesh to show the result has settled; connector
+    body not modelled'
+  kind: interface
+  also:
+    parts:
+    - F1
+  method: simulated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.em_f1.typ_db
+  unit: dB
+  digits: 1
+  note: 'No limit: spec/ gives no return-loss requirement for the launch or the via; the result is read against the line''s own S11.'
+- id: em_f2
+  answers:
+  - LAY-03
+  what: 'RF via F2 (LO line): one openEMS run, return loss at 5.8 GHz, insertion loss, and a coarser mesh to show the result has settled; connector
+    body not modelled'
+  kind: interface
+  also:
+    parts:
+    - F2
+  method: simulated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.em_f2.typ_db
+  unit: dB
+  digits: 1
+  note: 'No limit: spec/ gives no return-loss requirement for the launch or the via; the result is read against the line''s own S11.'
+- id: em_mesh
+  answers:
+  - LAY-03
+  what: 'Mesh check of the five EM runs: the largest change of the linear S11 between the fine and the coarser mesh'
+  kind: interface
+  also:
+    parts:
+    - P1
+    - P2
+    - U15
+  method: simulated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.em_mesh.worst
+    corner:
+      data: sim/survey.json#rows.em_mesh.corner
+  limit:
+    type: max
+    data: sim/survey.json#rows.em_mesh.limit
+    role: limit
+    kind: settling tolerance of this domain's EM runs (sim/common.py)
+  unit: lin
+  digits: 4
+- id: v12_inductance
+  answers:
+  - LAY-04
+  what: 12 V trace inductance from the input and the three bucks to U21, the sheet inductance of the pour over its plane, with a coarser mesh
+    and the board file's stackup as the range
+  kind: net
+  nets:
+  - /power/12V
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.v12_inductance.typ_nh
+    worst:
+      data: sim/survey.json#rows.v12_inductance.worst_nh
+    corner:
+      data: sim/survey.json#rows.v12_inductance.corner
+  unit: nH
+  digits: 2
+  note: 'No limit: the ladder resonance criterion belongs to supply_noise (SNS-02), which reads this number.'
+- id: erc_drc_types
+  answers:
+  - LAY-05
+  what: 'Every ERC and DRC violation type of a fresh run has a disposition: fix, exclude or accept, with its reason'
+  kind: interface
+  also:
+    parts:
+    - Z1
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.erc_drc_types.typ
+  unit: types
+  note: 'A count of types, never of violations: solder_mask_bridge jitters by one between runs.'
+  digits: 0
+- id: erc_drc_errors
+  answers:
+  - LAY-05
+  what: Every violation of severity error is judged on its own, coupler Z1 included
+  kind: interface
+  also:
+    parts:
+    - Z1
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.erc_drc_errors.typ
+  unit: errors
+  digits: 0
+- id: jlc_track_width
+  answers:
+  - LAY-05
+  what: Narrowest track of the board file against JLC's minimum track width for 1 oz copper
+  kind: interface
+  also:
+    nets:
+    - /RF1
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.jlc_track_width.typ
+    worst:
+      data: sim/survey.json#rows.jlc_track_width.typ
+    corner:
+      data: sim/survey.json#rows.jlc_track_width.corner
+  limit:
+    type: min
+    data: sim/survey.json#rows.jlc_track_width.limit
+    role: limit
+    kind: JLC capabilities, minimum track width and spacing for 1 oz (docs/references/jlc-capabilities-2026-12-15.md)
+  unit: mm
+  digits: 4
+- id: jlc_via_size
+  answers:
+  - LAY-05
+  what: Smallest via land of the board file against the diameter under which JLC charges extra for a 0.2 or 0.25 mm hole
+  kind: interface
+  also:
+    nets:
+    - /RF1
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.jlc_via_size.typ
+    worst:
+      data: sim/survey.json#rows.jlc_via_size.typ
+    corner:
+      data: sim/survey.json#rows.jlc_via_size.corner
+  limit:
+    type: min
+    data: sim/survey.json#rows.jlc_via_size.limit
+    role: limit
+    kind: JLC capabilities, via note 3 (extra charge below this land diameter; the charge is not published) (docs/references/jlc-capabilities-2026-12-15.md)
+  unit: mm
+  digits: 3
+  finding: LY3
+- id: jlc_rules
+  answers:
+  - LAY-05
+  what: The project's design rules against every JLC limit of the reference file, each with the mark the file gives it (published, unconfirmed,
+    unpublished)
+  kind: interface
+  also:
+    nets:
+    - /RF1
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.jlc_rules.typ
+    worst:
+      data: sim/survey.json#rows.jlc_rules.worst
+    corner:
+      data: sim/survey.json#rows.jlc_rules.corner
+  unit: rules
+  note: Counts of rules; the table of the card lists each one. A looser project rule is judged by what the board holds (the via and track rows).
+  digits: 0
+- id: dec_u17_vin
+  answers:
+  - LAY-06
+  what: 'U17 VIN: the 0.1 uF capacitor the datasheet asks for as close as possible to the pin (a capacitor of 0.05 to 0.5 uF within 6 mm)'
+  kind: part
+  also:
+    parts:
+    - U17
+  method: calculated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.dec_u17_vin.worst
+    corner:
+      data: sim/survey.json#rows.dec_u17_vin.corner
+  limit:
+    type: min
+    value: 0.05
+    sheet: ti-lmr51420-datasheet
+    page: 19
+    role: limit
+    kind: datasheet 9.2.2.6, high-frequency input capacitor of 0.1 uF (taken as 0.05 to 0.5 uF) close to the pins
+  unit: uF
+  digits: 2
+  finding: LY1
+- id: dec_u18_vin
+  answers:
+  - LAY-06
+  what: 'U18 VIN: the 0.1 uF capacitor the datasheet asks for as close as possible to the pin (a capacitor of 0.05 to 0.5 uF within 6 mm)'
+  kind: part
+  also:
+    parts:
+    - U18
+  method: calculated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.dec_u18_vin.worst
+    corner:
+      data: sim/survey.json#rows.dec_u18_vin.corner
+  limit:
+    type: min
+    value: 0.05
+    sheet: ti-lmr51420-datasheet
+    page: 19
+    role: limit
+    kind: datasheet 9.2.2.6, high-frequency input capacitor of 0.1 uF (taken as 0.05 to 0.5 uF) close to the pins
+  unit: uF
+  digits: 2
+  finding: LY1
+- id: dec_u19_vin
+  answers:
+  - LAY-06
+  what: 'U19 VIN: the 0.1 uF capacitor the datasheet asks for as close as possible to the pin (a capacitor of 0.05 to 0.5 uF within 6 mm)'
+  kind: part
+  also:
+    parts:
+    - U19
+  method: calculated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.dec_u19_vin.worst
+    corner:
+      data: sim/survey.json#rows.dec_u19_vin.corner
+  limit:
+    type: min
+    value: 0.05
+    sheet: ti-lmr51420-datasheet
+    page: 19
+    role: limit
+    kind: datasheet 9.2.2.6, high-frequency input capacitor of 0.1 uF (taken as 0.05 to 0.5 uF) close to the pins
+  unit: uF
+  digits: 2
+  finding: LY1
+- id: dec_u29_vpos
+  answers:
+  - LAY-06
+  what: 'U29 VPOS (pins 6, 13, 24): the 10 pF capacitor the datasheet''s Table 6 asks for in parallel with 0.01 uF, close to the pin (5 to 20
+    pF within 6 mm)'
+  kind: part
+  also:
+    parts:
+    - U29
+  method: calculated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.dec_u29_vpos.worst
+    corner:
+      data: sim/survey.json#rows.dec_u29_vpos.corner
+  limit:
+    type: min
+    value: 5
+    sheet: adi-adl5802-datasheet
+    page: 28
+    role: limit
+    kind: datasheet Table 6, nominal supply decoupling 0.01 uF in parallel with 10 pF (taken as 5 to 20 pF)
+  unit: pF
+  digits: 1
+  finding: LY1
+- id: dec_met
+  answers:
+  - LAY-06
+  what: Power pins whose datasheet gives a capacitor value and distance, and which the board meets
+  kind: part
+  also:
+    parts:
+    - class: U
+      on_net: /3V3D|/3V3A|/3V0|/5V|/fpga/adc/3V0
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.dec_met.typ
+  unit: pins
+  digits: 0
+- id: dec_no_limit
+  answers:
+  - LAY-06
+  what: Power pins whose datasheet names no capacitor value or distance (the FPGA's power distribution is a separate design document, UG483)
+  kind: part
+  also:
+    parts:
+    - U30
+    - U1
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.dec_no_limit.typ
+  unit: pins
+  digits: 0
+- id: dec_no_geometry
+  answers:
+  - LAY-06
+  what: Power pins of parts that have no geometry yet (wrong footprint, or not on the board)
+  kind: part
+  also:
+    parts:
+    - U21
+    - U23
+    - U50
+    - U51
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.dec_no_geometry.typ
+  unit: pins
+  digits: 0
+- id: ep_u1_clearance
+  answers:
+  - LAY-07
+  what: 'U1 ADF4158 exposed pad: clearance from the thermal pad to the inner edges of the pad pattern'
+  kind: part
+  also:
+    parts:
+    - U1
+  method: calculated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.ep_u1_clearance.worst
+    corner:
+      data: sim/survey.json#rows.ep_u1_clearance.corner
+  unit: mm
+  digits: 3
+  limit:
+    type: min
+    value: 0.25
+    sheet: adi-adf4158-datasheet
+    page: 33
+    role: limit
+    kind: datasheet land pattern, clearance of at least 0.25 mm
+  finding: LY2
+- id: ep_u1_via_drill
+  answers:
+  - LAY-07
+  what: 'U1 ADF4158 exposed pad: finished hole of the thermal vias'
+  kind: part
+  also:
+    parts:
+    - U1
+  method: calculated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.ep_u1_via_drill.worst
+    corner:
+      data: sim/survey.json#rows.ep_u1_via_drill.corner
+  unit: mm
+  digits: 3
+  limit:
+    type: band
+    lo:
+      value: 0.3
+      sheet: adi-adf4158-datasheet
+      page: 33
+    hi:
+      value: 0.33
+      sheet: adi-adf4158-datasheet
+      page: 33
+    role: limit
+    kind: datasheet land pattern, via diameter 0.3 to 0.33 mm, plated shut
+  finding: LY2
+- id: ep_u14_via_count
+  answers:
+  - LAY-07
+  what: 'U14 QPA9501 exposed pad: vias in the pad'
+  kind: part
+  also:
+    parts:
+    - U14
+  method: calculated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.ep_u14_via_count.worst
+    corner:
+      data: sim/survey.json#rows.ep_u14_via_count.corner
+  unit: vias
+  digits: 0
+  limit:
+    type: min
+    value: 25
+    sheet: qorvo-qpa9501-datasheet
+    page: 7
+    role: limit
+    kind: datasheet mounting pattern, 25 vias in the exposed pad, via holes required
+  finding: LY2
+- id: ep_u40_via_count
+  answers:
+  - LAY-07
+  what: 'U40 W25Q128JV exposed pad: vias in the pad'
+  kind: part
+  also:
+    parts:
+    - U40
+  method: calculated
+  evaluation: survey.py
+  result:
+    worst:
+      data: sim/survey.json#rows.ep_u40_via_count.worst
+    corner:
+      data: sim/survey.json#rows.ep_u40_via_count.corner
+  unit: vias
+  digits: 0
+  limit:
+    type: max
+    value: 0
+    sheet: winbond-w25q128jv-datasheet
+    page: 70
+    role: limit
+    kind: 'datasheet note: avoid exposed vias under the pad'
+  finding: LY2
+- id: ep_differs
+  answers:
+  - LAY-07
+  what: Land-pattern dimensions (pad length, outer span, pad and via pitch, exposed-pad size) more than the tolerance from the datasheet's, of
+    the 13 parts with an exposed pad
+  kind: part
+  also:
+    parts:
+    - U1
+    - U8
+    - U9
+    - U10
+    - U11
+    - U13
+    - U14
+    - U16
+    - U22
+    - U24
+    - U25
+    - U29
+    - U40
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.ep_differs.typ
+  unit: items
+  note: Board land patterns follow the library footprint; the datasheet's is a recommendation, so a difference is reported, not failed.
+  digits: 0
+- id: ep_met
+  answers:
+  - LAY-07
+  what: Exposed-pad items inside the tolerance, or for which the datasheet gives no value
+  kind: part
+  also:
+    parts:
+    - U1
+    - U8
+    - U9
+    - U13
+    - U14
+    - U22
+    - U24
+    - U25
+    - U40
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.ep_met.typ
+  unit: items
+  digits: 0
+- id: sw_u17
+  answers:
+  - LAY-08
+  what: 'Switch node of U17 (LMR51420): copper area, with its reach, vias and distance to RF and IF copper in the card''s table'
+  kind: net
+  nets:
+  - Net-(U17-SW)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.sw_u17.typ
+  unit: mm2
+  digits: 1
+  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number.'
+- id: sw_u18
+  answers:
+  - LAY-08
+  what: 'Switch node of U18 (LMR51420): copper area, with its reach, vias and distance to RF and IF copper in the card''s table'
+  kind: net
+  nets:
+  - Net-(U18-SW)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.sw_u18.typ
+  unit: mm2
+  digits: 1
+  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number.'
+- id: sw_u19
+  answers:
+  - LAY-08
+  what: 'Switch node of U19 (LMR51420): copper area, with its reach, vias and distance to RF and IF copper in the card''s table'
+  kind: net
+  nets:
+  - Net-(U19-SW)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.sw_u19.typ
+  unit: mm2
+  digits: 1
+  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number.'
+- id: sw_to_rf
+  answers:
+  - LAY-08
+  what: Nearest distance from a buck switch node to RF copper (copper to copper on the board plan)
+  kind: interface
+  also:
+    nets:
+    - Net-(U17-SW)
+    - Net-(U18-SW)
+    - Net-(U19-SW)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.sw_to_rf.typ
+  unit: mm
+  digits: 1
+- id: sw_to_if
+  answers:
+  - LAY-08
+  what: Nearest distance from a buck switch node to IF copper
+  kind: interface
+  also:
+    nets:
+    - Net-(U17-SW)
+    - Net-(U18-SW)
+    - Net-(U19-SW)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.sw_to_if.typ
+  unit: mm
+  digits: 1
+- id: ground_rf
+  answers:
+  - LAY-08
+  what: 'Ground-plane continuity under the RF nets: length over a void or partial plane, and what part of it a launch or via explains'
+  kind: interface
+  also:
+    nets:
+    - /LO
+    - /RF1
+    - /RF2
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.ground_rf.typ
+    worst:
+      data: sim/survey.json#rows.ground_rf.worst
+    corner: worst is the length of breaks no SMA launch or RF via explains
+  unit: mm
+  digits: 2
+- id: ground_if
+  answers:
+  - LAY-08
+  what: 'Ground-plane continuity under the IF nets (mixer to ADC): length over a void or partial plane'
+  kind: net
+  nets:
+  - /ADC1+
+  - /ADC1-
+  - /ADC2+
+  - /ADC2-
+  - /mixer/IF1+
+  - /mixer/IF1-
+  - /mixer/IF2+
+  - /mixer/IF2-
+  - Net-(C16-Pad1)
+  - Net-(C33-Pad1)
+  - Net-(C34-Pad1)
+  - Net-(C37-Pad1)
+  - Net-(C38-Pad1)
+  - Net-(C39-Pad1)
+  - Net-(C40-Pad1)
+  - Net-(C9-Pad1)
+  - Net-(JP10-B)
+  - Net-(JP11-B)
+  - Net-(JP12-A)
+  - Net-(JP5-A)
+  - Net-(JP6-B)
+  - Net-(JP7-B)
+  - Net-(JP8-A)
+  - Net-(JP9-A)
+  - Net-(U45A--)
+  - Net-(U45B--)
+  - Net-(U45C--)
+  - Net-(U45D--)
+  - Net-(U8-AINA+)
+  - Net-(U8-AINA-)
+  - Net-(U8-AINB+)
+  - Net-(U8-AINB-)
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.ground_if.typ
+    worst:
+      data: sim/survey.json#rows.ground_if.worst
+    corner: worst is the length of breaks the screen cannot explain
+  unit: mm
+  digits: 2
+- id: rx_match
+  answers:
+  - LAY-09
+  what: 'RX1 against RX2: copper length from the SMA to the mixer legs, as phase at 5.8 GHz, delay and the angle-of-arrival error it causes'
+  kind: interface
+  also:
+    parts:
+    - P1
+    - P2
+    nets:
+    - /RF1
+    - /RF2
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.rx_match.typ
+    corner:
+      data: sim/survey.json#rows.rx_match.corner
+  unit: deg
+  digits: 2
+  note: 'No limit: spec/ carries no phase match between the receive chains.'
+- id: connector_pitch
+  answers:
+  - LAY-09
+  what: 'TX-RX and RX-RX connector spacing: pitch, copper gap and body gap of the three pairs'
+  kind: interface
+  also:
+    parts:
+    - P1
+    - P2
+    - U15
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.connector_pitch.typ
+    worst:
+      data: sim/survey.json#rows.connector_pitch.worst
+    corner:
+      data: sim/survey.json#rows.connector_pitch.corner
+  unit: mm
+  digits: 1
+  note: 'typ is the nearest pair, worst the RX1-RX2 pair. No limit: the antenna array and the cable plan decide.'

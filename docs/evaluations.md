@@ -11,7 +11,7 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 | Domain | Directive | Evaluations | Planned | Done | Flagged | Not evaluated |
 |---|---|---|---|---|---|---|
 | `power` | brd-01 | 10 | 0 | 0 | 10 | 0 |
-| `layout` | brd-07 | 9 | 9 | 0 | 0 | 0 |
+| `layout` | brd-07 | 9 | 0 | 5 | 4 | 0 |
 | `thermal` | brd-02 | 3 | 3 | 0 | 0 | 0 |
 | `clocks` | brd-08 | 9 | 9 | 0 | 0 | 0 |
 | `digital_io` | brd-09 | 7 | 7 | 0 | 0 | 0 |
@@ -22,7 +22,7 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 76 | 0 | 10 | 0 |
+| All | | 86 | 67 | 5 | 14 | 0 |
 
 ## power (brd-01)
 
@@ -43,15 +43,15 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 
 | Id | Evaluation | Directive | Findings | Status |
 |---|---|---|---|---|
-| LAY-01 | Schematic against board file: parts with no valid geometry, reported as "no geometry yet" | brd-07 | - | planned |
-| LAY-02 | RF line impedance, loss and length per segment on JLC06161H-3313, mask openings included; the board file's own stackup reported as a mismatch | brd-07 | R7† | planned |
-| LAY-03 | SMA launches and RF vias | brd-07 | - | planned |
-| LAY-04 | 12 V trace inductance from the bucks to U21 | brd-07 | - | planned |
-| LAY-05 | ERC and DRC: a disposition per violation type; project rules against JLC limits | brd-07 | - | planned |
-| LAY-06 | Decoupling per power pin: value and distance | brd-07 | - | planned |
-| LAY-07 | Exposed-pad vias and land patterns | brd-07 | - | planned |
-| LAY-08 | Buck switch nodes, distance to RF and IF, ground continuity under RF and IF | brd-07 | - | planned |
-| LAY-09 | RX1/RX2 length match, TX-RX and RX-RX connector spacing | brd-07 | - | planned |
+| LAY-01 | Schematic against board file: parts with no valid geometry, reported as "no geometry yet" | brd-07 | - | done |
+| LAY-02 | RF line impedance, loss and length per segment on JLC06161H-3313, mask openings included; the board file's own stackup reported as a mismatch | brd-07 | R7† | flagged |
+| LAY-03 | SMA launches and RF vias | brd-07 | - | done |
+| LAY-04 | 12 V trace inductance from the bucks to U21 | brd-07 | - | done |
+| LAY-05 | ERC and DRC: a disposition per violation type; project rules against JLC limits | brd-07 | - | flagged |
+| LAY-06 | Decoupling per power pin: value and distance | brd-07 | - | flagged |
+| LAY-07 | Exposed-pad vias and land patterns | brd-07 | - | flagged |
+| LAY-08 | Buck switch nodes, distance to RF and IF, ground continuity under RF and IF | brd-07 | - | done |
+| LAY-09 | RX1/RX2 length match, TX-RX and RX-RX connector spacing | brd-07 | - | done |
 
 ## thermal (brd-02)
 

@@ -1,0 +1,950 @@
+# Layout domain cards: LAY-01 to LAY-09, each with a picture of the board file. Rendered through tools/cardkit/ (PLAN.md Rule 10).
+analysis: analysis/layout
+title: '2-RX Layout: RF Lines, EM Transitions, ERC/DRC and the Datasheet Layout Screen'
+subtitle: 'Prepared by: David Hunt'
+slice_only: false
+board: kicad
+names:
+- 12 V
+- 12V
+literal: []
+summary: 'The copper of kicad/fmcw3.kicad_pcb as it is today, screened nine ways: parts with no geometry yet, the impedance, loss and length of every RF
+  line on JLC06161H-3313 (JLC''s calculator deciding, the line formulas beside it), openEMS runs of the SMA launches and RF vias, the 12 V trace inductance,
+  a disposition for every ERC and DRC violation, decoupling and exposed pads against their datasheets, the buck switch nodes with the ground plane under
+  RF and IF lines, and the RX1 and RX2 match. Every card carries a picture of the board with the copper the number is about.'
+context:
+  in_scope: 'The board file kicad/fmcw3.kicad_pcb (2-RX), read-only: every RF net, the three SMA launches, the RF vias, the 12 V copper, the buck switch
+    nodes, the IF nets, the exposed-pad and power-pin parts, the ERC and DRC reports of a fresh run and the project''s design rules.'
+  out_of_scope: 'Changing widths, mask, footprints or placement, and the order to the fab: findings only. Coupler Z1 as an RF part (brd-04), supply ripple
+    (brd-06), test access (brd-12). Three-dimensional parameter studies, and parts with no geometry, which are screened again after the layout pass.'
+  conditions:
+  - Stackup JLC06161H-3313 (analysis/_shared/stackup.yaml); the loss tangent is an assumption because JLC publishes none.
+  - RF screened at the band centre, with JLC's calculator deciding the impedance and the line formulas beside it.
+  - The EM runs are stored results of models in this domain; the connector body is not modelled.
+  system_figure: build/fig/lay01_geometry.png
+  system_caption: 'The board file as it is today: parts with no geometry yet are red.'
+short_labels:
+  rf_lo: RF /LO
+  rf_rf1: RF /RF1
+  rf_rf2: RF /RF2
+  rf_c11_pad1: RF C11-Pad1
+  rf_c300_pad1: RF C300-Pad1
+  rf_r11_pad1: RF R11-Pad1
+  rf_r11_pad2: RF R11-Pad2
+  rf_r17_pad2: RF R17-Pad2
+  rf_u1_rfina: RF U1-RFINA
+  rf_u1_rfinb: RF U1-RFINB
+  rf_u10_rfout: RF U10-RFOUT
+  rf_u11_rf_in: RF U11-RF_IN
+  rf_u11_rf_out: RF U11-RF_OUT
+  rf_u13_rfin: RF U13-RFIN
+  rf_u13_rfout: RF U13-RFOUT
+  rf_u14_rfin: RF U14-RFIN
+  rf_u14_rfout: RF U14-RFOUT
+  rf_u15_pad1: RF U15-Pad1
+  rf_u16_rf_in: RF U16-RF_IN
+  rf_u16_rf_out: RF U16-RF_OUT
+  rf_u26_outn: RF U26-OUTN
+  rf_u26_outp: RF U26-OUTP
+  rf_u27_outn: RF U27-OUTN
+  rf_u27_outp: RF U27-OUTP
+  rf_u28_outn: RF U28-OUTN
+  rf_u28_outp: RF U28-OUTP
+  rf_u29_loin: RF U29-LOIN
+  rf_u29_loip: RF U29-LOIP
+  rf_u29_rf1_p: RF U29-RF1+
+  rf_u29_rf1_n: RF U29-RF1-
+  rf_u29_rf2_p: RF U29-RF2+
+  rf_u29_rf2_n: RF U29-RF2-
+  rf_u3_pad2: RF U3-Pad2
+  rf_u9_rfin: RF U9-RFIN
+  rf_u9_rfout: RF U9-RFOUT
+  geom_parts: Parts with geometry
+  rf_stackup: Board stackup vs JLC
+  em_p1: EM launch P1
+  em_p2: EM launch P2
+  em_u15: EM launch U15
+  em_f1: EM via F1
+  em_f2: EM via F2
+  em_mesh: EM mesh check
+  v12_inductance: 12 V inductance
+  erc_drc_types: ERC/DRC types
+  erc_drc_errors: ERC/DRC errors
+  jlc_track_width: Track width vs JLC
+  jlc_via_size: Via size vs JLC
+  jlc_rules: Rules vs JLC
+  dec_u17_vin: U17 VIN decoupling
+  dec_u18_vin: U18 VIN decoupling
+  dec_u19_vin: U19 VIN decoupling
+  dec_u29_vpos: U29 VPOS decoupling
+  dec_met: Pins that meet
+  dec_no_limit: Pins with no value
+  dec_no_geometry: Pins, no geometry
+  ep_u1_clearance: U1 pad clearance
+  ep_u1_via_drill: U1 via hole
+  ep_u14_via_count: U14 vias
+  ep_u40_via_count: U40 vias
+  ep_differs: Land patterns that differ
+  ep_met: Items that meet
+  sw_u17: U17 switch node
+  sw_u18: U18 switch node
+  sw_u19: U19 switch node
+  sw_to_rf: Switch node to RF
+  sw_to_if: Switch node to IF
+  ground_rf: Ground under RF
+  ground_if: Ground under IF
+  rx_match: RX1 vs RX2 phase
+  connector_pitch: Connector pitch
+groups:
+- name: Parts with geometry
+  rows:
+  - geom_parts
+- name: RF ports and LO
+  rows:
+  - rf_lo
+  - rf_rf1
+  - rf_rf2
+- name: RF chain nets (a)
+  rows:
+  - rf_c11_pad1
+  - rf_c300_pad1
+  - rf_r11_pad1
+  - rf_r11_pad2
+  - rf_r17_pad2
+  - rf_u1_rfina
+  - rf_u1_rfinb
+- name: RF chain nets (b)
+  rows:
+  - rf_u10_rfout
+  - rf_u11_rf_in
+  - rf_u11_rf_out
+  - rf_u13_rfin
+  - rf_u13_rfout
+  - rf_u14_rfin
+- name: RF chain nets (c)
+  rows:
+  - rf_u14_rfout
+  - rf_u15_pad1
+  - rf_u16_rf_in
+  - rf_u16_rf_out
+  - rf_u3_pad2
+  - rf_u9_rfin
+  - rf_u9_rfout
+- name: Balun legs (a)
+  rows:
+  - rf_u26_outn
+  - rf_u26_outp
+  - rf_u27_outn
+  - rf_u27_outp
+  - rf_u28_outn
+  - rf_u28_outp
+- name: Balun legs (b)
+  rows:
+  - rf_u29_loin
+  - rf_u29_loip
+  - rf_u29_rf1_p
+  - rf_u29_rf1_n
+  - rf_u29_rf2_p
+  - rf_u29_rf2_n
+- name: Stackup and calibration
+  rows:
+  - rf_stackup
+- name: SMA launches and RF vias
+  rows:
+  - em_p1
+  - em_p2
+  - em_u15
+  - em_f1
+  - em_f2
+  - em_mesh
+- name: 12 V inductance
+  rows:
+  - v12_inductance
+- name: ERC and DRC
+  rows:
+  - erc_drc_types
+  - erc_drc_errors
+- name: Rules against JLC
+  rows:
+  - jlc_track_width
+  - jlc_via_size
+  - jlc_rules
+- name: Decoupling
+  rows:
+  - dec_u17_vin
+  - dec_u18_vin
+  - dec_u19_vin
+  - dec_u29_vpos
+  - dec_met
+  - dec_no_limit
+  - dec_no_geometry
+- name: Exposed pads
+  rows:
+  - ep_u1_clearance
+  - ep_u1_via_drill
+  - ep_u14_via_count
+  - ep_u40_via_count
+  - ep_differs
+  - ep_met
+- name: Buck switch nodes
+  rows:
+  - sw_u17
+  - sw_u18
+  - sw_u19
+  - sw_to_rf
+  - sw_to_if
+- name: Ground continuity
+  rows:
+  - ground_rf
+  - ground_if
+- name: RX match and spacing
+  rows:
+  - rx_match
+  - connector_pitch
+cards:
+- id: geometry
+  short: Parts with geometry
+  kind: table
+  title: Every Part of the Schematic Against the Board File
+  rows:
+  - geom_parts
+  question: Which parts of the netlist have a footprint on the board file that matches (same footprint, same nets), and which are reported as no geometry
+    yet?
+  visual:
+    type: image
+    file: build/fig/lay01_geometry.png
+  visual_note: 'Board file as it is today. Red: parts on the board whose footprint or nets differ from the netlist''s. Parts with no footprint at all are
+    listed under the picture.'
+  model: models/extract.py reads the board file read-only (tracks, vias, pads, filled zones, mask openings) and compares each part's footprint name and
+    the nets of its pads with the netlist; a mismatch makes the part 'no geometry yet', and every later evaluation that needs it says so.
+  inputs:
+  - text: kicad/fmcw3.kicad_pcb read headless (never written) against the netlist of kicad/fmcw3.kicad_sch
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.no_geometry
+      columns:
+      - key: ref
+        label: Part
+      - key: reason
+        label: Why there is no geometry yet
+      - key: affects
+        label: Evaluations that cannot use it
+    note: These parts are screened again after the layout pass; nothing is guessed for them.
+  next_step: The user brings the board file and the schematic into step (footprints and nets) in the layout pass; the screens that skip a part are repeated
+    then.
+  changes: 'None: reported only.'
+- id: rf_ports
+  short: RF ports and LO
+  kind: survey
+  title: RF Lines at the SMA Connectors and the LO Line
+  rows:
+  - rf_lo
+  - rf_rf1
+  - rf_rf2
+  question: Does each of the three long RF lines (/LO, /RF1, /RF2) stay inside the JLC tolerance of its target impedance, by JLC's calculator (which decides)
+    and by the line formulas?
+  visual:
+    type: image
+    file: build/fig/lay02_ports.png
+  visual_note: The three long RF lines coloured by the status of their row (JLC reading); the other RF nets pale blue.
+  model: models/lines.py splits every RF track into pieces with their own width, ground gap, reference plane and mask state (open, covered, uncertain, pad),
+    gives each the impedance by the formulas of KiCad's calculator corrected to JLC's calculator (calibrated on the widths JLC printed, with and without
+    mask), the effective permittivity, the loss and the phase. Pieces in the plane void of an SMA launch or an RF via are left to the EM runs (LAY-03).
+  inputs:
+  - text: 'docs/references/jlc-impedance-2026-12-15.md: JLC''s calculator widths with and without mask on JLC06161H-3313'
+  - text: 'docs/references/jlc-capabilities-2026-12-15.md: controlled-impedance tolerance'
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  - ./run uv run python tools/analyze.py --check --breadth-only --strict-numbers layout
+  result:
+    table:
+      data: sim/survey.json#tables.rf_nets_ports
+      columns:
+      - key: net
+        label: Net
+      - key: target
+        label: Target
+      - key: jlc
+        label: 'JLC reading: mean (worst)'
+      - key: formula
+        label: 'Formula reading: mean (worst)'
+      - key: length
+        label: Length (mm)
+      - key: loss
+        label: Loss (dB)
+      - key: phase
+        label: Phase (deg)
+      - key: status
+        label: Status
+    note: Mean is length-weighted over the line pieces; worst is the piece farthest from the target. Loss uses an assumed loss tangent (JLC publishes none).
+  next_step: 'R7 is the mandatory-depth finding: the user confirms the mask openings and the stackup with JLC before any order, and a depth directive settles
+    the uncertain pieces.'
+  changes: 'None: widths, mask and placement are the user''s.'
+- id: rf_chain_a
+  literal:
+  - 50 ohm
+  short: RF chain nets (a)
+  kind: survey
+  title: RF Chain Nets Between the ICs, Part A of 3 (50 Ohm Targets)
+  rows:
+  - rf_c11_pad1
+  - rf_c300_pad1
+  - rf_r11_pad1
+  - rf_r11_pad2
+  - rf_r17_pad2
+  - rf_u1_rfina
+  - rf_u1_rfinb
+  question: Does every 50 ohm net between the RF ICs, couplers and filters stay inside the JLC tolerance, and which carry a mask state or reference plane
+    that is not certain?
+  visual:
+    type: image
+    file: build/fig/lay02_chain_a.png
+  visual_note: The nets of this card coloured by the status of their row; the other RF nets pale blue.
+  model: The same piece-by-piece line model as the port card. A net with no line piece (all pad or plane void) would be reported as Information.
+  inputs:
+  - text: docs/references/jlc-impedance-2026-12-15.md and docs/references/jlc-capabilities-2026-12-15.md, as on the port card
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.rf_nets_chain_a
+      columns:
+      - key: net
+        label: Net
+      - key: target
+        label: Target
+      - key: jlc
+        label: 'JLC reading: mean (worst)'
+      - key: formula
+        label: 'Formula reading: mean (worst)'
+      - key: length
+        label: Length (mm)
+      - key: loss
+        label: Loss (dB)
+      - key: phase
+        label: Phase (deg)
+      - key: status
+        label: Status
+    note: Net-(U1-RFINB) is the only net with pieces under mask or at a mask edge, which lowers it by a few ohm.
+  next_step: No action unless the user changes the mask openings (R7).
+  changes: 'None: evaluated only.'
+- id: rf_chain_b
+  literal:
+  - 50 ohm
+  short: RF chain nets (b)
+  kind: survey
+  title: RF Chain Nets Between the ICs, Part B of 3 (50 Ohm Targets)
+  rows:
+  - rf_u10_rfout
+  - rf_u11_rf_in
+  - rf_u11_rf_out
+  - rf_u13_rfin
+  - rf_u13_rfout
+  - rf_u14_rfin
+  question: Does every 50 ohm net between the RF ICs, couplers and filters stay inside the JLC tolerance, and which carry a mask state or reference plane
+    that is not certain?
+  visual:
+    type: image
+    file: build/fig/lay02_chain_b.png
+  visual_note: The nets of this card coloured by the status of their row; the other RF nets pale blue.
+  model: The same piece-by-piece line model as the port card. A net with no line piece (all pad or plane void) would be reported as Information.
+  inputs:
+  - text: docs/references/jlc-impedance-2026-12-15.md and docs/references/jlc-capabilities-2026-12-15.md, as on the port card
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.rf_nets_chain_b
+      columns:
+      - key: net
+        label: Net
+      - key: target
+        label: Target
+      - key: jlc
+        label: 'JLC reading: mean (worst)'
+      - key: formula
+        label: 'Formula reading: mean (worst)'
+      - key: length
+        label: Length (mm)
+      - key: loss
+        label: Loss (dB)
+      - key: phase
+        label: Phase (deg)
+      - key: status
+        label: Status
+    note: Net-(U1-RFINB) is the only net with pieces under mask or at a mask edge, which lowers it by a few ohm.
+  next_step: No action unless the user changes the mask openings (R7).
+  changes: 'None: evaluated only.'
+- id: rf_chain_c
+  literal:
+  - 50 ohm
+  short: RF chain nets (c)
+  kind: survey
+  title: RF Chain Nets Between the ICs, Part C of 3 (50 Ohm Targets)
+  rows:
+  - rf_u14_rfout
+  - rf_u15_pad1
+  - rf_u16_rf_in
+  - rf_u16_rf_out
+  - rf_u3_pad2
+  - rf_u9_rfin
+  - rf_u9_rfout
+  question: Does every 50 ohm net between the RF ICs, couplers and filters stay inside the JLC tolerance, and which carry a mask state or reference plane
+    that is not certain?
+  visual:
+    type: image
+    file: build/fig/lay02_chain_c.png
+  visual_note: The nets of this card coloured by the status of their row; the other RF nets pale blue.
+  model: The same piece-by-piece line model as the port card. A net with no line piece (all pad or plane void) would be reported as Information.
+  inputs:
+  - text: docs/references/jlc-impedance-2026-12-15.md and docs/references/jlc-capabilities-2026-12-15.md, as on the port card
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.rf_nets_chain_c
+      columns:
+      - key: net
+        label: Net
+      - key: target
+        label: Target
+      - key: jlc
+        label: 'JLC reading: mean (worst)'
+      - key: formula
+        label: 'Formula reading: mean (worst)'
+      - key: length
+        label: Length (mm)
+      - key: loss
+        label: Loss (dB)
+      - key: phase
+        label: Phase (deg)
+      - key: status
+        label: Status
+    note: Net-(U1-RFINB) is the only net with pieces under mask or at a mask edge, which lowers it by a few ohm.
+  next_step: No action unless the user changes the mask openings (R7).
+  changes: 'None: evaluated only.'
+- id: rf_balun_a
+  literal:
+  - 0.4 mm
+  - 25 ohm
+  short: Balun legs (a)
+  kind: survey
+  title: Balun-to-Mixer Legs at U26, U27 and U28 (25 Ohm per Leg)
+  rows:
+  - rf_u26_outn
+  - rf_u26_outp
+  - rf_u27_outn
+  - rf_u27_outp
+  - rf_u28_outn
+  - rf_u28_outp
+  question: Do the 0.4 mm legs between the baluns and the mixer sit at the 25 ohm per leg the balanced port wants, as lines on their own?
+  visual:
+    type: image
+    file: build/fig/lay02_balun_a.png
+  visual_note: 'Left: the board; right: the legs at U26, U27 and U28 close up. Red: outside the JLC band as an uncoupled line.'
+  model: Each leg is screened as an uncoupled line against 25 ohm; the pair's coupling is not modelled here, so the result is a bound for the line, not
+    the differential impedance.
+  inputs:
+  - text: 'docs/references/jlc-impedance-2026-12-15.md: line widths and gaps; the balanced port''s impedance is the part''s'
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.rf_nets_balun_a
+      columns:
+      - key: net
+        label: Net
+      - key: target
+        label: Target
+      - key: jlc
+        label: 'JLC reading: mean (worst)'
+      - key: formula
+        label: 'Formula reading: mean (worst)'
+      - key: length
+        label: Length (mm)
+      - key: loss
+        label: Loss (dB)
+      - key: phase
+        label: Phase (deg)
+      - key: status
+        label: Status
+    note: 'The legs read about {row: rf_u26_outn.typ:.0f} ohm against the target; the coupling of the two legs of a pair lowers the differential impedance
+      and is the depth directive''s.'
+  next_step: The coupled impedance of the pairs is part of R7's depth; the user decides whether the legs are narrowed on a revision.
+  changes: 'None: evaluated only.'
+- id: rf_balun_b
+  literal:
+  - 0.4 mm
+  - 25 ohm
+  short: Balun legs (b)
+  kind: survey
+  title: Balun-to-Mixer Legs at the mixer U29 (25 Ohm per Leg)
+  rows:
+  - rf_u29_loin
+  - rf_u29_loip
+  - rf_u29_rf1_p
+  - rf_u29_rf1_n
+  - rf_u29_rf2_p
+  - rf_u29_rf2_n
+  question: Do the 0.4 mm legs between the baluns and the mixer sit at the 25 ohm per leg the balanced port wants, as lines on their own?
+  visual:
+    type: image
+    file: build/fig/lay02_balun_b.png
+  visual_note: 'Left: the board; right: the legs at the mixer U29 close up. Red: outside the JLC band as an uncoupled line.'
+  model: Each leg is screened as an uncoupled line against 25 ohm; the pair's coupling is not modelled here, so the result is a bound for the line, not
+    the differential impedance.
+  inputs:
+  - text: 'docs/references/jlc-impedance-2026-12-15.md: line widths and gaps; the balanced port''s impedance is the part''s'
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.rf_nets_balun_b
+      columns:
+      - key: net
+        label: Net
+      - key: target
+        label: Target
+      - key: jlc
+        label: 'JLC reading: mean (worst)'
+      - key: formula
+        label: 'Formula reading: mean (worst)'
+      - key: length
+        label: Length (mm)
+      - key: loss
+        label: Loss (dB)
+      - key: phase
+        label: Phase (deg)
+      - key: status
+        label: Status
+    note: 'The legs read about {row: rf_u26_outn.typ:.0f} ohm against the target; the coupling of the two legs of a pair lowers the differential impedance
+      and is the depth directive''s.'
+  next_step: The coupled impedance of the pairs is part of R7's depth; the user decides whether the legs are narrowed on a revision.
+  changes: 'None: evaluated only.'
+- id: rf_stackup
+  literal:
+  - 0.17 mm
+  short: Stackup and calibration
+  kind: survey
+  title: Board File Stackup Against JLC06161H-3313 and the Calibration of the Line Model
+  rows:
+  - rf_stackup
+  question: Does the stackup stored in the board file match JLC06161H-3313, and how far does the line model reproduce the widths JLC's calculator printed?
+  visual:
+    type: image
+    file: build/fig/lay02_stackup.png
+  visual_note: Both stackups to scale, layer by layer; red labels mark a layer that differs.
+  model: models/lines.py compares the stackup of the board file layer by layer with analysis/_shared/stackup.yaml (JLC06161H-3313) and evaluates the formula
+    impedance of every RF width on both; the calibration table lists JLC's printed widths against the model's.
+  inputs:
+  - text: analysis/_shared/stackup.yaml, built from docs/references/jlc-impedance-2026-12-15.md
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.stackup
+      columns:
+      - key: board
+        label: Board file layer
+      - key: jlc
+        label: JLC layer
+      - key: board_mm
+        label: Board (mm)
+      - key: jlc_mm
+        label: JLC (mm)
+      - key: board_er
+        label: Board er
+      - key: jlc_er
+        label: JLC er
+      - key: differs
+        label: Differs
+    note: The board file differs from JLC06161H-3313 in every layer; the in-tool impedance of a 0.17 mm line reads about one ohm higher on it.
+  next_step: The user decides whether the board file's stackup is set to JLC06161H-3313 (R7).
+  changes: 'None: reported only.'
+- id: em
+  short: SMA launches and RF vias
+  kind: survey
+  title: EM Runs of the Three SMA Launches and Two RF Vias
+  rows:
+  - em_p1
+  - em_p2
+  - em_u15
+  - em_f1
+  - em_f2
+  - em_mesh
+  question: What are the return loss and insertion loss at the band centre of each distinct SMA launch and RF via of the board, and has each result settled
+    with the mesh?
+  visual:
+    type: image
+    file: build/fig/lay03_em.png
+  visual_note: The copper each openEMS run is built from, read from the board file; the connector body is not modelled.
+  model: sim/sma_launch.py and sim/rf_via.py build one openEMS model of each distinct structure from the board geometry (zero-thickness copper, no mask),
+    run it on a fine and on a coarser mesh and store both (sim/em/). The domain build reads the stored runs; it does not run openEMS.
+  inputs:
+  - text: openEMS runs stored in analysis/layout/sim/em/, keyed by a hash of their parameters and the geometry
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  - ./run uv run python analysis/layout/sim/sma_launch.py --plan
+  result:
+    table:
+      data: sim/survey.json#tables.em
+      columns:
+      - key: ref
+        label: Structure
+      - key: kind
+        label: Kind
+      - key: s11
+        label: S11 (dB)
+      - key: s11w
+        label: S11 worst in band (dB)
+      - key: s21
+        label: S21 (dB)
+      - key: ds11
+        label: Mesh change of S11
+      - key: ds21
+        label: Mesh change of S21 (dB)
+      - key: settled
+        label: Settled
+    note: S11 is the board side only. S21 of an SMA launch is a de-embedding residue of the model's port (the structure is nearly lossless), not a gain.
+  next_step: The EM results feed the RF chain budget (brd-04) through the hand-over; no layout action follows from them.
+  changes: 'None: evaluated only.'
+- id: v12
+  short: 12 V inductance
+  kind: survey
+  title: 12 V Trace Inductance from the Input and the Bucks to U21
+  rows:
+  - v12_inductance
+  question: What loop inductance does the 12 V copper present between the input, each buck and the TPS7A4901 U21?
+  visual:
+    type: image
+    file: build/fig/lay04_v12.png
+  visual_note: The /power/12V pour (both layers) and tracks, with the terminals the inductance is taken between.
+  model: models/inductance.py meshes the pour and tracks as sheet inductance over the adjacent ground plane (a fine cell, JLC stack), solves the partial
+    inductance between terminal pairs, repeats on a coarser mesh and on the board file's stackup, and reports the spread as the range.
+  inputs:
+  - text: 'kicad/fmcw3.kicad_pcb: filled zones and tracks of /power/12V, read-only'
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.v12
+      columns:
+      - key: pair
+        label: Pair
+      - key: l
+        label: L (nH)
+      - key: range
+        label: Range (nH)
+      - key: path
+        label: Shortest path (mm)
+      - key: per_mm
+        label: nH per mm
+      - key: mesh
+        label: Mesh change
+    note: No mutual inductance between parallel branches, so a parallel pair of strips reads low.
+  next_step: supply_noise (SNS-02) reads the inductance for the 12 V ladder resonance; U21 is rescreened once its footprint matches the netlist.
+  changes: 'None: evaluated only.'
+- id: erc_drc
+  short: ERC and DRC
+  kind: survey
+  title: 'ERC and DRC: a Disposition for Every Violation Type and Every Error'
+  rows:
+  - erc_drc_types
+  - erc_drc_errors
+  question: Does every ERC and DRC violation type of a fresh run have a disposition (fix, exclude or accept) with a reason, and is every error judged on
+    its own, coupler Z1 included?
+  visual:
+    type: image
+    file: build/fig/lay05_rules.png
+  visual_note: Where the DRC reports its violations on the board; the four clearance errors are ringed and coupler Z1 is shown close up.
+  model: 'models/rules.py runs kicad-cli ERC and DRC read-only into build/rules/, joins the report with dispositions.yaml (one per type, one per error by
+    item uuid) and reports a type or an error with none. Counts are never compared: the mask-bridge count jitters by one between runs.'
+  inputs:
+  - text: analysis/layout/dispositions.yaml and a fresh kicad-cli run on kicad/fmcw3.kicad_sch and kicad/fmcw3.kicad_pcb
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  - ./run checks/run_checks.sh
+  result:
+    table:
+      data: sim/survey.json#tables.erc_drc_errors
+      columns:
+      - key: id
+        label: Error
+      - key: type
+        label: Type
+      - key: action
+        label: Disposition
+      - key: what
+        label: Items
+      - key: reason
+        label: Reason
+    note: The four DRC clearance errors are Z1's drawn coupled line against the stubs of its ports; the ERC error is the unflagged GND power pin.
+  next_step: The user reads the fix, exclude and accept decisions, Z1 first, and says which are disagreed with.
+  changes: 'None: dispositions are findings, not board changes.'
+- id: jlc_rules
+  short: Rules against JLC
+  kind: survey
+  title: Project Design Rules Against JLC's Limits
+  rows:
+  - jlc_track_width
+  - jlc_via_size
+  - jlc_rules
+  question: Are the project's design rules no looser than JLC's published limits, which limits are unconfirmed or unpublished, and which vias does JLC charge
+    extra for?
+  visual:
+    type: image
+    file: build/fig/lay05_jlc.png
+  visual_note: 'Every via of the board by land and hole, and the narrowest tracks in red: what the limits below are compared with.'
+  model: models/rules.py reads kicad/fmcw3.kicad_pro and the board file's vias, holes, pads and silk and compares them with docs/references/jlc-capabilities-2026-12-15.md,
+    carrying the mark the file gives each limit (published, unconfirmed, unpublished).
+  inputs:
+  - text: 'docs/references/jlc-capabilities-2026-12-15.md: JLC''s capabilities page, with how sure the file is of each row'
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.jlc_rules
+      columns:
+      - key: rule
+        label: JLC limit
+      - key: jlc
+        label: JLC (mm)
+      - key: project
+        label: Project (mm)
+      - key: verdict
+        label: Verdict
+      - key: mark
+        label: Mark
+    note: 'A weaker rule is judged by what the board holds: the via and track rows. No via is under JLC''s extra-charge diameter today.'
+  next_step: The user confirms the via charge and the annular-ring row with JLC in the same enquiry as R7's.
+  changes: 'None: evaluated only.'
+- id: decoupling
+  literal:
+  - 6 mm
+  short: Decoupling
+  kind: survey
+  title: 'Decoupling per Power Pin: Value and Distance Against the Datasheet'
+  rows:
+  - dec_u17_vin
+  - dec_u18_vin
+  - dec_u19_vin
+  - dec_u29_vpos
+  - dec_met
+  - dec_no_limit
+  - dec_no_geometry
+  question: For every power pin of every part, is there a capacitor of the value its datasheet asks for within six millimetres, on the same net?
+  visual:
+    type: image
+    file: build/fig/lay06_decoupling.png
+  visual_note: 'Parts coloured by their worst pin. Dashed circles: the 6 mm neighbourhood searched round each differing pin; blue: the capacitors found
+    there.'
+  model: models/decoupling.py takes every power pin from the board file, finds the capacitors on its net within 6 mm (through-board when on the other side),
+    and compares their values with the datasheet's value, window or distance, each row naming the datasheet page.
+  inputs:
+  - text: 'LMR51420 input decoupling: 4.7 uF or more plus a 0.1 uF capacitor close to the pins'
+    sheet: ti-lmr51420-datasheet
+    page: 19
+  - text: 'ADL5802 Table 6: nominal supply decoupling 0.01 uF in parallel with 10 pF'
+    sheet: adi-adl5802-datasheet
+    page: 28
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.dec_pins
+      columns:
+      - key: pin
+        label: Pin
+      - key: net
+        label: Net
+      - key: verdict
+        label: Verdict
+      - key: nearest
+        label: Nearest capacitor
+      - key: total
+        label: Capacitance within 6 mm (uF)
+      - key: page
+        label: Datasheet page
+    note: The datasheet value of the evaluation board is a recommendation, not a limit; 56 pins have no value or distance in their sheet and the FPGA's
+      power distribution is UG483's.
+  next_step: 'LY1 is the finding: the user decides whether the datasheet''s nominal values are followed. Ripple at these pins is supply_noise''s.'
+  changes: 'None: evaluated only.'
+- id: pads
+  short: Exposed pads
+  kind: survey
+  title: Exposed-Pad Vias and Land Patterns Against the Datasheet
+  rows:
+  - ep_u1_clearance
+  - ep_u1_via_drill
+  - ep_u14_via_count
+  - ep_u40_via_count
+  - ep_differs
+  - ep_met
+  question: Does every part with an exposed pad have the vias and the land pattern its datasheet draws?
+  visual:
+    type: image
+    file: build/fig/lay07_pads.png
+  visual2:
+    type: image
+    file: build/fig/lay07_flags.png
+  visual_note: 'Top: exposed-pad parts by verdict. Bottom: the three parts with a flagged item close up (vias ringed).'
+  model: models/pads.py measures each part's pad length, outer span, pad and via pitch, exposed-pad size, via count, drill and clearance from the board
+    file and compares them with the datasheet's land pattern, each row naming the page.
+  inputs:
+  - text: 'ADF4158 land pattern: pad clearance 0.25 mm at least, thermal vias 0.3 to 0.33 mm'
+    sheet: adi-adf4158-datasheet
+    page: 33
+  - text: 'QPA9501 mounting pattern: 25 vias in the exposed pad'
+    sheet: qorvo-qpa9501-datasheet
+    page: 7
+  - text: 'W25Q128JV: avoid exposed vias under the pad'
+    sheet: winbond-w25q128jv-datasheet
+    page: 70
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.pad_items
+      columns:
+      - key: part
+        label: Part
+      - key: item
+        label: Item
+      - key: board
+        label: Board
+      - key: datasheet
+        label: Datasheet
+      - key: verdict
+        label: Verdict
+      - key: delta
+        label: Difference
+      - key: page
+        label: Datasheet page
+    note: Items marked differs come from the footprint in use and are reported, not failed; flag items are outside the datasheet's value.
+  next_step: 'LY2 is the finding: thermal reads U14''s vias; the user decides on the other items.'
+  changes: 'None: evaluated only.'
+- id: switch
+  short: Buck switch nodes
+  kind: survey
+  title: 'Buck Switch Nodes: Size and Distance to RF and IF Copper'
+  rows:
+  - sw_u17
+  - sw_u18
+  - sw_u19
+  - sw_to_rf
+  - sw_to_if
+  question: How large is the switch node of each buck, and how far is it from RF and IF copper?
+  visual:
+    type: image
+    file: build/fig/lay08_switch.png
+  visual_note: Switch nodes in red, RF in blue and IF in green on the board plan.
+  model: models/placement.py sums the copper of each switch net (track area, pads, vias) and measures the shortest copper-to-copper distance to every RF
+    and IF net on the board plan and on the same layer.
+  inputs:
+  - text: 'LMR51420 layout guidance: SW as short as possible, ground and input planes as large as possible'
+    sheet: ti-lmr51420-datasheet
+    page: 21
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.switch
+      columns:
+      - key: ref
+        label: Buck
+      - key: net
+        label: Switch net
+      - key: area
+        label: Area (mm2)
+      - key: reach
+        label: Reach (mm)
+      - key: vias
+        label: Vias
+      - key: rf
+        label: Nearest RF (mm)
+      - key: if
+        label: Nearest IF (mm)
+    note: The datasheet gives a direction, not a number, and no RF or IF datasheet gives a keep-out from a buck, so no limit is applied. The inductors L5
+      to L7 have no geometry yet (another footprint).
+  next_step: Reported for the user's layout pass; the buck ripple at the RF and IF circuits is supply_noise's.
+  changes: 'None: evaluated only.'
+- id: ground
+  literal:
+  - 0.1 mm
+  - 0.05 mm
+  short: Ground continuity
+  kind: survey
+  title: Ground-Plane Continuity Under RF and IF Lines
+  rows:
+  - ground_rf
+  - ground_if
+  question: Does every RF and IF line run over an unbroken ground plane, and is each break explained?
+  visual:
+    type: image
+    file: build/fig/lay08_ground.png
+  visual_note: Every break of 0.1 mm or more of the reference plane under an RF or IF line, explained or not.
+  model: models/placement.py walks every RF and IF track in 0.05 mm steps and tests the reference plane (the filled zone on the adjacent layer, as stored
+    in the board file) below it; a break is explained when it is the plane void of an SMA launch or an RF via, or the antipad of the net's own through via.
+  inputs:
+  - text: 'kicad/fmcw3.kicad_pcb: filled ground zones as stored in the file, read-only'
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.ground
+      columns:
+      - key: net
+        label: Net
+      - key: kind
+        label: Kind
+      - key: length
+        label: Length (mm)
+      - key: void
+        label: Over void (mm)
+      - key: partial
+        label: Partial plane (mm)
+      - key: breaks
+        label: Breaks
+  next_step: No unexplained break; the lines' reference plane is the user's to relax.
+  changes: 'None: evaluated only.'
+- id: rx
+  short: RX match and spacing
+  kind: survey
+  title: RX1 Against RX2 Length and Connector Spacing
+  rows:
+  - rx_match
+  - connector_pitch
+  question: How far do the copper lengths of the two receive chains differ, as phase, and how far apart are the TX and RX connectors?
+  visual:
+    type: image
+    file: build/fig/lay09_rx.png
+  visual_note: RX1 (blue) and RX2 (orange) copper from each SMA connector to the mixer legs, and the three connectors.
+  model: models/geometry.py follows each receive chain from its SMA to the mixer legs through the schematic, sums the routed length of its nets (arcs by
+    arc length), converts the difference to phase at the effective permittivity of the line and to an angle-of-arrival error at half-wavelength spacing;
+    in-part delays are not counted.
+  inputs:
+  - text: SMA connector body size from the connector datasheet (datasheets/files/digikey/consma003.062.pdf)
+  commands:
+  - ./run uv run python analysis/layout/run.py --show
+  result:
+    table:
+      data: sim/survey.json#tables.rx
+      columns:
+      - key: pair
+        label: Pair
+      - key: kind
+        label: Kind
+      - key: pitch
+        label: Pitch (mm)
+      - key: wl
+        label: Pitch (wavelengths)
+      - key: gap
+        label: Copper gap (mm)
+      - key: body
+        label: Body gap (mm)
+    note: 'No limit: spec/ carries no phase match between the chains and no connector spacing; the antenna array and the cable plan decide.'
+  next_step: The user compares the pitch with the antenna plan; the in-part delay difference is not counted here.
+  changes: 'None: evaluated only.'
+conclusions: []

@@ -12,7 +12,7 @@ and renders through `tools/cardkit/`.
 | `rf_chain` | empty | `brd-04` | — | `rf_chain.yaml` (not yet published) |
 | `if_adc` | empty | `brd-05` | — | `if_adc.yaml` (not yet published) |
 | `supply_noise` | empty | `brd-06` | — | `supply_noise.yaml` (not yet published) |
-| `layout` | empty | `brd-07` | — | `layout.yaml` (not yet published) |
+| `layout` | breadth | `brd-07` | 71 (22 flagged) | `layout.yaml` |
 | `clocks` | empty | `brd-08` | — | `clocks.yaml` (not yet published) |
 | `digital_io` | empty | `brd-09` | — | `digital_io.yaml` (not yet published) |
 | `spurs` | empty | `brd-10` | — | `spurs.yaml` (not yet published) |

@@ -636,6 +636,62 @@ findings:
       intended (the user's decision); or close the openings on a revision. No width change is proposed
     status: open
     next_step: "The user confirms with JLC, before any order, whether the F.Mask openings over the RF lines are kept and which stackup (JLC06161H-3313) and impedance rows apply, and whether the board file's stackup is to follow; a depth directive (PLAN.md's mandatory depth for R7) then settles the mask state of the 34 uncertain pieces and the balun legs' coupled impedance, and checks the result on a coupon or a measured line."
+  - id: LY1
+    board: 2-RX
+    severity: C
+    what: Four power-pin groups have no capacitor of the value their datasheet asks for within 6 mm (the 0.1 uF at VIN of U17, U18, U19; the 10 pF at VPOS of U29)
+    evidence: >-
+      brd-07 step 7 (LAY-06, models/decoupling.py; 103 power pins of 29 parts read from kicad/fmcw3.kicad_pcb, each capacitor on the pin's net
+      within 6 mm, same side or through the board). U17, U18, U19 pin 3 (VIN, /power/12V): the LMR51420 sheet (ti-lmr51420-datasheet p19,
+      9.2.2.6) asks for 4.7 uF or more and a 0.1 uF capacitor as close as possible to the pins; within 6 mm each has only a 10 uF
+      (C60 1.72 mm, C61 1.90 mm, C62 1.50 mm). U29 pins 6, 13, 24 (VPOS, /mixer/5VF): the ADL5802 sheet (adi-adl5802-datasheet p28,
+      Table 6) gives 0.01 uF in parallel with 10 pF as the nominal supply decoupling; the board has 0.1 uF (C115 at pin 6, 1.61 mm)
+      or 100 pF (C117 at pin 13, C119 at pin 24, 1.50 and 1.79 mm), and nothing of 5 to 20 pF. 33 other pins meet a datasheet value, 56 have
+      no value or distance in their sheet and 8 belong to parts with no geometry yet. Not judged here: whether the 12 V buck input or the
+      mixer supply is worse for it (no circuit run on the board's own values), and the datasheet's table is an evaluation-board value,
+      not a limit
+    answered_by: "brd-07 (LAY-06)"
+    options: >-
+      Accept as drawn (the values are close to the datasheet's and the 10 uF parts are within 2 mm of the pins); or add the 0.1 uF at
+      VIN of U17 to U19 and a 10 pF at VPOS of U29 on a revision. The choice is the user's
+    status: open
+    next_step: "The user decides whether the datasheet's nominal values are to be followed; the supply ripple at these pins is brd-06's (supply_noise)."
+  - id: LY2
+    board: 2-RX
+    severity: C
+    what: Four exposed-pad items are outside what the datasheet draws (U1 pad clearance and via hole, U14 via count, U40 vias under a pad it says to leave clear)
+    evidence: >-
+      brd-07 step 7 (LAY-07, models/pads.py; 13 parts with an exposed pad, 78 items against the datasheet land pattern, each page named
+      in the hand-over). U1 ADF4158 (adi-adf4158-datasheet p33): clearance from the thermal pad to the pad pattern 0.20 mm against 0.25 mm at
+      least, and thermal vias of 0.254 mm against 0.30 to 0.33 mm (plated shut). U14 QPA9501 (qorvo-qpa9501-datasheet p7): 9 vias in the
+      exposed pad against the 25 of the mounting pattern, whose note 3 requires via holes under the paddle. U40 W25Q128JV
+      (winbond-w25q128jv-datasheet p70): 4 vias under the pad, where the note says to avoid exposed vias under it. A further 23 items (pad
+      length, outer span, pad and via pitch of 9 parts) differ from the datasheet's pattern by more than 0.1 mm; they come from the
+      footprints in use. What 9 against 25 vias does to the PA's junction temperature is not known here
+    answered_by: "brd-07 (LAY-07); the PA's temperature rise is brd-02's (thermal)"
+    options: >-
+      Accept (the footprints are the library's and the flash and the synthesiser dissipate little); add vias under U14 on a revision
+      if the thermal analysis shows the pad is the PA's main path; fill or tent the vias under U40. The choice is the user's
+    status: open
+    next_step: "The thermal analysis (THM) reads the 9 vias of U14 as a thermal path; the user decides whether the other three items need a layout change."
+  - id: LY3
+    board: 2-RX
+    severity: C
+    what: Every via of the board has a land 0.01 mm over the diameter under which JLC charges extra for a 0.2 or 0.25 mm hole, and the annular ring of 1378 of them is under JLC's PTH ring
+    evidence: >-
+      brd-07 step 6 (LAY-05, models/rules.py against docs/references/jlc-capabilities-2026-12-15.md; 1412 vias read from
+      kicad/fmcw3.kicad_pcb). 1378 vias have a 0.46 mm land with a 0.25 or 0.254 mm hole (the project's minimum via size is 0.4064 mm): JLC's
+      via note 3 charges extra under 0.45 mm for these holes, so the margin is 0.01 mm (2.2 %); no via is under 0.45 mm today, so
+      none is charged, and the amount is not published. The ring of those vias is 0.103 to 0.105 mm against 0.15 mm for JLC's PTH
+      annular ring row; the file does not say whether that row governs vias (via note 1 asks only a land 0.1 mm over the hole), so it is flagged,
+      not failed. The project's other design rules are looser than JLC's in 12 more rows (hole to track, pad hole to hole, mask expansion,
+      silk); the board file's own copper meets the limits that matter (narrowest track 0.1016 mm against 0.09 mm)
+    answered_by: "brd-07 (LAY-05)"
+    options: >-
+      Confirm with JLC, before any order, that a 0.46 mm land on a 0.25 mm hole is not charged and that the PTH ring row does not govern
+      vias; or set the via land to 0.5 mm on a revision. The choice is the user's
+    status: open
+    next_step: "The user confirms the via charge and the ring row with JLC with the same enquiry as R7's mask question."
   - id: R8
     board: 2-RX
     severity: C

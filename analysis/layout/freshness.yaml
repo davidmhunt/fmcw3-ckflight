@@ -1,0 +1,32 @@
+# Freshness manifest for analysis/layout/ (PLAN.md Rules 2 & 4).
+# `data:` lists every output this domain writes (its own hand-over layout.yaml included); `inputs:` every file that feeds the
+# models: the board file (read-only), the project rules, the JLC reference files, the stored EM runs, the shared stackup and
+# the shared modules the models import. Rule 5: layout consumes no other domain's hand-over.
+data:
+  - sim/survey.json
+  - sim/em/*.json
+  - ../_shared/handover/layout.yaml
+inputs:
+  - survey.py
+  - views.py
+  - diagrams.py
+  - run.py
+  - publish.py
+  - coverage.yaml
+  - dispositions.yaml
+  - models/*.py
+  - sim/*.py
+  - ../_shared/netlist.py
+  - ../_shared/stackup.yaml
+  - ../_shared/sim/rf/em.py
+  - ../_shared/sim/cache.py
+  - ../../kicad/fmcw3.kicad_pcb
+  - ../../kicad/fmcw3.kicad_pro
+  - ../../kicad/*.kicad_sch
+  - ../../docs/references/jlc-capabilities-2026-12-15.md
+  - ../../docs/references/jlc-impedance-2026-12-15.md
+  - ../../tools/limits.py
+  - ../../tools/handover.py
+  - ../../tools/whatif.py
+check: uv run python analysis/layout/run.py --check
+rerun: uv run python analysis/layout/run.py

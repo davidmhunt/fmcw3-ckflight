@@ -18,7 +18,7 @@ part choices and the purchase list are [`docs/par-03-choices.md`](docs/par-03-ch
 
 | Goal | Status | Directives |
 |---|---|---|
-| [`analysis-breadth`](docs/goals/analysis-breadth.md) | blocked: brd-01 | 0/13 done |
+| [`analysis-breadth`](docs/goals/analysis-breadth.md) | running | 0/13 done |
 | [`build`](docs/goals/build.md) | blocked: par-19 | 0/3 done |
 
 Finished, superseded, and shelved goals live in [`docs/history/README.md`](docs/history/README.md).
@@ -27,9 +27,9 @@ Finished, superseded, and shelved goals live in [`docs/history/README.md`](docs/
 
 | Register | Snapshot | Details |
 |---|---|---|
-| Domains (`analysis/index.yaml`) | 12 domains (1 prototype, 11 empty); 174 survey rows (69 flagged); 1/11 audited | [`analysis/INDEX.md`](analysis/INDEX.md) |
-| Evaluations (`spec/evaluations.yaml`) | 86 planned evaluations: 0 done, 10 flagged, 0 not evaluated, 76 planned | [`docs/evaluations.md`](docs/evaluations.md) |
-| Findings (`spec/findings.yaml`) | 95 findings (61 open, 22 confirmed, 9 corrected, 3 closed) — severity A: 1, B: 49, C: 45 — 92 non-closed without Step 5 disposition | [`docs/findings.md`](docs/findings.md) |
+| Domains (`analysis/index.yaml`) | 12 domains (1 prototype, 1 breadth, 10 empty); 245 survey rows (91 flagged); 1/11 audited | [`analysis/INDEX.md`](analysis/INDEX.md) |
+| Evaluations (`spec/evaluations.yaml`) | 86 planned evaluations: 5 done, 14 flagged, 0 not evaluated, 67 planned | [`docs/evaluations.md`](docs/evaluations.md) |
+| Findings (`spec/findings.yaml`) | 98 findings (64 open, 22 confirmed, 9 corrected, 3 closed) — severity A: 1, B: 49, C: 48 — 95 non-closed without Step 5 disposition | [`docs/findings.md`](docs/findings.md) |
 <!-- status:end -->
 
 ## Where we are
