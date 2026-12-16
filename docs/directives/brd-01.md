@@ -1,5 +1,5 @@
 # brd-01: power, the whole power tree screened
-Status: awaiting review
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -318,3 +318,5 @@ Notes:
 - Process note: cards.yaml was edited with Python replace scripts through Bash (as in earlier steps) instead of Edit.
 Verify: PASS: analyze.py --check --breadth-only --strict-numbers power and pytest (122 passed, 2 deselected), 2026-12-15
 Independent review: Independent verifier audit (docs/analysis-rubric.md): PWR-01..PWR-10 pass, no must-fix gaps; three minor gaps fixed in 17d6794 (assumption text A-FPGA/A-IO/A-U17, buck start-up worst >= typical); recorded in analysis/power/audit.yaml. User decisions 2026-12-15: A-FPGA noted as a candidate deep dive, PWR-10 rows carry no limit (thermal brd-02 owns it), P43 kept.
+
+Accepted by user: 2026-12-16
