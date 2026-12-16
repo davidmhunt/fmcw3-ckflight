@@ -101,7 +101,8 @@ def build_load_rows(loadres: dict[str, Any], diss: list[dict[str, Any]]) -> dict
         rows[rid] = {
             "id": rid, "kind": "part", "typ": round(max(p["typ_w"] for p in parts), 5), "worst": round(big["max_w"], 5), "unit": "W",
             "corner": f"largest part of {words}: {big['ref']}; typical / maximum of the first six: {listing}",
-            "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback)",
+            "validity_range": "typical at nominal rail voltage and typical currents; maximum at the highest rail voltage, maximum currents (no thermal feedback); "
+                              "no limit: no datasheet gives a dissipation limit for the part (the specific information is not available), thermal (brd-02) judges it against the junction-temperature limit",
             "out_of_range": (flagged[0].get("note") or "built on an assumed load current") if rid == "dis_u14_pa" else False,
             "status": "Information", "needs_depth": rid == "dis_u14_pa", "finding": "P12" if rid == "dis_u14_pa" else None,
             "uses_handover": [], "placeholder": False,

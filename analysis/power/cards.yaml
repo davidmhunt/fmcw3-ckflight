@@ -485,6 +485,7 @@ cards:
           - {key: max_mw, label: "Max (mW)"}
       note: >-
         The table lists the largest parts; the whole table of every part is in the power hand-over.
+        No datasheet gives a dissipation limit for these parts (the specific information is not available); thermal (brd-02) judges each against its junction-temperature limit.
         The 12 V LED resistor R25 dissipates {data: sim/survey.json#rows.dis_passives.typ:.3f} W typical in a 0402 part: its rating is checked in PWR-08.
     findings: [P12]
     next_step: "thermal (brd-02) reads this table; the PA figure moves with the QPA9501 current (P12)."

@@ -81,7 +81,7 @@ cross-domain contracts in `analysis/_shared/handover/<owner>.yaml`, and render e
   guard), exercises `--show`, runs `analysis/<domain>/tests/`, renders evidence cards via
   `tools/cardkit/`, and regenerates `analysis/index.yaml`, [`analysis/INDEX.md`](analysis/INDEX.md),
   and [`docs/evaluations.md`](docs/evaluations.md). `--check` validates within the wall-clock budget
-  (180 s default) without writing tracked files. Tested by `tests/test_handover_and_analyze.py`.
+  (1200 s default, a guard against hung runs, not a target to trim analyses for) without writing tracked files. Tested by `tests/test_handover_and_analyze.py`.
 - **Evaluations register (`tools/evaluations.py`):**
   Every planned evaluation (`PWR-07`, 86 total) lives in `spec/evaluations.yaml` (edited only on the
   user's decision; never a freshness input, never changed in a lane). Each `coverage.yaml` row names

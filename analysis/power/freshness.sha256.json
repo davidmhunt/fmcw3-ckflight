@@ -32,7 +32,7 @@
   "analysis/power/models/supply_pins.py": "57f86c17e9faf7bad3071fc1ebd725dbb8a3b90bb18acf524ca8b6f3e4a0d65a",
   "analysis/power/run.py": "032cc7dd3807117f7ea88f983843fe00f40a950237f64b3277410ca76da54373",
   "analysis/power/survey.py": "dfcbd352ed87a3cc12fb0ac294fb6ea4e1afe5441fc889b67cc9a4ac1e063b8b",
-  "analysis/power/views.py": "80a786058c04566ae9e3aea4fae46aec718bac91541c7a93d09ca2fc0c7cd6ce",
+  "analysis/power/views.py": "c9c244b4f630384767ab68a56391151a371f6962ac5e711b4166f13f9a774569",
   "datasheets/files/murata/blm18pg181sn1d.mod": "a87a6050b355260a39a50216088b96dacdee141541a122e723880de608360b5c",
   "datasheets/files/tdk/mpz2012s101at000_p.mod": "623239cf8132e7f08c95d39ab75355bf00127017005f3c904332e5cbb4aa81cb",
   "kicad/adc.kicad_sch": "94a738e45480d6e8b4b1af53f2dc03bb30da60ae9d67bb43b58ede1ce16f3c8c",

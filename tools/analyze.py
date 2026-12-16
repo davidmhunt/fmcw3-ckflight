@@ -13,7 +13,7 @@ Commands:
       --strict-numbers      pass --strict-numbers to cardkit --check
       --breadth-only        enforce empty deep/ (Step 4 mode; Step 2 prototype power/headroom exempted)
       --skip-tests          skip invoking pytest on domain tests (used when called from inside pytest)
-      --budget SEC          wall-clock budget per domain in seconds (default 180.0, Rule 6)
+      --budget SEC          wall-clock budget per domain in seconds (default 1200.0, Rule 6)
 
 `--check` also runs the domain part of `tools/evaluations.py --check` (every planned evaluation of `spec/evaluations.yaml`
 answered by a coverage.yaml row, by the planned method): a missing evaluation fails it. A run only warns about missing
@@ -363,7 +363,7 @@ def check_domain(
     strict_numbers: bool = False,
     breadth_only: bool = False,
     skip_tests: bool = False,
-    budget_s: float = 180.0,
+    budget_s: float = 1200.0,
 ) -> tuple[list[str], float]:
     """Validate one populated domain without writing tracked files. Returns `(errors, elapsed_s)`."""
     t0 = time.monotonic()
@@ -444,7 +444,7 @@ def run_domain(
     strict_numbers: bool = False,
     no_pdf: bool = False,
     skip_tests: bool = False,
-    budget_s: float = 180.0,
+    budget_s: float = 1200.0,
 ) -> tuple[list[str], float]:
     """Run one domain: model(s) -> freshness record -> tests -> cardkit render."""
     t0 = time.monotonic()
@@ -536,7 +536,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--breadth-only", action="store_true", help="Fail on non-prototype deep/ folders (Rule 8 Step 4 mode)")
     ap.add_argument("--no-pdf", action="store_true", help="Skip PDF compilation when rendering cards")
     ap.add_argument("--skip-tests", action="store_true", help="Skip invoking pytest on domain tests")
-    ap.add_argument("--budget", type=float, default=180.0, help="Wall-clock budget per domain in seconds (default 180)")
+    ap.add_argument("--budget", type=float, default=1200.0, help="Wall-clock hang guard per domain in seconds (default 1200; not a target to trim analyses for)")
     ap.add_argument("--jobs", type=int, default=4, help="Max parallel domains for --all (default 4)")
     args = ap.parse_args(argv)
 

@@ -70,7 +70,7 @@ Consumes: nothing. Requirements: REQ-06, REQ-04. Creates: nothing.
     `./run uv run python tools/analyze.py power`, and look at every page of the PDF and the PPTX.
 
 ## Acceptance
-- Each evaluation is answered by at least one `coverage.yaml` row (`answers:`) with a typical value, a worst case and its corner, and a limit with its datasheet page or requirement id.
+- Each evaluation is answered by at least one `coverage.yaml` row (`answers:`) with a typical value, a worst case and its corner, and a limit with its datasheet page or requirement id. Exception (the user, 2026-12-15): PWR-10's dissipation rows carry no limit, because no datasheet limits a part's dissipation as such. Each row says so and names thermal (`brd-02`) as the owner of the junction-temperature limit it is judged against.
 - Every part on a rail in the live netlist is covered, or excluded with a reason.
 - Every margin under 10 % or 3 dB, and every row without a usable model, carries a finding.
 - Every simulated result comes from a deck in `analysis/power/` and is checked by hand arithmetic in a test that does not call the model.

@@ -982,6 +982,8 @@ rows:
       worst: {data: "sim/survey.json#rows.load_1v0.worst"}
       corner: {data: "sim/survey.json#rows.load_1v0.corner"}
     limit: {data: "sim/survey.json#rows.load_1v0.limit", type: max, kind: "rated output current of U17 (LMR51420, 2 A, TI SLUSEF6C p4)"}
+    deep_dive: models/loads.py
+    note: "A-FPGA: leakage at 100 C is 2.0x the DS181 85 C value (assumed) and the dynamic current is 4x a Vivado report made without an activity file (confidence Low); the FPGA power estimate is a candidate deep dive (activity-annotated Vivado report or AMD power estimator), not evaluated now"
     unit: A
     digits: 3
 
@@ -1063,6 +1065,8 @@ rows:
       worst: {data: "sim/survey.json#rows.load_1v8.worst"}
       corner: {data: "sim/survey.json#rows.load_1v8.corner"}
     limit: {data: "sim/survey.json#rows.load_1v8.limit", type: max, kind: "rated output current of U23 (LD39200, 2 A, ST p1)"}
+    deep_dive: models/loads.py
+    note: "A-FPGA: leakage at 100 C is 2.0x the DS181 85 C value (assumed) and the dynamic current is 4x a Vivado report made without an activity file (confidence Low); the FPGA power estimate is a candidate deep dive (activity-annotated Vivado report or AMD power estimator), not evaluated now"
     unit: A
     digits: 3
 
@@ -1215,6 +1219,7 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_bucks.typ"}
       worst: {data: "sim/survey.json#rows.dis_bucks.worst"}
       corner: {data: "sim/survey.json#rows.dis_bucks.corner"}
+    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
@@ -1229,6 +1234,7 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_ldos.typ"}
       worst: {data: "sim/survey.json#rows.dis_ldos.worst"}
       corner: {data: "sim/survey.json#rows.dis_ldos.corner"}
+    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
@@ -1245,6 +1251,7 @@ rows:
       corner: {data: "sim/survey.json#rows.dis_u14_pa.corner"}
     out_of_range: "the PA current at 24.4 dBm is an assumption (A-PA); the RF output power taken out of the typical figure is the required 24.4 dBm at the PA output"
     finding: P12
+    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
@@ -1259,6 +1266,8 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_u30_fpga.typ"}
       worst: {data: "sim/survey.json#rows.dis_u30_fpga.worst"}
       corner: {data: "sim/survey.json#rows.dis_u30_fpga.corner"}
+    deep_dive: models/loads.py
+    note: "A-FPGA: leakage at 100 C is 2.0x the DS181 85 C value (assumed) and the dynamic current is 4x a Vivado report made without an activity file (confidence Low); the FPGA power estimate is a candidate deep dive (activity-annotated Vivado report or AMD power estimator), not evaluated now. No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
@@ -1273,6 +1282,7 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_u29_mixer.typ"}
       worst: {data: "sim/survey.json#rows.dis_u29_mixer.worst"}
       corner: {data: "sim/survey.json#rows.dis_u29_mixer.corner"}
+    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
@@ -1287,6 +1297,7 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_ics_other.typ"}
       worst: {data: "sim/survey.json#rows.dis_ics_other.worst"}
       corner: {data: "sim/survey.json#rows.dis_ics_other.corner"}
+    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
@@ -1301,6 +1312,7 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_beads.typ"}
       worst: {data: "sim/survey.json#rows.dis_beads.worst"}
       corner: {data: "sim/survey.json#rows.dis_beads.corner"}
+    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
@@ -1315,6 +1327,7 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_chokes.typ"}
       worst: {data: "sim/survey.json#rows.dis_chokes.worst"}
       corner: {data: "sim/survey.json#rows.dis_chokes.corner"}
+    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
@@ -1329,6 +1342,7 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_passives.typ"}
       worst: {data: "sim/survey.json#rows.dis_passives.worst"}
       corner: {data: "sim/survey.json#rows.dis_passives.corner"}
+    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 
