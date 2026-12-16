@@ -6,24 +6,24 @@
 # it is worked out from the results. Adding, dropping or rewording an evaluation is the user's decision. Ids are never
 # reused or renumbered. This file is not an input of any domain's freshness.yaml: a change here makes no result stale.
 #
-# domains:     id prefix, the breadth directive, the hand-overs the domain consumes, its requirements, files it creates
+# domains:     summary (one or two sentences, shown in docs/evaluations.md), id prefix, the breadth directive, the hand-overs the domain consumes, its requirements, files it creates
 # evaluations: domain and directive that answer it; `what` is evaluated; `how` it is screened;
 #   method     the least that counts: simulation (a circuit or EM run), calculation (a model or arithmetic), datasheet
 #   findings   the open findings of spec/findings.yaml it has to answer
 #   raised_by  (Step 5 deep dives only) the evaluation that raised it
 domains:
-  power: {prefix: PWR, directive: brd-01, consumes: [], requirements: [REQ-06, REQ-04], creates: []}
-  layout: {prefix: LAY, directive: brd-07, consumes: [], requirements: [REQ-01, REQ-12, REQ-13], creates: []}
-  thermal: {prefix: THM, directive: brd-02, consumes: [power], requirements: [REQ-05], creates: []}
-  clocks: {prefix: CLK, directive: brd-08, consumes: [power], requirements: [REQ-01, REQ-08], creates: [spec/chirp.yaml]}
-  digital_io: {prefix: DIO, directive: brd-09, consumes: [power], requirements: [REQ-03], creates: []}
-  rf_chain: {prefix: RFC, directive: brd-04, consumes: [power, layout, thermal], requirements: [REQ-01, REQ-04], creates: [analysis/_shared/rf_nets.yaml]}
-  if_adc: {prefix: IFA, directive: brd-05, consumes: [power, thermal, clocks, rf_chain], requirements: [REQ-02, REQ-03, REQ-10], creates: [spec/firmware/decimator.yaml]}
-  supply_noise: {prefix: SNS, directive: brd-06, consumes: [power, layout, clocks, rf_chain, if_adc], requirements: [REQ-11], creates: []}
-  sequencing: {prefix: SEQ, directive: brd-03, consumes: [power, thermal, supply_noise], requirements: [REQ-06], creates: []}
-  spurs: {prefix: SPR, directive: brd-10, consumes: [power, clocks, rf_chain, if_adc, supply_noise], requirements: [REQ-01, REQ-11], creates: []}
-  bringup: {prefix: BRU, directive: brd-12, consumes: [power, sequencing, clocks, digital_io], requirements: [], creates: [docs/bringup-procedure.md]}
-  system: {prefix: SYS, directive: brd-11, consumes: all, requirements: [REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11], creates: [spec/board_parameters.yaml]}
+  power: {summary: "Rail voltages, loads, regulator and buck behaviour, input protection and fault response of the 12 V supply tree.", prefix: PWR, directive: brd-01, consumes: [], requirements: [REQ-06, REQ-04], creates: []}
+  layout: {summary: "Board-file checks: RF line impedance and loss, SMA launches, 12 V trace inductance, ERC and DRC dispositions, RX array pitch and phase match.", prefix: LAY, directive: brd-07, consumes: [], requirements: [REQ-01, REQ-12, REQ-13], creates: []}
+  thermal: {summary: "Board heat balance, junction temperatures and temperature ratings of every part.", prefix: THM, directive: brd-02, consumes: [power], requirements: [REQ-05], creates: []}
+  clocks: {summary: "PLL stability and programming, VCO chirp, clock tree and jitter, TCXO and USB crystal margins.", prefix: CLK, directive: brd-08, consumes: [power], requirements: [REQ-01, REQ-08], creates: [spec/chirp.yaml]}
+  digital_io: {summary: "FPGA pin assignments and levels, ADC bus timing, configuration and boot, USB, SD, J2, ESD and decoupling.", prefix: DIO, directive: brd-09, consumes: [power], requirements: [REQ-03], creates: []}
+  rf_chain: {summary: "TX, LO and RX signal path: levels, match, gain, noise figure, leakage, linearity, stability and harmonics.", prefix: RFC, directive: brd-04, consumes: [power, layout, thermal], requirements: [REQ-01, REQ-04], creates: [analysis/_shared/rf_nets.yaml]}
+  if_adc: {summary: "IF amplifier and ADC chain: gain, noise floor, decimator, headroom, loop margin and RX1-RX2 match.", prefix: IFA, directive: brd-05, consumes: [power, thermal, clocks, rf_chain], requirements: [REQ-02, REQ-03, REQ-10], creates: [spec/firmware/decimator.yaml]}
+  supply_noise: {summary: "How regulator and clock-supply ripple and noise reach the VCO, PA, RF stages, IF band and ADC.", prefix: SNS, directive: brd-06, consumes: [power, layout, clocks, rf_chain, if_adc], requirements: [REQ-11], creates: []}
+  sequencing: {summary: "Power-up and power-down order, supervisor margins, cross-rail drive and the table of safe powered states.", prefix: SEQ, directive: brd-03, consumes: [power, thermal, supply_noise], requirements: [REQ-06], creates: []}
+  spurs: {summary: "Frequency plan of every clock and switching source against the IF and RF bands, in-band spur levels and TX harmonics.", prefix: SPR, directive: brd-10, consumes: [power, clocks, rf_chain, if_adc, supply_noise], requirements: [REQ-01, REQ-11], creates: []}
+  bringup: {summary: "Probe access, rail isolation options, staged first power-up and bench measurements for bring-up.", prefix: BRU, directive: brd-12, consumes: [power, sequencing, clocks, digital_io], requirements: [], creates: [docs/bringup-procedure.md]}
+  system: {summary: "Convergence of all domains: requirement compliance, board parameter sheet, findings reconciliation and coverage.", prefix: SYS, directive: brd-11, consumes: all, requirements: [REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11], creates: [spec/board_parameters.yaml]}
 
 evaluations:
   # ---- power (brd-01) ----

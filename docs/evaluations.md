@@ -1,10 +1,39 @@
 # Evaluations
 
-Generated from `spec/evaluations.yaml` and each domain's `coverage.yaml` by `tools/evaluations.py --write` (and by
-`tools/analyze.py` after a run); do not edit. The register is the only place an evaluation is planned; the status
-is worked out from the results: `planned` (no row answers it yet), `done` (answered, no answering row flagged),
-`flagged` (an answering row is flagged: a margin under 10 % or 3 dB, out of range, no runnable model, or not
-evaluated beside other rows), `not evaluated` (answered only by `not evaluated` rows, each with its reason and finding).
+Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit.yaml`, and `spec/findings.yaml` by
+`tools/evaluations.py --write` (and by `tools/analyze.py` after a run); do not edit.
+
+## How to read this
+
+- One section per analysis domain, in the order of the goal's directives. A domain says what it covers, which directive
+  owns it, the requirements it answers, the hand-overs it reads and what it publishes, where its report is, and its audit.
+- Each evaluation has a permanent id, what is evaluated, how it is screened, the least method that counts (simulation,
+  calculation or datasheet), the open findings it has to answer with their severity (A damages the board or it will not
+  work without rework, B marginal or outside a datasheet limit, C robustness), and its status.
+- † marks a finding `PLAN.md` names as mandatory depth: it is screened in breadth, stays flagged and cannot be
+  closed there.
+- The register is the only place an evaluation is planned; the status is worked out from the results: `planned` (no row
+  answers it yet), `done` (answered, no answering row flagged), `flagged` (an answering row is flagged: a margin under
+  10 % or 3 dB, out of range, no runnable model, or not evaluated beside other rows), `not evaluated` (answered only by
+  `not evaluated` rows, each with its reason and finding).
+- Audit: the independent audit records `pass`, `fixed` or `finding` per evaluation; a domain without `audit.yaml` is not
+  audited yet.
+
+## Contents
+
+- [Summary](#summary)
+- [power](#power-brd-01) (brd-01, 10 evaluations)
+- [layout](#layout-brd-07) (brd-07, 9 evaluations)
+- [thermal](#thermal-brd-02) (brd-02, 3 evaluations)
+- [clocks](#clocks-brd-08) (brd-08, 9 evaluations)
+- [digital_io](#digital-io-brd-09) (brd-09, 7 evaluations)
+- [rf_chain](#rf-chain-brd-04) (brd-04, 12 evaluations)
+- [if_adc](#if-adc-brd-05) (brd-05, 9 evaluations)
+- [supply_noise](#supply-noise-brd-06) (brd-06, 8 evaluations)
+- [sequencing](#sequencing-brd-03) (brd-03, 7 evaluations)
+- [spurs](#spurs-brd-10) (brd-10, 3 evaluations)
+- [bringup](#bringup-brd-12) (brd-12, 4 evaluations)
+- [system](#system-brd-11) (brd-11, 5 evaluations)
 
 ## Summary
 
@@ -26,148 +55,232 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 
 ## power (brd-01)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| PWR-01 | Rail voltage at every supply pin, regulator headroom | brd-01 | P10, P14, P15, P16, P17, R20, I13 | flagged |
-| PWR-02 | Load current per rail and the 12 V total, with the PA, J2, SD and USB | brd-01 | P12, P13 | flagged |
-| PWR-03 | Bucks U17-U19: on-time, fold-back, ripple, inductor peak against saturation | brd-01 | P1, P2† | flagged |
-| PWR-04 | Buck loop phase margin and start-up peak | brd-01 | P18† | flagged |
-| PWR-05 | Regulator output capacitance and stability, U20-U25 and U39 | brd-01 | P6, P11, P36† | flagged |
-| PWR-06 | Load-step response per rail, PA enable included | brd-01 | P19 | flagged |
-| PWR-07 | 12 V input: steady range, hot plug, plug-in current, reverse polarity, capacitor ripple current | brd-01 | P4†, P20, P21, P22†, P31 | flagged |
-| PWR-08 | Ratings on the rails: capacitor voltage, bead current, resistor and LED power | brd-01 | T5 | flagged |
-| PWR-09 | Overload or short on each regulator output | brd-01 | P43 | flagged |
-| PWR-10 | Dissipation per part, published for `thermal` | brd-01 | - | flagged |
+Rail voltages, loads, regulator and buck behaviour, input protection and fault response of the 12 V supply tree.
+
+- Directive: brd-01. Requirements: REQ-06, REQ-04.
+- Reads: nothing. Publishes: hand-over `analysis/_shared/handover/power.yaml`.
+- Report: `reports/cards/power/power_cards.pdf` (built, not committed).
+- Audit: brd-01, 2026-12-15, verifier.
+
+| Id | Evaluation | How | Method | Findings | Status | Audit |
+|---|---|---|---|---|---|---|
+| PWR-01 | Rail voltage at every supply pin, regulator headroom | corner arithmetic, SPICE DC tree | simulation | P10 (severity B), P14 (severity B), P15 (severity B), P16 (severity B), P17 (severity B), R20 (severity C), I13 (severity C) | flagged | pass |
+| PWR-02 | Load current per rail and the 12 V total, with the PA, J2, SD and USB | sum of datasheet typical and maximum | calculation | P12 (severity B), P13 (severity C) | flagged | fixed |
+| PWR-03 | Bucks U17-U19: on-time, fold-back, ripple, inductor peak against saturation | datasheet equations | calculation | P1 (severity C), P2† (severity B) | flagged | pass |
+| PWR-04 | Buck loop phase margin and start-up peak | behavioural SPICE | simulation | P18† (severity B) | flagged | fixed |
+| PWR-05 | Regulator output capacitance and stability, U20-U25 and U39 | derated value against the datasheet window | calculation | P6 (severity C), P11 (severity B), P36† (severity B) | flagged | pass |
+| PWR-06 | Load-step response per rail, PA enable included | behavioural SPICE | simulation | P19 (severity B) | flagged | pass |
+| PWR-07 | 12 V input: steady range, hot plug, plug-in current, reverse polarity, capacitor ripple current | compact SPICE, datasheet limits | simulation | P4† (severity A), P20 (severity C), P21 (severity C), P22† (severity B), P31 (severity C) | flagged | pass |
+| PWR-08 | Ratings on the rails: capacitor voltage, bead current, resistor and LED power | stress against rating | calculation | T5 (severity B) | flagged | pass |
+| PWR-09 | Overload or short on each regulator output | current limit against inductor, bead and source | calculation | P43 (severity B) | flagged | pass |
+| PWR-10 | Dissipation per part, published for `thermal` | from rows 1 to 3 | calculation | - | flagged | fixed |
 
 ## layout (brd-07)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| LAY-01 | Schematic against board file: parts with no valid geometry, reported as "no geometry yet" | brd-07 | - | done |
-| LAY-02 | RF line impedance, loss and length per segment on JLC06161H-3313, mask openings included; the board file's own stackup reported as a mismatch | brd-07 | R7† | flagged |
-| LAY-03 | SMA launches and RF vias | brd-07 | - | done |
-| LAY-04 | 12 V trace inductance from the bucks to U21 | brd-07 | - | done |
-| LAY-05 | ERC and DRC: a disposition per violation type; project rules against JLC limits | brd-07 | LY3 | flagged |
-| LAY-06 | Decoupling per power pin: value and distance | brd-07 | LY1 | flagged |
-| LAY-07 | Exposed-pad vias and land patterns | brd-07 | LY2 | flagged |
-| LAY-08 | Buck switch nodes, distance to RF and IF, ground continuity under RF and IF | brd-07 | - | done |
-| LAY-09 | RX1/RX2 length match, TX-RX and RX-RX connector spacing | brd-07 | - | done |
+Board-file checks: RF line impedance and loss, SMA launches, 12 V trace inductance, ERC and DRC dispositions, RX array pitch and phase match.
+
+- Directive: brd-07. Requirements: REQ-01, REQ-12, REQ-13.
+- Reads: nothing. Publishes: hand-over `analysis/_shared/handover/layout.yaml`.
+- Report: `reports/cards/layout/layout_cards.pdf` (built, not committed).
+- Audit: brd-07, 2026-12-16, verifier.
+
+| Id | Evaluation | How | Method | Findings | Status | Audit |
+|---|---|---|---|---|---|---|
+| LAY-01 | Schematic against board file: parts with no valid geometry, reported as "no geometry yet" | netlist against `fmcw3.kicad_pcb` | calculation | - | done | fixed |
+| LAY-02 | RF line impedance, loss and length per segment on JLC06161H-3313, mask openings included; the board file's own stackup reported as a mismatch | KiCad calculator's line formulas, calibrated to JLC's calculator with and without solder mask; both readings given | calculation | R7† (severity B) | flagged | pass |
+| LAY-03 | SMA launches and RF vias | one EM run per structure, modelled and run in this domain; no 3D parameter study | simulation | - | done | fixed |
+| LAY-04 | 12 V trace inductance from the bucks to U21 | geometry estimate | calculation | - | done | pass |
+| LAY-05 | ERC and DRC: a disposition per violation type; project rules against JLC limits | report join | datasheet | LY3 (severity C) | flagged | pass |
+| LAY-06 | Decoupling per power pin: value and distance | board extraction against datasheet | calculation | LY1 (severity C) | flagged | pass |
+| LAY-07 | Exposed-pad vias and land patterns | board extraction against datasheet | calculation | LY2 (severity C) | flagged | pass |
+| LAY-08 | Buck switch nodes, distance to RF and IF, ground continuity under RF and IF | board extraction | calculation | - | done | pass |
+| LAY-09 | RX1/RX2 length match, TX-RX and RX-RX connector spacing | board extraction | calculation | - | done | fixed |
 
 ## thermal (brd-02)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| THM-01 | Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs | brd-02 | P9 | planned |
-| THM-02 | Junction temperature of every heat-making part, FPGA at most 100 C | brd-02 | T2, T7 | planned |
-| THM-03 | Temperature rating of every BOM line | brd-02 | T1, T3, T4 | planned |
+Board heat balance, junction temperatures and temperature ratings of every part.
+
+- Directive: brd-02. Requirements: REQ-05.
+- Reads: `power`. Publishes: nothing.
+- Report: `reports/cards/thermal/thermal_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| THM-01 | Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs | plate model, still air (10 W/m2K, pessimistic) and vented (20 W/m2K, the likely drone case) side by side | calculation | P9 (severity B) | planned |
+| THM-02 | Junction temperature of every heat-making part, FPGA at most 100 C | thermal resistance on local temperature | calculation | T2 (severity B), T7 (severity B) | planned |
+| THM-03 | Temperature rating of every BOM line | rating against local temperature | calculation | T1 (severity B), T3 (severity B), T4 (severity B) | planned |
 
 ## clocks (brd-08)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| CLK-01 | PLL loop stability as fitted, over the tuning-gain range, at the as-built 40 MHz PFD, with 20 MHz as a special case | brd-08 | R2†, N2† | planned |
-| CLK-02 | PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words | brd-08 | - | planned |
-| CLK-03 | VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate | brd-08 | N1 | planned |
-| CLK-04 | Intrinsic phase noise at the VCO output | brd-08 | - | planned |
-| CLK-05 | Clock tree Y2, U6, FPGA, ADC, REFIN as fitted: level and edge at each load | brd-08 | N4 | planned |
-| CLK-06 | Clock jitter against ADC signal-to-noise at 2 and 3 MHz | brd-08 | - | planned |
-| CLK-07 | PLL spur positions over the chirp | brd-08 | - | planned |
-| CLK-08 | TCXO accuracy, drift and ageing as a range-scale error | brd-08 | - | planned |
-| CLK-09 | USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H | brd-08 | - | planned |
+PLL stability and programming, VCO chirp, clock tree and jitter, TCXO and USB crystal margins.
+
+- Directive: brd-08. Requirements: REQ-01, REQ-08.
+- Reads: `power`. Publishes: `spec/chirp.yaml`.
+- Report: `reports/cards/clocks/clocks_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| CLK-01 | PLL loop stability as fitted, over the tuning-gain range, at the as-built 40 MHz PFD, with 20 MHz as a special case | linear loop model | calculation | R2† (severity B), N2† (severity B) | planned |
+| CLK-02 | PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words | register decode | datasheet | - | planned |
+| CLK-03 | VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate | loop model | calculation | N1 (severity B) | planned |
+| CLK-04 | Intrinsic phase noise at the VCO output | noise budget | calculation | - | planned |
+| CLK-05 | Clock tree Y2, U6, FPGA, ADC, REFIN as fitted: level and edge at each load | datasheet levels, RC | calculation | N4 (severity B) | planned |
+| CLK-06 | Clock jitter against ADC signal-to-noise at 2 and 3 MHz | arithmetic | calculation | - | planned |
+| CLK-07 | PLL spur positions over the chirp | arithmetic | calculation | - | planned |
+| CLK-08 | TCXO accuracy, drift and ageing as a range-scale error | arithmetic | calculation | - | planned |
+| CLK-09 | USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H | datasheet arithmetic | calculation | - | planned |
 
 ## digital_io (brd-09)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| DIO-01 | Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit | brd-09 | - | planned |
-| DIO-02 | ADC bus: levels, setup and hold, channel order | brd-09 | - | planned |
-| DIO-03 | Overstress in steady state and during configuration | brd-09 | P30 | planned |
-| DIO-04 | Boot: mode pins, flash, configuration signals, JTAG through the FT2232H | brd-09 | - | planned |
-| DIO-05 | USB stream rate, SD card and the J2 header | brd-09 | - | planned |
-| DIO-06 | ESD on USB, SD and J2; digital LEDs and buttons | brd-09 | P7 | planned |
-| DIO-07 | FPGA decoupling count per rail | brd-09 | - | planned |
+FPGA pin assignments and levels, ADC bus timing, configuration and boot, USB, SD, J2, ESD and decoupling.
+
+- Directive: brd-09. Requirements: REQ-03.
+- Reads: `power`. Publishes: nothing.
+- Report: `reports/cards/digital_io/digital_io_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| DIO-01 | Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit | netlist and firmware constraints | datasheet | - | planned |
+| DIO-02 | ADC bus: levels, setup and hold, channel order | timing sum | calculation | - | planned |
+| DIO-03 | Overstress in steady state and during configuration | level against absolute maximum | calculation | P30 (severity C) | planned |
+| DIO-04 | Boot: mode pins, flash, configuration signals, JTAG through the FT2232H | datasheet check | datasheet | - | planned |
+| DIO-05 | USB stream rate, SD card and the J2 header | throughput arithmetic | calculation | - | planned |
+| DIO-06 | ESD on USB, SD and J2; digital LEDs and buttons | datasheet check | datasheet | P7 (severity C) | planned |
+| DIO-07 | FPGA decoupling count per rail | count against the Xilinx guide | datasheet | - | planned |
 
 ## rf_chain (brd-04)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| RFC-01 | VCO level, star splitter and the PLL arm | brd-04 | R5†, R10 | planned |
-| RFC-02 | PA: drive, pin 9, first-stage feed, supply, enable, detector | brd-04 | R1, R21, R22 | planned |
-| RFC-03 | TX power at the SMA over band and temperature | brd-04 | R16, R17, N7 | planned |
-| RFC-04 | Coupler Z1, LO path and LO level at the mixer, with the TX load as a corner | brd-04 | R6, R18, R19, R23 | planned |
-| RFC-05 | RX1 and RX2: match, gain and noise figure to the mixer output | brd-04 | R12, R13, R24 | planned |
-| RFC-06 | Mixer bias, VSET, IF pull-ups and their resistor power | brd-04 | R8, R11, T6 | planned |
-| RFC-07 | TX leakage, compression and the isolation the receiver needs | brd-04 | R4†, R15† | planned |
-| RFC-08 | ESD and DC return at the antenna ports | brd-04 | R14 | planned |
-| RFC-09 | Linearity, IIP3 and IIP2, with leakage and strong targets | brd-04 | - | planned |
-| RFC-10 | Stability of the LNAs, gain blocks and PA | brd-04 | - | planned |
-| RFC-11 | RX1-RX2 isolation through the shared mixer and LO | brd-04 | - | planned |
-| RFC-12 | TX harmonic levels at the SMA, second and third | brd-04 | - | planned |
+TX, LO and RX signal path: levels, match, gain, noise figure, leakage, linearity, stability and harmonics.
+
+- Directive: brd-04. Requirements: REQ-01, REQ-04.
+- Reads: `power`, `layout`, `thermal`. Publishes: `analysis/_shared/rf_nets.yaml`.
+- Report: `reports/cards/rf_chain/rf_chain_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| RFC-01 | VCO level, star splitter and the PLL arm | S-parameter cascade | calculation | R5† (severity B), R10 (severity B) | planned |
+| RFC-02 | PA: drive, pin 9, first-stage feed, supply, enable, detector | datasheet, DC bias | calculation | R1 (severity B), R21 (severity C), R22 (severity C) | planned |
+| RFC-03 | TX power at the SMA over band and temperature | cascade with corners | calculation | R16 (severity B), R17 (severity C), N7 (severity B) | planned |
+| RFC-04 | Coupler Z1, LO path and LO level at the mixer, with the TX load as a corner | cascade on one coupler EM run made in this domain | simulation | R6 (severity B), R18 (severity B), R19 (severity B), R23 (severity C) | planned |
+| RFC-05 | RX1 and RX2: match, gain and noise figure to the mixer output | cascade | calculation | R12 (severity C), R13 (severity C), R24 (severity C) | planned |
+| RFC-06 | Mixer bias, VSET, IF pull-ups and their resistor power | DC solve | calculation | R8 (severity C), R11 (severity B), T6 (severity C) | planned |
+| RFC-07 | TX leakage, compression and the isolation the receiver needs | level plan | calculation | R4† (severity B), R15† (severity C) | planned |
+| RFC-08 | ESD and DC return at the antenna ports | datasheet check | datasheet | R14 (severity B) | planned |
+| RFC-09 | Linearity, IIP3 and IIP2, with leakage and strong targets | cascade | calculation | - | planned |
+| RFC-10 | Stability of the LNAs, gain blocks and PA | stability factor where a file exists, else flagged | calculation | - | planned |
+| RFC-11 | RX1-RX2 isolation through the shared mixer and LO | datasheet, cascade | calculation | - | planned |
+| RFC-12 | TX harmonic levels at the SMA, second and third | datasheet harmonics of the VCO, gain block and PA through the chain; flagged where no sheet gives one | calculation | - | planned |
 
 ## if_adc (brd-05)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| IFA-01 | IF gain, corners and flatness, 20 kHz to 3 MHz | brd-05 | N3 | planned |
-| IFA-02 | Board noise figure and noise floor, antenna port to the decimated output, clock jitter included | brd-05 | I3 | planned |
-| IFA-03 | As-built decimator: alias rejection, rate and output width against the limits | brd-05 | I1, I14 | planned |
-| IFA-04 | Leakage step at the ramp start, headroom, overdrive at the ADC pins | brd-05 | I7, I9†, I12 | planned |
-| IFA-05 | U45 loop margin, common mode and settling into the ADC | brd-05 | I6 | planned |
-| IFA-06 | ADC supply, references and straps | brd-05 | - | planned |
-| IFA-07 | Thermal-noise range for the planning chirp | brd-05 | I10 | planned |
-| IFA-08 | Harmonics of the leakage beat in U45 and the ADC, which look like targets | brd-05 | - | planned |
-| IFA-09 | RX1-RX2 gain and phase match, and crosstalk in U45 and the ADC | brd-05 | I11 | planned |
+IF amplifier and ADC chain: gain, noise floor, decimator, headroom, loop margin and RX1-RX2 match.
+
+- Directive: brd-05. Requirements: REQ-02, REQ-03, REQ-10.
+- Reads: `power`, `thermal`, `clocks`, `rf_chain`. Publishes: `spec/firmware/decimator.yaml`.
+- Report: `reports/cards/if_adc/if_adc_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| IFA-01 | IF gain, corners and flatness, 20 kHz to 3 MHz | SPICE AC | simulation | N3 (severity B) | planned |
+| IFA-02 | Board noise figure and noise floor, antenna port to the decimated output, clock jitter included | noise cascade on the `rf_chain` and `clocks` results | calculation | I3 (severity C) | planned |
+| IFA-03 | As-built decimator: alias rejection, rate and output width against the limits | filter response | calculation | I1 (severity B), I14 (severity C) | planned |
+| IFA-04 | Leakage step at the ramp start, headroom, overdrive at the ADC pins | compact SPICE transient | simulation | I7 (severity C), I9† (severity B), I12 (severity B) | planned |
+| IFA-05 | U45 loop margin, common mode and settling into the ADC | SPICE, datasheet | simulation | I6 (severity C) | planned |
+| IFA-06 | ADC supply, references and straps | datasheet check | datasheet | - | planned |
+| IFA-07 | Thermal-noise range for the planning chirp | range equation on placeholders | calculation | I10 (severity C) | planned |
+| IFA-08 | Harmonics of the leakage beat in U45 and the ADC, which look like targets | datasheet, level plan | calculation | - | planned |
+| IFA-09 | RX1-RX2 gain and phase match, and crosstalk in U45 and the ADC | tolerances, datasheet | calculation | I11 (severity C) | planned |
 
 ## supply_noise (brd-06)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| SNS-01 | Buck ripple through each regulator to every sensitive pin | brd-06 | P34 | planned |
-| SNS-02 | 12 V tones on the 10 V tune line as a VCO spur | brd-06 | P33 | planned |
-| SNS-03 | Ripple as AM and FM on the VCO, PA, gain blocks, LNAs and mixer | brd-06 | P42 | planned |
-| SNS-04 | PA keying step on 5V6, 5 V and in the IF band | brd-06 | P35 | planned |
-| SNS-05 | Buck tone level at the converter | brd-06 | I8 | planned |
-| SNS-06 | Clock supply ripple as jitter and reference spurs; digital load noise on 3V3D | brd-06 | P5 | planned |
-| SNS-07 | Receive floor set by phase noise on the TX leakage | brd-06 | R3 | planned |
-| SNS-08 | Regulator output noise at the VCO, tune line and gain blocks | brd-06 | - | planned |
+How regulator and clock-supply ripple and noise reach the VCO, PA, RF stages, IF band and ADC.
+
+- Directive: brd-06. Requirements: REQ-11.
+- Reads: `power`, `layout`, `clocks`, `rf_chain`, `if_adc`. Publishes: nothing.
+- Report: `reports/cards/supply_noise/supply_noise_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| SNS-01 | Buck ripple through each regulator to every sensitive pin | SPICE AC, rejection curves | simulation | P34 (severity C) | planned |
+| SNS-02 | 12 V tones on the 10 V tune line as a VCO spur | transfer chain | calculation | P33 (severity B) | planned |
+| SNS-03 | Ripple as AM and FM on the VCO, PA, gain blocks, LNAs and mixer | sensitivity times ripple | calculation | P42 (severity C) | planned |
+| SNS-04 | PA keying step on 5V6, 5 V and in the IF band | compact SPICE transient | simulation | P35 (severity C) | planned |
+| SNS-05 | Buck tone level at the converter | SPICE AC | simulation | I8 (severity B) | planned |
+| SNS-06 | Clock supply ripple as jitter and reference spurs; digital load noise on 3V3D | sensitivity times ripple | calculation | P5 (severity C) | planned |
+| SNS-07 | Receive floor set by phase noise on the TX leakage | range correlation on the `clocks` phase noise | calculation | R3 (severity B) | planned |
+| SNS-08 | Regulator output noise at the VCO, tune line and gain blocks | datasheet noise density | calculation | - | planned |
 
 ## sequencing (brd-03)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| SEQ-01 | Power-up ramps, overshoot and order of the FPGA and ADC rails | brd-03 | P3, P23, N6 | planned |
-| SEQ-02 | Supervisor release margins, U50 and U51 | brd-03 | P26 | planned |
-| SEQ-03 | 12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground | brd-03 | P25, P27, P39 | planned |
-| SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | brd-03 | P24, P29, P32, P37, P38, P40, P41, N5 | planned |
-| SEQ-05 | USB plugged in with 12 V off | brd-03 | P28 | planned |
-| SEQ-06 | Short 12 V dip, and off-on into charged rails | brd-03 | - | planned |
-| SEQ-07 | Table of safe powered states, for `bringup` | brd-03 | - | planned |
+Power-up and power-down order, supervisor margins, cross-rail drive and the table of safe powered states.
+
+- Directive: brd-03. Requirements: REQ-06.
+- Reads: `power`, `thermal`, `supply_noise`. Publishes: nothing.
+- Report: `reports/cards/sequencing/sequencing_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| SEQ-01 | Power-up ramps, overshoot and order of the FPGA and ADC rails | compact SPICE transient | simulation | P3 (severity B), P23 (severity C), N6 (severity B) | planned |
+| SEQ-02 | Supervisor release margins, U50 and U51 | corner arithmetic | calculation | P26 (severity B) | planned |
+| SEQ-03 | 12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground | compact SPICE transient | simulation | P25 (severity C), P27 (severity C), P39 (severity C) | planned |
+| SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | level difference over time | calculation | P24 (severity C), P29 (severity C), P32 (severity C), P37 (severity C), P38 (severity C), P40 (severity C), P41 (severity C), N5 (severity B) | planned |
+| SEQ-05 | USB plugged in with 12 V off | back-power path | calculation | P28 (severity C) | planned |
+| SEQ-06 | Short 12 V dip, and off-on into charged rails | compact SPICE transient | simulation | - | planned |
+| SEQ-07 | Table of safe powered states, for `bringup` | from rows 1 to 6 | datasheet | - | planned |
 
 ## spurs (brd-10)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | brd-10 | - | planned |
-| SPR-02 | Level of each in-band spur against the limit | brd-10 | - | planned |
-| SPR-03 | TX harmonics against the cited emission text | brd-10 | R9 | planned |
+Frequency plan of every clock and switching source against the IF and RF bands, in-band spur levels and TX harmonics.
+
+- Directive: brd-10. Requirements: REQ-01, REQ-11.
+- Reads: `power`, `clocks`, `rf_chain`, `if_adc`, `supply_noise`. Publishes: nothing.
+- Report: `reports/cards/spurs/spurs_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | - | planned |
+| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | - | planned |
+| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9 (severity C) | planned |
 
 ## bringup (brd-12)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| BRU-01 | Probe access per rail, enable, clock, reset and configuration signal | brd-12 | - | planned |
-| BRU-02 | The three rail-isolation options named in `PLAN.md`, stated side by side | brd-12 | - | planned |
-| BRU-03 | Staged first power-up: order, expected voltages, supply current limits | brd-12 | - | planned |
-| BRU-04 | RF access, and the bench measurements the findings already ask for | brd-12 | - | planned |
+Probe access, rail isolation options, staged first power-up and bench measurements for bring-up.
+
+- Directive: brd-12. Requirements: nothing.
+- Reads: `power`, `sequencing`, `clocks`, `digital_io`. Publishes: `docs/bringup-procedure.md`.
+- Report: `reports/cards/bringup/bringup_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| BRU-01 | Probe access per rail, enable, clock, reset and configuration signal | netlist and board file | datasheet | - | planned |
+| BRU-02 | The three rail-isolation options named in `PLAN.md`, stated side by side | option table, none applied | datasheet | - | planned |
+| BRU-03 | Staged first power-up: order, expected voltages, supply current limits | generated from hand-overs | datasheet | - | planned |
+| BRU-04 | RF access, and the bench measurements the findings already ask for | findings register | datasheet | - | planned |
 
 ## system (brd-11)
 
-| Id | Evaluation | Directive | Findings | Status |
-|---|---|---|---|---|
-| SYS-01 | Convergence sweep with no placeholders and with `archive/` absent, cross-domain consistency, re-audit of changed results | brd-11 | - | planned |
-| SYS-02 | Requirement compliance and the board parameter sheet | brd-11 | - | planned |
-| SYS-03 | Findings reconciled, one severity per consequence, Depth Backlog ranked | brd-11 | I5 | planned |
-| SYS-04 | Every part and net is in at least one domain's coverage, or excluded with a reason | brd-11 | - | planned |
-| SYS-05 | Firmware extracts against the firmware commit they came from | brd-11 | - | planned |
+Convergence of all domains: requirement compliance, board parameter sheet, findings reconciliation and coverage.
+
+- Directive: brd-11. Requirements: REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11.
+- Reads: every domain's hand-over. Publishes: `spec/board_parameters.yaml`.
+- Report: `reports/cards/system/system_cards.pdf` (built, not committed).
+- Audit: not audited yet.
+
+| Id | Evaluation | How | Method | Findings | Status |
+|---|---|---|---|---|---|
+| SYS-01 | Convergence sweep with no placeholders and with `archive/` absent, cross-domain consistency, re-audit of changed results | `analyze.py --all` in a checkout without `archive/` | datasheet | - | planned |
+| SYS-02 | Requirement compliance and the board parameter sheet | published hand-overs | datasheet | - | planned |
+| SYS-03 | Findings reconciled, one severity per consequence, Depth Backlog ranked | findings register | datasheet | I5 (severity C) | planned |
+| SYS-04 | Every part and net is in at least one domain's coverage, or excluded with a reason | union of every domain's coverage, through `analysis/index.yaml` | datasheet | - | planned |
+| SYS-05 | Firmware extracts against the firmware commit they came from | file comparison | datasheet | - | planned |
 
 † A finding `PLAN.md` names as mandatory depth: it is screened in breadth, stays flagged and cannot be closed there.

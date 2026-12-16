@@ -88,7 +88,7 @@ cross-domain contracts in `analysis/_shared/handover/<owner>.yaml`, and render e
   what it answers (`answers: [PWR-07]`; a weaker method than planned requires `method_changes: {PWR-07: "why"}`).
   - `./run uv run python tools/evaluations.py` — counts per domain (`planned`, `done`, `flagged`, `not evaluated`).
   - `--check [DOMAIN...]` — validates the register, `answers:` mappings, method compliance, hand-over `consumes`, finding ownership (`answered_by`), `audit.yaml` schema, and generated-file sync.
-  - `--write` — regenerates the `<!-- evaluations:begin/end -->` tables in `docs/directives/*.md` and [`docs/evaluations.md`](docs/evaluations.md).
+  - `--write` — regenerates the `<!-- evaluations:begin/end -->` tables in `docs/directives/*.md` and [`docs/evaluations.md`](docs/evaluations.md), the human-readable summary of every domain: how to read it, contents, and per domain its summary (`summary:` in the register's domain header, else the first paragraph of `analysis/<domain>/README.md`), directive, requirements, hand-over reads and publishes, report path, audit, and per evaluation the how, method, findings with severity, status and audit result.
   - `--audits` — requires `analysis/<domain>/audit.yaml` on every populated auditable domain (recording the independent `verifier` check per evaluation).
   - `--complete` — fails while any breadth evaluation remains `planned`. Tested by `tests/test_evaluations.py`.
 - **Cross-domain hand-overs (`tools/handover.py`):**

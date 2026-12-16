@@ -7,7 +7,7 @@ submodule of the Falcon parent repo under `hardware/`.
 
 - **Active board:** **2-RX** (`kicad/`, KiCad 10, 4 boards). The 1-RX variant (`kicad-1rx/`) was shelved on 2026-12-08 and is frozen.
 - **New here?** Start with [`MANUAL.md`](MANUAL.md) (setup, `./run`, every CLI tool, software downloads).
-- **Plan & live state:** [`PLAN.md`](PLAN.md) (architecture, rules, gates) · [`STATUS.md`](STATUS.md) (current state & what's waiting on you) · [`docs/evaluations.md`](docs/evaluations.md) (86 planned Step 4 evaluations).
+- **Plan & live state:** [`PLAN.md`](PLAN.md) (architecture, rules, gates) · [`STATUS.md`](STATUS.md) (current state & what's waiting on you) · [`docs/evaluations.md`](docs/evaluations.md) (every domain and its planned evaluations, generated).
 
 ## Architecture: Three Pillars & the "Board Compiler"
 

@@ -94,7 +94,7 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
                                         loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps, inp=inp, rat=rat, flt=flt)
     return {
         "domain": "power",
-        "stage": "prototype",
+        "stage": "breadth",
         "schematic_hash": NL.schematic_hash(),
         "headline_case": HEADLINE_CASE,
         "consumed_handovers": [],

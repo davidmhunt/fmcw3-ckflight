@@ -266,3 +266,26 @@ def test_incomplete(tmp_path):
     t = make(tmp_path)
     assert EV.complete_problems(t) == ["brd-02: 1 evaluation(s) still planned: THM-01"]
     assert EV.main(["--complete"], root=t) == 1
+
+
+# ---------------------------------------------------------------------------- the human-readable status page
+def test_real_status_page_lists_every_evaluation_with_how_and_severities():
+    text = EV.status_doc(ROOT, REG)
+    sev = {str(f["id"]): f.get("severity") for f in FINDINGS}
+    assert "## How to read this" in text and "## Contents" in text
+    for dom in REG["domains"]:
+        assert f"## {dom} (" in text and f"reports/cards/{dom}/{dom}_cards.pdf" in text
+    rows = {l.split("|")[1].strip(): l for l in text.splitlines() if l.startswith("| ") and "-" in l.split("|")[1]}
+    for e in REG["evaluations"]:
+        row = rows[e["id"]]
+        assert EV._cell(e["how"]) in row, e["id"]
+        for f in e["findings"]:
+            assert f"{f}{'†' if f in EV.mandatory_depth() else ''} (severity {sev[str(f)]})" in row, (e["id"], f)
+
+
+def test_status_page_domain_summary_falls_back_to_readme(tmp_path):
+    t = make(tmp_path)
+    (t / "analysis/power/README.md").write_text("# Power\n\nFirst paragraph\nof the readme.\n\nSecond.\n")
+    reg = EV.load_register(t)
+    del reg["domains"]["power"]["summary"]
+    assert EV._summary(t, "power", reg["domains"]["power"]) == "First paragraph of the readme."

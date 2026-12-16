@@ -584,20 +584,81 @@ def _goal_order(root: Path, reg: dict) -> list[str]:
     return order + [d for d in reg["domains"] if d not in order]
 
 
+def _anchor(dom: str) -> str:
+    return dom.replace("_", "-")
+
+
+def _severity(findings: list[dict]) -> dict[str, str]:
+    return {str(f.get("id")): str(f.get("severity") or "?") for f in findings}
+
+
+def _findings_sev_text(e: dict, deep: frozenset, sev: dict[str, str]) -> str:
+    return ", ".join(f"{f}{DAGGER if str(f) in deep else ''} (severity {sev.get(str(f), '?')})"
+                     for f in e.get("findings") or []) or "-"
+
+
+def _summary(root: Path, dom: str, d: dict) -> str:
+    """The domain header's `summary`, else the first paragraph of analysis/<dom>/README.md that is not a heading."""
+    if str(d.get("summary") or "").strip():
+        return " ".join(str(d["summary"]).split())
+    p = Path(root) / "analysis" / dom / "README.md"
+    if p.is_file():
+        for para in re.split(r"\n\s*\n", p.read_text()):
+            para = para.strip()
+            if para and not para.startswith("#"):
+                return " ".join(para.split())
+    return "No summary."
+
+
+def _audit_results(root: Path, dom: str) -> tuple[dict | None, dict]:
+    p = Path(root) / "analysis" / dom / "audit.yaml"
+    if not p.is_file():
+        return None, {}
+    try:
+        a = _yaml(p)
+    except EvalError:
+        return None, {}
+    if not isinstance(a, dict) or not isinstance(a.get("evaluations"), dict):
+        return None, {}
+    return a, {str(k): v.get("result") for k, v in a["evaluations"].items() if isinstance(v, dict)}
+
+
 def status_doc(root: Path = ROOT, reg: dict | None = None, deep: frozenset | None = None) -> str:
     root = Path(root)
     reg = reg or load_register(root)
     deep = mandatory_depth() if deep is None else deep
     st = statuses(root, reg)
+    sev = _severity(load_findings(root))
     order = _goal_order(root, reg)
     lines = [
         "# Evaluations",
         "",
-        f"Generated from `{REGISTER}` and each domain's `coverage.yaml` by `tools/evaluations.py --write` (and by",
-        "`tools/analyze.py` after a run); do not edit. The register is the only place an evaluation is planned; the status",
-        "is worked out from the results: `planned` (no row answers it yet), `done` (answered, no answering row flagged),",
-        "`flagged` (an answering row is flagged: a margin under 10 % or 3 dB, out of range, no runnable model, or not",
-        "evaluated beside other rows), `not evaluated` (answered only by `not evaluated` rows, each with its reason and finding).",
+        f"Generated from `{REGISTER}`, each domain's `coverage.yaml` and `audit.yaml`, and `{FINDINGS}` by",
+        "`tools/evaluations.py --write` (and by `tools/analyze.py` after a run); do not edit.",
+        "",
+        "## How to read this",
+        "",
+        "- One section per analysis domain, in the order of the goal's directives. A domain says what it covers, which directive",
+        "  owns it, the requirements it answers, the hand-overs it reads and what it publishes, where its report is, and its audit.",
+        "- Each evaluation has a permanent id, what is evaluated, how it is screened, the least method that counts (simulation,",
+        "  calculation or datasheet), the open findings it has to answer with their severity (A damages the board or it will not",
+        "  work without rework, B marginal or outside a datasheet limit, C robustness), and its status.",
+        f"- {DAGGER} marks a finding `PLAN.md` names as mandatory depth: it is screened in breadth, stays flagged and cannot be",
+        "  closed there.",
+        "- The register is the only place an evaluation is planned; the status is worked out from the results: `planned` (no row",
+        "  answers it yet), `done` (answered, no answering row flagged), `flagged` (an answering row is flagged: a margin under",
+        "  10 % or 3 dB, out of range, no runnable model, or not evaluated beside other rows), `not evaluated` (answered only by",
+        "  `not evaluated` rows, each with its reason and finding).",
+        "- Audit: the independent audit records `pass`, `fixed` or `finding` per evaluation; a domain without `audit.yaml` is not",
+        "  audited yet.",
+        "",
+        "## Contents",
+        "",
+        "- [Summary](#summary)",
+    ]
+    lines += [f"- [{dom}](#{_anchor(dom)}-{reg['domains'][dom].get('directive')}) ({reg['domains'][dom].get('directive')}, "
+              f"{len(of_domain(reg, dom))} evaluations)" for dom in order]
+    lines += [
         "",
         "## Summary",
         "",
@@ -614,14 +675,31 @@ def status_doc(root: Path = ROOT, reg: dict | None = None, deep: frozenset | Non
                      " | ".join(str(n[s]) for s in STATUSES) + " |")
     lines.append(f"| All | | {sum(tot.values())} | " + " | ".join(str(tot[s]) for s in STATUSES) + " |")
     for dom in order:
+        d = reg["domains"][dom]
         evs = of_domain(reg, dom)
-        lines += ["", f"## {dom} ({reg['domains'][dom].get('directive')})", ""]
+        c = d.get("consumes")
+        cons = "every domain's hand-over" if c == "all" else _list(c, True)
+        audit, res = _audit_results(root, dom)
+        hand = (root / HANDOVERS / f"{dom}.yaml").is_file()
+        pub = [f"hand-over `{HANDOVERS}/{dom}.yaml`"] if hand else []
+        pub += [f"`{x}`" for x in d.get("creates") or []]
+        lines += ["", f"## {dom} ({d.get('directive')})", "", _summary(root, dom, d), "",
+                  f"- Directive: {d.get('directive')}. Requirements: {_list(d.get('requirements'), False)}.",
+                  f"- Reads: {cons}. Publishes: {', '.join(pub) if pub else 'nothing'}.",
+                  f"- Report: `reports/cards/{dom}/{dom}_cards.pdf` (built, not committed).",
+                  "- Audit: " + (f"{audit.get('directive')}, {audit.get('date')}, {audit.get('auditor')}."
+                                 if audit else "not audited yet.")]
         if not evs:
-            lines.append("No evaluations.")
+            lines += ["", "No evaluations."]
             continue
-        lines += ["| Id | Evaluation | Directive | Findings | Status |", "|---|---|---|---|---|"]
-        lines += [f"| {e['id']} | {_cell(e.get('what', ''))} | {e.get('directive')} | {_findings_text(e, deep)} | "
-                  f"{st[e['id']]} |" for e in evs]
+        head = ["Id", "Evaluation", "How", "Method", "Findings", "Status"] + (["Audit"] if audit else [])
+        lines += ["", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+        for e in evs:
+            row = [e["id"], _cell(e.get("what", "")), _cell(e.get("how", "")), str(e.get("method")),
+                   _cell(_findings_sev_text(e, deep, sev)), st[e["id"]]]
+            if audit:
+                row.append(str(res.get(str(e["id"]), "not recorded")))
+            lines.append("| " + " | ".join(row) + " |")
     if any(str(f) in deep for e in reg["evaluations"] for f in e.get("findings") or []):
         lines += ["", f"{DAGGER} A finding `PLAN.md` names as mandatory depth: it is screened in breadth, stays flagged and "
                       "cannot be closed there."]

@@ -1,6 +1,6 @@
 {
   "domain": "power",
-  "stage": "prototype",
+  "stage": "breadth",
   "schematic_hash": "93dc5d12aadf2cf6c400bf473508a326629bd6d850d5c19d96e493a2e52e4ff8",
   "headline_case": "rated_bound",
   "consumed_handovers": [],
