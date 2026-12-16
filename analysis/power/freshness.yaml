@@ -10,6 +10,8 @@ data:
   - sim/bead.asy
   - sim/buck_*.cir
   - sim/ldo_step_*.cir
+  - sim/hotplug_*.cir
+  - sim/ripple_12v.cir
   - sim/deep/headroom.json
   - deep/headroom/headroom_bench.cir
   - deep/headroom/headroom_bench.asc
@@ -37,6 +39,7 @@ inputs:
   - ../_shared/sim/spice/regulators_dc.lib
   - ../_shared/sim/spice/regulators_ac.lib
   - ../../datasheets/files/murata/blm18pg181sn1d.mod
+  - ../../datasheets/files/tdk/mpz2012s101at000_p.mod
   - ../../spec/targets.yaml
   - ../../spec/limits.yaml
   - ../../spec/firmware/power_routed_excerpt.rpt

@@ -316,6 +316,114 @@ def build_cap_rows(caps: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return rows
 
 
+CABLE_TEXT = ("the adapter lead and jack contact are assumed, not measured: L 0.5 to 2 uH, R 0.03 to 0.4 ohm (A-CABLE, P22); FB11 is TDK's "
+              "small-signal model at 0 A (A-BEAD)")
+
+
+def _row(rid: str, *, typ: float, worst: float, limit: float, ltype: str, unit: str, corner: str, valid: str, finding: str | None,
+         oor: str | bool = False, dig: int = 3, **extra: Any) -> dict[str, Any]:
+    m = (worst - limit) if ltype == "min" else (limit - worst)
+    rel, status = _judge(m, abs(limit))
+    return {"id": rid, "kind": extra.pop("kind", "part"), "typ": round(typ, dig), "worst": round(worst, dig), "unit": unit, "limit": limit,
+            "limit_type": ltype, "margin": round(m, dig), "margin_rel_pct": round(rel, 1), "corner": corner, "validity_range": valid,
+            "out_of_range": oor, "status": status, "needs_depth": status != "Meets" or bool(oor), "finding": finding,
+            "uses_handover": [], "placeholder": False, **extra}
+
+
+def build_input_rows(inp: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Rows of PWR-07 (12 V input: steady range, hot plug, plug-in current, reversed supply, input-capacitor ripple) and the
+    high-side fault of each buck (P20)."""
+    rows: dict[str, dict[str, Any]] = {}
+    st, hp, rv, rp = inp["steady"], inp["hotplug"]["summary"], inp["reverse"], inp["ripple"]
+    vin_lo = rp["cases"]["w"]["vin_v"]
+    rows["in12_steady_min"] = _row(
+        "in12_steady_min", typ=st["v_min_typ_v"], worst=st["v_min_worst_v"], limit=st["rec_min_v"], ltype="min", unit="V", kind="rail", rail="12V",
+        corner=(f"{vin_lo:.1f} V at the jack less the PWR-02 maximum 12 V current {st['i_max_a']:.3f} A through the CON2 contact (50 mohm max) and "
+                f"FB11 (20 mohm max); typical {st['i_typ_a']:.3f} A at 12.0 V. U21's own need (10 V out plus dropout) is its PWR-01 headroom row"),
+        valid="DC; the adapter holds 11.4 to 12.6 V at the jack (REQ-06); copper of the board not counted", finding=None)
+    rows["in12_steady_max"] = _row(
+        "in12_steady_max", typ=st["v_max_typ_v"], worst=st["v_max_worst_v"], limit=st["least_rated_v"], ltype="max", unit="V", kind="rail", rail="12V",
+        corner=f"12.6 V at the jack with no load (no drop); least rated part: {st['least_rated']}",
+        valid="DC; REQ-06 12 V +-5 %; the hot plug is its own row", finding=None)
+    rows["in12_hotplug_jack"] = _row(
+        "in12_hotplug_jack", typ=hp["jack_typ_v"], worst=hp["jack_worst_v"], limit=hp["jack_limit_v"], ltype="max", unit="V", kind="net",
+        corner=(f"typical: 12.0 V step, central cable (1 uH, 0.1 ohm), typical capacitance; worst: 12.6 V step, least capacitance, {hp['jack_worst_cable']}; "
+                f"least over the cables {hp['jack_least_v']:.1f} V ({hp['jack_least_cable']}); {hp['n_over_jack_rating']} of {hp['n_cables']} cables pass 24 V"),
+        valid="ngspice transient of sim/hotplug_*.cir: the ceramics as charge tables of their DC-bias curve (flat beyond 25 V), no load drawn during the ring",
+        oor=CABLE_TEXT, finding="P22", dig=2)
+    rows["in12_hotplug_rail"] = _row(
+        "in12_hotplug_rail", typ=hp["rail_typ_v"], worst=hp["rail_worst_v"], limit=hp["rail_limit_v"], ltype="max", unit="V", kind="rail", rail="12V",
+        corner=(f"typical: central cable; worst: 12.6 V, least capacitance, FB11 as TDK's model {hp['rail_worst_bead_v']:.1f} V ({hp['rail_worst_bead_cable']}) "
+                f"or as 20 mohm alone {hp['rail_worst_dcr_v']:.1f} V ({hp['rail_worst_dcr_cable']}); the bucks' 38 V and U21's 36 V absolute maxima are passed too"),
+        valid="as the jack row; the least rating on /power/12V is the 25 V of C60-C62, C70, C71", oor=CABLE_TEXT, finding="P4", dig=2)
+    rows["in12_plugin_con2"] = _row(
+        "in12_plugin_con2", typ=hp["cable_typ_a"], worst=hp["cable_worst_a"], limit=hp["con2_limit_a"], ltype="max", unit="A", kind="part", ref="CON2",
+        corner=f"typical: central cable, typical capacitance; worst: 12.6 V, most capacitance, {hp['cable_worst_cable']}; peak of the lead current",
+        valid="CON2's 5 A is a continuous rating; no pulse rating is on file, so a pulse over it is not shown to harm the jack", oor=CABLE_TEXT,
+        finding="P31", dig=1)
+    rows["in12_plugin_fb11"] = _row(
+        "in12_plugin_fb11", typ=hp["fb11_typ_a"], worst=hp["fb11_worst_a"], limit=hp["fb11_limit_a"], ltype="max", unit="A", kind="part", ref="FB11",
+        corner=f"typical: central cable; worst: 12.6 V, most capacitance, {hp['fb11_worst_cable']}; peak current through FB11 into the rail capacitors",
+        valid="FB11's 4 A is a DC rating (to 85 C); no pulse rating is on file", oor=CABLE_TEXT, finding="P31", dig=1)
+    rows["in12_reverse"] = _row(
+        "in12_reverse", typ=rv["typ_v"], worst=rv["worst_v"], limit=rv["abs_min_v"], ltype="min", unit="V", kind="rail", rail="12V",
+        corner=("the adapter's polarity reversed at 12.0 / 12.6 V: minus the input on VIN of U17-U19 and IN of U21 (no series diode, P-FET or fuse in the "
+                "netlist); if their internal diodes conduct, the rail is held near two diode drops below ground and the adapter's current flows through "
+                "parts with no reverse-current rating"),
+        valid="DC; the -0.3 V absolute minimum of LMR51420 (p4) and TPS7A49 (p5)", finding="P4", dig=2)
+    rows["in12_reverse_led"] = _row(
+        "in12_reverse_led", typ=rv["led_rev_typ_v"], worst=rv["led_rev_worst_v"], limit=rv["led_vr_max_v"], ltype="max", unit="V", kind="part", ref="D3",
+        corner="reversed input across D3 and R25: the LED blocks (5 uA at 5 V), so R25 drops almost nothing and D3 holds the whole input",
+        valid="DC; KT-0603R backward voltage 5 V (p3); the bucks' internal diodes, if they conduct, would hold the rail near -1.4 V instead",
+        finding="P4", dig=2)
+    t, w = rp["cases"]["t"], rp["cases"]["w"]
+    rows["in12_cap_ripple"] = _row(
+        "in12_cap_ripple", typ=rp["typ_dt_c"], worst=rp["worst_dt_c"], limit=rp["limit_dt_c"], ltype="max", unit="degC", kind="rail", rail="12V",
+        corner=(f"typical: typical loads at {t['vin_v']:.1f} V, clocks a third of a period apart, {t['largest_cap']} carries {t['largest_cap_rms_a']:.3f} A rms "
+                f"(800 kHz curve); worst: maximum loads at {w['vin_v']:.1f} V, clocks in phase, the whole {w['total_ac_rms_a']:.3f} A rms of the three converters "
+                f"in one capacitor (400 kHz curve; shared equally with no copper between them it is {w['largest_cap_rms_a']:.3f} A each)"),
+        valid=(f"ngspice transient of sim/ripple_12v.cir at 1.1 MHz; the share between the capacitors needs the board's copper (not modelled), so the worst case "
+               f"puts it all in one; limit: X5R 85 C less the {rp['amb_max_c']:.0f} C board ambient (the local temperature is brd-02's)"),
+        finding="P21", dig=3)
+    for rail, f in inp["hs_fault"].items():
+        u = f["ref"].lower()
+        rows[f"fault_hs_{u}"] = _row(
+            f"fault_hs_{u}", typ=f["typ_v"], worst=f["worst_v"], limit=f["limit_v"], ltype="max", unit="V", kind="part", ref=f["ref"], rail=rail,
+            corner=(f"{f['ref']}'s high-side switch failed short: the input (12.0 / 12.6 V) on {rail}; least absolute maximum of a pin on {rail}: "
+                    f"{f['least_ref']} ({f['least_pin']}, {f['least_sheet']} p{f['least_page']}); {len(f['pins_over'])} of {f['n_pins']} pins passed"),
+            valid=("a single-point failure, not an operating condition; the LMR51420 sheet describes no output over-voltage protection (and a shorted "
+                   "switch is outside the control's reach), the netlist has no clamp or crowbar on the rail; its duration is not modelled"),
+            finding="P20", dig=2)
+    return rows
+
+
+def _input_tables(inp: dict[str, Any] | None) -> dict[str, list[dict[str, Any]]]:
+    """Tables of the PWR-07 cards: the hot plug over the cable grid, and the ripple shares."""
+    if not inp:
+        return {"hotplug": [], "input_ripple": [], "hs_fault": []}
+    hs = [{"buck": f"{f['ref']} ({rail})", "least": f"{f['limit_v']:g} V, {f['least_ref']} ({f['least_sheet']} p{f['least_page']})",
+           "over": f"{len(f['pins_over'])} of {f['n_pins']}: " + ", ".join(f["pins_over"])} for rail, f in inp["hs_fault"].items()]
+    hp = inp["hotplug"]["corners"]
+    lines = []
+    for i, x in enumerate(hp["typ"]["results"]):
+        mn, mx = hp["min"]["results"][i], hp["max"]["results"][i]
+        lines.append({"cable": f"{x['l_uh']:g} uH, {x['r_ohm']:g} ohm",
+                      "jack_v": f"{x['jack_v']:.1f} / {mn['jack_v']:.1f}",
+                      "rail_v": f"{x['rail_v']:.1f} / {mn['rail_v']:.1f} / {mn['rail_dcr_v']:.1f}",
+                      "cable_a": f"{x['cable_a']:.1f} / {mx['cable_a']:.1f}",
+                      "fb11_a": f"{x['fb11_a']:.1f} / {mx['fb11_a']:.1f}"})
+    rp = inp["ripple"]
+    rip = []
+    for tag, word in (("t", "typical"), ("w", "worst")):
+        cs = rp["cases"][tag]
+        rip.append({"case": f"{word}: {cs['vin_v']:.1f} V, " + ("clocks a third apart" if tag == "t" else "clocks in phase"),
+                    "bucks": "; ".join(f"{p['ref']} {p['i_a']:.3f} A x D {p['duty']:.3f} -> {p['ac_rms_a']:.3f} A" for p in cs["pulses"]),
+                    "total": f"{cs['total_ac_rms_a']:.3f}",
+                    "share": f"{cs['largest_cap_rms_a']:.3f} each 10 uF, {cs['caps_rms_a']['C89']:.3f} C89",
+                    "upstream": f"{cs['upstream_ac_rms_a'] * 1e3:.1f} mA"})
+    return {"hotplug": lines, "input_ripple": rip, "hs_fault": hs}
+
+
 def build_rule9_rows(
     rails: dict[str, dict[str, Any]],
     headroom_list: list[dict[str, Any]],
@@ -328,6 +436,7 @@ def build_rule9_rows(
     loop: dict[str, Any] | None = None,
     ldo_dyn: dict[str, Any] | None = None,
     outcaps: dict[str, Any] | None = None,
+    inp: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Assemble the unified Rule 9 `rows` mapping keyed by `coverage.yaml` row ID."""
     rows_by_id: dict[str, dict[str, Any]] = {}
@@ -339,6 +448,8 @@ def build_rule9_rows(
         rows_by_id.update(build_dynamic_rows(loop, ldo_dyn, pin_rows))
     if outcaps is not None:
         rows_by_id.update(build_cap_rows(outcaps))
+    if inp is not None:
+        rows_by_id.update(build_input_rows(inp))
 
     for rname, rinfo in rails.items():
         rid = f"rail_{rname.lower()}"
@@ -496,6 +607,7 @@ def build_tables(
     loop: dict[str, Any] | None = None,
     ldo_dyn: dict[str, Any] | None = None,
     outcaps: dict[str, Any] | None = None,
+    inp: dict[str, Any] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Build compact table views consumed by `cards.yaml`."""
     room = static_headroom(pin_rows)
@@ -534,6 +646,7 @@ def build_tables(
         ],
         "load_step_ldos": [_ldo_step_line(rail, x) for rail, x in ldo_dyn["ldos"].items() if rail not in PA_LDO_RAILS],
         **_stability_tables(outcaps),
+        **_input_tables(inp),
         "ldo_fits": [
             {"family": fam, "set": f["name"], "g": f"{f['g']:.2f}", "wi_krad": f"{f['wi'] / 1e3:.1f}",
              "dip_mv": f"{f['model_dip_v'] * 1e3:.1f}", "t20_us": f"{f['model_t20_s'] * 1e6:.1f}"}

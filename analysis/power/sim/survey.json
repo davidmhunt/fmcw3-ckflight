@@ -25,12 +25,12 @@
     "total_rails": 11,
     "total_headroom_rows": 7,
     "total_pin_rows": 39,
-    "total_rows": 125,
+    "total_rows": 137,
     "pin_gaps": 5,
     "pin_marginal": 8,
     "headroom_gaps": 3,
     "headroom_marginal": 3,
-    "flagged_rows": 50,
+    "flagged_rows": 59,
     "placeholder_rows": 0
   },
   "rails": {
@@ -12479,6 +12479,561 @@
       }
     }
   },
+  "input_12v": {
+    "network": {
+      "jack": "Net-(C64-Pad1)",
+      "rail": "/power/12V",
+      "others": "R25,U17,U18,U19,U21"
+    },
+    "assumptions": [
+      {
+        "id": "A-CABLE",
+        "what": "adapter lead and jack contact: L 0.5 / 1 / 2 uH and R 0.03 / 0.1 / 0.4 ohm, swept (central 1 uH, 0.1 ohm)",
+        "why": "no adapter is named and its lead is not measured (P22); 0.5 to 1 uH per metre of a two-wire lead, 1 to 2 m, and 0.03 ohm (short heavy lead and the 50 mohm-max jack contact at its best) to 0.4 ohm (2 m of 26 AWG pair) cover the usual leads"
+      },
+      {
+        "id": "A-PLUG",
+        "what": "the adapter is an ideal step to the input voltage with a 100 ns edge (its own output capacitance holds it; no bounce)",
+        "why": "the adapter's output impedance is not known; a stiff source gives the largest ring"
+      },
+      {
+        "id": "A-BEAD",
+        "what": "FB11 as TDK's precision SPICE model (25 C, 0 A bias, small signal); the rail's worst case also with FB11 as 20 mohm alone",
+        "why": "at tens of amperes the ferrite saturates and its impedance falls towards its DC resistance; the model does not show it"
+      },
+      {
+        "id": "A-RIPPLE",
+        "what": "the capacitor's self-heating from the sheet's 800 kHz curve (typical) and 400 kHz curve (worst), dT = k I^2",
+        "why": "the sheet has no 1.1 MHz curve; from 400 to 800 kHz the heating falls, so 800 kHz is the nearer and 400 kHz the higher; the pulse current's harmonics above 1.1 MHz meet a higher ESR, which the curves do not show"
+      }
+    ],
+    "steady": {
+      "i_typ_a": 0.673302059195309,
+      "i_max_a": 1.2321635073440655,
+      "r_path_ohm": 0.07,
+      "v_min_typ_v": 11.952868855856329,
+      "v_min_worst_v": 11.313748554485914,
+      "rec_min_v": 4.5,
+      "v_max_typ_v": 12.0,
+      "v_max_worst_v": 12.600000000000001,
+      "rated": {
+        "CON2 (PJ-102AH rated input voltage, p1)": 24.0,
+        "C60-C62, C64, C70, C71 (CL21A106KAYNNNE 25 V)": 25.0,
+        "C89 (CL10A105KB8NNNC 50 V)": 50.0,
+        "U21 (TPS7A49 IN recommended maximum, p5)": 35.0,
+        "U17-U19 (LMR51420 VIN recommended maximum, p4)": 36.0
+      },
+      "least_rated": "CON2 (PJ-102AH rated input voltage, p1)",
+      "least_rated_v": 24.0
+    },
+    "hotplug": {
+      "cables": [
+        {
+          "l_uh": 0.5,
+          "r_ohm": 0.03
+        },
+        {
+          "l_uh": 0.5,
+          "r_ohm": 0.1
+        },
+        {
+          "l_uh": 0.5,
+          "r_ohm": 0.4
+        },
+        {
+          "l_uh": 1.0,
+          "r_ohm": 0.03
+        },
+        {
+          "l_uh": 1.0,
+          "r_ohm": 0.1
+        },
+        {
+          "l_uh": 1.0,
+          "r_ohm": 0.4
+        },
+        {
+          "l_uh": 2.0,
+          "r_ohm": 0.03
+        },
+        {
+          "l_uh": 2.0,
+          "r_ohm": 0.1
+        },
+        {
+          "l_uh": 2.0,
+          "r_ohm": 0.4
+        }
+      ],
+      "corners": {
+        "typ": {
+          "vin_v": 12.0,
+          "deck": "sim/hotplug_typ.cir",
+          "results": [
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.03,
+              "jack_v": 43.6949,
+              "rail_v": 37.52664,
+              "cable_a": 79.32222,
+              "fb11_a": 67.68866
+            },
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.1,
+              "jack_v": 31.27858,
+              "rail_v": 26.48506,
+              "cable_a": 61.12193,
+              "fb11_a": 54.60975
+            },
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.4,
+              "jack_v": 12.27639,
+              "rail_v": 12.14352,
+              "cable_a": 26.30498,
+              "fb11_a": 31.30691
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.03,
+              "jack_v": 44.85563,
+              "rail_v": 41.28133,
+              "cable_a": 61.49435,
+              "fb11_a": 57.84135
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.1,
+              "jack_v": 35.95024,
+              "rail_v": 31.39592,
+              "cable_a": 50.27199,
+              "fb11_a": 47.23525
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.4,
+              "jack_v": 14.3644,
+              "rail_v": 13.14707,
+              "cable_a": 24.86177,
+              "fb11_a": 29.11792
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.03,
+              "jack_v": 43.32855,
+              "rail_v": 43.04037,
+              "cable_a": 45.8059,
+              "fb11_a": 45.69027
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.1,
+              "jack_v": 36.58071,
+              "rail_v": 34.77715,
+              "cable_a": 39.40836,
+              "fb11_a": 38.68714
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.4,
+              "jack_v": 16.89071,
+              "rail_v": 15.45829,
+              "cable_a": 22.52336,
+              "fb11_a": 23.99053
+            }
+          ]
+        },
+        "min": {
+          "vin_v": 12.600000000000001,
+          "deck": "sim/hotplug_cmin.cir",
+          "results": [
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.03,
+              "jack_v": 46.53889,
+              "rail_v": 40.35752,
+              "cable_a": 75.61593,
+              "fb11_a": 64.45971,
+              "rail_dcr_v": 38.42407,
+              "jack_dcr_v": 38.45358,
+              "cable_dcr_a": 81.72339
+            },
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.1,
+              "jack_v": 35.49002,
+              "rail_v": 30.46513,
+              "cable_a": 59.99151,
+              "fb11_a": 52.34893,
+              "rail_dcr_v": 25.70199,
+              "jack_dcr_v": 25.71714,
+              "cable_dcr_a": 61.33383
+            },
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.4,
+              "jack_v": 13.57133,
+              "rail_v": 13.19084,
+              "cable_a": 27.25325,
+              "fb11_a": 31.67386,
+              "rail_dcr_v": 12.6179,
+              "jack_dcr_v": 12.61795,
+              "cable_dcr_a": 26.63827
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.03,
+              "jack_v": 47.7732,
+              "rail_v": 44.03073,
+              "cable_a": 58.36464,
+              "fb11_a": 54.87017,
+              "rail_dcr_v": 41.3614,
+              "jack_dcr_v": 41.37787,
+              "cable_dcr_a": 61.26221
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.1,
+              "jack_v": 40.02186,
+              "rail_v": 34.9689,
+              "cable_a": 48.82694,
+              "fb11_a": 45.27621,
+              "rail_dcr_v": 31.35181,
+              "jack_dcr_v": 31.36258,
+              "cable_dcr_a": 49.60902
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.4,
+              "jack_v": 17.08574,
+              "rail_v": 14.77826,
+              "cable_a": 25.48012,
+              "fb11_a": 29.25452,
+              "rail_dcr_v": 13.49195,
+              "jack_dcr_v": 13.49312,
+              "cable_dcr_a": 24.75136
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.03,
+              "jack_v": 45.99717,
+              "rail_v": 45.94259,
+              "cable_a": 43.27976,
+              "fb11_a": 43.41003,
+              "rail_dcr_v": 43.54446,
+              "jack_dcr_v": 43.55323,
+              "cable_dcr_a": 45.16036
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.1,
+              "jack_v": 40.09358,
+              "rail_v": 38.48638,
+              "cable_a": 37.88606,
+              "fb11_a": 37.44566,
+              "rail_dcr_v": 35.9009,
+              "jack_dcr_v": 35.90751,
+              "cable_dcr_a": 38.77299
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.4,
+              "jack_v": 20.66204,
+              "rail_v": 18.10921,
+              "cable_a": 22.75059,
+              "fb11_a": 23.78881,
+              "rail_dcr_v": 16.42614,
+              "jack_dcr_v": 16.42795,
+              "cable_dcr_a": 22.28022
+            }
+          ]
+        },
+        "max": {
+          "vin_v": 12.600000000000001,
+          "deck": "sim/hotplug_cmax.cir",
+          "results": [
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.03,
+              "jack_v": 45.13641,
+              "rail_v": 39.27854,
+              "cable_a": 85.95795,
+              "fb11_a": 73.5343
+            },
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.1,
+              "jack_v": 32.39672,
+              "rail_v": 27.62999,
+              "cable_a": 65.76285,
+              "fb11_a": 58.8144
+            },
+            {
+              "l_uh": 0.5,
+              "r_ohm": 0.4,
+              "jack_v": 12.82181,
+              "rail_v": 12.72591,
+              "cable_a": 27.8112,
+              "fb11_a": 33.32757
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.03,
+              "jack_v": 46.51395,
+              "rail_v": 43.05002,
+              "cable_a": 66.74855,
+              "fb11_a": 62.91905
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.1,
+              "jack_v": 37.35651,
+              "rail_v": 32.71101,
+              "cable_a": 54.26089,
+              "fb11_a": 51.10347
+            },
+            {
+              "l_uh": 1.0,
+              "r_ohm": 0.4,
+              "jack_v": 14.87404,
+              "rail_v": 13.69687,
+              "cable_a": 26.3828,
+              "fb11_a": 31.12121
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.03,
+              "jack_v": 45.08145,
+              "rail_v": 44.93393,
+              "cable_a": 49.77212,
+              "fb11_a": 49.84595
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.1,
+              "jack_v": 38.07372,
+              "rail_v": 36.29522,
+              "cable_a": 42.63656,
+              "fb11_a": 41.92473
+            },
+            {
+              "l_uh": 2.0,
+              "r_ohm": 0.4,
+              "jack_v": 17.53877,
+              "rail_v": 16.06635,
+              "cable_a": 24.0074,
+              "fb11_a": 25.79895
+            }
+          ]
+        }
+      },
+      "summary": {
+        "jack_typ_v": 35.95024,
+        "jack_worst_v": 47.7732,
+        "jack_worst_cable": "L 1 uH, R 0.03 ohm",
+        "jack_least_v": 13.57133,
+        "jack_least_cable": "L 0.5 uH, R 0.4 ohm",
+        "rail_typ_v": 31.39592,
+        "rail_worst_v": 45.94259,
+        "rail_worst_bead_v": 45.94259,
+        "rail_worst_bead_cable": "L 2 uH, R 0.03 ohm",
+        "rail_worst_dcr_v": 43.54446,
+        "rail_worst_dcr_cable": "L 2 uH, R 0.03 ohm",
+        "rail_worst_is_dcr": false,
+        "cable_typ_a": 50.27199,
+        "cable_worst_a": 85.95795,
+        "cable_worst_cable": "L 0.5 uH, R 0.03 ohm",
+        "fb11_typ_a": 47.23525,
+        "fb11_worst_a": 73.5343,
+        "fb11_worst_cable": "L 0.5 uH, R 0.03 ohm",
+        "n_over_jack_rating": 6,
+        "n_cables": 9,
+        "jack_limit_v": 24.0,
+        "rail_limit_v": 25.0,
+        "con2_limit_a": 5.0,
+        "fb11_limit_a": 4.0
+      }
+    },
+    "reverse": {
+      "typ_v": -12.0,
+      "worst_v": -12.600000000000001,
+      "abs_min_v": -0.3,
+      "parts": [
+        "U17",
+        "U18",
+        "U19",
+        "U21"
+      ],
+      "led": "D3",
+      "led_r": "R25",
+      "led_vr_max_v": 5.0,
+      "led_rev_typ_v": 12.0,
+      "led_rev_worst_v": 12.600000000000001
+    },
+    "ripple": {
+      "fsw_hz": 1100000.0,
+      "k_typ": 1.025963580353477,
+      "k_worst": 1.161352933694894,
+      "cases": {
+        "t": {
+          "vin_v": 12.0,
+          "pulses": [
+            {
+              "rail": "1V0",
+              "ref": "U17",
+              "i_a": 0.3970060003214286,
+              "duty": 0.0840045,
+              "vout_v": 1.008054,
+              "ac_rms_a": 0.11012730625219756,
+              "phase": 0.0
+            },
+            {
+              "rail": "3V8",
+              "ref": "U18",
+              "i_a": 0.5660621903103148,
+              "duty": 0.3173863333333333,
+              "vout_v": 3.808636,
+              "ac_rms_a": 0.26347884323504955,
+              "phase": 0.3333333333333333
+            },
+            {
+              "rail": "5V6",
+              "ref": "U19",
+              "i_a": 0.8459245046774194,
+              "duty": 0.46667333333333333,
+              "vout_v": 5.60008,
+              "ac_rms_a": 0.422021666310788,
+              "phase": 0.6666666666666666
+            }
+          ],
+          "caps_rms_a": {
+            "C60": 0.0705232,
+            "C61": 0.0705232,
+            "C62": 0.0705232,
+            "C70": 0.0705232,
+            "C71": 0.0705232,
+            "C89": 0.0187318
+          },
+          "total_ac_rms_a": 0.3686732558452131,
+          "avg_a": 0.6077143,
+          "upstream_ac_rms_a": 0.0009862158790426376,
+          "largest_cap": "C60",
+          "largest_cap_rms_a": 0.0705232
+        },
+        "w": {
+          "vin_v": 11.399999999999999,
+          "pulses": [
+            {
+              "rail": "1V0",
+              "ref": "U17",
+              "i_a": 0.6340062896464647,
+              "duty": 0.09176263157894739,
+              "vout_v": 1.046094,
+              "ac_rms_a": 0.1830316435299103,
+              "phase": 0.0
+            },
+            {
+              "rail": "3V8",
+              "ref": "U18",
+              "i_a": 1.2995261213496188,
+              "duty": 0.3529924561403509,
+              "vout_v": 4.024114,
+              "ac_rms_a": 0.6210440392376748,
+              "phase": 0.0
+            },
+            {
+              "rail": "5V6",
+              "ref": "U19",
+              "i_a": 1.0786987191739832,
+              "duty": 0.5200026315789474,
+              "vout_v": 5.92803,
+              "ac_rms_a": 0.5389175937236466,
+              "phase": 0.0
+            }
+          ],
+          "caps_rms_a": {
+            "C60": 0.222232,
+            "C61": 0.222232,
+            "C62": 0.222232,
+            "C70": 0.222232,
+            "C71": 0.222232,
+            "C89": 0.0547145
+          },
+          "total_ac_rms_a": 1.1585077996871667,
+          "avg_a": 1.077392,
+          "upstream_ac_rms_a": 0.0,
+          "largest_cap": "C60",
+          "largest_cap_rms_a": 0.222232
+        }
+      },
+      "typ_dt_c": 0.005102652169530558,
+      "worst_dt_c": 1.5586986003105834,
+      "worst_shared_dt_c": 0.05735580913587351,
+      "limit_dt_c": 15.0,
+      "amb_max_c": 70.0
+    },
+    "hs_fault": {
+      "1V0": {
+        "ref": "U17",
+        "rail": "1V0",
+        "typ_v": 12.0,
+        "worst_v": 12.600000000000001,
+        "limit_v": 1.1,
+        "least_pin": "pin_1v0_u30_vccint",
+        "least_ref": "U30",
+        "least_sheet": "amd-ds181-artix7-datasheet",
+        "least_page": 1,
+        "n_pins": 2,
+        "pins_over": [
+          "pin_1v0_u30_vccint",
+          "pin_1v0_u50_sense"
+        ]
+      },
+      "3V8": {
+        "ref": "U18",
+        "rail": "3V8",
+        "typ_v": 12.0,
+        "worst_v": 12.600000000000001,
+        "limit_v": 6.0,
+        "least_pin": "pin_3v8_u20_in",
+        "least_ref": "U20",
+        "least_sheet": "ti-lp5907-datasheet",
+        "least_page": 4,
+        "n_pins": 7,
+        "pins_over": [
+          "pin_3v8_u20_in",
+          "pin_3v8_u23_in",
+          "pin_3v8_u24_in",
+          "pin_3v8_u25_in",
+          "pin_3v8_u39_in",
+          "pin_3v8_u50_vdd",
+          "pin_3v8_u51_vdd"
+        ]
+      },
+      "5V6": {
+        "ref": "U19",
+        "rail": "5V6",
+        "typ_v": 12.0,
+        "worst_v": 12.600000000000001,
+        "limit_v": 7.0,
+        "least_pin": "pin_5v6_u22_in",
+        "least_ref": "U22",
+        "least_sheet": "st-ld39200-datasheet",
+        "least_page": 5,
+        "n_pins": 1,
+        "pins_over": [
+          "pin_5v6_u22_in"
+        ]
+      }
+    },
+    "decks": [
+      "sim/hotplug_cmax.cir",
+      "sim/hotplug_cmin.cir",
+      "sim/hotplug_typ.cir",
+      "sim/ripple_12v.cir"
+    ]
+  },
   "tables": {
     "rails": [
       {
@@ -13765,6 +14320,104 @@
         "esr_mohm": "1.65 net / 6.60 pin",
         "esr_window": "over 10 and under 3300",
         "esr_verdict": "min -84 %; max +100 %"
+      }
+    ],
+    "hotplug": [
+      {
+        "cable": "0.5 uH, 0.03 ohm",
+        "jack_v": "43.7 / 46.5",
+        "rail_v": "37.5 / 40.4 / 38.4",
+        "cable_a": "79.3 / 86.0",
+        "fb11_a": "67.7 / 73.5"
+      },
+      {
+        "cable": "0.5 uH, 0.1 ohm",
+        "jack_v": "31.3 / 35.5",
+        "rail_v": "26.5 / 30.5 / 25.7",
+        "cable_a": "61.1 / 65.8",
+        "fb11_a": "54.6 / 58.8"
+      },
+      {
+        "cable": "0.5 uH, 0.4 ohm",
+        "jack_v": "12.3 / 13.6",
+        "rail_v": "12.1 / 13.2 / 12.6",
+        "cable_a": "26.3 / 27.8",
+        "fb11_a": "31.3 / 33.3"
+      },
+      {
+        "cable": "1 uH, 0.03 ohm",
+        "jack_v": "44.9 / 47.8",
+        "rail_v": "41.3 / 44.0 / 41.4",
+        "cable_a": "61.5 / 66.7",
+        "fb11_a": "57.8 / 62.9"
+      },
+      {
+        "cable": "1 uH, 0.1 ohm",
+        "jack_v": "36.0 / 40.0",
+        "rail_v": "31.4 / 35.0 / 31.4",
+        "cable_a": "50.3 / 54.3",
+        "fb11_a": "47.2 / 51.1"
+      },
+      {
+        "cable": "1 uH, 0.4 ohm",
+        "jack_v": "14.4 / 17.1",
+        "rail_v": "13.1 / 14.8 / 13.5",
+        "cable_a": "24.9 / 26.4",
+        "fb11_a": "29.1 / 31.1"
+      },
+      {
+        "cable": "2 uH, 0.03 ohm",
+        "jack_v": "43.3 / 46.0",
+        "rail_v": "43.0 / 45.9 / 43.5",
+        "cable_a": "45.8 / 49.8",
+        "fb11_a": "45.7 / 49.8"
+      },
+      {
+        "cable": "2 uH, 0.1 ohm",
+        "jack_v": "36.6 / 40.1",
+        "rail_v": "34.8 / 38.5 / 35.9",
+        "cable_a": "39.4 / 42.6",
+        "fb11_a": "38.7 / 41.9"
+      },
+      {
+        "cable": "2 uH, 0.4 ohm",
+        "jack_v": "16.9 / 20.7",
+        "rail_v": "15.5 / 18.1 / 16.4",
+        "cable_a": "22.5 / 24.0",
+        "fb11_a": "24.0 / 25.8"
+      }
+    ],
+    "input_ripple": [
+      {
+        "case": "typical: 12.0 V, clocks a third apart",
+        "bucks": "U17 0.397 A x D 0.084 -> 0.110 A; U18 0.566 A x D 0.317 -> 0.263 A; U19 0.846 A x D 0.467 -> 0.422 A",
+        "total": "0.369",
+        "share": "0.071 each 10 uF, 0.019 C89",
+        "upstream": "1.0 mA"
+      },
+      {
+        "case": "worst: 11.4 V, clocks in phase",
+        "bucks": "U17 0.634 A x D 0.092 -> 0.183 A; U18 1.300 A x D 0.353 -> 0.621 A; U19 1.079 A x D 0.520 -> 0.539 A",
+        "total": "1.159",
+        "share": "0.222 each 10 uF, 0.055 C89",
+        "upstream": "0.0 mA"
+      }
+    ],
+    "hs_fault": [
+      {
+        "buck": "U17 (1V0)",
+        "least": "1.1 V, U30 (amd-ds181-artix7-datasheet p1)",
+        "over": "2 of 2: pin_1v0_u30_vccint, pin_1v0_u50_sense"
+      },
+      {
+        "buck": "U18 (3V8)",
+        "least": "6 V, U20 (ti-lp5907-datasheet p4)",
+        "over": "7 of 7: pin_3v8_u20_in, pin_3v8_u23_in, pin_3v8_u24_in, pin_3v8_u25_in, pin_3v8_u39_in, pin_3v8_u50_vdd, pin_3v8_u51_vdd"
+      },
+      {
+        "buck": "U19 (5V6)",
+        "least": "7 V, U22 (st-ld39200-datasheet p5)",
+        "over": "1 of 1: pin_5v6_u22_in"
       }
     ],
     "ldo_fits": [
@@ -15480,6 +16133,248 @@
       "finding": "P11",
       "uses_handover": [],
       "placeholder": false
+    },
+    "in12_steady_min": {
+      "id": "in12_steady_min",
+      "kind": "rail",
+      "typ": 11.953,
+      "worst": 11.314,
+      "unit": "V",
+      "limit": 4.5,
+      "limit_type": "min",
+      "margin": 6.814,
+      "margin_rel_pct": 151.4,
+      "corner": "11.4 V at the jack less the PWR-02 maximum 12 V current 1.232 A through the CON2 contact (50 mohm max) and FB11 (20 mohm max); typical 0.673 A at 12.0 V. U21's own need (10 V out plus dropout) is its PWR-01 headroom row",
+      "validity_range": "DC; the adapter holds 11.4 to 12.6 V at the jack (REQ-06); copper of the board not counted",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "rail": "12V"
+    },
+    "in12_steady_max": {
+      "id": "in12_steady_max",
+      "kind": "rail",
+      "typ": 12.0,
+      "worst": 12.6,
+      "unit": "V",
+      "limit": 24.0,
+      "limit_type": "max",
+      "margin": 11.4,
+      "margin_rel_pct": 47.5,
+      "corner": "12.6 V at the jack with no load (no drop); least rated part: CON2 (PJ-102AH rated input voltage, p1)",
+      "validity_range": "DC; REQ-06 12 V +-5 %; the hot plug is its own row",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "rail": "12V"
+    },
+    "in12_hotplug_jack": {
+      "id": "in12_hotplug_jack",
+      "kind": "net",
+      "typ": 35.95,
+      "worst": 47.77,
+      "unit": "V",
+      "limit": 24.0,
+      "limit_type": "max",
+      "margin": -23.77,
+      "margin_rel_pct": -99.1,
+      "corner": "typical: 12.0 V step, central cable (1 uH, 0.1 ohm), typical capacitance; worst: 12.6 V step, least capacitance, L 1 uH, R 0.03 ohm; least over the cables 13.6 V (L 0.5 uH, R 0.4 ohm); 6 of 9 cables pass 24 V",
+      "validity_range": "ngspice transient of sim/hotplug_*.cir: the ceramics as charge tables of their DC-bias curve (flat beyond 25 V), no load drawn during the ring",
+      "out_of_range": "the adapter lead and jack contact are assumed, not measured: L 0.5 to 2 uH, R 0.03 to 0.4 ohm (A-CABLE, P22); FB11 is TDK's small-signal model at 0 A (A-BEAD)",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P22",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "in12_hotplug_rail": {
+      "id": "in12_hotplug_rail",
+      "kind": "rail",
+      "typ": 31.4,
+      "worst": 45.94,
+      "unit": "V",
+      "limit": 25.0,
+      "limit_type": "max",
+      "margin": -20.94,
+      "margin_rel_pct": -83.8,
+      "corner": "typical: central cable; worst: 12.6 V, least capacitance, FB11 as TDK's model 45.9 V (L 2 uH, R 0.03 ohm) or as 20 mohm alone 43.5 V (L 2 uH, R 0.03 ohm); the bucks' 38 V and U21's 36 V absolute maxima are passed too",
+      "validity_range": "as the jack row; the least rating on /power/12V is the 25 V of C60-C62, C70, C71",
+      "out_of_range": "the adapter lead and jack contact are assumed, not measured: L 0.5 to 2 uH, R 0.03 to 0.4 ohm (A-CABLE, P22); FB11 is TDK's small-signal model at 0 A (A-BEAD)",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P4",
+      "uses_handover": [],
+      "placeholder": false,
+      "rail": "12V"
+    },
+    "in12_plugin_con2": {
+      "id": "in12_plugin_con2",
+      "kind": "part",
+      "typ": 50.3,
+      "worst": 86.0,
+      "unit": "A",
+      "limit": 5.0,
+      "limit_type": "max",
+      "margin": -81.0,
+      "margin_rel_pct": -1619.2,
+      "corner": "typical: central cable, typical capacitance; worst: 12.6 V, most capacitance, L 0.5 uH, R 0.03 ohm; peak of the lead current",
+      "validity_range": "CON2's 5 A is a continuous rating; no pulse rating is on file, so a pulse over it is not shown to harm the jack",
+      "out_of_range": "the adapter lead and jack contact are assumed, not measured: L 0.5 to 2 uH, R 0.03 to 0.4 ohm (A-CABLE, P22); FB11 is TDK's small-signal model at 0 A (A-BEAD)",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P31",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "CON2"
+    },
+    "in12_plugin_fb11": {
+      "id": "in12_plugin_fb11",
+      "kind": "part",
+      "typ": 47.2,
+      "worst": 73.5,
+      "unit": "A",
+      "limit": 4.0,
+      "limit_type": "max",
+      "margin": -69.5,
+      "margin_rel_pct": -1738.4,
+      "corner": "typical: central cable; worst: 12.6 V, most capacitance, L 0.5 uH, R 0.03 ohm; peak current through FB11 into the rail capacitors",
+      "validity_range": "FB11's 4 A is a DC rating (to 85 C); no pulse rating is on file",
+      "out_of_range": "the adapter lead and jack contact are assumed, not measured: L 0.5 to 2 uH, R 0.03 to 0.4 ohm (A-CABLE, P22); FB11 is TDK's small-signal model at 0 A (A-BEAD)",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P31",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "FB11"
+    },
+    "in12_reverse": {
+      "id": "in12_reverse",
+      "kind": "rail",
+      "typ": -12.0,
+      "worst": -12.6,
+      "unit": "V",
+      "limit": -0.3,
+      "limit_type": "min",
+      "margin": -12.3,
+      "margin_rel_pct": -4100.0,
+      "corner": "the adapter's polarity reversed at 12.0 / 12.6 V: minus the input on VIN of U17-U19 and IN of U21 (no series diode, P-FET or fuse in the netlist); if their internal diodes conduct, the rail is held near two diode drops below ground and the adapter's current flows through parts with no reverse-current rating",
+      "validity_range": "DC; the -0.3 V absolute minimum of LMR51420 (p4) and TPS7A49 (p5)",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P4",
+      "uses_handover": [],
+      "placeholder": false,
+      "rail": "12V"
+    },
+    "in12_reverse_led": {
+      "id": "in12_reverse_led",
+      "kind": "part",
+      "typ": 12.0,
+      "worst": 12.6,
+      "unit": "V",
+      "limit": 5.0,
+      "limit_type": "max",
+      "margin": -7.6,
+      "margin_rel_pct": -152.0,
+      "corner": "reversed input across D3 and R25: the LED blocks (5 uA at 5 V), so R25 drops almost nothing and D3 holds the whole input",
+      "validity_range": "DC; KT-0603R backward voltage 5 V (p3); the bucks' internal diodes, if they conduct, would hold the rail near -1.4 V instead",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P4",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "D3"
+    },
+    "in12_cap_ripple": {
+      "id": "in12_cap_ripple",
+      "kind": "rail",
+      "typ": 0.005,
+      "worst": 1.559,
+      "unit": "degC",
+      "limit": 15.0,
+      "limit_type": "max",
+      "margin": 13.441,
+      "margin_rel_pct": 89.6,
+      "corner": "typical: typical loads at 12.0 V, clocks a third of a period apart, C60 carries 0.071 A rms (800 kHz curve); worst: maximum loads at 11.4 V, clocks in phase, the whole 1.159 A rms of the three converters in one capacitor (400 kHz curve; shared equally with no copper between them it is 0.222 A each)",
+      "validity_range": "ngspice transient of sim/ripple_12v.cir at 1.1 MHz; the share between the capacitors needs the board's copper (not modelled), so the worst case puts it all in one; limit: X5R 85 C less the 70 C board ambient (the local temperature is brd-02's)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "P21",
+      "uses_handover": [],
+      "placeholder": false,
+      "rail": "12V"
+    },
+    "fault_hs_u17": {
+      "id": "fault_hs_u17",
+      "kind": "part",
+      "typ": 12.0,
+      "worst": 12.6,
+      "unit": "V",
+      "limit": 1.1,
+      "limit_type": "max",
+      "margin": -11.5,
+      "margin_rel_pct": -1045.5,
+      "corner": "U17's high-side switch failed short: the input (12.0 / 12.6 V) on 1V0; least absolute maximum of a pin on 1V0: U30 (pin_1v0_u30_vccint, amd-ds181-artix7-datasheet p1); 2 of 2 pins passed",
+      "validity_range": "a single-point failure, not an operating condition; the LMR51420 sheet describes no output over-voltage protection (and a shorted switch is outside the control's reach), the netlist has no clamp or crowbar on the rail; its duration is not modelled",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P20",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U17",
+      "rail": "1V0"
+    },
+    "fault_hs_u18": {
+      "id": "fault_hs_u18",
+      "kind": "part",
+      "typ": 12.0,
+      "worst": 12.6,
+      "unit": "V",
+      "limit": 6.0,
+      "limit_type": "max",
+      "margin": -6.6,
+      "margin_rel_pct": -110.0,
+      "corner": "U18's high-side switch failed short: the input (12.0 / 12.6 V) on 3V8; least absolute maximum of a pin on 3V8: U20 (pin_3v8_u20_in, ti-lp5907-datasheet p4); 7 of 7 pins passed",
+      "validity_range": "a single-point failure, not an operating condition; the LMR51420 sheet describes no output over-voltage protection (and a shorted switch is outside the control's reach), the netlist has no clamp or crowbar on the rail; its duration is not modelled",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P20",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U18",
+      "rail": "3V8"
+    },
+    "fault_hs_u19": {
+      "id": "fault_hs_u19",
+      "kind": "part",
+      "typ": 12.0,
+      "worst": 12.6,
+      "unit": "V",
+      "limit": 7.0,
+      "limit_type": "max",
+      "margin": -5.6,
+      "margin_rel_pct": -80.0,
+      "corner": "U19's high-side switch failed short: the input (12.0 / 12.6 V) on 5V6; least absolute maximum of a pin on 5V6: U22 (pin_5v6_u22_in, st-ld39200-datasheet p5); 1 of 1 pins passed",
+      "validity_range": "a single-point failure, not an operating condition; the LMR51420 sheet describes no output over-voltage protection (and a shorted switch is outside the control's reach), the netlist has no clamp or crowbar on the rail; its duration is not modelled",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P20",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U19",
+      "rail": "5V6"
     },
     "rail_12v": {
       "id": "rail_12v",

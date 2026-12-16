@@ -24,8 +24,6 @@ excluded:
     reason: "Passive RF baluns, attenuators, and SMA connectors have no DC supply pin."
   - parts: [{class: "C|R", value: "DNP"}]
     reason: "Not fitted (value DNP): carries no current and has no voltage to evaluate."
-  - parts: [{class: "C", value: '(?!DNP$).*', on_net: '/power/12V|Net-\(C64-Pad1\)'}]
-    reason: "Input capacitors of the 12 V rail (C64 at the jack, C60-C62, C70, C71, C89): capacitance, ripple current and plug-in surge belong to PWR-07 (brd-01 step 7) and voltage rating to PWR-08 (step 8); no rail-voltage content."
   - parts: [{class: "C", on_net: 'Net-\(U(17|18|19)-CB\)'}]
     reason: "Bootstrap capacitors C73-C75 (CB to SW of U17-U19): the bootstrap capacitor sets no PWR-03 quantity (on-time, fold-back, ripple and inductor peak do not depend on it); its voltage rating is PWR-08 (step 8); no rail-voltage content."
   - parts: [{class: "C", on_net: 'Net-\(U21-NR\{slash\}SS\)|Net-\(U(22|23|24)-ADJ\)|Net-\(U21-FB\)'}]
@@ -2017,4 +2015,200 @@ rows:
     limit: {data: "sim/survey.json#rows.esr_u39.limit", type: min, kind: "5 mohm minimum and 500 mohm maximum ESR, LP5907 section 5.6 (TI, p6)"}
     finding: P11
     unit: mohm
+    digits: 2
+
+  # ========================================================================== PWR-07 the 12 V input (models/input_rail.py, sim/hotplug_*.cir, sim/ripple_12v.cir)
+  - id: in12_steady_min
+    answers: [PWR-07]
+    what: "Steady 12 V rail at the lowest input: 11.4 V at the jack less the maximum 12 V current through the CON2 contact and FB11, against the least recommended minimum input of a part on the rail"
+    kind: rail
+    also: {nets: [/power/12V]}
+    method: calculated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_steady_min.typ"}
+      worst: {data: "sim/survey.json#rows.in12_steady_min.worst"}
+      corner: {data: "sim/survey.json#rows.in12_steady_min.corner"}
+    limit: {data: "sim/survey.json#rows.in12_steady_min.limit", type: min, kind: "recommended minimum input of the LMR51420, VIN 4.5 V (TI, p4); TPS7A49 3.0 V (p5); U21's headroom is its PWR-01 row"}
+    unit: V
+    digits: 3
+
+  - id: in12_steady_max
+    answers: [PWR-07]
+    what: "Steady 12 V input at its highest, 12.6 V with no load, against the least rated voltage of a part at the jack or on the rail"
+    kind: rail
+    also: {nets: [/power/12V], parts: [CON2]}
+    method: calculated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_steady_max.typ"}
+      worst: {data: "sim/survey.json#rows.in12_steady_max.worst"}
+      corner: {data: "sim/survey.json#rows.in12_steady_max.corner"}
+    limit: {data: "sim/survey.json#rows.in12_steady_max.limit", type: max, kind: "rated input voltage of the jack CON2, PJ-102AH 24 Vdc (CUI, p1); the 10 uF capacitors are rated 25 V"}
+    unit: V
+    digits: 2
+
+  - id: in12_hotplug_jack
+    answers: [PWR-07]
+    what: "Hot plug: first peak at C64 and the jack CON2 when the adapter is plugged in, the ceramics as charge tables of their DC-bias curve, over the assumed cable range"
+    kind: part
+    parts: [C64]
+    also: {parts: [CON2]}
+    method: simulated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_hotplug_jack.typ"}
+      worst: {data: "sim/survey.json#rows.in12_hotplug_jack.worst"}
+      corner: {data: "sim/survey.json#rows.in12_hotplug_jack.corner"}
+    limit: {data: "sim/survey.json#rows.in12_hotplug_jack.limit", type: max, kind: "rated input voltage of CON2, PJ-102AH 24 Vdc (CUI, p1); C64 is rated 25 V"}
+    out_of_range: "the adapter lead and jack contact are assumed, not measured (A-CABLE: L 0.5 to 2 uH, R 0.03 to 0.4 ohm); FB11 is a small-signal model (A-BEAD)"
+    finding: P22
+    unit: V
+    digits: 1
+
+  - id: in12_hotplug_rail
+    answers: [PWR-07]
+    what: "Hot plug: first peak on /power/12V behind FB11, at the capacitors C60-C62, C70, C71, C89 and the inputs of U17-U19 and U21, over the assumed cable range"
+    kind: part
+    parts: [C60, C61, C62, C70, C71, C89]
+    method: simulated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_hotplug_rail.typ"}
+      worst: {data: "sim/survey.json#rows.in12_hotplug_rail.worst"}
+      corner: {data: "sim/survey.json#rows.in12_hotplug_rail.corner"}
+    limit: {data: "sim/survey.json#rows.in12_hotplug_rail.limit", type: max, kind: "rated voltage of the 10 uF capacitors on the rail, CL21A106KAYNNNE 25 V (Samsung, p1); LMR51420 VIN 38 V (p4) and TPS7A49 IN 36 V (p5) absolute maxima"}
+    out_of_range: "the adapter lead and jack contact are assumed, not measured (A-CABLE: L 0.5 to 2 uH, R 0.03 to 0.4 ohm); FB11 is a small-signal model, so the worst case also takes it as its DC resistance (A-BEAD)"
+    finding: P4
+    unit: V
+    digits: 1
+
+  - id: in12_plugin_con2
+    answers: [PWR-07]
+    what: "Plug-in current: peak current through the adapter lead and the jack CON2 while the input capacitors charge"
+    kind: part
+    also: {parts: [CON2]}
+    method: simulated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_plugin_con2.typ"}
+      worst: {data: "sim/survey.json#rows.in12_plugin_con2.worst"}
+      corner: {data: "sim/survey.json#rows.in12_plugin_con2.corner"}
+    limit: {data: "sim/survey.json#rows.in12_plugin_con2.limit", type: max, kind: "rated input current of CON2, PJ-102AH 5.0 A (CUI, p1), a continuous rating: no pulse rating is on file"}
+    out_of_range: "the adapter lead is assumed (A-CABLE) and CON2 has no pulse rating on file"
+    finding: P31
+    unit: A
+    digits: 1
+
+  - id: in12_plugin_fb11
+    answers: [PWR-07]
+    what: "Plug-in current: peak current through the bead FB11 into the rail capacitors"
+    kind: part
+    also: {parts: [FB11]}
+    method: simulated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_plugin_fb11.typ"}
+      worst: {data: "sim/survey.json#rows.in12_plugin_fb11.worst"}
+      corner: {data: "sim/survey.json#rows.in12_plugin_fb11.corner"}
+    limit: {data: "sim/survey.json#rows.in12_plugin_fb11.limit", type: max, kind: "rated current of FB11, MPZ2012S101AT000 4 A to 85 C (TDK, p1), a DC rating: no pulse rating is on file"}
+    out_of_range: "the adapter lead is assumed (A-CABLE), FB11 is a small-signal model (A-BEAD) and has no pulse rating on file"
+    finding: P31
+    unit: A
+    digits: 1
+
+  - id: in12_reverse
+    answers: [PWR-07]
+    what: "Reversed supply: the adapter's polarity reversed puts minus the input on VIN of U17-U19 and IN of U21 (no series diode, P-FET or fuse on the board)"
+    kind: rail
+    also: {parts: [U17, U18, U19, U21]}
+    method: calculated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_reverse.typ"}
+      worst: {data: "sim/survey.json#rows.in12_reverse.worst"}
+      corner: {data: "sim/survey.json#rows.in12_reverse.corner"}
+    limit: {data: "sim/survey.json#rows.in12_reverse.limit", type: min, kind: "absolute minimum input, LMR51420 VIN -0.3 V (TI, p4) and TPS7A49 IN to GND -0.3 V (TI, p5)"}
+    finding: P4
+    unit: V
+    digits: 2
+
+  - id: in12_reverse_led
+    answers: [PWR-07]
+    what: "Reversed supply: the reverse voltage across the 12 V indicator LED D3 (in series with R25)"
+    kind: part
+    also: {parts: [D3, R25]}
+    method: calculated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_reverse_led.typ"}
+      worst: {data: "sim/survey.json#rows.in12_reverse_led.worst"}
+      corner: {data: "sim/survey.json#rows.in12_reverse_led.corner"}
+    limit: {data: "sim/survey.json#rows.in12_reverse_led.limit", type: max, kind: "backward voltage of the KT-0603R, VR 5 V absolute maximum (Kento, p3)"}
+    finding: P4
+    unit: V
+    digits: 2
+
+  - id: in12_cap_ripple
+    answers: [PWR-07]
+    what: "Ripple current of the three bucks' input pulses in the 12 V capacitors, as the self-heating of the capacitor that carries most of it (Samsung's temperature-rise curve)"
+    kind: rail
+    also: {parts: [C60, C61, C62, C70, C71, C89]}
+    method: simulated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.in12_cap_ripple.typ"}
+      worst: {data: "sim/survey.json#rows.in12_cap_ripple.worst"}
+      corner: {data: "sim/survey.json#rows.in12_cap_ripple.corner"}
+    limit: {data: "sim/survey.json#rows.in12_cap_ripple.limit", type: max, kind: "room to the X5R upper temperature of the CL21A106KAYNNNE, 85 C (Samsung, p1), from the 70 C board ambient (REQ-05)"}
+    finding: P21
+    unit: degC
+    digits: 3
+
+  - id: fault_hs_u17
+    answers: [PWR-07]
+    what: "U17's high-side switch failed short: the 12 V input on 1V0, against the least absolute maximum of a supply pin on 1V0"
+    kind: part
+    also: {parts: [U17]}
+    method: calculated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_hs_u17.typ"}
+      worst: {data: "sim/survey.json#rows.fault_hs_u17.worst"}
+      corner: {data: "sim/survey.json#rows.fault_hs_u17.corner"}
+    limit: {data: "sim/survey.json#rows.fault_hs_u17.limit", type: max, kind: "the least absolute maximum of a supply pin on 1V0 (the PWR-01 pin row named in the corner)"}
+    finding: P20
+    unit: V
+    digits: 2
+
+  - id: fault_hs_u18
+    answers: [PWR-07]
+    what: "U18's high-side switch failed short: the 12 V input on 3V8, against the least absolute maximum of a supply pin on 3V8"
+    kind: part
+    also: {parts: [U18]}
+    method: calculated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_hs_u18.typ"}
+      worst: {data: "sim/survey.json#rows.fault_hs_u18.worst"}
+      corner: {data: "sim/survey.json#rows.fault_hs_u18.corner"}
+    limit: {data: "sim/survey.json#rows.fault_hs_u18.limit", type: max, kind: "the least absolute maximum of a supply pin on 3V8 (the PWR-01 pin row named in the corner)"}
+    finding: P20
+    unit: V
+    digits: 2
+
+  - id: fault_hs_u19
+    answers: [PWR-07]
+    what: "U19's high-side switch failed short: the 12 V input on 5V6, against the least absolute maximum of a supply pin on 5V6"
+    kind: part
+    also: {parts: [U19]}
+    method: calculated
+    evaluation: models/input_rail.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_hs_u19.typ"}
+      worst: {data: "sim/survey.json#rows.fault_hs_u19.worst"}
+      corner: {data: "sim/survey.json#rows.fault_hs_u19.corner"}
+    limit: {data: "sim/survey.json#rows.fault_hs_u19.limit", type: max, kind: "the least absolute maximum of a supply pin on 5V6 (the PWR-01 pin row named in the corner)"}
+    finding: P20
+    unit: V
     digits: 2

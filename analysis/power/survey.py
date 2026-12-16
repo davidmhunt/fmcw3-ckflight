@@ -84,9 +84,11 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
                               write_files=write_spice_files)
     ldo_dyn = ldo_step.evaluate(nl, rails, load_res, write_files=write_spice_files)
     outcaps = output_caps.evaluate(nl, rails)
+    inp = input_rail.evaluate_input(nl, load_res, buck_ops, pin_rows, vin_min_v=vin_min, vin_nom_v=vin_nom, vin_max_v=vin_max,
+                                    amb_max_c=amb_max_c, write_files=write_spice_files)
 
     rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops,
-                                        loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps)
+                                        loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps, inp=inp)
     return {
         "domain": "power",
         "stage": "prototype",
@@ -107,8 +109,9 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
         "buck_loop": loop,
         "ldo_step": ldo_dyn,
         "output_caps": outcaps,
+        "input_12v": inp,
         "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops,
-                                     loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps),
+                                     loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps, inp=inp),
         "rows": rows_by_id,
     }
 

@@ -70,7 +70,7 @@ context:
     component rating), LDO input headroom (Vin_min vs Vout_max + Vdo_max), and supply-pin voltage at every
     powered IC on the live 2-RX kicad/ netlist including ferrite-bead and series-resistor DC drops.
   out_of_scope: >-
-    Buck loop stability (P18), 12 V hot-plug transient (P4/P22), power sequencing (brd-03), thermal
+    Buck loop stability (P18), power sequencing (brd-03), thermal
     plate solver (brd-02), and full passive stress audit (brd-01).
   conditions:
     - "REQ-06 input supply: 12 V ±5 % at J1 via FB11 (20 mΩ max)."
@@ -518,7 +518,7 @@ cards:
     short: "Buck On-Time (PWR-03)"
     kind: table
     title: "Bucks U17-U19: On-Time Against the Minimum and Frequency Fold-Back"
-    literal: ["70 ns", "12.6 V", "11.4 to 12.6 V", "500 kHz", "0.95 to 1.25 MHz"]
+    literal: ["70 ns", "11.4 to 12.6 V", "500 kHz", "0.95 to 1.25 MHz"]
     row_next_steps:
       buck_ton_u17: "The user decides U17: accept fold-back, the 500 kHz part or a feed from 5V6 (P1)."
       buck_fold_u17: "Same decision as the on-time row (P1)."
@@ -959,6 +959,171 @@ cards:
         under the 10 mΩ floor; U24 has one 10 µF part and {data: sim/survey.json#rows.esr_u24.worst:.1f} mΩ.
     findings: [P36]
     next_step: "ST's answer on the ESR floor and the test condition of Figure 20, a bench load step on each LD39200 output, or a part with a stated ceramic-stable range settle P36."
+    changes: "None: evaluated, nothing changed."
+
+  # -------------------------------------------------------------------------- Card 1m: 12 V hot plug and plug-in current (PWR-07)
+  - id: input_hotplug
+    short: "12 V Hot Plug (PWR-07)"
+    kind: table
+    title: "12 V Hot Plug: Peak at the Jack and on the Rail, Plug-In Current Through CON2 and FB11"
+    literal: ["0.5 to 2 µH", "0.03 to 0.4 Ω", "1 µH", "0.1 Ω", "11.4 to 12.6 V", "100 ns", "100 kHz", "25 V", "24 V", "5 A", "4 A", "20 mΩ", "38 V", "1 µF", "10 µF", "70 °C"]
+    row_next_steps:
+      in12_hotplug_jack: "The user measures the adapter lead (L and R at 100 kHz) or captures a plug-in on a scope across C64 (P22); then the decks re-run with the measured lead."
+      in12_hotplug_rail: "The user decides the input protection (P4): a clamp at the jack, series impedance or a bulk damping capacitor; this step compares no fix."
+      in12_plugin_con2: "A pulse rating of the jack from CUI, or a current probe at plug-in on the first board (P31)."
+      in12_plugin_fb11: "A pulse rating of FB11 from TDK, or a current probe at plug-in (P31)."
+    rows:
+      - in12_hotplug_jack
+      - in12_hotplug_rail
+      - in12_plugin_con2
+      - in12_plugin_fb11
+    question: >-
+      When the adapter is plugged in, how high does the 12 V input ring at the jack and behind FB11, and how much current flows through the
+      jack and the bead, given that the input ceramics lose most of their capacitance at 12 V and the adapter's lead is not known?
+    visual:
+      type: kicad
+      file: build/fig/sch_input_bucks.png
+    visual_note: "KiCad power sheet: CON2, C64 at the jack, FB11, and the rail capacitors C60-C62, C70, C71, C89 at the inputs of U17-U19 and U21."
+    equations:
+      - "L\\,\\frac{di}{dt} = V_{\\text{in}} - R\\,i - v_{\\text{C64}}, \\qquad v = v(q), \\quad q(v) = \\int_0^{v} C(u)\\,du, \\quad C(u) = C_{\\text{nom}}\\,(1 - \\ell(u))"
+      - "\\text{lossless\\ bound:}\\quad V_{\\text{in}}\\, q(V_{\\text{pk}}) = \\int_0^{q(V_{\\text{pk}})} v\\,dq, \\qquad I_{\\text{pk}} \\le \\frac{V_{\\text{in}}}{R}"
+    model: >-
+      models/input_rail.py, three ngspice decks (sim/hotplug_typ, _cmin, _cmax.cir), one circuit per lead: a 100 ns step (A-PLUG) behind the
+      lead (A-CABLE: 0.5 to 2 µH, 0.03 to 0.4 Ω, as none is on file), C64, FB11 as TDK's SPICE model and the six rail capacitors. Each ceramic is a
+      charge-state element, v read from q through the integral of its DC-bias curve, so the capacitance lost at 12 V is in the energy balance.
+      Typical: central lead (1 µH, 0.1 Ω), nominal 12 V, typical capacitance; voltage worst: top of the 11.4 to 12.6 V range, least capacitance;
+      current worst: most capacitance. The bead saturates at tens of amperes (A-BEAD), so the rail's worst case also takes FB11 as 20 mΩ. No load.
+    inputs:
+      - {text: "PJ-102AH rated input voltage 24 Vdc, rated current 5.0 A, contact resistance 50 mΩ max", sheet: cui-pj-102ah-datasheet, page: 1}
+      - {text: "CL21A106KAYNNN 25 V, ±10 %, X5R; DC-bias, temperature and ESR curves", sheet: samsung-cl21a106kaynnne-sheet, page: 1}
+      - {text: "MPZ2012S101AT000 rated current 4 A, DC resistance 20 mΩ max", sheet: tdk-mpz2012s101a-datasheet, page: 1}
+      - {text: "MPZ2012S101AT000 precision SPICE model (25 °C, no bias current)", sheet: tdk-mpz2012s101a-spice, page: 1}
+      - {text: "LMR51420 VIN absolute maximum 38 V", sheet: ti-lmr51420-datasheet, page: 4}
+      - {text: "TPS7A49 IN absolute maximum 36 V", sheet: ti-tps7a49-datasheet, page: 5}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.hotplug"
+        columns:
+          - {key: cable, label: "Lead L, R"}
+          - {key: jack_v, label: "Jack peak typ / least C (V)"}
+          - {key: rail_v, label: "Rail peak typ / least C / FB11 as 20 mΩ (V)"}
+          - {key: cable_a, label: "Lead current typ / most C (A)"}
+          - {key: fb11_a, label: "FB11 current typ / most C (A)"}
+      note: >-
+        At the central lead the jack rings to {data: sim/survey.json#rows.in12_hotplug_jack.typ:.0f} V and the rail to
+        {data: sim/survey.json#rows.in12_hotplug_rail.typ:.0f} V; over the leads the jack peaks at {data: sim/survey.json#rows.in12_hotplug_jack.worst:.0f} V
+        and the rail at {data: sim/survey.json#rows.in12_hotplug_rail.worst:.0f} V, past the 25 V capacitors and the bucks' 38 V. Only the most resistive
+        leads stay under the jack's 24 V. The plug-in current is tens of amperes ({data: sim/survey.json#rows.in12_plugin_con2.worst:.0f} A at most) against
+        continuous ratings of 5 A and 4 A; neither part has a pulse rating on file.
+    findings: [P4, P22, P31]
+    next_step: "The user measures the adapter lead or captures a plug-in (P22) and decides the input protection (P4, P31)."
+    changes: "None: evaluated, nothing changed."
+
+  # -------------------------------------------------------------------------- Card 1n: 12 V steady range, reversed supply, input ripple (PWR-07)
+  - id: input_steady_reverse_ripple
+    short: "12 V Range, Reversal, Ripple (PWR-07)"
+    kind: table
+    title: "12 V Input: Steady Range, Reversed Supply and Ripple Current in the Input Capacitors"
+    literal: ["11.4 V", "11.4 to 12.6 V", "4.5 V", "24 V", "-0.3 V", "85 °C", "70 °C", "15 °C", "1.1 MHz", "800 kHz", "400 kHz", "50 mΩ", "20 mΩ", "10 µF", "1.4 V"]
+    row_next_steps:
+      in12_reverse: "The user decides the reverse-polarity protection (P4): a series Schottky or a P-FET at CON2; this step compares no fix."
+      in12_reverse_led: "Same decision (P4)."
+    rows:
+      - in12_steady_min
+      - in12_steady_max
+      - in12_reverse
+      - in12_reverse_led
+      - in12_cap_ripple
+    question: >-
+      Does the 12 V input stay in every part's range over 11.4 to 12.6 V, what does a reversed adapter do to the parts on the rail, and how hot do the
+      input capacitors run from the bucks' pulsed input current?
+    visual:
+      type: kicad
+      file: build/fig/sch_input_bucks.png
+    visual_note: "KiCad power sheet: CON2, FB11 and the 12 V rail with U17-U19, U21 and the LED D3 with R25; nothing on the input blocks a reversed supply."
+    equations:
+      - "V_{\\text{rail,min}} = V_{\\text{in,min}} - I_{12,\\max}\\,(R_{\\text{contact}} + R_{\\text{FB11}}), \\qquad I_{\\text{AC,rms}} = I_{\\text{out}} \\sqrt{D(1-D)}, \\quad D = \\frac{V_{\\text{out}}}{V_{\\text{in}}}"
+      - "\\Delta T = k\\,I_{\\text{rms}}^2 \\ \\ (k\\ \\text{fitted\\ to\\ Samsung's\\ temperature-rise\\ curve}), \\qquad \\Delta T \\le 85\\,^\\circ\\mathrm{C} - T_{\\text{amb}}"
+    model: >-
+      Steady: the lowest input less the maximum 12 V current of PWR-02 through the jack contact (50 mΩ) and FB11 (20 mΩ); the highest input with no
+      load against the least rating at the jack or on the rail. Reversed: nothing in the netlist blocks a reversed adapter, so the rail goes to minus the
+      input; if the bucks' internal diodes conduct, the rail is held near two diode drops below ground and the adapter's current flows through parts
+      with no reverse rating. Ripple: sim/ripple_12v.cir draws each buck's output current from the rail during its on-time at 1.1 MHz (typical loads at
+      the nominal 12 V with the clocks a third of a period apart; maximum loads at 11.4 V in phase); the capacitors at their 12 V derated value share the AC part.
+      The share between capacitors needs the board's copper, which is not modelled, so the worst case puts the whole AC current in one capacitor and
+      reads its heating from the 400 kHz curve (A-RIPPLE).
+    inputs:
+      - {text: "LMR51420 VIN recommended 4.5 to 36 V; absolute minimum -0.3 V", sheet: ti-lmr51420-datasheet, page: 4}
+      - {text: "TPS7A49 IN to GND absolute minimum -0.3 V; recommended 3 to 35 V", sheet: ti-tps7a49-datasheet, page: 5}
+      - {text: "KT-0603R backward voltage 5 V", sheet: kento-kt-0603-led-datasheet, page: 3}
+      - {text: "PJ-102AH rated input voltage 24 Vdc, contact resistance 50 mΩ", sheet: cui-pj-102ah-datasheet, page: 1}
+      - {text: "CL21A106KAYNNN temperature rise by ripple current (80, 400, 800 kHz); X5R", sheet: samsung-cl21a106kaynnne-sheet, page: 1}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.input_ripple"
+        columns:
+          - {key: case, label: "Case"}
+          - {key: bucks, label: "Buck input pulse: Iout x duty -> AC rms"}
+          - {key: total, label: "Total AC (A rms)"}
+          - {key: share, label: "Per capacitor (A rms)"}
+          - {key: upstream, label: "Through FB11 (AC)"}
+      note: >-
+        The steady range holds: {data: sim/survey.json#rows.in12_steady_min.worst:.2f} V on the rail at the least. A reversed adapter puts
+        {data: sim/survey.json#rows.in12_reverse.worst:.1f} V on the bucks and U21 against -0.3 V, and {data: sim/survey.json#rows.in12_reverse_led.worst:.1f} V
+        across D3 against {row: in12_reverse_led.limit_val} V. The input capacitors heat by {data: sim/survey.json#rows.in12_cap_ripple.worst:.1f} °C even with the whole ripple in one
+        of them, against 15 °C of room.
+    findings: [P4, P21]
+    next_step: "The user decides the reverse-polarity protection (P4)."
+    changes: "None: evaluated, nothing changed."
+
+  # -------------------------------------------------------------------------- Card 1o: a buck's high-side switch failed short (PWR-07, P20)
+  - id: buck_hs_fault
+    short: "Buck Switch Short (PWR-07)"
+    kind: table
+    title: "A Buck's High-Side Switch Failed Short: the 12 V Input on 1V0, 3V8 or 5V6"
+    literal: ["1.1 V", "6.0 V", "7.0 V"]
+    row_next_steps:
+      fault_hs_u17: "The user decides whether to protect 1V0 (a clamp or crowbar at the FPGA's core) or to accept a single-point failure (P20)."
+      fault_hs_u18: "Same decision (P20)."
+      fault_hs_u19: "Same decision (P20)."
+    rows:
+      - fault_hs_u17
+      - fault_hs_u18
+      - fault_hs_u19
+    question: >-
+      If a buck's high-side switch fails short, which parts on its rail see the 12 V input past their absolute maximum?
+    visual:
+      type: kicad
+      file: build/fig/sch_input_bucks.png
+    visual_note: "KiCad power sheet: the bucks U17-U19 and their rails; no clamp or crowbar sits on 1V0, 3V8 or 5V6."
+    equations:
+      - "V_{\\text{rail}} \\to V_{\\text{in}}, \\qquad \\text{judged\\ against}\\ \\min_{\\text{pins\\ on\\ the\\ rail}} V_{\\text{abs,max}}"
+    model: >-
+      models/input_rail.py takes the PWR-01 pin rows of each buck rail and finds the least absolute maximum; a shorted switch puts the input on the rail.
+      The LMR51420 sheet describes no output over-voltage protection, and a shorted switch is beyond the control anyway; how long the rail stays up
+      (until something fails open) is not modelled.
+    inputs:
+      - {text: "XC7A100T VCCINT absolute maximum 1.1 V", sheet: amd-ds181-artix7-datasheet, page: 1}
+      - {text: "LP5907 IN absolute maximum 6.0 V", sheet: ti-lp5907-datasheet, page: 4}
+      - {text: "LD39200 IN absolute maximum 7 V", sheet: st-ld39200-datasheet, page: 5}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.hs_fault"
+        columns:
+          - {key: buck, label: "Buck"}
+          - {key: least, label: "Least absolute maximum on the rail"}
+          - {key: over, label: "Pins passed"}
+      note: >-
+        Each failure puts the input on every pin of its rail past its absolute maximum: {data: sim/survey.json#rows.fault_hs_u17.worst:.1f} V against
+        {data: sim/survey.json#rows.fault_hs_u17.limit:.1f} V on the FPGA core.
+    findings: [P20]
+    next_step: "The user decides whether to protect against a switch failure (P20)."
     changes: "None: evaluated, nothing changed."
 
   # -------------------------------------------------------------------------- Card 2: Breadth SPICE Power-Tree Simulation
