@@ -842,6 +842,18 @@ slides:
   - - Boards to build
     - 4 of each board
     - board_quantity
+  - - rx_match_freq_ghz
+    - '5.8'
+    - rx_match_freq_ghz
+  - - rx_pitch_lambda_fraction
+    - '0.25'
+    - rx_pitch_lambda_fraction
+  - - rx_pitch_tolerance_pct
+    - '5'
+    - rx_pitch_tolerance_pct
+  - - rx_phase_match_deg
+    - '2'
+    - rx_phase_match_deg
   - - Range resolution
     - 0.50 m
     - 'derived: c / (2 x bandwidth)'
@@ -870,7 +882,7 @@ slides:
     0:
       Required: neutral
       Optional: neutral
-  note: 'Target set default. Set by the user (or derived from set values): freq_min_ghz, freq_max_ghz, chirp_bandwidth_hz, if_min_hz, if_max_hz, if_max_stretch_hz, tx_power_dbm, ambient_min_c, ambient_max_c, ambient_goal_min_c, ambient_goal_max_c, supply_nominal_v, supply_tolerance_pct, supply_current_goal_a, supply_current_report_a, board_growth_mm, platform_speed_ms, board_quantity, sample_rate_hz. Open (the user''s link budget, placeholders): max_range_m, chirp_duration_s, antenna_gain_dbi, tx_rx_isolation_db. Assumed until set: none.'
+  note: 'Target set default. Set by the user (or derived from set values): 23 parameters, named in the last column. Open (the user''s link budget, placeholders): max_range_m, chirp_duration_s, antenna_gain_dbi, tx_rx_isolation_db. Assumed until set: none.'
   sources:
   - spec/targets.yaml
 - layout: table

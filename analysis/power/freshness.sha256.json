@@ -47,10 +47,10 @@
   "kicad/tx.kicad_sch": "d342bd34646f82623cd3cdedbca8636363194c2c94f5df594ebc53fdeb74a1b5",
   "kicad/usb.kicad_sch": "35efa61cc13cab6da886d1e421a8dd47d3c6e2b28b2430c1fa2c5dd1b712bfb0",
   "spec/firmware/power_routed_excerpt.rpt": "9fb51f08745ddcfbfc293d06dae4239d87786bb6349c130f3b5d616ff33bbc7f",
-  "spec/limits.yaml": "a53e8783b1542c1e5136c65a8ed1675e9a94d4a12c890a28b1f1a043c9d947b1",
-  "spec/targets.yaml": "2d0db7f8cec886681ad24f269a396b7fbaf620590acf6027a9e6bf2c1ccba9c4",
+  "spec/limits.yaml": "6ff46b5772347d6f8ee728ac767bc03b7e8c8c86cf6a9ab2801ce2a221f6bf65",
+  "spec/targets.yaml": "2c904f15d43e0fda6e011f789b6b3c5b39906307db2583cb5e8ad906d317be7b",
   "tools/handover.py": "30bc32187e6683500694515660a6349cbb6b5ad77eb50258f1b62f77e0d4fed5",
-  "tools/limits.py": "0a9e8a43ea62e30788ada951f4a64c163bc0e9f6c6dd9a6129d98f1930b540c2",
-  "tools/targets.py": "3e6afd608db1d5b48fa1b71741647bae1d05804b2f018602f39ae3ed08728ed9"
+  "tools/limits.py": "87feb152efa513ed90c9e917066181b80bfeee4b8218fc2afd12b82a3a0b2340",
+  "tools/targets.py": "60bc76e6750eae0bfff08f9807c16f44fb4d46f704842f7ed3abe978d0879ece"
  }
 }

@@ -88,6 +88,40 @@ limits:
     verifies: [brd-05]
     value: 1.0
     value_goal: null
+  # ---- layout: the RX array (REQ-12, REQ-13; set by the user 2026-12-16) ----
+  - id: rx_pitch_min_mm
+    req: REQ-12
+    name: Smallest RX1 to RX2 connector centre pitch
+    unit: mm
+    status: set
+    date: "2026-12-16"
+    formula: (c / 5.8 GHz) x 0.25 x (1 - 0.05); the pitch is lambda/4 plus or minus 5 %. lambda/2 (25.8 mm) is the ambiguity bound of the angle of arrival
+    source: the user, 2026-12-16
+    verifies: [brd-07, brd-11]
+    value: 12.275984271551724
+    value_goal: null
+  - id: rx_pitch_max_mm
+    req: REQ-12
+    name: Largest RX1 to RX2 connector centre pitch
+    unit: mm
+    status: set
+    date: "2026-12-16"
+    formula: (c / 5.8 GHz) x 0.25 x (1 + 0.05); the pitch is lambda/4 plus or minus 5 %. lambda/2 (25.8 mm) is the ambiguity bound of the angle of arrival
+    source: the user, 2026-12-16
+    verifies: [brd-07, brd-11]
+    value: 13.56819314224138
+    value_goal: null
+  - id: rx_phase_match_max_deg
+    req: REQ-13
+    name: Largest electrical phase difference between the RX1 and RX2 copper paths at 5.8 GHz
+    unit: deg
+    status: set
+    date: "2026-12-16"
+    formula: 2 degrees at 5.8 GHz (set by the user); the copper of each receive chain from the SMA to the mixer legs, in-part delays excluded (calibrated out)
+    source: the user, 2026-12-16
+    verifies: [brd-07, brd-11]
+    value: 2.0
+    value_goal: null
   # ---- noise (the floor itself is the user's link budget: reported on the parameter sheet) ----
   - id: noise_density_dbm_hz
     req: REQ-11

@@ -4,7 +4,7 @@
   "analysis/_shared/sim/cache.py": "1ca15fc6483ab2192fe7c10155a88f9a50cb3dcd895b070deebde72880630b2a",
   "analysis/_shared/sim/rf/em.py": "08f4bd931bda54aac03d19a10bf770e7af18c5bb0c6dab81c2ee3d1ab21d44f4",
   "analysis/_shared/stackup.yaml": "c2c359b47d248e963835c93a1c02bab1f61ec87cfe3ac9b7f84654612cbd88ba",
-  "analysis/layout/coverage.yaml": "7ebe7dd744c42b23d967f6103a41ddc08edf9daa6407e1197da04288230e25fc",
+  "analysis/layout/coverage.yaml": "5cf04baa44b4e87e985742f006084cc1de5389357924e58abf2f80c0b4d549c3",
   "analysis/layout/diagrams.py": "7d0ca993725c4e965c6d04f95514421bbb46f08aefeea50eaa16247d2833cd35",
   "analysis/layout/dispositions.yaml": "5e7935dc9ca5df70459a3a54c8260894d29a7974eba6b1364eefef7589c32ea8",
   "analysis/layout/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -24,7 +24,7 @@
   "analysis/layout/sim/rf_via.py": "a52ff9db0c57a57ce92a13c38d514bd1d97646a030da655b9b486eb59f922eaa",
   "analysis/layout/sim/sma_launch.py": "25a1def1983c67c4216b4b935eccbda46ac4e5a17eb8e80b82d249e37e5190b2",
   "analysis/layout/survey.py": "5b11fef7e51e63384b6a74e82d81f873f5f13a978b012a5023e7a369e2ce8fc8",
-  "analysis/layout/views.py": "4e0bce44be290186fa368451e25f579940324fc50f2d638b3579874a4fad28ce",
+  "analysis/layout/views.py": "f9f139a8e7b80ab836dc6e46d42b037da84dd0c5c80c815c68a78b403bd05ec9",
   "docs/references/jlc-capabilities-2026-12-15.md": "9e5445a15ae9ff1a7172187481557a7f65178bffaa1ae0e86031be8d7428fa0d",
   "docs/references/jlc-impedance-2026-12-15.md": "c7ae81ee148bdae0758884a1e3397c425235f6a462ee85ccd30e82cb35e2efd7",
   "kicad/adc.kicad_sch": "94a738e45480d6e8b4b1af53f2dc03bb30da60ae9d67bb43b58ede1ce16f3c8c",
@@ -41,7 +41,7 @@
   "kicad/tx.kicad_sch": "d342bd34646f82623cd3cdedbca8636363194c2c94f5df594ebc53fdeb74a1b5",
   "kicad/usb.kicad_sch": "35efa61cc13cab6da886d1e421a8dd47d3c6e2b28b2430c1fa2c5dd1b712bfb0",
   "tools/handover.py": "30bc32187e6683500694515660a6349cbb6b5ad77eb50258f1b62f77e0d4fed5",
-  "tools/limits.py": "0a9e8a43ea62e30788ada951f4a64c163bc0e9f6c6dd9a6129d98f1930b540c2",
+  "tools/limits.py": "87feb152efa513ed90c9e917066181b80bfeee4b8218fc2afd12b82a3a0b2340",
   "tools/whatif.py": "86a96b2265fc0866e26635d3a3bb2269eb0a4f64cb693ed4f050d99942b36252"
  }
 }

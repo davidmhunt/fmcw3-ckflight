@@ -18,7 +18,7 @@ platform speed sets the chirp repetition rate (Doppler of the moving platform). 
 requirement of its own until the user removed it on 2026-12-08; the numbers below moved down by one.
 
 **What is not specified here.** The user runs a separate link budget, so this file does not set a
-maximum range, a target size, an antenna gain, an antenna spacing, a TX-to-RX isolation or a chirp.
+maximum range, a target size, an antenna gain, an antenna spacing (beyond the RX connector pitch of REQ-12), a TX-to-RX isolation or a chirp.
 They are the user's own design, listed under "Not specified" below. What the board offers to that
 link budget is the board parameter sheet (REQ-11), and the IF band (REQ-02) is what bounds the
 chirp the user may design.
@@ -44,6 +44,8 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 | REQ-09 | Quantity | requirement | 4 boards | 2-RX | set | build, par-21 |
 | REQ-10 | Band-limited decimation filter | firmware requirement | in the FPGA decimator | 2-RX | set | ana-04, ana-09 |
 | REQ-11 | Board parameter sheet | deliverable | `docs/board-parameters.md` | 2-RX | set | ana-01, ana-03, ana-04, ana-06, ana-08, ana-09 |
+| REQ-12 | RX array pitch | requirement | RX1 to RX2 connector centre pitch lambda/4 at 5.8 GHz, +/-5 % (12.28 to 13.57 mm) | 2-RX | set 2026-12-16 | brd-07, brd-11 |
+| REQ-13 | RX1/RX2 copper phase match | requirement | at most 2 deg electrical at 5.8 GHz between the RX1 and RX2 copper paths | 2-RX | set 2026-12-16 | brd-07, brd-11 |
 
 ## Requirements
 
@@ -173,12 +175,34 @@ fail or not shown at the worst case, at the cold and the hot end of the required
 - **Verified by.** ana-01, ana-03, ana-04, ana-06, ana-08 (each its rows), ana-09 (the sheet
   complete).
 
+### REQ-12 RX array pitch
+
+- **Value.** The RX1 to RX2 connector centre pitch is lambda/4 at 5.8 GHz, plus or minus 5 %:
+  lambda = c / 5.8 GHz = 51.69 mm, so 12.92 mm nominal and **12.28 to 13.57 mm** (limits
+  `rx_pitch_min_mm`, `rx_pitch_max_mm`). lambda/2 (25.84 mm) is the ambiguity bound of the angle of
+  arrival and is not a limit.
+- **Why.** The user, 2026-12-16. The connector pitch sets the antenna pitch the user's array uses.
+- **Board.** 2-RX. **Status.** Set 2026-12-16 (targets `rx_match_freq_ghz`, `rx_pitch_lambda_fraction`,
+  `rx_pitch_tolerance_pct`).
+- **Verified by.** brd-07 (layout row `connector_pitch`), brd-11 (the layout pass; antenna fit and SMA
+  clearance at the pitch are checked there).
+
+### REQ-13 RX1/RX2 copper phase match
+
+- **Value.** The electrical phase difference between the RX1 and RX2 copper paths is at most
+  **2 deg at 5.8 GHz** (limit `rx_phase_match_max_deg`). Delays inside the parts are excluded: they
+  are calibrated out.
+- **Why.** The user, 2026-12-16. The angle of arrival reads the phase difference between the two
+  receive chains.
+- **Board.** 2-RX. **Status.** Set 2026-12-16 (target `rx_phase_match_deg`).
+- **Verified by.** brd-07 (layout row `rx_match`), brd-11.
+
 ## Not specified here (the user's own design)
 
 | Item | Why it is not here | Where it shows up |
 |---|---|---|
 | Maximum range, minimum range, target size | the user's link budget; the use case is about 2 km at about 0.5 m resolution, as context | `max_range_m` is open in `default.yaml` (placeholder 1500 m, read only by rf-01 and the earlier analyses) |
-| Antennas: gain, spacing, azimuth beamwidth | the user's antenna design | `antenna_gain_dbi` open; the beamwidth sets the repetition rate (limit `prf_min_for_beamwidth_hz`, open) |
+| Antennas: gain, azimuth beamwidth (the RX connector pitch is REQ-12) | the user's antenna design | `antenna_gain_dbi` open; the beamwidth sets the repetition rate (limit `prf_min_for_beamwidth_hz`, open) |
 | TX-to-RX isolation | follows from the antennas; reported, not required | `tx_rx_isolation_db` open; sheet rows "lowest tolerable isolation" and "floor against isolation" |
 | The chirp (ramp time, repetition rate, start frequency) | the user designs it; the IF band and the speed bound it | `chirp_duration_s` open (placeholder 1 ms); capabilities below |
 | Regulatory position | the user's; the 5.60 to 5.90 GHz band and 24.4 dBm extend past the 5.725 to 5.875 GHz allocation | `spec/regulatory.md` (cited text) |

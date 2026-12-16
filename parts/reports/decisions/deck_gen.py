@@ -91,7 +91,7 @@ def targets_slide(ts: dict) -> dict:
             rows.append(["Range resolution", f"{tg.range_resolution_m(ts):.2f} m", "derived: c / (2 x bandwidth)"])
     by = {s: [k for k, p in tg.params(ts).items() if p["status"] == s] for s in tg.STATUSES}
     note = (f"Target set {ts['name']}. Set by the user (or derived from set values): "
-            f"{', '.join(by['set'] + by['derived']) or 'none'}. "
+            f"{len(by['set'] + by['derived'])} parameters, named in the last column. "
             f"Open (the user's link budget, placeholders): {', '.join(by['open']) or 'none'}. "
             f"Assumed until set: {', '.join(by['assumed']) or 'none'}.")
     return {"layout": "table", "targets": True, "title": "Design targets", "head": ["Target", "Value", "Parameter name"],

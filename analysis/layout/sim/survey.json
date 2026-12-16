@@ -8,9 +8,9 @@
   "flagged_rows": 22,
   "by_status": {
    "Gap": 21,
-   "Information": 24,
+   "Information": 22,
    "Marginal": 1,
-   "Meets": 25
+   "Meets": 27
   },
   "coverage_errors": [],
   "coverage_warnings": []
@@ -1922,36 +1922,45 @@
   "rx_match": {
    "id": "rx_match",
    "typ": 0.128,
+   "limit_deg": 2,
    "delta_length_mm": 0.0053,
    "delta_delay_ps": 0.061,
    "aoa_error_deg": 0.041,
    "rx1_length_mm": 27.159,
    "rx2_length_mm": 27.153,
    "corner": "copper length of the RX1 chain against RX2, from the SMA to the mixer legs; in-part delays not counted",
-   "status": "Information",
+   "status": "Meets",
    "unit": "deg",
    "answers": [
     "LAY-09"
    ],
    "method": "calculated",
    "needs_depth": false,
-   "flags": []
+   "flags": [],
+   "margin": 1.872,
+   "margin_rel_pct": 93.6,
+   "limit_role": "limit"
   },
   "connector_pitch": {
    "id": "connector_pitch",
    "typ": 13.33,
-   "worst": 13.33,
+   "nearest_mm": 13.33,
+   "lo_mm": 12.275984271551724,
+   "hi_mm": 13.56819314224138,
    "corner": "RX1 to RX2 pitch (0.258 wavelengths at 5.8 GHz)",
    "copper_gap_mm": 6.73,
    "body_gap_mm": 6.98,
-   "status": "Information",
+   "status": "Meets",
    "unit": "mm",
    "answers": [
     "LAY-09"
    ],
    "method": "calculated",
    "needs_depth": false,
-   "flags": []
+   "flags": [],
+   "margin": 0.238193,
+   "margin_rel_pct": 18.433,
+   "limit_role": "limit"
   }
  },
  "tables": {

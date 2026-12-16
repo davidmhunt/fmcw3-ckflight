@@ -43,7 +43,9 @@ def test_values_set_on_2026_12_08():
            "ambient_min_c": 0, "ambient_max_c": 70, "ambient_goal_min_c": -40, "ambient_goal_max_c": 85,
            "supply_nominal_v": 12, "supply_tolerance_pct": 5, "supply_current_goal_a": 3,
            "supply_current_report_a": 5, "board_growth_mm": 20, "platform_speed_ms": 15,
-           "board_quantity": 4}   # 3 on 2026-12-08; 4 from 2026-12-14 (the user's 4-board orders)
+           "board_quantity": 4,
+           # set by the user on 2026-12-16 (REQ-12, REQ-13)
+           "rx_match_freq_ghz": 5.8, "rx_pitch_lambda_fraction": 0.25, "rx_pitch_tolerance_pct": 5, "rx_phase_match_deg": 2}   # 3 on 2026-12-08; 4 from 2026-12-14 (the user's 4-board orders)
     assert {k: v["value"] for k, v in d.items()} == exp
     assert d["sample_rate_hz"]["status"] == "derived"
     assert d["sample_rate_hz"]["value"] == tg.OVERSAMPLE * d["if_max_hz"]["value"]
@@ -120,7 +122,7 @@ def test_bandwidth_must_fit_band():
 def test_table_prints_design_first_then_performance_then_derived():
     r = tg.rows(tg.load("default"))
     groups = [row[0] for row in r[1:]]
-    assert groups == ["design"] * 19 + ["performance"] * 4 + ["derived"] * 6
+    assert groups == ["design"] * 23 + ["performance"] * 4 + ["derived"] * 6
     vals = dict((row[1], row[2]) for row in r[1:])
     assert vals["if_max_hz"] == ">= 2,000,000" and vals["if_min_hz"] == "<= 20,000"   # bounds are printed
     assert vals["tx_power_dbm"] == ">= 24.4" and vals["ambient_min_c"] == "0"

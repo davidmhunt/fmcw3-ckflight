@@ -137,6 +137,30 @@ design:
     status: set
     date: "2026-12-14"
     note: REQ-09; of the 2-RX board (3 on 2026-12-08; 4 from the user's orders of 2026-12-14)
+  rx_match_freq_ghz:
+    value: 5.8
+    unit: GHz
+    status: set
+    date: "2026-12-16"
+    note: REQ-12 and REQ-13; the frequency at which the RX pitch and the RX1 to RX2 phase match are taken (the band centre of the ISM band, not the 5.75 GHz centre of the chirp)
+  rx_pitch_lambda_fraction:
+    value: 0.25
+    unit: lambda
+    status: set
+    date: "2026-12-16"
+    note: REQ-12; RX1 to RX2 connector centre pitch, in wavelengths at rx_match_freq_ghz (lambda/4); lambda/2 is the ambiguity bound of the angle of arrival
+  rx_pitch_tolerance_pct:
+    value: 5
+    unit: "%"
+    status: set
+    date: "2026-12-16"
+    note: REQ-12; plus or minus, so 12.3 to 13.6 mm
+  rx_phase_match_deg:
+    value: 2
+    unit: deg
+    status: set
+    date: "2026-12-16"
+    note: REQ-13; largest electrical phase difference at rx_match_freq_ghz between the RX1 and RX2 copper paths, in-part delays excluded (calibrated out)
 
 # The user's own link-budget items and the chirp. Open: the old value is only a placeholder that
 # older analyses read, it is not a requirement. The board parameter sheet reports what the board

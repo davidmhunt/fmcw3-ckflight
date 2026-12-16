@@ -47,9 +47,9 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 | LAY-02 | RF line impedance, loss and length per segment on JLC06161H-3313, mask openings included; the board file's own stackup reported as a mismatch | brd-07 | R7† | flagged |
 | LAY-03 | SMA launches and RF vias | brd-07 | - | done |
 | LAY-04 | 12 V trace inductance from the bucks to U21 | brd-07 | - | done |
-| LAY-05 | ERC and DRC: a disposition per violation type; project rules against JLC limits | brd-07 | - | flagged |
-| LAY-06 | Decoupling per power pin: value and distance | brd-07 | - | flagged |
-| LAY-07 | Exposed-pad vias and land patterns | brd-07 | - | flagged |
+| LAY-05 | ERC and DRC: a disposition per violation type; project rules against JLC limits | brd-07 | LY3 | flagged |
+| LAY-06 | Decoupling per power pin: value and distance | brd-07 | LY1 | flagged |
+| LAY-07 | Exposed-pad vias and land patterns | brd-07 | LY2 | flagged |
 | LAY-08 | Buck switch nodes, distance to RF and IF, ground continuity under RF and IF | brd-07 | - | done |
 | LAY-09 | RX1/RX2 length match, TX-RX and RX-RX connector spacing | brd-07 | - | done |
 

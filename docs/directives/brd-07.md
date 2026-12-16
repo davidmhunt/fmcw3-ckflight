@@ -23,9 +23,9 @@ Consumes: nothing. Requirements: REQ-01. Creates: nothing.
 | LAY-02 | RF line impedance, loss and length per segment on JLC06161H-3313, mask openings included; the board file's own stackup reported as a mismatch | KiCad calculator's line formulas, calibrated to JLC's calculator with and without solder mask; both readings given | calculation | R7† |
 | LAY-03 | SMA launches and RF vias | one EM run per structure, modelled and run in this domain; no 3D parameter study | simulation | - |
 | LAY-04 | 12 V trace inductance from the bucks to U21 | geometry estimate | calculation | - |
-| LAY-05 | ERC and DRC: a disposition per violation type; project rules against JLC limits | report join | datasheet | - |
-| LAY-06 | Decoupling per power pin: value and distance | board extraction against datasheet | calculation | - |
-| LAY-07 | Exposed-pad vias and land patterns | board extraction against datasheet | calculation | - |
+| LAY-05 | ERC and DRC: a disposition per violation type; project rules against JLC limits | report join | datasheet | LY3 |
+| LAY-06 | Decoupling per power pin: value and distance | board extraction against datasheet | calculation | LY1 |
+| LAY-07 | Exposed-pad vias and land patterns | board extraction against datasheet | calculation | LY2 |
 | LAY-08 | Buck switch nodes, distance to RF and IF, ground continuity under RF and IF | board extraction | calculation | - |
 | LAY-09 | RX1/RX2 length match, TX-RX and RX-RX connector spacing | board extraction | calculation | - |
 
@@ -64,7 +64,7 @@ Consumes: nothing. Requirements: REQ-01. Creates: nothing.
     look at every page of the PDF and the PPTX.
 
 ## Acceptance
-- Each evaluation is answered by at least one `coverage.yaml` row (`answers:`) with a result, a limit and the source of that limit.
+- Each evaluation is answered by at least one `coverage.yaml` row (`answers:`) with a result, a limit and the source of that limit. Exception (the user, 2026-12-16): LAY-01, LAY-04 and LAY-08 rows are information only with no limit; each row names the domain that judges it.
 - Every RF segment in the board file has an impedance by both readings, and the segments add up to the routed length of each net.
 - The line model reproduces JLC's captured widths, with and without mask, within a stated error.
 - Every part in the netlist is screened, or listed as "no geometry yet" with the reason.

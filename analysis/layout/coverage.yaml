@@ -28,7 +28,7 @@ rows:
     typ:
       data: sim/survey.json#rows.geom_parts.typ
   unit: parts
-  note: 'A count of parts, no limit: a part with no geometry is listed with its reason and the evaluations that cannot use it.'
+  note: 'A count of parts, no limit: a part with no geometry is listed with its reason and the evaluations that cannot use it. Information only, no sourced limit exists; re-checked after the layout pass (par-18).'
   digits: 0
 - id: rf_lo
   answers:
@@ -1214,7 +1214,7 @@ rows:
       data: sim/survey.json#rows.v12_inductance.corner
   unit: nH
   digits: 2
-  note: 'No limit: the ladder resonance criterion belongs to supply_noise (SNS-02), which reads this number.'
+  note: 'No limit: the ladder resonance criterion belongs to supply_noise (SNS-02), which reads this number. Information only; supply_noise (brd-06) judges it.'
 - id: erc_drc_types
   answers:
   - LAY-05
@@ -1638,7 +1638,7 @@ rows:
       data: sim/survey.json#rows.sw_u17.typ
   unit: mm2
   digits: 1
-  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number.'
+  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number. Information only; spurs (brd-10) and supply_noise (brd-06) judge it.'
 - id: sw_u18
   answers:
   - LAY-08
@@ -1653,7 +1653,7 @@ rows:
       data: sim/survey.json#rows.sw_u18.typ
   unit: mm2
   digits: 1
-  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number.'
+  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number. Information only; spurs (brd-10) and supply_noise (brd-06) judge it.'
 - id: sw_u19
   answers:
   - LAY-08
@@ -1668,7 +1668,7 @@ rows:
       data: sim/survey.json#rows.sw_u19.typ
   unit: mm2
   digits: 1
-  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number.'
+  note: 'No limit: the datasheet (page 21) gives a direction, as small as the current allows and as large as heat-sinking wants, not a number. Information only; spurs (brd-10) and supply_noise (brd-06) judge it.'
 - id: sw_to_rf
   answers:
   - LAY-08
@@ -1686,7 +1686,7 @@ rows:
       data: sim/survey.json#rows.sw_to_rf.typ
   unit: mm
   digits: 1
-  note: 'No limit: no datasheet or JLC source gives a clearance from a buck switch node to RF copper; the distance is reported for the layout review.'
+  note: 'No limit: no datasheet or JLC source gives a clearance from a buck switch node to RF copper; the distance is reported for the layout review. Information only; spurs (brd-10) and supply_noise (brd-06) judge it.'
 - id: sw_to_if
   answers:
   - LAY-08
@@ -1704,7 +1704,7 @@ rows:
       data: sim/survey.json#rows.sw_to_if.typ
   unit: mm
   digits: 1
-  note: 'No limit: no datasheet or JLC source gives a clearance from a buck switch node to IF copper; the distance is reported for the layout review.'
+  note: 'No limit: no datasheet or JLC source gives a clearance from a buck switch node to IF copper; the distance is reported for the layout review. Information only; spurs (brd-10) and supply_noise (brd-06) judge it.'
 - id: ground_rf
   answers:
   - LAY-08
@@ -1725,7 +1725,7 @@ rows:
     corner: worst is the length of breaks no SMA launch or RF via explains
   unit: mm
   digits: 2
-  note: 'No limit: no source gives an allowed length of ground-plane break under an RF line; worst counts only breaks no SMA launch or RF via explains, and the review reads it against zero.'
+  note: 'No limit: no source gives an allowed length of ground-plane break under an RF line; worst counts only breaks no SMA launch or RF via explains, and the review reads it against zero. Information only; spurs (brd-10) and supply_noise (brd-06) judge it.'
 - id: ground_if
   answers:
   - LAY-08
@@ -1774,7 +1774,7 @@ rows:
     corner: worst is the length of breaks the screen cannot explain
   unit: mm
   digits: 2
-  note: 'No limit: no source gives an allowed length of ground-plane break under an IF line; worst counts only breaks the screen cannot explain, and the review reads it against zero.'
+  note: 'No limit: no source gives an allowed length of ground-plane break under an IF line; worst counts only breaks the screen cannot explain, and the review reads it against zero. Information only; spurs (brd-10) and supply_noise (brd-06) judge it.'
 - id: rx_match
   answers:
   - LAY-09
@@ -1794,9 +1794,14 @@ rows:
       data: sim/survey.json#rows.rx_match.typ
     corner:
       data: sim/survey.json#rows.rx_match.corner
+  limit:
+    type: max
+    data: sim/survey.json#rows.rx_match.limit_deg
+    role: limit
+    kind: the user, 2026-12-16 (REQ-13, limit rx_phase_match_max_deg of spec/limits.yaml, read through tools/limits.py)
   unit: deg
   digits: 2
-  note: 'No limit: spec/ carries no phase match between the receive chains.'
+  note: 'Judged against the user''s 2 degree match at 5.8 GHz (REQ-13); in-part delays are not counted (calibrated out).'
 - id: connector_pitch
   answers:
   - LAY-09
@@ -1812,10 +1817,16 @@ rows:
   result:
     typ:
       data: sim/survey.json#rows.connector_pitch.typ
-    worst:
-      data: sim/survey.json#rows.connector_pitch.worst
     corner:
       data: sim/survey.json#rows.connector_pitch.corner
+  limit:
+    type: band
+    lo:
+      data: sim/survey.json#rows.connector_pitch.lo_mm
+    hi:
+      data: sim/survey.json#rows.connector_pitch.hi_mm
+    role: limit
+    kind: the user, 2026-12-16 (REQ-12, limits rx_pitch_min_mm and rx_pitch_max_mm of spec/limits.yaml, read through tools/limits.py)
   unit: mm
-  digits: 1
-  note: 'typ is the nearest pair, worst the RX1-RX2 pair. No limit: the antenna array and the cable plan decide.'
+  digits: 2
+  note: 'typ is the RX1-RX2 connector pitch, judged against lambda/4 at 5.8 GHz plus or minus 5 % (REQ-12); lambda/2 (25.8 mm) is the ambiguity bound. The nearest pair of the three is in survey.json as nearest_mm.'

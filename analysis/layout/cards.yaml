@@ -232,7 +232,7 @@ cards:
         label: Why there is no geometry yet
       - key: affects
         label: Evaluations that cannot use it
-    note: These parts are screened again after the layout pass; nothing is guessed for them.
+    note: These parts are screened again after the layout pass; nothing is guessed for them. Information only, no sourced limit exists; re-checked after the layout pass (par-18).
   next_step: The user brings the board file and the schematic into step (footprints and nets) in the layout pass; the screens that skip a part are repeated
     then.
   changes: 'None: reported only.'
@@ -784,7 +784,7 @@ cards:
         label: nH per mm
       - key: mesh
         label: Mesh change
-    note: No mutual inductance between parallel branches, so a parallel pair of strips reads low.
+    note: No mutual inductance between parallel branches, so a parallel pair of strips reads low. Information only, no sourced limit exists; supply_noise (brd-06) judges it.
   next_step: supply_noise (SNS-02) reads the inductance for the 12 V ladder resonance; U21 is rescreened once its footprint matches the netlist.
   changes: 'None: evaluated only.'
 - id: erc_drc
@@ -1008,7 +1008,7 @@ cards:
       - key: if
         label: Nearest IF (mm)
     note: The datasheet gives a direction, not a number, and no RF or IF datasheet gives a keep-out from a buck, so no limit is applied. The inductors L5
-      to L7 have no geometry yet (another footprint).
+      to L7 have no geometry yet (another footprint). Information only, no sourced limit exists; spurs (brd-10) and supply_noise (brd-06) judge it.
   next_step: Reported for the user's layout pass; the buck ripple at the RF and IF circuits is supply_noise's.
   changes: 'None: evaluated only.'
 - id: ground
@@ -1048,11 +1048,14 @@ cards:
         label: Partial plane (mm)
       - key: breaks
         label: Breaks
+    note: Information only, no sourced limit exists; spurs (brd-10) and supply_noise (brd-06) judge it.
   next_step: No unexplained break; the lines' reference plane is the user's to relax.
   changes: 'None: evaluated only.'
 - id: rx
   short: RX match and spacing
   kind: survey
+  literal:
+  - 5 %
   title: RX1 Against RX2 Length and Connector Spacing
   rows:
   - rx_match
@@ -1085,7 +1088,7 @@ cards:
         label: Copper gap (mm)
       - key: body
         label: Body gap (mm)
-    note: 'No limit: spec/ carries no phase match between the chains and no connector spacing; the antenna array and the cable plan decide.'
+    note: 'The phase match is judged against the user''s 2 degree limit (REQ-13) and the RX1-RX2 pitch against lambda/4 at 5.8 GHz plus or minus 5 % (REQ-12), both read through tools/limits.py.'
   next_step: The user compares the pitch with the antenna plan; the in-part delay difference is not counted here.
   changes: 'None: evaluated only.'
 conclusions: []

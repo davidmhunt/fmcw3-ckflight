@@ -56,6 +56,10 @@ DESIGN = {
     "board_growth_mm": "mm",
     "platform_speed_ms": "m/s",
     "board_quantity": "boards",
+    "rx_match_freq_ghz": "GHz",
+    "rx_pitch_lambda_fraction": "lambda",
+    "rx_pitch_tolerance_pct": "%",
+    "rx_phase_match_deg": "deg",
 }
 PERFORMANCE = {
     "max_range_m": "m",

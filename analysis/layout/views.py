@@ -7,6 +7,8 @@ for the numbers a coverage row reads (`sim/survey.json#rows.<id>`), then `build_
 from __future__ import annotations
 
 import re
+import sys
+from pathlib import Path
 
 FREQ_GHZ = 5.8
 
@@ -220,17 +222,28 @@ def switch_rows(pl: dict) -> dict[str, dict]:
 
 
 # --------------------------------------------------------------------------------------------------------- LAY-09
+def _limits():
+    """tools/limits.py: the user's RX array limits (REQ-12, REQ-13), never typed here."""
+    tools = str(Path(__file__).resolve().parents[2] / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import limits as LM
+    return LM.load("default")
+
+
 def rx_rows(geo: dict) -> dict[str, dict]:
     m = geo["match"]
     sp = {x["pair"]: x for x in geo["spacing"]["rows"]}
     rxrx = sp["P1-P2"]
     nearest = min(geo["spacing"]["rows"], key=lambda x: x["pitch_mm"])
+    lims = _limits()
     return {
-        "rx_match": {"typ": r(abs(m["delta_phase_deg"]), 3), "delta_length_mm": r(m["delta_length_mm"], 4),
+        "rx_match": {"typ": r(abs(m["delta_phase_deg"]), 3), "limit_deg": lims["rx_phase_match_max_deg"]["value"], "delta_length_mm": r(m["delta_length_mm"], 4),
                      "delta_delay_ps": r(abs(m["delta_delay_ps"]), 3), "aoa_error_deg": r(m["aoa_error_deg"], 3),
                      "rx1_length_mm": r(m["rx1_length_mm"], 3), "rx2_length_mm": r(m["rx2_length_mm"], 3),
                      "corner": "copper length of the RX1 chain against RX2, from the SMA to the mixer legs; in-part delays not counted"},
-        "connector_pitch": {"typ": r(nearest["pitch_mm"], 2), "worst": r(rxrx["pitch_mm"], 2),
+        "connector_pitch": {"typ": r(rxrx["pitch_mm"], 2), "nearest_mm": r(nearest["pitch_mm"], 2),
+                            "lo_mm": lims["rx_pitch_min_mm"]["value"], "hi_mm": lims["rx_pitch_max_mm"]["value"],
                             "corner": f"RX1 to RX2 pitch ({rxrx['pitch_wavelengths']:.3f} wavelengths at 5.8 GHz)",
                             "copper_gap_mm": r(rxrx["copper_gap_mm"], 2), "body_gap_mm": r(rxrx["body_gap_mm"], 2)},
     }

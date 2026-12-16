@@ -103,6 +103,18 @@ def test_if_trade_table_of_the_session():
     assert five["stream_mbyte_s"] == pytest.approx(4 * 40 / 3)
 
 
+def test_rx_array_limits_by_hand():
+    # lambda = c / 5.8 GHz = 299792458 / 5.8e9 = 0.0516884 m = 51.6884 mm; lambda/4 = 12.9221 mm
+    # plus or minus 5 %: 12.9221 x 0.95 = 12.2760 mm and 12.9221 x 1.05 = 13.5682 mm (lambda/2 = 25.8442 mm is the ambiguity bound)
+    assert v("rx_pitch_min_mm") == pytest.approx(12.2760, abs=1e-3) and v("rx_pitch_max_mm") == pytest.approx(13.5682, abs=1e-3)
+    assert 299792458 / 5.8e9 * 1e3 / 2 == pytest.approx(25.8442, abs=1e-3)
+    # 2 degrees at 5.8 GHz, as the user set it
+    assert v("rx_phase_match_max_deg") == 2.0
+    for i in ("rx_pitch_min_mm", "rx_pitch_max_mm", "rx_phase_match_max_deg"):
+        assert LIMS[i]["status"] == "set" and LIMS[i]["date"] == "2026-12-16" and "the user, 2026-12-16" in LIMS[i]["source"]
+    assert LIMS["rx_pitch_min_mm"]["req"] == LIMS["rx_pitch_max_mm"]["req"] == "REQ-12" and LIMS["rx_phase_match_max_deg"]["req"] == "REQ-13"
+
+
 # ---- the file -------------------------------------------------------------------------------------------------
 def test_every_limit_is_formed_and_the_open_ones_say_what_settles_them():
     data = yaml.safe_load(lm.LIMITS_PATH.read_text())
@@ -121,7 +133,7 @@ def test_every_limit_is_formed_and_the_open_ones_say_what_settles_them():
             assert e["value"] is not None
     # derived limits dominate; the two allowances are set by the user (2026-12-08); nothing is proposed; the rest are open
     status = {s: sorted(i for i, e in LIMS.items() if e["status"] == s) for s in lm.STATUSES}
-    assert status["set"] == ["alias_rejection_db", "if_flatness_db"] and status["proposed"] == []
+    assert status["set"] == ["alias_rejection_db", "if_flatness_db", "rx_phase_match_max_deg", "rx_pitch_max_mm", "rx_pitch_min_mm"] and status["proposed"] == []
     assert set(status["open"]) == {"rx_noise_floor_max_dbm", "tx_rx_isolation_min_db", "leakage_phase_noise_dbm_hz", "spur_limit_dbm",
                                    "vco_supply_ripple_max_uv", "adc_headroom_db", "prf_min_for_beamwidth_hz", "tj_margin_c"}
     assert len(status["derived"]) == 17

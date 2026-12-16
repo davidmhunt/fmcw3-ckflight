@@ -133,21 +133,21 @@ evaluations:
     what: "ERC and DRC: a disposition per violation type; project rules against JLC limits"
     how: "report join"
     method: datasheet
-    findings: []
+    findings: [LY3]
   - id: LAY-06
     domain: layout
     directive: brd-07
     what: "Decoupling per power pin: value and distance"
     how: "board extraction against datasheet"
     method: calculation
-    findings: []
+    findings: [LY1]
   - id: LAY-07
     domain: layout
     directive: brd-07
     what: "Exposed-pad vias and land patterns"
     how: "board extraction against datasheet"
     method: calculation
-    findings: []
+    findings: [LY2]
   - id: LAY-08
     domain: layout
     directive: brd-07

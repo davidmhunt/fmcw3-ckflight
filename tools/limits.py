@@ -65,6 +65,18 @@ def wavelength_m(ts: dict) -> float:
     return C_M_S / centre_hz(ts)
 
 
+def rx_wavelength_mm(ts: dict) -> float:
+    """Free-space wavelength in mm at rx_match_freq_ghz (5.8 GHz, REQ-12 and REQ-13): c / f."""
+    return C_M_S / (tg.value(ts, "rx_match_freq_ghz") * 1e9) * 1e3
+
+
+def rx_pitch_band_mm(ts: dict) -> tuple[float, float]:
+    """RX1 to RX2 connector pitch limits: lambda x fraction x (1 -/+ tolerance), REQ-12."""
+    nom = rx_wavelength_mm(ts) * tg.value(ts, "rx_pitch_lambda_fraction")
+    tol = tg.value(ts, "rx_pitch_tolerance_pct") / 100.0
+    return nom * (1 - tol), nom * (1 + tol)
+
+
 def noise_density_dbm_hz() -> float:
     """kT0 in dBm/Hz: 10 log10(k T0 / 1 mW)."""
     return 10 * math.log10(K_B * T0_K / 1e-3)
@@ -155,6 +167,9 @@ def compute(ts: dict) -> dict:
         "supply_max_v": (sup["supply_max_v"], None),
         "input_power_goal_w": (v("supply_current_goal_a") * sup["supply_min_v"], None),
         "input_power_report_w": (v("supply_current_report_a") * sup["supply_min_v"], None),
+        "rx_pitch_min_mm": (rx_pitch_band_mm(ts)[0], None),
+        "rx_pitch_max_mm": (rx_pitch_band_mm(ts)[1], None),
+        "rx_phase_match_max_deg": (v("rx_phase_match_deg"), None),
         "tx_power_min_dbm": (v("tx_power_dbm"), None),
         "ambient_hot_c": (v("ambient_max_c"), v("ambient_goal_max_c")),
         "ambient_cold_c": (v("ambient_min_c"), v("ambient_goal_min_c")),
