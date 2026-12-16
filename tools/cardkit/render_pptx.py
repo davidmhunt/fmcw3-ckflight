@@ -639,7 +639,7 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                         rec_paras.append([("Traced from. ", True, _rgb("#7a4b00"), 11), (f"{rlabs} (Findings: {lead})", False, DT.T_INK, 10.5)])
                     if c["findings"]:
                         for fobj in c["findings"][:3]:
-                            rec_paras.append([(f"• {fobj['id']}: ", True, DT.T_NAVY, 10), (fobj["what"], False, DT.T_INK, 10)])
+                            rec_paras.append([(f"• {fobj['id']}{SC.severity_suffix(fobj)}: ", True, DT.T_NAVY, 10), (fobj["what"], False, DT.T_INK, 10)])
                     if c["changes"]:
                         rec_paras.append([("Board impact. ", True, DT.T_NAVY, 10.5), (c["changes"], False, DT.T_INK, 10)])
                     deck.text(s, 0.62, 1.52, 5.88, 5.20, rec_paras, 11)

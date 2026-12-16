@@ -101,9 +101,12 @@ def _data_times(files: list[Path]) -> dict[Path, tuple[float, float | None]]:
 
 def data_sources(adir: Path) -> list[Path]:
     """The data files a figure is drawn from: those the analysis's freshness.yaml lists under `data:` (any suffix, any folder),
-    else every `sim/*.json`."""
+    else every `sim/*.json`. The domain's own hand-over (`_shared/handover/*.yaml`) is an output written after the figures
+    (and rewritten by a commit or a rebuild with the same content), not data a figure is drawn from, so it is left out; the
+    freshness record still hashes it."""
     cfg = FR._cfg(adir) if (Path(adir) / FR.FRESHNESS).is_file() else None
     files = FR.data_files(Path(adir), cfg) if cfg else []
+    files = [f for f in files if Path(f).resolve().parent.name != "handover"]
     return files or sorted((Path(adir) / "sim").glob("*.json"))
 
 

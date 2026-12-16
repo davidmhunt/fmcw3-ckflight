@@ -339,7 +339,7 @@ def _render_card(c: dict, bundle: dict, card_of_row: dict[str, str]) -> str:
     if c["findings"] or c["deep"] or c["no_follow"] or c.get("row_no_follow"):
         p.append("<h3>6. Where it leads</h3><ul>")
         for f in c["findings"]:
-            sev = f" [Sev {f['severity']}]" if f.get("severity") else ""
+            sev = SC.severity_suffix(f)
             p.append(f"<li><b>{_esc(f['id'])}</b>{_esc(sev)}: {_esc(f['what'])}</li>")
         if c["deep"]:
             d = next((x for x in cards if x["id"] == c["deep"]), None)

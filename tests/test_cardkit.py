@@ -485,6 +485,27 @@ def test_figure_older_than_its_data_fails_and_names_the_rebuild_command(tmp_path
     assert CHK.freshness(_bundle(a, cards=[_figure_card(png)])) == ([], [])
 
 
+def test_own_handover_newer_than_the_figures_is_not_a_stale_figure(tmp_path):
+    """run.py writes the hand-over after the pictures (and a commit rewrites it): that must not trip the figure-age check,
+    while a real change of the sim data the figure is drawn from still does."""
+    a = _analysis(tmp_path)
+    ho = tmp_path / "_shared/handover/an.yaml"
+    ho.parent.mkdir(parents=True)
+    ho.write_text("a: 1\n")
+    (a / "freshness.yaml").write_text("data: [sim/a.json, ../_shared/handover/an.yaml]\ninputs: [model.py]\ncheck: python3 model.py --check\n")
+    CHK.FR.write_record(a)
+    png = a / "build/f.png"
+    png.write_bytes(b"x")
+    t = time.time()
+    os.utime(png, (t + 5, t + 5))
+    os.utime(a / "sim/a.json", (t, t))
+    os.utime(ho, (t + 50, t + 50))                      # the hand-over is newer than the picture
+    assert CHK.freshness(_bundle(a, cards=[_figure_card(png)])) == ([], [])
+    os.utime(a / "sim/a.json", (t + 60, t + 60))        # the data itself is newer: flagged, and the sim file is named
+    errs, _ = CHK.freshness(_bundle(a, cards=[_figure_card(png)]))
+    assert len(errs) == 1 and "sim/a.json" in errs[0] and "_shared/handover" not in errs[0]
+
+
 def test_figure_outside_build_is_not_dated_but_warned(tmp_path):
     a = _analysis(tmp_path)
     png = a / "f.png"

@@ -211,7 +211,10 @@ and finding id exists; every `.asc`, `.cir`, CSV and image file exists; every ch
   is not dated and gets a warning. Charts drawn by the kit are redrawn from the data on every render and are not dated.
 - *Which data files.* "The data it is drawn from" is the set of files `freshness.yaml` lists under `data:` (any suffix, any folder
   of the analysis); an analysis without that record uses `sim/*.json`. The git dates of those files are looked up once per file
-  version and process.
+  version and process. The domain's own hand-over (`_shared/handover/*.yaml`) is left out: `run.py` writes it after the pictures,
+  so it is an output, not a source of them.
+- *Severity.* Every finding shown in an attention list or a card's findings list carries `(severity X)`, read from
+  `spec/findings.yaml` by `schema.severity_suffix` / `finding_label`; a card never types it.
 - *Not guaranteed.* File dates change on checkout and copy, so the date test is a guard against forgetting to rebuild, not proof;
   the freshness record covers the models' inputs, not a hand edit of a `sim/*.json`; a `.raw` or figure that was never recorded
   is only warned about.

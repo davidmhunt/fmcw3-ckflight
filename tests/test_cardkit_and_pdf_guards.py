@@ -92,6 +92,34 @@ def test_attention_list_puts_severity_a_first_then_worst_status():
     assert SC.finding_label(items[2]) == "P4 (severity A)" and SC.finding_label(items[0]) == "P1"
 
 
+def test_attention_list_shows_every_findings_severity_from_the_register():
+    reg = {"R7": {"severity": "B"}, "LY1": {"severity": "C"}, "P4": {"severity": "A"}}
+    sev = lambda f: {x: reg[x]["severity"] for x in SC.finding_ids(f)}  # noqa: E731
+    assert SC.finding_label({"finding": "R7", "severities": sev("R7")}) == "R7 (severity B)"
+    assert SC.finding_label({"finding": "LY1", "severities": sev("LY1")}) == "LY1 (severity C)"
+    assert SC.finding_label({"finding": "P4", "severities": sev("P4"), "severity_a": True}) == "P4 (severity A)"
+    assert SC.finding_label({"finding": "R7, P4", "severities": sev("R7, P4")}) == "R7 (severity B), P4 (severity A)"
+    assert SC.severity_suffix({"severity": "C"}) == " (severity C)" and SC.severity_suffix({}) == ""
+
+
+def test_built_attention_lists_never_show_a_finding_without_its_severity():
+    """Every domain's built cards.md: each bold finding id in the attention table carries `(severity X)`."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "reports/cards"
+    mds = sorted(root.glob("*/*_cards.md"))
+    if not mds:
+        pytest.skip("no built cards")
+    reg = SC._load_findings()
+    bad = []
+    for md in mds:
+        for ln in md.read_text().splitlines():
+            m = re.match(r"\| \*\*([A-Za-z]+\d+)(?: \(severity ([ABC])\))?[^*]*\*\* \| \*\*(Gap|Marginal)", ln)
+            if m and m.group(1) in reg and reg[m.group(1)].get("severity") and not m.group(2):
+                bad.append(f"{md.name}: {m.group(1)}")
+    assert not bad, bad
+
+
 def test_cardkit_multi_finding_card_requires_row_next_steps():
     rows = {"r1": _DummyRow("Gap", "P14"), "r2": _DummyRow("Gap", "P15")}
     c_bad = _card(

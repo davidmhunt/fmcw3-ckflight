@@ -50,7 +50,19 @@ def attention_key(item: dict) -> tuple[int, int]:
 
 
 def finding_label(item: dict) -> str:
+    """The finding id(s) with each one's severity from spec/findings.yaml, e.g. `P4 (severity A)`; never typed in a card."""
+    sevs = item.get("severities") or {}
+    if sevs:
+        return ", ".join(f"{k} (severity {v})" if v else k for k, v in sevs.items())
     return f"{item['finding']} (severity A)" if item.get("severity_a") else item["finding"]
+
+
+def severity_suffix(f: dict) -> str:
+    return f" (severity {f['severity']})" if f.get("severity") else ""
+
+
+def finding_ids(text: str) -> list[str]:
+    return [x for x in re.split(r"[,\s]+", str(text)) if x and x != "—"]
 
 
 STATUS_FILL = {
@@ -1111,8 +1123,10 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 if row_override_ns is not None
                 else (traced_dd["next_step"] if (traced_dd and rid in dd_by_row) else (c["next_step"] or c["changes"] or ""))
             )
+            sevs = {x: str((findings_reg.get(x) or {}).get("severity") or "") for x in finding_ids(f_str)}
             attention_items.append(
                 dict(
+                    severities=sevs,
                     row_id=rid,
                     label=short_labels.get(rid, rid),
                     what=r.spec.get("what", ""),
