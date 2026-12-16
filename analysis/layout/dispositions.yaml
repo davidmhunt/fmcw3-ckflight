@@ -1,0 +1,137 @@
+# LAY-05: a disposition for every ERC and DRC violation type, and one for each error on its own.
+# Read by models/rules.py. Words: fix (the design changes; the user's call), exclude (the item is not about the
+# board), accept (true, and the board stays). A type that appears in a run and is not here fails the build;
+# no entry depends on a count (solder_mask_bridge jitters by one between runs of the same file).
+# Read on 2026-12-16 against KiCad 10.0.5 reports of kicad/fmcw3.kicad_sch and kicad/fmcw3.kicad_pcb.
+schema: 1
+reviewed: 2026-12-16
+
+erc:
+  power_pin_not_driven:
+    action: per_error
+    reason: >-
+      Severity error. Judged on its own below (ERC-E1).
+  lib_symbol_issues:
+    action: exclude
+    reason: >-
+      The symbol libraries the schematic names (the old fmcw3-rescue library, GND and others) are not in this
+      machine's library table. The symbols are embedded in the schematic, which is what the netlist is built from.
+      An environment setting, not a design fault; the Docker and native runs differ by a few of these.
+  footprint_link_issues:
+    action: exclude
+    reason: >-
+      The footprint libraries named in the schematic (Footprints, Housings_DFN_QFN, Housings_QFP, TO_SOT_Packages_SMD)
+      are not in this machine's library table. The footprints are embedded in the board file; LAY-01 compares each
+      board footprint name with the netlist's. An environment setting, not a design fault.
+  endpoint_off_grid:
+    action: accept
+    reason: >-
+      Wire or pin ends off the connection grid, about 224 of them, many as wire stubs a few hundredths of a mm long
+      (left by upstream's migration from an older KiCad). They would matter only where a wire looks joined and is
+      not; the board's netlist parity (0 issues) and 0 unconnected items in the DRC, and LAY-01's comparison of every
+      part against the netlist, show the connectivity the board was built from is whole.
+  lib_symbol_mismatch:
+    action: accept
+    reason: >-
+      The schematic's embedded copy of about 35 symbols differs from the library copy. The netlist comes from the
+      schematic copy, so the board follows it. Updating from the library would change pin definitions without a
+      design reason; do it symbol by symbol when that symbol is next edited. The pins of each mismatched symbol were not
+      compared here.
+  pin_to_pin:
+    action: accept
+    reason: >-
+      U40 (W25Q128JV configuration flash) pins 3 and 7 (WP# / IO2 and HOLD# / IO3) are on /3V3D, which is U25's
+      output (pin 2). Tying write-protect and hold high is the usual wiring for a flash used as a single or dual SPI
+      device. It rules out quad-SPI configuration (IO2 and IO3 are not driven by the FPGA), so the bitstream's SPI bus
+      width must be x1 or x2. Whether it is, is for firmware and bring-up, not decided here.
+
+drc:
+  clearance:
+    action: per_error
+    reason: >-
+      Severity error. Judged on its own below (DRC-E1 to DRC-E4); all four are coupler Z1.
+  solder_mask_bridge:
+    action: accept
+    reason: >-
+      About 200 (the count jitters). All lie in the RF area, x 165 to 196 mm, y 74 to 101 mm, and every one is a mask
+      aperture drawn as a F.Mask or B.Mask graphic along an RF line (the same openings LAY-02 reads as the mask state
+      of each piece) touching copper of another net: the next track, the ground pour, a pad of C112, C109, U26, Z1 or
+      the F1 pad. The openings are deliberate, so the copper is bare there and no aperture shorts anything. What
+      remains is JLC's rule that mask openings keep 0.09 mm from neighbouring traces and a bridge of 0.10 mm: where
+      the web is narrower the fab removes it, which bares the copper between. Not measured here; check it in JLC's
+      order review. The effect on impedance is in LAY-02, both readings.
+  lib_footprint_issues:
+    action: exclude
+    reason: >-
+      The footprint library names (Footprints, Housings_*) are not in this machine's library table; the footprints
+      are embedded in the board file. Same cause as the ERC footprint_link_issues. Not a design fault.
+  isolated_copper:
+    action: accept
+    reason: >-
+      Six items in three zones: the 12V zone on L6 near (102.8, 76.4), the 3V3A zone on L3 near (170.1, 77.5), the 5V6
+      zone on L3 near (136.4, 72.2). Each is a fill island with no connection to its net: floating copper on a power
+      plane layer, no effect on the netlist. The 3V3A island lies in the RF area; whether a floating island there
+      breaks the ground continuity under an RF line is LAY-08's question, not this one's.
+  nonmirrored_text_on_back_layer:
+    action: fix
+    reason: >-
+      The text "DET" on B.Silkscreen near (171.8, 71.0) is not mirrored, so it reads backwards seen from the back of
+      the board. Cosmetic: set the text's mirror flag. The user's change; nothing here depends on it.
+
+# Every severity-error violation, on its own. `items` are the first 8 characters of the uuid of each item the
+# violation names (the same keys KiCad's own exclusions in kicad/fmcw3.kicad_pro use).
+errors:
+  - id: ERC-E1
+    check: erc
+    type: power_pin_not_driven
+    items: ["032dd8b2"]
+    action: fix
+    reason: >-
+      Pin 1 of the hidden GND power symbol #PWR01 (sheet /power/) is "not driven by any Output Power pin". The
+      reason is general: none of the 11 schematic sheets holds a PWR_FLAG, and nothing in the schematic is a power
+      output on GND, so the checker reports the GND net by one of its pins. The board is not affected (the ground
+      net is a return, not a supply). Fix is one PWR_FLAG on GND, a schematic edit and the user's; with it the
+      only ERC error goes. Until then it stays in the baseline.
+  - id: DRC-E1
+    check: drc
+    type: clearance
+    items: ["5acd2d77", "965c3299"]
+    action: exclude
+    reason: >-
+      Track of net Net-(R17-Pad2) (0.68 mm, the port-4 stub) meets the net-less polygon 965c3299 of Z1 at
+      (192.71, 75.17). The polygon is Z1's coupled line, drawn as copper in the footprint (x -4.40 to 4.17 mm,
+      y -0.06 to 0.34 mm from the footprint origin) between pad 3 and port 4; the stub ends at its far end, so the
+      contact is the line's own termination to R17 (49.9 ohm to GND). Distance 0 is the design. KiCad 10.0.5 reports
+      it as clearance; the project file already holds this pair as a shorting_items exclusion, which no longer
+      matches the type, so a clearance exclusion is still to be added in KiCad. Z1 as an RF part is brd-04's.
+  - id: DRC-E2
+    check: drc
+    type: clearance
+    items: ["69316818", "9585d044"]
+    action: exclude
+    reason: >-
+      Pad 1 of Z1 (net Net-(U14-RFOUT), the power amplifier output) (at 184.51, 74.60) overlaps the net-less polygon
+      9585d044 at its left end; the polygon is Z1's through line (x -4.07 to 3.85 mm,
+      y -0.37 to -0.20 mm), which runs from pad 1 to pad 2. Overlap is how the footprint joins the pad to the line.
+      Same exclusion remark as DRC-E1. One thing this does not settle and brd-04 should: the through line is
+      DC-continuous from U14 RFOUT to the SMA pad (Net-(U15-Pad1) has no series part), so whether the TQP5525
+      output is DC-blocked inside is a datasheet question, not checked here.
+  - id: DRC-E3
+    check: drc
+    type: clearance
+    items: ["11eeffa2", "9585d044"]
+    action: exclude
+    reason: >-
+      Pad 2 of Z1 (net Net-(U15-Pad1), the SMA U15 centre pin) (at 192.51, 74.60) overlaps the right end of the same
+      through-line polygon 9585d044. Same cause as DRC-E2: the pad is the through line's other
+      end. It is the join of pad 2 to the line that carries the transmit signal to the connector.
+  - id: DRC-E4
+    check: drc
+    type: clearance
+    items: ["6f5455fe", "965c3299"]
+    action: exclude
+    reason: >-
+      Pad 3 of Z1 (net Net-(U3-Pad2), the coupled output to the PAT1220-6dB U3) overlaps the near end of the
+      coupled-line polygon 965c3299 (x -4.40 mm from the footprint origin; pad 3 at -4.315 mm). Same cause as DRC-E1:
+      the polygon is the coupled line and pad 3 is its port. The two lines, 9585d044 and 965c3299, are separate
+      polygons, at least 0.139 mm apart in y (by the polygons' extents: -0.20 and -0.06 mm), so the coupler's ports are not shorted to each other.
