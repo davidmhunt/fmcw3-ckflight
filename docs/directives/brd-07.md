@@ -15,7 +15,7 @@ segment, via loss and the 12 V trace inductance, and finding R7 rests on this do
 
 ## Evaluations
 <!-- evaluations:begin (generated from spec/evaluations.yaml by tools/evaluations.py --write; do not edit) -->
-Consumes: nothing. Requirements: REQ-01. Creates: nothing.
+Consumes: nothing. Requirements: REQ-01, REQ-12, REQ-13. Creates: nothing.
 
 | Id | Evaluation | Screening method | Least method | Findings |
 |---|---|---|---|---|

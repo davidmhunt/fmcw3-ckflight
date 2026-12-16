@@ -33,9 +33,14 @@ def rf_row_id(net: str) -> str:
 
 # --------------------------------------------------------------------------------------------------------- LAY-01
 def geometry_row(checks: list, nogeo: dict) -> dict:
-    n = len(checks)
-    return {"typ": len(nogeo), "corner": f"{len(nogeo)} of {n} parts have no geometry yet",
-            "parts_total": n, "parts_screened": n - len(nogeo), "parts_no_geometry": len(nogeo)}
+    """Netlist parts only are counted; a footprint on the board with no netlist part of its reference is listed apart."""
+    netlist = [c for c in checks if c.status != "extra_on_board"]
+    extra = sorted(c.ref for c in checks if c.status == "extra_on_board")
+    n = len(netlist)
+    note = ("on the board, not in the netlist: " + ", ".join(extra)) if extra else "no part on the board lacks a netlist part"
+    return {"typ": len(nogeo), "corner": f"{len(nogeo)} of {n} netlist parts have no geometry yet",
+            "parts_total": n, "parts_screened": n - len(nogeo), "parts_no_geometry": len(nogeo),
+            "board_only": extra, "board_only_note": note}
 
 
 # --------------------------------------------------------------------------------------------------------- LAY-02
@@ -106,7 +111,7 @@ def em_rows(launches: list[dict], vias: list[dict]) -> dict[str, dict]:
     worst = max(allr, key=lambda s: s["d_s11_lin"])
     out["em_mesh"] = {"worst": worst["d_s11_lin"], "limit": worst["tolerance"]["s11_lin"], "ref": worst["members"][0],
                       "s21_worst": max(s["d_s21_db"] for s in allr), "s21_limit": worst["tolerance"]["s21_db"],
-                      "n": len(allr), "corner": f"{worst['members'][0]}: coarse against fine mesh"}
+                      "n": len(allr), "corner": f"{worst['members'][0]}: {worst['meshes'][1]} against {worst['meshes'][0]} mesh (check against answer)"}
     return out
 
 

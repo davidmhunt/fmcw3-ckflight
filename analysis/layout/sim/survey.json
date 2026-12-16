@@ -19,10 +19,14 @@
   "geom_parts": {
    "id": "geom_parts",
    "typ": 18,
-   "corner": "18 of 389 parts have no geometry yet",
-   "parts_total": 389,
-   "parts_screened": 371,
+   "corner": "18 of 388 netlist parts have no geometry yet",
+   "parts_total": 388,
+   "parts_screened": 370,
    "parts_no_geometry": 18,
+   "board_only": [
+    "R19"
+   ],
+   "board_only_note": "on the board, not in the netlist: R19",
    "status": "Information",
    "unit": "parts",
    "answers": [
@@ -1441,7 +1445,7 @@
    "s21_worst": 0.018,
    "s21_limit": 0.1,
    "n": 5,
-   "corner": "F1: coarse against fine mesh",
+   "corner": "F1: fine against finer mesh (check against answer)",
    "status": "Meets",
    "unit": "lin",
    "answers": [

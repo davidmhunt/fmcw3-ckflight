@@ -3,7 +3,7 @@
 owner: layout
 schema_version: 1
 producer: analysis/layout/publish.py
-producer_hash: 9e5a74025a9ce628f390dc9e76ba819b8d3c9a6c6bf8c5df0e00200c74cbb1f3
+producer_hash: 100fadb59469a9e655dd851fe81fc1a024681517f7d86dfd874a7bbbf88dbdf6
 placeholder: false
 consumes: []
 quantities:
@@ -5239,8 +5239,9 @@ quantities:
           pitch_wavelengths: 0.258
           copper_gap_mm: 6.73
           body_gap_mm: 6.98
-      limit: 'none: spec/limits.yaml and spec/targets.yaml carry no phase match between the receive chains and no
-        connector spacing; both are the user''s (the antenna array and the cable plan decide)'
+      limit: 'the user''s limits, 2026-12-16: REQ-12 rx_pitch_min_mm and rx_pitch_max_mm, 12.28 to 13.57 mm (lambda/4
+        at 5.8 GHz, +-5 %); REQ-13 rx_phase_match_max_deg, 2 deg at 5.8 GHz between the RX1 and RX2 copper paths
+        (in-part delays excluded)'
     unit: mm, deg, ps
     case: copper only; in-part delays not counted
     validity_range: kicad/fmcw3.kicad_pcb as it is today (2-RX), JLC06161H-3313, 5.8 GHz (band 5.725 to 5.875 GHz)

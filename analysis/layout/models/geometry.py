@@ -56,8 +56,19 @@ CHAINS = {"RX1": "P1", "RX2": "P2"}
 END = "U29"
 SERIES_PREFIX = ("R", "C")
 BODY_MM = 6.35               # CONSMA003.062 drawing, sheet 1: 6.35 mm (0.250 in); a reading of the drawing
-LIMIT_NOTE = ("none: spec/limits.yaml and spec/targets.yaml carry no phase match between the receive chains and no "
-              "connector spacing; both are the user's (the antenna array and the cable plan decide)")
+def limit_note() -> str:
+    """The limits the RX rows are judged against (REQ-12, REQ-13 of the user, 2026-12-16), read through tools/limits.py."""
+    tools = str(ROOT / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import limits as LM
+    lm = LM.load("default")
+    v = lambda i: lm[i]["value"]  # noqa: E731
+    return (f"the user's limits, 2026-12-16: REQ-12 rx_pitch_min_mm and rx_pitch_max_mm, {v('rx_pitch_min_mm'):.2f} to "
+            f"{v('rx_pitch_max_mm'):.2f} mm (lambda/4 at 5.8 GHz, +-5 %); REQ-13 rx_phase_match_max_deg, {v('rx_phase_match_max_deg'):g} deg at 5.8 GHz "
+            "between the RX1 and RX2 copper paths (in-part delays excluded)")
+
+
 AOA_NOTE = ("angle-of-arrival error at boresight for antennas at half a wavelength: d(theta) = d(phi) / pi per "
             "radian of phase, 0.318 deg per degree (an assumption about the array: the antenna spacing is not on this board)")
 
@@ -171,7 +182,7 @@ def match() -> dict:
             "delta_length_mm": a["length_mm"] - b["length_mm"], "rx1_phase_deg": a["phase_deg"],
             "rx2_phase_deg": b["phase_deg"], "delta_phase_deg": dphi,
             "delta_delay_ps": dphi / 360.0 / FREQ * 1e12, "aoa_error_deg": abs(dphi) / math.pi,
-            "aoa_note": AOA_NOTE, "limit": LIMIT_NOTE,
+            "aoa_note": AOA_NOTE, "limit": limit_note(),
             "flags": sorted({f for c in ch.values() for l in c["legs"] for f in l["flags"]})}
 
 
@@ -201,7 +212,7 @@ def connector_spacing() -> dict:
     return {"rows": rows, "lambda0_mm": LAMBDA0_MM,
             "footprint": {r: board.footprints[r].name for r in refs.values()},
             "body_source": "datasheets/files/digikey/consma003.062.pdf sheet 1: 6.35 mm (0.250 in); a reading of the drawing",
-            "limit": LIMIT_NOTE,
+            "limit": limit_note(),
             "note": "the connector body, the mating plug's nut and the cable bend are larger than the pad copper; the "
                     "gap that matters to the user's cables is body_gap_mm at best"}
 

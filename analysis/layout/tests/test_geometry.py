@@ -61,7 +61,7 @@ def test_match_is_the_difference_of_the_chains():
     assert m["delta_phase_deg"] == pytest.approx(ch["RX1"]["phase_deg"] - ch["RX2"]["phase_deg"])
     assert m["delta_delay_ps"] == pytest.approx(m["delta_phase_deg"] / 360.0 / GM.FREQ * 1e12)
     assert m["aoa_error_deg"] == pytest.approx(abs(m["delta_phase_deg"]) / math.pi)
-    assert "limit" in m and m["limit"].startswith("none")
+    assert all(x in m["limit"] for x in ("REQ-12", "REQ-13", "rx_pitch_min_mm", "rx_pitch_max_mm", "rx_phase_match_max_deg", "12.28 to 13.57 mm"))
 
 
 def test_spacing_rows():

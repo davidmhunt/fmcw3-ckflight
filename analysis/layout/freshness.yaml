@@ -25,7 +25,10 @@ inputs:
   - ../../kicad/*.kicad_sch
   - ../../docs/references/jlc-capabilities-2026-12-15.md
   - ../../docs/references/jlc-impedance-2026-12-15.md
+  - ../../spec/limits.yaml
+  - ../../spec/targets.yaml
   - ../../tools/limits.py
+  - ../../tools/targets.py
   - ../../tools/handover.py
   - ../../tools/whatif.py
 check: uv run python analysis/layout/run.py --check

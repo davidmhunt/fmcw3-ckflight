@@ -13,7 +13,7 @@
 #   raised_by  (Step 5 deep dives only) the evaluation that raised it
 domains:
   power: {prefix: PWR, directive: brd-01, consumes: [], requirements: [REQ-06, REQ-04], creates: []}
-  layout: {prefix: LAY, directive: brd-07, consumes: [], requirements: [REQ-01], creates: []}
+  layout: {prefix: LAY, directive: brd-07, consumes: [], requirements: [REQ-01, REQ-12, REQ-13], creates: []}
   thermal: {prefix: THM, directive: brd-02, consumes: [power], requirements: [REQ-05], creates: []}
   clocks: {prefix: CLK, directive: brd-08, consumes: [power], requirements: [REQ-01, REQ-08], creates: [spec/chirp.yaml]}
   digital_io: {prefix: DIO, directive: brd-09, consumes: [power], requirements: [REQ-03], creates: []}

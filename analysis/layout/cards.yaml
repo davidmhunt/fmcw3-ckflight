@@ -232,7 +232,7 @@ cards:
         label: Why there is no geometry yet
       - key: affects
         label: Evaluations that cannot use it
-    note: These parts are screened again after the layout pass; nothing is guessed for them. Information only, no sourced limit exists; re-checked after the layout pass (par-18).
+    note: 'Netlist parts only are counted; {data: sim/survey.json#rows.geom_parts.board_only_note}. These parts are screened again after the layout pass; nothing is guessed for them. Information only, no sourced limit exists; re-checked after the layout pass (par-18).'
   next_step: The user brings the board file and the schematic into step (footprints and nets) in the layout pass; the screens that skip a part are repeated
     then.
   changes: 'None: reported only.'

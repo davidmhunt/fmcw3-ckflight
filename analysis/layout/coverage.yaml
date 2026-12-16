@@ -1174,7 +1174,7 @@ rows:
 - id: em_mesh
   answers:
   - LAY-03
-  what: 'Mesh check of the five EM runs: the largest change of the linear S11 between the fine and the coarser mesh'
+  what: 'Mesh check of the five EM runs: the largest change of the linear S11 between the answer mesh of each structure and its check mesh (launches: fine against coarse; vias: finer against fine)'
   kind: interface
   also:
     parts:

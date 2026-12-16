@@ -196,8 +196,8 @@ def lay01(m: dict, data: dict) -> pathlib.Path:
         else:
             absent.append(ref)
     c.note("no footprint on the board (listed, not drawn): " + ", ".join(absent) + "\n"
-           f"{data['rows']['geom_parts']['parts_screened']} of {data['rows']['geom_parts']['parts_total']} parts screened; "
-           f"{data['rows']['geom_parts']['parts_no_geometry']} have no geometry yet", xy=(0.012, 0.03))
+           f"{data['rows']['geom_parts']['parts_screened']} of {data['rows']['geom_parts']['parts_total']} netlist parts screened; "
+           f"{data['rows']['geom_parts']['parts_no_geometry']} have no geometry yet; {data['rows']['geom_parts']['board_only_note']}", xy=(0.012, 0.03))
     return _save(c, "lay01_geometry.png")
 
 
