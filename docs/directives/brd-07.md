@@ -1,5 +1,5 @@
 # brd-07: layout, RF lines, ERC/DRC triage and the datasheet layout screen
-Status: awaiting review
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -227,3 +227,5 @@ Notes:
 - For brd-11: the RX pitch is now a user requirement (REQ-12, lambda/4 at 5.8 GHz +-5 %, 12.28 to 13.57 mm; the board has 13.33 mm). Check antenna fit at that pitch (5.8 GHz antennas are often 12 to 16 mm wide) and SMA plug and wrench clearance (hex about 8 mm across flats, about 5 mm between plugs at a 13.33 mm pitch).
 Verify: PASS: analyze.py --check --breadth-only --strict-numbers layout and pytest (160 passed); full tests/ 858 passed, 22 skipped, 2026-12-16
 Independent review: Independent verifier audit (docs/analysis-rubric.md): LAY-01..LAY-09 traced to the board file, netlist, datasheets and stored openEMS results; two must-fix gaps (stale LAY-09 limit note in the handover, spec files missing from freshness) and two minor gaps (R19 board-only part counted, mesh label) fixed in aae6cde; recorded in analysis/layout/audit.yaml. User decisions 2026-12-16: LAY-01/04/08 information only; REQ-12 RX pitch lambda/4 +-5 % and REQ-13 RX phase match <= 2 deg added; openEMS structure and response figures added to cardkit (type em).
+
+Accepted by user: 2026-12-16
