@@ -610,11 +610,32 @@ findings:
   - id: R7
     board: 2-RX
     severity: B
-    what: rf-02's 47.1 ohm reading assumes solder mask over the RF traces, and the board has mask openings drawn over them
-    evidence: 88 mask strokes 0.69 to 0.96 mm wide, 25 sharing endpoints with RF track segments (/LO, /RF1, /RF2, the PA output); the analysis never read the mask layers; uncoated, 50 to 52 ohm for 0.17 mm; checked
-    answered_by: "brd-07 (LAY-02); earlier: lay-04 (layout-review, the impedance rework; not yet planned)"
-    options: Keep 0.17 mm; do not use the 0.15 mm recommendation or the fab note text; rework the report with a tolerance band (about +/-4 ohm)
+    what: The RF lines are drawn with solder-mask openings over most of their copper, so their impedance depends on whether JLC keeps the openings, and the board file's stackup is not JLC06161H-3313
+    evidence: >-
+      brd-07 step 3 (LAY-02, models/lines.py; 35 RF nets, 248 pieces, 115.7 mm of copper, read read-only from kicad/fmcw3.kicad_pcb).
+      Of that copper 82.3 mm lies inside an F.Mask opening (bare), 0.9 mm under mask, 1.4 mm within 0.09 mm of an opening's edge
+      (mask state uncertain) and 31.1 mm on pads of the same net. JLC's calculator, which decides, gives the bare 0.17 mm lines on
+      the first prepreg 49.5 to 49.9 ohm (63 pieces); the formulas of KiCad's calculator, which cannot see mask, give 52.2 ohm for
+      the same lines, 2.3 to 2.7 ohm higher. Only Net-(U1-RFINB) lies under mask or at an opening edge: 46.4 to 46.7 ohm, so mask
+      moves a 0.17 mm line by about 3 ohm and both states stay inside 45 to 55 ohm (JLC +-10 %). The line model reproduces every width
+      JLC's calculator printed, with and without mask, within 0.0066 mm (at most 0.37 ohm). 34 pieces have a mask state or a
+      reference plane that is not certain (12 on /LO, where the plane is cut under the SMA pad and the RF vias, and 22 elsewhere;
+      listed in the hand-over and the cards). Outside the band: the balun-to-mixer legs of U26 to U29 (0.40 mm; 28.4 to 29.4 ohm
+      against 25 ohm per leg, so 14 to 28 % high; the pair's coupling is not modelled) and the pieces on and next to the SMA pads and
+      RF vias, which read 123 to 135 ohm as lines and are judged by the EM runs (LAY-03: launches P1, P2, U15 S11 -22.9, -25.0 and
+      -23.7 dB at 5.8 GHz, connector body not modelled; RF vias F1, F2 S11 -16.6 and -14.7 dB, S21 -0.10 and -0.15 dB, meshes settled).
+      The board file's own stackup differs from JLC06161H-3313 in every layer (first prepreg 0.1107 mm er 4.5 against 0.0994 mm er
+      4.1; core 0.1016 against 0.55 mm; outer copper 0.0432 against 0.035 mm); on it the formula reads 0.17 mm about 0.8 ohm higher
+      (53.0 against 52.2 ohm). Loss of /RF1 and /RF2 is 0.21 dB each over 7.7 mm (formula reading, assumed loss tangent 0.02: JLC
+      publishes none). Not settled here: JLC's CAM may close the openings, the loss tangent is an assumption, and no coupon or
+      measurement exists
+    answered_by: "brd-07 (LAY-02)"
+    options: >-
+      Keep 0.17 mm and the openings as drawn (the 0.17 mm lines with a certain reference plane read 46.4 to 49.9 ohm, inside 45 to 55 ohm either way); set the board file's stackup
+      to JLC06161H-3313 so the in-tool figures match the fab's; state in the order note that the openings over RF copper are
+      intended (the user's decision); or close the openings on a revision. No width change is proposed
     status: open
+    next_step: "The user confirms with JLC, before any order, whether the F.Mask openings over the RF lines are kept and which stackup (JLC06161H-3313) and impedance rows apply, and whether the board file's stackup is to follow; a depth directive (PLAN.md's mandatory depth for R7) then settles the mask state of the 34 uncertain pieces and the balun legs' coupled impedance, and checks the result on a coupon or a measured line."
   - id: R8
     board: 2-RX
     severity: C
