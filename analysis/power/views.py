@@ -277,6 +277,44 @@ def build_dynamic_rows(loop: dict[str, Any], ldo_dyn: dict[str, Any], pin_rows: 
         }
     return rows
 
+CAP_FINDING = {"U20": "P6", "U21": "P11", "U39": "P11", "U22": "P36", "U23": "P36", "U24": "P36", "U25": "P36"}
+
+
+def build_cap_rows(caps: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Rows of PWR-05 (derated output capacitance and ESR against the datasheet window, U20-U25 and U39), `cap_<ref>` and `esr_<ref>`."""
+    rows: dict[str, dict[str, Any]] = {}
+    for rail, x in caps["regs"].items():
+        w = x["window"]
+        u = x["ref"].lower()
+        fid = CAP_FINDING[x["ref"]]
+        for key, sc, unit, typ_v, dig in (("cap", 1e6, "uF", x["rail_caps"]["typ_f"], 2), ("esr", 1e3, "mohm", x["rail_caps"]["esr_ohm"], 2)):
+            b = w[f"{key}_binding"]
+            rel, status = _judge(b["margin"], b["limit"])
+            fl = status != "Meets"
+            sides = "; ".join(f"{s['type']} side {s['value'] * sc:.4g} against {s['limit'] * sc:.4g} {unit} ({s['rel_pct']:+.0f} %)" for s in w[key])
+            if key == "cap":
+                corner = (f"{x['ref']} ({rail}, {x['vo']:.2f} V bias): minimum side the pin capacitors of the {x['sheet']} sheet at the derated minimum "
+                          f"(X5R tolerance, DC bias, {70} C), maximum side every ground capacitor on the net at the derated maximum"
+                          + (" (the nominal sum: the sheet's axis is nominal)" if w["family"] == "ld39200" else "") + "; " + sides)
+                valid = (f"{w['source']['cap']} ({w['source']['sheet']} p{w['source']['page']}); capacitors behind a bead are not counted; the bias curve of the 10 uF 25 V part "
+                         "scaled by rated voltage stands in for parts with none on file (A-CBIAS)")
+            else:
+                corner = (f"{x['ref']} ({rail}): minimum side the parallel ESR of every bulk capacitor on the net, maximum side the pin capacitors alone; "
+                          f"one digitised ESR at 100 kHz per part of 1 uF or more (A-CESR); " + sides)
+                valid = (f"{w['source']['esr']} ({w['source']['sheet']} p{w['source']['page']}); no spread of ESR, no trace or plane resistance; "
+                         "the ESR of a part of under 10 uF is taken equal to the 10 uF part's, which is the low side of the truth")
+            if w["family"] == "ld39200":
+                valid += "; the test condition of the sheet's Figure 20 is not stated"
+            rows[f"{key}_{u}"] = {
+                "id": f"{key}_{u}", "kind": "part", "rail": rail, "ref": x["ref"], "typ": round(typ_v * sc, dig),
+                "worst": round(b["value"] * sc, dig), "unit": unit, "limit": round(b["limit"] * sc, 4), "limit_type": b["type"],
+                "margin": round(b["margin"] * sc, 3), "margin_rel_pct": round(rel, 1), "binding_side": b["type"],
+                "sides": [{"type": s["type"], "value": s["value"] * sc, "limit": s["limit"] * sc, "rel_pct": round(s["rel_pct"], 1)} for s in w[key]],
+                "corner": corner, "validity_range": valid, "status": status, "needs_depth": fl, "finding": fid,
+                "uses_handover": [], "placeholder": False,
+            }
+    return rows
+
 
 def build_rule9_rows(
     rails: dict[str, dict[str, Any]],
@@ -289,6 +327,7 @@ def build_rule9_rows(
     buck_ops: dict[str, dict[str, Any]] | None = None,
     loop: dict[str, Any] | None = None,
     ldo_dyn: dict[str, Any] | None = None,
+    outcaps: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Assemble the unified Rule 9 `rows` mapping keyed by `coverage.yaml` row ID."""
     rows_by_id: dict[str, dict[str, Any]] = {}
@@ -298,6 +337,8 @@ def build_rule9_rows(
         rows_by_id.update(build_buck_rows(buck_ops))
     if loop is not None and ldo_dyn is not None:
         rows_by_id.update(build_dynamic_rows(loop, ldo_dyn, pin_rows))
+    if outcaps is not None:
+        rows_by_id.update(build_cap_rows(outcaps))
 
     for rname, rinfo in rails.items():
         rid = f"rail_{rname.lower()}"
@@ -424,6 +465,25 @@ def build_summary(
     }
 
 
+STABILITY_GROUPS = {"output_stability_ti": ("U20", "U21", "U39"), "output_stability_st_a": ("U22", "U23"), "output_stability_st_b": ("U24", "U25")}
+
+
+def _stability_tables(outcaps: dict[str, Any] | None) -> dict[str, list[dict[str, Any]]]:
+    """Tables of the PWR-05 cards: one line per regulator, grouped so that each card's slide holds its lines."""
+    def line(rail: str, x: dict[str, Any]) -> dict[str, Any]:
+        w = x["window"]
+        return {"reg": f"{x['ref']} ({rail})",
+                "pin_uf": f"{x['pin']['nom_f'] * 1e6:.2f} nominal, {x['pin']['min_f'] * 1e6:.2f} derated min",
+                "rail_uf": f"{x['rail_caps']['nom_f'] * 1e6:.1f} nominal; derated {x['rail_caps']['min_f'] * 1e6:.1f} / {x['rail_caps']['typ_f'] * 1e6:.1f} / {x['rail_caps']['max_f'] * 1e6:.1f}",
+                "cap_window": " and ".join(f"{'over' if s['type'] == 'min' else 'under'} {s['limit'] * 1e6:g}" for s in w["cap"]),
+                "cap_verdict": "; ".join(f"{s['type']} {s['rel_pct']:+.0f} %" for s in w["cap"]),
+                "esr_mohm": f"{x['rail_caps']['esr_ohm'] * 1e3:.2f} net / {x['pin']['esr_ohm'] * 1e3:.2f} pin",
+                "esr_window": " and ".join(f"{'over' if s['type'] == 'min' else 'under'} {s['limit'] * 1e3:g}" for s in w["esr"]),
+                "esr_verdict": "; ".join(f"{s['type']} {s['rel_pct']:+.0f} %" for s in w["esr"])}
+    regs = (outcaps or {"regs": {}})["regs"]
+    return {key: [line(r, x) for r, x in regs.items() if x["ref"] in refs] for key, refs in STABILITY_GROUPS.items()}
+
+
 def build_tables(
     rails: dict[str, dict[str, Any]],
     headroom_list: list[dict[str, Any]],
@@ -435,6 +495,7 @@ def build_tables(
     buck_ops: dict[str, dict[str, Any]] | None = None,
     loop: dict[str, Any] | None = None,
     ldo_dyn: dict[str, Any] | None = None,
+    outcaps: dict[str, Any] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Build compact table views consumed by `cards.yaml`."""
     room = static_headroom(pin_rows)
@@ -472,6 +533,7 @@ def build_tables(
             *(_ldo_step_line(rail, x) for rail, x in ldo_dyn["ldos"].items() if rail in PA_LDO_RAILS),
         ],
         "load_step_ldos": [_ldo_step_line(rail, x) for rail, x in ldo_dyn["ldos"].items() if rail not in PA_LDO_RAILS],
+        **_stability_tables(outcaps),
         "ldo_fits": [
             {"family": fam, "set": f["name"], "g": f"{f['g']:.2f}", "wi_krad": f"{f['wi'] / 1e3:.1f}",
              "dip_mv": f"{f['model_dip_v'] * 1e3:.1f}", "t20_us": f"{f['model_t20_s'] * 1e6:.1f}"}

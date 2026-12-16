@@ -25,12 +25,12 @@
     "total_rails": 11,
     "total_headroom_rows": 7,
     "total_pin_rows": 39,
-    "total_rows": 111,
+    "total_rows": 125,
     "pin_gaps": 5,
     "pin_marginal": 8,
     "headroom_gaps": 3,
     "headroom_marginal": 3,
-    "flagged_rows": 42,
+    "flagged_rows": 50,
     "placeholder_rows": 0
   },
   "rails": {
@@ -11481,6 +11481,1004 @@
       "sim/ldo_step_u39.cir"
     ]
   },
+  "output_caps": {
+    "regs": {
+      "10V": {
+        "ref": "U21",
+        "rail": "10V",
+        "vo": 10.07295,
+        "sheet": "/power/",
+        "window": {
+          "ref": "U21",
+          "family": "tps7a49",
+          "cap": [
+            {
+              "value": 1.7971624183500005e-06,
+              "limit": 2.2e-06,
+              "type": "min",
+              "margin": -4.0283758164999957e-07,
+              "rel_pct": -18.31079916590907
+            }
+          ],
+          "esr": [
+            {
+              "value": 0.0066,
+              "limit": 0.2,
+              "type": "max",
+              "margin": 0.19340000000000002,
+              "rel_pct": 96.70000000000002
+            }
+          ],
+          "source": {
+            "sheet": "ti-tps7a49-datasheet",
+            "page": 5,
+            "cap": "Section 6.3: COUT 2.2 uF minimum (10 uF is the nominal column; no maximum is stated)",
+            "esr": "Section 9.1.2 (p14): ESR below 200 mohm; no minimum is stated"
+          },
+          "cap_binding": {
+            "value": 1.7971624183500005e-06,
+            "limit": 2.2e-06,
+            "type": "min",
+            "margin": -4.0283758164999957e-07,
+            "rel_pct": -18.31079916590907
+          },
+          "esr_binding": {
+            "value": 0.0066,
+            "limit": 0.2,
+            "type": "max",
+            "margin": 0.19340000000000002,
+            "rel_pct": 96.70000000000002
+          }
+        },
+        "pin": {
+          "min_f": 1.7971624183500005e-06,
+          "typ_f": 2.2261395000000003e-06,
+          "max_f": 2.4487534500000005e-06,
+          "nom_f": 9.999999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "pin_parts": [
+          {
+            "ref": "C98",
+            "nominal_uf": 10.0,
+            "min_uf": 1.7972,
+            "typ_uf": 2.2261,
+            "max_uf": 2.4488
+          }
+        ],
+        "rail_caps": {
+          "min_f": 1.8052354183500006e-06,
+          "typ_f": 2.2390049218750003e-06,
+          "max_f": 2.4629054140625006e-06,
+          "nom_f": 1.01e-05,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "rail_parts": [
+          {
+            "ref": "C21",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0081,
+            "typ_uf": 0.0129,
+            "max_uf": 0.0142
+          },
+          {
+            "ref": "C98",
+            "nominal_uf": 10.0,
+            "min_uf": 1.7972,
+            "typ_uf": 2.2261,
+            "max_uf": 2.4488
+          }
+        ]
+      },
+      "5V": {
+        "ref": "U22",
+        "rail": "5V",
+        "vo": 5.0,
+        "sheet": "/power/",
+        "window": {
+          "ref": "U22",
+          "family": "ld39200",
+          "cap": [
+            {
+              "value": 3.988062e-06,
+              "limit": 1e-06,
+              "type": "min",
+              "margin": 2.9880620000000005e-06,
+              "rel_pct": 298.80620000000005
+            },
+            {
+              "value": 9.999999999999999e-06,
+              "limit": 2.2e-05,
+              "type": "max",
+              "margin": 1.2e-05,
+              "rel_pct": 54.545454545454554
+            }
+          ],
+          "esr": [
+            {
+              "value": 0.0066,
+              "limit": 0.01,
+              "type": "min",
+              "margin": -0.0034000000000000002,
+              "rel_pct": -34.0
+            },
+            {
+              "value": 0.0066,
+              "limit": 3.3,
+              "type": "max",
+              "margin": 3.2933999999999997,
+              "rel_pct": 99.8
+            }
+          ],
+          "source": {
+            "sheet": "st-ld39200-datasheet",
+            "page": 13,
+            "cap": "Figure 20: stability area from 1 to 22 uF of nominal COUT",
+            "esr": "Figure 20: ESR at 100 kHz from the lower edge (10 mohm at 10 uF and over) to 3.3 ohm"
+          },
+          "cap_binding": {
+            "value": 9.999999999999999e-06,
+            "limit": 2.2e-05,
+            "type": "max",
+            "margin": 1.2e-05,
+            "rel_pct": 54.545454545454554
+          },
+          "esr_binding": {
+            "value": 0.0066,
+            "limit": 0.01,
+            "type": "min",
+            "margin": -0.0034000000000000002,
+            "rel_pct": -34.0
+          }
+        },
+        "pin": {
+          "min_f": 3.988062e-06,
+          "typ_f": 4.939999999999999e-06,
+          "max_f": 5.434e-06,
+          "nom_f": 9.999999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "pin_parts": [
+          {
+            "ref": "C100",
+            "nominal_uf": 10.0,
+            "min_uf": 3.9881,
+            "typ_uf": 4.94,
+            "max_uf": 5.434
+          }
+        ],
+        "rail_caps": {
+          "min_f": 3.988062e-06,
+          "typ_f": 4.939999999999999e-06,
+          "max_f": 5.434e-06,
+          "nom_f": 9.999999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "rail_parts": [
+          {
+            "ref": "C100",
+            "nominal_uf": 10.0,
+            "min_uf": 3.9881,
+            "typ_uf": 4.94,
+            "max_uf": 5.434
+          }
+        ]
+      },
+      "1V8": {
+        "ref": "U23",
+        "rail": "1V8",
+        "vo": 1.834225,
+        "sheet": "/power/",
+        "window": {
+          "ref": "U23",
+          "family": "ld39200",
+          "cap": [
+            {
+              "value": 7.1707663638e-06,
+              "limit": 1e-06,
+              "type": "min",
+              "margin": 6.1707663638e-06,
+              "rel_pct": 617.0766363800001
+            },
+            {
+              "value": 6.828e-05,
+              "limit": 2.2e-05,
+              "type": "max",
+              "margin": -4.6280000000000004e-05,
+              "rel_pct": -210.36363636363637
+            }
+          ],
+          "esr": [
+            {
+              "value": 0.00165,
+              "limit": 0.01,
+              "type": "min",
+              "margin": -0.00835,
+              "rel_pct": -83.5
+            },
+            {
+              "value": 0.0066,
+              "limit": 3.3,
+              "type": "max",
+              "margin": 3.2933999999999997,
+              "rel_pct": 99.8
+            }
+          ],
+          "source": {
+            "sheet": "st-ld39200-datasheet",
+            "page": 13,
+            "cap": "Figure 20: stability area from 1 to 22 uF of nominal COUT",
+            "esr": "Figure 20: ESR at 100 kHz from the lower edge (10 mohm at 10 uF and over) to 3.3 ohm"
+          },
+          "cap_binding": {
+            "value": 6.828e-05,
+            "limit": 2.2e-05,
+            "type": "max",
+            "margin": -4.6280000000000004e-05,
+            "rel_pct": -210.36363636363637
+          },
+          "esr_binding": {
+            "value": 0.00165,
+            "limit": 0.01,
+            "type": "min",
+            "margin": -0.00835,
+            "rel_pct": -83.5
+          }
+        },
+        "pin": {
+          "min_f": 7.1707663638e-06,
+          "typ_f": 8.882405999999998e-06,
+          "max_f": 9.7706466e-06,
+          "nom_f": 9.999999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "pin_parts": [
+          {
+            "ref": "C101",
+            "nominal_uf": 10.0,
+            "min_uf": 7.1708,
+            "typ_uf": 8.8824,
+            "max_uf": 9.7706
+          }
+        ],
+        "rail_caps": {
+          "min_f": 2.2621825742191413e-05,
+          "typ_f": 4.2123990984374994e-05,
+          "max_f": 4.88529757078125e-05,
+          "nom_f": 6.828e-05,
+          "esr_ohm": 0.00165,
+          "n_bulk": 4
+        },
+        "rail_parts": [
+          {
+            "ref": "C101",
+            "nominal_uf": 10.0,
+            "min_uf": 7.1708,
+            "typ_uf": 8.8824,
+            "max_uf": 9.7706
+          },
+          {
+            "ref": "C182",
+            "nominal_uf": 47.0,
+            "min_uf": 10.2249,
+            "typ_uf": 25.1659,
+            "max_uf": 30.199
+          },
+          {
+            "ref": "C185",
+            "nominal_uf": 4.7,
+            "min_uf": 2.383,
+            "typ_uf": 3.5345,
+            "max_uf": 3.888
+          },
+          {
+            "ref": "C188",
+            "nominal_uf": 4.7,
+            "min_uf": 2.383,
+            "typ_uf": 3.5345,
+            "max_uf": 3.888
+          },
+          {
+            "ref": "C190",
+            "nominal_uf": 0.47,
+            "min_uf": 0.115,
+            "typ_uf": 0.2517,
+            "max_uf": 0.2768
+          },
+          {
+            "ref": "C192",
+            "nominal_uf": 0.47,
+            "min_uf": 0.115,
+            "typ_uf": 0.2517,
+            "max_uf": 0.2768
+          },
+          {
+            "ref": "C193",
+            "nominal_uf": 0.47,
+            "min_uf": 0.115,
+            "typ_uf": 0.2517,
+            "max_uf": 0.2768
+          },
+          {
+            "ref": "C205",
+            "nominal_uf": 0.47,
+            "min_uf": 0.115,
+            "typ_uf": 0.2517,
+            "max_uf": 0.2768
+          }
+        ]
+      },
+      "3V3A": {
+        "ref": "U24",
+        "rail": "3V3A",
+        "vo": 3.333333,
+        "sheet": "/power/",
+        "window": {
+          "ref": "U24",
+          "family": "ld39200",
+          "cap": [
+            {
+              "value": 5.546151371358e-06,
+              "limit": 1e-06,
+              "type": "min",
+              "margin": 4.546151371358001e-06,
+              "rel_pct": 454.61513713580007
+            },
+            {
+              "value": 1.0400020000000003e-05,
+              "limit": 2.2e-05,
+              "type": "max",
+              "margin": 1.1599979999999996e-05,
+              "rel_pct": 52.7271818181818
+            }
+          ],
+          "esr": [
+            {
+              "value": 0.0066,
+              "limit": 0.01,
+              "type": "min",
+              "margin": -0.0034000000000000002,
+              "rel_pct": -34.0
+            },
+            {
+              "value": 0.0066,
+              "limit": 3.3,
+              "type": "max",
+              "margin": 3.2933999999999997,
+              "rel_pct": 99.8
+            }
+          ],
+          "source": {
+            "sheet": "st-ld39200-datasheet",
+            "page": 13,
+            "cap": "Figure 20: stability area from 1 to 22 uF of nominal COUT",
+            "esr": "Figure 20: ESR at 100 kHz from the lower edge (10 mohm at 10 uF and over) to 3.3 ohm"
+          },
+          "cap_binding": {
+            "value": 1.0400020000000003e-05,
+            "limit": 2.2e-05,
+            "type": "max",
+            "margin": 1.1599979999999996e-05,
+            "rel_pct": 52.7271818181818
+          },
+          "esr_binding": {
+            "value": 0.0066,
+            "limit": 0.01,
+            "type": "min",
+            "margin": -0.0034000000000000002,
+            "rel_pct": -34.0
+          }
+        },
+        "pin": {
+          "min_f": 5.546151371358e-06,
+          "typ_f": 6.870000459999999e-06,
+          "max_f": 7.557000506e-06,
+          "nom_f": 9.999999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "pin_parts": [
+          {
+            "ref": "C102",
+            "nominal_uf": 10.0,
+            "min_uf": 5.5462,
+            "typ_uf": 6.87,
+            "max_uf": 7.557
+          }
+        ],
+        "rail_caps": {
+          "min_f": 5.615517462549627e-06,
+          "typ_f": 7.060620477499999e-06,
+          "max_f": 7.76668152525e-06,
+          "nom_f": 1.0400020000000003e-05,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "rail_parts": [
+          {
+            "ref": "C102",
+            "nominal_uf": 10.0,
+            "min_uf": 5.5462,
+            "typ_uf": 6.87,
+            "max_uf": 7.557
+          },
+          {
+            "ref": "C15",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0173,
+            "typ_uf": 0.0477,
+            "max_uf": 0.0524
+          },
+          {
+            "ref": "C2",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0173,
+            "typ_uf": 0.0477,
+            "max_uf": 0.0524
+          },
+          {
+            "ref": "C3",
+            "nominal_uf": 0.0,
+            "min_uf": 0.0,
+            "typ_uf": 0.0,
+            "max_uf": 0.0
+          },
+          {
+            "ref": "C4",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0173,
+            "typ_uf": 0.0477,
+            "max_uf": 0.0524
+          },
+          {
+            "ref": "C43",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0173,
+            "typ_uf": 0.0477,
+            "max_uf": 0.0524
+          },
+          {
+            "ref": "C5",
+            "nominal_uf": 0.0,
+            "min_uf": 0.0,
+            "typ_uf": 0.0,
+            "max_uf": 0.0
+          }
+        ]
+      },
+      "3V3D": {
+        "ref": "U25",
+        "rail": "3V3D",
+        "vo": 3.3,
+        "sheet": "/power/",
+        "window": {
+          "ref": "U25",
+          "family": "ld39200",
+          "cap": [
+            {
+              "value": 5.5832868e-06,
+              "limit": 1e-06,
+              "type": "min",
+              "margin": 4.5832868e-06,
+              "rel_pct": 458.32868
+            },
+            {
+              "value": 7.257000000000002e-05,
+              "limit": 2.2e-05,
+              "type": "max",
+              "margin": -5.057000000000002e-05,
+              "rel_pct": -229.86363636363643
+            }
+          ],
+          "esr": [
+            {
+              "value": 0.00165,
+              "limit": 0.01,
+              "type": "min",
+              "margin": -0.00835,
+              "rel_pct": -83.5
+            },
+            {
+              "value": 0.0066,
+              "limit": 3.3,
+              "type": "max",
+              "margin": 3.2933999999999997,
+              "rel_pct": 99.8
+            }
+          ],
+          "source": {
+            "sheet": "st-ld39200-datasheet",
+            "page": 13,
+            "cap": "Figure 20: stability area from 1 to 22 uF of nominal COUT",
+            "esr": "Figure 20: ESR at 100 kHz from the lower edge (10 mohm at 10 uF and over) to 3.3 ohm"
+          },
+          "cap_binding": {
+            "value": 7.257000000000002e-05,
+            "limit": 2.2e-05,
+            "type": "max",
+            "margin": -5.057000000000002e-05,
+            "rel_pct": -229.86363636363643
+          },
+          "esr_binding": {
+            "value": 0.00165,
+            "limit": 0.01,
+            "type": "min",
+            "margin": -0.00835,
+            "rel_pct": -83.5
+          }
+        },
+        "pin": {
+          "min_f": 5.5832868e-06,
+          "typ_f": 6.9159999999999995e-06,
+          "max_f": 7.6076e-06,
+          "nom_f": 9.999999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "pin_parts": [
+          {
+            "ref": "C106",
+            "nominal_uf": 10.0,
+            "min_uf": 5.5833,
+            "typ_uf": 6.916,
+            "max_uf": 7.6076
+          }
+        ],
+        "rail_caps": {
+          "min_f": 1.1231502944999997e-05,
+          "typ_f": 2.6746422500000007e-05,
+          "max_f": 3.075703974999999e-05,
+          "nom_f": 7.257000000000002e-05,
+          "esr_ohm": 0.00165,
+          "n_bulk": 4
+        },
+        "rail_parts": [
+          {
+            "ref": "C106",
+            "nominal_uf": 10.0,
+            "min_uf": 5.5833,
+            "typ_uf": 6.916,
+            "max_uf": 7.6076
+          },
+          {
+            "ref": "C158",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C159",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C160",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C161",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C170",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C171",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C18",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C194",
+            "nominal_uf": 4.7,
+            "min_uf": 0.8397,
+            "typ_uf": 2.2601,
+            "max_uf": 2.4861
+          },
+          {
+            "ref": "C195",
+            "nominal_uf": 4.7,
+            "min_uf": 0.8397,
+            "typ_uf": 2.2601,
+            "max_uf": 2.4861
+          },
+          {
+            "ref": "C196",
+            "nominal_uf": 47.0,
+            "min_uf": 3.3727,
+            "typ_uf": 13.3597,
+            "max_uf": 16.0317
+          },
+          {
+            "ref": "C197",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C198",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C199",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C200",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C201",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C202",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C203",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C204",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C207",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C210",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C225",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C25",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C251",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C252",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          }
+        ]
+      },
+      "3V0": {
+        "ref": "U20",
+        "rail": "3V0",
+        "vo": 3.0,
+        "sheet": "/power/",
+        "window": {
+          "ref": "U20",
+          "family": "lp5907",
+          "cap": [
+            {
+              "value": 5.917509e-06,
+              "limit": 7e-07,
+              "type": "min",
+              "margin": 5.217509e-06,
+              "rel_pct": 745.3584285714286
+            },
+            {
+              "value": 8.062999999999999e-06,
+              "limit": 1e-05,
+              "type": "max",
+              "margin": 1.937000000000002e-06,
+              "rel_pct": 19.37000000000002
+            }
+          ],
+          "esr": [
+            {
+              "value": 0.0066,
+              "limit": 0.005,
+              "type": "min",
+              "margin": 0.0015999999999999999,
+              "rel_pct": 31.999999999999993
+            },
+            {
+              "value": 0.0066,
+              "limit": 0.5,
+              "type": "max",
+              "margin": 0.4934,
+              "rel_pct": 98.68
+            }
+          ],
+          "source": {
+            "sheet": "ti-lp5907-datasheet",
+            "page": 6,
+            "cap": "Section 5.6: COUT 0.7 uF minimum over the full range of operating conditions, 10 uF maximum",
+            "esr": "Section 5.6: ESR 5 to 500 mohm"
+          },
+          "cap_binding": {
+            "value": 8.062999999999999e-06,
+            "limit": 1e-05,
+            "type": "max",
+            "margin": 1.937000000000002e-06,
+            "rel_pct": 19.37000000000002
+          },
+          "esr_binding": {
+            "value": 0.0066,
+            "limit": 0.005,
+            "type": "min",
+            "margin": 0.0015999999999999999,
+            "rel_pct": 31.999999999999993
+          }
+        },
+        "pin": {
+          "min_f": 5.917509e-06,
+          "typ_f": 7.329999999999999e-06,
+          "max_f": 8.062999999999999e-06,
+          "nom_f": 9.999999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "pin_parts": [
+          {
+            "ref": "C93",
+            "nominal_uf": 10.0,
+            "min_uf": 5.9175,
+            "typ_uf": 7.33,
+            "max_uf": 8.063
+          }
+        ],
+        "rail_caps": {
+          "min_f": 5.917509e-06,
+          "typ_f": 7.329999999999999e-06,
+          "max_f": 8.062999999999999e-06,
+          "nom_f": 9.999999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "rail_parts": [
+          {
+            "ref": "C93",
+            "nominal_uf": 10.0,
+            "min_uf": 5.9175,
+            "typ_uf": 7.33,
+            "max_uf": 8.063
+          }
+        ]
+      },
+      "ADC_3V0": {
+        "ref": "U39",
+        "rail": "ADC_3V0",
+        "vo": 3.0,
+        "sheet": "/fpga/adc/",
+        "window": {
+          "ref": "U39",
+          "family": "lp5907",
+          "cap": [
+            {
+              "value": 1.5210742950000002e-06,
+              "limit": 7e-07,
+              "type": "min",
+              "margin": 8.210742950000002e-07,
+              "rel_pct": 117.2963278571429
+            },
+            {
+              "value": 2.2617099999999997e-06,
+              "limit": 1e-05,
+              "type": "max",
+              "margin": 7.738290000000001e-06,
+              "rel_pct": 77.3829
+            }
+          ],
+          "esr": [
+            {
+              "value": 0.0033,
+              "limit": 0.005,
+              "type": "min",
+              "margin": -0.0017000000000000001,
+              "rel_pct": -34.0
+            },
+            {
+              "value": 0.0033,
+              "limit": 0.5,
+              "type": "max",
+              "margin": 0.4967,
+              "rel_pct": 99.33999999999999
+            }
+          ],
+          "source": {
+            "sheet": "ti-lp5907-datasheet",
+            "page": 6,
+            "cap": "Section 5.6: COUT 0.7 uF minimum over the full range of operating conditions, 10 uF maximum",
+            "esr": "Section 5.6: ESR 5 to 500 mohm"
+          },
+          "cap_binding": {
+            "value": 2.2617099999999997e-06,
+            "limit": 1e-05,
+            "type": "max",
+            "margin": 7.738290000000001e-06,
+            "rel_pct": 77.3829
+          },
+          "esr_binding": {
+            "value": 0.0033,
+            "limit": 0.005,
+            "type": "min",
+            "margin": -0.0017000000000000001,
+            "rel_pct": -34.0
+          }
+        },
+        "pin": {
+          "min_f": 1.5210742950000002e-06,
+          "typ_f": 2.0561e-06,
+          "max_f": 2.2617099999999997e-06,
+          "nom_f": 2.4e-06,
+          "esr_ohm": 0.0033,
+          "n_bulk": 2
+        },
+        "pin_parts": [
+          {
+            "ref": "C222",
+            "nominal_uf": 1.0,
+            "min_uf": 0.7141,
+            "typ_uf": 0.923,
+            "max_uf": 1.0153
+          },
+          {
+            "ref": "C223",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C224",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C24",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C249",
+            "nominal_uf": 1.0,
+            "min_uf": 0.7141,
+            "typ_uf": 0.923,
+            "max_uf": 1.0153
+          },
+          {
+            "ref": "C27",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          }
+        ],
+        "rail_caps": {
+          "min_f": 1.5210742950000002e-06,
+          "typ_f": 2.0561e-06,
+          "max_f": 2.2617099999999997e-06,
+          "nom_f": 2.4e-06,
+          "esr_ohm": 0.0033,
+          "n_bulk": 2
+        },
+        "rail_parts": [
+          {
+            "ref": "C222",
+            "nominal_uf": 1.0,
+            "min_uf": 0.7141,
+            "typ_uf": 0.923,
+            "max_uf": 1.0153
+          },
+          {
+            "ref": "C223",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C224",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C24",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C249",
+            "nominal_uf": 1.0,
+            "min_uf": 0.7141,
+            "typ_uf": 0.923,
+            "max_uf": 1.0153
+          },
+          {
+            "ref": "C27",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          }
+        ]
+      }
+    }
+  },
   "tables": {
     "rails": [
       {
@@ -12691,6 +13689,82 @@
         "dev_mv": "3.36 / 3.68",
         "check_mv": "3.36 / 3.68 (Python)",
         "room_mv": "240.0"
+      }
+    ],
+    "output_stability_ti": [
+      {
+        "reg": "U21 (10V)",
+        "pin_uf": "10.00 nominal, 1.80 derated min",
+        "rail_uf": "10.1 nominal; derated 1.8 / 2.2 / 2.5",
+        "cap_window": "over 2.2",
+        "cap_verdict": "min -18 %",
+        "esr_mohm": "6.60 net / 6.60 pin",
+        "esr_window": "under 200",
+        "esr_verdict": "max +97 %"
+      },
+      {
+        "reg": "U20 (3V0)",
+        "pin_uf": "10.00 nominal, 5.92 derated min",
+        "rail_uf": "10.0 nominal; derated 5.9 / 7.3 / 8.1",
+        "cap_window": "over 0.7 and under 10",
+        "cap_verdict": "min +745 %; max +19 %",
+        "esr_mohm": "6.60 net / 6.60 pin",
+        "esr_window": "over 5 and under 500",
+        "esr_verdict": "min +32 %; max +99 %"
+      },
+      {
+        "reg": "U39 (ADC_3V0)",
+        "pin_uf": "2.40 nominal, 1.52 derated min",
+        "rail_uf": "2.4 nominal; derated 1.5 / 2.1 / 2.3",
+        "cap_window": "over 0.7 and under 10",
+        "cap_verdict": "min +117 %; max +77 %",
+        "esr_mohm": "3.30 net / 3.30 pin",
+        "esr_window": "over 5 and under 500",
+        "esr_verdict": "min -34 %; max +99 %"
+      }
+    ],
+    "output_stability_st_a": [
+      {
+        "reg": "U22 (5V)",
+        "pin_uf": "10.00 nominal, 3.99 derated min",
+        "rail_uf": "10.0 nominal; derated 4.0 / 4.9 / 5.4",
+        "cap_window": "over 1 and under 22",
+        "cap_verdict": "min +299 %; max +55 %",
+        "esr_mohm": "6.60 net / 6.60 pin",
+        "esr_window": "over 10 and under 3300",
+        "esr_verdict": "min -34 %; max +100 %"
+      },
+      {
+        "reg": "U23 (1V8)",
+        "pin_uf": "10.00 nominal, 7.17 derated min",
+        "rail_uf": "68.3 nominal; derated 22.6 / 42.1 / 48.9",
+        "cap_window": "over 1 and under 22",
+        "cap_verdict": "min +617 %; max -210 %",
+        "esr_mohm": "1.65 net / 6.60 pin",
+        "esr_window": "over 10 and under 3300",
+        "esr_verdict": "min -84 %; max +100 %"
+      }
+    ],
+    "output_stability_st_b": [
+      {
+        "reg": "U24 (3V3A)",
+        "pin_uf": "10.00 nominal, 5.55 derated min",
+        "rail_uf": "10.4 nominal; derated 5.6 / 7.1 / 7.8",
+        "cap_window": "over 1 and under 22",
+        "cap_verdict": "min +455 %; max +53 %",
+        "esr_mohm": "6.60 net / 6.60 pin",
+        "esr_window": "over 10 and under 3300",
+        "esr_verdict": "min -34 %; max +100 %"
+      },
+      {
+        "reg": "U25 (3V3D)",
+        "pin_uf": "10.00 nominal, 5.58 derated min",
+        "rail_uf": "72.6 nominal; derated 11.2 / 26.7 / 30.8",
+        "cap_window": "over 1 and under 22",
+        "cap_verdict": "min +458 %; max -230 %",
+        "esr_mohm": "1.65 net / 6.60 pin",
+        "esr_window": "over 10 and under 3300",
+        "esr_verdict": "min -84 %; max +100 %"
       }
     ],
     "ldo_fits": [
@@ -13926,6 +15000,484 @@
       "status": "Meets",
       "needs_depth": false,
       "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "cap_u21": {
+      "id": "cap_u21",
+      "kind": "part",
+      "rail": "10V",
+      "ref": "U21",
+      "typ": 2.24,
+      "worst": 1.8,
+      "unit": "uF",
+      "limit": 2.2,
+      "limit_type": "min",
+      "margin": -0.403,
+      "margin_rel_pct": -18.3,
+      "binding_side": "min",
+      "sides": [
+        {
+          "type": "min",
+          "value": 1.7971624183500006,
+          "limit": 2.2,
+          "rel_pct": -18.3
+        }
+      ],
+      "corner": "U21 (10V, 10.07 V bias): minimum side the pin capacitors of the /power/ sheet at the derated minimum (X5R tolerance, DC bias, 70 C), maximum side every ground capacitor on the net at the derated maximum; min side 1.797 against 2.2 uF (-18 %)",
+      "validity_range": "Section 6.3: COUT 2.2 uF minimum (10 uF is the nominal column; no maximum is stated) (ti-tps7a49-datasheet p5); capacitors behind a bead are not counted; the bias curve of the 10 uF 25 V part scaled by rated voltage stands in for parts with none on file (A-CBIAS)",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P11",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "esr_u21": {
+      "id": "esr_u21",
+      "kind": "part",
+      "rail": "10V",
+      "ref": "U21",
+      "typ": 6.6,
+      "worst": 6.6,
+      "unit": "mohm",
+      "limit": 200.0,
+      "limit_type": "max",
+      "margin": 193.4,
+      "margin_rel_pct": 96.7,
+      "binding_side": "max",
+      "sides": [
+        {
+          "type": "max",
+          "value": 6.6,
+          "limit": 200.0,
+          "rel_pct": 96.7
+        }
+      ],
+      "corner": "U21 (10V): minimum side the parallel ESR of every bulk capacitor on the net, maximum side the pin capacitors alone; one digitised ESR at 100 kHz per part of 1 uF or more (A-CESR); max side 6.6 against 200 mohm (+97 %)",
+      "validity_range": "Section 9.1.2 (p14): ESR below 200 mohm; no minimum is stated (ti-tps7a49-datasheet p5); no spread of ESR, no trace or plane resistance; the ESR of a part of under 10 uF is taken equal to the 10 uF part's, which is the low side of the truth",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "P11",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "cap_u22": {
+      "id": "cap_u22",
+      "kind": "part",
+      "rail": "5V",
+      "ref": "U22",
+      "typ": 4.94,
+      "worst": 10.0,
+      "unit": "uF",
+      "limit": 22.0,
+      "limit_type": "max",
+      "margin": 12.0,
+      "margin_rel_pct": 54.5,
+      "binding_side": "max",
+      "sides": [
+        {
+          "type": "min",
+          "value": 3.988062,
+          "limit": 1.0,
+          "rel_pct": 298.8
+        },
+        {
+          "type": "max",
+          "value": 10.0,
+          "limit": 22.0,
+          "rel_pct": 54.5
+        }
+      ],
+      "corner": "U22 (5V, 5.00 V bias): minimum side the pin capacitors of the /power/ sheet at the derated minimum (X5R tolerance, DC bias, 70 C), maximum side every ground capacitor on the net at the derated maximum (the nominal sum: the sheet's axis is nominal); min side 3.988 against 1 uF (+299 %); max side 10 against 22 uF (+55 %)",
+      "validity_range": "Figure 20: stability area from 1 to 22 uF of nominal COUT (st-ld39200-datasheet p13); capacitors behind a bead are not counted; the bias curve of the 10 uF 25 V part scaled by rated voltage stands in for parts with none on file (A-CBIAS); the test condition of the sheet's Figure 20 is not stated",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "P36",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "esr_u22": {
+      "id": "esr_u22",
+      "kind": "part",
+      "rail": "5V",
+      "ref": "U22",
+      "typ": 6.6,
+      "worst": 6.6,
+      "unit": "mohm",
+      "limit": 10.0,
+      "limit_type": "min",
+      "margin": -3.4,
+      "margin_rel_pct": -34.0,
+      "binding_side": "min",
+      "sides": [
+        {
+          "type": "min",
+          "value": 6.6,
+          "limit": 10.0,
+          "rel_pct": -34.0
+        },
+        {
+          "type": "max",
+          "value": 6.6,
+          "limit": 3300.0,
+          "rel_pct": 99.8
+        }
+      ],
+      "corner": "U22 (5V): minimum side the parallel ESR of every bulk capacitor on the net, maximum side the pin capacitors alone; one digitised ESR at 100 kHz per part of 1 uF or more (A-CESR); min side 6.6 against 10 mohm (-34 %); max side 6.6 against 3300 mohm (+100 %)",
+      "validity_range": "Figure 20: ESR at 100 kHz from the lower edge (10 mohm at 10 uF and over) to 3.3 ohm (st-ld39200-datasheet p13); no spread of ESR, no trace or plane resistance; the ESR of a part of under 10 uF is taken equal to the 10 uF part's, which is the low side of the truth; the test condition of the sheet's Figure 20 is not stated",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P36",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "cap_u23": {
+      "id": "cap_u23",
+      "kind": "part",
+      "rail": "1V8",
+      "ref": "U23",
+      "typ": 42.12,
+      "worst": 68.28,
+      "unit": "uF",
+      "limit": 22.0,
+      "limit_type": "max",
+      "margin": -46.28,
+      "margin_rel_pct": -210.4,
+      "binding_side": "max",
+      "sides": [
+        {
+          "type": "min",
+          "value": 7.170766363799999,
+          "limit": 1.0,
+          "rel_pct": 617.1
+        },
+        {
+          "type": "max",
+          "value": 68.28,
+          "limit": 22.0,
+          "rel_pct": -210.4
+        }
+      ],
+      "corner": "U23 (1V8, 1.83 V bias): minimum side the pin capacitors of the /power/ sheet at the derated minimum (X5R tolerance, DC bias, 70 C), maximum side every ground capacitor on the net at the derated maximum (the nominal sum: the sheet's axis is nominal); min side 7.171 against 1 uF (+617 %); max side 68.28 against 22 uF (-210 %)",
+      "validity_range": "Figure 20: stability area from 1 to 22 uF of nominal COUT (st-ld39200-datasheet p13); capacitors behind a bead are not counted; the bias curve of the 10 uF 25 V part scaled by rated voltage stands in for parts with none on file (A-CBIAS); the test condition of the sheet's Figure 20 is not stated",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P36",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "esr_u23": {
+      "id": "esr_u23",
+      "kind": "part",
+      "rail": "1V8",
+      "ref": "U23",
+      "typ": 1.65,
+      "worst": 1.65,
+      "unit": "mohm",
+      "limit": 10.0,
+      "limit_type": "min",
+      "margin": -8.35,
+      "margin_rel_pct": -83.5,
+      "binding_side": "min",
+      "sides": [
+        {
+          "type": "min",
+          "value": 1.65,
+          "limit": 10.0,
+          "rel_pct": -83.5
+        },
+        {
+          "type": "max",
+          "value": 6.6,
+          "limit": 3300.0,
+          "rel_pct": 99.8
+        }
+      ],
+      "corner": "U23 (1V8): minimum side the parallel ESR of every bulk capacitor on the net, maximum side the pin capacitors alone; one digitised ESR at 100 kHz per part of 1 uF or more (A-CESR); min side 1.65 against 10 mohm (-84 %); max side 6.6 against 3300 mohm (+100 %)",
+      "validity_range": "Figure 20: ESR at 100 kHz from the lower edge (10 mohm at 10 uF and over) to 3.3 ohm (st-ld39200-datasheet p13); no spread of ESR, no trace or plane resistance; the ESR of a part of under 10 uF is taken equal to the 10 uF part's, which is the low side of the truth; the test condition of the sheet's Figure 20 is not stated",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P36",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "cap_u24": {
+      "id": "cap_u24",
+      "kind": "part",
+      "rail": "3V3A",
+      "ref": "U24",
+      "typ": 7.06,
+      "worst": 10.4,
+      "unit": "uF",
+      "limit": 22.0,
+      "limit_type": "max",
+      "margin": 11.6,
+      "margin_rel_pct": 52.7,
+      "binding_side": "max",
+      "sides": [
+        {
+          "type": "min",
+          "value": 5.546151371358,
+          "limit": 1.0,
+          "rel_pct": 454.6
+        },
+        {
+          "type": "max",
+          "value": 10.400020000000003,
+          "limit": 22.0,
+          "rel_pct": 52.7
+        }
+      ],
+      "corner": "U24 (3V3A, 3.33 V bias): minimum side the pin capacitors of the /power/ sheet at the derated minimum (X5R tolerance, DC bias, 70 C), maximum side every ground capacitor on the net at the derated maximum (the nominal sum: the sheet's axis is nominal); min side 5.546 against 1 uF (+455 %); max side 10.4 against 22 uF (+53 %)",
+      "validity_range": "Figure 20: stability area from 1 to 22 uF of nominal COUT (st-ld39200-datasheet p13); capacitors behind a bead are not counted; the bias curve of the 10 uF 25 V part scaled by rated voltage stands in for parts with none on file (A-CBIAS); the test condition of the sheet's Figure 20 is not stated",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "P36",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "esr_u24": {
+      "id": "esr_u24",
+      "kind": "part",
+      "rail": "3V3A",
+      "ref": "U24",
+      "typ": 6.6,
+      "worst": 6.6,
+      "unit": "mohm",
+      "limit": 10.0,
+      "limit_type": "min",
+      "margin": -3.4,
+      "margin_rel_pct": -34.0,
+      "binding_side": "min",
+      "sides": [
+        {
+          "type": "min",
+          "value": 6.6,
+          "limit": 10.0,
+          "rel_pct": -34.0
+        },
+        {
+          "type": "max",
+          "value": 6.6,
+          "limit": 3300.0,
+          "rel_pct": 99.8
+        }
+      ],
+      "corner": "U24 (3V3A): minimum side the parallel ESR of every bulk capacitor on the net, maximum side the pin capacitors alone; one digitised ESR at 100 kHz per part of 1 uF or more (A-CESR); min side 6.6 against 10 mohm (-34 %); max side 6.6 against 3300 mohm (+100 %)",
+      "validity_range": "Figure 20: ESR at 100 kHz from the lower edge (10 mohm at 10 uF and over) to 3.3 ohm (st-ld39200-datasheet p13); no spread of ESR, no trace or plane resistance; the ESR of a part of under 10 uF is taken equal to the 10 uF part's, which is the low side of the truth; the test condition of the sheet's Figure 20 is not stated",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P36",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "cap_u25": {
+      "id": "cap_u25",
+      "kind": "part",
+      "rail": "3V3D",
+      "ref": "U25",
+      "typ": 26.75,
+      "worst": 72.57,
+      "unit": "uF",
+      "limit": 22.0,
+      "limit_type": "max",
+      "margin": -50.57,
+      "margin_rel_pct": -229.9,
+      "binding_side": "max",
+      "sides": [
+        {
+          "type": "min",
+          "value": 5.5832868,
+          "limit": 1.0,
+          "rel_pct": 458.3
+        },
+        {
+          "type": "max",
+          "value": 72.57000000000002,
+          "limit": 22.0,
+          "rel_pct": -229.9
+        }
+      ],
+      "corner": "U25 (3V3D, 3.30 V bias): minimum side the pin capacitors of the /power/ sheet at the derated minimum (X5R tolerance, DC bias, 70 C), maximum side every ground capacitor on the net at the derated maximum (the nominal sum: the sheet's axis is nominal); min side 5.583 against 1 uF (+458 %); max side 72.57 against 22 uF (-230 %)",
+      "validity_range": "Figure 20: stability area from 1 to 22 uF of nominal COUT (st-ld39200-datasheet p13); capacitors behind a bead are not counted; the bias curve of the 10 uF 25 V part scaled by rated voltage stands in for parts with none on file (A-CBIAS); the test condition of the sheet's Figure 20 is not stated",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P36",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "esr_u25": {
+      "id": "esr_u25",
+      "kind": "part",
+      "rail": "3V3D",
+      "ref": "U25",
+      "typ": 1.65,
+      "worst": 1.65,
+      "unit": "mohm",
+      "limit": 10.0,
+      "limit_type": "min",
+      "margin": -8.35,
+      "margin_rel_pct": -83.5,
+      "binding_side": "min",
+      "sides": [
+        {
+          "type": "min",
+          "value": 1.65,
+          "limit": 10.0,
+          "rel_pct": -83.5
+        },
+        {
+          "type": "max",
+          "value": 6.6,
+          "limit": 3300.0,
+          "rel_pct": 99.8
+        }
+      ],
+      "corner": "U25 (3V3D): minimum side the parallel ESR of every bulk capacitor on the net, maximum side the pin capacitors alone; one digitised ESR at 100 kHz per part of 1 uF or more (A-CESR); min side 1.65 against 10 mohm (-84 %); max side 6.6 against 3300 mohm (+100 %)",
+      "validity_range": "Figure 20: ESR at 100 kHz from the lower edge (10 mohm at 10 uF and over) to 3.3 ohm (st-ld39200-datasheet p13); no spread of ESR, no trace or plane resistance; the ESR of a part of under 10 uF is taken equal to the 10 uF part's, which is the low side of the truth; the test condition of the sheet's Figure 20 is not stated",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P36",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "cap_u20": {
+      "id": "cap_u20",
+      "kind": "part",
+      "rail": "3V0",
+      "ref": "U20",
+      "typ": 7.33,
+      "worst": 8.06,
+      "unit": "uF",
+      "limit": 10.0,
+      "limit_type": "max",
+      "margin": 1.937,
+      "margin_rel_pct": 19.4,
+      "binding_side": "max",
+      "sides": [
+        {
+          "type": "min",
+          "value": 5.917509,
+          "limit": 0.7,
+          "rel_pct": 745.4
+        },
+        {
+          "type": "max",
+          "value": 8.062999999999999,
+          "limit": 10.0,
+          "rel_pct": 19.4
+        }
+      ],
+      "corner": "U20 (3V0, 3.00 V bias): minimum side the pin capacitors of the /power/ sheet at the derated minimum (X5R tolerance, DC bias, 70 C), maximum side every ground capacitor on the net at the derated maximum; min side 5.918 against 0.7 uF (+745 %); max side 8.063 against 10 uF (+19 %)",
+      "validity_range": "Section 5.6: COUT 0.7 uF minimum over the full range of operating conditions, 10 uF maximum (ti-lp5907-datasheet p6); capacitors behind a bead are not counted; the bias curve of the 10 uF 25 V part scaled by rated voltage stands in for parts with none on file (A-CBIAS)",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "P6",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "esr_u20": {
+      "id": "esr_u20",
+      "kind": "part",
+      "rail": "3V0",
+      "ref": "U20",
+      "typ": 6.6,
+      "worst": 6.6,
+      "unit": "mohm",
+      "limit": 5.0,
+      "limit_type": "min",
+      "margin": 1.6,
+      "margin_rel_pct": 32.0,
+      "binding_side": "min",
+      "sides": [
+        {
+          "type": "min",
+          "value": 6.6,
+          "limit": 5.0,
+          "rel_pct": 32.0
+        },
+        {
+          "type": "max",
+          "value": 6.6,
+          "limit": 500.0,
+          "rel_pct": 98.7
+        }
+      ],
+      "corner": "U20 (3V0): minimum side the parallel ESR of every bulk capacitor on the net, maximum side the pin capacitors alone; one digitised ESR at 100 kHz per part of 1 uF or more (A-CESR); min side 6.6 against 5 mohm (+32 %); max side 6.6 against 500 mohm (+99 %)",
+      "validity_range": "Section 5.6: ESR 5 to 500 mohm (ti-lp5907-datasheet p6); no spread of ESR, no trace or plane resistance; the ESR of a part of under 10 uF is taken equal to the 10 uF part's, which is the low side of the truth",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "P6",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "cap_u39": {
+      "id": "cap_u39",
+      "kind": "part",
+      "rail": "ADC_3V0",
+      "ref": "U39",
+      "typ": 2.06,
+      "worst": 2.26,
+      "unit": "uF",
+      "limit": 10.0,
+      "limit_type": "max",
+      "margin": 7.738,
+      "margin_rel_pct": 77.4,
+      "binding_side": "max",
+      "sides": [
+        {
+          "type": "min",
+          "value": 1.5210742950000002,
+          "limit": 0.7,
+          "rel_pct": 117.3
+        },
+        {
+          "type": "max",
+          "value": 2.26171,
+          "limit": 10.0,
+          "rel_pct": 77.4
+        }
+      ],
+      "corner": "U39 (ADC_3V0, 3.00 V bias): minimum side the pin capacitors of the /fpga/adc/ sheet at the derated minimum (X5R tolerance, DC bias, 70 C), maximum side every ground capacitor on the net at the derated maximum; min side 1.521 against 0.7 uF (+117 %); max side 2.262 against 10 uF (+77 %)",
+      "validity_range": "Section 5.6: COUT 0.7 uF minimum over the full range of operating conditions, 10 uF maximum (ti-lp5907-datasheet p6); capacitors behind a bead are not counted; the bias curve of the 10 uF 25 V part scaled by rated voltage stands in for parts with none on file (A-CBIAS)",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "P11",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "esr_u39": {
+      "id": "esr_u39",
+      "kind": "part",
+      "rail": "ADC_3V0",
+      "ref": "U39",
+      "typ": 3.3,
+      "worst": 3.3,
+      "unit": "mohm",
+      "limit": 5.0,
+      "limit_type": "min",
+      "margin": -1.7,
+      "margin_rel_pct": -34.0,
+      "binding_side": "min",
+      "sides": [
+        {
+          "type": "min",
+          "value": 3.3,
+          "limit": 5.0,
+          "rel_pct": -34.0
+        },
+        {
+          "type": "max",
+          "value": 3.3,
+          "limit": 500.0,
+          "rel_pct": 99.3
+        }
+      ],
+      "corner": "U39 (ADC_3V0): minimum side the parallel ESR of every bulk capacitor on the net, maximum side the pin capacitors alone; one digitised ESR at 100 kHz per part of 1 uF or more (A-CESR); min side 3.3 against 5 mohm (-34 %); max side 3.3 against 500 mohm (+99 %)",
+      "validity_range": "Section 5.6: ESR 5 to 500 mohm (ti-lp5907-datasheet p6); no spread of ESR, no trace or plane resistance; the ESR of a part of under 10 uF is taken equal to the 10 uF part's, which is the low side of the truth",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P11",
       "uses_handover": [],
       "placeholder": false
     },

@@ -796,6 +796,171 @@ cards:
     next_step: "A bench capture of 3V3D at an FPGA load step settles the LD39200 model (P19); the static gaps are P14 to P17."
     changes: "None: evaluated, nothing changed."
 
+  # -------------------------------------------------------------------------- Card 1k: Output capacitance and ESR against the stability window (PWR-05)
+  - id: output_stability_ti
+    short: "TI LDO Output Window (PWR-05)"
+    kind: table
+    title: "Output Capacitance and ESR of U20, U21 and U39 (LP5907, TPS7A4901) Against Their Datasheet Windows"
+    literal: ["0.7 µF", "10 µF", "5 mΩ", "500 mΩ", "2.2 µF", "200 mΩ", "1 µF", "6.6 mΩ", "70 °C", "100 kHz", "10 uF", "1 uF", "20 to 40 mΩ"]
+    row_next_steps:
+      cap_u20: "None needed: keep the 10 uF at the pin (P6)."
+      esr_u20: "None needed (P6); the ESR margin rests on one digitised value."
+      cap_u21: "The user decides whether to add a 10 uF part at U21 (P11); the fix is not compared here."
+      esr_u21: "None needed (P11)."
+      cap_u39: "A bias curve of the 1 uF part would show the minimum from data (P11)."
+      esr_u39: "An ESR curve of the 1 uF part at U39 (P11): the LP5907 sheet quotes 20 to 40 mΩ for a 1 µF ceramic."
+    rows:
+      - cap_u20
+      - esr_u20
+      - cap_u21
+      - esr_u21
+      - cap_u39
+      - esr_u39
+    question: >-
+      Does each linear regulator output hold its datasheet's capacitance and ESR window once the ceramic capacitors lose capacitance to DC bias,
+      tolerance and temperature, and what ESR do the parallel parts give?
+    visual:
+      type: kicad
+      file: build/fig/sch_ldos_headroom.png
+    visual_note: "KiCad power sheet: the LDOs U20-U25 and their output capacitors C93, C98, C100-C102, C106; U39 is on the ADC sheet."
+    equations:
+      - "C_{\\min} = \\sum_i C_{\\text{nom},i}\\,(1 - \\text{tol}_i)\\,\\bigl(1 - \\ell(V_{\\text{out}})\\bigr)\\,(1 + \\mathrm{TCC}_{70\\,^\\circ\\mathrm{C}}), \\qquad C_{\\min} \\ge C_{\\text{window,min}}"
+      - "C_{\\max} = \\sum_i C_{\\text{nom},i}\\,(1 + \\text{tol}_i)\\,\\bigl(1 - \\ell(V_{\\text{out}})\\bigr) \\le C_{\\text{window,max}}, \\qquad \\text{ESR}_{\\text{net}} = \\frac{\\text{ESR}_{100\\,\\text{kHz}}}{n_{\\text{bulk}}}"
+    model: >-
+      models/output_caps.py. Each ground capacitor on the regulator's output net is derated by the DC-bias curve of the Samsung CL21A106 (read from its
+      sheet; parts with no curve of their own take it at the same fraction of their rated voltage, A-CBIAS), by tolerance and by the 70 °C
+      temperature curve. The minimum side counts only the capacitors of the regulator's own sheet (the pin capacitors); the maximum side counts every
+      capacitor on the net. The ESR of every part of 1 µF or more is the CL21A106 value at 100 kHz, 6.6 mΩ (A-CESR), divided over the parts in parallel;
+      a lower ESR limit is judged on the whole net, an upper one on the pin capacitors alone. The LD39200 window is Figure 20, whose axis is the nominal
+      capacitance and whose test condition is not stated.
+    inputs:
+      - {text: "LP5907 output capacitance 0.7 to 10 µF (0.7 µF over all operating conditions) and ESR 5 to 500 mΩ, section 5.6", sheet: ti-lp5907-datasheet, page: 6}
+      - {text: "TPS7A49 output capacitance 2.2 µF minimum (the 10 µF is the nominal column, no maximum), recommended operating conditions", sheet: ti-tps7a49-datasheet, page: 5}
+      - {text: "TPS7A49 ESR below 200 mΩ, section 9.1.2", sheet: ti-tps7a49-datasheet, page: 14}
+      - {text: "LP5907: a 1 µF ceramic has an ESR of 20 to 40 mΩ, section 7.2.2.5 (not used by the model)", sheet: ti-lp5907-datasheet, page: 15}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.output_stability_ti"
+        columns:
+          - {key: reg, label: "Regulator"}
+          - {key: pin_uf, label: "Pin capacitors (µF)"}
+          - {key: rail_uf, label: "Net total (µF)"}
+          - {key: cap_window, label: "Window (µF)"}
+          - {key: cap_verdict, label: "Margin to the window"}
+          - {key: esr_mohm, label: "ESR (mΩ)"}
+          - {key: esr_window, label: "Window (mΩ)"}
+          - {key: esr_verdict, label: "Margin to the window"}
+      note: >-
+        U21 has {data: sim/survey.json#rows.cap_u21.worst:.2f} µF at the least against 2.2 µF (P11); the TPS7A49 sheet gives no maximum. U20 stays
+        inside both sides ({data: sim/survey.json#rows.cap_u20.worst:.2f} µF at the most against 10 µF; ESR {data: sim/survey.json#rows.esr_u20.worst:.1f} mΩ
+        against 5 mΩ). U39's two 1 µF parts give {data: sim/survey.json#rows.esr_u39.worst:.1f} mΩ, under LP5907's 5 mΩ, only because the 10 µF part's ESR
+        stands in for them.
+    findings: [P6, P11]
+    changes: "None: evaluated, nothing changed."
+
+  - id: output_stability_st_a
+    short: "LD39200 Output Window, U22 and U23 (PWR-05)"
+    kind: table
+    title: "Output Capacitance and ESR of U22 and U23 (LD39200) Against the Stability Plan"
+    literal: ["1 µF", "22 µF", "10 mΩ", "3.3 Ω", "6.6 mΩ", "70 °C", "100 kHz", "10 µF", "50 mΩ"]
+    row_next_steps:
+      cap_u22: "None needed on capacitance (P36)."
+      esr_u22: "ST's answer on the ESR floor and the test condition of Figure 20, or a bench load step (P36)."
+      cap_u23: "U23 carries more than the plot's 22 µF: ST's answer or a bench load step (P36)."
+      esr_u23: "Same as U22 (P36)."
+    rows:
+      - cap_u22
+      - esr_u22
+      - cap_u23
+      - esr_u23
+    question: >-
+      Do the 5V and 1V8 outputs of the LD39200 sit inside ST's stability plan (Figure 20) with their derated capacitance and the ESR of the parallel ceramics?
+    visual:
+      type: kicad
+      file: build/fig/sch_ldos_headroom.png
+    visual_note: "KiCad power sheet: U22 (5V) and U23 (1V8) with their output capacitors C100 and C101; the other capacitors on 1V8 are on the FPGA configuration sheet."
+    equations:
+      - "\\text{ESR}_{\\text{net}} = \\frac{\\text{ESR}_{100\\,\\text{kHz}}}{n_{\\text{bulk}}} \\ge \\text{ESR}_{\\text{edge}}(C_{\\text{nom}}), \\qquad 1\\,\\mu\\text{F} \\le C_{\\text{nom}} \\le 22\\,\\mu\\text{F}"
+    model: >-
+      models/output_caps.py, the rules of the previous card. The LD39200 plot's axis is the nominal capacitance, so its upper side takes the nominal sum of the
+      capacitors on the net; the lower ESR edge is read from the plot (10 mΩ at 10 µF and over, 50 mΩ at 1 µF). The sheet does not state the plot's test
+      condition, and states that the part is stable with a 10 µF ceramic, whose ESR is under the plot's lower edge: the plot's edge is a published
+      limit, not a proof of instability.
+    inputs:
+      - {text: "LD39200 Figure 20 stability plan: COUT 1 to 22 µF, ESR from 10 mΩ (10 µF and over) to 3.3 Ω at 100 kHz, read from the plot", sheet: st-ld39200-datasheet, page: 13}
+      - {text: "CL21A106 ESR 6.6 mΩ at 100 kHz and DC bias curve", sheet: samsung-cl21a106kaynnne-sheet, page: 1}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.output_stability_st_a"
+        columns:
+          - {key: reg, label: "Regulator"}
+          - {key: pin_uf, label: "Pin capacitors (µF)"}
+          - {key: rail_uf, label: "Net total (µF)"}
+          - {key: cap_window, label: "Window (µF)"}
+          - {key: cap_verdict, label: "Margin to the window"}
+          - {key: esr_mohm, label: "ESR (mΩ)"}
+          - {key: esr_window, label: "Window (mΩ)"}
+          - {key: esr_verdict, label: "Margin to the window"}
+      note: >-
+        The ESR of one 10 µF part, {data: sim/survey.json#rows.esr_u22.worst:.1f} mΩ, is under the plot's 10 mΩ floor; U23's {data: sim/survey.json#rows.cap_u23.worst:.0f} µF of
+        nominal capacitance is over the plot's 22 µF.
+    findings: [P36]
+    next_step: "ST's answer on the ESR floor and the test condition of Figure 20, a bench load step on each LD39200 output, or a part with a stated ceramic-stable range settle P36."
+    changes: "None: evaluated, nothing changed."
+
+  - id: output_stability_st_b
+    short: "LD39200 Output Window, U24 and U25 (PWR-05)"
+    kind: table
+    title: "Output Capacitance and ESR of U24 and U25 (LD39200) Against the Stability Plan"
+    literal: ["1 µF", "22 µF", "10 mΩ", "3.3 Ω", "6.6 mΩ", "70 °C", "100 kHz", "10 µF", "1.65 mΩ"]
+    row_next_steps:
+      cap_u24: "None needed on capacitance (P36)."
+      esr_u24: "ST's answer on the ESR floor and the test condition of Figure 20, or a bench load step (P36)."
+      cap_u25: "U25 carries more than the plot's 22 µF: ST's answer or a bench load step (P36)."
+      esr_u25: "Same as U24 (P36)."
+    rows:
+      - cap_u24
+      - esr_u24
+      - cap_u25
+      - esr_u25
+    question: >-
+      Do the 3V3A and 3V3D outputs of the LD39200 sit inside ST's stability plan (Figure 20) with their derated capacitance and the ESR of the parallel ceramics?
+    visual:
+      type: kicad
+      file: build/fig/sch_ldos_headroom.png
+    visual_note: "KiCad power sheet: U24 (3V3A) and U25 (3V3D) with their output capacitors C102 and C106; the FPGA configuration and USB sheets hold the rest of 3V3D."
+    equations:
+      - "\\text{ESR}_{\\text{net}} = \\frac{\\text{ESR}_{100\\,\\text{kHz}}}{n_{\\text{bulk}}} \\ge \\text{ESR}_{\\text{edge}}(C_{\\text{nom}}), \\qquad 1\\,\\mu\\text{F} \\le C_{\\text{nom}} \\le 22\\,\\mu\\text{F}"
+    model: >-
+      models/output_caps.py, as on the previous card; 3V3D has four bulk parts in parallel on the net (1.65 mΩ), 3V3A one.
+    inputs:
+      - {text: "LD39200 Figure 20 stability plan: COUT 1 to 22 µF, ESR from 10 mΩ (10 µF and over) to 3.3 Ω at 100 kHz, read from the plot", sheet: st-ld39200-datasheet, page: 13}
+      - {text: "CL21A106 ESR 6.6 mΩ at 100 kHz and DC bias curve", sheet: samsung-cl21a106kaynnne-sheet, page: 1}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.output_stability_st_b"
+        columns:
+          - {key: reg, label: "Regulator"}
+          - {key: pin_uf, label: "Pin capacitors (µF)"}
+          - {key: rail_uf, label: "Net total (µF)"}
+          - {key: cap_window, label: "Window (µF)"}
+          - {key: cap_verdict, label: "Margin to the window"}
+          - {key: esr_mohm, label: "ESR (mΩ)"}
+          - {key: esr_window, label: "Window (mΩ)"}
+          - {key: esr_verdict, label: "Margin to the window"}
+      note: >-
+        U25's {data: sim/survey.json#rows.cap_u25.worst:.0f} µF of nominal capacitance is over the plot's 22 µF and its ESR {data: sim/survey.json#rows.esr_u25.worst:.2f} mΩ
+        under the 10 mΩ floor; U24 has one 10 µF part and {data: sim/survey.json#rows.esr_u24.worst:.1f} mΩ.
+    findings: [P36]
+    next_step: "ST's answer on the ESR floor and the test condition of Figure 20, a bench load step on each LD39200 output, or a part with a stated ceramic-stable range settle P36."
+    changes: "None: evaluated, nothing changed."
+
   # -------------------------------------------------------------------------- Card 2: Breadth SPICE Power-Tree Simulation
   - id: spice_power_tree
     short: "SPICE Power Tree"

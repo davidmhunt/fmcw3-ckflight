@@ -29,11 +29,11 @@ excluded:
   - parts: [{class: "C", on_net: 'Net-\(U(17|18|19)-CB\)'}]
     reason: "Bootstrap capacitors C73-C75 (CB to SW of U17-U19): the bootstrap capacitor sets no PWR-03 quantity (on-time, fold-back, ripple and inductor peak do not depend on it); its voltage rating is PWR-08 (step 8); no rail-voltage content."
   - parts: [{class: "C", on_net: 'Net-\(U21-NR\{slash\}SS\)|Net-\(U(22|23|24)-ADJ\)|Net-\(U21-FB\)'}]
-    reason: "Noise-reduction and feed-forward capacitors C95-C97, C99, C309 on the LDO adjust and feedback nets: their effect on stability is PWR-05 (brd-01 step 6). The PWR-06 load-step rows take them in through the sheet figure each LDO is fitted to (LD39200 with the 470 nF bypass for U22-U24, TPS7A49 with CNR 10 nF for U21; models/ldo_step.py); no DC rail-voltage content."
-  - parts: [{class: "C", sheet: "/power/", value: '(?!DNP$).*', on_net: '/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0'}]
-    reason: "Regulator input and output capacitors of the power sheet (C76-C88, C93, C94, C98, C100-C102, C106): derated capacitance and ESR belong to PWR-05 (brd-01 step 6), voltage rating to PWR-08 (step 8); the buck ripple the pin rows use is in models/bucks.py."
-  - parts: [{class: "C", sheet: '(?!/power/).*', value: '(?!DNP$).*'}]
-    reason: "Local decoupling and filter capacitors at the supply pins of the other sheets (including C49 and C58 behind FB6 and FB8): voltage rating is PWR-08 (brd-01 step 8); their capacitance is part of the output capacitance PWR-05 reads (step 6)."
+    reason: "Noise-reduction and feed-forward capacitors C95-C97, C99, C309 on the LDO adjust and feedback nets: they are not part of the PWR-05 window (it is a window on the ground capacitance and its ESR) and their effect on stability is not modelled. The PWR-06 load-step rows take them in through the sheet figure each LDO is fitted to (LD39200 with the 470 nF bypass for U22-U24, TPS7A49 with CNR 10 nF for U21; models/ldo_step.py); no DC rail-voltage content."
+  - parts: [{class: "C", ref: '(?!(C93|C98|C100|C101|C102|C106)$).*', sheet: "/power/", value: '(?!DNP$).*', on_net: '/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0'}]
+    reason: "Regulator input capacitors and the buck output capacitors of the power sheet (C76-C88, C94): the buck output capacitance enters the loop of PWR-04 and PWR-06 through models/output_caps.py (derated for bias, tolerance and temperature); the LDO output capacitors C93, C98, C100-C102 and C106 are in the PWR-05 rows; voltage rating is PWR-08 (brd-01 step 8)."
+  - parts: [{class: "C", ref: '(?!(C222|C223|C224|C24|C27|C249)$).*', sheet: '(?!/power/).*', value: '(?!DNP$).*'}]
+    reason: "Local decoupling and filter capacitors at the supply pins of the other sheets (including C49 and C58 behind FB6 and FB8): voltage rating is PWR-08 (brd-01 step 8); those on a regulator's output net with no bead between are summed in the maximum capacitance and the parallel ESR of the PWR-05 rows (the capacitors of U39's own sheet are in its rows)."
   - parts: [{class: "R", on_net: 'Net-\(U23-(EN|PG)\)'}]
     reason: "U23 enable and power-good pull-ups R308 and R104 to 3V8: they set the enable and release order of U23, U25 and the supervisors, evaluated in brd-03 (power sequencing); their held-low current is in the 3V8 load sum (PWR-02), their power in the dissipation table (PWR-10); no rail-voltage content."
 
@@ -1785,4 +1785,236 @@ rows:
     limit: {data: "sim/survey.json#rows.step_adc_3v0.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on ADC_3V0 (the PWR-01 pin row named in the corner)"}
     finding: P19
     unit: mV
+    digits: 2
+
+  # ========================================================================== PWR-05 regulator output capacitance and ESR against the datasheet window (models/output_caps.py)
+  - id: cap_u20
+    answers: [PWR-05]
+    what: "Output capacitance of 3V0 (U20, LP5907) derated for DC bias, tolerance and 70 C: the minimum of the pin capacitors and the maximum of every capacitor on the net, against the datasheet window (the nearer side is shown)"
+    kind: part
+    parts: [C93]
+    also: {parts: [U20]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.cap_u20.typ"}
+      worst: {data: "sim/survey.json#rows.cap_u20.worst"}
+      corner: {data: "sim/survey.json#rows.cap_u20.corner"}
+    limit: {data: "sim/survey.json#rows.cap_u20.limit", type: max, kind: "0.7 uF minimum over the full range of operating conditions and 10 uF maximum, LP5907 section 5.6 (TI, p6)"}
+    finding: P6
+    unit: uF
+    digits: 2
+
+  - id: esr_u20
+    answers: [PWR-05]
+    what: "ESR of the output capacitors of 3V0 (U20, LP5907): parallel ESR of every bulk capacitor on the net and of the pin capacitors alone, against the datasheet window (the nearer side is shown)"
+    kind: part
+    also: {parts: [U20, C93]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.esr_u20.typ"}
+      worst: {data: "sim/survey.json#rows.esr_u20.worst"}
+      corner: {data: "sim/survey.json#rows.esr_u20.corner"}
+    limit: {data: "sim/survey.json#rows.esr_u20.limit", type: min, kind: "5 mohm minimum and 500 mohm maximum ESR, LP5907 section 5.6 (TI, p6)"}
+    finding: P6
+    unit: mohm
+    digits: 2
+
+  - id: cap_u21
+    answers: [PWR-05]
+    what: "Output capacitance of 10V (U21, TPS7A4901) derated for DC bias, tolerance and 70 C: the minimum of the pin capacitors and the maximum of every capacitor on the net, against the datasheet window (the nearer side is shown)"
+    kind: part
+    parts: [C98]
+    also: {parts: [U21]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.cap_u21.typ"}
+      worst: {data: "sim/survey.json#rows.cap_u21.worst"}
+      corner: {data: "sim/survey.json#rows.cap_u21.corner"}
+    limit: {data: "sim/survey.json#rows.cap_u21.limit", type: min, kind: "2.2 uF minimum, TPS7A49 section 6.3 (TI, p5); the 10 uF of the table is its nominal column, no maximum is stated"}
+    finding: P11
+    unit: uF
+    digits: 2
+
+  - id: esr_u21
+    answers: [PWR-05]
+    what: "ESR of the output capacitors of 10V (U21, TPS7A4901): parallel ESR of every bulk capacitor on the net and of the pin capacitors alone, against the datasheet window (the nearer side is shown)"
+    kind: part
+    also: {parts: [U21, C98]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.esr_u21.typ"}
+      worst: {data: "sim/survey.json#rows.esr_u21.worst"}
+      corner: {data: "sim/survey.json#rows.esr_u21.corner"}
+    limit: {data: "sim/survey.json#rows.esr_u21.limit", type: max, kind: "200 mohm maximum ESR, TPS7A49 section 9.1.2 (TI, p14); no minimum is stated"}
+    finding: P11
+    unit: mohm
+    digits: 2
+
+  - id: cap_u22
+    answers: [PWR-05]
+    what: "Output capacitance of 5V (U22, LD39200) derated for DC bias, tolerance and 70 C: the minimum of the pin capacitors and the nominal sum of every capacitor on the net (the sheet's axis is nominal), against the datasheet window (the nearer side is shown)"
+    kind: part
+    parts: [C100]
+    also: {parts: [U22]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.cap_u22.typ"}
+      worst: {data: "sim/survey.json#rows.cap_u22.worst"}
+      corner: {data: "sim/survey.json#rows.cap_u22.corner"}
+    limit: {data: "sim/survey.json#rows.cap_u22.limit", type: max, kind: "1 uF minimum and 22 uF maximum of nominal COUT, Figure 20 stability plan (ST DS10079, p13)"}
+    finding: P36
+    unit: uF
+    digits: 2
+
+  - id: esr_u22
+    answers: [PWR-05]
+    what: "ESR of the output capacitors of 5V (U22, LD39200): parallel ESR of every bulk capacitor on the net and of the pin capacitors alone, against the datasheet window (the nearer side is shown)"
+    kind: part
+    also: {parts: [U22, C100]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.esr_u22.typ"}
+      worst: {data: "sim/survey.json#rows.esr_u22.worst"}
+      corner: {data: "sim/survey.json#rows.esr_u22.corner"}
+    limit: {data: "sim/survey.json#rows.esr_u22.limit", type: min, kind: "lower edge of Figure 20 (10 mohm at 10 uF and over) and 3.3 ohm upper edge at 100 kHz (ST DS10079, p13; the test condition is not stated)"}
+    finding: P36
+    unit: mohm
+    digits: 2
+
+  - id: cap_u23
+    answers: [PWR-05]
+    what: "Output capacitance of 1V8 (U23, LD39200) derated for DC bias, tolerance and 70 C: the minimum of the pin capacitors and the nominal sum of every capacitor on the net (the sheet's axis is nominal), against the datasheet window (the nearer side is shown)"
+    kind: part
+    parts: [C101]
+    also: {parts: [U23]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.cap_u23.typ"}
+      worst: {data: "sim/survey.json#rows.cap_u23.worst"}
+      corner: {data: "sim/survey.json#rows.cap_u23.corner"}
+    limit: {data: "sim/survey.json#rows.cap_u23.limit", type: max, kind: "1 uF minimum and 22 uF maximum of nominal COUT, Figure 20 stability plan (ST DS10079, p13)"}
+    finding: P36
+    unit: uF
+    digits: 2
+
+  - id: esr_u23
+    answers: [PWR-05]
+    what: "ESR of the output capacitors of 1V8 (U23, LD39200): parallel ESR of every bulk capacitor on the net and of the pin capacitors alone, against the datasheet window (the nearer side is shown)"
+    kind: part
+    also: {parts: [U23, C101]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.esr_u23.typ"}
+      worst: {data: "sim/survey.json#rows.esr_u23.worst"}
+      corner: {data: "sim/survey.json#rows.esr_u23.corner"}
+    limit: {data: "sim/survey.json#rows.esr_u23.limit", type: min, kind: "lower edge of Figure 20 (10 mohm at 10 uF and over) and 3.3 ohm upper edge at 100 kHz (ST DS10079, p13; the test condition is not stated)"}
+    finding: P36
+    unit: mohm
+    digits: 2
+
+  - id: cap_u24
+    answers: [PWR-05]
+    what: "Output capacitance of 3V3A (U24, LD39200) derated for DC bias, tolerance and 70 C: the minimum of the pin capacitors and the nominal sum of every capacitor on the net (the sheet's axis is nominal), against the datasheet window (the nearer side is shown)"
+    kind: part
+    parts: [C102]
+    also: {parts: [U24]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.cap_u24.typ"}
+      worst: {data: "sim/survey.json#rows.cap_u24.worst"}
+      corner: {data: "sim/survey.json#rows.cap_u24.corner"}
+    limit: {data: "sim/survey.json#rows.cap_u24.limit", type: max, kind: "1 uF minimum and 22 uF maximum of nominal COUT, Figure 20 stability plan (ST DS10079, p13)"}
+    finding: P36
+    unit: uF
+    digits: 2
+
+  - id: esr_u24
+    answers: [PWR-05]
+    what: "ESR of the output capacitors of 3V3A (U24, LD39200): parallel ESR of every bulk capacitor on the net and of the pin capacitors alone, against the datasheet window (the nearer side is shown)"
+    kind: part
+    also: {parts: [U24, C102]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.esr_u24.typ"}
+      worst: {data: "sim/survey.json#rows.esr_u24.worst"}
+      corner: {data: "sim/survey.json#rows.esr_u24.corner"}
+    limit: {data: "sim/survey.json#rows.esr_u24.limit", type: min, kind: "lower edge of Figure 20 (10 mohm at 10 uF and over) and 3.3 ohm upper edge at 100 kHz (ST DS10079, p13; the test condition is not stated)"}
+    finding: P36
+    unit: mohm
+    digits: 2
+
+  - id: cap_u25
+    answers: [PWR-05]
+    what: "Output capacitance of 3V3D (U25, LD39200) derated for DC bias, tolerance and 70 C: the minimum of the pin capacitors and the nominal sum of every capacitor on the net (the sheet's axis is nominal), against the datasheet window (the nearer side is shown)"
+    kind: part
+    parts: [C106]
+    also: {parts: [U25]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.cap_u25.typ"}
+      worst: {data: "sim/survey.json#rows.cap_u25.worst"}
+      corner: {data: "sim/survey.json#rows.cap_u25.corner"}
+    limit: {data: "sim/survey.json#rows.cap_u25.limit", type: max, kind: "1 uF minimum and 22 uF maximum of nominal COUT, Figure 20 stability plan (ST DS10079, p13)"}
+    finding: P36
+    unit: uF
+    digits: 2
+
+  - id: esr_u25
+    answers: [PWR-05]
+    what: "ESR of the output capacitors of 3V3D (U25, LD39200): parallel ESR of every bulk capacitor on the net and of the pin capacitors alone, against the datasheet window (the nearer side is shown)"
+    kind: part
+    also: {parts: [U25, C106]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.esr_u25.typ"}
+      worst: {data: "sim/survey.json#rows.esr_u25.worst"}
+      corner: {data: "sim/survey.json#rows.esr_u25.corner"}
+    limit: {data: "sim/survey.json#rows.esr_u25.limit", type: min, kind: "lower edge of Figure 20 (10 mohm at 10 uF and over) and 3.3 ohm upper edge at 100 kHz (ST DS10079, p13; the test condition is not stated)"}
+    finding: P36
+    unit: mohm
+    digits: 2
+
+  - id: cap_u39
+    answers: [PWR-05]
+    what: "Output capacitance of ADC_3V0 (U39, LP5907) derated for DC bias, tolerance and 70 C: the minimum of the pin capacitors and the maximum of every capacitor on the net, against the datasheet window (the nearer side is shown)"
+    kind: part
+    parts: [C222, C223, C224, C24, C27, C249]
+    also: {parts: [U39]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.cap_u39.typ"}
+      worst: {data: "sim/survey.json#rows.cap_u39.worst"}
+      corner: {data: "sim/survey.json#rows.cap_u39.corner"}
+    limit: {data: "sim/survey.json#rows.cap_u39.limit", type: max, kind: "0.7 uF minimum over the full range of operating conditions and 10 uF maximum, LP5907 section 5.6 (TI, p6)"}
+    finding: P11
+    unit: uF
+    digits: 2
+
+  - id: esr_u39
+    answers: [PWR-05]
+    what: "ESR of the output capacitors of ADC_3V0 (U39, LP5907): parallel ESR of every bulk capacitor on the net and of the pin capacitors alone, against the datasheet window (the nearer side is shown)"
+    kind: part
+    also: {parts: [U39, C222, C223, C224, C24, C27, C249]}
+    method: calculated
+    evaluation: models/output_caps.py
+    result:
+      typ: {data: "sim/survey.json#rows.esr_u39.typ"}
+      worst: {data: "sim/survey.json#rows.esr_u39.worst"}
+      corner: {data: "sim/survey.json#rows.esr_u39.corner"}
+    limit: {data: "sim/survey.json#rows.esr_u39.limit", type: min, kind: "5 mohm minimum and 500 mohm maximum ESR, LP5907 section 5.6 (TI, p6)"}
+    finding: P11
+    unit: mohm
     digits: 2

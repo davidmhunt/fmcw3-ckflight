@@ -3,7 +3,7 @@
 owner: power
 schema_version: 1
 producer: analysis/power/survey.py
-producer_hash: ac6789144ee6c546f00c3248f693225c1cb2ba60202f0add303ccb53fb067cbf
+producer_hash: bc51332246f2523f7d806dd419f2ffea3312b7531ee3dcfd37d7acfdd7c1f5c0
 placeholder: false
 consumes: []
 quantities:

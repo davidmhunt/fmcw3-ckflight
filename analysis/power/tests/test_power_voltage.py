@@ -218,7 +218,8 @@ def test_coverage_and_rule9_clean():
     # 58 rail, headroom and pin rows + input path + 7 feedback dividers + 16 load rows (PWR-02) + 9 dissipation rows (PWR-10)
     # + 12 buck rows (PWR-03: on-time, fold-back, ripple and inductor peak of U17, U18, U19)
     # + 6 loop rows (PWR-04: phase margin and start-up peak of U17-U19) + 10 load-step rows (PWR-06, one per regulated rail)
-    assert len(cov.rows) == 119
+    # + 14 output-window rows (PWR-05: capacitance and ESR of U20-U25 and U39)
+    assert len(cov.rows) == 133
     assert AN.check_survey_rule9("power") == []
 
 

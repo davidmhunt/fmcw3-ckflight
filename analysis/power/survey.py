@@ -38,7 +38,7 @@ import whatif  # noqa: E402
 from analysis._shared import netlist as NL  # noqa: E402
 from analysis._shared.sim.spice import REGULATORS_DC_LIB  # noqa: E402
 from analysis.power import views  # noqa: E402
-from analysis.power.models import bucks, buck_loop, dissipation, input_rail, ldo_step, ldos, loads, spice_tree, supply_pins  # noqa: E402
+from analysis.power.models import bucks, buck_loop, dissipation, input_rail, ldo_step, ldos, loads, output_caps, spice_tree, supply_pins  # noqa: E402
 from analysis.power.models.common import HEADLINE_CASE  # noqa: E402
 
 CORNERS_PATH = ROOT / "analysis" / "_shared" / "corners.yaml"
@@ -83,9 +83,10 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
     loop = buck_loop.evaluate(nl, rails, load_res, pin_rows, vin_min_v=vin_min, vin_nom_v=vin_nom, vin_max_v=vin_max,
                               write_files=write_spice_files)
     ldo_dyn = ldo_step.evaluate(nl, rails, load_res, write_files=write_spice_files)
+    outcaps = output_caps.evaluate(nl, rails)
 
     rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops,
-                                        loop=loop, ldo_dyn=ldo_dyn)
+                                        loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps)
     return {
         "domain": "power",
         "stage": "prototype",
@@ -105,8 +106,9 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
         "buck_ops": buck_ops,
         "buck_loop": loop,
         "ldo_step": ldo_dyn,
+        "output_caps": outcaps,
         "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops,
-                                     loop=loop, ldo_dyn=ldo_dyn),
+                                     loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps),
         "rows": rows_by_id,
     }
 
