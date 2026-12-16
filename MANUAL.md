@@ -190,6 +190,13 @@ Tool selection rationale and model coverage: [`docs/analysis-tools.md`](docs/ana
 | openEMS | `./run --sim` | 3D EM checks (SMA launch, vias, stackup) in `analysis/layout/` (`brd-07`) and Step 5 deep dives |
 | scikit-rf | `./run --sim` | RF S-parameter cascades and Touchstone networks (`analysis/rf_chain/`, `brd-04`) |
 
+The layout domain's openEMS runs (LAY-03: `analysis/layout/sim/sma_launch.py`, `analysis/layout/sim/rf_via.py`)
+come in two halves, because the `fmcw3-sim` image has no yaml: `./run uv run python analysis/layout/sim/<script>.py --plan`
+reads the board and writes every run's parameters to the gitignored `analysis/layout/build/em_jobs/`, then
+`./run --sim python3 analysis/layout/sim/<script>.py --run [--only NAME ...] [--threads N]` runs the jobs with no
+stored result and stores each in `analysis/layout/sim/em/` (committed, keyed by a hash of its parameters and the
+stackup). The domain build only reads them; a changed board or stackup shows as "EM run not cached".
+
 Every SPICE circuit simulated in Pillar 3 is committed as both a `.cir` netlist and a readable
 LTspice `.asc` schematic you can open directly with `./run --sim-gui ltspice <file.asc>`.
 
