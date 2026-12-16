@@ -10,7 +10,7 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 
 | Domain | Directive | Evaluations | Planned | Done | Flagged | Not evaluated |
 |---|---|---|---|---|---|---|
-| `power` | brd-01 | 10 | 9 | 0 | 1 | 0 |
+| `power` | brd-01 | 10 | 4 | 0 | 6 | 0 |
 | `layout` | brd-07 | 9 | 9 | 0 | 0 | 0 |
 | `thermal` | brd-02 | 3 | 3 | 0 | 0 | 0 |
 | `clocks` | brd-08 | 9 | 9 | 0 | 0 | 0 |
@@ -22,22 +22,22 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 85 | 0 | 1 | 0 |
+| All | | 86 | 80 | 0 | 6 | 0 |
 
 ## power (brd-01)
 
 | Id | Evaluation | Directive | Findings | Status |
 |---|---|---|---|---|
 | PWR-01 | Rail voltage at every supply pin, regulator headroom | brd-01 | P10, P14, P15, P16, P17, R20, I13 | flagged |
-| PWR-02 | Load current per rail and the 12 V total, with the PA, J2, SD and USB | brd-01 | P12, P13 | planned |
-| PWR-03 | Bucks U17-U19: on-time, fold-back, ripple, inductor peak against saturation | brd-01 | P1, P2† | planned |
-| PWR-04 | Buck loop phase margin and start-up peak | brd-01 | P18† | planned |
+| PWR-02 | Load current per rail and the 12 V total, with the PA, J2, SD and USB | brd-01 | P12, P13 | flagged |
+| PWR-03 | Bucks U17-U19: on-time, fold-back, ripple, inductor peak against saturation | brd-01 | P1, P2† | flagged |
+| PWR-04 | Buck loop phase margin and start-up peak | brd-01 | P18† | flagged |
 | PWR-05 | Regulator output capacitance and stability, U20-U25 and U39 | brd-01 | P6, P11, P36† | planned |
-| PWR-06 | Load-step response per rail, PA enable included | brd-01 | P19 | planned |
+| PWR-06 | Load-step response per rail, PA enable included | brd-01 | P19 | flagged |
 | PWR-07 | 12 V input: steady range, hot plug, plug-in current, reverse polarity, capacitor ripple current | brd-01 | P4†, P20, P21, P22†, P31 | planned |
 | PWR-08 | Ratings on the rails: capacitor voltage, bead current, resistor and LED power | brd-01 | T5 | planned |
 | PWR-09 | Overload or short on each regulator output | brd-01 | - | planned |
-| PWR-10 | Dissipation per part, published for `thermal` | brd-01 | - | planned |
+| PWR-10 | Dissipation per part, published for `thermal` | brd-01 | - | flagged |
 
 ## layout (brd-07)
 

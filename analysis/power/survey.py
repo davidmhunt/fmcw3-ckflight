@@ -38,7 +38,7 @@ import whatif  # noqa: E402
 from analysis._shared import netlist as NL  # noqa: E402
 from analysis._shared.sim.spice import REGULATORS_DC_LIB  # noqa: E402
 from analysis.power import views  # noqa: E402
-from analysis.power.models import bucks, dissipation, input_rail, ldos, loads, spice_tree, supply_pins  # noqa: E402
+from analysis.power.models import bucks, buck_loop, dissipation, input_rail, ldo_step, ldos, loads, spice_tree, supply_pins  # noqa: E402
 from analysis.power.models.common import HEADLINE_CASE  # noqa: E402
 
 CORNERS_PATH = ROOT / "analysis" / "_shared" / "corners.yaml"
@@ -80,8 +80,12 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
         raise RuntimeError(f"consumers on a rail with no load row: {gaps}")
     diss = dissipation.evaluate(nl, rails, load_res)
     buck_ops = bucks.operating_points(nl, rails, load_res, vin_min_v=vin_min, vin_max_v=vin_max, vin_nom_v=vin_nom, case=HEADLINE_CASE)
+    loop = buck_loop.evaluate(nl, rails, load_res, pin_rows, vin_min_v=vin_min, vin_nom_v=vin_nom, vin_max_v=vin_max,
+                              write_files=write_spice_files)
+    ldo_dyn = ldo_step.evaluate(nl, rails, load_res, write_files=write_spice_files)
 
-    rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops)
+    rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops,
+                                        loop=loop, ldo_dyn=ldo_dyn)
     return {
         "domain": "power",
         "stage": "prototype",
@@ -99,7 +103,10 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
         "loads": load_res,
         "dissipation": diss,
         "buck_ops": buck_ops,
-        "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops),
+        "buck_loop": loop,
+        "ldo_step": ldo_dyn,
+        "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops,
+                                     loop=loop, ldo_dyn=ldo_dyn),
         "rows": rows_by_id,
     }
 
@@ -110,6 +117,7 @@ def _producer_input_files() -> list[pathlib.Path]:
         HERE / "views.py",
         *sorted((HERE / "models").glob("*.py")),
         REGULATORS_DC_LIB,
+        buck_loop.AC_LIB,
         ROOT / "analysis" / "_shared" / "sim" / "cache.py",
         ROOT / "analysis" / "_shared" / "sim" / "spice" / "runner.py",
         CORNERS_PATH,

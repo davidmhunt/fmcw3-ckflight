@@ -8,6 +8,8 @@ data:
   - sim/power_tree.asc
   - sim/reg_ic.asy
   - sim/bead.asy
+  - sim/buck_*.cir
+  - sim/ldo_step_*.cir
   - sim/deep/headroom.json
   - deep/headroom/headroom_bench.cir
   - deep/headroom/headroom_bench.asc
@@ -33,6 +35,7 @@ inputs:
   - ../_shared/sim/cache.py
   - ../_shared/sim/spice/runner.py
   - ../_shared/sim/spice/regulators_dc.lib
+  - ../_shared/sim/spice/regulators_ac.lib
   - ../../datasheets/files/murata/blm18pg181sn1d.mod
   - ../../spec/targets.yaml
   - ../../spec/limits.yaml

@@ -21,16 +21,21 @@ bead, LED and connector on a rail, behind a rail bead or choke, or on a regulato
 feedback, adjust or LED net. Each is in a row or excluded with a reason that names the evaluation that
 takes it up. `./run uv run python tools/coverage.py analysis/power` shows the counts.
 
-**Not covered yet (added by later steps of `brd-01`):** load currents and dissipation (PWR-02, PWR-10),
-buck operating points (PWR-03), loop stability and load steps (PWR-04, PWR-06), output capacitance
-(PWR-05), the 12 V input transient (PWR-07, with P4 and P22), passive ratings (PWR-08) and output
-overload (PWR-09). The supply passives those steps evaluate are in the exclusions of `coverage.yaml`
-until then.
+**Covered by later steps:** load currents and dissipation (PWR-02, PWR-10), buck operating points
+(PWR-03), and the loop and load steps (PWR-04, PWR-06): phase margin and start-up peak of U17-U19 by a
+behavioural averaged loop fitted to the LMR51420's Figure 9-6, checked by a cycle-by-cycle switching
+model (`sim/buck_*.cir`), and the load step of every regulated rail, the PA enable included, the LDOs
+by closed-loop models fitted to each sheet's load transient (`sim/ldo_step_*.cir`). Both use the shared
+`analysis/_shared/sim/spice/regulators_ac.lib`.
+
+**Not covered yet (added by later steps of `brd-01`):** output capacitance (PWR-05), the 12 V input
+transient (PWR-07, with P4 and P22), passive ratings (PWR-08) and output overload (PWR-09). The supply
+passives those steps evaluate are in the exclusions of `coverage.yaml` until then.
 
 ## Layout
 
-- `models/` — pure, independently testable physics & SPICE modules (`common.py`, `input_rail.py`, `bucks.py` (set point; PWR-03: on-time against the 70 ns minimum, fold-back input, ripple current and inductor peak against saturation of U17-U19, published as `buck_operating_point`), `ldos.py`, `supply_pins.py`, `spice_tree.py`, `loads.py` (PWR-02: typical and maximum current of every load, sums per rail and at 12 V; named assumptions A-PA, A-J2, A-SD, A-FPGA, A-IO), `dissipation.py` (PWR-10: dissipation of every part on the rails, published as `dissipation_per_part`))
-- `sim/` — committed SPICE netlist (`power_tree.cir`), LTspice schematic (`power_tree.asc`), custom symbols (`reg_ic.asy`, `bead.asy`), and `survey.json` (uses shared building blocks in `analysis/_shared/sim/spice/regulators_dc.lib` and `runner.py`)
+- `models/` — pure, independently testable physics & SPICE modules (`common.py`, `input_rail.py`, `bucks.py` (set point; PWR-03: on-time against the 70 ns minimum, fold-back input, ripple current and inductor peak against saturation of U17-U19, published as `buck_operating_point`), `ldos.py`, `supply_pins.py`, `spice_tree.py`, `loads.py` (PWR-02: typical and maximum current of every load, sums per rail and at 12 V; named assumptions A-PA, A-J2, A-SD, A-FPGA, A-IO), `dissipation.py` (PWR-10: dissipation of every part on the rails, published as `dissipation_per_part`), `output_caps.py` (capacitance at each regulator output derated for DC bias, tolerance and 70 °C), `buck_loop.py` (PWR-04, PWR-06 of U17-U19: the amplifier fit to Figure 9-6, phase margin, start-up peak and load step, named assumptions A-EA, A-SE, A-FP, A-ANC, A-STEP, A-CLAMP), `ldo_step.py` (PWR-06 of the seven LDOs: closed-loop fits to the sheets' load transients, A-FIGC, A-LDOPM, A-LPWI, A-FIX))
+- `sim/` — committed SPICE netlist (`power_tree.cir`), LTspice schematic (`power_tree.asc`), custom symbols (`reg_ic.asy`, `bead.asy`), the loop and load-step decks (`buck_ss_u1x.cir` averaged loop and step, `buck_sw_step_u1x_{t,w}.cir` and `buck_sw_start_u1x_{t,w}.cir` switching step and start-up, `buck_sw_anchor.cir` the Figure 9-6 check, `ldo_step_uxx.cir`), and `survey.json` (uses shared building blocks in `analysis/_shared/sim/spice/regulators_dc.lib`, `regulators_ac.lib` and `runner.py`)
 - `views.py` — presentation tables, Rule 9 row assembly, and hand-over payload formatting (separated from physics)
 - `diagrams.py` — generates KiCad schematic crops (`tools/pictures.py`) and netlist-derived connection diagrams into `build/fig/`
 - `survey.py` — thin assembler wiring `models/` + `views.py` to write `sim/survey.json` and `analysis/_shared/handover/power.yaml`

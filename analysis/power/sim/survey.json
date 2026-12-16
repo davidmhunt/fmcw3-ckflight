@@ -25,12 +25,12 @@
     "total_rails": 11,
     "total_headroom_rows": 7,
     "total_pin_rows": 39,
-    "total_rows": 95,
+    "total_rows": 111,
     "pin_gaps": 5,
     "pin_marginal": 8,
     "headroom_gaps": 3,
     "headroom_marginal": 3,
-    "flagged_rows": 32,
+    "flagged_rows": 42,
     "placeholder_rows": 0
   },
   "rails": {
@@ -9963,6 +9963,1524 @@
       "l_at_isat_pct_drop": 40.0
     }
   },
+  "buck_loop": {
+    "fits": [
+      {
+        "ks": 0.75,
+        "fp_x": 250000.0,
+        "cfac": 0.875,
+        "comp": {
+          "k0": 592.8050052137643,
+          "km": 23.784142300054427,
+          "fz": 7604.480865115368,
+          "fp": 250000.0
+        },
+        "cost": 0.11284330201727151,
+        "model_peak_mv": 225.55629197923986,
+        "model_t_peak_us": 19.080000000000002,
+        "model_t20_us": 55.980000000000004,
+        "model_dc_mv": 14.234671969845426,
+        "anchor_fc_hz": 12564.618497401023,
+        "anchor_pm_deg": 61.28947037308316,
+        "name": "typ"
+      },
+      {
+        "ks": 0.5,
+        "fp_x": 250000.0,
+        "cfac": 0.875,
+        "comp": {
+          "k0": 592.8050052137643,
+          "km": 23.784142300054427,
+          "fz": 7604.480865115368,
+          "fp": 250000.0
+        },
+        "cost": 0.06646566526266486,
+        "model_peak_mv": 223.89341413815427,
+        "model_t_peak_us": 19.240000000000002,
+        "model_t20_us": 56.32,
+        "model_dc_mv": 14.20109140414275,
+        "anchor_fc_hz": 12602.753030626594,
+        "anchor_pm_deg": 61.911630976704345,
+        "name": "ks0.5"
+      },
+      {
+        "ks": 1.0,
+        "fp_x": 250000.0,
+        "cfac": 0.875,
+        "comp": {
+          "k0": 592.8050052137643,
+          "km": 24.402186747257304,
+          "fz": 7224.155203505821,
+          "fp": 250000.0
+        },
+        "cost": 0.1517755138995569,
+        "model_peak_mv": 225.39574935774758,
+        "model_t_peak_us": 18.96,
+        "model_t20_us": 57.0,
+        "model_dc_mv": 14.268230519401268,
+        "anchor_fc_hz": 12656.106614545102,
+        "anchor_pm_deg": 62.02694008318585,
+        "name": "ks1.0"
+      },
+      {
+        "ks": 0.75,
+        "fp_x": 125000.0,
+        "cfac": 0.875,
+        "comp": {
+          "k0": 592.8050052137643,
+          "km": 26.256791517818833,
+          "fz": 6812.9206905796145,
+          "fp": 125000.0
+        },
+        "cost": 0.2635709930924881,
+        "model_peak_mv": 224.47517867378752,
+        "model_t_peak_us": 18.540000000000003,
+        "model_t20_us": 57.2,
+        "model_dc_mv": 14.234671969846287,
+        "anchor_fc_hz": 13023.768033861461,
+        "anchor_pm_deg": 61.65845320677232,
+        "name": "fp125k"
+      },
+      {
+        "ks": 0.75,
+        "fp_x": 500000.0,
+        "cfac": 0.875,
+        "comp": {
+          "k0": 592.8050052137643,
+          "km": 23.1817513245127,
+          "fz": 7604.480865115368,
+          "fp": 500000.0
+        },
+        "cost": 0.056107902391953283,
+        "model_peak_mv": 224.38126147549383,
+        "model_t_peak_us": 19.400000000000002,
+        "model_t20_us": 56.9,
+        "model_dc_mv": 14.234671969846397,
+        "anchor_fc_hz": 12463.844029142463,
+        "anchor_pm_deg": 62.50094742340616,
+        "name": "fp500k"
+      },
+      {
+        "ks": 0.75,
+        "fp_x": 250000.0,
+        "cfac": 0.75,
+        "comp": {
+          "k0": 592.8050052137643,
+          "km": 25.620690621945986,
+          "fz": 6488.902482721194,
+          "fp": 250000.0
+        },
+        "cost": 1.0608288249966253,
+        "model_peak_mv": 228.10068792402188,
+        "model_t_peak_us": 17.12,
+        "model_t20_us": 57.7,
+        "model_dc_mv": 14.234671969847941,
+        "anchor_fc_hz": 14775.193514624716,
+        "anchor_pm_deg": 67.28975795894155,
+        "name": "c0.75"
+      },
+      {
+        "ks": 0.75,
+        "fp_x": 250000.0,
+        "cfac": 1.0,
+        "comp": {
+          "k0": 592.8050052137643,
+          "km": 22.079241863397996,
+          "fz": 8824.218367235384,
+          "fp": 250000.0
+        },
+        "cost": 0.08378046892449237,
+        "model_peak_mv": 222.6032284248423,
+        "model_t_peak_us": 20.84,
+        "model_t20_us": 55.660000000000004,
+        "model_dc_mv": 14.234671969845076,
+        "anchor_fc_hz": 11124.71729058469,
+        "anchor_pm_deg": 54.99457528588846,
+        "name": "c1.0"
+      }
+    ],
+    "table_y": [
+      {
+        "vout": 3.3,
+        "l_uh": 3.3000000000000003,
+        "pm_min_deg": 50.5,
+        "fc_hz": 101245,
+        "fit": "fp125k",
+        "hyp": "H3"
+      },
+      {
+        "vout": 5.0,
+        "l_uh": 4.7,
+        "pm_min_deg": 51.7,
+        "fc_hz": 95948,
+        "fit": "fp125k",
+        "hyp": "H3"
+      },
+      {
+        "vout": 12.0,
+        "l_uh": 8.2,
+        "pm_min_deg": 52.8,
+        "fc_hz": 106858,
+        "fit": "fp125k",
+        "hyp": "H3"
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "A-EA",
+        "what": "the 1.1 MHz part's error amplifier against the fitted 500 kHz part: H1 same network (typical), H2 gain and pole x2.2, H3 gain, zero and pole x2.2",
+        "why": "the sheet gives one load transient (500 kHz part) and no network for either part"
+      },
+      {
+        "id": "A-SE",
+        "what": "slope ramp 0.5 to 1.0 times Vout / L of the 12 V row of the part's L table (Table 9-1 at 500 kHz, Table 9-2 at 1.1 MHz), 0.75 typical",
+        "why": "the slope ramp is internal and Figure 9-6 hardly depends on it"
+      },
+      {
+        "id": "A-FP",
+        "what": "error-amplifier pole 125 to 500 kHz on the 500 kHz part (250 kHz typical)",
+        "why": "not in the sheet; Figure 9-6 hardly depends on it"
+      },
+      {
+        "id": "A-ANC",
+        "what": "Figure 9-6 circuit: output capacitance 0.75 to 1.0 of 44 uF (0.875 typical), inductor 30 mohm, load edge 1 us",
+        "why": "the sheet names X7R 25 V capacitors but not their size, nor the inductor or the load slew"
+      },
+      {
+        "id": "A-STEP",
+        "what": "load step of each rail: typical to maximum load (PWR-02) in 1 us; 5V and 5V6: the PA enable, 0 to the QPA9501 current in 0.4 us (QPA9501 p2), when larger",
+        "why": "no load sequence of the firmware is fixed; the PA current is assumption A-PA of PWR-02"
+      },
+      {
+        "id": "A-CLAMP",
+        "what": "switching model: peak current limited at 3.5 A typical, amplifier output clamped between -1 A and 3.5 A plus the ramp",
+        "why": "the sheet says the peak threshold is clamped (Sec. 8.3.6) but not where; the small-signal model has no limits"
+      }
+    ],
+    "bucks": {
+      "1V0": {
+        "ref": "U17",
+        "rail": "1V0",
+        "inductor": "L5",
+        "divider": [
+          "R32",
+          "R33"
+        ],
+        "vo": 1.008054,
+        "beta": 0.5952380952380952,
+        "caps": {
+          "min_f": 9.73592023428636e-05,
+          "typ_f": 0.0001472615027654,
+          "max_f": 0.00017376442324294,
+          "esr_ohm": 0.0011,
+          "n_bulk": 6
+        },
+        "cap_parts": [
+          {
+            "ref": "C181",
+            "nominal_uf": 100.0,
+            "min_uf": 50.3548,
+            "typ_uf": 80.1141,
+            "max_uf": 96.1369
+          },
+          {
+            "ref": "C183",
+            "nominal_uf": 4.7,
+            "min_uf": 3.3116,
+            "typ_uf": 4.3014,
+            "max_uf": 4.7315
+          },
+          {
+            "ref": "C184",
+            "nominal_uf": 47.0,
+            "min_uf": 23.6668,
+            "typ_uf": 37.6536,
+            "max_uf": 45.1843
+          },
+          {
+            "ref": "C186",
+            "nominal_uf": 4.7,
+            "min_uf": 3.3116,
+            "typ_uf": 4.3014,
+            "max_uf": 4.7315
+          },
+          {
+            "ref": "C187",
+            "nominal_uf": 0.47,
+            "min_uf": 0.2663,
+            "typ_uf": 0.3765,
+            "max_uf": 0.4142
+          },
+          {
+            "ref": "C189",
+            "nominal_uf": 0.47,
+            "min_uf": 0.2663,
+            "typ_uf": 0.3765,
+            "max_uf": 0.4142
+          },
+          {
+            "ref": "C191",
+            "nominal_uf": 0.47,
+            "min_uf": 0.2663,
+            "typ_uf": 0.3765,
+            "max_uf": 0.4142
+          },
+          {
+            "ref": "C250",
+            "nominal_uf": 0.47,
+            "min_uf": 0.2663,
+            "typ_uf": 0.3765,
+            "max_uf": 0.4142
+          },
+          {
+            "ref": "C76",
+            "nominal_uf": 10.0,
+            "min_uf": 7.8247,
+            "typ_uf": 9.6924,
+            "max_uf": 10.6617
+          },
+          {
+            "ref": "C78",
+            "nominal_uf": 10.0,
+            "min_uf": 7.8247,
+            "typ_uf": 9.6924,
+            "max_uf": 10.6617
+          }
+        ],
+        "i_typ_a": 0.3970060003214286,
+        "i_max_a": 0.6340062896464647,
+        "step": {
+          "typ_a": 0.23700028932503608,
+          "max_a": 0.23700028932503608,
+          "edge_s": 1e-06,
+          "what": "typical to maximum load of the rail (PWR-02)"
+        },
+        "n_corners": 3402,
+        "pm": {
+          "typ_deg": 47.857200000000006,
+          "worst_deg": 15.275200000000012,
+          "fc_typ_hz": 15004.58,
+          "fc_worst_hz": 33717.58,
+          "py_typ_deg": 47.85660980734528,
+          "py_worst_deg": 15.275387099292118,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (147.3 uF), load 0.397 A, KS 0.75",
+          "corner_worst": "H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (97.4 uF), load 0.397 A, KS 1.0"
+        },
+        "step_resp": {
+          "typ_v": 0.01402285,
+          "worst_v": 0.01915334,
+          "py_typ_v": 0.014023035777328115,
+          "py_worst_v": 0.019153552516723356,
+          "t_peak_typ_us": 16.000000000000004,
+          "t20_typ_us": 43.63,
+          "t20_worst_us": 30.740000000000002,
+          "sw_dip_typ_v": 0.014020900000000003,
+          "sw_dip_worst_v": 0.0189457999999999,
+          "sw_over_typ_v": 0.014024999999999954,
+          "sw_over_worst_v": 0.019217999999999957,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (147.3 uF), load 0.397 A, KS 0.75",
+          "corner_worst": "H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (97.4 uF), load 0.397 A, KS 1.0"
+        },
+        "start": {
+          "typ_over_v": 0.0019080000000000208,
+          "worst_over_v": 0.06033099999999991,
+          "typ_final_v": 1.006577,
+          "worst_final_v": 1.008054,
+          "worst_settled": false,
+          "avg_typ_over_v": 0.001968592494425936,
+          "avg_worst_over_v": 0.001417110406066957,
+          "tss_typ_s": 0.004,
+          "tss_worst_s": 0.0032,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (147.3 uF), load 0.397 A, KS 0.75, tSS 4.0 ms",
+          "corner_worst": "H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (97.4 uF), load 0.397 A, KS 1.0, tSS 3.2 ms"
+        },
+        "cmd_max_a": 0.6462194213479252,
+        "ilim_min_a": 2.7
+      },
+      "3V8": {
+        "ref": "U18",
+        "rail": "3V8",
+        "inductor": "L6",
+        "divider": [
+          "R34",
+          "R35"
+        ],
+        "vo": 3.808636,
+        "beta": 0.15754001684919966,
+        "caps": {
+          "min_f": 4.0412090519424013e-05,
+          "typ_f": 5.005833088e-05,
+          "max_f": 5.5064163968e-05,
+          "esr_ohm": 0.000825,
+          "n_bulk": 8
+        },
+        "cap_parts": [
+          {
+            "ref": "C248",
+            "nominal_uf": 10.0,
+            "min_uf": 5.0515,
+            "typ_uf": 6.2573,
+            "max_uf": 6.883
+          },
+          {
+            "ref": "C77",
+            "nominal_uf": 10.0,
+            "min_uf": 5.0515,
+            "typ_uf": 6.2573,
+            "max_uf": 6.883
+          },
+          {
+            "ref": "C80",
+            "nominal_uf": 10.0,
+            "min_uf": 5.0515,
+            "typ_uf": 6.2573,
+            "max_uf": 6.883
+          },
+          {
+            "ref": "C81",
+            "nominal_uf": 10.0,
+            "min_uf": 5.0515,
+            "typ_uf": 6.2573,
+            "max_uf": 6.883
+          },
+          {
+            "ref": "C85",
+            "nominal_uf": 10.0,
+            "min_uf": 5.0515,
+            "typ_uf": 6.2573,
+            "max_uf": 6.883
+          },
+          {
+            "ref": "C87",
+            "nominal_uf": 10.0,
+            "min_uf": 5.0515,
+            "typ_uf": 6.2573,
+            "max_uf": 6.883
+          },
+          {
+            "ref": "C88",
+            "nominal_uf": 10.0,
+            "min_uf": 5.0515,
+            "typ_uf": 6.2573,
+            "max_uf": 6.883
+          },
+          {
+            "ref": "C94",
+            "nominal_uf": 10.0,
+            "min_uf": 5.0515,
+            "typ_uf": 6.2573,
+            "max_uf": 6.883
+          }
+        ],
+        "i_typ_a": 0.5660621903103148,
+        "i_max_a": 1.2995261213496188,
+        "step": {
+          "typ_a": 0.733463931039304,
+          "max_a": 0.733463931039304,
+          "edge_s": 1e-06,
+          "what": "typical to maximum load of the rail (PWR-02)"
+        },
+        "n_corners": 3402,
+        "pm": {
+          "typ_deg": 48.28899999999999,
+          "worst_deg": 18.48259999999999,
+          "fc_typ_hz": 12437.77,
+          "fc_worst_hz": 26450.32,
+          "py_typ_deg": 48.2889303065441,
+          "py_worst_deg": 18.482442379789376,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (50.1 uF), load 0.566 A, KS 0.75",
+          "corner_worst": "H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (40.4 uF), load 0.566 A, KS 1.0"
+        },
+        "step_resp": {
+          "typ_v": 0.1474031,
+          "worst_v": 0.1802972,
+          "py_typ_v": 0.1474035262187259,
+          "py_worst_v": 0.18029809650371922,
+          "t_peak_typ_us": 19.0,
+          "t20_typ_us": 50.300000000000004,
+          "t20_worst_us": 41.47,
+          "sw_dip_typ_v": 0.1467369999999999,
+          "sw_dip_worst_v": 0.17970700000000006,
+          "sw_over_typ_v": 0.14725800000000033,
+          "sw_over_worst_v": 0.18021600000000015,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (50.1 uF), load 0.566 A, KS 0.75",
+          "corner_worst": "H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (40.4 uF), load 0.566 A, KS 1.0"
+        },
+        "start": {
+          "typ_over_v": 0.008394999999999708,
+          "worst_over_v": 0.006245999999999974,
+          "typ_final_v": 3.798589,
+          "worst_final_v": 3.803036,
+          "worst_settled": true,
+          "avg_typ_over_v": 0.008253215881773635,
+          "avg_worst_over_v": 0.006523924365611666,
+          "tss_typ_s": 0.004,
+          "tss_worst_s": 0.0032,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (50.1 uF), load 0.566 A, KS 0.75, tSS 4.0 ms",
+          "corner_worst": "H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (40.4 uF), load 0.566 A, KS 1.0, tSS 3.2 ms"
+        },
+        "cmd_max_a": 1.3332343278601348,
+        "ilim_min_a": 2.7
+      },
+      "5V6": {
+        "ref": "U19",
+        "rail": "5V6",
+        "inductor": "L7",
+        "divider": [
+          "R36",
+          "R37"
+        ],
+        "vo": 5.60008,
+        "beta": 0.10714285714285714,
+        "caps": {
+          "min_f": 1.79137222056e-05,
+          "typ_f": 2.2189672e-05,
+          "max_f": 2.44086392e-05,
+          "esr_ohm": 0.00132,
+          "n_bulk": 5
+        },
+        "cap_parts": [
+          {
+            "ref": "C79",
+            "nominal_uf": 10.0,
+            "min_uf": 3.5827,
+            "typ_uf": 4.4379,
+            "max_uf": 4.8817
+          },
+          {
+            "ref": "C82",
+            "nominal_uf": 10.0,
+            "min_uf": 3.5827,
+            "typ_uf": 4.4379,
+            "max_uf": 4.8817
+          },
+          {
+            "ref": "C83",
+            "nominal_uf": 10.0,
+            "min_uf": 3.5827,
+            "typ_uf": 4.4379,
+            "max_uf": 4.8817
+          },
+          {
+            "ref": "C84",
+            "nominal_uf": 10.0,
+            "min_uf": 3.5827,
+            "typ_uf": 4.4379,
+            "max_uf": 4.8817
+          },
+          {
+            "ref": "C86",
+            "nominal_uf": 10.0,
+            "min_uf": 3.5827,
+            "typ_uf": 4.4379,
+            "max_uf": 4.8817
+          }
+        ],
+        "i_typ_a": 0.8459245046774194,
+        "i_max_a": 1.0786987191739832,
+        "step": {
+          "typ_a": 0.6211244239631337,
+          "max_a": 0.7635211267605634,
+          "edge_s": 4e-07,
+          "what": "PA enable through U22: 0 to the QPA9501 current (A-PA of PWR-02)"
+        },
+        "n_corners": 3402,
+        "pm": {
+          "typ_deg": 52.6806,
+          "worst_deg": 18.110899999999987,
+          "fc_typ_hz": 17465.76,
+          "fc_worst_hz": 34370.19,
+          "py_typ_deg": 52.68041242724871,
+          "py_worst_deg": 18.11058029574056,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (22.2 uF), load 0.846 A, KS 0.75",
+          "corner_worst": "H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (17.9 uF), load 0.846 A, KS 1.0"
+        },
+        "step_resp": {
+          "typ_v": 0.2062629,
+          "worst_v": 0.3182602,
+          "py_typ_v": 0.20626467890091718,
+          "py_worst_v": 0.3182630048477087,
+          "t_peak_typ_us": 13.71,
+          "t20_typ_us": 41.21,
+          "t20_worst_us": 31.390000000000004,
+          "sw_dip_typ_v": 0.205476,
+          "sw_dip_worst_v": 0.3157969999999999,
+          "sw_over_typ_v": 0.20661400000000008,
+          "sw_over_worst_v": 0.3198850000000002,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (22.2 uF), load 0.846 A, KS 0.75",
+          "corner_worst": "H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (17.9 uF), load 0.846 A, KS 1.0"
+        },
+        "start": {
+          "typ_over_v": 0.008164999999999978,
+          "worst_over_v": 0.0075270000000005055,
+          "typ_final_v": 5.578462,
+          "worst_final_v": 5.588029,
+          "worst_settled": true,
+          "avg_typ_over_v": 0.007904467340918764,
+          "avg_worst_over_v": 0.007273145001638781,
+          "tss_typ_s": 0.004,
+          "tss_worst_s": 0.0032,
+          "corner_typ": "H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (22.2 uF), load 0.846 A, KS 0.75, tSS 4.0 ms",
+          "corner_worst": "H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (17.9 uF), load 0.846 A, KS 1.0, tSS 3.2 ms"
+        },
+        "cmd_max_a": 1.6473127793641513,
+        "ilim_min_a": 2.7
+      }
+    },
+    "anchor_sw": {
+      "over_mv": 225.6640000000001,
+      "under_mv": 225.6619999999998,
+      "dc_mv": 13.894999999999769,
+      "fig_over_mv": 222.0,
+      "fig_under_mv": 225.0,
+      "fig_dc_mv": 14.0
+    },
+    "decks": [
+      "sim/buck_ss_u17.cir",
+      "sim/buck_ss_u18.cir",
+      "sim/buck_ss_u19.cir",
+      "sim/buck_sw_anchor.cir",
+      "sim/buck_sw_start_u17_t.cir",
+      "sim/buck_sw_start_u17_w.cir",
+      "sim/buck_sw_start_u18_t.cir",
+      "sim/buck_sw_start_u18_w.cir",
+      "sim/buck_sw_start_u19_t.cir",
+      "sim/buck_sw_start_u19_w.cir",
+      "sim/buck_sw_step_u17_t.cir",
+      "sim/buck_sw_step_u17_w.cir",
+      "sim/buck_sw_step_u18_t.cir",
+      "sim/buck_sw_step_u18_w.cir",
+      "sim/buck_sw_step_u19_t.cir",
+      "sim/buck_sw_step_u19_w.cir"
+    ]
+  },
+  "ldo_step": {
+    "fits": {
+      "ld39200_byp": [
+        {
+          "family": "ld39200_byp",
+          "figc": 0.7,
+          "pm_cmin": 45.0,
+          "g": 32.63753451384025,
+          "wi": 144337.56729740638,
+          "wg_over_c": 32.63753451384025,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 7e-06,
+          "cost": 0.004673902234666942,
+          "model_dip_v": 0.05334383973893987,
+          "model_t20_s": 1.1948242187500001e-05,
+          "name": "typ"
+        },
+        {
+          "family": "ld39200_byp",
+          "figc": 0.5,
+          "pm_cmin": 45.0,
+          "g": 32.63753451384025,
+          "wi": 144337.56729740638,
+          "wg_over_c": 32.63753451384025,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 5e-06,
+          "cost": 0.004411556213169796,
+          "model_dip_v": 0.05269561781597767,
+          "model_t20_s": 1.2080078125e-05,
+          "name": "figc0.5"
+        },
+        {
+          "family": "ld39200_byp",
+          "figc": 1.0,
+          "pm_cmin": 45.0,
+          "g": 33.48563938649841,
+          "wi": 140681.86902270318,
+          "wg_over_c": 33.48563938649841,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 1e-05,
+          "cost": 0.0005752905093605136,
+          "model_dip_v": 0.05305986734166449,
+          "model_t20_s": 1.205078125e-05,
+          "name": "figc1.0"
+        },
+        {
+          "family": "ld39200_byp",
+          "figc": 0.7,
+          "pm_cmin": 30.0,
+          "g": 34.718200723129,
+          "wi": 139213.31255008074,
+          "wg_over_c": 34.718200723129,
+          "k": 0.577350269189626,
+          "cmin_eff_f": 7e-06,
+          "cost": 0.0037689359938366082,
+          "model_dip_v": 0.05278440056280727,
+          "model_t20_s": 1.18896484375e-05,
+          "name": "pm30"
+        },
+        {
+          "family": "ld39200_byp",
+          "figc": 0.7,
+          "pm_cmin": 60.0,
+          "g": 32.08826574138316,
+          "wi": 148088.26096823634,
+          "wg_over_c": 32.08826574138316,
+          "k": 1.7320508075688774,
+          "cmin_eff_f": 7e-06,
+          "cost": 0.011880046330161547,
+          "model_dip_v": 0.052428165478258466,
+          "model_t20_s": 1.1962890625e-05,
+          "name": "pm60"
+        }
+      ],
+      "ld39200_nobyp": [
+        {
+          "family": "ld39200_nobyp",
+          "figc": 0.7,
+          "pm_cmin": 45.0,
+          "g": 44.62741001424946,
+          "wi": 14158.685053628104,
+          "wg_over_c": 44.62741001424947,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 7e-06,
+          "cost": 0.005041821911839767,
+          "model_dip_v": 0.04480108368699511,
+          "model_t20_s": 0.00011372192382812499,
+          "name": "typ"
+        },
+        {
+          "family": "ld39200_nobyp",
+          "figc": 0.5,
+          "pm_cmin": 45.0,
+          "g": 44.62741001424946,
+          "wi": 14158.685053628104,
+          "wg_over_c": 44.62741001424946,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 5e-06,
+          "cost": 0.007355428966489049,
+          "model_dip_v": 0.044652383469462355,
+          "model_t20_s": 0.00011414306640625,
+          "name": "figc0.5"
+        },
+        {
+          "family": "ld39200_nobyp",
+          "figc": 1.0,
+          "pm_cmin": 45.0,
+          "g": 44.62741001424946,
+          "wi": 13800.082082192654,
+          "wg_over_c": 44.62741001424946,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 1e-05,
+          "cost": 0.004578194765536617,
+          "model_dip_v": 0.045238407372199745,
+          "model_t20_s": 0.00011596801757812499,
+          "name": "figc1.0"
+        },
+        {
+          "family": "ld39200_nobyp",
+          "figc": 0.7,
+          "pm_cmin": 30.0,
+          "g": 46.57083591037819,
+          "wi": 13800.082082192654,
+          "wg_over_c": 46.57083591037819,
+          "k": 0.577350269189626,
+          "cmin_eff_f": 7e-06,
+          "cost": 0.007614223104967051,
+          "model_dip_v": 0.04472220810791249,
+          "model_t20_s": 0.00011358154296875,
+          "name": "pm30"
+        },
+        {
+          "family": "ld39200_nobyp",
+          "figc": 0.7,
+          "pm_cmin": 60.0,
+          "g": 43.04305313538391,
+          "wi": 14158.685053628104,
+          "wg_over_c": 43.043053135383914,
+          "k": 1.7320508075688774,
+          "cmin_eff_f": 7e-06,
+          "cost": 0.013433918672704987,
+          "model_dip_v": 0.045518966301456174,
+          "model_t20_s": 0.00011526611328125,
+          "name": "pm60"
+        }
+      ],
+      "tps7a49": [
+        {
+          "family": "tps7a49",
+          "figc": 0.7,
+          "pm_cmin": 45.0,
+          "g": 4.720146234108297,
+          "wi": 104532.89009522568,
+          "wg_over_c": 4.720146234108297,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 1.54e-06,
+          "cost": 0.005805405077073097,
+          "model_dip_v": 0.0211482014992154,
+          "model_t20_s": 1.7097656250000003e-05,
+          "name": "typ"
+        },
+        {
+          "family": "tps7a49",
+          "figc": 0.5,
+          "pm_cmin": 45.0,
+          "g": 4.9256982574489205,
+          "wi": 104532.89009522568,
+          "wg_over_c": 4.925698257448921,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 1.1e-06,
+          "cost": 0.004115204777651972,
+          "model_dip_v": 0.020937095418722865,
+          "model_t20_s": 1.6807128906250003e-05,
+          "name": "figc0.5"
+        },
+        {
+          "family": "tps7a49",
+          "figc": 1.0,
+          "pm_cmin": 45.0,
+          "g": 4.552572176978991,
+          "wi": 108380.60514855028,
+          "wg_over_c": 4.552572176978991,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 2.2e-06,
+          "cost": 0.0007670028721958717,
+          "model_dip_v": 0.02094982178659684,
+          "model_t20_s": 1.6952392578125003e-05,
+          "name": "figc1.0"
+        },
+        {
+          "family": "tps7a49",
+          "figc": 0.7,
+          "pm_cmin": 30.0,
+          "g": 5.239715050509083,
+          "wi": 99304.84872190814,
+          "wg_over_c": 5.2397150505090835,
+          "k": 0.577350269189626,
+          "cmin_eff_f": 1.54e-06,
+          "cost": 0.013245870638578117,
+          "model_dip_v": 0.020758879378174323,
+          "model_t20_s": 1.6973144531250004e-05,
+          "name": "pm30"
+        },
+        {
+          "family": "tps7a49",
+          "figc": 0.7,
+          "pm_cmin": 60.0,
+          "g": 4.552572176978991,
+          "wi": 108380.60514855028,
+          "wg_over_c": 4.552572176978991,
+          "k": 1.7320508075688774,
+          "cmin_eff_f": 1.54e-06,
+          "cost": 0.00013147975338048348,
+          "model_dip_v": 0.0210100871105131,
+          "model_t20_s": 1.7035400390625e-05,
+          "name": "pm60"
+        }
+      ],
+      "lp5907": [
+        {
+          "family": "lp5907",
+          "figc": 0.7,
+          "pm_cmin": 45.0,
+          "g": 4.701415809295834,
+          "wi": 62831.853071795864,
+          "wg_over_c": 4.701415809295834,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 4.9e-07,
+          "cost": 0.01161685796850155,
+          "model_dip_v": 0.03956887388446532,
+          "model_t20_s": 3.0424804687500002e-05,
+          "name": "typ"
+        },
+        {
+          "family": "lp5907",
+          "figc": 0.5,
+          "pm_cmin": 45.0,
+          "g": 4.701415809295834,
+          "wi": 62831.853071795864,
+          "wg_over_c": 4.701415809295834,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 3.5e-07,
+          "cost": 0.015757238552974288,
+          "model_dip_v": 0.039497888640989284,
+          "model_t20_s": 3.0485839843750002e-05,
+          "name": "figc0.5"
+        },
+        {
+          "family": "lp5907",
+          "figc": 1.0,
+          "pm_cmin": 45.0,
+          "g": 4.630680032956572,
+          "wi": 62831.853071795864,
+          "wg_over_c": 4.630680032956572,
+          "k": 1.0000000000000002,
+          "cmin_eff_f": 7e-07,
+          "cost": 0.005179647902260522,
+          "model_dip_v": 0.04028787908301259,
+          "model_t20_s": 3.0339355468750005e-05,
+          "name": "figc1.0"
+        },
+        {
+          "family": "lp5907",
+          "figc": 0.7,
+          "pm_cmin": 30.0,
+          "g": 4.630680032956572,
+          "wi": 62831.853071795864,
+          "wg_over_c": 4.6306800329565725,
+          "k": 0.577350269189626,
+          "cmin_eff_f": 4.9e-07,
+          "cost": 0.010130457509610613,
+          "model_dip_v": 0.040402600695669755,
+          "model_t20_s": 3.025390625e-05,
+          "name": "pm30"
+        },
+        {
+          "family": "lp5907",
+          "figc": 0.7,
+          "pm_cmin": 60.0,
+          "g": 4.582341073698471,
+          "wi": 62831.853071795864,
+          "wg_over_c": 4.582341073698471,
+          "k": 1.7320508075688774,
+          "cmin_eff_f": 4.9e-07,
+          "cost": 0.014015978111152006,
+          "model_dip_v": 0.0404735563850044,
+          "model_t20_s": 3.0522460937500005e-05,
+          "name": "pm60"
+        }
+      ]
+    },
+    "assumptions": [
+      {
+        "id": "A-FIGC",
+        "what": "the output capacitor of each sheet's load-transient figure keeps 0.7 of its nominal value (0.5 to 1.0)",
+        "why": "the sheets do not name the part or its bias"
+      },
+      {
+        "id": "A-LDOPM",
+        "what": "each LDO keeps 45 deg of phase margin (30 to 60) with the least output capacitance its sheet allows",
+        "why": "no LDO sheet gives a loop gain or a phase margin"
+      },
+      {
+        "id": "A-LPWI",
+        "what": "LP5907 integral path 2 pi 10 kHz (a 16 us recovery time constant)",
+        "why": "the sheet gives the dip but not the recovery"
+      },
+      {
+        "id": "A-FIX",
+        "what": "U25 (LD39200PU33R, fixed 3.3 V) behaves as the adjustable part without CBYP (Figure 26)",
+        "why": "the sheet shows no load transient of the fixed part"
+      }
+    ],
+    "ldos": {
+      "10V": {
+        "ref": "U21",
+        "rail": "10V",
+        "family": "tps7a49",
+        "figure": "TPS7A49 Figure 23 p10",
+        "vo": 10.07295,
+        "caps": {
+          "min_f": 1.8052354183500006e-06,
+          "typ_f": 2.2390049218750003e-06,
+          "max_f": 2.4629054140625006e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "cap_parts": [
+          {
+            "ref": "C21",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0081,
+            "typ_uf": 0.0129,
+            "max_uf": 0.0142
+          },
+          {
+            "ref": "C98",
+            "nominal_uf": 10.0,
+            "min_uf": 1.7972,
+            "typ_uf": 2.2261,
+            "max_uf": 2.4488
+          }
+        ],
+        "i_typ_a": 0.0016592526470588236,
+        "i_max_a": 0.00236398403446227,
+        "step": {
+          "typ_a": 0.0007047313874034462,
+          "max_a": 0.0007047313874034462,
+          "edge_s": 1e-06,
+          "what": "typical to maximum load of the rail (PWR-02)"
+        },
+        "g_typ": 4.720146234108297,
+        "wi_typ": 104532.89009522568,
+        "pm_typ_deg": 55.47959105599176,
+        "pm_worst_deg": 39.370985946519774,
+        "typ_v": 0.0001586012,
+        "worst_v": 0.0001943912,
+        "py_typ_v": 0.00015860279136749054,
+        "py_worst_v": 0.0001943931013540605,
+        "t20_typ_us": 14.695,
+        "t20_worst_us": 12.48,
+        "corner_typ": "fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (2.24 uF), step 0.001 A in 1.0 us",
+        "corner_worst": "fit figc1.0, COUT min (1.81 uF), step 0.001 A in 1.0 us"
+      },
+      "5V": {
+        "ref": "U22",
+        "rail": "5V",
+        "family": "ld39200_byp",
+        "figure": "LD39200 Figure 27 p14 (CBYP 470 nF)",
+        "vo": 5.0,
+        "caps": {
+          "min_f": 3.988062e-06,
+          "typ_f": 4.939999999999999e-06,
+          "max_f": 5.434e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "cap_parts": [
+          {
+            "ref": "C100",
+            "nominal_uf": 10.0,
+            "min_uf": 3.9881,
+            "typ_uf": 4.94,
+            "max_uf": 5.434
+          }
+        ],
+        "i_typ_a": 0.8413744239631337,
+        "i_max_a": 1.0714755284272302,
+        "step": {
+          "typ_a": 0.6211244239631337,
+          "max_a": 0.7635211267605634,
+          "edge_s": 4e-07,
+          "what": "PA enable: 0 to the QPA9501 current (A-PA of PWR-02)"
+        },
+        "g_typ": 32.63753451384025,
+        "wi_typ": 144337.56729740638,
+        "pm_typ_deg": 35.21116535104298,
+        "pm_worst_deg": 18.20757666597777,
+        "typ_v": 0.02329564,
+        "worst_v": 0.03592488,
+        "py_typ_v": 0.023298779061959075,
+        "py_worst_v": 0.03592819317358378,
+        "t20_typ_us": 9.695000000000002,
+        "t20_worst_us": 7.8,
+        "corner_typ": "fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (4.94 uF), step 0.621 A in 0.4 us",
+        "corner_worst": "fit pm30, COUT min (3.99 uF), step 0.764 A in 0.4 us"
+      },
+      "1V8": {
+        "ref": "U23",
+        "rail": "1V8",
+        "family": "ld39200_byp",
+        "figure": "LD39200 Figure 27 p14 (CBYP 470 nF)",
+        "vo": 1.834225,
+        "caps": {
+          "min_f": 2.2621825742191413e-05,
+          "typ_f": 4.2123990984374994e-05,
+          "max_f": 4.88529757078125e-05,
+          "esr_ohm": 0.00165,
+          "n_bulk": 4
+        },
+        "cap_parts": [
+          {
+            "ref": "C101",
+            "nominal_uf": 10.0,
+            "min_uf": 7.1708,
+            "typ_uf": 8.8824,
+            "max_uf": 9.7706
+          },
+          {
+            "ref": "C182",
+            "nominal_uf": 47.0,
+            "min_uf": 10.2249,
+            "typ_uf": 25.1659,
+            "max_uf": 30.199
+          },
+          {
+            "ref": "C185",
+            "nominal_uf": 4.7,
+            "min_uf": 2.383,
+            "typ_uf": 3.5345,
+            "max_uf": 3.888
+          },
+          {
+            "ref": "C188",
+            "nominal_uf": 4.7,
+            "min_uf": 2.383,
+            "typ_uf": 3.5345,
+            "max_uf": 3.888
+          },
+          {
+            "ref": "C190",
+            "nominal_uf": 0.47,
+            "min_uf": 0.115,
+            "typ_uf": 0.2517,
+            "max_uf": 0.2768
+          },
+          {
+            "ref": "C192",
+            "nominal_uf": 0.47,
+            "min_uf": 0.115,
+            "typ_uf": 0.2517,
+            "max_uf": 0.2768
+          },
+          {
+            "ref": "C193",
+            "nominal_uf": 0.47,
+            "min_uf": 0.115,
+            "typ_uf": 0.2517,
+            "max_uf": 0.2768
+          },
+          {
+            "ref": "C205",
+            "nominal_uf": 0.47,
+            "min_uf": 0.115,
+            "typ_uf": 0.2517,
+            "max_uf": 0.2768
+          }
+        ],
+        "i_typ_a": 0.15002673797376093,
+        "i_max_a": 0.324028566746179,
+        "step": {
+          "typ_a": 0.1740018287724181,
+          "max_a": 0.1740018287724181,
+          "edge_s": 1e-06,
+          "what": "typical to maximum load of the rail (PWR-02)"
+        },
+        "g_typ": 32.63753451384025,
+        "wi_typ": 144337.56729740638,
+        "pm_typ_deg": 80.56502841813801,
+        "pm_worst_deg": 61.81054691013433,
+        "typ_v": 0.004230895,
+        "worst_v": 0.004887206,
+        "py_typ_v": 0.0042309750215189495,
+        "py_worst_v": 0.004887286913668445,
+        "t20_typ_us": 12.870000000000001,
+        "t20_worst_us": 11.63,
+        "corner_typ": "fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (42.12 uF), step 0.174 A in 1.0 us",
+        "corner_worst": "fit pm30, COUT min (22.62 uF), step 0.174 A in 1.0 us"
+      },
+      "3V3A": {
+        "ref": "U24",
+        "rail": "3V3A",
+        "family": "ld39200_byp",
+        "figure": "LD39200 Figure 27 p14 (CBYP 470 nF)",
+        "vo": 3.333333,
+        "caps": {
+          "min_f": 5.615517462549627e-06,
+          "typ_f": 7.060620477499999e-06,
+          "max_f": 7.76668152525e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "cap_parts": [
+          {
+            "ref": "C102",
+            "nominal_uf": 10.0,
+            "min_uf": 5.5462,
+            "typ_uf": 6.87,
+            "max_uf": 7.557
+          },
+          {
+            "ref": "C15",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0173,
+            "typ_uf": 0.0477,
+            "max_uf": 0.0524
+          },
+          {
+            "ref": "C2",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0173,
+            "typ_uf": 0.0477,
+            "max_uf": 0.0524
+          },
+          {
+            "ref": "C3",
+            "nominal_uf": 0.0,
+            "min_uf": 0.0,
+            "typ_uf": 0.0,
+            "max_uf": 0.0
+          },
+          {
+            "ref": "C4",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0173,
+            "typ_uf": 0.0477,
+            "max_uf": 0.0524
+          },
+          {
+            "ref": "C43",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0173,
+            "typ_uf": 0.0477,
+            "max_uf": 0.0524
+          },
+          {
+            "ref": "C5",
+            "nominal_uf": 0.0,
+            "min_uf": 0.0,
+            "typ_uf": 0.0,
+            "max_uf": 0.0
+          }
+        ],
+        "i_typ_a": 0.03575151513636363,
+        "i_max_a": 0.04976244100091828,
+        "step": {
+          "typ_a": 0.014010925864554644,
+          "max_a": 0.014010925864554644,
+          "edge_s": 1e-06,
+          "what": "typical to maximum load of the rail (PWR-02)"
+        },
+        "g_typ": 32.63753451384025,
+        "wi_typ": 144337.56729740638,
+        "pm_typ_deg": 45.24702153067922,
+        "pm_worst_deg": 24.85168867252949,
+        "typ_v": 0.000440242,
+        "worst_v": 0.0004929551,
+        "py_typ_v": 0.00044027124023166464,
+        "py_worst_v": 0.0004929876995756895,
+        "t20_typ_us": 10.855,
+        "t20_worst_us": 9.860000000000001,
+        "corner_typ": "fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (7.06 uF), step 0.014 A in 1.0 us",
+        "corner_worst": "fit pm30, COUT min (5.62 uF), step 0.014 A in 1.0 us"
+      },
+      "3V3D": {
+        "ref": "U25",
+        "rail": "3V3D",
+        "family": "ld39200_nobyp",
+        "figure": "LD39200 Figure 26 p14 (no CBYP)",
+        "vo": 3.3,
+        "caps": {
+          "min_f": 1.1231502944999997e-05,
+          "typ_f": 2.6746422500000007e-05,
+          "max_f": 3.075703974999999e-05,
+          "esr_ohm": 0.00165,
+          "n_bulk": 4
+        },
+        "cap_parts": [
+          {
+            "ref": "C106",
+            "nominal_uf": 10.0,
+            "min_uf": 5.5833,
+            "typ_uf": 6.916,
+            "max_uf": 7.6076
+          },
+          {
+            "ref": "C158",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C159",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C160",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C161",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C170",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C171",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C18",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C194",
+            "nominal_uf": 4.7,
+            "min_uf": 0.8397,
+            "typ_uf": 2.2601,
+            "max_uf": 2.4861
+          },
+          {
+            "ref": "C195",
+            "nominal_uf": 4.7,
+            "min_uf": 0.8397,
+            "typ_uf": 2.2601,
+            "max_uf": 2.4861
+          },
+          {
+            "ref": "C196",
+            "nominal_uf": 47.0,
+            "min_uf": 3.3727,
+            "typ_uf": 13.3597,
+            "max_uf": 16.0317
+          },
+          {
+            "ref": "C197",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C198",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C199",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C200",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C201",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C202",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C203",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C204",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C207",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C210",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C225",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C25",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          },
+          {
+            "ref": "C251",
+            "nominal_uf": 0.47,
+            "min_uf": 0.0379,
+            "typ_uf": 0.1336,
+            "max_uf": 0.147
+          },
+          {
+            "ref": "C252",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0179,
+            "typ_uf": 0.0481,
+            "max_uf": 0.0529
+          }
+        ],
+        "i_typ_a": 0.13323433333333334,
+        "i_max_a": 0.6175690715667311,
+        "step": {
+          "typ_a": 0.4843347382333978,
+          "max_a": 0.4843347382333978,
+          "edge_s": 1e-06,
+          "what": "typical to maximum load of the rail (PWR-02)"
+        },
+        "g_typ": 44.62741001424946,
+        "wi_typ": 14158.685053628104,
+        "pm_typ_deg": 75.33366160921142,
+        "pm_worst_deg": 48.31964015051073,
+        "typ_v": 0.01055871,
+        "worst_v": 0.01192112,
+        "py_typ_v": 0.01055890445046537,
+        "py_worst_v": 0.011921305636973174,
+        "t20_typ_us": 115.79,
+        "t20_worst_us": 109.805,
+        "corner_typ": "fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (26.75 uF), step 0.484 A in 1.0 us",
+        "corner_worst": "fit figc1.0, COUT min (11.23 uF), step 0.484 A in 1.0 us"
+      },
+      "3V0": {
+        "ref": "U20",
+        "rail": "3V0",
+        "family": "lp5907",
+        "figure": "LP5907 Sec. 5.5 p6 (no figure of the recovery)",
+        "vo": 3.0,
+        "caps": {
+          "min_f": 5.917509e-06,
+          "typ_f": 7.329999999999999e-06,
+          "max_f": 8.062999999999999e-06,
+          "esr_ohm": 0.0066,
+          "n_bulk": 1
+        },
+        "cap_parts": [
+          {
+            "ref": "C93",
+            "nominal_uf": 10.0,
+            "min_uf": 5.9175,
+            "typ_uf": 7.33,
+            "max_uf": 8.063
+          }
+        ],
+        "i_typ_a": 0.1636,
+        "i_max_a": 0.2,
+        "step": {
+          "typ_a": 0.036400000000000016,
+          "max_a": 0.036400000000000016,
+          "edge_s": 1e-06,
+          "what": "typical to maximum load of the rail (PWR-02)"
+        },
+        "g_typ": 4.701415809295834,
+        "wi_typ": 62831.853071795864,
+        "pm_typ_deg": 86.1755492550094,
+        "pm_worst_deg": 81.83814631610741,
+        "typ_v": 0.006338498,
+        "worst_v": 0.006654806,
+        "py_typ_v": 0.006338576515173485,
+        "py_worst_v": 0.00665487900875303,
+        "t20_typ_us": 29.520000000000003,
+        "t20_worst_us": 28.850000000000005,
+        "corner_typ": "fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (7.33 uF), step 0.036 A in 1.0 us",
+        "corner_worst": "fit pm30, COUT min (5.92 uF), step 0.036 A in 1.0 us"
+      },
+      "ADC_3V0": {
+        "ref": "U39",
+        "rail": "ADC_3V0",
+        "family": "lp5907",
+        "figure": "LP5907 Sec. 5.5 p6 (no figure of the recovery)",
+        "vo": 3.0,
+        "caps": {
+          "min_f": 1.5210742950000002e-06,
+          "typ_f": 2.0561e-06,
+          "max_f": 2.2617099999999997e-06,
+          "esr_ohm": 0.0033,
+          "n_bulk": 2
+        },
+        "cap_parts": [
+          {
+            "ref": "C222",
+            "nominal_uf": 1.0,
+            "min_uf": 0.7141,
+            "typ_uf": 0.923,
+            "max_uf": 1.0153
+          },
+          {
+            "ref": "C223",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C224",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C24",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          },
+          {
+            "ref": "C249",
+            "nominal_uf": 1.0,
+            "min_uf": 0.7141,
+            "typ_uf": 0.923,
+            "max_uf": 1.0153
+          },
+          {
+            "ref": "C27",
+            "nominal_uf": 0.1,
+            "min_uf": 0.0232,
+            "typ_uf": 0.0525,
+            "max_uf": 0.0578
+          }
+        ],
+        "i_typ_a": 0.07820408163265306,
+        "i_max_a": 0.09521026592455165,
+        "step": {
+          "typ_a": 0.017006184291898582,
+          "max_a": 0.017006184291898582,
+          "edge_s": 1e-06,
+          "what": "typical to maximum load of the rail (PWR-02)"
+        },
+        "g_typ": 4.701415809295834,
+        "wi_typ": 62831.853071795864,
+        "pm_typ_deg": 76.59557297684016,
+        "pm_worst_deg": 60.84005002658703,
+        "typ_v": 0.003357047,
+        "worst_v": 0.00368488,
+        "py_typ_v": 0.003357063876867706,
+        "py_worst_v": 0.0036848951142128515,
+        "t20_typ_us": 27.025000000000002,
+        "t20_worst_us": 25.67,
+        "corner_typ": "fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (2.06 uF), step 0.017 A in 1.0 us",
+        "corner_worst": "fit pm30, COUT min (1.52 uF), step 0.017 A in 1.0 us"
+      }
+    },
+    "decks": [
+      "sim/ldo_step_u20.cir",
+      "sim/ldo_step_u21.cir",
+      "sim/ldo_step_u22.cir",
+      "sim/ldo_step_u23.cir",
+      "sim/ldo_step_u24.cir",
+      "sim/ldo_step_u25.cir",
+      "sim/ldo_step_u39.cir"
+    ]
+  },
   "tables": {
     "rails": [
       {
@@ -10979,6 +12497,235 @@
         "typ_mw": "127.4",
         "max_mw": "207.1"
       }
+    ],
+    "buck_fits": [
+      {
+        "set": "typ",
+        "k0": "593",
+        "km": "23.8",
+        "fz_khz": "7.60",
+        "fp_khz": "250",
+        "pm_deg": "61.3",
+        "peak_mv": "226",
+        "t20_us": "56",
+        "dc_mv": "14.2"
+      },
+      {
+        "set": "ks0.5",
+        "k0": "593",
+        "km": "23.8",
+        "fz_khz": "7.60",
+        "fp_khz": "250",
+        "pm_deg": "61.9",
+        "peak_mv": "224",
+        "t20_us": "56",
+        "dc_mv": "14.2"
+      },
+      {
+        "set": "ks1.0",
+        "k0": "593",
+        "km": "24.4",
+        "fz_khz": "7.22",
+        "fp_khz": "250",
+        "pm_deg": "62.0",
+        "peak_mv": "225",
+        "t20_us": "57",
+        "dc_mv": "14.3"
+      },
+      {
+        "set": "fp125k",
+        "k0": "593",
+        "km": "26.3",
+        "fz_khz": "6.81",
+        "fp_khz": "125",
+        "pm_deg": "61.7",
+        "peak_mv": "224",
+        "t20_us": "57",
+        "dc_mv": "14.2"
+      },
+      {
+        "set": "fp500k",
+        "k0": "593",
+        "km": "23.2",
+        "fz_khz": "7.60",
+        "fp_khz": "500",
+        "pm_deg": "62.5",
+        "peak_mv": "224",
+        "t20_us": "57",
+        "dc_mv": "14.2"
+      },
+      {
+        "set": "c0.75",
+        "k0": "593",
+        "km": "25.6",
+        "fz_khz": "6.49",
+        "fp_khz": "250",
+        "pm_deg": "67.3",
+        "peak_mv": "228",
+        "t20_us": "58",
+        "dc_mv": "14.2"
+      },
+      {
+        "set": "c1.0",
+        "k0": "593",
+        "km": "22.1",
+        "fz_khz": "8.82",
+        "fp_khz": "250",
+        "pm_deg": "55.0",
+        "peak_mv": "223",
+        "t20_us": "56",
+        "dc_mv": "14.2"
+      }
+    ],
+    "buck_loop": [
+      {
+        "buck": "U17 (1V0)",
+        "cout_uf": "97.4 / 147.3 / 173.8",
+        "pm_deg": "47.9 / 15.3",
+        "fc_khz": "15.0 / 33.7",
+        "py_deg": "47.9 / 15.3",
+        "start_mv": "1.9 / 60.3",
+        "avg_start_mv": "2.0 / 1.4",
+        "room_mv": "3.8"
+      },
+      {
+        "buck": "U18 (3V8)",
+        "cout_uf": "40.4 / 50.1 / 55.1",
+        "pm_deg": "48.3 / 18.5",
+        "fc_khz": "12.4 / 26.5",
+        "py_deg": "48.3 / 18.5",
+        "start_mv": "8.4 / 6.2",
+        "avg_start_mv": "8.3 / 6.5",
+        "room_mv": "1475.4"
+      },
+      {
+        "buck": "U19 (5V6)",
+        "cout_uf": "17.9 / 22.2 / 24.4",
+        "pm_deg": "52.7 / 18.1",
+        "fc_khz": "17.5 / 34.4",
+        "py_deg": "52.7 / 18.1",
+        "start_mv": "8.2 / 7.5",
+        "avg_start_mv": "7.9 / 7.3",
+        "room_mv": "71.3"
+      }
+    ],
+    "load_step_bucks": [
+      {
+        "rail": "1V0",
+        "reg": "U17",
+        "step_a": "0.237 / 0.237",
+        "dev_mv": "14.0 / 19.2",
+        "check_mv": "14.0 / 19.2 (switching)",
+        "room_mv": "3.8"
+      },
+      {
+        "rail": "3V8",
+        "reg": "U18",
+        "step_a": "0.733 / 0.733",
+        "dev_mv": "147.4 / 180.3",
+        "check_mv": "146.7 / 180.2 (switching)",
+        "room_mv": "1404.0"
+      },
+      {
+        "rail": "5V6",
+        "reg": "U19",
+        "step_a": "0.621 / 0.764",
+        "dev_mv": "206.3 / 318.3",
+        "check_mv": "205.5 / 319.9 (switching)",
+        "room_mv": "71.3"
+      },
+      {
+        "rail": "5V",
+        "reg": "U22",
+        "step_a": "0.6211 / 0.7635",
+        "dev_mv": "23.30 / 35.92",
+        "check_mv": "23.30 / 35.93 (Python)",
+        "room_mv": "-104.0"
+      }
+    ],
+    "load_step_ldos": [
+      {
+        "rail": "10V",
+        "reg": "U21",
+        "step_a": "0.0007 / 0.0007",
+        "dev_mv": "0.16 / 0.19",
+        "check_mv": "0.16 / 0.19 (Python)",
+        "room_mv": "4916.4"
+      },
+      {
+        "rail": "1V8",
+        "reg": "U23",
+        "step_a": "0.1740 / 0.1740",
+        "dev_mv": "4.23 / 4.89",
+        "check_mv": "4.23 / 4.89 (Python)",
+        "room_mv": "-50.1"
+      },
+      {
+        "rail": "3V3A",
+        "reg": "U24",
+        "step_a": "0.0140 / 0.0140",
+        "dev_mv": "0.44 / 0.49",
+        "check_mv": "0.44 / 0.49 (Python)",
+        "room_mv": "-238.0"
+      },
+      {
+        "rail": "3V3D",
+        "reg": "U25",
+        "step_a": "0.4843 / 0.4843",
+        "dev_mv": "10.56 / 11.92",
+        "check_mv": "10.56 / 11.92 (Python)",
+        "room_mv": "99.0"
+      },
+      {
+        "rail": "3V0",
+        "reg": "U20",
+        "step_a": "0.0364 / 0.0364",
+        "dev_mv": "6.34 / 6.65",
+        "check_mv": "6.34 / 6.65 (Python)",
+        "room_mv": "-71.7"
+      },
+      {
+        "rail": "ADC_3V0",
+        "reg": "U39",
+        "step_a": "0.0170 / 0.0170",
+        "dev_mv": "3.36 / 3.68",
+        "check_mv": "3.36 / 3.68 (Python)",
+        "room_mv": "240.0"
+      }
+    ],
+    "ldo_fits": [
+      {
+        "family": "ld39200_byp",
+        "set": "typ",
+        "g": "32.64",
+        "wi_krad": "144.3",
+        "dip_mv": "53.3",
+        "t20_us": "11.9"
+      },
+      {
+        "family": "ld39200_nobyp",
+        "set": "typ",
+        "g": "44.63",
+        "wi_krad": "14.2",
+        "dip_mv": "44.8",
+        "t20_us": "113.7"
+      },
+      {
+        "family": "tps7a49",
+        "set": "typ",
+        "g": "4.72",
+        "wi_krad": "104.5",
+        "dip_mv": "21.1",
+        "t20_us": "17.1"
+      },
+      {
+        "family": "lp5907",
+        "set": "typ",
+        "g": "4.70",
+        "wi_krad": "62.8",
+        "dip_mv": "39.6",
+        "t20_us": "30.4"
+      }
     ]
   },
   "rows": {
@@ -11722,6 +13469,465 @@
       "status": "Meets",
       "needs_depth": false,
       "finding": null
+    },
+    "buck_pm_u17": {
+      "kind": "part",
+      "rail": "1V0",
+      "ref": "U17",
+      "uses_handover": [],
+      "placeholder": false,
+      "id": "buck_pm_u17",
+      "typ": 47.9,
+      "worst": 15.3,
+      "unit": "deg",
+      "limit": 45.0,
+      "limit_type": "min",
+      "limit_role": "reference",
+      "margin": -29.7,
+      "margin_rel_pct": -66.1,
+      "fc_typ_khz": 15.0,
+      "fc_worst_khz": 33.72,
+      "py_typ_deg": 47.86,
+      "py_worst_deg": 15.28,
+      "n_corners": 3402,
+      "corner": "least margin at H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (97.4 uF), load 0.397 A, KS 1.0, crossover 33.7 kHz; typical at H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (147.3 uF), load 0.397 A, KS 0.75, crossover 15.0 kHz",
+      "validity_range": "behavioural averaged loop (Ridley); the error-amplifier network of the 1.1 MHz part is not published: fitted to the 500 kHz part's Figure 9-6 and carried over by three hypotheses (A-EA); 45 deg is a usual target, not a limit of the sheet",
+      "status": "Below reference minimum",
+      "needs_depth": true,
+      "finding": "P18"
+    },
+    "buck_start_u17": {
+      "kind": "part",
+      "rail": "1V0",
+      "ref": "U17",
+      "uses_handover": [],
+      "placeholder": false,
+      "id": "buck_start_u17",
+      "typ": 1.91,
+      "worst": 60.33,
+      "unit": "mV",
+      "limit": 3.78,
+      "limit_type": "max",
+      "margin": -56.55,
+      "margin_rel_pct": -1494.8,
+      "avg_typ_mv": 1.97,
+      "avg_worst_mv": 1.42,
+      "worst_settled": false,
+      "limit_pin": "pin_1v0_u30_vccint",
+      "corner": "least loop margin H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (97.4 uF), load 0.397 A, KS 1.0, tSS 3.2 ms (the output still rings at the end of the run: peak taken from the set point); typical H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (147.3 uF), load 0.397 A, KS 0.75, tSS 4.0 ms; limit: the static room under the recommended maximum at pin_1v0_u30_vccint",
+      "validity_range": "cycle-by-cycle switching model from zero with the soft-start reference ramp (tSS 3.2 ms minimum, 4.0 ms typical); peak current clamped at the typical limit (A-CLAMP); the averaged model's start-up peak is given beside it",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P18"
+    },
+    "buck_pm_u18": {
+      "kind": "part",
+      "rail": "3V8",
+      "ref": "U18",
+      "uses_handover": [],
+      "placeholder": false,
+      "id": "buck_pm_u18",
+      "typ": 48.3,
+      "worst": 18.5,
+      "unit": "deg",
+      "limit": 45.0,
+      "limit_type": "min",
+      "limit_role": "reference",
+      "margin": -26.5,
+      "margin_rel_pct": -58.9,
+      "fc_typ_khz": 12.44,
+      "fc_worst_khz": 26.45,
+      "py_typ_deg": 48.29,
+      "py_worst_deg": 18.48,
+      "n_corners": 3402,
+      "corner": "least margin at H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (40.4 uF), load 0.566 A, KS 1.0, crossover 26.5 kHz; typical at H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (50.1 uF), load 0.566 A, KS 0.75, crossover 12.4 kHz",
+      "validity_range": "behavioural averaged loop (Ridley); the error-amplifier network of the 1.1 MHz part is not published: fitted to the 500 kHz part's Figure 9-6 and carried over by three hypotheses (A-EA); 45 deg is a usual target, not a limit of the sheet",
+      "status": "Below reference minimum",
+      "needs_depth": true,
+      "finding": "P18"
+    },
+    "buck_start_u18": {
+      "kind": "part",
+      "rail": "3V8",
+      "ref": "U18",
+      "uses_handover": [],
+      "placeholder": false,
+      "id": "buck_start_u18",
+      "typ": 8.39,
+      "worst": 6.25,
+      "unit": "mV",
+      "limit": 1475.43,
+      "limit_type": "max",
+      "margin": 1469.18,
+      "margin_rel_pct": 99.6,
+      "avg_typ_mv": 8.25,
+      "avg_worst_mv": 6.52,
+      "worst_settled": true,
+      "limit_pin": "pin_3v8_u20_in",
+      "corner": "least loop margin H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (40.4 uF), load 0.566 A, KS 1.0, tSS 3.2 ms; typical H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (50.1 uF), load 0.566 A, KS 0.75, tSS 4.0 ms; limit: the static room under the recommended maximum at pin_3v8_u20_in",
+      "validity_range": "cycle-by-cycle switching model from zero with the soft-start reference ramp (tSS 3.2 ms minimum, 4.0 ms typical); peak current clamped at the typical limit (A-CLAMP); the averaged model's start-up peak is given beside it",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null
+    },
+    "buck_pm_u19": {
+      "kind": "part",
+      "rail": "5V6",
+      "ref": "U19",
+      "uses_handover": [],
+      "placeholder": false,
+      "id": "buck_pm_u19",
+      "typ": 52.7,
+      "worst": 18.1,
+      "unit": "deg",
+      "limit": 45.0,
+      "limit_type": "min",
+      "limit_role": "reference",
+      "margin": -26.9,
+      "margin_rel_pct": -59.8,
+      "fc_typ_khz": 17.47,
+      "fc_worst_khz": 34.37,
+      "py_typ_deg": 52.68,
+      "py_worst_deg": 18.11,
+      "n_corners": 3402,
+      "corner": "least margin at H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (17.9 uF), load 0.846 A, KS 1.0, crossover 34.4 kHz; typical at H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (22.2 uF), load 0.846 A, KS 0.75, crossover 17.5 kHz",
+      "validity_range": "behavioural averaged loop (Ridley); the error-amplifier network of the 1.1 MHz part is not published: fitted to the 500 kHz part's Figure 9-6 and carried over by three hypotheses (A-EA); 45 deg is a usual target, not a limit of the sheet",
+      "status": "Below reference minimum",
+      "needs_depth": true,
+      "finding": "P18"
+    },
+    "buck_start_u19": {
+      "kind": "part",
+      "rail": "5V6",
+      "ref": "U19",
+      "uses_handover": [],
+      "placeholder": false,
+      "id": "buck_start_u19",
+      "typ": 8.16,
+      "worst": 7.53,
+      "unit": "mV",
+      "limit": 71.3,
+      "limit_type": "max",
+      "margin": 63.77,
+      "margin_rel_pct": 89.4,
+      "avg_typ_mv": 7.9,
+      "avg_worst_mv": 7.27,
+      "worst_settled": true,
+      "limit_pin": "pin_5v6_u22_in",
+      "corner": "least loop margin H3 (gain, zero and pole scaled by 1.1/0.5), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (17.9 uF), load 0.846 A, KS 1.0, tSS 3.2 ms; typical H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (22.2 uF), load 0.846 A, KS 0.75, tSS 4.0 ms; limit: the static room under the recommended maximum at pin_5v6_u22_in",
+      "validity_range": "cycle-by-cycle switching model from zero with the soft-start reference ramp (tSS 3.2 ms minimum, 4.0 ms typical); peak current clamped at the typical limit (A-CLAMP); the averaged model's start-up peak is given beside it",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null
+    },
+    "step_1v0": {
+      "id": "step_1v0",
+      "kind": "rail",
+      "rail": "1V0",
+      "ref": "U17",
+      "typ": 14.02,
+      "worst": 19.22,
+      "unit": "mV",
+      "limit": 3.78,
+      "limit_type": "max",
+      "margin": -15.43,
+      "margin_rel_pct": -408.0,
+      "limit_pin": "pin_1v0_u30_vccint",
+      "step_typ_a": 0.237,
+      "step_max_a": 0.237,
+      "step_edge_us": 1.0,
+      "step_what": "typical to maximum load of the rail (PWR-02)",
+      "sw_dip_typ_mv": 14.02,
+      "sw_dip_worst_mv": 18.95,
+      "sw_over_worst_mv": 19.22,
+      "ss_worst_mv": 19.15,
+      "py_typ_mv": 14.02,
+      "py_worst_mv": 19.15,
+      "cmd_max_a": 0.646,
+      "ilim_min_a": 2.7,
+      "corner": "U17 averaged loop and switching model, worst of the two: H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (97.4 uF), load 0.397 A, KS 1.0; typical H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (147.3 uF), load 0.397 A, KS 0.75; limit: the least static room at a supply pin, pin_1v0_u30_vccint",
+      "validity_range": "the deviation at the regulator output; the step is typical to maximum load of the rail (PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P19",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_3v8": {
+      "id": "step_3v8",
+      "kind": "rail",
+      "rail": "3V8",
+      "ref": "U18",
+      "typ": 147.4,
+      "worst": 180.3,
+      "unit": "mV",
+      "limit": 1403.99,
+      "limit_type": "max",
+      "margin": 1223.69,
+      "margin_rel_pct": 87.2,
+      "limit_pin": "pin_3v8_u20_in",
+      "step_typ_a": 0.7335,
+      "step_max_a": 0.7335,
+      "step_edge_us": 1.0,
+      "step_what": "typical to maximum load of the rail (PWR-02)",
+      "sw_dip_typ_mv": 146.74,
+      "sw_dip_worst_mv": 179.71,
+      "sw_over_worst_mv": 180.22,
+      "ss_worst_mv": 180.3,
+      "py_typ_mv": 147.4,
+      "py_worst_mv": 180.3,
+      "cmd_max_a": 1.333,
+      "ilim_min_a": 2.7,
+      "corner": "U18 averaged loop and switching model, worst of the two: H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (40.4 uF), load 0.566 A, KS 1.0; typical H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (50.1 uF), load 0.566 A, KS 0.75; limit: the least static room at a supply pin, pin_3v8_u20_in",
+      "validity_range": "the deviation at the regulator output; the step is typical to maximum load of the rail (PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_5v6": {
+      "id": "step_5v6",
+      "kind": "rail",
+      "rail": "5V6",
+      "ref": "U19",
+      "typ": 206.26,
+      "worst": 319.89,
+      "unit": "mV",
+      "limit": 71.3,
+      "limit_type": "max",
+      "margin": -248.59,
+      "margin_rel_pct": -348.7,
+      "limit_pin": "pin_5v6_u22_in",
+      "step_typ_a": 0.6211,
+      "step_max_a": 0.7635,
+      "step_edge_us": 0.4,
+      "step_what": "PA enable through U22: 0 to the QPA9501 current (A-PA of PWR-02)",
+      "sw_dip_typ_mv": 205.48,
+      "sw_dip_worst_mv": 315.8,
+      "sw_over_worst_mv": 319.89,
+      "ss_worst_mv": 318.26,
+      "py_typ_mv": 206.26,
+      "py_worst_mv": 318.26,
+      "cmd_max_a": 1.647,
+      "ilim_min_a": 2.7,
+      "corner": "U19 averaged loop and switching model, worst of the two: H1 (same network as the 500 kHz part), fit ks1.0, 11.4 V, 0.95 MHz, 39.6 uH, COUT min (17.9 uF), load 0.846 A, KS 1.0; typical H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (22.2 uF), load 0.846 A, KS 0.75; limit: the least static room at a supply pin, pin_5v6_u22_in",
+      "validity_range": "the deviation at the regulator output; the step is PA enable through U22: 0 to the QPA9501 current (A-PA of PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P19",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_10v": {
+      "id": "step_10v",
+      "kind": "rail",
+      "rail": "10V",
+      "ref": "U21",
+      "typ": 0.16,
+      "worst": 0.19,
+      "unit": "mV",
+      "limit": 4916.44,
+      "limit_type": "max",
+      "margin": 4916.24,
+      "margin_rel_pct": 100.0,
+      "limit_pin": "pin_10v_u7_vplus",
+      "step_typ_a": 0.0007,
+      "step_max_a": 0.0007,
+      "step_edge_us": 1.0,
+      "step_what": "typical to maximum load of the rail (PWR-02)",
+      "py_typ_mv": 0.16,
+      "py_worst_mv": 0.19,
+      "t20_typ_us": 14.7,
+      "pm_typ_deg": 55.5,
+      "pm_worst_deg": 39.4,
+      "corner": "U21 behavioural closed loop fitted to TPS7A49 Figure 23 p10: fit figc1.0, COUT min (1.81 uF), step 0.001 A in 1.0 us; typical fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (2.24 uF), step 0.001 A in 1.0 us; limit: the least static room at a supply pin, pin_10v_u7_vplus",
+      "validity_range": "the deviation at the regulator output; the step is typical to maximum load of the rail (PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_5v": {
+      "id": "step_5v",
+      "kind": "rail",
+      "rail": "5V",
+      "ref": "U22",
+      "typ": 23.3,
+      "worst": 35.92,
+      "unit": "mV",
+      "limit": -104.03,
+      "limit_type": "max",
+      "margin": -139.96,
+      "margin_rel_pct": -134.5,
+      "limit_pin": "pin_5v_u29_vpos",
+      "step_typ_a": 0.6211,
+      "step_max_a": 0.7635,
+      "step_edge_us": 0.4,
+      "step_what": "PA enable: 0 to the QPA9501 current (A-PA of PWR-02)",
+      "py_typ_mv": 23.3,
+      "py_worst_mv": 35.93,
+      "t20_typ_us": 9.7,
+      "pm_typ_deg": 35.2,
+      "pm_worst_deg": 18.2,
+      "corner": "U22 behavioural closed loop fitted to LD39200 Figure 27 p14 (CBYP 470 nF): fit pm30, COUT min (3.99 uF), step 0.764 A in 0.4 us; typical fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (4.94 uF), step 0.621 A in 0.4 us; limit: the least static room at a supply pin, pin_5v_u29_vpos (already out of its range before the step)",
+      "validity_range": "the deviation at the regulator output; the step is PA enable: 0 to the QPA9501 current (A-PA of PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P19",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_1v8": {
+      "id": "step_1v8",
+      "kind": "rail",
+      "rail": "1V8",
+      "ref": "U23",
+      "typ": 4.23,
+      "worst": 4.89,
+      "unit": "mV",
+      "limit": -50.08,
+      "limit_type": "max",
+      "margin": -54.97,
+      "margin_rel_pct": -109.8,
+      "limit_pin": "pin_1v8_u30_vccaux",
+      "step_typ_a": 0.174,
+      "step_max_a": 0.174,
+      "step_edge_us": 1.0,
+      "step_what": "typical to maximum load of the rail (PWR-02)",
+      "py_typ_mv": 4.23,
+      "py_worst_mv": 4.89,
+      "t20_typ_us": 12.9,
+      "pm_typ_deg": 80.6,
+      "pm_worst_deg": 61.8,
+      "corner": "U23 behavioural closed loop fitted to LD39200 Figure 27 p14 (CBYP 470 nF): fit pm30, COUT min (22.62 uF), step 0.174 A in 1.0 us; typical fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (42.12 uF), step 0.174 A in 1.0 us; limit: the least static room at a supply pin, pin_1v8_u30_vccaux (already out of its range before the step)",
+      "validity_range": "the deviation at the regulator output; the step is typical to maximum load of the rail (PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P19",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_3v3a": {
+      "id": "step_3v3a",
+      "kind": "rail",
+      "rail": "3V3A",
+      "ref": "U24",
+      "typ": 0.44,
+      "worst": 0.49,
+      "unit": "mV",
+      "limit": -237.96,
+      "limit_type": "max",
+      "margin": -238.46,
+      "margin_rel_pct": -100.2,
+      "limit_pin": "pin_3v3a_u1_avdd",
+      "step_typ_a": 0.014,
+      "step_max_a": 0.014,
+      "step_edge_us": 1.0,
+      "step_what": "typical to maximum load of the rail (PWR-02)",
+      "py_typ_mv": 0.44,
+      "py_worst_mv": 0.49,
+      "t20_typ_us": 10.9,
+      "pm_typ_deg": 45.2,
+      "pm_worst_deg": 24.9,
+      "corner": "U24 behavioural closed loop fitted to LD39200 Figure 27 p14 (CBYP 470 nF): fit pm30, COUT min (5.62 uF), step 0.014 A in 1.0 us; typical fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (7.06 uF), step 0.014 A in 1.0 us; limit: the least static room at a supply pin, pin_3v3a_u1_avdd (already out of its range before the step)",
+      "validity_range": "the deviation at the regulator output; the step is typical to maximum load of the rail (PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P19",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_3v3d": {
+      "id": "step_3v3d",
+      "kind": "rail",
+      "rail": "3V3D",
+      "ref": "U25",
+      "typ": 10.56,
+      "worst": 11.92,
+      "unit": "mV",
+      "limit": 99.0,
+      "limit_type": "max",
+      "margin": 87.08,
+      "margin_rel_pct": 88.0,
+      "limit_pin": "pin_3v3d_u30_vcco",
+      "step_typ_a": 0.4843,
+      "step_max_a": 0.4843,
+      "step_edge_us": 1.0,
+      "step_what": "typical to maximum load of the rail (PWR-02)",
+      "py_typ_mv": 10.56,
+      "py_worst_mv": 11.92,
+      "t20_typ_us": 115.8,
+      "pm_typ_deg": 75.3,
+      "pm_worst_deg": 48.3,
+      "corner": "U25 behavioural closed loop fitted to LD39200 Figure 26 p14 (no CBYP): fit figc1.0, COUT min (11.23 uF), step 0.484 A in 1.0 us; typical fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (26.75 uF), step 0.484 A in 1.0 us; limit: the least static room at a supply pin, pin_3v3d_u30_vcco",
+      "validity_range": "the deviation at the regulator output; the step is typical to maximum load of the rail (PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_3v0": {
+      "id": "step_3v0",
+      "kind": "rail",
+      "rail": "3V0",
+      "ref": "U20",
+      "typ": 6.34,
+      "worst": 6.65,
+      "unit": "mV",
+      "limit": -71.7,
+      "limit_type": "max",
+      "margin": -78.35,
+      "margin_rel_pct": -109.3,
+      "limit_pin": "pin_3v0_u13_vcc",
+      "step_typ_a": 0.0364,
+      "step_max_a": 0.0364,
+      "step_edge_us": 1.0,
+      "step_what": "typical to maximum load of the rail (PWR-02)",
+      "py_typ_mv": 6.34,
+      "py_worst_mv": 6.65,
+      "t20_typ_us": 29.5,
+      "pm_typ_deg": 86.2,
+      "pm_worst_deg": 81.8,
+      "corner": "U20 behavioural closed loop fitted to LP5907 Sec. 5.5 p6 (no figure of the recovery): fit pm30, COUT min (5.92 uF), step 0.036 A in 1.0 us; typical fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (7.33 uF), step 0.036 A in 1.0 us; limit: the least static room at a supply pin, pin_3v0_u13_vcc (already out of its range before the step)",
+      "validity_range": "the deviation at the regulator output; the step is typical to maximum load of the rail (PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P19",
+      "uses_handover": [],
+      "placeholder": false
+    },
+    "step_adc_3v0": {
+      "id": "step_adc_3v0",
+      "kind": "rail",
+      "rail": "ADC_3V0",
+      "ref": "U39",
+      "typ": 3.36,
+      "worst": 3.68,
+      "unit": "mV",
+      "limit": 240.0,
+      "limit_type": "max",
+      "margin": 236.32,
+      "margin_rel_pct": 98.5,
+      "limit_pin": "pin_adc_3v0_u8_vdd",
+      "step_typ_a": 0.017,
+      "step_max_a": 0.017,
+      "step_edge_us": 1.0,
+      "step_what": "typical to maximum load of the rail (PWR-02)",
+      "py_typ_mv": 3.36,
+      "py_worst_mv": 3.68,
+      "t20_typ_us": 27.0,
+      "pm_typ_deg": 76.6,
+      "pm_worst_deg": 60.8,
+      "corner": "U39 behavioural closed loop fitted to LP5907 Sec. 5.5 p6 (no figure of the recovery): fit pm30, COUT min (1.52 uF), step 0.017 A in 1.0 us; typical fit typ (A-FIGC 0.7, A-LDOPM 45 deg), COUT typ (2.06 uF), step 0.017 A in 1.0 us; limit: the least static room at a supply pin, pin_adc_3v0_u8_vdd",
+      "validity_range": "the deviation at the regulator output; the step is typical to maximum load of the rail (PWR-02); the models are linear about the operating point, so releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; the static room is the PWR-01 pin row at the rated-bound corner",
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false
     },
     "rail_12v": {
       "id": "rail_12v",

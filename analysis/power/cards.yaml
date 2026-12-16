@@ -626,6 +626,176 @@ cards:
     next_step: "The user sizes the inductors L5 to L7 (P2); PWR-04 shows the loop with the same inductor."
     changes: "None: evaluated, nothing changed."
 
+  # -------------------------------------------------------------------------- Card 1h: Buck loop and start-up (PWR-04)
+  - id: buck_loop_startup
+    short: "Buck Loop (PWR-04)"
+    kind: table
+    title: "Bucks U17-U19: Phase Margin and Start-Up Peak"
+    literal: ["45 deg", "33 µH", "500 kHz", "1.1 MHz", "10 µH", "44 µF", "0.5 to 1.5 A", "3.2 ms", "4.0 ms", "3.5 A", "2.7 A", "-1 A"]
+    row_next_steps:
+      buck_pm_u17: "The user sets the phase-margin limit and decides the inductor or compensation (P18, P2); a bench Bode plot or load step settles the model."
+      buck_start_u17: "Same decision (P18): the start-up peak at the least-margin corner rings over the static room of VCCINT."
+    rows:
+      - buck_pm_u17
+      - buck_start_u17
+      - buck_pm_u18
+      - buck_start_u18
+      - buck_pm_u19
+      - buck_start_u19
+    question: >-
+      How much phase margin does each LMR51420 loop keep with its 33 µH inductor and its derated output capacitors, and how far
+      does each output overshoot at start-up?
+    visual:
+      type: kicad
+      file: build/fig/sch_input_bucks.png
+    visual_note: "KiCad power sheet: the bucks U17-U19, their inductors L5-L7, feedback dividers and output capacitors."
+    equations:
+      - "T(s) = \\beta\\, Z_{\\text{ea}}(s)\\, \\frac{Z(s)\\, V_{\\text{in}} F_m}{sL + R + V_{\\text{in}} F_m H_e(s) - V_{\\text{in}} F_m k_r Z(s) + Z(s)}, \\qquad F_m = \\frac{1}{(S_n + S_e) T_s}"
+      - "H_e(s) = 1 + \\frac{s}{\\omega_n Q_z} + \\frac{s^2}{\\omega_n^2}, \\quad \\omega_n = \\pi f_{\\text{sw}},\\ Q_z = -\\frac{2}{\\pi}; \\qquad \\Delta V_{\\text{dc}} = \\frac{\\Delta I}{\\beta K_0}"
+    model: >-
+      models/buck_loop.py builds Ridley's averaged peak-current-mode loop. TI does not publish the amplifier, the current-sense gain or
+      the slope ramp of the LMR51420, so the amplifier network is fitted to Figure 9-6 of the sheet (the 500 kHz part, 12 to 5 V,
+      10 µH, 44 µF, 0.5 to 1.5 A): its DC shift sets K0, its peak and recovery set the mid-band gain and zero. The 1.1 MHz part of the
+      board takes that network under three hypotheses (A-EA); the sheet's own 1.1 MHz designs keep their margin under all three.
+      Every corner of fit, hypothesis, input, frequency, inductance, output capacitance (PWR-05 derating) and load is taken; the margin
+      is read from the deck sim/buck_ss_u1x.cir (ngspice AC). The start-up is a cycle-by-cycle switching model (sim/buck_sw_start_u1x_t
+      and _w.cir) from zero with the soft-start ramp (3.2 ms minimum, 4.0 ms typical), peak current clamped at 3.5 A and the amplifier
+      at -1 A and 3.5 A plus the ramp (A-CLAMP). The second method: the switching model reproduces Figure 9-6
+      ({data: sim/survey.json#buck_loop.anchor_sw.over_mv:.0f} mV against {data: sim/survey.json#buck_loop.anchor_sw.fig_over_mv:.0f} mV read from the figure).
+    inputs:
+      - {text: "Figure 9-6 load transient of the 500 kHz design (12 V to 5 V, 10 µH, 44 µF, 0.5 to 1.5 A), read as peak, recovery and DC shift", sheet: ti-lmr51420-datasheet, page: 20}
+      - {text: "fSW 0.95 / 1.1 / 1.25 MHz, high-side limit 2.7 / 3.5 A, soft start 3.2 / 4.0 ms, RDSON", sheet: ti-lmr51420-datasheet, page: 5}
+      - {text: "Clamped maximum peak current threshold (Sec. 8.3.6)", sheet: ti-lmr51420-datasheet, page: 14}
+      - {text: "Table 9-1 and Table 9-2 designs (inductor and output capacitor by output voltage)", sheet: ti-lmr51420-datasheet, page: 16}
+      - {text: "CL21A106KAYNNNE DC-bias curve, ESR, 70 °C capacitance change", sheet: samsung-cl21a106kaynnne-sheet, page: 1}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.buck_loop"
+        columns:
+          - {key: buck, label: "Buck"}
+          - {key: cout_uf, label: "Cout min / typ / max (µF)"}
+          - {key: pm_deg, label: "PM typ / worst (deg, SPICE)"}
+          - {key: py_deg, label: "PM typ / worst (deg, Python)"}
+          - {key: fc_khz, label: "Crossover typ / worst (kHz)"}
+          - {key: start_mv, label: "Start-up peak typ / worst (mV, switching)"}
+          - {key: avg_start_mv, label: "Start-up peak typ / worst (mV, averaged)"}
+          - {key: room_mv, label: "Static room (mV)"}
+      note: >-
+        The typical margin is {data: sim/survey.json#rows.buck_pm_u17.typ:.0f} to {data: sim/survey.json#rows.buck_pm_u19.typ:.0f} deg; at the
+        least-margin corner (amplifier scaled with the frequency, highest frequency, largest inductance, least capacitance) it falls to
+        {data: sim/survey.json#rows.buck_pm_u17.worst:.0f} deg on U17, under the usual 45 deg (P18). At that corner the 1V0 start-up still rings at the end of the
+        run and peaks {data: sim/survey.json#rows.buck_start_u17.worst:.0f} mV over the set point, against {data: sim/survey.json#rows.buck_start_u17.limit:.1f} mV of static room under VCCINT's maximum.
+        45 deg is a reference, not a limit of the sheet or of this board: the user sets it.
+    findings: [P18]
+    next_step: "The user sets the phase-margin limit and decides the inductor or compensation (P18, P2); a bench Bode plot or load step on the first board settles the model."
+    changes: "None: evaluated, nothing changed."
+
+  # -------------------------------------------------------------------------- Card 1i: Load step on the buck rails (PWR-06)
+  - id: load_step_bucks
+    short: "Buck Load Step (PWR-06)"
+    kind: table
+    title: "Load Step on the Buck Rails and the PA Enable on 5V6 and 5 V"
+    literal: ["1 µs", "0.4 µs"]
+    row_next_steps:
+      step_5v6: "A bench scope capture of 5V6, 5 V and the PA supply at the PA enable settles it (P19)."
+      step_5v: "The same capture (P19); the static 5 V rail is already outside the mixer's range (P14)."
+      step_1v0: "A bench capture of 1V0 at an FPGA load step (P19); the static room under VCCINT is P14."
+    rows:
+      - step_1v0
+      - step_3v8
+      - step_5v6
+      - step_5v
+    question: >-
+      How far does each buck output move when its load steps from typical to maximum, and 5V6 and 5 V when the PA is enabled, against
+      the room each supply pin on the rail has left after its static voltage?
+    visual:
+      type: kicad
+      file: build/fig/sch_input_bucks.png
+    visual_note: "KiCad power sheet: the bucks U17-U19 with their inductors, dividers and output capacitors."
+    equations:
+      - "\\Delta V_{\\text{pk}} \\approx \\frac{\\Delta I}{2\\pi f_c C_{\\text{out}}}, \\qquad f_c \\approx \\frac{\\beta K_M}{2\\pi C_{\\text{out}}}"
+    model: >-
+      The loop of the PWR-04 card, a step from typical to maximum load of the rail in 1 µs (5V6: the PA enable through U22, 0 to the
+      QPA9501 current in 0.4 µs, A-STEP), over every fit, amplifier hypothesis, input, frequency and inductance at the least output
+      capacitance. The result is the larger of the averaged deck sim/buck_ss_u1x.cir and the switching decks sim/buck_sw_step_u1x_t and
+      _w.cir. U22 (5 V) takes the PA step through the LDO model of the next card. The models are linear: releasing the step
+      overshoots as much as applying it dips, so the deviation is held against the nearer pin limit.
+    inputs:
+      - {text: "Figure 9-6 load transient (the fitted loop)", sheet: ti-lmr51420-datasheet, page: 20}
+      - {text: "QPA9501 supply current and rise time 0.4 µs (the PA enable step)", sheet: qorvo-qpa9501-datasheet, page: 2}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.load_step_bucks"
+        columns:
+          - {key: rail, label: "Rail"}
+          - {key: reg, label: "Regulator"}
+          - {key: step_a, label: "Step typ / max (A)"}
+          - {key: dev_mv, label: "Deviation typ / worst (mV, averaged deck)"}
+          - {key: check_mv, label: "Second method typ / worst (mV)"}
+          - {key: room_mv, label: "Static room (mV)"}
+      note: >-
+        The PA enable moves 5V6 by {data: sim/survey.json#rows.step_5v6.typ:.0f} mV typical and {data: sim/survey.json#rows.step_5v6.worst:.0f} mV at the worst
+        corner, against {data: sim/survey.json#rows.step_5v6.limit:.0f} mV of room under the 6.0 V maximum of U22's input; 5 V moves
+        {data: sim/survey.json#rows.step_5v.worst:.0f} mV on a rail already outside the mixer's range. 1V0 moves
+        {data: sim/survey.json#rows.step_1v0.worst:.1f} mV against {data: sim/survey.json#rows.step_1v0.limit:.1f} mV of static room under VCCINT's maximum.
+    findings: [P19, P18]
+    next_step: "A bench scope capture of 5V6, 5 V and 1V0 at the PA enable and at an FPGA load step settles the models (P19, P18)."
+    changes: "None: evaluated, nothing changed."
+
+  # -------------------------------------------------------------------------- Card 1j: Load step on the LDO rails (PWR-06)
+  - id: load_step_ldos
+    short: "LDO Load Step (PWR-06)"
+    kind: table
+    title: "Load Step on the Other Six LDO Rails"
+    literal: ["1 µs", "470 nF", "10 nF", "45 deg", "30 to 60 deg", "0.7", "0.5 to 1.0"]
+    rows:
+      - step_10v
+      - step_1v8
+      - step_3v3a
+      - step_3v3d
+      - step_3v0
+      - step_adc_3v0
+    question: >-
+      How far does each LDO output move when its load steps from typical to maximum, against the room each supply pin on the rail has
+      left after its static voltage?
+    visual:
+      type: kicad
+      file: build/fig/sch_ldos_headroom.png
+    visual_note: "KiCad power sheet: the LDOs U20-U25, their adjust capacitors and outputs."
+    equations:
+      - "Y_{\\text{LDO}}(s) = G\\, \\frac{1 + \\omega_i / s}{1 + s/\\omega_g}, \\qquad \\Delta V(s) = \\frac{\\Delta I(s)}{Y_{\\text{LDO}} + Y_C + 1/R_L}, \\qquad \\Delta V_{\\text{pk}} \\approx \\frac{\\Delta I}{G}"
+    model: >-
+      models/ldo_step.py fits a closed-loop output admittance to each sheet's load transient (LD39200 Figure 27, 470 nF bypass, U22-U24;
+      Figure 26, U25; TPS7A49 Figure 23, CNR 10 nF, U21; LP5907 table, U20, U39): the figure's capacitor at 0.7 (0.5 to 1.0, A-FIGC), the
+      gate pole at 45 deg with the sheet's least capacitance (30 to 60 deg, A-LDOPM). The board's derated capacitance and a 1 µs step
+      give the deviation (sim/ldo_step_uxx.cir). An LDO cannot sink: a released load's overshoot decays more slowly than modelled.
+    inputs:
+      - {text: "LD39200 load transients, Figures 26 and 27 (10 mA to 2 A, COUT 10 µF, with and without CBYP)", sheet: st-ld39200-datasheet, page: 14}
+      - {text: "TPS7A49 load transient, Figure 23 (1 to 120 mA, COUT 10 µF, CNR 10 nF)", sheet: ti-tps7a49-datasheet, page: 10}
+      - {text: "LP5907 load transient -40 mV for 1 to 250 mA in 10 µs, COUT 1 µF; COUT 0.7 µF minimum", sheet: ti-lp5907-datasheet, page: 6}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.load_step_ldos"
+        columns:
+          - {key: rail, label: "Rail"}
+          - {key: reg, label: "Regulator"}
+          - {key: step_a, label: "Step typ / max (A)"}
+          - {key: dev_mv, label: "Deviation typ / worst (mV, SPICE)"}
+          - {key: check_mv, label: "Second method typ / worst (mV)"}
+          - {key: room_mv, label: "Static room (mV)"}
+      note: >-
+        The steps on these rails are at most {data: sim/survey.json#rows.step_3v3d.worst:.0f} mV (3V3D). Rails whose static voltage is already outside
+        a pin's range (P14 to P17) have negative room and are Gap before any step.
+    findings: [P19]
+    next_step: "A bench capture of 3V3D at an FPGA load step settles the LD39200 model (P19); the static gaps are P14 to P17."
+    changes: "None: evaluated, nothing changed."
+
   # -------------------------------------------------------------------------- Card 2: Breadth SPICE Power-Tree Simulation
   - id: spice_power_tree
     short: "SPICE Power Tree"

@@ -178,6 +178,106 @@ def build_buck_rows(ops: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]
     return rows
 
 
+PM_REFERENCE_DEG = 45.0   # the usual design target for a phase margin; no datasheet or requirement of this board sets one (P18)
+STEP_ROW_ID = {"ADC_3V0": "step_adc_3v0"}
+PA_LDO_RAILS = ("5V",)    # the LDO rail the PA enable steps: shown with the buck rails (5V6 feeds it)
+
+
+def static_headroom(pin_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Per rail, the least static room left at any supply pin under its recommended minimum and maximum (PWR-01 rows)."""
+    out: dict[str, dict[str, Any]] = {}
+    for p in pin_rows:
+        h = out.setdefault(p["rail"], {"lo_mv": None, "lo_pin": None, "hi_mv": None, "hi_pin": None})
+        if p["rec_min_v"] is not None:
+            m = (p["pin_min_v"] - p["rec_min_v"]) * 1e3
+            if h["lo_mv"] is None or m < h["lo_mv"]:
+                h["lo_mv"], h["lo_pin"] = m, p["id"]
+        if p["rec_max_v"] is not None:
+            m = (p["rec_max_v"] - p["pin_max_v"]) * 1e3
+            if h["hi_mv"] is None or m < h["hi_mv"]:
+                h["hi_mv"], h["hi_pin"] = m, p["id"]
+    return out
+
+
+def build_dynamic_rows(loop: dict[str, Any], ldo_dyn: dict[str, Any], pin_rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Rows of PWR-04 (buck phase margin and start-up peak) and PWR-06 (load step per rail) keyed by `coverage.yaml` row id."""
+    rows: dict[str, dict[str, Any]] = {}
+    room = static_headroom(pin_rows)
+    for rail, b in loop["bucks"].items():
+        u = b["ref"].lower()
+        common = {"kind": "part", "rail": rail, "ref": b["ref"], "uses_handover": [], "placeholder": False}
+        pm = b["pm"]
+        m = pm["worst_deg"] - PM_REFERENCE_DEG
+        below = m < 0
+        rows[f"buck_pm_{u}"] = {
+            **common, "id": f"buck_pm_{u}", "typ": round(pm["typ_deg"], 1), "worst": round(pm["worst_deg"], 1), "unit": "deg",
+            "limit": PM_REFERENCE_DEG, "limit_type": "min", "limit_role": "reference", "margin": round(m, 1),
+            "margin_rel_pct": round(100.0 * m / PM_REFERENCE_DEG, 1),
+            "fc_typ_khz": round(pm["fc_typ_hz"] / 1e3, 2), "fc_worst_khz": round(pm["fc_worst_hz"] / 1e3, 2),
+            "py_typ_deg": round(pm["py_typ_deg"], 2), "py_worst_deg": round(pm["py_worst_deg"], 2), "n_corners": b["n_corners"],
+            "corner": f"least margin at {pm['corner_worst']}, crossover {pm['fc_worst_hz'] / 1e3:.1f} kHz; typical at {pm['corner_typ']}, "
+                      f"crossover {pm['fc_typ_hz'] / 1e3:.1f} kHz",
+            "validity_range": "behavioural averaged loop (Ridley); the error-amplifier network of the 1.1 MHz part is not published: fitted to the "
+                              "500 kHz part's Figure 9-6 and carried over by three hypotheses (A-EA); 45 deg is a usual target, not a limit of the sheet",
+            "status": "Below reference minimum" if below else "Meets", "needs_depth": below, "finding": "P18" if below else None,
+        }
+        st = b["start"]
+        hi = room[rail]["hi_mv"]
+        worst_mv = st["worst_over_v"] * 1e3
+        m = hi - worst_mv
+        rel, status = _judge(m, abs(hi))
+        fl = status != "Meets"
+        rows[f"buck_start_{u}"] = {
+            **common, "id": f"buck_start_{u}", "typ": round(st["typ_over_v"] * 1e3, 2), "worst": round(worst_mv, 2), "unit": "mV",
+            "limit": round(hi, 2), "limit_type": "max", "margin": round(m, 2), "margin_rel_pct": round(rel, 1),
+            "avg_typ_mv": round(st["avg_typ_over_v"] * 1e3, 2), "avg_worst_mv": round(st["avg_worst_over_v"] * 1e3, 2),
+            "worst_settled": st["worst_settled"], "limit_pin": room[rail]["hi_pin"],
+            "corner": f"least loop margin {st['corner_worst']}" + ("" if st["worst_settled"] else " (the output still rings at the end of the run: peak taken from the set point)")
+                      + f"; typical {st['corner_typ']}; limit: the static room under the recommended maximum at {room[rail]['hi_pin']}",
+            "validity_range": "cycle-by-cycle switching model from zero with the soft-start reference ramp (tSS 3.2 ms minimum, 4.0 ms typical); "
+                              "peak current clamped at the typical limit (A-CLAMP); the averaged model's start-up peak is given beside it",
+            "status": status, "needs_depth": fl, "finding": "P18" if fl else None,
+        }
+    for rail, src in [*((r, ("buck", b)) for r, b in loop["bucks"].items()), *((r, ("ldo", x)) for r, x in ldo_dyn["ldos"].items())]:
+        kind, x = src
+        rid = STEP_ROW_ID.get(rail, f"step_{rail.lower()}")
+        h = room[rail]
+        lim = min(h["lo_mv"], h["hi_mv"])
+        side_pin = h["lo_pin"] if h["lo_mv"] <= h["hi_mv"] else h["hi_pin"]
+        if kind == "buck":
+            s = x["step_resp"]
+            typ_mv = s["typ_v"] * 1e3
+            worst_mv = max(s["worst_v"], s["sw_dip_worst_v"], s["sw_over_worst_v"]) * 1e3
+            extra = {"sw_dip_typ_mv": round(s["sw_dip_typ_v"] * 1e3, 2), "sw_dip_worst_mv": round(s["sw_dip_worst_v"] * 1e3, 2),
+                     "sw_over_worst_mv": round(s["sw_over_worst_v"] * 1e3, 2), "ss_worst_mv": round(s["worst_v"] * 1e3, 2),
+                     "py_typ_mv": round(s["py_typ_v"] * 1e3, 2), "py_worst_mv": round(s["py_worst_v"] * 1e3, 2),
+                     "cmd_max_a": round(x["cmd_max_a"], 3), "ilim_min_a": x["ilim_min_a"]}
+            how = f"{x['ref']} averaged loop and switching model, worst of the two"
+            corner_w, corner_t = s["corner_worst"], s["corner_typ"]
+        else:
+            typ_mv, worst_mv = x["typ_v"] * 1e3, x["worst_v"] * 1e3
+            extra = {"py_typ_mv": round(x["py_typ_v"] * 1e3, 2), "py_worst_mv": round(x["py_worst_v"] * 1e3, 2),
+                     "t20_typ_us": round(x["t20_typ_us"], 1), "pm_typ_deg": round(x["pm_typ_deg"], 1), "pm_worst_deg": round(x["pm_worst_deg"], 1)}
+            how = f"{x['ref']} behavioural closed loop fitted to {x['figure']}"
+            corner_w, corner_t = x["corner_worst"], x["corner_typ"]
+        m = lim - worst_mv
+        rel, status = _judge(m, abs(lim))
+        fl = status != "Meets"
+        rows[rid] = {
+            "id": rid, "kind": "rail", "rail": rail, "ref": x["ref"], "typ": round(typ_mv, 2), "worst": round(worst_mv, 2), "unit": "mV",
+            "limit": round(lim, 2), "limit_type": "max", "margin": round(m, 2), "margin_rel_pct": round(rel, 1), "limit_pin": side_pin,
+            "step_typ_a": round(x["step"]["typ_a"], 4), "step_max_a": round(x["step"]["max_a"], 4), "step_edge_us": round(x["step"]["edge_s"] * 1e6, 2),
+            "step_what": x["step"]["what"], **extra,
+            "corner": f"{how}: {corner_w}; typical {corner_t}; limit: the least static room at a supply pin, {side_pin}"
+                      + (" (already out of its range before the step)" if lim < 0 else ""),
+            "validity_range": "the deviation at the regulator output; the step is " + x["step"]["what"] + "; the models are linear about the operating point, so "
+                              "releasing the step overshoots by as much as applying it dips, and the deviation is taken against the nearer of the two pin limits; "
+                              "the static room is the PWR-01 pin row at the rated-bound corner",
+            "status": status, "needs_depth": fl, "finding": "P19" if fl else None, "uses_handover": [], "placeholder": False,
+        }
+    return rows
+
+
 def build_rule9_rows(
     rails: dict[str, dict[str, Any]],
     headroom_list: list[dict[str, Any]],
@@ -187,6 +287,8 @@ def build_rule9_rows(
     loadres: dict[str, Any] | None = None,
     diss: list[dict[str, Any]] | None = None,
     buck_ops: dict[str, dict[str, Any]] | None = None,
+    loop: dict[str, Any] | None = None,
+    ldo_dyn: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Assemble the unified Rule 9 `rows` mapping keyed by `coverage.yaml` row ID."""
     rows_by_id: dict[str, dict[str, Any]] = {}
@@ -194,6 +296,8 @@ def build_rule9_rows(
         rows_by_id.update(build_load_rows(loadres, diss))
     if buck_ops is not None:
         rows_by_id.update(build_buck_rows(buck_ops))
+    if loop is not None and ldo_dyn is not None:
+        rows_by_id.update(build_dynamic_rows(loop, ldo_dyn, pin_rows))
 
     for rname, rinfo in rails.items():
         rid = f"rail_{rname.lower()}"
@@ -329,8 +433,51 @@ def build_tables(
     loadres: dict[str, Any] | None = None,
     diss: list[dict[str, Any]] | None = None,
     buck_ops: dict[str, dict[str, Any]] | None = None,
+    loop: dict[str, Any] | None = None,
+    ldo_dyn: dict[str, Any] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Build compact table views consumed by `cards.yaml`."""
+    room = static_headroom(pin_rows)
+
+    def _ldo_step_line(rail: str, x: dict[str, Any]) -> dict[str, str]:
+        return {"rail": rail, "reg": x["ref"], "step_a": f"{x['step']['typ_a']:.4f} / {x['step']['max_a']:.4f}",
+                "dev_mv": f"{x['typ_v'] * 1e3:.2f} / {x['worst_v'] * 1e3:.2f}",
+                "check_mv": f"{x['py_typ_v'] * 1e3:.2f} / {x['py_worst_v'] * 1e3:.2f} (Python)",
+                "room_mv": f"{min(room[rail]['lo_mv'], room[rail]['hi_mv']):.1f}"}
+
+    loop = loop or {"bucks": {}, "fits": [], "anchor_sw": {}}
+    ldo_dyn = ldo_dyn or {"ldos": {}, "fits": {}}
+    dyn_tables = {
+        "buck_fits": [
+            {"set": f["name"], "k0": f"{f['comp']['k0']:.0f}", "km": f"{f['comp']['km']:.1f}", "fz_khz": f"{f['comp']['fz'] / 1e3:.2f}",
+             "fp_khz": f"{f['comp']['fp'] / 1e3:.0f}", "pm_deg": f"{f['anchor_pm_deg']:.1f}", "peak_mv": f"{f['model_peak_mv']:.0f}",
+             "t20_us": f"{f['model_t20_us']:.0f}", "dc_mv": f"{f['model_dc_mv']:.1f}"}
+            for f in loop["fits"]
+        ],
+        "buck_loop": [
+            {"buck": f"{b['ref']} ({rail})", "cout_uf": f"{b['caps']['min_f'] * 1e6:.1f} / {b['caps']['typ_f'] * 1e6:.1f} / {b['caps']['max_f'] * 1e6:.1f}",
+             "pm_deg": f"{b['pm']['typ_deg']:.1f} / {b['pm']['worst_deg']:.1f}", "fc_khz": f"{b['pm']['fc_typ_hz'] / 1e3:.1f} / {b['pm']['fc_worst_hz'] / 1e3:.1f}",
+             "py_deg": f"{b['pm']['py_typ_deg']:.1f} / {b['pm']['py_worst_deg']:.1f}",
+             "start_mv": f"{b['start']['typ_over_v'] * 1e3:.1f} / {b['start']['worst_over_v'] * 1e3:.1f}",
+             "avg_start_mv": f"{b['start']['avg_typ_over_v'] * 1e3:.1f} / {b['start']['avg_worst_over_v'] * 1e3:.1f}",
+             "room_mv": f"{room[rail]['hi_mv']:.1f}"}
+            for rail, b in loop["bucks"].items()
+        ],
+        "load_step_bucks": [
+            *({"rail": rail, "reg": b["ref"], "step_a": f"{b['step']['typ_a']:.3f} / {b['step']['max_a']:.3f}",
+               "dev_mv": f"{b['step_resp']['typ_v'] * 1e3:.1f} / {b['step_resp']['worst_v'] * 1e3:.1f}",
+               "check_mv": f"{b['step_resp']['sw_dip_typ_v'] * 1e3:.1f} / {max(b['step_resp']['sw_dip_worst_v'], b['step_resp']['sw_over_worst_v']) * 1e3:.1f} (switching)",
+               "room_mv": f"{min(room[rail]['lo_mv'], room[rail]['hi_mv']):.1f}"}
+              for rail, b in loop["bucks"].items()),
+            *(_ldo_step_line(rail, x) for rail, x in ldo_dyn["ldos"].items() if rail in PA_LDO_RAILS),
+        ],
+        "load_step_ldos": [_ldo_step_line(rail, x) for rail, x in ldo_dyn["ldos"].items() if rail not in PA_LDO_RAILS],
+        "ldo_fits": [
+            {"family": fam, "set": f["name"], "g": f"{f['g']:.2f}", "wi_krad": f"{f['wi'] / 1e3:.1f}",
+             "dip_mv": f"{f['model_dip_v'] * 1e3:.1f}", "t20_us": f"{f['model_t20_s'] * 1e6:.1f}"}
+            for fam, fs in ldo_dyn["fits"].items() for f in fs if f["name"] == "typ"
+        ],
+    }
     rail_table = [
         {
             "rail": rname,
@@ -474,6 +621,7 @@ def build_tables(
             }
             for p in sorted(diss or [], key=lambda p: -p["max_w"])[:14]
         ],
+        **dyn_tables,
     }
 
 

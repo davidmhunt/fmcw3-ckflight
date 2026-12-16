@@ -1,0 +1,94 @@
+* ============================================================================
+* Shared regulator loop and load-step SPICE library (small signal and switching)
+* Location: analysis/_shared/sim/spice/regulators_ac.lib
+* Regime: control-loop dynamics: loop gain (AC), load step and start-up (transient).
+* Consumed by: analysis/power/ (models/buck_loop.py, models/ldo_step.py). Kept apart
+* from regulators_dc.lib so a change here does not make the DC consumers stale.
+* Written for ngspice-44 (B-source ternary syntax; not LTspice syntax).
+*
+* Neither vendor publishes the inner loop: the LMR51420 error amplifier, current
+* sense gain and slope ramp are not in TI SLUSEF6C, and the TI PSpice model is
+* encrypted. The parameters below are fitted to, or bounded by, the datasheet
+* figures by analysis/power/models/buck_loop.py and ldo_step.py, which state each
+* fit and assumption. Units: the current-sense gain is normalised to 1 V/A, so the
+* error-amplifier output node (vc) is the peak-current command in amperes and the
+* error-amplifier transconductance is 1 A/V into an impedance whose values are
+* K0 (DC), KM (mid band, ohm = A/V of gm*R/Ri), and the zero FZ and pole FP.
+* ============================================================================
+
+* ----------------------------------------------------------------------------
+* LMR51420_SS: averaged small-signal peak-current-mode buck (Ridley's model with
+* the sampling gain He(s) = 1 + s/(wn Qz) + s^2/wn^2, wn = pi fsw, Qz = -2/pi).
+* All node voltages are deviations from the operating point (the DC solution is
+* zero). Pins: FB (error-amplifier input, the divider tap), OUT (after the
+* inductor and its resistance), GND.
+* Params: VIN, VO (operating point V), L (H), RDC (inductor plus switch ohm),
+*         FSW (Hz), SE (slope ramp A/s), K0, KM (ohm), FZ, FP (Hz)
+.subckt LMR51420_SS FB OUT GND PARAMS: VIN=12 VO=5 L=33u RDC=0.3 FSW=1.1meg SE=1e6
++ K0=600 KM=25 FZ=7k FP=250k
+.param TS={1/FSW} SN={(VIN-VO)/L} FM={1/((SN+SE)*TS)} KR={TS/(2*L)}
+.param A1={-TS/2} A2={TS*TS/(3.14159265358979*3.14159265358979)}
+* error amplifier: gm = 1 A/V (normalised), output impedance K0 || (KM + 1/sCc) || 1/sCp
+Gea GND vc value={-V(FB)}
+Ro vc GND {K0}
+Rc vc cc {KM}
+Cc cc GND {1/(6.28318530718*KM*FZ)}
+Cp vc GND {1/(6.28318530718*KM*FP)}
+* inductor with its current sense (Vl) and the second derivative of its current (Vd)
+Bsw sw GND V={VIN*FM*(V(vc) - (I(Vl) + A1*V(swl,lx)/L + A2*I(Vd)) + KR*V(OUT))}
+Vl sw swl 0
+L1 swl lx {L}
+Rl lx OUT {RDC}
+Ed d1 GND swl lx {1/L}
+Cd d1 d2 1
+Vd d2 GND 0
+.ends LMR51420_SS
+
+* ----------------------------------------------------------------------------
+* LMR51420_SW: cycle-by-cycle peak-current-mode buck (second method). A clock
+* sets the latch, the comparator resets it when the sensed inductor current plus
+* the slope ramp reaches the error-amplifier output, or when the inductor current
+* reaches the peak current limit ILIM; the half bridge is an ideal source behind
+* RDS. The error-amplifier output is clamped between VCMIN and VCMAX (the sheet's
+* "clamped maximum peak current threshold", Sec. 8.3.6). The reference ramps from
+* 0 to VREF in TSS (soft start).
+* Pins: VIN FB OUT GND. Params as LMR51420_SS plus VREF, TSS, RDS, ILIM, VCMIN,
+* VCMAX and the initial error-amplifier voltage VC0 (A) for runs that start at
+* the operating point.
+.subckt LMR51420_SW VIN FB OUT GND PARAMS: FSW=1.1meg SE=1e6 K0=600 KM=25 FZ=7k FP=250k
++ L=33u RDC=0.18 RDS=0.1 VREF=0.6 TSS=1u VC0=0 ILIM=3.5 VCMIN=-1 VCMAX=4
+.param TS={1/FSW}
+Vclk clk GND PULSE(0 1 0 2n 2n 20n {TS})
+Vramp ramp GND PULSE(0 {SE*TS} 0 {TS-4n} 2n 2n {TS})
+Bq q GND V={(V(clk) > 0.5) ? 1 : (((V(qd) > 0.5) && (V(isn) + V(ramp) < V(vc)) && (V(isn) < ILIM)) ? 1 : 0)}
+Rq q qd 1
+Cq qd GND 2n
+Bh sw GND V={V(VIN)*V(qd)}
+Rs sw sw1 {RDS}
+Vs sw1 sw2 0
+L1 sw2 lx {L}
+Rl lx OUT {RDC}
+Bisn isn GND V={I(Vs)}
+Vref ref GND PULSE(0 {VREF} 0 {TSS} 1u 1 2)
+Gea GND vc value={V(ref) - V(FB)}
+Ro vc GND {K0}
+Rc vc cc {KM}
+Cc cc GND {1/(6.28318530718*KM*FZ)} IC={VC0}
+Cp vc GND {1/(6.28318530718*KM*FP)} IC={VC0}
+Bcl vc GND I={V(vc) > VCMAX ? 100*(V(vc) - VCMAX) : (V(vc) < VCMIN ? 100*(V(vc) - VCMIN) : 0)}
+.ends LMR51420_SW
+
+* ----------------------------------------------------------------------------
+* LDO_PI_SS: closed-loop LDO as an output admittance (small signal, deviations):
+* Y(s) = G (1 + WI/s) / (1 + s/WG) from OUT to GND: a proportional path G (A/V)
+* that sets the first dip, an integral path WI (rad/s) that returns the output to
+* its set point, and a pole WG (rad/s) for the pass-device gate. The output
+* capacitor and load are outside. Pins: OUT GND. Params: G, WI, WG.
+.subckt LDO_PI_SS OUT GND PARAMS: G=10 WI=1e5 WG=1e7
+Ein a1 GND OUT GND 1
+Ra a1 a 1
+Ca a GND {1/WG}
+Gint GND b value={WI*V(a)}
+Cb b GND 1
+Gout OUT GND value={G*(V(a) + V(b))}
+.ends LDO_PI_SS

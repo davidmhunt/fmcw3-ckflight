@@ -29,7 +29,7 @@ excluded:
   - parts: [{class: "C", on_net: 'Net-\(U(17|18|19)-CB\)'}]
     reason: "Bootstrap capacitors C73-C75 (CB to SW of U17-U19): the bootstrap capacitor sets no PWR-03 quantity (on-time, fold-back, ripple and inductor peak do not depend on it); its voltage rating is PWR-08 (step 8); no rail-voltage content."
   - parts: [{class: "C", on_net: 'Net-\(U21-NR\{slash\}SS\)|Net-\(U(22|23|24)-ADJ\)|Net-\(U21-FB\)'}]
-    reason: "Noise-reduction and feed-forward capacitors C95-C97, C99, C309 on the LDO adjust and feedback nets: start-up and stability are PWR-04/PWR-05 (brd-01 steps 5, 6); no DC rail-voltage content."
+    reason: "Noise-reduction and feed-forward capacitors C95-C97, C99, C309 on the LDO adjust and feedback nets: their effect on stability is PWR-05 (brd-01 step 6). The PWR-06 load-step rows take them in through the sheet figure each LDO is fitted to (LD39200 with the 470 nF bypass for U22-U24, TPS7A49 with CNR 10 nF for U21; models/ldo_step.py); no DC rail-voltage content."
   - parts: [{class: "C", sheet: "/power/", value: '(?!DNP$).*', on_net: '/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0'}]
     reason: "Regulator input and output capacitors of the power sheet (C76-C88, C93, C94, C98, C100-C102, C106): derated capacitance and ESR belong to PWR-05 (brd-01 step 6), voltage rating to PWR-08 (step 8); the buck ripple the pin rows use is in models/bucks.py."
   - parts: [{class: "C", sheet: '(?!/power/).*', value: '(?!DNP$).*'}]
@@ -1528,3 +1528,261 @@ rows:
     limit: {data: "sim/survey.json#rows.buck_peak_u19.limit", type: max, kind: "Isat 3.53 A typical, L down 40 % (Coilank APS series sheet p6; no tolerance given)"}
     unit: A
     digits: 3
+
+  # ========================================================================== PWR-04 buck loop and start-up (models/buck_loop.py)
+  - id: buck_pm_u17
+    answers: [PWR-04]
+    what: "Phase margin of the 1V0 buck U17 (L5 33 uH, R32, R33, derated output capacitance) by a behavioural averaged peak-current-mode loop, against a 45 deg reference"
+    kind: part
+    also: {parts: [U17, L5]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_pm_u17.typ"}
+      worst: {data: "sim/survey.json#rows.buck_pm_u17.worst"}
+      corner: {data: "sim/survey.json#rows.buck_pm_u17.corner"}
+    limit: {data: "sim/survey.json#rows.buck_pm_u17.limit", type: min, role: reference, kind: "45 deg, the usual target for a phase margin; TI SLUSEF6C gives no margin and no requirement of this board sets one (P18)"}
+    finding: P18
+    unit: deg
+    digits: 1
+
+  - id: buck_start_u17
+    answers: [PWR-04]
+    what: "Start-up peak of the 1V0 buck U17 over its settled output (cycle-by-cycle switching model with the soft start), against the static room under the recommended maximum of the tightest supply pin on 1V0"
+    kind: part
+    also: {parts: [U17]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_start_u17.typ"}
+      worst: {data: "sim/survey.json#rows.buck_start_u17.worst"}
+      corner: {data: "sim/survey.json#rows.buck_start_u17.corner"}
+    limit: {data: "sim/survey.json#rows.buck_start_u17.limit", type: max, kind: "the recommended maximum of the tightest pin on 1V0 less its static rated-bound voltage (the PWR-01 pin row named in the corner)"}
+    finding: P18
+    unit: mV
+    digits: 2
+
+  - id: buck_pm_u18
+    answers: [PWR-04]
+    what: "Phase margin of the 3V8 buck U18 (L6 33 uH, R34, R35, derated output capacitance) by a behavioural averaged peak-current-mode loop, against a 45 deg reference"
+    kind: part
+    also: {parts: [U18, L6]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_pm_u18.typ"}
+      worst: {data: "sim/survey.json#rows.buck_pm_u18.worst"}
+      corner: {data: "sim/survey.json#rows.buck_pm_u18.corner"}
+    limit: {data: "sim/survey.json#rows.buck_pm_u18.limit", type: min, role: reference, kind: "45 deg, the usual target for a phase margin; TI SLUSEF6C gives no margin and no requirement of this board sets one (P18)"}
+    finding: P18
+    unit: deg
+    digits: 1
+
+  - id: buck_start_u18
+    answers: [PWR-04]
+    what: "Start-up peak of the 3V8 buck U18 over its settled output (cycle-by-cycle switching model with the soft start), against the static room under the recommended maximum of the tightest supply pin on 3V8"
+    kind: part
+    also: {parts: [U18]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_start_u18.typ"}
+      worst: {data: "sim/survey.json#rows.buck_start_u18.worst"}
+      corner: {data: "sim/survey.json#rows.buck_start_u18.corner"}
+    limit: {data: "sim/survey.json#rows.buck_start_u18.limit", type: max, kind: "the recommended maximum of the tightest pin on 3V8 less its static rated-bound voltage (the PWR-01 pin row named in the corner)"}
+    finding: P18
+    unit: mV
+    digits: 2
+
+  - id: buck_pm_u19
+    answers: [PWR-04]
+    what: "Phase margin of the 5V6 buck U19 (L7 33 uH, R36, R37, derated output capacitance) by a behavioural averaged peak-current-mode loop, against a 45 deg reference"
+    kind: part
+    also: {parts: [U19, L7]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_pm_u19.typ"}
+      worst: {data: "sim/survey.json#rows.buck_pm_u19.worst"}
+      corner: {data: "sim/survey.json#rows.buck_pm_u19.corner"}
+    limit: {data: "sim/survey.json#rows.buck_pm_u19.limit", type: min, role: reference, kind: "45 deg, the usual target for a phase margin; TI SLUSEF6C gives no margin and no requirement of this board sets one (P18)"}
+    finding: P18
+    unit: deg
+    digits: 1
+
+  - id: buck_start_u19
+    answers: [PWR-04]
+    what: "Start-up peak of the 5V6 buck U19 over its settled output (cycle-by-cycle switching model with the soft start), against the static room under the recommended maximum of the tightest supply pin on 5V6"
+    kind: part
+    also: {parts: [U19]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.buck_start_u19.typ"}
+      worst: {data: "sim/survey.json#rows.buck_start_u19.worst"}
+      corner: {data: "sim/survey.json#rows.buck_start_u19.corner"}
+    limit: {data: "sim/survey.json#rows.buck_start_u19.limit", type: max, kind: "the recommended maximum of the tightest pin on 5V6 less its static rated-bound voltage (the PWR-01 pin row named in the corner)"}
+    finding: P18
+    unit: mV
+    digits: 2
+
+  # ========================================================================== PWR-06 load step per rail (models/buck_loop.py, models/ldo_step.py)
+  - id: step_1v0
+    answers: [PWR-06]
+    what: "Output deviation of 1V0 (U17) for typical to maximum load of the rail, by the averaged loop and the switching model (the larger of the two), against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/1V0]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_1v0.typ"}
+      worst: {data: "sim/survey.json#rows.step_1v0.worst"}
+      corner: {data: "sim/survey.json#rows.step_1v0.corner"}
+    limit: {data: "sim/survey.json#rows.step_1v0.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 1V0 (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_3v8
+    answers: [PWR-06]
+    what: "Output deviation of 3V8 (U18) for typical to maximum load of the rail, by the averaged loop and the switching model (the larger of the two), against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/3V8]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_3v8.typ"}
+      worst: {data: "sim/survey.json#rows.step_3v8.worst"}
+      corner: {data: "sim/survey.json#rows.step_3v8.corner"}
+    limit: {data: "sim/survey.json#rows.step_3v8.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 3V8 (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_5v6
+    answers: [PWR-06]
+    what: "Output deviation of 5V6 (U19) for the PA enable through U22 (0 to the QPA9501 current), by the averaged loop and the switching model (the larger of the two), against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/power/5V6]}
+    method: behavioural
+    evaluation: models/buck_loop.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_5v6.typ"}
+      worst: {data: "sim/survey.json#rows.step_5v6.worst"}
+      corner: {data: "sim/survey.json#rows.step_5v6.corner"}
+    limit: {data: "sim/survey.json#rows.step_5v6.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 5V6 (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_10v
+    answers: [PWR-06]
+    what: "Output deviation of 10V (U21) for typical to maximum load of the rail, by a behavioural closed loop fitted to the sheet's load transient, against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/10V]}
+    method: behavioural
+    evaluation: models/ldo_step.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_10v.typ"}
+      worst: {data: "sim/survey.json#rows.step_10v.worst"}
+      corner: {data: "sim/survey.json#rows.step_10v.corner"}
+    limit: {data: "sim/survey.json#rows.step_10v.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 10V (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_5v
+    answers: [PWR-06]
+    what: "Output deviation of 5V (U22) for the PA enable (0 to the QPA9501 current in 0.4 us), by a behavioural closed loop fitted to the sheet's load transient, against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/5V]}
+    method: behavioural
+    evaluation: models/ldo_step.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_5v.typ"}
+      worst: {data: "sim/survey.json#rows.step_5v.worst"}
+      corner: {data: "sim/survey.json#rows.step_5v.corner"}
+    limit: {data: "sim/survey.json#rows.step_5v.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 5V (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_1v8
+    answers: [PWR-06]
+    what: "Output deviation of 1V8 (U23) for typical to maximum load of the rail, by a behavioural closed loop fitted to the sheet's load transient, against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/1V8]}
+    method: behavioural
+    evaluation: models/ldo_step.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_1v8.typ"}
+      worst: {data: "sim/survey.json#rows.step_1v8.worst"}
+      corner: {data: "sim/survey.json#rows.step_1v8.corner"}
+    limit: {data: "sim/survey.json#rows.step_1v8.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 1V8 (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_3v3a
+    answers: [PWR-06]
+    what: "Output deviation of 3V3A (U24) for typical to maximum load of the rail, by a behavioural closed loop fitted to the sheet's load transient, against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/3V3A]}
+    method: behavioural
+    evaluation: models/ldo_step.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_3v3a.typ"}
+      worst: {data: "sim/survey.json#rows.step_3v3a.worst"}
+      corner: {data: "sim/survey.json#rows.step_3v3a.corner"}
+    limit: {data: "sim/survey.json#rows.step_3v3a.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 3V3A (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_3v3d
+    answers: [PWR-06]
+    what: "Output deviation of 3V3D (U25) for typical to maximum load of the rail, by a behavioural closed loop fitted to the sheet's load transient, against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/3V3D]}
+    method: behavioural
+    evaluation: models/ldo_step.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_3v3d.typ"}
+      worst: {data: "sim/survey.json#rows.step_3v3d.worst"}
+      corner: {data: "sim/survey.json#rows.step_3v3d.corner"}
+    limit: {data: "sim/survey.json#rows.step_3v3d.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 3V3D (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_3v0
+    answers: [PWR-06]
+    what: "Output deviation of 3V0 (U20) for typical to maximum load of the rail, by a behavioural closed loop fitted to the sheet's load transient, against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/3V0]}
+    method: behavioural
+    evaluation: models/ldo_step.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.step_3v0.worst"}
+      corner: {data: "sim/survey.json#rows.step_3v0.corner"}
+    limit: {data: "sim/survey.json#rows.step_3v0.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on 3V0 (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
+
+  - id: step_adc_3v0
+    answers: [PWR-06]
+    what: "Output deviation of ADC_3V0 (U39) for typical to maximum load of the rail, by a behavioural closed loop fitted to the sheet's load transient, against the least static room at a supply pin on the rail"
+    kind: rail
+    also: {nets: [/fpga/adc/3V0]}
+    method: behavioural
+    evaluation: models/ldo_step.py
+    result:
+      typ: {data: "sim/survey.json#rows.step_adc_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.step_adc_3v0.worst"}
+      corner: {data: "sim/survey.json#rows.step_adc_3v0.corner"}
+    limit: {data: "sim/survey.json#rows.step_adc_3v0.limit", type: max, kind: "the least room between a supply pin's static rated-bound voltage and its recommended minimum or maximum on ADC_3V0 (the PWR-01 pin row named in the corner)"}
+    finding: P19
+    unit: mV
+    digits: 2
