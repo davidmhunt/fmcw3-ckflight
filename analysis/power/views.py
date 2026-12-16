@@ -424,6 +424,179 @@ def _input_tables(inp: dict[str, Any] | None) -> dict[str, list[dict[str, Any]]]
     return {"hotplug": lines, "input_ripple": rip, "hs_fault": hs}
 
 
+GROUP_WORDS = {
+    "12V": "12 V input rail", "1V0": "1V0", "3V8": "3V8", "5V6": "5V6", "10V": "10V", "5V": "5V (and behind FB2, FB4, FB13, R302)",
+    "1V8": "1V8", "3V3A": "3V3A", "3V3D": "3V3D (and behind FB1, FB12, FB14)", "3V0": "3V0 (and behind FB3, FB5-FB8)", "ADC_3V0": "ADC_3V0",
+    "boot": "the bootstrap nets of U17-U19 (CB to SW)", "nr": "the adjust, feedback and noise-reduction pins of U21-U24",
+}
+GROUP_ORDER = ("12V", "1V0", "3V8", "5V6", "10V", "5V", "1V8", "3V3A", "3V3D", "3V0", "ADC_3V0", "boot", "nr")
+RATING_PAGES = "each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row)"
+
+
+def _pct(x: float) -> str:
+    return f"{100.0 * x:.0f} %"
+
+
+def build_rating_rows(rat: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Rows of PWR-08: capacitor voltage per rail group, bead and choke current, resistor and LED power, at the board ambient."""
+    rows: dict[str, dict[str, Any]] = {}
+    amb = rat["amb_c"]
+    for g, grp in rat["caps"].items():
+        b = grp["binding"]
+        rid = f"rate_cap_{g.lower()}"
+        sets = {}
+        for p in grp["parts"]:
+            sets.setdefault((p["rated_v"], p["mpn"]), []).append(p["ref"])
+        rows[rid] = _row(
+            rid, typ=b["v_typ"], worst=b["v_max"], limit=b["rated_v"], ltype="max", unit="V", kind="part", ref=b["ref"], dig=2,
+            corner=(f"{grp['n']} capacitors on {GROUP_WORDS[g]}: the highest stress is {b['ref']} ({b['value']}, {b['mpn']}), {b['v_max']:.2f} V of its {b['rated_v']:g} V "
+                    f"({_pct(b['ratio'])}); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: "
+                    + ", ".join(f"{v:g} V {m} x{len(r)}" for (v, m), r in sorted(sets.items()))),
+            valid=(f"DC at the {amb:.0f} C board ambient; rated voltage from {RATING_PAGES}; no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); "
+                   + ("the bootstrap voltage is bounded by the CB to SW absolute maximum (LMR51420 p4), a figure of the regulator not of the rail; the sheet asks for a 16 V part"
+                      if g == "boot" else
+                      "a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)")),
+            finding=None, group=g)
+    # beads and chokes
+    blm = [x for x in rat["beads"] if x["ref"] not in ("FB11", "FB4")]
+    for rid, items, words, finding in (
+            ("rate_bead_blm", blm, "ferrite beads FB1-FB3, FB5-FB8, FB12-FB14 (BLM18PG181SN1D, 1.5 A at 85 C, Murata p1)", None),
+            ("rate_bead_fb4", [x for x in rat["beads"] if x["ref"] == "FB4"], "FB4, the PA supply bead (BLM18KG221SN1D: its sheet is not on file, the BLM18PG181SN1D rating stands in)", "T3"),
+            ("rate_bead_fb11", [x for x in rat["beads"] if x["ref"] == "FB11"], "FB11, the 12 V input bead (MPZ2012S101AT000, 4 A at 85 C, TDK p1)", None),
+            ("rate_choke_rf", rat["chokes"], "RF bias chokes L1-L4 (LQW15AN9N9J80D 1.4 A for L1 and L3, MLG1005S0N6BT000 1.0 A for L2 and L4)", None)):
+        b = max(items, key=lambda x: x["ratio"])
+        rows[rid] = _row(
+            rid, typ=b["typ_a"], worst=b["max_a"], limit=b["rated_a"], ltype="max", unit="A", kind="part", ref=b["ref"], dig=3,
+            corner=(f"{words}: the most stressed is {b['ref']} on {b['rail']}, {b['max_a']:.3f} A maximum (PWR-02) of {b['rated_a']:g} A ({_pct(b['ratio'])}); "
+                    + "; ".join(f"{x['ref']} {x['max_a']:.3f} A" for x in sorted(items, key=lambda x: -x['ratio'])[:6])),
+            valid=(f"DC current at the maximum PWR-02 load; rating at {amb:.0f} C (the sheets derate above 85 C only); "
+                   + ("the rated current is an assumed stand-in (T3); " if rid == "rate_bead_fb4" else "")
+                   + "a surge through the bead is PWR-07 and PWR-09"),
+            finding=finding, group=rid)
+    # resistors
+    for rid, key, words, finding in (
+            ("rate_res_led", "led", "LED series resistors R24, R25, R27, R109, R111, R301", "T5"),
+            ("rate_res_pull", "pull", "pull-ups held low, bias and mode resistors, and the LNA enable resistors R22, R23", None),
+            ("rate_res_div", "div", "the feedback dividers of every adjustable regulator", None)):
+        items = rat["res"][key]
+        b = max(items, key=lambda x: x["ratio"])
+        rows[rid] = _row(
+            rid, typ=b["typ_w"], worst=b["max_w"], limit=b["rated_w"], ltype="max", unit="W", kind="part", ref=b["ref"], dig=4,
+            corner=(f"{words} ({len(items)} parts, all 0402 1/16 W): the most stressed is {b['ref']} ({b['ohm']:g} ohm), {b['max_w'] * 1e3:.1f} mW of "
+                    f"{b['rated_w'] * 1e3:.1f} mW ({_pct(b['ratio'])}); " + "; ".join(f"{x['ref']} {x['max_w'] * 1e3:.1f} mW" for x in sorted(items, key=lambda x: -x['ratio'])[:6])),
+            valid=(f"PWR-10 power at the maximum current and the highest rail, at {amb:.0f} C where the 0402 keeps its full 62.5 mW (UniOhm p4); typical at the nominal"
+                   + ("; R22 and R23 take the whole supply current of U11 and U16 as a bound (A-VEN), which the sheet does not give" if key == "pull" else "")),
+            finding=finding, group=rid)
+    items = rat["leds"]
+    b = max(items, key=lambda x: x["ratio"])
+    rows["rate_led"] = _row(
+        "rate_led", typ=b["typ_w"], worst=b["max_w"], limit=b["rated_w"], ltype="max", unit="W", kind="part", ref=b["ref"], dig=4,
+        corner=(f"indicator LEDs D1, D2, D3, D5, D6, D7 (KT-0603R): the most stressed is {b['ref']} on {b['rail']}, {b['max_w'] * 1e3:.1f} mW of {b['rated_w'] * 1e3:.0f} mW "
+                f"({_pct(b['ratio'])}), current {b['i_max_a'] * 1e3:.1f} mA of {b['i_rated_a'] * 1e3:.0f} mA; " + "; ".join(f"{x['ref']} {x['max_w'] * 1e3:.1f} mW" for x in sorted(items, key=lambda x: -x['ratio']))),
+        valid=("40 mW is the sheet's value at Ta = 25 C; the sheet gives no derating curve and an operating range to 85 C, so at the board ambient the rating is taken as given "
+               "(a rating that fell to zero at 85 C would leave 10 mW at 70 C); the local temperature is brd-02's"),
+        finding=None, group="rate_led")
+    return rows
+
+
+def build_fault_rows(flt: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Rows of PWR-09: each regulator output overloaded or shorted, against its inductor, its beads and its source."""
+    rows: dict[str, dict[str, Any]] = {}
+    lim = flt["buck_limit"]
+    for rail, b in flt["bucks"].items():
+        u = b["ref"].lower()
+        rows[f"fault_ind_{u}"] = _row(
+            f"fault_ind_{u}", typ=b["peak_typ_a"], worst=b["peak_max_a"], limit=b["isat_a"], ltype="max", unit="A", kind="part", ref=b["inductor"], dig=2,
+            corner=(f"{b['ref']} ({rail}) overloaded or shorted: the high-side peak limit ISC holds the inductor peak at 2.7 / 3.5 / 5.1 A (min / typ / max, p5), "
+                    f"typical and maximum shown; the average output current reaches {lim['min']:.2f} / {lim['typ']:.2f} / {lim['max']:.2f} A (Equation 8), against the "
+                    f"inductor's Irms {b['irms_a']:.2f} A (40 C rise) and the {b['rated_out_a']:g} A rating of the converter; in a dead short the converter holds its valley "
+                    f"limit and enters hiccup (256 cycles, then {b['hiccup_off_s'] * 1e3:.0f} ms off)"),
+            valid=("the inductor's Isat is the sheet's typical value at a 40 % drop of L, with no tolerance (Coilank p6); a peak over it lowers L rather than failing "
+                   "the part at once, and the limit's turn-off delay adds an overshoot not counted here"),
+            finding="P2", group="fault_ind")
+        rows[f"fault_src_{u}"] = _row(
+            f"fault_src_{u}", typ=b["i_in_typ_a"], worst=b["i_in_max_a"], limit=b["i_in_limit_a"], ltype="max", unit="A", kind="part", ref=b["ref"], dig=2,
+            corner=(f"{b['ref']} ({rail}) at its overload limit {lim['typ']:.2f} A typical (12.0 V in) and {lim['max']:.2f} A maximum (11.4 V in) at the rated-bound output voltage: "
+                    f"input current {b['i_in_typ_a']:.2f} / {b['i_in_max_a']:.2f} A with the efficiency at {b['eta_typ'] * 100:.0f} / {b['eta_worst'] * 100:.0f} % (A-ETA); in a dead short the "
+                    f"average input current is {b['short_typ']['i_in_a']:.2f} / {b['short_worst']['i_in_a']:.2f} A (duty {b['short_worst']['duty'] * 100:.1f} % at the valley limit, A-SHORT); "
+                    f"limit: FB11, the 12 V input bead, 4 A at 85 C"),
+            valid=("one buck overloaded at a time; the 12 V adapter's own limit is not on file; the CON2 contact rating is 5 A (PWR-07), so FB11 is the tighter; "
+                   "the sheet's efficiency plots end at 2 A"),
+            finding=None, group="fault_src")
+    for ref, l in flt["ldos"].items():
+        u = ref.lower()
+        sl = l["source_limit"]
+        is_buck = l["source"] != "12V input"
+        limit = sl["min"]
+        lm = l["limit"]
+        given = ", ".join(f"{k} {lm[k] * 1e3:g} mA" if lm[k] < 1 else f"{k} {lm[k]:g} A" for k in ("min", "typ", "max") if lm[k] is not None)
+        flagged = ref in ("U22", "U23", "U24", "U25")
+        rows[f"fault_src_{u}"] = _row(
+            f"fault_src_{u}", typ=l["demand_typ_a"], worst=l["demand_worst_a"], limit=limit, ltype="max", unit="A", kind="part", ref=ref, rail=l["rail"], dig=2,
+            corner=(f"{ref} ({l['rail']}) shorted or overloaded: it holds {lm['name']} ({given}; the stress used is {l['isc_worst_a'] * (1e3 if l['isc_worst_a'] < 1 else 1):g} "
+                    f"{'mA' if l['isc_worst_a'] < 1 else 'A'}); the {l['source']} output then carries the rest of the {l['rail_in']} load (PWR-02) plus that current, "
+                    f"{l['demand_typ_a']:.2f} A typical and {l['demand_worst_a']:.2f} A worst, against "
+                    + (f"{sl['min']:.2f} A guaranteed (Equation 8 at the least limits), {sl['typ']:.2f} A typical and {sl['max']:.2f} A at the most" if is_buck
+                       else "FB11's 4 A")),
+            valid=("the guaranteed figure is the sum of the sheet's minimum limits; above it the converter may still deliver up to its typical and maximum overload current, "
+                   "and when it does not the rail collapses into current limit and hiccup, taking every load on it down" if is_buck
+                   else "the 12 V adapter's limit is not on file") + ("; " + A_ISCMAX_SHORT if not l["isc_max_given"] else ""),
+            finding="P43" if flagged else None, group="fault_src")
+    for rail, bd in flt["beads"].items():
+        names = ", ".join(x["ref"] for x in bd["beads"])
+        rows[f"fault_bead_{rail.lower()}"] = _row(
+            f"fault_bead_{rail.lower()}", typ=bd["isc_typ_a"], worst=bd["isc_worst_a"], limit=bd["rated_a"], ltype="max", unit="A", kind="part", ref=bd["beads"][0]["ref"], rail=rail, dig=2,
+            corner=(f"{bd['reg']} holds its short-circuit current on {rail}; a short beyond one of the beads ({names}) passes all of it through that bead, "
+                    f"{bd['isc_worst_a']:g} A against {bd['rated_a']:g} A (BLM18PG181SN1D, 85 C)"),
+            valid=("a short beyond the bead, one bead at a time; the source limits the current if it cannot supply it (fault_src rows); the bead's heating and the time "
+                   "to open are not on the sheet" + ("; FB4's rating is a stand-in (T3)" if any(x["assumed"] for x in bd["beads"]) else "")
+                   + ("; " + A_ISCMAX_SHORT if not bd["isc_max_given"] else "")),
+            finding="P43" if bd["isc_worst_a"] > bd["rated_a"] else None, group="fault_bead")
+    return rows
+
+
+A_ISCMAX_SHORT = "the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)"
+
+
+def _rating_tables(rat: dict[str, Any] | None, flt: dict[str, Any] | None) -> dict[str, list[dict[str, Any]]]:
+    out: dict[str, list[dict[str, Any]]] = {"rating_caps_a": [], "rating_caps_b": [], "rating_beads": [], "rating_res": [], "fault_bucks": [], "fault_ldos": []}
+    for g in GROUP_ORDER:
+        grp = (rat or {}).get("caps", {}).get(g)
+        if not grp:
+            continue
+        b = grp["binding"]
+        out["rating_caps_a" if g in GROUP_ORDER[:6] else "rating_caps_b"].append({
+            "group": GROUP_WORDS[g], "n": str(grp["n"]), "worst": f"{b['ref']} {b['value']}", "mpn": b["mpn"],
+            "stress": f"{b['v_max']:.2f} / {b['rated_v']:g} V", "ratio": _pct(b["ratio"]),
+            "sheet": f"{b['sheet']} p{b['page']}"})
+    if rat:
+        for x in sorted(rat["beads"], key=lambda x: -x["ratio"]) + sorted(rat["chokes"], key=lambda x: -x["ratio"]):
+            out["rating_beads"].append({"ref": x["ref"], "kind": "bead" if x["ref"].startswith("FB") else "RF choke", "rail": x["rail"],
+                                        "load": f"{x['typ_a']:.3f} / {x['max_a']:.3f} A", "rated": f"{x['rated_a']:g} A", "ratio": _pct(x["ratio"])})
+        for key, words in (("led", "LED resistor"), ("pull", "pull-up, bias or enable"), ("div", "feedback divider")):
+            for x in sorted(rat["res"][key], key=lambda x: -x["ratio"])[:3]:
+                out["rating_res"].append({"ref": x["ref"], "kind": words, "rail": "", "load": f"{x['typ_w'] * 1e3:.1f} / {x['max_w'] * 1e3:.1f} mW",
+                                            "rated": f"{x['rated_w'] * 1e3:.1f} mW", "ratio": _pct(x["ratio"])})
+        for x in sorted(rat["leds"], key=lambda x: -x["ratio"])[:3]:
+            out["rating_res"].append({"ref": x["ref"], "kind": "LED", "rail": x["rail"], "load": f"{x['typ_w'] * 1e3:.1f} / {x['max_w'] * 1e3:.1f} mW",
+                                        "rated": f"{x['rated_w'] * 1e3:.0f} mW", "ratio": _pct(x["ratio"])})
+    if flt:
+        lim = flt["buck_limit"]
+        for rail, b in flt["bucks"].items():
+            out["fault_bucks"].append({
+                "buck": f"{b['ref']} / {b['inductor']} ({rail})", "iout": f"{lim['min']:.2f} / {lim['typ']:.2f} / {lim['max']:.2f}",
+                "peak": f"{b['peak_min_a']:.1f} / {b['peak_typ_a']:.1f} / {b['peak_max_a']:.1f}", "isat": f"{b['isat_a']:.2f} / Irms {b['irms_a']:.2f}",
+                "i_in": f"{b['i_in_typ_a']:.2f} / {b['i_in_max_a']:.2f}", "short": f"{b['short_typ']['i_in_a']:.2f} / {b['short_worst']['i_in_a']:.2f}"})
+        for ref, l in flt["ldos"].items():
+            sl = l["source_limit"]
+            out["fault_ldos"].append({
+                "reg": f"{ref} ({l['rail']})", "isc": f"{l['isc_typ_a']:g} A" if l["isc_typ_a"] >= 1 else f"{l['isc_typ_a'] * 1e3:g} mA",
+                "source": l["source"], "demand": f"{l['demand_typ_a']:.2f} / {l['demand_worst_a']:.2f}",
+                "avail": (f"{sl['min']:.2f} / {sl['typ']:.2f} / {sl['max']:.2f}" if l["source"] != "12V input" else f"{sl['min']:g} (FB11)"),
+                "bead": (f"{flt['beads'][l['rail']]['rated_a']:g} A" if l["rail"] in flt["beads"] else "none")})
+    return out
+
+
 def build_rule9_rows(
     rails: dict[str, dict[str, Any]],
     headroom_list: list[dict[str, Any]],
@@ -437,6 +610,8 @@ def build_rule9_rows(
     ldo_dyn: dict[str, Any] | None = None,
     outcaps: dict[str, Any] | None = None,
     inp: dict[str, Any] | None = None,
+    rat: dict[str, Any] | None = None,
+    flt: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Assemble the unified Rule 9 `rows` mapping keyed by `coverage.yaml` row ID."""
     rows_by_id: dict[str, dict[str, Any]] = {}
@@ -450,6 +625,10 @@ def build_rule9_rows(
         rows_by_id.update(build_cap_rows(outcaps))
     if inp is not None:
         rows_by_id.update(build_input_rows(inp))
+    if rat is not None:
+        rows_by_id.update(build_rating_rows(rat))
+    if flt is not None:
+        rows_by_id.update(build_fault_rows(flt))
 
     for rname, rinfo in rails.items():
         rid = f"rail_{rname.lower()}"
@@ -608,6 +787,8 @@ def build_tables(
     ldo_dyn: dict[str, Any] | None = None,
     outcaps: dict[str, Any] | None = None,
     inp: dict[str, Any] | None = None,
+    rat: dict[str, Any] | None = None,
+    flt: dict[str, Any] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Build compact table views consumed by `cards.yaml`."""
     room = static_headroom(pin_rows)
@@ -647,6 +828,7 @@ def build_tables(
         "load_step_ldos": [_ldo_step_line(rail, x) for rail, x in ldo_dyn["ldos"].items() if rail not in PA_LDO_RAILS],
         **_stability_tables(outcaps),
         **_input_tables(inp),
+        **_rating_tables(rat, flt),
         "ldo_fits": [
             {"family": fam, "set": f["name"], "g": f"{f['g']:.2f}", "wi_krad": f"{f['wi'] / 1e3:.1f}",
              "dip_mv": f"{f['model_dip_v'] * 1e3:.1f}", "t20_us": f"{f['model_t20_s'] * 1e6:.1f}"}

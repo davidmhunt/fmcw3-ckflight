@@ -1828,6 +1828,382 @@ cards:
     next_step: "No DC rail-voltage change required; USB back-power (P28) and flash sequencing are evaluated in brd-03 and brd-09."
     changes: "None required for DC pin voltage on USB, EEPROM, or flash."
 
+  # -------------------------------------------------------------------------- Cards 1p-1r: capacitor voltage on the rails (PWR-08)
+  - id: rating_caps_a
+    short: "Capacitor Voltage 1 (PWR-08)"
+    kind: table
+    title: "Capacitor Voltage on 12 V, 1V0, 3V8, 5V6, 10V and 5V"
+    literal: ["25 V", "16 V", "10 V", "70 °C"]
+    row_next_steps:
+      rate_cap_12v: "None needed for the steady 12 V; the plug-in peak against the same 25 V parts is PWR-07 (P22)."
+      rate_cap_1v0: "None needed."
+      rate_cap_3v8: "None needed."
+      rate_cap_5v6: "None needed."
+      rate_cap_10v: "None needed: the 16 V parts leave about a third of their rating."
+      rate_cap_5v: "None needed."
+    rows:
+      - rate_cap_12v
+      - rate_cap_1v0
+      - rate_cap_3v8
+      - rate_cap_5v6
+      - rate_cap_10v
+      - rate_cap_5v
+    question: >-
+      Is any capacitor on these rails above its rated voltage?
+    visual:
+      type: kicad
+      file: build/fig/sch_power_all.png
+    visual_note: "KiCad power sheet: the input, the three bucks and the linear regulators with their capacitors."
+    equations:
+      - "V_{\\text{stress}} = \\max \\left| V_{\\text{pin 1}} - V_{\\text{pin 2}} \\right| \\le V_{\\text{rated}}, \\qquad \\text{ratio} = V_{\\text{stress}} / V_{\\text{rated}}"
+    model: >-
+      models/ratings.py walks the netlist: every fitted capacitor on a rail, or on a net fed from a rail through a bead or R302, is taken at the rated-bound
+      maximum of that rail (PWR-01) for the worst case and at the nominal for the typical; its other pin is ground. The rated voltage is read per
+      part number from the part's own sheet. Ripple, start-up overshoot and surges (PWR-04, PWR-05, PWR-07) are other evaluations.
+    inputs:
+      - {text: "CL21A106KAYNNNE 10 uF 25 V X5R, description line", sheet: dk-cl21a106kaynnne, page: 1}
+      - {text: "CL32A107MPVNNNE 100 uF 10 V and CL31A476MPHNNNE 47 uF 10 V", sheet: dk-cl32a107mpvnnne, page: 1}
+      - {text: "CL05B104KO5NNNC 100 nF 16 V X7R", sheet: dk-cl05b104ko5nnnc, page: 1}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.rating_caps_a"
+        columns:
+          - {key: group, label: "Rail group"}
+          - {key: n, label: "Capacitors"}
+          - {key: worst, label: "Most stressed"}
+          - {key: mpn, label: "Part number"}
+          - {key: stress, label: "Stress / rated"}
+          - {key: ratio, label: "Share of rating"}
+          - {key: sheet, label: "Rating from"}
+      note: >-
+        The most stressed capacitor on the 10V rail is C21, {data: sim/survey.json#rows.rate_cap_10v.worst:.2f} V on a 16 V part
+        ({data: sim/survey.json#rows.rate_cap_10v.margin_rel_pct:.0f} % margin); the 12 V rail holds
+        {data: sim/survey.json#rows.rate_cap_12v.worst:.1f} V on 25 V parts at the steady maximum. Every group passes at its steady voltage.
+    findings: []
+    next_step: "None: all capacitors on these rails are inside their rated voltage at the steady maximum."
+    changes: "None: evaluated, nothing changed."
+
+  - id: rating_caps_b
+    short: "Capacitor Voltage 2 (PWR-08)"
+    kind: table
+    title: "Capacitor Voltage on 1V8, 3V3A, 3V3D, 3V0, ADC_3V0, Bootstrap"
+    literal: ["10 V", "16 V", "470 nF"]
+    row_next_steps:
+      rate_cap_1v8: "None needed."
+      rate_cap_3v3a: "None needed."
+      rate_cap_3v3d: "None needed: the 470 nF 10 V parts leave about two thirds of their rating."
+      rate_cap_3v0: "None needed."
+      rate_cap_adc_3v0: "None needed."
+      rate_cap_boot: "None needed: the sheet asks for 16 V or more and C73-C75 are 16 V."
+    rows:
+      - rate_cap_1v8
+      - rate_cap_3v3a
+      - rate_cap_3v3d
+      - rate_cap_3v0
+      - rate_cap_adc_3v0
+      - rate_cap_boot
+    question: >-
+      Is any capacitor on these nets above its rated voltage?
+    visual:
+      type: kicad
+      file: build/fig/sch_3v8_loads.png
+    visual_note: "KiCad: the 3V8 loads and the linear regulators that make 1V8, 3V3A, 3V3D, 3V0 and ADC_3V0."
+    equations:
+      - "V_{\\text{stress}} = \\max \\left| V_{\\text{pin 1}} - V_{\\text{pin 2}} \\right| \\le V_{\\text{rated}}, \\qquad V_{\\text{CB-SW}} \\le V_{\\text{CB-SW,max}}"
+    model: >-
+      As the previous card. A capacitor behind FB1, FB3, FB5-FB8, FB12 or FB14 is taken at its rail with no DC drop credited (A-NET). The
+      bootstrap capacitor of each buck holds the voltage between CB and SW, which the regulator keeps inside its absolute maximum; that
+      figure is the stress used, not a rail.
+    inputs:
+      - {text: "CL05A474KP5NNNC 470 nF 10 V X5R", sheet: dk-cl05a474kp5nnnc, page: 1}
+      - {text: "CL10A475KO8NNNC 4.7 uF 16 V X5R", sheet: dk-cl10a475ko8nnnc, page: 1}
+      - {text: "LMR51420 CB to SW absolute maximum 5.5 V, bootstrap capacitor 16 V or higher (section 8.3.5)", sheet: ti-lmr51420-datasheet, page: 4}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.rating_caps_b"
+        columns:
+          - {key: group, label: "Rail group"}
+          - {key: n, label: "Capacitors"}
+          - {key: worst, label: "Most stressed"}
+          - {key: mpn, label: "Part number"}
+          - {key: stress, label: "Stress / rated"}
+          - {key: ratio, label: "Share of rating"}
+          - {key: sheet, label: "Rating from"}
+      note: >-
+        The tightest of these is the 3V3D rail: {data: sim/survey.json#rows.rate_cap_3v3d.worst:.2f} V on a 10 V part ({data: sim/survey.json#rows.rate_cap_3v3d.margin_rel_pct:.0f} % margin).
+        The table also lists the adjust, feedback and noise-reduction pins of the regulators.
+    findings: []
+    next_step: "None: every capacitor on these nets is inside its rated voltage."
+    changes: "None: evaluated, nothing changed."
+
+  - id: rating_beads
+    short: "Beads and Adjust Pins (PWR-08)"
+    kind: table
+    title: "Bead and Choke Current, and the Capacitors on the Adjust, Feedback and Noise-Reduction Pins"
+    literal: ["1.5 A", "4 A", "85 °C", "1.4 A", "1.0 A", "10 V", "70 °C"]
+    row_next_steps:
+      rate_cap_nr: "None needed."
+      rate_bead_blm: "None needed."
+      rate_bead_fb4: "The user fetches the BLM18KG221SN1D sheet or accepts the stand-in rating (T3)."
+      rate_bead_fb11: "None needed for the steady current; the plug-in current is PWR-07 (P31)."
+      rate_choke_rf: "None needed."
+    rows:
+      - rate_cap_nr
+      - rate_bead_blm
+      - rate_bead_fb4
+      - rate_bead_fb11
+      - rate_choke_rf
+    question: >-
+      Does each bead and RF choke stay under its rated current, and the adjust-pin capacitors inside theirs?
+    visual:
+      type: kicad
+      file: build/fig/sch_power_all.png
+    visual_note: "KiCad power sheet: FB11 at the input; the beads FB1-FB8 and FB12-FB14 sit on the sheets of the loads they feed."
+    equations:
+      - "I_{\\text{bead}} = \\sum I_{\\text{load,max}} \\le I_{\\text{rated}}(70\\,^\\circ\\mathrm{C}), \\qquad \\text{ratio} = I_{\\text{bead}} / I_{\\text{rated}}"
+    model: >-
+      models/ratings.py takes the PWR-02 maximum current of the loads behind each bead (the sheet of U33 gives one PHY current, taken through each of FB12 and
+      FB14) and the rated current of its sheet, which the sheets keep to 85 °C, so the 70 °C board ambient is not derated. FB4's sheet is not on file:
+      the BLM18PG181SN1D's 1.5 A stands in, as in PWR-10 (T3). The adjust and feedback pins of U21-U24 hold their capacitor to the output voltage at most.
+    inputs:
+      - {text: "BLM18PG181SN1D rated current 1500 mA at 85 C", sheet: murata-blm18pg181sn1d-datasheet, page: 1}
+      - {text: "MPZ2012S101A rated current 4 A at 85 C", sheet: tdk-mpz2012s101a-datasheet, page: 1}
+      - {text: "LQW15AN9N9J80D rated current 1400 mA", sheet: dk-lqw15an9n9j80d, page: 6}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.rating_beads"
+        columns:
+          - {key: ref, label: "Part"}
+          - {key: kind, label: "Kind"}
+          - {key: rail, label: "Rail"}
+          - {key: load, label: "Typical / maximum load"}
+          - {key: rated, label: "Rated"}
+          - {key: ratio, label: "Share of rating"}
+      note: >-
+        FB4 carries the PA supply, {data: sim/survey.json#rows.rate_bead_fb4.worst:.2f} A at the maximum, half of the stand-in rating; FB11 carries
+        {data: sim/survey.json#rows.rate_bead_fb11.worst:.2f} A of its 4 A. Every other bead and choke is under a fifth of its rating.
+    findings: [T3]
+    next_step: "The user settles FB4's rating (T3); nothing else here."
+    changes: "None: evaluated, nothing changed."
+
+  - id: rating_resistors
+    short: "Resistor and LED Power (PWR-08)"
+    kind: table
+    title: "Resistor and LED Power Against Their Ratings at the 70 °C Board Ambient"
+    literal: ["62.5 mW", "40 mW", "70 °C", "25 °C", "1/16 W", "27 ohm", "48 mA"]
+    row_next_steps:
+      rate_res_led: "The user decides R25 (a larger resistor, a 0603 part or a lower rail for the LED, T5); the fix is not compared here."
+      rate_res_pull: "None needed; a bench measurement of the LNA enable current would remove the bound (A-VEN)."
+      rate_res_div: "None needed."
+      rate_res_r302: "A bench measurement of the PA stage-1 current, or the figure from Qorvo (T6)."
+      rate_led: "None needed; the LED's rating has no curve above 25 °C."
+    rows:
+      - rate_res_led
+      - rate_res_pull
+      - rate_res_div
+      - rate_res_r302
+      - rate_led
+    question: >-
+      Does any resistor or LED on the rails dissipate more than its rating at the 70 °C board ambient?
+    visual:
+      type: kicad
+      file: build/fig/sch_power_all.png
+    visual_note: "KiCad power sheet and the sheets of the LEDs, pull-ups and dividers."
+    equations:
+      - "P = I^2 R = \\frac{V^2}{R} \\le P_{\\text{rated}}(70\\,^\\circ\\mathrm{C}), \\qquad P_{\\text{LED}} = I_F V_F"
+    model: >-
+      The PWR-10 power of each part (typical at the nominal rail and typical current, maximum at the highest rail and the maximum current, the resistor
+      tolerance included) is judged against the rating on the sheet: 1/16 W for every 0402 at up to 70 °C; 40 mW for the KT-0603R at 25 °C, which the sheet
+      does not derate. R22 and R23 take the whole supply current of the LNA as a bound (A-VEN). R302's stage current is not on any sheet, so it carries no number.
+    inputs:
+      - {text: "0402 power rating at 70 C 1/16 W", sheet: dk-0402wgf1001tce, page: 4}
+      - {text: "KT-0603R power dissipation 40 mW, DC forward current 25 mA", sheet: kento-kt-0603-led-datasheet, page: 3}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.rating_res"
+        columns:
+          - {key: ref, label: "Part"}
+          - {key: kind, label: "Kind"}
+          - {key: load, label: "Typical / maximum power"}
+          - {key: rated, label: "Rated"}
+          - {key: ratio, label: "Share of rating"}
+      note: >-
+        R25, the 12 V LED resistor, dissipates {data: sim/survey.json#rows.rate_res_led.worst:.3f} W at the maximum, about twice its rating (T5); the LED
+        itself is at {data: sim/survey.json#rows.rate_led.margin_rel_pct:.0f} % margin. The enable resistors R22 and R23 reach half their rating only because of the supply-current bound.
+    findings: [T5, T6]
+    next_step: "The user decides R25 (T5); R302 needs the stage current (T6)."
+    changes: "None: evaluated, nothing changed."
+
+  # -------------------------------------------------------------------------- Cards 1s-1u: overload or short on each regulator output (PWR-09)
+  - id: fault_buck
+    short: "Buck Overload (PWR-09)"
+    kind: table
+    title: "Bucks U17-U19 Overloaded or Shorted: the Inductor Peak and the 12 V Input Current"
+    literal: ["4 A", "Irms", "256 cycles", "135 ms"]
+    row_next_steps:
+      fault_ind_u17: "The user sizes the inductors L5 to L7 (P2); the fault saturates them at the high-side limit."
+      fault_src_u17: "None needed."
+      fault_ind_u18: "Same decision (P2)."
+      fault_src_u18: "None needed."
+      fault_ind_u19: "Same decision (P2)."
+      fault_src_u19: "None needed."
+    rows:
+      - fault_ind_u17
+      - fault_src_u17
+      - fault_ind_u18
+      - fault_src_u18
+      - fault_ind_u19
+      - fault_src_u19
+    question: >-
+      When a buck's output is overloaded or shorted, what current does its inductor see, and what does it draw from the 12 V input?
+    visual:
+      type: kicad
+      file: build/fig/sch_input_bucks.png
+    visual_note: "KiCad power sheet: the bucks U17-U19, their inductors L5-L7 and the input bead FB11."
+    equations:
+      - "I_{\\text{out,max}} = \\frac{I_{\\text{LS}} + I_{\\text{SC}}}{2}, \\qquad I_{\\text{in}} = \\frac{V_{\\text{out}} I_{\\text{out,max}}}{V_{\\text{in}} \\eta}"
+      - "D = \\frac{I (R_{\\text{LS}} + R_{\\text{DCR}})}{V_{\\text{in}} - I (R_{\\text{HS}} - R_{\\text{LS}})}, \\qquad I_{\\text{in,short}} = D\\, I_{\\text{LS}}"
+    model: >-
+      models/faults.py. The LMR51420 holds the high-side peak limit and the low-side valley limit; Equation 8 gives the largest output current as their mean.
+      The inductor's peak is the high-side limit. The input current divides the output power by an efficiency that is the conduction-only value
+      less three points (A-ETA); in a dead short the converter holds the valley limit and its duty follows from the volt-second balance (A-SHORT), then goes into hiccup.
+    inputs:
+      - {text: "High-side peak current limit, minimum, typical and maximum", sheet: ti-lmr51420-datasheet, page: 5}
+      - {text: "Low-side valley current limit, minimum, typical and maximum", sheet: ti-lmr51420-datasheet, page: 6}
+      - {text: "Overcurrent and short-circuit protection, Equation 8, hiccup", sheet: ti-lmr51420-datasheet, page: 14}
+      - {text: "APS0650M330A saturation current 3.53 A typical, Irms 2.32 A", sheet: coilank-aps-series-datasheet, page: 6}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.fault_bucks"
+        columns:
+          - {key: buck, label: "Buck / inductor"}
+          - {key: iout, label: "Overload output, min / typ / max (A)"}
+          - {key: peak, label: "Inductor peak, min / typ / max (A)"}
+          - {key: isat, label: "Isat / Irms (A)"}
+          - {key: i_in, label: "12 V input, typ / max (A)"}
+          - {key: short, label: "Dead short, input (A)"}
+      note: >-
+        The high-side limit of up to {data: sim/survey.json#rows.fault_ind_u17.worst:.1f} A is above the {data: sim/survey.json#rows.fault_ind_u17.limit:.2f} A
+        saturation current (P2): a fault saturates the inductor, which lowers its inductance rather than failing it. The input current stays under FB11's rating on all three
+        ({data: sim/survey.json#rows.fault_src_u19.worst:.1f} A worst, U19).
+    findings: [P2]
+    next_step: "The user sizes the inductors (P2)."
+    changes: "None: evaluated, nothing changed."
+
+  - id: fault_ldo_a
+    short: "Regulator Short 1 (PWR-09)"
+    kind: table
+    title: "Linear Regulators U20-U23 Shorted: the Current the Source Must Give"
+    literal: ["2.2 A", "4 A", "500 mA"]
+    row_next_steps:
+      fault_src_u20: "None needed."
+      fault_src_u21: "None needed."
+      fault_src_u22: "The user decides whether a short on 5V needs protection or is accepted (P43)."
+      fault_src_u23: "Same decision (P43)."
+    rows:
+      - fault_src_u20
+      - fault_src_u21
+      - fault_src_u22
+      - fault_src_u23
+    question: >-
+      When a linear regulator's output is shorted, can its source supply the current it then draws on top of the other loads?
+    visual:
+      type: kicad
+      file: build/fig/sch_ldos_headroom.png
+    visual_note: "KiCad power sheet: the linear regulators U20-U25 and their sources."
+    equations:
+      - "I_{\\text{demand}} = I_{\\text{rail,max}} - I_{\\text{in,reg}} + I_{\\text{SC}} \\le I_{\\text{source}}, \\qquad I_{\\text{source}} = \\frac{I_{\\text{LS,min}} + I_{\\text{SC,min}}}{2}"
+    model: >-
+      models/faults.py. A shorted LDO holds its short-circuit or current limit, so its source carries the rest of the rail's PWR-02 load plus that current. A buck is
+      guaranteed only up to the mean of its minimum limits (Equation 8); the 12 V input's limit is FB11's rating. The LP5907 and LD39200 sheets give a typical
+      short-circuit current and no maximum (A-ISCMAX).
+    inputs:
+      - {text: "LP5907 short-circuit current limit 250 mA minimum, 500 mA typical", sheet: ti-lp5907-datasheet, page: 5}
+      - {text: "TPS7A49 current limit 220 / 309 / 500 mA", sheet: ti-tps7a49-datasheet, page: 6}
+      - {text: "LD39200 short-circuit current at VOUT = 0 V (typical only)", sheet: st-ld39200-datasheet, page: 7}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.fault_ldos"
+        columns:
+          - {key: reg, label: "Regulator"}
+          - {key: isc, label: "Short-circuit current"}
+          - {key: source, label: "Source"}
+          - {key: demand, label: "Source demand typ / worst (A)"}
+          - {key: avail, label: "Source min / typ / max (A)"}
+          - {key: bead, label: "Least bead rating"}
+      note: >-
+        A shorted U22 asks {data: sim/survey.json#rows.fault_src_u22.worst:.2f} A of U19 and a shorted U23 asks {data: sim/survey.json#rows.fault_src_u23.worst:.2f} A of U18,
+        both over the {data: sim/survey.json#rows.fault_src_u22.limit:.1f} A a buck is guaranteed to give; the source then current-limits and hiccups (P43).
+        U20 and U21 draw little.
+    findings: [P43]
+    next_step: "The user decides whether a short on these rails needs protection (P43)."
+    changes: "None: evaluated, nothing changed."
+
+  - id: fault_ldo_b
+    short: "Regulator Short 2 (PWR-09)"
+    kind: table
+    title: "Linear Regulators U24, U25 and U39 Shorted, and the Beads Between a Short and the Regulator"
+    literal: ["2.2 A", "1.5 A", "500 mA"]
+    row_next_steps:
+      fault_src_u24: "The user decides whether a short on 3V3A needs protection (P43)."
+      fault_src_u25: "Same decision (P43)."
+      fault_src_u39: "None needed."
+      fault_bead_3v0: "None needed."
+      fault_bead_5v: "The user decides whether a short on 5V needs protection or a larger bead (P43)."
+      fault_bead_3v3d: "Same decision (P43)."
+    rows:
+      - fault_src_u24
+      - fault_src_u25
+      - fault_src_u39
+      - fault_bead_3v0
+      - fault_bead_5v
+      - fault_bead_3v3d
+    question: >-
+      Can U18 supply a short on U24 or U25, and does the bead between a regulator and a shorted load carry the short-circuit current?
+    visual:
+      type: kicad
+      file: build/fig/sch_ldos_headroom.png
+    visual_note: "KiCad power sheet: U24, U25 and the beads on 5V, 3V3D and 3V0 (FB1-FB8, FB12-FB14 sit on the sheets of the loads)."
+    equations:
+      - "I_{\\text{bead}} = I_{\\text{SC}} \\le I_{\\text{rated}}, \\qquad I_{\\text{demand}} = I_{\\text{rail,max}} - I_{\\text{in,reg}} + I_{\\text{SC}} \\le I_{\\text{source}}"
+    model: >-
+      As the previous card. A short beyond one bead passes the whole short-circuit current through that bead; the rails of U21, U23, U24 and U39 have no bead
+      between the regulator and its loads. FB4's rating is the stand-in of T3. The bead's heating and the time it takes to open are not on any sheet.
+    inputs:
+      - {text: "BLM18PG181SN1D rated current 1500 mA at 85 C", sheet: murata-blm18pg181sn1d-datasheet, page: 1}
+      - {text: "LD39200 short-circuit current at VOUT = 0 V (typical only)", sheet: st-ld39200-datasheet, page: 7}
+    commands:
+      - "./run uv run python analysis/power/survey.py"
+    result:
+      table:
+        data: "sim/survey.json#tables.fault_ldos"
+        columns:
+          - {key: reg, label: "Regulator"}
+          - {key: isc, label: "Short-circuit current"}
+          - {key: source, label: "Source"}
+          - {key: demand, label: "Source demand typ / worst (A)"}
+          - {key: avail, label: "Source min / typ / max (A)"}
+          - {key: bead, label: "Least bead rating"}
+      note: >-
+        U24 asks {data: sim/survey.json#rows.fault_src_u24.worst:.2f} A of U18, more than even its {data: sim/survey.json#rows.fault_src_u24.limit:.2f} A guaranteed
+        figure allows; the short-circuit current of U22 and U25 is {data: sim/survey.json#rows.fault_bead_5v.worst:.1f} A through a bead rated {data: sim/survey.json#rows.fault_bead_5v.limit:.1f} A (P43).
+        U20 and U39 (LP5907) pass.
+    findings: [P43, T3]
+    next_step: "The user decides whether a short on 5V or 3V3D needs protection (P43)."
+    changes: "None: evaluated, nothing changed."
+
 conclusions:
   - >-
     Breadth screening across all {data: sim/survey.json#summary.total_rows:d} rows ({data: sim/survey.json#summary.total_rails:d}

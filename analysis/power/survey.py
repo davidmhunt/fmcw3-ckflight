@@ -38,7 +38,7 @@ import whatif  # noqa: E402
 from analysis._shared import netlist as NL  # noqa: E402
 from analysis._shared.sim.spice import REGULATORS_DC_LIB  # noqa: E402
 from analysis.power import views  # noqa: E402
-from analysis.power.models import bucks, buck_loop, dissipation, input_rail, ldo_step, ldos, loads, output_caps, spice_tree, supply_pins  # noqa: E402
+from analysis.power.models import bucks, buck_loop, dissipation, faults, input_rail, ldo_step, ldos, loads, output_caps, ratings, spice_tree, supply_pins  # noqa: E402
 from analysis.power.models.common import HEADLINE_CASE  # noqa: E402
 
 CORNERS_PATH = ROOT / "analysis" / "_shared" / "corners.yaml"
@@ -87,8 +87,11 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
     inp = input_rail.evaluate_input(nl, load_res, buck_ops, pin_rows, vin_min_v=vin_min, vin_nom_v=vin_nom, vin_max_v=vin_max,
                                     amb_max_c=amb_max_c, write_files=write_spice_files)
 
+    rat = ratings.evaluate(nl, rails, load_res, diss, amb_c=amb_max_c)
+    flt = faults.evaluate(nl, rails, load_res, buck_ops, vin_min_v=vin_min, vin_nom_v=vin_nom, vin_max_v=vin_max)
+
     rows_by_id = views.build_rule9_rows(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops,
-                                        loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps, inp=inp)
+                                        loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps, inp=inp, rat=rat, flt=flt)
     return {
         "domain": "power",
         "stage": "prototype",
@@ -110,8 +113,10 @@ def compute(nl: NL.Netlist | None = None, *, write_spice_files: bool = False) ->
         "ldo_step": ldo_dyn,
         "output_caps": outcaps,
         "input_12v": inp,
+        "ratings": rat,
+        "faults": flt,
         "tables": views.build_tables(rails, headroom_list, pin_rows, spice_data=spice_data, loadres=load_res, diss=diss, buck_ops=buck_ops,
-                                     loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps, inp=inp),
+                                     loop=loop, ldo_dyn=ldo_dyn, outcaps=outcaps, inp=inp, rat=rat, flt=flt),
         "rows": rows_by_id,
     }
 

@@ -4,8 +4,8 @@ domains:
   stage: prototype
   directive: brd-01
   handover: analysis/_shared/handover/power.yaml
-  rows: 137
-  flagged: 59
+  rows: 174
+  flagged: 69
   placeholder: false
 - name: thermal
   stage: empty

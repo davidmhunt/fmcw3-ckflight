@@ -2,8 +2,9 @@
 # every active IC on a rail, and every supply passive (input connector and bead, feedback dividers,
 # beads, chokes, inductors, capacitors, pull-ups, LEDs) on a rail or on a net a regulator drives.
 # PWR-01 (rail voltage at every supply pin, regulator headroom) is answered by the rail, headroom
-# and supply-pin rows. A passive whose own result belongs to a later evaluation of brd-01 is
-# excluded below with the evaluation named in its reason; that step moves it into a row.
+# and supply-pin rows; the ratings of the passives (PWR-08) and the overload of each regulator
+# (PWR-09) by the rate_* and fault_* rows. Only parts that cannot carry a result are excluded
+# below, each with its reason.
 survey: normal
 kicad: kicad
 
@@ -24,16 +25,6 @@ excluded:
     reason: "Passive RF baluns, attenuators, and SMA connectors have no DC supply pin."
   - parts: [{class: "C|R", value: "DNP"}]
     reason: "Not fitted (value DNP): carries no current and has no voltage to evaluate."
-  - parts: [{class: "C", on_net: 'Net-\(U(17|18|19)-CB\)'}]
-    reason: "Bootstrap capacitors C73-C75 (CB to SW of U17-U19): the bootstrap capacitor sets no PWR-03 quantity (on-time, fold-back, ripple and inductor peak do not depend on it); its voltage rating is PWR-08 (step 8); no rail-voltage content."
-  - parts: [{class: "C", on_net: 'Net-\(U21-NR\{slash\}SS\)|Net-\(U(22|23|24)-ADJ\)|Net-\(U21-FB\)'}]
-    reason: "Noise-reduction and feed-forward capacitors C95-C97, C99, C309 on the LDO adjust and feedback nets: they are not part of the PWR-05 window (it is a window on the ground capacitance and its ESR) and their effect on stability is not modelled. The PWR-06 load-step rows take them in through the sheet figure each LDO is fitted to (LD39200 with the 470 nF bypass for U22-U24, TPS7A49 with CNR 10 nF for U21; models/ldo_step.py); no DC rail-voltage content."
-  - parts: [{class: "C", ref: '(?!(C93|C98|C100|C101|C102|C106)$).*', sheet: "/power/", value: '(?!DNP$).*', on_net: '/1V0|/3V8|/power/5V6|/10V|/5V|/1V8|/3V3A|/3V3D|/3V0'}]
-    reason: "Regulator input capacitors and the buck output capacitors of the power sheet (C76-C88, C94): the buck output capacitance enters the loop of PWR-04 and PWR-06 through models/output_caps.py (derated for bias, tolerance and temperature); the LDO output capacitors C93, C98, C100-C102 and C106 are in the PWR-05 rows; voltage rating is PWR-08 (brd-01 step 8)."
-  - parts: [{class: "C", ref: '(?!(C222|C223|C224|C24|C27|C249)$).*', sheet: '(?!/power/).*', value: '(?!DNP$).*'}]
-    reason: "Local decoupling and filter capacitors at the supply pins of the other sheets (including C49 and C58 behind FB6 and FB8): voltage rating is PWR-08 (brd-01 step 8); those on a regulator's output net with no bead between are summed in the maximum capacitance and the parallel ESR of the PWR-05 rows (the capacitors of U39's own sheet are in its rows)."
-  - parts: [{class: "R", on_net: 'Net-\(U23-(EN|PG)\)'}]
-    reason: "U23 enable and power-good pull-ups R308 and R104 to 3V8: they set the enable and release order of U23, U25 and the supervisors, evaluated in brd-03 (power sequencing); their held-low current is in the 3V8 load sum (PWR-02), their power in the dissipation table (PWR-10); no rail-voltage content."
 
 rows:
   # ========================================================================== 11 Power Rails
@@ -2211,4 +2202,588 @@ rows:
     limit: {data: "sim/survey.json#rows.fault_hs_u19.limit", type: max, kind: "the least absolute maximum of a supply pin on 5V6 (the PWR-01 pin row named in the corner)"}
     finding: P20
     unit: V
+    digits: 2
+
+  # ========================================================================== PWR-08 ratings on the rails (models/ratings.py)
+  - id: rate_cap_12v
+    answers: [PWR-08]
+    what: "Capacitor voltage on the 12 V input rail: the DC across each of 7 capacitors against its rated voltage"
+    kind: part
+    also: {parts: [C60, C61, C62, C64, C70, C71, C89]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_12v.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_12v.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_12v.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_12v.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_1v0
+    answers: [PWR-08]
+    what: "Capacitor voltage on 1V0: the DC across each of 10 capacitors against its rated voltage"
+    kind: part
+    parts: [C76, C78, C181, C183, C184, C186, C187, C189, C191, C250]
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_1v0.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_1v0.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_1v0.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_1v0.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_3v8
+    answers: [PWR-08]
+    what: "Capacitor voltage on 3V8: the DC across each of 8 capacitors against its rated voltage"
+    kind: part
+    parts: [C77, C80, C81, C85, C87, C88, C94, C248]
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_3v8.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_3v8.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_3v8.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_3v8.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_5v6
+    answers: [PWR-08]
+    what: "Capacitor voltage on 5V6: the DC across each of 5 capacitors against its rated voltage"
+    kind: part
+    parts: [C79, C82, C83, C84, C86]
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_5v6.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_5v6.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_5v6.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_5v6.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_10v
+    answers: [PWR-08]
+    what: "Capacitor voltage on 10V: the DC across each of 2 capacitors against its rated voltage"
+    kind: part
+    parts: [C21]
+    also: {parts: [C98]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_10v.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_10v.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_10v.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_10v.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_5v
+    answers: [PWR-08]
+    what: "Capacitor voltage on 5V and the nets behind FB2, FB4, FB13 and R302: the DC across each of 18 capacitors against its rated voltage"
+    kind: part
+    parts: [C6, C7, C108, C115, C116, C117, C118, C119, C120, C121, C122, C123, C162, C301, C302, C303, C304]
+    also: {parts: [C100]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_5v.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_5v.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_5v.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_5v.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_1v8
+    answers: [PWR-08]
+    what: "Capacitor voltage on 1V8: the DC across each of 8 capacitors against its rated voltage"
+    kind: part
+    parts: [C182, C185, C188, C190, C192, C193, C205]
+    also: {parts: [C101]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_1v8.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_1v8.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_1v8.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_1v8.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_3v3a
+    answers: [PWR-08]
+    what: "Capacitor voltage on 3V3A: the DC across each of 7 capacitors against its rated voltage"
+    kind: part
+    parts: [C2, C3, C4, C5, C15, C43]
+    also: {parts: [C102]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_3v3a.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_3v3a.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_3v3a.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_3v3a.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_3v3d
+    answers: [PWR-08]
+    what: "Capacitor voltage on 3V3D and the nets behind FB1, FB12 and FB14: the DC across each of 32 capacitors against its rated voltage"
+    kind: part
+    parts: [C1, C12, C17, C18, C25, C155, C157, C158, C159, C160, C161, C170, C171, C194, C195, C196, C197, C198, C199, C200, C201, C202, C203, C204, C207, C210, C211, C212, C225, C251, C252]
+    also: {parts: [C106]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_3v3d.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_3v3d.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_3v3d.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_3v3d.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_3v0
+    answers: [PWR-08]
+    what: "Capacitor voltage on 3V0 and the nets behind FB3 and FB5-FB8: the DC across each of 11 capacitors against its rated voltage"
+    kind: part
+    parts: [C26, C28, C44, C49, C53, C58, C179, C180, C206, C213]
+    also: {parts: [C93]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_3v0.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_3v0.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_3v0.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_adc_3v0
+    answers: [PWR-08]
+    what: "Capacitor voltage on ADC_3V0: the DC across each of 6 capacitors against its rated voltage"
+    kind: part
+    also: {parts: [C24, C27, C222, C223, C224, C249]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_adc_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_adc_3v0.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_adc_3v0.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_adc_3v0.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_boot
+    answers: [PWR-08]
+    what: "Capacitor voltage on the bootstrap nets of U17-U19: the DC across each of 3 capacitors against its rated voltage"
+    kind: part
+    parts: [C73, C74, C75]
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_boot.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_boot.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_boot.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_boot.limit", type: max, kind: "the bootstrap capacitor's rated voltage against CB to SW, held inside its 5.5 V absolute maximum (LMR51420 p4; the sheet asks for 16 V or more)"}
+    unit: V
+    digits: 2
+
+  - id: rate_cap_nr
+    answers: [PWR-08]
+    what: "Capacitor voltage on the adjust, feedback and noise-reduction pins of U21-U24: the DC across each of 5 capacitors against its rated voltage"
+    kind: part
+    parts: [C95, C96, C97, C99, C309]
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_cap_nr.typ"}
+      worst: {data: "sim/survey.json#rows.rate_cap_nr.worst"}
+      corner: {data: "sim/survey.json#rows.rate_cap_nr.corner"}
+    limit: {data: "sim/survey.json#rows.rate_cap_nr.limit", type: max, kind: "the rated voltage of the most stressed capacitor, from its own datasheet (Samsung CL sheets p1; 0402CG101J500NT p4; Murata GRM p9)"}
+    unit: V
+    digits: 2
+
+  - id: rate_bead_blm
+    answers: [PWR-08]
+    what: "Bead current: ferrite beads FB1-FB3, FB5-FB8 and FB12-FB14 at the maximum load through each, against the rated current"
+    kind: part
+    also: {parts: [FB1, FB2, FB3, FB5, FB6, FB7, FB8, FB12, FB13, FB14]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_bead_blm.typ"}
+      worst: {data: "sim/survey.json#rows.rate_bead_blm.worst"}
+      corner: {data: "sim/survey.json#rows.rate_bead_blm.corner"}
+    limit: {data: "sim/survey.json#rows.rate_bead_blm.limit", type: max, kind: "rated current 1.5 A at 85 C (Murata BLM18PG181SN1D p1; 1.0 A at 125 C)"}
+    unit: A
+    digits: 3
+
+  - id: rate_bead_fb4
+    answers: [PWR-08]
+    what: "Bead current: FB4 (PA supply) at the maximum PA current, against a stand-in rating (its sheet is not on file)"
+    kind: part
+    also: {parts: [FB4]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_bead_fb4.typ"}
+      worst: {data: "sim/survey.json#rows.rate_bead_fb4.worst"}
+      corner: {data: "sim/survey.json#rows.rate_bead_fb4.corner"}
+    limit: {data: "sim/survey.json#rows.rate_bead_fb4.limit", type: max, kind: "stand-in: the BLM18PG181SN1D's 1.5 A at 85 C (Murata p1); the BLM18KG221SN1D sheet is not on file (T3)"}
+    finding: T3
+    unit: A
+    digits: 3
+
+  - id: rate_bead_fb11
+    answers: [PWR-08]
+    what: "Bead current: FB11 (12 V input) at the maximum 12 V current, against its rated current"
+    kind: part
+    also: {parts: [FB11]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_bead_fb11.typ"}
+      worst: {data: "sim/survey.json#rows.rate_bead_fb11.worst"}
+      corner: {data: "sim/survey.json#rows.rate_bead_fb11.corner"}
+    limit: {data: "sim/survey.json#rows.rate_bead_fb11.limit", type: max, kind: "rated current 4 A to 85 C, 2 A at 125 C (TDK MPZ2012S101A p1)"}
+    unit: A
+    digits: 3
+
+  - id: rate_choke_rf
+    answers: [PWR-08]
+    what: "RF choke current: L1-L4 at the maximum supply current of U9, U13, U11 and U16, against the rated current"
+    kind: part
+    also: {parts: [L1, L2, L3, L4]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_choke_rf.typ"}
+      worst: {data: "sim/survey.json#rows.rate_choke_rf.worst"}
+      corner: {data: "sim/survey.json#rows.rate_choke_rf.corner"}
+    limit: {data: "sim/survey.json#rows.rate_choke_rf.limit", type: max, kind: "rated current of the most stressed choke: 1.4 A LQW15AN9N9J80D (Murata p6), 1.0 A MLG1005S0N6BT000 (TDK p2)"}
+    unit: A
+    digits: 3
+
+  - id: rate_res_led
+    answers: [PWR-08]
+    what: "Resistor power: the six LED series resistors (R25 on 12 V is the largest) against the 0402 rating"
+    kind: part
+    also: {parts: [R24, R111, R25, R27]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_res_led.typ"}
+      worst: {data: "sim/survey.json#rows.rate_res_led.worst"}
+      corner: {data: "sim/survey.json#rows.rate_res_led.corner"}
+    limit: {data: "sim/survey.json#rows.rate_res_led.limit", type: max, kind: "power rating of the 0402 at 70 C, 1/16 W = 62.5 mW (UniOhm 0402WGF sheet p4)"}
+    finding: T5
+    unit: W
+    digits: 4
+
+  - id: rate_res_pull
+    answers: [PWR-08]
+    what: "Resistor power: the pull-ups held low, the bias and mode resistors and the LNA enable resistors R22 and R23 against the 0402 rating"
+    kind: part
+    parts: [R104, R308]
+    also: {parts: [R14, R112, R117, R118, R72, R73, R91, R49, R22, R23]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_res_pull.typ"}
+      worst: {data: "sim/survey.json#rows.rate_res_pull.worst"}
+      corner: {data: "sim/survey.json#rows.rate_res_pull.corner"}
+    limit: {data: "sim/survey.json#rows.rate_res_pull.limit", type: max, kind: "power rating of the 0402 at 70 C, 1/16 W = 62.5 mW (UniOhm 0402WGF sheet p4)"}
+    unit: W
+    digits: 4
+
+  - id: rate_res_div
+    answers: [PWR-08]
+    what: "Resistor power: the feedback dividers of the adjustable regulators against the 0402 rating"
+    kind: part
+    also: {parts: [R32, R33, R34, R35, R36, R37, R306, R307, R43, R44, R45, R46, R47, R48]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_res_div.typ"}
+      worst: {data: "sim/survey.json#rows.rate_res_div.worst"}
+      corner: {data: "sim/survey.json#rows.rate_res_div.corner"}
+    limit: {data: "sim/survey.json#rows.rate_res_div.limit", type: max, kind: "power rating of the 0402 at 70 C, 1/16 W = 62.5 mW (UniOhm 0402WGF sheet p4)"}
+    unit: W
+    digits: 4
+
+  - id: rate_res_r302
+    answers: [PWR-08]
+    what: "Resistor power: R302 (27 ohm, the PA VCC1 to VCC2 feed) against its 0402 rating"
+    kind: part
+    also: {parts: [R302]}
+    method: not evaluated
+    reason: "R302 carries the QPA9501 stage-1 current, which its sheet gives only inside the 450 to 650 mA total; the 62.5 mW rating is reached at 48 mA through 27 ohm, so no pass or fail can be stated without the stage current (a bench measurement or Qorvo)"
+    finding: T6
+
+  - id: rate_led
+    answers: [PWR-08]
+    what: "LED power: the six indicator LEDs (D3 on 12 V is the largest) against the KT-0603R power dissipation"
+    kind: part
+    also: {parts: [D1, D2, D3, D7]}
+    method: calculated
+    evaluation: models/ratings.py
+    result:
+      typ: {data: "sim/survey.json#rows.rate_led.typ"}
+      worst: {data: "sim/survey.json#rows.rate_led.worst"}
+      corner: {data: "sim/survey.json#rows.rate_led.corner"}
+    limit: {data: "sim/survey.json#rows.rate_led.limit", type: max, kind: "power dissipation 40 mW at Ta = 25 C, DC forward current 25 mA (Kento KT-0603R sheet p3; no derating curve)"}
+    unit: W
+    digits: 4
+
+  # ========================================================================== PWR-09 overload or short on each regulator output (models/faults.py)
+  - id: fault_ind_u17
+    answers: [PWR-09]
+    what: "U17 (1V0) overloaded or shorted: peak current of inductor L5 at the high-side current limit against its saturation current"
+    kind: part
+    also: {parts: [L5]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_ind_u17.typ"}
+      worst: {data: "sim/survey.json#rows.fault_ind_u17.worst"}
+      corner: {data: "sim/survey.json#rows.fault_ind_u17.corner"}
+    limit: {data: "sim/survey.json#rows.fault_ind_u17.limit", type: max, kind: "Isat 3.53 A typical, L down 40 % (Coilank APS series sheet p6; no tolerance given)"}
+    finding: P2
+    unit: A
+    digits: 2
+
+  - id: fault_src_u17
+    answers: [PWR-09]
+    what: "U17 (1V0) at its overload limit: the 12 V input current against FB11, the 12 V input bead"
+    kind: part
+    also: {parts: [U17]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u17.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u17.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u17.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u17.limit", type: max, kind: "rated current 4 A to 85 C of FB11 (TDK MPZ2012S101A p1); CON2's contact is 5 A (CUI PJ-102AH p1)"}
+    unit: A
+    digits: 2
+
+  - id: fault_ind_u18
+    answers: [PWR-09]
+    what: "U18 (3V8) overloaded or shorted: peak current of inductor L6 at the high-side current limit against its saturation current"
+    kind: part
+    also: {parts: [L6]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_ind_u18.typ"}
+      worst: {data: "sim/survey.json#rows.fault_ind_u18.worst"}
+      corner: {data: "sim/survey.json#rows.fault_ind_u18.corner"}
+    limit: {data: "sim/survey.json#rows.fault_ind_u18.limit", type: max, kind: "Isat 3.53 A typical, L down 40 % (Coilank APS series sheet p6; no tolerance given)"}
+    finding: P2
+    unit: A
+    digits: 2
+
+  - id: fault_src_u18
+    answers: [PWR-09]
+    what: "U18 (3V8) at its overload limit: the 12 V input current against FB11, the 12 V input bead"
+    kind: part
+    also: {parts: [U18]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u18.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u18.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u18.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u18.limit", type: max, kind: "rated current 4 A to 85 C of FB11 (TDK MPZ2012S101A p1); CON2's contact is 5 A (CUI PJ-102AH p1)"}
+    unit: A
+    digits: 2
+
+  - id: fault_ind_u19
+    answers: [PWR-09]
+    what: "U19 (5V6) overloaded or shorted: peak current of inductor L7 at the high-side current limit against its saturation current"
+    kind: part
+    also: {parts: [L7]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_ind_u19.typ"}
+      worst: {data: "sim/survey.json#rows.fault_ind_u19.worst"}
+      corner: {data: "sim/survey.json#rows.fault_ind_u19.corner"}
+    limit: {data: "sim/survey.json#rows.fault_ind_u19.limit", type: max, kind: "Isat 3.53 A typical, L down 40 % (Coilank APS series sheet p6; no tolerance given)"}
+    finding: P2
+    unit: A
+    digits: 2
+
+  - id: fault_src_u19
+    answers: [PWR-09]
+    what: "U19 (5V6) at its overload limit: the 12 V input current against FB11, the 12 V input bead"
+    kind: part
+    also: {parts: [U19]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u19.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u19.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u19.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u19.limit", type: max, kind: "rated current 4 A to 85 C of FB11 (TDK MPZ2012S101A p1); CON2's contact is 5 A (CUI PJ-102AH p1)"}
+    unit: A
+    digits: 2
+
+  - id: fault_src_u20
+    answers: [PWR-09]
+    what: "U20 (3V0) shorted or overloaded: the current its source U18 must give, the rest of the load plus the regulator's limit, against what the source guarantees"
+    kind: part
+    also: {parts: [U20]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u20.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u20.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u20.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u20.limit", type: max, kind: "the source buck's guaranteed overload output current, (ILS min + ISC min) / 2 of Equation 8 (LMR51420 p5, p6, p14)"}
+    unit: A
+    digits: 2
+
+  - id: fault_src_u21
+    answers: [PWR-09]
+    what: "U21 (10V) shorted or overloaded: the current its source 12V input must give, the rest of the load plus the regulator's limit, against what the source guarantees"
+    kind: part
+    also: {parts: [U21]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u21.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u21.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u21.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u21.limit", type: max, kind: "rated current 4 A to 85 C of FB11 (TDK MPZ2012S101A p1)"}
+    unit: A
+    digits: 2
+
+  - id: fault_src_u22
+    answers: [PWR-09]
+    what: "U22 (5V) shorted or overloaded: the current its source U19 must give, the rest of the load plus the regulator's limit, against what the source guarantees"
+    kind: part
+    also: {parts: [U22]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u22.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u22.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u22.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u22.limit", type: max, kind: "the source buck's guaranteed overload output current, (ILS min + ISC min) / 2 of Equation 8 (LMR51420 p5, p6, p14)"}
+    finding: P43
+    unit: A
+    digits: 2
+
+  - id: fault_src_u23
+    answers: [PWR-09]
+    what: "U23 (1V8) shorted or overloaded: the current its source U18 must give, the rest of the load plus the regulator's limit, against what the source guarantees"
+    kind: part
+    also: {parts: [U23]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u23.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u23.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u23.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u23.limit", type: max, kind: "the source buck's guaranteed overload output current, (ILS min + ISC min) / 2 of Equation 8 (LMR51420 p5, p6, p14)"}
+    finding: P43
+    unit: A
+    digits: 2
+
+  - id: fault_src_u24
+    answers: [PWR-09]
+    what: "U24 (3V3A) shorted or overloaded: the current its source U18 must give, the rest of the load plus the regulator's limit, against what the source guarantees"
+    kind: part
+    also: {parts: [U24]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u24.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u24.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u24.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u24.limit", type: max, kind: "the source buck's guaranteed overload output current, (ILS min + ISC min) / 2 of Equation 8 (LMR51420 p5, p6, p14)"}
+    finding: P43
+    unit: A
+    digits: 2
+
+  - id: fault_src_u25
+    answers: [PWR-09]
+    what: "U25 (3V3D) shorted or overloaded: the current its source U18 must give, the rest of the load plus the regulator's limit, against what the source guarantees"
+    kind: part
+    also: {parts: [U25]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u25.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u25.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u25.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u25.limit", type: max, kind: "the source buck's guaranteed overload output current, (ILS min + ISC min) / 2 of Equation 8 (LMR51420 p5, p6, p14)"}
+    finding: P43
+    unit: A
+    digits: 2
+
+  - id: fault_src_u39
+    answers: [PWR-09]
+    what: "U39 (ADC_3V0) shorted or overloaded: the current its source U18 must give, the rest of the load plus the regulator's limit, against what the source guarantees"
+    kind: part
+    also: {parts: [U39]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_src_u39.typ"}
+      worst: {data: "sim/survey.json#rows.fault_src_u39.worst"}
+      corner: {data: "sim/survey.json#rows.fault_src_u39.corner"}
+    limit: {data: "sim/survey.json#rows.fault_src_u39.limit", type: max, kind: "the source buck's guaranteed overload output current, (ILS min + ISC min) / 2 of Equation 8 (LMR51420 p5, p6, p14)"}
+    unit: A
+    digits: 2
+
+  - id: fault_bead_3v0
+    answers: [PWR-09]
+    what: "U20 (3V0) shorted beyond a bead: the short-circuit current through one of FB3, FB5, FB6, FB7, FB8 against the bead's rated current"
+    kind: part
+    also: {parts: [FB3, FB5, FB6, FB7, FB8]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_bead_3v0.typ"}
+      worst: {data: "sim/survey.json#rows.fault_bead_3v0.worst"}
+      corner: {data: "sim/survey.json#rows.fault_bead_3v0.corner"}
+    limit: {data: "sim/survey.json#rows.fault_bead_3v0.limit", type: max, kind: "rated current 1.5 A at 85 C (Murata BLM18PG181SN1D p1); FB4's rating is a stand-in (T3)"}
+    unit: A
+    digits: 2
+
+  - id: fault_bead_5v
+    answers: [PWR-09]
+    what: "U22 (5V) shorted beyond a bead: the short-circuit current through one of FB2, FB4, FB13 against the bead's rated current"
+    kind: part
+    also: {parts: [FB2, FB4, FB13]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_bead_5v.typ"}
+      worst: {data: "sim/survey.json#rows.fault_bead_5v.worst"}
+      corner: {data: "sim/survey.json#rows.fault_bead_5v.corner"}
+    limit: {data: "sim/survey.json#rows.fault_bead_5v.limit", type: max, kind: "rated current 1.5 A at 85 C (Murata BLM18PG181SN1D p1); FB4's rating is a stand-in (T3)"}
+    finding: P43
+    unit: A
+    digits: 2
+
+  - id: fault_bead_3v3d
+    answers: [PWR-09]
+    what: "U25 (3V3D) shorted beyond a bead: the short-circuit current through one of FB1, FB12, FB14 against the bead's rated current"
+    kind: part
+    also: {parts: [FB1, FB12, FB14]}
+    method: calculated
+    evaluation: models/faults.py
+    result:
+      typ: {data: "sim/survey.json#rows.fault_bead_3v3d.typ"}
+      worst: {data: "sim/survey.json#rows.fault_bead_3v3d.worst"}
+      corner: {data: "sim/survey.json#rows.fault_bead_3v3d.corner"}
+    limit: {data: "sim/survey.json#rows.fault_bead_3v3d.limit", type: max, kind: "rated current 1.5 A at 85 C (Murata BLM18PG181SN1D p1); FB4's rating is a stand-in (T3)"}
+    finding: P43
+    unit: A
     digits: 2

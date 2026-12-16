@@ -27,7 +27,7 @@ Consumes: nothing. Requirements: REQ-06, REQ-04. Creates: nothing.
 | PWR-06 | Load-step response per rail, PA enable included | behavioural SPICE | simulation | P19 |
 | PWR-07 | 12 V input: steady range, hot plug, plug-in current, reverse polarity, capacitor ripple current | compact SPICE, datasheet limits | simulation | P4†, P20, P21, P22†, P31 |
 | PWR-08 | Ratings on the rails: capacitor voltage, bead current, resistor and LED power | stress against rating | calculation | T5 |
-| PWR-09 | Overload or short on each regulator output | current limit against inductor, bead and source | calculation | - |
+| PWR-09 | Overload or short on each regulator output | current limit against inductor, bead and source | calculation | P43 |
 | PWR-10 | Dissipation per part, published for `thermal` | from rows 1 to 3 | calculation | - |
 
 † A finding `PLAN.md` names as mandatory depth: it is screened here, stays flagged and cannot be closed in this step.

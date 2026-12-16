@@ -89,7 +89,7 @@ evaluations:
     what: "Overload or short on each regulator output"
     how: "current limit against inductor, bead and source"
     method: calculation
-    findings: []
+    findings: [P43]
   - id: PWR-10
     domain: power
     directive: brd-01

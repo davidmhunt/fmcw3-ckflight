@@ -10,7 +10,7 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 
 | Domain | Directive | Evaluations | Planned | Done | Flagged | Not evaluated |
 |---|---|---|---|---|---|---|
-| `power` | brd-01 | 10 | 2 | 0 | 8 | 0 |
+| `power` | brd-01 | 10 | 0 | 0 | 10 | 0 |
 | `layout` | brd-07 | 9 | 9 | 0 | 0 | 0 |
 | `thermal` | brd-02 | 3 | 3 | 0 | 0 | 0 |
 | `clocks` | brd-08 | 9 | 9 | 0 | 0 | 0 |
@@ -22,7 +22,7 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 78 | 0 | 8 | 0 |
+| All | | 86 | 76 | 0 | 10 | 0 |
 
 ## power (brd-01)
 
@@ -35,8 +35,8 @@ evaluated beside other rows), `not evaluated` (answered only by `not evaluated` 
 | PWR-05 | Regulator output capacitance and stability, U20-U25 and U39 | brd-01 | P6, P11, P36† | flagged |
 | PWR-06 | Load-step response per rail, PA enable included | brd-01 | P19 | flagged |
 | PWR-07 | 12 V input: steady range, hot plug, plug-in current, reverse polarity, capacitor ripple current | brd-01 | P4†, P20, P21, P22†, P31 | flagged |
-| PWR-08 | Ratings on the rails: capacitor voltage, bead current, resistor and LED power | brd-01 | T5 | planned |
-| PWR-09 | Overload or short on each regulator output | brd-01 | - | planned |
+| PWR-08 | Ratings on the rails: capacitor voltage, bead current, resistor and LED power | brd-01 | T5 | flagged |
+| PWR-09 | Overload or short on each regulator output | brd-01 | P43 | flagged |
 | PWR-10 | Dissipation per part, published for `thermal` | brd-01 | - | flagged |
 
 ## layout (brd-07)

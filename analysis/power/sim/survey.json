@@ -25,12 +25,12 @@
     "total_rails": 11,
     "total_headroom_rows": 7,
     "total_pin_rows": 39,
-    "total_rows": 137,
+    "total_rows": 174,
     "pin_gaps": 5,
     "pin_marginal": 8,
     "headroom_gaps": 3,
     "headroom_marginal": 3,
-    "flagged_rows": 59,
+    "flagged_rows": 69,
     "placeholder_rows": 0
   },
   "rails": {
@@ -13034,6 +13034,3202 @@
       "sim/ripple_12v.cir"
     ]
   },
+  "ratings": {
+    "amb_c": 70.0,
+    "caps": {
+      "3V3D": {
+        "group": "3V3D",
+        "parts": [
+          {
+            "ref": "C1",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U6-VDD)"
+            ]
+          },
+          {
+            "ref": "C12",
+            "mpn": "CL10A105KB8NNNC",
+            "value": "1u",
+            "rated_v": 50.0,
+            "sheet": "dk-cl10a105kb8nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.06732,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U6-VDD)"
+            ]
+          },
+          {
+            "ref": "C17",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U6-VDD)"
+            ]
+          },
+          {
+            "ref": "C18",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C25",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C106",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.13464,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C155",
+            "mpn": "CL10A475KO8NNNC",
+            "value": "4.7u",
+            "rated_v": 16.0,
+            "sheet": "dk-cl10a475ko8nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U33-VPHY)"
+            ]
+          },
+          {
+            "ref": "C157",
+            "mpn": "CL10A475KO8NNNC",
+            "value": "4.7u",
+            "rated_v": 16.0,
+            "sheet": "dk-cl10a475ko8nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U33-VPLL)"
+            ]
+          },
+          {
+            "ref": "C158",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C159",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C160",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C161",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C170",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C171",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C194",
+            "mpn": "CL10A475KO8NNNC",
+            "value": "4.7u",
+            "rated_v": 16.0,
+            "sheet": "dk-cl10a475ko8nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C195",
+            "mpn": "CL10A475KO8NNNC",
+            "value": "4.7u",
+            "rated_v": 16.0,
+            "sheet": "dk-cl10a475ko8nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C196",
+            "mpn": "CL31A476MPHNNNE",
+            "value": "47u",
+            "rated_v": 10.0,
+            "sheet": "dk-cl31a476mphnnne",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C197",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C198",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C199",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C200",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C201",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C202",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C203",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C204",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C207",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C210",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C211",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U33-VPHY)"
+            ]
+          },
+          {
+            "ref": "C212",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U33-VPLL)"
+            ]
+          },
+          {
+            "ref": "C225",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C251",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.3366,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C252",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.3,
+            "v_max": 3.366,
+            "ratio": 0.210375,
+            "basis": "rail",
+            "nets": [
+              "/3V3D",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C170",
+          "mpn": "CL05A474KP5NNNC",
+          "value": "470n",
+          "rated_v": 10.0,
+          "sheet": "dk-cl05a474kp5nnnc",
+          "page": 1,
+          "v_typ": 3.3,
+          "v_max": 3.366,
+          "ratio": 0.3366,
+          "basis": "rail",
+          "nets": [
+            "/3V3D",
+            "GND"
+          ]
+        },
+        "n": 32,
+        "least_rated_v": 10.0
+      },
+      "3V3A": {
+        "group": "3V3A",
+        "parts": [
+          {
+            "ref": "C2",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.333333,
+            "v_max": 3.537965,
+            "ratio": 0.2211228125,
+            "basis": "rail",
+            "nets": [
+              "/3V3A",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C3",
+            "mpn": "CL05C100JB5NNNC",
+            "value": "10p",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05c100jb5nnnc",
+            "page": 1,
+            "v_typ": 3.333333,
+            "v_max": 3.537965,
+            "ratio": 0.0707593,
+            "basis": "rail",
+            "nets": [
+              "/3V3A",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C4",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.333333,
+            "v_max": 3.537965,
+            "ratio": 0.2211228125,
+            "basis": "rail",
+            "nets": [
+              "/3V3A",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C5",
+            "mpn": "CL05C100JB5NNNC",
+            "value": "10p",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05c100jb5nnnc",
+            "page": 1,
+            "v_typ": 3.333333,
+            "v_max": 3.537965,
+            "ratio": 0.0707593,
+            "basis": "rail",
+            "nets": [
+              "/3V3A",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C15",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.333333,
+            "v_max": 3.537965,
+            "ratio": 0.2211228125,
+            "basis": "rail",
+            "nets": [
+              "/3V3A",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C43",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.333333,
+            "v_max": 3.537965,
+            "ratio": 0.2211228125,
+            "basis": "rail",
+            "nets": [
+              "/3V3A",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C102",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.333333,
+            "v_max": 3.537965,
+            "ratio": 0.1415186,
+            "basis": "rail",
+            "nets": [
+              "/3V3A",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C2",
+          "mpn": "CL05B104KO5NNNC",
+          "value": "100n",
+          "rated_v": 16.0,
+          "sheet": "dk-cl05b104ko5nnnc",
+          "page": 1,
+          "v_typ": 3.333333,
+          "v_max": 3.537965,
+          "ratio": 0.2211228125,
+          "basis": "rail",
+          "nets": [
+            "/3V3A",
+            "GND"
+          ]
+        },
+        "n": 7,
+        "least_rated_v": 16.0
+      },
+      "5V": {
+        "group": "5V",
+        "parts": [
+          {
+            "ref": "C6",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U1-VP)"
+            ]
+          },
+          {
+            "ref": "C7",
+            "mpn": "CL05C100JB5NNNC",
+            "value": "10p",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05c100jb5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.10635846,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U1-VP)"
+            ]
+          },
+          {
+            "ref": "C100",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.21271692,
+            "basis": "rail",
+            "nets": [
+              "/5V",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C108",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C115",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C116",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C117",
+            "mpn": "0402CG101J500NT",
+            "value": "100p",
+            "rated_v": 50.0,
+            "sheet": "dk-0402cg101j500nt",
+            "page": 4,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.10635846,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C118",
+            "mpn": "0402CG101J500NT",
+            "value": "100p",
+            "rated_v": 50.0,
+            "sheet": "dk-0402cg101j500nt",
+            "page": 4,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.10635846,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C119",
+            "mpn": "0402CG101J500NT",
+            "value": "100p",
+            "rated_v": 50.0,
+            "sheet": "dk-0402cg101j500nt",
+            "page": 4,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.10635846,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C120",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C121",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C122",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C123",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C162",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.21271692,
+            "basis": "rail",
+            "nets": [
+              "/mixer/5VF",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C301",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U14-VCC1)"
+            ]
+          },
+          {
+            "ref": "C302",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.3323701875,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U14-VCC2)"
+            ]
+          },
+          {
+            "ref": "C303",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.21271692,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U14-VCC2)"
+            ]
+          },
+          {
+            "ref": "C304",
+            "mpn": "GRM1555C1H221JA01D",
+            "value": "220p",
+            "rated_v": 50.0,
+            "sheet": "dk-grm1555c1h221ja01d",
+            "page": 9,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.10635846,
+            "basis": "rail",
+            "nets": [
+              "Net-(C304-Pad1)",
+              "Net-(U14-VCC2)"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C6",
+          "mpn": "CL05B104KO5NNNC",
+          "value": "100n",
+          "rated_v": 16.0,
+          "sheet": "dk-cl05b104ko5nnnc",
+          "page": 1,
+          "v_typ": 5.0,
+          "v_max": 5.317923,
+          "ratio": 0.3323701875,
+          "basis": "rail",
+          "nets": [
+            "GND",
+            "Net-(U1-VP)"
+          ]
+        },
+        "n": 18,
+        "least_rated_v": 16.0
+      },
+      "10V": {
+        "group": "10V",
+        "parts": [
+          {
+            "ref": "C21",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 10.07295,
+            "v_max": 10.768513,
+            "ratio": 0.6730320625,
+            "basis": "rail",
+            "nets": [
+              "/10V",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C98",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 10.07295,
+            "v_max": 10.768513,
+            "ratio": 0.43074052,
+            "basis": "rail",
+            "nets": [
+              "/10V",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C21",
+          "mpn": "CL05B104KO5NNNC",
+          "value": "100n",
+          "rated_v": 16.0,
+          "sheet": "dk-cl05b104ko5nnnc",
+          "page": 1,
+          "v_typ": 10.07295,
+          "v_max": 10.768513,
+          "ratio": 0.6730320625,
+          "basis": "rail",
+          "nets": [
+            "/10V",
+            "GND"
+          ]
+        },
+        "n": 2,
+        "least_rated_v": 16.0
+      },
+      "ADC_3V0": {
+        "group": "ADC_3V0",
+        "parts": [
+          {
+            "ref": "C24",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.19125,
+            "basis": "rail",
+            "nets": [
+              "/fpga/adc/3V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C27",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.19125,
+            "basis": "rail",
+            "nets": [
+              "/fpga/adc/3V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C222",
+            "mpn": "CL10A105KB8NNNC",
+            "value": "1u",
+            "rated_v": 50.0,
+            "sheet": "dk-cl10a105kb8nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "/fpga/adc/3V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C223",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.19125,
+            "basis": "rail",
+            "nets": [
+              "/fpga/adc/3V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C224",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.19125,
+            "basis": "rail",
+            "nets": [
+              "/fpga/adc/3V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C249",
+            "mpn": "CL10A105KB8NNNC",
+            "value": "1u",
+            "rated_v": 50.0,
+            "sheet": "dk-cl10a105kb8nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "/fpga/adc/3V0",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C24",
+          "mpn": "CL05B104KO5NNNC",
+          "value": "100n",
+          "rated_v": 16.0,
+          "sheet": "dk-cl05b104ko5nnnc",
+          "page": 1,
+          "v_typ": 3.0,
+          "v_max": 3.06,
+          "ratio": 0.19125,
+          "basis": "rail",
+          "nets": [
+            "/fpga/adc/3V0",
+            "GND"
+          ]
+        },
+        "n": 6,
+        "least_rated_v": 16.0
+      },
+      "3V0": {
+        "group": "3V0",
+        "parts": [
+          {
+            "ref": "C26",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.12240000000000001,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U10-VCC)"
+            ]
+          },
+          {
+            "ref": "C28",
+            "mpn": "CL05B103KB5NNNC",
+            "value": "10n",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05b103kb5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U10-VCC)"
+            ]
+          },
+          {
+            "ref": "C44",
+            "mpn": "CL05C100JB5NNNC",
+            "value": "10p",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05c100jb5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U9-VCC)"
+            ]
+          },
+          {
+            "ref": "C49",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.19125,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(C49-Pad1)"
+            ]
+          },
+          {
+            "ref": "C53",
+            "mpn": "CL05C100JB5NNNC",
+            "value": "10p",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05c100jb5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U13-VCC)"
+            ]
+          },
+          {
+            "ref": "C58",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.19125,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(C58-Pad1)"
+            ]
+          },
+          {
+            "ref": "C93",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.12240000000000001,
+            "basis": "rail",
+            "nets": [
+              "/3V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C179",
+            "mpn": "CL05B103KB5NNNC",
+            "value": "10n",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05b103kb5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U9-VCC)"
+            ]
+          },
+          {
+            "ref": "C180",
+            "mpn": "0402CG101J500NT",
+            "value": "100p",
+            "rated_v": 50.0,
+            "sheet": "dk-0402cg101j500nt",
+            "page": 4,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U9-VCC)"
+            ]
+          },
+          {
+            "ref": "C206",
+            "mpn": "CL05B103KB5NNNC",
+            "value": "10n",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05b103kb5nnnc",
+            "page": 1,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U13-VCC)"
+            ]
+          },
+          {
+            "ref": "C213",
+            "mpn": "0402CG101J500NT",
+            "value": "100p",
+            "rated_v": 50.0,
+            "sheet": "dk-0402cg101j500nt",
+            "page": 4,
+            "v_typ": 3.0,
+            "v_max": 3.06,
+            "ratio": 0.061200000000000004,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(U13-VCC)"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C49",
+          "mpn": "CL05B104KO5NNNC",
+          "value": "100n",
+          "rated_v": 16.0,
+          "sheet": "dk-cl05b104ko5nnnc",
+          "page": 1,
+          "v_typ": 3.0,
+          "v_max": 3.06,
+          "ratio": 0.19125,
+          "basis": "rail",
+          "nets": [
+            "GND",
+            "Net-(C49-Pad1)"
+          ]
+        },
+        "n": 11,
+        "least_rated_v": 16.0
+      },
+      "12V": {
+        "group": "12V",
+        "parts": [
+          {
+            "ref": "C60",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 12.0,
+            "v_max": 12.6,
+            "ratio": 0.504,
+            "basis": "rail",
+            "nets": [
+              "/power/12V",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C61",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 12.0,
+            "v_max": 12.6,
+            "ratio": 0.504,
+            "basis": "rail",
+            "nets": [
+              "/power/12V",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C62",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 12.0,
+            "v_max": 12.6,
+            "ratio": 0.504,
+            "basis": "rail",
+            "nets": [
+              "/power/12V",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C64",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 12.0,
+            "v_max": 12.6,
+            "ratio": 0.504,
+            "basis": "rail",
+            "nets": [
+              "GND",
+              "Net-(C64-Pad1)"
+            ]
+          },
+          {
+            "ref": "C70",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 12.0,
+            "v_max": 12.6,
+            "ratio": 0.504,
+            "basis": "rail",
+            "nets": [
+              "/power/12V",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C71",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 12.0,
+            "v_max": 12.6,
+            "ratio": 0.504,
+            "basis": "rail",
+            "nets": [
+              "/power/12V",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C89",
+            "mpn": "CL10A105KB8NNNC",
+            "value": "1u",
+            "rated_v": 50.0,
+            "sheet": "dk-cl10a105kb8nnnc",
+            "page": 1,
+            "v_typ": 12.0,
+            "v_max": 12.6,
+            "ratio": 0.252,
+            "basis": "rail",
+            "nets": [
+              "/power/12V",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C60",
+          "mpn": "CL21A106KAYNNNE",
+          "value": "10u",
+          "rated_v": 25.0,
+          "sheet": "dk-cl21a106kaynnne",
+          "page": 1,
+          "v_typ": 12.0,
+          "v_max": 12.6,
+          "ratio": 0.504,
+          "basis": "rail",
+          "nets": [
+            "/power/12V",
+            "GND"
+          ]
+        },
+        "n": 7,
+        "least_rated_v": 25.0
+      },
+      "boot": {
+        "group": "boot",
+        "parts": [
+          {
+            "ref": "C73",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.5,
+            "v_max": 5.5,
+            "ratio": 0.34375,
+            "basis": "CB to SW is held inside its 5.5 V absolute maximum (LMR51420 p4)",
+            "nets": [
+              "Net-(U17-CB)",
+              "Net-(U17-SW)"
+            ]
+          },
+          {
+            "ref": "C74",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.5,
+            "v_max": 5.5,
+            "ratio": 0.34375,
+            "basis": "CB to SW is held inside its 5.5 V absolute maximum (LMR51420 p4)",
+            "nets": [
+              "Net-(U18-CB)",
+              "Net-(U18-SW)"
+            ]
+          },
+          {
+            "ref": "C75",
+            "mpn": "CL05B104KO5NNNC",
+            "value": "100n",
+            "rated_v": 16.0,
+            "sheet": "dk-cl05b104ko5nnnc",
+            "page": 1,
+            "v_typ": 5.5,
+            "v_max": 5.5,
+            "ratio": 0.34375,
+            "basis": "CB to SW is held inside its 5.5 V absolute maximum (LMR51420 p4)",
+            "nets": [
+              "Net-(U19-CB)",
+              "Net-(U19-SW)"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C73",
+          "mpn": "CL05B104KO5NNNC",
+          "value": "100n",
+          "rated_v": 16.0,
+          "sheet": "dk-cl05b104ko5nnnc",
+          "page": 1,
+          "v_typ": 5.5,
+          "v_max": 5.5,
+          "ratio": 0.34375,
+          "basis": "CB to SW is held inside its 5.5 V absolute maximum (LMR51420 p4)",
+          "nets": [
+            "Net-(U17-CB)",
+            "Net-(U17-SW)"
+          ]
+        },
+        "n": 3,
+        "least_rated_v": 16.0
+      },
+      "1V0": {
+        "group": "1V0",
+        "parts": [
+          {
+            "ref": "C76",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.04184376,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C78",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.04184376,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C181",
+            "mpn": "CL32A107MPVNNNE",
+            "value": "100u",
+            "rated_v": 10.0,
+            "sheet": "dk-cl32a107mpvnnne",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.1046094,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C183",
+            "mpn": "CL10A475KO8NNNC",
+            "value": "4.7u",
+            "rated_v": 16.0,
+            "sheet": "dk-cl10a475ko8nnnc",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.065380875,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C184",
+            "mpn": "CL31A476MPHNNNE",
+            "value": "47u",
+            "rated_v": 10.0,
+            "sheet": "dk-cl31a476mphnnne",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.1046094,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C186",
+            "mpn": "CL10A475KO8NNNC",
+            "value": "4.7u",
+            "rated_v": 16.0,
+            "sheet": "dk-cl10a475ko8nnnc",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.065380875,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C187",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.1046094,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C189",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.1046094,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C191",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.1046094,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C250",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.008054,
+            "v_max": 1.046094,
+            "ratio": 0.1046094,
+            "basis": "rail",
+            "nets": [
+              "/1V0",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C181",
+          "mpn": "CL32A107MPVNNNE",
+          "value": "100u",
+          "rated_v": 10.0,
+          "sheet": "dk-cl32a107mpvnnne",
+          "page": 1,
+          "v_typ": 1.008054,
+          "v_max": 1.046094,
+          "ratio": 0.1046094,
+          "basis": "rail",
+          "nets": [
+            "/1V0",
+            "GND"
+          ]
+        },
+        "n": 10,
+        "least_rated_v": 10.0
+      },
+      "3V8": {
+        "group": "3V8",
+        "parts": [
+          {
+            "ref": "C77",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.808636,
+            "v_max": 4.024114,
+            "ratio": 0.16096456,
+            "basis": "rail",
+            "nets": [
+              "/3V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C80",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.808636,
+            "v_max": 4.024114,
+            "ratio": 0.16096456,
+            "basis": "rail",
+            "nets": [
+              "/3V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C81",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.808636,
+            "v_max": 4.024114,
+            "ratio": 0.16096456,
+            "basis": "rail",
+            "nets": [
+              "/3V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C85",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.808636,
+            "v_max": 4.024114,
+            "ratio": 0.16096456,
+            "basis": "rail",
+            "nets": [
+              "/3V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C87",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.808636,
+            "v_max": 4.024114,
+            "ratio": 0.16096456,
+            "basis": "rail",
+            "nets": [
+              "/3V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C88",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.808636,
+            "v_max": 4.024114,
+            "ratio": 0.16096456,
+            "basis": "rail",
+            "nets": [
+              "/3V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C94",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.808636,
+            "v_max": 4.024114,
+            "ratio": 0.16096456,
+            "basis": "rail",
+            "nets": [
+              "/3V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C248",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 3.808636,
+            "v_max": 4.024114,
+            "ratio": 0.16096456,
+            "basis": "rail",
+            "nets": [
+              "/3V8",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C77",
+          "mpn": "CL21A106KAYNNNE",
+          "value": "10u",
+          "rated_v": 25.0,
+          "sheet": "dk-cl21a106kaynnne",
+          "page": 1,
+          "v_typ": 3.808636,
+          "v_max": 4.024114,
+          "ratio": 0.16096456,
+          "basis": "rail",
+          "nets": [
+            "/3V8",
+            "GND"
+          ]
+        },
+        "n": 8,
+        "least_rated_v": 25.0
+      },
+      "5V6": {
+        "group": "5V6",
+        "parts": [
+          {
+            "ref": "C79",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 5.60008,
+            "v_max": 5.92803,
+            "ratio": 0.23712119999999998,
+            "basis": "rail",
+            "nets": [
+              "/power/5V6",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C82",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 5.60008,
+            "v_max": 5.92803,
+            "ratio": 0.23712119999999998,
+            "basis": "rail",
+            "nets": [
+              "/power/5V6",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C83",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 5.60008,
+            "v_max": 5.92803,
+            "ratio": 0.23712119999999998,
+            "basis": "rail",
+            "nets": [
+              "/power/5V6",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C84",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 5.60008,
+            "v_max": 5.92803,
+            "ratio": 0.23712119999999998,
+            "basis": "rail",
+            "nets": [
+              "/power/5V6",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C86",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 5.60008,
+            "v_max": 5.92803,
+            "ratio": 0.23712119999999998,
+            "basis": "rail",
+            "nets": [
+              "/power/5V6",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C79",
+          "mpn": "CL21A106KAYNNNE",
+          "value": "10u",
+          "rated_v": 25.0,
+          "sheet": "dk-cl21a106kaynnne",
+          "page": 1,
+          "v_typ": 5.60008,
+          "v_max": 5.92803,
+          "ratio": 0.23712119999999998,
+          "basis": "rail",
+          "nets": [
+            "/power/5V6",
+            "GND"
+          ]
+        },
+        "n": 5,
+        "least_rated_v": 25.0
+      },
+      "nr": {
+        "group": "nr",
+        "parts": [
+          {
+            "ref": "C95",
+            "mpn": "CL05B103KB5NNNC",
+            "value": "10n",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05b103kb5nnnc",
+            "page": 1,
+            "v_typ": 10.07295,
+            "v_max": 10.768513,
+            "ratio": 0.21537026,
+            "basis": "regulator adjust, feedback or noise-reduction pin: far side at 0 V (A-NET)",
+            "nets": [
+              "GND",
+              "Net-(U21-NR{slash}SS)"
+            ]
+          },
+          {
+            "ref": "C96",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 5.0,
+            "v_max": 5.317923,
+            "ratio": 0.5317923,
+            "basis": "regulator adjust, feedback or noise-reduction pin: far side at 0 V (A-NET)",
+            "nets": [
+              "/5V",
+              "Net-(U22-ADJ)"
+            ]
+          },
+          {
+            "ref": "C97",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.19400820000000002,
+            "basis": "regulator adjust, feedback or noise-reduction pin: far side at 0 V (A-NET)",
+            "nets": [
+              "/1V8",
+              "Net-(U23-ADJ)"
+            ]
+          },
+          {
+            "ref": "C99",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 3.333333,
+            "v_max": 3.537965,
+            "ratio": 0.35379649999999996,
+            "basis": "regulator adjust, feedback or noise-reduction pin: far side at 0 V (A-NET)",
+            "nets": [
+              "/3V3A",
+              "Net-(U24-ADJ)"
+            ]
+          },
+          {
+            "ref": "C309",
+            "mpn": "CL05B103KB5NNNC",
+            "value": "10n",
+            "rated_v": 50.0,
+            "sheet": "dk-cl05b103kb5nnnc",
+            "page": 1,
+            "v_typ": 10.07295,
+            "v_max": 10.768513,
+            "ratio": 0.21537026,
+            "basis": "regulator adjust, feedback or noise-reduction pin: far side at 0 V (A-NET)",
+            "nets": [
+              "/10V",
+              "Net-(U21-FB)"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C96",
+          "mpn": "CL05A474KP5NNNC",
+          "value": "470n",
+          "rated_v": 10.0,
+          "sheet": "dk-cl05a474kp5nnnc",
+          "page": 1,
+          "v_typ": 5.0,
+          "v_max": 5.317923,
+          "ratio": 0.5317923,
+          "basis": "regulator adjust, feedback or noise-reduction pin: far side at 0 V (A-NET)",
+          "nets": [
+            "/5V",
+            "Net-(U22-ADJ)"
+          ]
+        },
+        "n": 5,
+        "least_rated_v": 10.0
+      },
+      "1V8": {
+        "group": "1V8",
+        "parts": [
+          {
+            "ref": "C101",
+            "mpn": "CL21A106KAYNNNE",
+            "value": "10u",
+            "rated_v": 25.0,
+            "sheet": "dk-cl21a106kaynnne",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.07760328,
+            "basis": "rail",
+            "nets": [
+              "/1V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C182",
+            "mpn": "CL31A476MPHNNNE",
+            "value": "47u",
+            "rated_v": 10.0,
+            "sheet": "dk-cl31a476mphnnne",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.19400820000000002,
+            "basis": "rail",
+            "nets": [
+              "/1V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C185",
+            "mpn": "CL10A475KO8NNNC",
+            "value": "4.7u",
+            "rated_v": 16.0,
+            "sheet": "dk-cl10a475ko8nnnc",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.121255125,
+            "basis": "rail",
+            "nets": [
+              "/1V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C188",
+            "mpn": "CL10A475KO8NNNC",
+            "value": "4.7u",
+            "rated_v": 16.0,
+            "sheet": "dk-cl10a475ko8nnnc",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.121255125,
+            "basis": "rail",
+            "nets": [
+              "/1V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C190",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.19400820000000002,
+            "basis": "rail",
+            "nets": [
+              "/1V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C192",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.19400820000000002,
+            "basis": "rail",
+            "nets": [
+              "/1V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C193",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.19400820000000002,
+            "basis": "rail",
+            "nets": [
+              "/1V8",
+              "GND"
+            ]
+          },
+          {
+            "ref": "C205",
+            "mpn": "CL05A474KP5NNNC",
+            "value": "470n",
+            "rated_v": 10.0,
+            "sheet": "dk-cl05a474kp5nnnc",
+            "page": 1,
+            "v_typ": 1.834225,
+            "v_max": 1.940082,
+            "ratio": 0.19400820000000002,
+            "basis": "rail",
+            "nets": [
+              "/1V8",
+              "GND"
+            ]
+          }
+        ],
+        "binding": {
+          "ref": "C182",
+          "mpn": "CL31A476MPHNNNE",
+          "value": "47u",
+          "rated_v": 10.0,
+          "sheet": "dk-cl31a476mphnnne",
+          "page": 1,
+          "v_typ": 1.834225,
+          "v_max": 1.940082,
+          "ratio": 0.19400820000000002,
+          "basis": "rail",
+          "nets": [
+            "/1V8",
+            "GND"
+          ]
+        },
+        "n": 8,
+        "least_rated_v": 10.0
+      }
+    },
+    "beads": [
+      {
+        "ref": "FB1",
+        "typ_a": 0.0037199999999999993,
+        "max_a": 0.009778799999999999,
+        "rated_a": 1.5,
+        "ratio": 0.006519199999999999,
+        "rail": "3V3D",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB2",
+        "typ_a": 0.0,
+        "max_a": 0.005,
+        "rated_a": 1.5,
+        "ratio": 0.0033333333333333335,
+        "rail": "5V",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB3",
+        "typ_a": 0.027,
+        "max_a": 0.034,
+        "rated_a": 1.5,
+        "ratio": 0.02266666666666667,
+        "rail": "3V0",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB4",
+        "typ_a": 0.6211244239631337,
+        "max_a": 0.7635211267605634,
+        "rated_a": 1.5,
+        "ratio": 0.5090140845070422,
+        "rail": "5V",
+        "assumed": true,
+        "mpn": "BLM18KG221SN1D"
+      },
+      {
+        "ref": "FB5",
+        "typ_a": 0.055,
+        "max_a": 0.065,
+        "rated_a": 1.5,
+        "ratio": 0.043333333333333335,
+        "rail": "3V0",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB6",
+        "typ_a": 0.0133,
+        "max_a": 0.018,
+        "rated_a": 1.5,
+        "ratio": 0.011999999999999999,
+        "rail": "3V0",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB7",
+        "typ_a": 0.055,
+        "max_a": 0.065,
+        "rated_a": 1.5,
+        "ratio": 0.043333333333333335,
+        "rail": "3V0",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB8",
+        "typ_a": 0.0133,
+        "max_a": 0.018,
+        "rated_a": 1.5,
+        "ratio": 0.011999999999999999,
+        "rail": "3V0",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB12",
+        "typ_a": 0.03,
+        "max_a": 0.06,
+        "rated_a": 1.5,
+        "ratio": 0.04,
+        "rail": "3V3D",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB13",
+        "typ_a": 0.22,
+        "max_a": 0.3,
+        "rated_a": 1.5,
+        "ratio": 0.19999999999999998,
+        "rail": "5V",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB14",
+        "typ_a": 0.03,
+        "max_a": 0.06,
+        "rated_a": 1.5,
+        "ratio": 0.04,
+        "rail": "3V3D",
+        "assumed": false,
+        "mpn": "BLM18PG181SN1D"
+      },
+      {
+        "ref": "FB11",
+        "typ_a": 0.673302059195309,
+        "max_a": 1.2321635073440655,
+        "rated_a": 4.0,
+        "ratio": 0.3080408768360164,
+        "rail": "12V",
+        "assumed": false,
+        "mpn": "MPZ2012S101AT000"
+      }
+    ],
+    "chokes": [
+      {
+        "ref": "L1",
+        "typ_a": 0.055,
+        "max_a": 0.065,
+        "rated_a": 1.4,
+        "ratio": 0.04642857142857143,
+        "rail": "3V0",
+        "mpn": "LQW15AN9N9J80D"
+      },
+      {
+        "ref": "L2",
+        "typ_a": 0.0133,
+        "max_a": 0.018,
+        "rated_a": 1.0,
+        "ratio": 0.018,
+        "rail": "3V0",
+        "mpn": "MLG1005S0N6BT000"
+      },
+      {
+        "ref": "L3",
+        "typ_a": 0.055,
+        "max_a": 0.065,
+        "rated_a": 1.4,
+        "ratio": 0.04642857142857143,
+        "rail": "3V0",
+        "mpn": "LQW15AN9N9J80D"
+      },
+      {
+        "ref": "L4",
+        "typ_a": 0.0133,
+        "max_a": 0.018,
+        "rated_a": 1.0,
+        "ratio": 0.018,
+        "rail": "3V0",
+        "mpn": "MLG1005S0N6BT000"
+      }
+    ],
+    "res": {
+      "led": [
+        {
+          "ref": "R24",
+          "ohm": 1000.0,
+          "typ_w": 0.002919436980496,
+          "max_w": 0.00509759199657786,
+          "rated_w": 0.0625,
+          "ratio": 0.08156147194524575,
+          "why": "LED series resistor",
+          "assumed": false
+        },
+        {
+          "ref": "R111",
+          "ohm": 1000.0,
+          "typ_w": 0.0014399999999999992,
+          "max_w": 0.002527170247933885,
+          "rated_w": 0.0625,
+          "ratio": 0.04043472396694216,
+          "why": "LED series resistor",
+          "assumed": false
+        },
+        {
+          "ref": "R25",
+          "ohm": 1000.0,
+          "typ_w": 0.09801000000000001,
+          "max_w": 0.12019834710743799,
+          "rated_w": 0.0625,
+          "ratio": 1.9231735537190078,
+          "why": "LED series resistor",
+          "assumed": false
+        },
+        {
+          "ref": "R301",
+          "ohm": 1000.0,
+          "typ_w": 0.0014399999999999992,
+          "max_w": 0.002527170247933885,
+          "rated_w": 0.0625,
+          "ratio": 0.04043472396694216,
+          "why": "LED series resistor",
+          "assumed": false
+        },
+        {
+          "ref": "R109",
+          "ohm": 1000.0,
+          "typ_w": 0.0014399999999999992,
+          "max_w": 0.002527170247933885,
+          "rated_w": 0.0625,
+          "ratio": 0.04043472396694216,
+          "why": "LED series resistor",
+          "assumed": false
+        },
+        {
+          "ref": "R27",
+          "ohm": 1000.0,
+          "typ_w": 0.0122505600064,
+          "max_w": 0.017560491784214878,
+          "rated_w": 0.0625,
+          "ratio": 0.28096786854743805,
+          "why": "LED series resistor",
+          "assumed": false
+        }
+      ],
+      "pull": [
+        {
+          "ref": "R14",
+          "ohm": 4700.0,
+          "typ_w": 0.0,
+          "max_w": 0.0024595744680851062,
+          "rated_w": 0.0625,
+          "ratio": 0.0393531914893617,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R112",
+          "ohm": 4700.0,
+          "typ_w": 0.0,
+          "max_w": 0.0024595744680851062,
+          "rated_w": 0.0625,
+          "ratio": 0.0393531914893617,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R117",
+          "ohm": 4700.0,
+          "typ_w": 0.0,
+          "max_w": 0.0024595744680851062,
+          "rated_w": 0.0625,
+          "ratio": 0.0393531914893617,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R118",
+          "ohm": 4700.0,
+          "typ_w": 0.0,
+          "max_w": 0.0024595744680851062,
+          "rated_w": 0.0625,
+          "ratio": 0.0393531914893617,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R72",
+          "ohm": 1000.0,
+          "typ_w": 0.0,
+          "max_w": 0.01156,
+          "rated_w": 0.0625,
+          "ratio": 0.18496,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R73",
+          "ohm": 10000.0,
+          "typ_w": 0.0,
+          "max_w": 0.0011560000000000001,
+          "rated_w": 0.0625,
+          "ratio": 0.018496000000000002,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R104",
+          "ohm": 10000.0,
+          "typ_w": 0.0,
+          "max_w": 0.0016522286996220794,
+          "rated_w": 0.0625,
+          "ratio": 0.02643565919395327,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R308",
+          "ohm": 10000.0,
+          "typ_w": 0.0,
+          "max_w": 0.0016522286996220794,
+          "rated_w": 0.0625,
+          "ratio": 0.02643565919395327,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R91",
+          "ohm": 4700.0,
+          "typ_w": 0.00019575177009579345,
+          "max_w": 0.00020779526742951073,
+          "rated_w": 0.0625,
+          "ratio": 0.0033247242788721717,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R49",
+          "ohm": 2000.0,
+          "typ_w": 0.0,
+          "max_w": 0.014427254889260792,
+          "rated_w": 0.0625,
+          "ratio": 0.23083607822817268,
+          "why": "pull-up held low, bias or mode divider",
+          "assumed": false
+        },
+        {
+          "ref": "R22",
+          "ohm": 100.0,
+          "typ_w": 0.017689,
+          "max_w": 0.032723999999999996,
+          "rated_w": 0.0625,
+          "ratio": 0.5235839999999999,
+          "why": "LNA enable resistor, whole supply current as the bound (A-VEN)",
+          "assumed": true
+        },
+        {
+          "ref": "R23",
+          "ohm": 100.0,
+          "typ_w": 0.017689,
+          "max_w": 0.032723999999999996,
+          "rated_w": 0.0625,
+          "ratio": 0.5235839999999999,
+          "why": "LNA enable resistor, whole supply current as the bound (A-VEN)",
+          "assumed": true
+        }
+      ],
+      "div": [
+        {
+          "ref": "R32",
+          "ohm": 68000.0,
+          "typ_w": 2.448262292739796e-06,
+          "max_w": 2.6895183958408256e-06,
+          "rated_w": 0.0625,
+          "ratio": 4.303229433345321e-05,
+          "why": "feedback divider of 1V0",
+          "assumed": false
+        },
+        {
+          "ref": "R33",
+          "ohm": 100000.0,
+          "typ_w": 3.600385724617346e-06,
+          "max_w": 3.955174111530626e-06,
+          "rated_w": 0.0625,
+          "ratio": 6.328278578449002e-05,
+          "why": "feedback divider of 1V0",
+          "assumed": false
+        },
+        {
+          "ref": "R34",
+          "ohm": 100000.0,
+          "typ_w": 0.0001029526425385938,
+          "max_w": 0.00011724163345002213,
+          "rated_w": 0.0625,
+          "ratio": 0.001875866135200354,
+          "why": "feedback divider of 3V8",
+          "assumed": false
+        },
+        {
+          "ref": "R35",
+          "ohm": 18700.0,
+          "typ_w": 1.925214415471704e-05,
+          "max_w": 2.192418545515414e-05,
+          "rated_w": 0.0625,
+          "ratio": 0.0003507869672824662,
+          "why": "feedback divider of 3V8",
+          "assumed": false
+        },
+        {
+          "ref": "R36",
+          "ohm": 100000.0,
+          "typ_w": 0.00025000714290816323,
+          "max_w": 0.00028577714148984444,
+          "rated_w": 0.0625,
+          "ratio": 0.004572434263837511,
+          "why": "feedback divider of 5V6",
+          "assumed": false
+        },
+        {
+          "ref": "R37",
+          "ohm": 12000.0,
+          "typ_w": 3.0000857148979592e-05,
+          "max_w": 3.429325697878134e-05,
+          "rated_w": 0.0625,
+          "ratio": 0.0005486921116605014,
+          "why": "feedback divider of 5V6",
+          "assumed": false
+        },
+        {
+          "ref": "R306",
+          "ohm": 150000.0,
+          "typ_w": 0.0005266314275216263,
+          "max_w": 0.0006139706873512914,
+          "rated_w": 0.0625,
+          "ratio": 0.009823530997620662,
+          "why": "feedback divider of 10V",
+          "assumed": false
+        },
+        {
+          "ref": "R307",
+          "ohm": 20000.0,
+          "typ_w": 7.021752366955017e-05,
+          "max_w": 8.186275831350553e-05,
+          "rated_w": 0.0625,
+          "ratio": 0.0013098041330160885,
+          "why": "feedback divider of 10V",
+          "assumed": false
+        },
+        {
+          "ref": "R43",
+          "ohm": 18000.0,
+          "typ_w": 0.001125,
+          "max_w": 0.001298193262429994,
+          "rated_w": 0.0625,
+          "ratio": 0.020771092198879904,
+          "why": "feedback divider of 5V",
+          "assumed": false
+        },
+        {
+          "ref": "R44",
+          "ohm": 2000.0,
+          "typ_w": 0.000125,
+          "max_w": 0.00014424369582555492,
+          "rated_w": 0.0625,
+          "ratio": 0.002307899133208879,
+          "why": "feedback divider of 5V",
+          "assumed": false
+        },
+        {
+          "ref": "R45",
+          "ohm": 49900.0,
+          "typ_w": 3.567447011793289e-05,
+          "max_w": 4.071319960254021e-05,
+          "rated_w": 0.0625,
+          "ratio": 0.0006514111936406434,
+          "why": "feedback divider of 1V8",
+          "assumed": false
+        },
+        {
+          "ref": "R46",
+          "ohm": 18700.0,
+          "typ_w": 1.336898980371433e-05,
+          "max_w": 1.5257251153657352e-05,
+          "rated_w": 0.0625,
+          "ratio": 0.00024411601845851762,
+          "why": "feedback divider of 1V8",
+          "assumed": false
+        },
+        {
+          "ref": "R47",
+          "ohm": 18700.0,
+          "typ_w": 0.00042929284343434776,
+          "max_w": 0.0004933396904332309,
+          "rated_w": 0.0625,
+          "ratio": 0.007893435046931694,
+          "why": "feedback divider of 3V3A",
+          "assumed": false
+        },
+        {
+          "ref": "R48",
+          "ohm": 3300.0,
+          "typ_w": 7.575756060606137e-05,
+          "max_w": 8.705994537057015e-05,
+          "rated_w": 0.0625,
+          "ratio": 0.0013929591259291224,
+          "why": "feedback divider of 3V3A",
+          "assumed": false
+        }
+      ]
+    },
+    "leds": [
+      {
+        "ref": "D1",
+        "typ_w": 0.0035881356,
+        "max_w": 0.005391791515151515,
+        "rated_w": 0.04,
+        "ratio": 0.13479478787878788,
+        "rail": "3V8",
+        "i_max_a": 0.002246579797979798,
+        "i_rated_a": 0.025
+      },
+      {
+        "ref": "D2",
+        "typ_w": 0.0025199999999999992,
+        "max_w": 0.0037963636363636363,
+        "rated_w": 0.04,
+        "ratio": 0.0949090909090909,
+        "rail": "3V3D",
+        "i_max_a": 0.0015818181818181818,
+        "i_rated_a": 0.025
+      },
+      {
+        "ref": "D3",
+        "typ_w": 0.020790000000000003,
+        "max_w": 0.026181818181818178,
+        "rated_w": 0.04,
+        "ratio": 0.6545454545454544,
+        "rail": "12V",
+        "i_max_a": 0.010909090909090908,
+        "i_rated_a": 0.025
+      },
+      {
+        "ref": "D5",
+        "typ_w": 0.0025199999999999992,
+        "max_w": 0.0037963636363636363,
+        "rated_w": 0.04,
+        "ratio": 0.0949090909090909,
+        "rail": "3V3D",
+        "i_max_a": 0.0015818181818181818,
+        "i_rated_a": 0.025
+      },
+      {
+        "ref": "D6",
+        "typ_w": 0.0025199999999999992,
+        "max_w": 0.0037963636363636363,
+        "rated_w": 0.04,
+        "ratio": 0.0949090909090909,
+        "rail": "3V3D",
+        "i_max_a": 0.0015818181818181818,
+        "i_rated_a": 0.025
+      },
+      {
+        "ref": "D7",
+        "typ_w": 0.007350168000000001,
+        "max_w": 0.010007345454545454,
+        "rated_w": 0.04,
+        "ratio": 0.25018363636363633,
+        "rail": "5V6",
+        "i_max_a": 0.004169727272727273,
+        "i_rated_a": 0.025
+      }
+    ]
+  },
+  "faults": {
+    "buck_limit": {
+      "min": 2.2,
+      "typ": 3.0,
+      "max": 4.25
+    },
+    "bucks": {
+      "1V0": {
+        "ref": "U17",
+        "inductor": "L5",
+        "rail": "1V0",
+        "v_nom": 1.008054,
+        "v_hi": 1.046094,
+        "peak_typ_a": 3.5,
+        "peak_max_a": 5.1,
+        "peak_min_a": 2.7,
+        "isat_a": 3.53,
+        "irms_a": 2.32,
+        "iout_min_a": 2.2,
+        "iout_typ_a": 3.0,
+        "iout_max_a": 4.25,
+        "i_in_typ_a": 0.46561628604821376,
+        "i_in_max_a": 0.8413410601405978,
+        "i_in_limit_a": 4.0,
+        "eta_typ": 0.5412471761649343,
+        "eta_worst": 0.46353518529733273,
+        "short_typ": {
+          "duty": 0.05221052631578947,
+          "i_in_a": 0.13052631578947368
+        },
+        "short_worst": {
+          "duty": 0.06783588093322605,
+          "i_in_a": 0.23064199517296857
+        },
+        "hiccup_off_s": 0.135,
+        "hiccup_cycles": 256.0,
+        "rated_out_a": 2.0,
+        "load_max_a": 0.6340062896464647
+      },
+      "3V8": {
+        "ref": "U18",
+        "inductor": "L6",
+        "rail": "3V8",
+        "v_nom": 3.808636,
+        "v_hi": 4.024114,
+        "peak_typ_a": 3.5,
+        "peak_max_a": 5.1,
+        "peak_min_a": 2.7,
+        "isat_a": 3.53,
+        "irms_a": 2.32,
+        "iout_min_a": 2.2,
+        "iout_typ_a": 3.0,
+        "iout_max_a": 4.25,
+        "i_in_typ_a": 1.1933006738775056,
+        "i_in_max_a": 1.9978730965485152,
+        "i_in_limit_a": 4.0,
+        "eta_typ": 0.7979204410453058,
+        "eta_worst": 0.7509075231996652,
+        "short_typ": {
+          "duty": 0.05221052631578947,
+          "i_in_a": 0.13052631578947368
+        },
+        "short_worst": {
+          "duty": 0.06783588093322605,
+          "i_in_a": 0.23064199517296857
+        },
+        "hiccup_off_s": 0.135,
+        "hiccup_cycles": 256.0,
+        "rated_out_a": 2.0,
+        "load_max_a": 1.2995261213496188
+      },
+      "5V6": {
+        "ref": "U19",
+        "inductor": "L7",
+        "rail": "5V6",
+        "v_nom": 5.60008,
+        "v_hi": 5.92803,
+        "peak_typ_a": 3.5,
+        "peak_max_a": 5.1,
+        "peak_min_a": 2.7,
+        "isat_a": 3.53,
+        "irms_a": 2.32,
+        "iout_min_a": 2.2,
+        "iout_typ_a": 3.0,
+        "iout_max_a": 4.25,
+        "i_in_typ_a": 1.6605788301828441,
+        "i_in_max_a": 2.7425853045135264,
+        "i_in_limit_a": 4.0,
+        "eta_typ": 0.8430915621427294,
+        "eta_worst": 0.8058131065507672,
+        "short_typ": {
+          "duty": 0.05221052631578947,
+          "i_in_a": 0.13052631578947368
+        },
+        "short_worst": {
+          "duty": 0.06783588093322605,
+          "i_in_a": 0.23064199517296857
+        },
+        "hiccup_off_s": 0.135,
+        "hiccup_cycles": 256.0,
+        "rated_out_a": 2.0,
+        "load_max_a": 1.0786987191739832
+      }
+    },
+    "ldos": {
+      "U20": {
+        "ref": "U20",
+        "rail": "3V0",
+        "rail_in": "3V8",
+        "family": "lp5907",
+        "limit": {
+          "min": 0.25,
+          "typ": 0.5,
+          "max": null,
+          "sheet": "ti-lp5907-datasheet",
+          "page": 5,
+          "name": "ISC"
+        },
+        "isc_typ_a": 0.5,
+        "isc_worst_a": 0.5,
+        "isc_max_given": false,
+        "source": "U18",
+        "source_rail": "3V8",
+        "source_limit": {
+          "min": 2.2,
+          "typ": 3.0,
+          "max": 4.25
+        },
+        "source_what": "U18 guaranteed overload output current, Equation 8 at the minimum limits",
+        "demand_typ_a": 0.9022121903103149,
+        "demand_worst_a": 1.5991011213496187,
+        "own_max_a": 0.2
+      },
+      "U21": {
+        "ref": "U21",
+        "rail": "10V",
+        "rail_in": "12V",
+        "family": "tps7a49",
+        "limit": {
+          "min": 0.22,
+          "typ": 0.309,
+          "max": 0.5,
+          "sheet": "ti-tps7a49-datasheet",
+          "page": 6,
+          "name": "ILIM"
+        },
+        "isc_typ_a": 0.309,
+        "isc_worst_a": 0.5,
+        "isc_max_given": true,
+        "source": "12V input",
+        "source_rail": "12V",
+        "source_limit": {
+          "min": 4.0,
+          "typ": 4.0,
+          "max": 4.0
+        },
+        "source_what": "FB11 rated current (the CON2 contact rating is 5 A)",
+        "demand_typ_a": 0.9805938065482502,
+        "demand_worst_a": 1.7289995233096034,
+        "own_max_a": 0.00236398403446227
+      },
+      "U22": {
+        "ref": "U22",
+        "rail": "5V",
+        "rail_in": "5V6",
+        "family": "ld39200",
+        "limit": {
+          "min": null,
+          "typ": 3.5,
+          "max": null,
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "name": "ISC"
+        },
+        "isc_typ_a": 3.5,
+        "isc_worst_a": 3.5,
+        "isc_max_given": false,
+        "source": "U19",
+        "source_rail": "5V6",
+        "source_limit": {
+          "min": 2.2,
+          "typ": 3.0,
+          "max": 4.25
+        },
+        "source_what": "U19 guaranteed overload output current, Equation 8 at the minimum limits",
+        "demand_typ_a": 3.5035500807142856,
+        "demand_worst_a": 3.504223190746753,
+        "own_max_a": 1.0714755284272302
+      },
+      "U23": {
+        "ref": "U23",
+        "rail": "1V8",
+        "rail_in": "3V8",
+        "family": "ld39200",
+        "limit": {
+          "min": null,
+          "typ": 3.5,
+          "max": null,
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "name": "ISC"
+        },
+        "isc_typ_a": 3.5,
+        "isc_worst_a": 3.5,
+        "isc_max_given": false,
+        "source": "U18",
+        "source_rail": "3V8",
+        "source_limit": {
+          "min": 2.2,
+          "typ": 3.0,
+          "max": 4.25
+        },
+        "source_what": "U18 guaranteed overload output current, Equation 8 at the minimum limits",
+        "demand_typ_a": 3.915035452336554,
+        "demand_worst_a": 4.472497554603439,
+        "own_max_a": 0.324028566746179
+      },
+      "U24": {
+        "ref": "U24",
+        "rail": "3V3A",
+        "rail_in": "3V8",
+        "family": "ld39200",
+        "limit": {
+          "min": null,
+          "typ": 3.5,
+          "max": null,
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "name": "ISC"
+        },
+        "isc_typ_a": 3.5,
+        "isc_worst_a": 3.5,
+        "isc_max_given": false,
+        "source": "U18",
+        "source_rail": "3V8",
+        "source_limit": {
+          "min": 2.2,
+          "typ": 3.0,
+          "max": 4.25
+        },
+        "source_what": "U18 guaranteed overload output current, Equation 8 at the minimum limits",
+        "demand_typ_a": 4.029310675173951,
+        "demand_worst_a": 4.7467636803487006,
+        "own_max_a": 0.04976244100091828
+      },
+      "U25": {
+        "ref": "U25",
+        "rail": "3V3D",
+        "rail_in": "3V8",
+        "family": "ld39200",
+        "limit": {
+          "min": null,
+          "typ": 3.5,
+          "max": null,
+          "sheet": "st-ld39200-datasheet",
+          "page": 7,
+          "name": "ISC"
+        },
+        "isc_typ_a": 3.5,
+        "isc_worst_a": 3.5,
+        "isc_max_given": false,
+        "source": "U18",
+        "source_rail": "3V8",
+        "source_limit": {
+          "min": 2.2,
+          "typ": 3.0,
+          "max": 4.25
+        },
+        "source_what": "U18 guaranteed overload output current, Equation 8 at the minimum limits",
+        "demand_typ_a": 3.9318278569769816,
+        "demand_worst_a": 4.178957049782888,
+        "own_max_a": 0.6175690715667311
+      },
+      "U39": {
+        "ref": "U39",
+        "rail": "ADC_3V0",
+        "rail_in": "3V8",
+        "family": "lp5907",
+        "limit": {
+          "min": 0.25,
+          "typ": 0.5,
+          "max": null,
+          "sheet": "ti-lp5907-datasheet",
+          "page": 5,
+          "name": "ISC"
+        },
+        "isc_typ_a": 0.5,
+        "isc_worst_a": 0.5,
+        "isc_max_given": false,
+        "source": "U18",
+        "source_rail": "3V8",
+        "source_limit": {
+          "min": 2.2,
+          "typ": 3.0,
+          "max": 4.25
+        },
+        "source_what": "U18 guaranteed overload output current, Equation 8 at the minimum limits",
+        "demand_typ_a": 0.9876081086776618,
+        "demand_worst_a": 1.7038908554250671,
+        "own_max_a": 0.09521026592455165
+      }
+    },
+    "beads": {
+      "3V0": {
+        "rail": "3V0",
+        "reg": "U20",
+        "beads": [
+          {
+            "ref": "FB3",
+            "rated_a": 1.5,
+            "assumed": false
+          },
+          {
+            "ref": "FB5",
+            "rated_a": 1.5,
+            "assumed": false
+          },
+          {
+            "ref": "FB6",
+            "rated_a": 1.5,
+            "assumed": false
+          },
+          {
+            "ref": "FB7",
+            "rated_a": 1.5,
+            "assumed": false
+          },
+          {
+            "ref": "FB8",
+            "rated_a": 1.5,
+            "assumed": false
+          }
+        ],
+        "rated_a": 1.5,
+        "isc_typ_a": 0.5,
+        "isc_worst_a": 0.5,
+        "isc_max_given": false
+      },
+      "5V": {
+        "rail": "5V",
+        "reg": "U22",
+        "beads": [
+          {
+            "ref": "FB2",
+            "rated_a": 1.5,
+            "assumed": false
+          },
+          {
+            "ref": "FB4",
+            "rated_a": 1.5,
+            "assumed": true
+          },
+          {
+            "ref": "FB13",
+            "rated_a": 1.5,
+            "assumed": false
+          }
+        ],
+        "rated_a": 1.5,
+        "isc_typ_a": 3.5,
+        "isc_worst_a": 3.5,
+        "isc_max_given": false
+      },
+      "3V3D": {
+        "rail": "3V3D",
+        "reg": "U25",
+        "beads": [
+          {
+            "ref": "FB1",
+            "rated_a": 1.5,
+            "assumed": false
+          },
+          {
+            "ref": "FB12",
+            "rated_a": 1.5,
+            "assumed": false
+          },
+          {
+            "ref": "FB14",
+            "rated_a": 1.5,
+            "assumed": false
+          }
+        ],
+        "rated_a": 1.5,
+        "isc_typ_a": 3.5,
+        "isc_worst_a": 3.5,
+        "isc_max_given": false
+      }
+    }
+  },
   "tables": {
     "rails": [
       {
@@ -14418,6 +17614,439 @@
         "buck": "U19 (5V6)",
         "least": "7 V, U22 (st-ld39200-datasheet p5)",
         "over": "1 of 1: pin_5v6_u22_in"
+      }
+    ],
+    "rating_caps_a": [
+      {
+        "group": "12 V input rail",
+        "n": "7",
+        "worst": "C60 10u",
+        "mpn": "CL21A106KAYNNNE",
+        "stress": "12.60 / 25 V",
+        "ratio": "50 %",
+        "sheet": "dk-cl21a106kaynnne p1"
+      },
+      {
+        "group": "1V0",
+        "n": "10",
+        "worst": "C181 100u",
+        "mpn": "CL32A107MPVNNNE",
+        "stress": "1.05 / 10 V",
+        "ratio": "10 %",
+        "sheet": "dk-cl32a107mpvnnne p1"
+      },
+      {
+        "group": "3V8",
+        "n": "8",
+        "worst": "C77 10u",
+        "mpn": "CL21A106KAYNNNE",
+        "stress": "4.02 / 25 V",
+        "ratio": "16 %",
+        "sheet": "dk-cl21a106kaynnne p1"
+      },
+      {
+        "group": "5V6",
+        "n": "5",
+        "worst": "C79 10u",
+        "mpn": "CL21A106KAYNNNE",
+        "stress": "5.93 / 25 V",
+        "ratio": "24 %",
+        "sheet": "dk-cl21a106kaynnne p1"
+      },
+      {
+        "group": "10V",
+        "n": "2",
+        "worst": "C21 100n",
+        "mpn": "CL05B104KO5NNNC",
+        "stress": "10.77 / 16 V",
+        "ratio": "67 %",
+        "sheet": "dk-cl05b104ko5nnnc p1"
+      },
+      {
+        "group": "5V (and behind FB2, FB4, FB13, R302)",
+        "n": "18",
+        "worst": "C6 100n",
+        "mpn": "CL05B104KO5NNNC",
+        "stress": "5.32 / 16 V",
+        "ratio": "33 %",
+        "sheet": "dk-cl05b104ko5nnnc p1"
+      }
+    ],
+    "rating_caps_b": [
+      {
+        "group": "1V8",
+        "n": "8",
+        "worst": "C182 47u",
+        "mpn": "CL31A476MPHNNNE",
+        "stress": "1.94 / 10 V",
+        "ratio": "19 %",
+        "sheet": "dk-cl31a476mphnnne p1"
+      },
+      {
+        "group": "3V3A",
+        "n": "7",
+        "worst": "C2 100n",
+        "mpn": "CL05B104KO5NNNC",
+        "stress": "3.54 / 16 V",
+        "ratio": "22 %",
+        "sheet": "dk-cl05b104ko5nnnc p1"
+      },
+      {
+        "group": "3V3D (and behind FB1, FB12, FB14)",
+        "n": "32",
+        "worst": "C170 470n",
+        "mpn": "CL05A474KP5NNNC",
+        "stress": "3.37 / 10 V",
+        "ratio": "34 %",
+        "sheet": "dk-cl05a474kp5nnnc p1"
+      },
+      {
+        "group": "3V0 (and behind FB3, FB5-FB8)",
+        "n": "11",
+        "worst": "C49 100n",
+        "mpn": "CL05B104KO5NNNC",
+        "stress": "3.06 / 16 V",
+        "ratio": "19 %",
+        "sheet": "dk-cl05b104ko5nnnc p1"
+      },
+      {
+        "group": "ADC_3V0",
+        "n": "6",
+        "worst": "C24 100n",
+        "mpn": "CL05B104KO5NNNC",
+        "stress": "3.06 / 16 V",
+        "ratio": "19 %",
+        "sheet": "dk-cl05b104ko5nnnc p1"
+      },
+      {
+        "group": "the bootstrap nets of U17-U19 (CB to SW)",
+        "n": "3",
+        "worst": "C73 100n",
+        "mpn": "CL05B104KO5NNNC",
+        "stress": "5.50 / 16 V",
+        "ratio": "34 %",
+        "sheet": "dk-cl05b104ko5nnnc p1"
+      },
+      {
+        "group": "the adjust, feedback and noise-reduction pins of U21-U24",
+        "n": "5",
+        "worst": "C96 470n",
+        "mpn": "CL05A474KP5NNNC",
+        "stress": "5.32 / 10 V",
+        "ratio": "53 %",
+        "sheet": "dk-cl05a474kp5nnnc p1"
+      }
+    ],
+    "rating_beads": [
+      {
+        "ref": "FB4",
+        "kind": "bead",
+        "rail": "5V",
+        "load": "0.621 / 0.764 A",
+        "rated": "1.5 A",
+        "ratio": "51 %"
+      },
+      {
+        "ref": "FB11",
+        "kind": "bead",
+        "rail": "12V",
+        "load": "0.673 / 1.232 A",
+        "rated": "4 A",
+        "ratio": "31 %"
+      },
+      {
+        "ref": "FB13",
+        "kind": "bead",
+        "rail": "5V",
+        "load": "0.220 / 0.300 A",
+        "rated": "1.5 A",
+        "ratio": "20 %"
+      },
+      {
+        "ref": "FB5",
+        "kind": "bead",
+        "rail": "3V0",
+        "load": "0.055 / 0.065 A",
+        "rated": "1.5 A",
+        "ratio": "4 %"
+      },
+      {
+        "ref": "FB7",
+        "kind": "bead",
+        "rail": "3V0",
+        "load": "0.055 / 0.065 A",
+        "rated": "1.5 A",
+        "ratio": "4 %"
+      },
+      {
+        "ref": "FB12",
+        "kind": "bead",
+        "rail": "3V3D",
+        "load": "0.030 / 0.060 A",
+        "rated": "1.5 A",
+        "ratio": "4 %"
+      },
+      {
+        "ref": "FB14",
+        "kind": "bead",
+        "rail": "3V3D",
+        "load": "0.030 / 0.060 A",
+        "rated": "1.5 A",
+        "ratio": "4 %"
+      },
+      {
+        "ref": "FB3",
+        "kind": "bead",
+        "rail": "3V0",
+        "load": "0.027 / 0.034 A",
+        "rated": "1.5 A",
+        "ratio": "2 %"
+      },
+      {
+        "ref": "FB6",
+        "kind": "bead",
+        "rail": "3V0",
+        "load": "0.013 / 0.018 A",
+        "rated": "1.5 A",
+        "ratio": "1 %"
+      },
+      {
+        "ref": "FB8",
+        "kind": "bead",
+        "rail": "3V0",
+        "load": "0.013 / 0.018 A",
+        "rated": "1.5 A",
+        "ratio": "1 %"
+      },
+      {
+        "ref": "FB1",
+        "kind": "bead",
+        "rail": "3V3D",
+        "load": "0.004 / 0.010 A",
+        "rated": "1.5 A",
+        "ratio": "1 %"
+      },
+      {
+        "ref": "FB2",
+        "kind": "bead",
+        "rail": "5V",
+        "load": "0.000 / 0.005 A",
+        "rated": "1.5 A",
+        "ratio": "0 %"
+      },
+      {
+        "ref": "L1",
+        "kind": "RF choke",
+        "rail": "3V0",
+        "load": "0.055 / 0.065 A",
+        "rated": "1.4 A",
+        "ratio": "5 %"
+      },
+      {
+        "ref": "L3",
+        "kind": "RF choke",
+        "rail": "3V0",
+        "load": "0.055 / 0.065 A",
+        "rated": "1.4 A",
+        "ratio": "5 %"
+      },
+      {
+        "ref": "L2",
+        "kind": "RF choke",
+        "rail": "3V0",
+        "load": "0.013 / 0.018 A",
+        "rated": "1 A",
+        "ratio": "2 %"
+      },
+      {
+        "ref": "L4",
+        "kind": "RF choke",
+        "rail": "3V0",
+        "load": "0.013 / 0.018 A",
+        "rated": "1 A",
+        "ratio": "2 %"
+      }
+    ],
+    "rating_res": [
+      {
+        "ref": "R25",
+        "kind": "LED resistor",
+        "rail": "",
+        "load": "98.0 / 120.2 mW",
+        "rated": "62.5 mW",
+        "ratio": "192 %"
+      },
+      {
+        "ref": "R27",
+        "kind": "LED resistor",
+        "rail": "",
+        "load": "12.3 / 17.6 mW",
+        "rated": "62.5 mW",
+        "ratio": "28 %"
+      },
+      {
+        "ref": "R24",
+        "kind": "LED resistor",
+        "rail": "",
+        "load": "2.9 / 5.1 mW",
+        "rated": "62.5 mW",
+        "ratio": "8 %"
+      },
+      {
+        "ref": "R22",
+        "kind": "pull-up, bias or enable",
+        "rail": "",
+        "load": "17.7 / 32.7 mW",
+        "rated": "62.5 mW",
+        "ratio": "52 %"
+      },
+      {
+        "ref": "R23",
+        "kind": "pull-up, bias or enable",
+        "rail": "",
+        "load": "17.7 / 32.7 mW",
+        "rated": "62.5 mW",
+        "ratio": "52 %"
+      },
+      {
+        "ref": "R49",
+        "kind": "pull-up, bias or enable",
+        "rail": "",
+        "load": "0.0 / 14.4 mW",
+        "rated": "62.5 mW",
+        "ratio": "23 %"
+      },
+      {
+        "ref": "R43",
+        "kind": "feedback divider",
+        "rail": "",
+        "load": "1.1 / 1.3 mW",
+        "rated": "62.5 mW",
+        "ratio": "2 %"
+      },
+      {
+        "ref": "R306",
+        "kind": "feedback divider",
+        "rail": "",
+        "load": "0.5 / 0.6 mW",
+        "rated": "62.5 mW",
+        "ratio": "1 %"
+      },
+      {
+        "ref": "R47",
+        "kind": "feedback divider",
+        "rail": "",
+        "load": "0.4 / 0.5 mW",
+        "rated": "62.5 mW",
+        "ratio": "1 %"
+      },
+      {
+        "ref": "D3",
+        "kind": "LED",
+        "rail": "12V",
+        "load": "20.8 / 26.2 mW",
+        "rated": "40 mW",
+        "ratio": "65 %"
+      },
+      {
+        "ref": "D7",
+        "kind": "LED",
+        "rail": "5V6",
+        "load": "7.4 / 10.0 mW",
+        "rated": "40 mW",
+        "ratio": "25 %"
+      },
+      {
+        "ref": "D1",
+        "kind": "LED",
+        "rail": "3V8",
+        "load": "3.6 / 5.4 mW",
+        "rated": "40 mW",
+        "ratio": "13 %"
+      }
+    ],
+    "fault_bucks": [
+      {
+        "buck": "U17 / L5 (1V0)",
+        "iout": "2.20 / 3.00 / 4.25",
+        "peak": "2.7 / 3.5 / 5.1",
+        "isat": "3.53 / Irms 2.32",
+        "i_in": "0.47 / 0.84",
+        "short": "0.13 / 0.23"
+      },
+      {
+        "buck": "U18 / L6 (3V8)",
+        "iout": "2.20 / 3.00 / 4.25",
+        "peak": "2.7 / 3.5 / 5.1",
+        "isat": "3.53 / Irms 2.32",
+        "i_in": "1.19 / 2.00",
+        "short": "0.13 / 0.23"
+      },
+      {
+        "buck": "U19 / L7 (5V6)",
+        "iout": "2.20 / 3.00 / 4.25",
+        "peak": "2.7 / 3.5 / 5.1",
+        "isat": "3.53 / Irms 2.32",
+        "i_in": "1.66 / 2.74",
+        "short": "0.13 / 0.23"
+      }
+    ],
+    "fault_ldos": [
+      {
+        "reg": "U20 (3V0)",
+        "isc": "500 mA",
+        "source": "U18",
+        "demand": "0.90 / 1.60",
+        "avail": "2.20 / 3.00 / 4.25",
+        "bead": "1.5 A"
+      },
+      {
+        "reg": "U21 (10V)",
+        "isc": "309 mA",
+        "source": "12V input",
+        "demand": "0.98 / 1.73",
+        "avail": "4 (FB11)",
+        "bead": "none"
+      },
+      {
+        "reg": "U22 (5V)",
+        "isc": "3.5 A",
+        "source": "U19",
+        "demand": "3.50 / 3.50",
+        "avail": "2.20 / 3.00 / 4.25",
+        "bead": "1.5 A"
+      },
+      {
+        "reg": "U23 (1V8)",
+        "isc": "3.5 A",
+        "source": "U18",
+        "demand": "3.92 / 4.47",
+        "avail": "2.20 / 3.00 / 4.25",
+        "bead": "none"
+      },
+      {
+        "reg": "U24 (3V3A)",
+        "isc": "3.5 A",
+        "source": "U18",
+        "demand": "4.03 / 4.75",
+        "avail": "2.20 / 3.00 / 4.25",
+        "bead": "none"
+      },
+      {
+        "reg": "U25 (3V3D)",
+        "isc": "3.5 A",
+        "source": "U18",
+        "demand": "3.93 / 4.18",
+        "avail": "2.20 / 3.00 / 4.25",
+        "bead": "1.5 A"
+      },
+      {
+        "reg": "U39 (ADC_3V0)",
+        "isc": "500 mA",
+        "source": "U18",
+        "demand": "0.99 / 1.70",
+        "avail": "2.20 / 3.00 / 4.25",
+        "bead": "none"
       }
     ],
     "ldo_fits": [
@@ -16375,6 +20004,793 @@
       "placeholder": false,
       "ref": "U19",
       "rail": "5V6"
+    },
+    "rate_cap_3v3d": {
+      "id": "rate_cap_3v3d",
+      "kind": "part",
+      "typ": 3.3,
+      "worst": 3.37,
+      "unit": "V",
+      "limit": 10.0,
+      "limit_type": "max",
+      "margin": 6.63,
+      "margin_rel_pct": 66.3,
+      "corner": "32 capacitors on 3V3D (and behind FB1, FB12, FB14): the highest stress is C170 (470n, CL05A474KP5NNNC), 3.37 V of its 10 V (34 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 10 V CL05A474KP5NNNC x11, 10 V CL31A476MPHNNNE x1, 16 V CL05B104KO5NNNC x14, 16 V CL10A475KO8NNNC x4, 25 V CL21A106KAYNNNE x1, 50 V CL10A105KB8NNNC x1",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C170",
+      "group": "3V3D"
+    },
+    "rate_cap_3v3a": {
+      "id": "rate_cap_3v3a",
+      "kind": "part",
+      "typ": 3.33,
+      "worst": 3.54,
+      "unit": "V",
+      "limit": 16.0,
+      "limit_type": "max",
+      "margin": 12.46,
+      "margin_rel_pct": 77.9,
+      "corner": "7 capacitors on 3V3A: the highest stress is C2 (100n, CL05B104KO5NNNC), 3.54 V of its 16 V (22 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 16 V CL05B104KO5NNNC x4, 25 V CL21A106KAYNNNE x1, 50 V CL05C100JB5NNNC x2",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C2",
+      "group": "3V3A"
+    },
+    "rate_cap_5v": {
+      "id": "rate_cap_5v",
+      "kind": "part",
+      "typ": 5.0,
+      "worst": 5.32,
+      "unit": "V",
+      "limit": 16.0,
+      "limit_type": "max",
+      "margin": 10.68,
+      "margin_rel_pct": 66.8,
+      "corner": "18 capacitors on 5V (and behind FB2, FB4, FB13, R302): the highest stress is C6 (100n, CL05B104KO5NNNC), 5.32 V of its 16 V (33 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 16 V CL05B104KO5NNNC x10, 25 V CL21A106KAYNNNE x3, 50 V 0402CG101J500NT x3, 50 V CL05C100JB5NNNC x1, 50 V GRM1555C1H221JA01D x1",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C6",
+      "group": "5V"
+    },
+    "rate_cap_10v": {
+      "id": "rate_cap_10v",
+      "kind": "part",
+      "typ": 10.07,
+      "worst": 10.77,
+      "unit": "V",
+      "limit": 16.0,
+      "limit_type": "max",
+      "margin": 5.23,
+      "margin_rel_pct": 32.7,
+      "corner": "2 capacitors on 10V: the highest stress is C21 (100n, CL05B104KO5NNNC), 10.77 V of its 16 V (67 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 16 V CL05B104KO5NNNC x1, 25 V CL21A106KAYNNNE x1",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C21",
+      "group": "10V"
+    },
+    "rate_cap_adc_3v0": {
+      "id": "rate_cap_adc_3v0",
+      "kind": "part",
+      "typ": 3.0,
+      "worst": 3.06,
+      "unit": "V",
+      "limit": 16.0,
+      "limit_type": "max",
+      "margin": 12.94,
+      "margin_rel_pct": 80.9,
+      "corner": "6 capacitors on ADC_3V0: the highest stress is C24 (100n, CL05B104KO5NNNC), 3.06 V of its 16 V (19 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 16 V CL05B104KO5NNNC x4, 50 V CL10A105KB8NNNC x2",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C24",
+      "group": "ADC_3V0"
+    },
+    "rate_cap_3v0": {
+      "id": "rate_cap_3v0",
+      "kind": "part",
+      "typ": 3.0,
+      "worst": 3.06,
+      "unit": "V",
+      "limit": 16.0,
+      "limit_type": "max",
+      "margin": 12.94,
+      "margin_rel_pct": 80.9,
+      "corner": "11 capacitors on 3V0 (and behind FB3, FB5-FB8): the highest stress is C49 (100n, CL05B104KO5NNNC), 3.06 V of its 16 V (19 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 16 V CL05B104KO5NNNC x2, 25 V CL21A106KAYNNNE x2, 50 V 0402CG101J500NT x2, 50 V CL05B103KB5NNNC x3, 50 V CL05C100JB5NNNC x2",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C49",
+      "group": "3V0"
+    },
+    "rate_cap_12v": {
+      "id": "rate_cap_12v",
+      "kind": "part",
+      "typ": 12.0,
+      "worst": 12.6,
+      "unit": "V",
+      "limit": 25.0,
+      "limit_type": "max",
+      "margin": 12.4,
+      "margin_rel_pct": 49.6,
+      "corner": "7 capacitors on 12 V input rail: the highest stress is C60 (10u, CL21A106KAYNNNE), 12.60 V of its 25 V (50 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 25 V CL21A106KAYNNNE x6, 50 V CL10A105KB8NNNC x1",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C60",
+      "group": "12V"
+    },
+    "rate_cap_boot": {
+      "id": "rate_cap_boot",
+      "kind": "part",
+      "typ": 5.5,
+      "worst": 5.5,
+      "unit": "V",
+      "limit": 16.0,
+      "limit_type": "max",
+      "margin": 10.5,
+      "margin_rel_pct": 65.6,
+      "corner": "3 capacitors on the bootstrap nets of U17-U19 (CB to SW): the highest stress is C73 (100n, CL05B104KO5NNNC), 5.50 V of its 16 V (34 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 16 V CL05B104KO5NNNC x3",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); the bootstrap voltage is bounded by the CB to SW absolute maximum (LMR51420 p4), a figure of the regulator not of the rail; the sheet asks for a 16 V part",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C73",
+      "group": "boot"
+    },
+    "rate_cap_1v0": {
+      "id": "rate_cap_1v0",
+      "kind": "part",
+      "typ": 1.01,
+      "worst": 1.05,
+      "unit": "V",
+      "limit": 10.0,
+      "limit_type": "max",
+      "margin": 8.95,
+      "margin_rel_pct": 89.5,
+      "corner": "10 capacitors on 1V0: the highest stress is C181 (100u, CL32A107MPVNNNE), 1.05 V of its 10 V (10 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 10 V CL05A474KP5NNNC x4, 10 V CL31A476MPHNNNE x1, 10 V CL32A107MPVNNNE x1, 16 V CL10A475KO8NNNC x2, 25 V CL21A106KAYNNNE x2",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C181",
+      "group": "1V0"
+    },
+    "rate_cap_3v8": {
+      "id": "rate_cap_3v8",
+      "kind": "part",
+      "typ": 3.81,
+      "worst": 4.02,
+      "unit": "V",
+      "limit": 25.0,
+      "limit_type": "max",
+      "margin": 20.98,
+      "margin_rel_pct": 83.9,
+      "corner": "8 capacitors on 3V8: the highest stress is C77 (10u, CL21A106KAYNNNE), 4.02 V of its 25 V (16 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 25 V CL21A106KAYNNNE x8",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C77",
+      "group": "3V8"
+    },
+    "rate_cap_5v6": {
+      "id": "rate_cap_5v6",
+      "kind": "part",
+      "typ": 5.6,
+      "worst": 5.93,
+      "unit": "V",
+      "limit": 25.0,
+      "limit_type": "max",
+      "margin": 19.07,
+      "margin_rel_pct": 76.3,
+      "corner": "5 capacitors on 5V6: the highest stress is C79 (10u, CL21A106KAYNNNE), 5.93 V of its 25 V (24 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 25 V CL21A106KAYNNNE x5",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C79",
+      "group": "5V6"
+    },
+    "rate_cap_nr": {
+      "id": "rate_cap_nr",
+      "kind": "part",
+      "typ": 5.0,
+      "worst": 5.32,
+      "unit": "V",
+      "limit": 10.0,
+      "limit_type": "max",
+      "margin": 4.68,
+      "margin_rel_pct": 46.8,
+      "corner": "5 capacitors on the adjust, feedback and noise-reduction pins of U21-U24: the highest stress is C96 (470n, CL05A474KP5NNNC), 5.32 V of its 10 V (53 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 10 V CL05A474KP5NNNC x3, 50 V CL05B103KB5NNNC x2",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C96",
+      "group": "nr"
+    },
+    "rate_cap_1v8": {
+      "id": "rate_cap_1v8",
+      "kind": "part",
+      "typ": 1.83,
+      "worst": 1.94,
+      "unit": "V",
+      "limit": 10.0,
+      "limit_type": "max",
+      "margin": 8.06,
+      "margin_rel_pct": 80.6,
+      "corner": "8 capacitors on 1V8: the highest stress is C182 (47u, CL31A476MPHNNNE), 1.94 V of its 10 V (19 %); typical is the nominal rail, worst the rated-bound maximum (PWR-01); rated voltages here: 10 V CL05A474KP5NNNC x4, 10 V CL31A476MPHNNNE x1, 16 V CL10A475KO8NNNC x2, 25 V CL21A106KAYNNNE x1",
+      "validity_range": "DC at the 70 C board ambient; rated voltage from each part's own sheet (Samsung and Murata page 1 or ordering code; the page is in the table row); no ripple, start-up overshoot or surge (PWR-04, PWR-05, PWR-07); a net behind a bead or R302 is taken at its rail and the far side of an adjust or feedback pin at 0 V (A-NET)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "C182",
+      "group": "1V8"
+    },
+    "rate_bead_blm": {
+      "id": "rate_bead_blm",
+      "kind": "part",
+      "typ": 0.22,
+      "worst": 0.3,
+      "unit": "A",
+      "limit": 1.5,
+      "limit_type": "max",
+      "margin": 1.2,
+      "margin_rel_pct": 80.0,
+      "corner": "ferrite beads FB1-FB3, FB5-FB8, FB12-FB14 (BLM18PG181SN1D, 1.5 A at 85 C, Murata p1): the most stressed is FB13 on 5V, 0.300 A maximum (PWR-02) of 1.5 A (20 %); FB13 0.300 A; FB5 0.065 A; FB7 0.065 A; FB12 0.060 A; FB14 0.060 A; FB3 0.034 A",
+      "validity_range": "DC current at the maximum PWR-02 load; rating at 70 C (the sheets derate above 85 C only); a surge through the bead is PWR-07 and PWR-09",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "FB13",
+      "group": "rate_bead_blm"
+    },
+    "rate_bead_fb4": {
+      "id": "rate_bead_fb4",
+      "kind": "part",
+      "typ": 0.621,
+      "worst": 0.764,
+      "unit": "A",
+      "limit": 1.5,
+      "limit_type": "max",
+      "margin": 0.736,
+      "margin_rel_pct": 49.1,
+      "corner": "FB4, the PA supply bead (BLM18KG221SN1D: its sheet is not on file, the BLM18PG181SN1D rating stands in): the most stressed is FB4 on 5V, 0.764 A maximum (PWR-02) of 1.5 A (51 %); FB4 0.764 A",
+      "validity_range": "DC current at the maximum PWR-02 load; rating at 70 C (the sheets derate above 85 C only); the rated current is an assumed stand-in (T3); a surge through the bead is PWR-07 and PWR-09",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "T3",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "FB4",
+      "group": "rate_bead_fb4"
+    },
+    "rate_bead_fb11": {
+      "id": "rate_bead_fb11",
+      "kind": "part",
+      "typ": 0.673,
+      "worst": 1.232,
+      "unit": "A",
+      "limit": 4.0,
+      "limit_type": "max",
+      "margin": 2.768,
+      "margin_rel_pct": 69.2,
+      "corner": "FB11, the 12 V input bead (MPZ2012S101AT000, 4 A at 85 C, TDK p1): the most stressed is FB11 on 12V, 1.232 A maximum (PWR-02) of 4 A (31 %); FB11 1.232 A",
+      "validity_range": "DC current at the maximum PWR-02 load; rating at 70 C (the sheets derate above 85 C only); a surge through the bead is PWR-07 and PWR-09",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "FB11",
+      "group": "rate_bead_fb11"
+    },
+    "rate_choke_rf": {
+      "id": "rate_choke_rf",
+      "kind": "part",
+      "typ": 0.055,
+      "worst": 0.065,
+      "unit": "A",
+      "limit": 1.4,
+      "limit_type": "max",
+      "margin": 1.335,
+      "margin_rel_pct": 95.4,
+      "corner": "RF bias chokes L1-L4 (LQW15AN9N9J80D 1.4 A for L1 and L3, MLG1005S0N6BT000 1.0 A for L2 and L4): the most stressed is L1 on 3V0, 0.065 A maximum (PWR-02) of 1.4 A (5 %); L1 0.065 A; L3 0.065 A; L2 0.018 A; L4 0.018 A",
+      "validity_range": "DC current at the maximum PWR-02 load; rating at 70 C (the sheets derate above 85 C only); a surge through the bead is PWR-07 and PWR-09",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "L1",
+      "group": "rate_choke_rf"
+    },
+    "rate_res_led": {
+      "id": "rate_res_led",
+      "kind": "part",
+      "typ": 0.098,
+      "worst": 0.1202,
+      "unit": "W",
+      "limit": 0.0625,
+      "limit_type": "max",
+      "margin": -0.0577,
+      "margin_rel_pct": -92.3,
+      "corner": "LED series resistors R24, R25, R27, R109, R111, R301 (6 parts, all 0402 1/16 W): the most stressed is R25 (1000 ohm), 120.2 mW of 62.5 mW (192 %); R25 120.2 mW; R27 17.6 mW; R24 5.1 mW; R111 2.5 mW; R301 2.5 mW; R109 2.5 mW",
+      "validity_range": "PWR-10 power at the maximum current and the highest rail, at 70 C where the 0402 keeps its full 62.5 mW (UniOhm p4); typical at the nominal",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "T5",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "R25",
+      "group": "rate_res_led"
+    },
+    "rate_res_pull": {
+      "id": "rate_res_pull",
+      "kind": "part",
+      "typ": 0.0177,
+      "worst": 0.0327,
+      "unit": "W",
+      "limit": 0.0625,
+      "limit_type": "max",
+      "margin": 0.0298,
+      "margin_rel_pct": 47.6,
+      "corner": "pull-ups held low, bias and mode resistors, and the LNA enable resistors R22, R23 (12 parts, all 0402 1/16 W): the most stressed is R22 (100 ohm), 32.7 mW of 62.5 mW (52 %); R22 32.7 mW; R23 32.7 mW; R49 14.4 mW; R72 11.6 mW; R14 2.5 mW; R112 2.5 mW",
+      "validity_range": "PWR-10 power at the maximum current and the highest rail, at 70 C where the 0402 keeps its full 62.5 mW (UniOhm p4); typical at the nominal; R22 and R23 take the whole supply current of U11 and U16 as a bound (A-VEN), which the sheet does not give",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "R22",
+      "group": "rate_res_pull"
+    },
+    "rate_res_div": {
+      "id": "rate_res_div",
+      "kind": "part",
+      "typ": 0.0011,
+      "worst": 0.0013,
+      "unit": "W",
+      "limit": 0.0625,
+      "limit_type": "max",
+      "margin": 0.0612,
+      "margin_rel_pct": 97.9,
+      "corner": "the feedback dividers of every adjustable regulator (14 parts, all 0402 1/16 W): the most stressed is R43 (18000 ohm), 1.3 mW of 62.5 mW (2 %); R43 1.3 mW; R306 0.6 mW; R47 0.5 mW; R36 0.3 mW; R44 0.1 mW; R34 0.1 mW",
+      "validity_range": "PWR-10 power at the maximum current and the highest rail, at 70 C where the 0402 keeps its full 62.5 mW (UniOhm p4); typical at the nominal",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "R43",
+      "group": "rate_res_div"
+    },
+    "rate_led": {
+      "id": "rate_led",
+      "kind": "part",
+      "typ": 0.0208,
+      "worst": 0.0262,
+      "unit": "W",
+      "limit": 0.04,
+      "limit_type": "max",
+      "margin": 0.0138,
+      "margin_rel_pct": 34.5,
+      "corner": "indicator LEDs D1, D2, D3, D5, D6, D7 (KT-0603R): the most stressed is D3 on 12V, 26.2 mW of 40 mW (65 %), current 10.9 mA of 25 mA; D3 26.2 mW; D7 10.0 mW; D1 5.4 mW; D2 3.8 mW; D5 3.8 mW; D6 3.8 mW",
+      "validity_range": "40 mW is the sheet's value at Ta = 25 C; the sheet gives no derating curve and an operating range to 85 C, so at the board ambient the rating is taken as given (a rating that fell to zero at 85 C would leave 10 mW at 70 C); the local temperature is brd-02's",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "D3",
+      "group": "rate_led"
+    },
+    "fault_ind_u17": {
+      "id": "fault_ind_u17",
+      "kind": "part",
+      "typ": 3.5,
+      "worst": 5.1,
+      "unit": "A",
+      "limit": 3.53,
+      "limit_type": "max",
+      "margin": -1.57,
+      "margin_rel_pct": -44.5,
+      "corner": "U17 (1V0) overloaded or shorted: the high-side peak limit ISC holds the inductor peak at 2.7 / 3.5 / 5.1 A (min / typ / max, p5), typical and maximum shown; the average output current reaches 2.20 / 3.00 / 4.25 A (Equation 8), against the inductor's Irms 2.32 A (40 C rise) and the 2 A rating of the converter; in a dead short the converter holds its valley limit and enters hiccup (256 cycles, then 135 ms off)",
+      "validity_range": "the inductor's Isat is the sheet's typical value at a 40 % drop of L, with no tolerance (Coilank p6); a peak over it lowers L rather than failing the part at once, and the limit's turn-off delay adds an overshoot not counted here",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P2",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "L5",
+      "group": "fault_ind"
+    },
+    "fault_src_u17": {
+      "id": "fault_src_u17",
+      "kind": "part",
+      "typ": 0.47,
+      "worst": 0.84,
+      "unit": "A",
+      "limit": 4.0,
+      "limit_type": "max",
+      "margin": 3.16,
+      "margin_rel_pct": 79.0,
+      "corner": "U17 (1V0) at its overload limit 3.00 A typical (12.0 V in) and 4.25 A maximum (11.4 V in) at the rated-bound output voltage: input current 0.47 / 0.84 A with the efficiency at 54 / 46 % (A-ETA); in a dead short the average input current is 0.13 / 0.23 A (duty 6.8 % at the valley limit, A-SHORT); limit: FB11, the 12 V input bead, 4 A at 85 C",
+      "validity_range": "one buck overloaded at a time; the 12 V adapter's own limit is not on file; the CON2 contact rating is 5 A (PWR-07), so FB11 is the tighter; the sheet's efficiency plots end at 2 A",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U17",
+      "group": "fault_src"
+    },
+    "fault_ind_u18": {
+      "id": "fault_ind_u18",
+      "kind": "part",
+      "typ": 3.5,
+      "worst": 5.1,
+      "unit": "A",
+      "limit": 3.53,
+      "limit_type": "max",
+      "margin": -1.57,
+      "margin_rel_pct": -44.5,
+      "corner": "U18 (3V8) overloaded or shorted: the high-side peak limit ISC holds the inductor peak at 2.7 / 3.5 / 5.1 A (min / typ / max, p5), typical and maximum shown; the average output current reaches 2.20 / 3.00 / 4.25 A (Equation 8), against the inductor's Irms 2.32 A (40 C rise) and the 2 A rating of the converter; in a dead short the converter holds its valley limit and enters hiccup (256 cycles, then 135 ms off)",
+      "validity_range": "the inductor's Isat is the sheet's typical value at a 40 % drop of L, with no tolerance (Coilank p6); a peak over it lowers L rather than failing the part at once, and the limit's turn-off delay adds an overshoot not counted here",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P2",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "L6",
+      "group": "fault_ind"
+    },
+    "fault_src_u18": {
+      "id": "fault_src_u18",
+      "kind": "part",
+      "typ": 1.19,
+      "worst": 2.0,
+      "unit": "A",
+      "limit": 4.0,
+      "limit_type": "max",
+      "margin": 2.0,
+      "margin_rel_pct": 50.1,
+      "corner": "U18 (3V8) at its overload limit 3.00 A typical (12.0 V in) and 4.25 A maximum (11.4 V in) at the rated-bound output voltage: input current 1.19 / 2.00 A with the efficiency at 80 / 75 % (A-ETA); in a dead short the average input current is 0.13 / 0.23 A (duty 6.8 % at the valley limit, A-SHORT); limit: FB11, the 12 V input bead, 4 A at 85 C",
+      "validity_range": "one buck overloaded at a time; the 12 V adapter's own limit is not on file; the CON2 contact rating is 5 A (PWR-07), so FB11 is the tighter; the sheet's efficiency plots end at 2 A",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U18",
+      "group": "fault_src"
+    },
+    "fault_ind_u19": {
+      "id": "fault_ind_u19",
+      "kind": "part",
+      "typ": 3.5,
+      "worst": 5.1,
+      "unit": "A",
+      "limit": 3.53,
+      "limit_type": "max",
+      "margin": -1.57,
+      "margin_rel_pct": -44.5,
+      "corner": "U19 (5V6) overloaded or shorted: the high-side peak limit ISC holds the inductor peak at 2.7 / 3.5 / 5.1 A (min / typ / max, p5), typical and maximum shown; the average output current reaches 2.20 / 3.00 / 4.25 A (Equation 8), against the inductor's Irms 2.32 A (40 C rise) and the 2 A rating of the converter; in a dead short the converter holds its valley limit and enters hiccup (256 cycles, then 135 ms off)",
+      "validity_range": "the inductor's Isat is the sheet's typical value at a 40 % drop of L, with no tolerance (Coilank p6); a peak over it lowers L rather than failing the part at once, and the limit's turn-off delay adds an overshoot not counted here",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P2",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "L7",
+      "group": "fault_ind"
+    },
+    "fault_src_u19": {
+      "id": "fault_src_u19",
+      "kind": "part",
+      "typ": 1.66,
+      "worst": 2.74,
+      "unit": "A",
+      "limit": 4.0,
+      "limit_type": "max",
+      "margin": 1.26,
+      "margin_rel_pct": 31.4,
+      "corner": "U19 (5V6) at its overload limit 3.00 A typical (12.0 V in) and 4.25 A maximum (11.4 V in) at the rated-bound output voltage: input current 1.66 / 2.74 A with the efficiency at 84 / 81 % (A-ETA); in a dead short the average input current is 0.13 / 0.23 A (duty 6.8 % at the valley limit, A-SHORT); limit: FB11, the 12 V input bead, 4 A at 85 C",
+      "validity_range": "one buck overloaded at a time; the 12 V adapter's own limit is not on file; the CON2 contact rating is 5 A (PWR-07), so FB11 is the tighter; the sheet's efficiency plots end at 2 A",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U19",
+      "group": "fault_src"
+    },
+    "fault_src_u20": {
+      "id": "fault_src_u20",
+      "kind": "part",
+      "typ": 0.9,
+      "worst": 1.6,
+      "unit": "A",
+      "limit": 2.2,
+      "limit_type": "max",
+      "margin": 0.6,
+      "margin_rel_pct": 27.3,
+      "corner": "U20 (3V0) shorted or overloaded: it holds ISC (min 250 mA, typ 500 mA; the stress used is 500 mA); the U18 output then carries the rest of the 3V8 load (PWR-02) plus that current, 0.90 A typical and 1.60 A worst, against 2.20 A guaranteed (Equation 8 at the least limits), 3.00 A typical and 4.25 A at the most",
+      "validity_range": "the guaranteed figure is the sum of the sheet's minimum limits; above it the converter may still deliver up to its typical and maximum overload current, and when it does not the rail collapses into current limit and hiccup, taking every load on it down; the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U20",
+      "rail": "3V0",
+      "group": "fault_src"
+    },
+    "fault_src_u21": {
+      "id": "fault_src_u21",
+      "kind": "part",
+      "typ": 0.98,
+      "worst": 1.73,
+      "unit": "A",
+      "limit": 4.0,
+      "limit_type": "max",
+      "margin": 2.27,
+      "margin_rel_pct": 56.8,
+      "corner": "U21 (10V) shorted or overloaded: it holds ILIM (min 220 mA, typ 309 mA, max 500 mA; the stress used is 500 mA); the 12V input output then carries the rest of the 12V load (PWR-02) plus that current, 0.98 A typical and 1.73 A worst, against FB11's 4 A",
+      "validity_range": "the 12 V adapter's limit is not on file",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U21",
+      "rail": "10V",
+      "group": "fault_src"
+    },
+    "fault_src_u22": {
+      "id": "fault_src_u22",
+      "kind": "part",
+      "typ": 3.5,
+      "worst": 3.5,
+      "unit": "A",
+      "limit": 2.2,
+      "limit_type": "max",
+      "margin": -1.3,
+      "margin_rel_pct": -59.3,
+      "corner": "U22 (5V) shorted or overloaded: it holds ISC (typ 3.5 A; the stress used is 3.5 A); the U19 output then carries the rest of the 5V6 load (PWR-02) plus that current, 3.50 A typical and 3.50 A worst, against 2.20 A guaranteed (Equation 8 at the least limits), 3.00 A typical and 4.25 A at the most",
+      "validity_range": "the guaranteed figure is the sum of the sheet's minimum limits; above it the converter may still deliver up to its typical and maximum overload current, and when it does not the rail collapses into current limit and hiccup, taking every load on it down; the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P43",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U22",
+      "rail": "5V",
+      "group": "fault_src"
+    },
+    "fault_src_u23": {
+      "id": "fault_src_u23",
+      "kind": "part",
+      "typ": 3.92,
+      "worst": 4.47,
+      "unit": "A",
+      "limit": 2.2,
+      "limit_type": "max",
+      "margin": -2.27,
+      "margin_rel_pct": -103.3,
+      "corner": "U23 (1V8) shorted or overloaded: it holds ISC (typ 3.5 A; the stress used is 3.5 A); the U18 output then carries the rest of the 3V8 load (PWR-02) plus that current, 3.92 A typical and 4.47 A worst, against 2.20 A guaranteed (Equation 8 at the least limits), 3.00 A typical and 4.25 A at the most",
+      "validity_range": "the guaranteed figure is the sum of the sheet's minimum limits; above it the converter may still deliver up to its typical and maximum overload current, and when it does not the rail collapses into current limit and hiccup, taking every load on it down; the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P43",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U23",
+      "rail": "1V8",
+      "group": "fault_src"
+    },
+    "fault_src_u24": {
+      "id": "fault_src_u24",
+      "kind": "part",
+      "typ": 4.03,
+      "worst": 4.75,
+      "unit": "A",
+      "limit": 2.2,
+      "limit_type": "max",
+      "margin": -2.55,
+      "margin_rel_pct": -115.8,
+      "corner": "U24 (3V3A) shorted or overloaded: it holds ISC (typ 3.5 A; the stress used is 3.5 A); the U18 output then carries the rest of the 3V8 load (PWR-02) plus that current, 4.03 A typical and 4.75 A worst, against 2.20 A guaranteed (Equation 8 at the least limits), 3.00 A typical and 4.25 A at the most",
+      "validity_range": "the guaranteed figure is the sum of the sheet's minimum limits; above it the converter may still deliver up to its typical and maximum overload current, and when it does not the rail collapses into current limit and hiccup, taking every load on it down; the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P43",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U24",
+      "rail": "3V3A",
+      "group": "fault_src"
+    },
+    "fault_src_u25": {
+      "id": "fault_src_u25",
+      "kind": "part",
+      "typ": 3.93,
+      "worst": 4.18,
+      "unit": "A",
+      "limit": 2.2,
+      "limit_type": "max",
+      "margin": -1.98,
+      "margin_rel_pct": -90.0,
+      "corner": "U25 (3V3D) shorted or overloaded: it holds ISC (typ 3.5 A; the stress used is 3.5 A); the U18 output then carries the rest of the 3V8 load (PWR-02) plus that current, 3.93 A typical and 4.18 A worst, against 2.20 A guaranteed (Equation 8 at the least limits), 3.00 A typical and 4.25 A at the most",
+      "validity_range": "the guaranteed figure is the sum of the sheet's minimum limits; above it the converter may still deliver up to its typical and maximum overload current, and when it does not the rail collapses into current limit and hiccup, taking every load on it down; the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P43",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U25",
+      "rail": "3V3D",
+      "group": "fault_src"
+    },
+    "fault_src_u39": {
+      "id": "fault_src_u39",
+      "kind": "part",
+      "typ": 0.99,
+      "worst": 1.7,
+      "unit": "A",
+      "limit": 2.2,
+      "limit_type": "max",
+      "margin": 0.5,
+      "margin_rel_pct": 22.6,
+      "corner": "U39 (ADC_3V0) shorted or overloaded: it holds ISC (min 250 mA, typ 500 mA; the stress used is 500 mA); the U18 output then carries the rest of the 3V8 load (PWR-02) plus that current, 0.99 A typical and 1.70 A worst, against 2.20 A guaranteed (Equation 8 at the least limits), 3.00 A typical and 4.25 A at the most",
+      "validity_range": "the guaranteed figure is the sum of the sheet's minimum limits; above it the converter may still deliver up to its typical and maximum overload current, and when it does not the rail collapses into current limit and hiccup, taking every load on it down; the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "U39",
+      "rail": "ADC_3V0",
+      "group": "fault_src"
+    },
+    "fault_bead_3v0": {
+      "id": "fault_bead_3v0",
+      "kind": "part",
+      "typ": 0.5,
+      "worst": 0.5,
+      "unit": "A",
+      "limit": 1.5,
+      "limit_type": "max",
+      "margin": 1.0,
+      "margin_rel_pct": 66.7,
+      "corner": "U20 holds its short-circuit current on 3V0; a short beyond one of the beads (FB3, FB5, FB6, FB7, FB8) passes all of it through that bead, 0.5 A against 1.5 A (BLM18PG181SN1D, 85 C)",
+      "validity_range": "a short beyond the bead, one bead at a time; the source limits the current if it cannot supply it (fault_src rows); the bead's heating and the time to open are not on the sheet; the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": null,
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "FB3",
+      "rail": "3V0",
+      "group": "fault_bead"
+    },
+    "fault_bead_5v": {
+      "id": "fault_bead_5v",
+      "kind": "part",
+      "typ": 3.5,
+      "worst": 3.5,
+      "unit": "A",
+      "limit": 1.5,
+      "limit_type": "max",
+      "margin": -2.0,
+      "margin_rel_pct": -133.3,
+      "corner": "U22 holds its short-circuit current on 5V; a short beyond one of the beads (FB2, FB4, FB13) passes all of it through that bead, 3.5 A against 1.5 A (BLM18PG181SN1D, 85 C)",
+      "validity_range": "a short beyond the bead, one bead at a time; the source limits the current if it cannot supply it (fault_src rows); the bead's heating and the time to open are not on the sheet; FB4's rating is a stand-in (T3); the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P43",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "FB2",
+      "rail": "5V",
+      "group": "fault_bead"
+    },
+    "fault_bead_3v3d": {
+      "id": "fault_bead_3v3d",
+      "kind": "part",
+      "typ": 3.5,
+      "worst": 3.5,
+      "unit": "A",
+      "limit": 1.5,
+      "limit_type": "max",
+      "margin": -2.0,
+      "margin_rel_pct": -133.3,
+      "corner": "U25 holds its short-circuit current on 3V3D; a short beyond one of the beads (FB1, FB12, FB14) passes all of it through that bead, 3.5 A against 1.5 A (BLM18PG181SN1D, 85 C)",
+      "validity_range": "a short beyond the bead, one bead at a time; the source limits the current if it cannot supply it (fault_src rows); the bead's heating and the time to open are not on the sheet; the sheet gives a typical short-circuit current and no maximum, so the real part may exceed it (A-ISCMAX)",
+      "out_of_range": false,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "P43",
+      "uses_handover": [],
+      "placeholder": false,
+      "ref": "FB1",
+      "rail": "3V3D",
+      "group": "fault_bead"
     },
     "rail_12v": {
       "id": "rail_12v",

@@ -220,7 +220,9 @@ def test_coverage_and_rule9_clean():
     # + 6 loop rows (PWR-04: phase margin and start-up peak of U17-U19) + 10 load-step rows (PWR-06, one per regulated rail)
     # + 14 output-window rows (PWR-05: capacitance and ESR of U20-U25 and U39)
     # + 12 input rows (PWR-07: steady range, hot plug, plug-in current, reversed supply, input ripple; the buck switch short of P20)
-    assert len(cov.rows) == 145
+    # + 22 rating rows (PWR-08: 13 capacitor-voltage groups, 4 bead and choke rows, 3 resistor groups plus R302 not evaluated, the LEDs)
+    # + 16 fault rows (PWR-09: inductor peak and input current of each buck, source demand of each linear regulator, 3 bead rows)
+    assert len(cov.rows) == 183
     assert AN.check_survey_rule9("power") == []
 
 
