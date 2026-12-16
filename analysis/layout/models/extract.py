@@ -162,6 +162,11 @@ class MaskOpening:
     net: str | None
     bbox: tuple[float, float, float, float]
     margin: float = 0.0
+    # exact shape in the board frame, for a point test (`models/lines.py`):
+    #   ("line", start, end, width) | ("arc", start, mid, end, width) | ("circle", centre, radius, width, filled)
+    #   ("poly", points, width, filled) | ("rect", corners, width, filled)
+    #   ("pad", centre, angle, (w, h), shape, margin) | ("via", centre, radius); None: only the bbox is known
+    geom: tuple | None = None
 
 
 @dataclass
@@ -278,6 +283,31 @@ def _shape_bbox(node: list, to_board) -> tuple[float, float, float, float] | Non
     return (min(xs) - width / 2, min(ys) - width / 2, max(xs) + width / 2, max(ys) + width / 2)
 
 
+def _shape_geom(node: list, to_board) -> tuple | None:
+    """Exact shape of a gr_/fp_ line, arc, rect, circle or polygon in the board frame (see `MaskOpening.geom`)."""
+    kind = node[0].split("_", 1)[1]
+    width = _f(_kid(_kid(node, "stroke"), "width")) if _kid(node, "stroke") else _f(_kid(node, "width"))
+    fill_n = _kid(node, "fill")
+    filled = bool(fill_n) and len(fill_n) > 1 and (
+        fill_n[1] in ("yes", "solid") or (isinstance(fill_n[1], list) and fill_n[1][-1] in ("solid", "yes")))
+    if kind == "line":
+        return ("line", to_board(*_xy(_kid(node, "start"))), to_board(*_xy(_kid(node, "end"))), width)
+    if kind == "arc":
+        return ("arc", to_board(*_xy(_kid(node, "start"))), to_board(*_xy(_kid(node, "mid"))),
+                to_board(*_xy(_kid(node, "end"))), width)
+    if kind == "circle":
+        c = _xy(_kid(node, "center"))
+        e = _xy(_kid(node, "end"))
+        return ("circle", to_board(*c), math.dist(c, e), width, filled)
+    if kind == "rect":
+        (x1, y1), (x2, y2) = _xy(_kid(node, "start")), _xy(_kid(node, "end"))
+        return ("rect", [to_board(x, y) for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2))], width, filled)
+    if kind == "poly":
+        p = _kid(node, "pts")
+        return ("poly", [to_board(*_xy(c)) for c in _kids(p, "xy")] if p else [], width, filled)
+    return None
+
+
 # ---------------------------------------------------------------- reader
 def _read_footprint(node: list, board_mask_clear: float, openings: list[MaskOpening]) -> Footprint:
     lib_id = node[1]
@@ -319,15 +349,17 @@ def _read_footprint(node: list, board_mask_clear: float, openings: list[MaskOpen
         eff = pad.mask_margin if pad.mask_margin is not None else (
             fp_margin if fp_margin is not None else board_mask_clear)
         for ly in pad.mask_open_layers:
-            openings.append(MaskOpening(ly, "pad", ref, pad.net or None, _grow(pad.bbox, eff), eff))
+            openings.append(MaskOpening(ly, "pad", ref, pad.net or None, _grow(pad.bbox, eff), eff,
+                                        geom=("pad", pos, pang, size, shape, eff)))
     # drawn mask shapes inside the footprint
     for sh in node:
         if isinstance(sh, list) and sh and isinstance(sh[0], str) and sh[0].startswith("fp_") and sh[0] != "fp_text":
             lay = _kid(sh, "layer")
             if lay and lay[1] in ("F.Mask", "B.Mask"):
-                bb = _shape_bbox(sh, lambda x, y: _to_board(at, ang, x, y))
+                tb = (lambda x, y: _to_board(at, ang, x, y))
+                bb = _shape_bbox(sh, tb)
                 if bb:
-                    openings.append(MaskOpening(lay[1], "shape", ref, None, bb, 0.0))
+                    openings.append(MaskOpening(lay[1], "shape", ref, None, bb, 0.0, geom=_shape_geom(sh, tb)))
     return fp
 
 
@@ -405,7 +437,8 @@ def read_board(pcb: pathlib.Path = PCB) -> Board:
             for side, ly, on in (("front", "F.Mask", "F.Cu" in lays), ("back", "B.Mask", "B.Cu" in lays)):
                 if on and not tent[side]:
                     openings.append(MaskOpening(ly, "via", None, v.net or None,
-                                                _grow((at[0], at[1], at[0], at[1]), v.size / 2), 0.0))
+                                                _grow((at[0], at[1], at[0], at[1]), v.size / 2), 0.0,
+                                                geom=("via", at, v.size / 2)))
         elif k == "zone":
             zones.append(_read_zone(node))
         elif k == "net" and len(node) > 2:
@@ -415,7 +448,8 @@ def read_board(pcb: pathlib.Path = PCB) -> Board:
             if lay and lay[1] in ("F.Mask", "B.Mask"):
                 bb = _shape_bbox(node, lambda x, y: (x, y))
                 if bb:
-                    openings.append(MaskOpening(lay[1], "shape", None, None, bb, 0.0))
+                    openings.append(MaskOpening(lay[1], "shape", None, None, bb, 0.0,
+                                                geom=_shape_geom(node, lambda x, y: (x, y))))
             if lay and lay[1] == "Edge.Cuts":
                 bb = _shape_bbox(node, lambda x, y: (x, y))
                 if bb:
