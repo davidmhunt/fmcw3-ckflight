@@ -106,7 +106,9 @@ cross-domain contracts in `analysis/_shared/handover/<owner>.yaml`, and render e
   colours from the live netlist, built-in chart consistency (`waveform`, `bode`, `bars`, `xy`), and
   zero hand-typed numbers (templates `{row:}`, `{data:}`, `{fact:}`, `{expr:}` only, with explicit
   `literal:`/`names:` exemptions). Full schema & chart specification: [`docs/cardkit.md`](docs/cardkit.md).
-  Tested by `tests/test_cardkit.py`, `tests/test_cardkit_fixes.py`, `tests/test_cardkit_agy2.py`, and
+  A `type: em` visual (or `result: {em: ...}`) draws an openEMS structure or its S-parameters from stored runs, never
+  running the solver (`tools/cardkit/emfig.py`; the layout providers are `analysis/layout/sim/em_view.py`).
+  Tested by `tests/test_cardkit.py`, `tests/test_cardkit_em.py`, `tests/test_cardkit_fixes.py`, `tests/test_cardkit_agy2.py`, and
   `tests/test_cardkit_and_pdf_guards.py`.
 - **Whole-board survey (`tools/coverage.py`):**
   `./run uv run python tools/coverage.py analysis/power [--check] [--show [--flagged] [--method M] [--status S]] [--missing] [--build]`

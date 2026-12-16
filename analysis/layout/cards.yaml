@@ -7,7 +7,8 @@ board: kicad
 names:
 - 12 V
 - 12V
-literal: []
+literal:
+- 5.8 GHz
 summary: 'The copper of kicad/fmcw3.kicad_pcb as it is today, screened nine ways: parts with no geometry yet, the impedance, loss and length of every RF
   line on JLC06161H-3313 (JLC''s calculator deciding, the line formulas beside it), openEMS runs of the SMA launches and RF vias, the 12 V trace inductance,
   a disposition for every ERC and DRC violation, decoupling and exposed pads against their datasheets, the buck switch nodes with the ground plane under
@@ -568,11 +569,6 @@ cards:
   kind: survey
   title: EM Runs of the Three SMA Launches and Two RF Vias
   rows:
-  - em_p1
-  - em_p2
-  - em_u15
-  - em_f1
-  - em_f2
   - em_mesh
   question: What are the return loss and insertion loss at the band centre of each distinct SMA launch and RF via of the board, and has each result settled
     with the mesh?
@@ -608,6 +604,151 @@ cards:
       - key: settled
         label: Settled
     note: S11 is the board side only. S21 of an SMA launch is a de-embedding residue of the model's port (the structure is nearly lossless), not a gain.
+  next_step: The EM results feed the RF chain budget (brd-04) through the hand-over; no layout action follows from them.
+  changes: 'None: evaluated only.'
+- id: em_launch_p1
+  short: EM launch P1
+  kind: survey
+  title: 'EM Run of SMA Launch P1: Model and S-Parameters'
+  rows:
+  - em_p1
+  question: What is the return loss at 5.8 GHz of the board side of launch P1 as the openEMS model sees it, and does the coarser mesh give the same curve?
+  visual:
+    type: em
+    view: structure
+    provider: analysis.layout.sim.em_view:structure
+    args:
+      name: P1
+    mesh: true
+  visual_note: 'Top: the copper, the plane cut-outs (hatched, one colour per layer), both ports and their reference planes (dashed red). Bottom: the stack-up through the structure along A to A. What is not modelled is named under the picture.'
+  model: 'sim/sma_launch.py builds the model of P1 from the board file: the connector pad and feed track, every copper layer in the window, the plane cut-outs under the pad and the ground vias. Port 1 sits on the feed line and port 2 on the pad carried on past its end, which stands in for the connector. The figure is drawn from that set-up, not from a solver run.'
+  inputs:
+  - text: openEMS runs stored in analysis/layout/sim/em/, keyed by a hash of their parameters and the geometry
+  commands:
+  - ./run uv run python analysis/layout/sim/sma_launch.py --plan
+  result:
+    em:
+      view: response
+      provider: analysis.layout.sim.em_view:response
+      args:
+        name: P1
+    note: 'At 5.8 GHz S11 is {data: sim/survey.json#rows.em_p1.s11_db:.1f} dB and S21 {data: sim/survey.json#rows.em_p1.s21_db:.2f} dB; the mesh check moves |S11| by {data: sim/survey.json#rows.em_p1.d_s11_lin:.4f} and S21 by {data: sim/survey.json#rows.em_p1.d_s21_db:.3f} dB. No limit is set for this row, so the figure draws none.'
+  next_step: The EM results feed the RF chain budget (brd-04) through the hand-over; no layout action follows from them.
+  changes: 'None: evaluated only.'
+- id: em_launch_p2
+  short: EM launch P2
+  kind: survey
+  title: 'EM Run of SMA Launch P2: Model and S-Parameters'
+  rows:
+  - em_p2
+  question: What is the return loss at 5.8 GHz of the board side of launch P2 as the openEMS model sees it, and does the coarser mesh give the same curve?
+  visual:
+    type: em
+    view: structure
+    provider: analysis.layout.sim.em_view:structure
+    args:
+      name: P2
+    mesh: true
+  visual_note: 'Top: the copper, the plane cut-outs (hatched, one colour per layer), both ports and their reference planes (dashed red). Bottom: the stack-up through the structure along A to A. What is not modelled is named under the picture.'
+  model: 'sim/sma_launch.py builds the model of P2 from the board file: the connector pad and feed track, every copper layer in the window, the plane cut-outs under the pad and the ground vias. Port 1 sits on the feed line and port 2 on the pad carried on past its end, which stands in for the connector. The figure is drawn from that set-up, not from a solver run.'
+  inputs:
+  - text: openEMS runs stored in analysis/layout/sim/em/, keyed by a hash of their parameters and the geometry
+  commands:
+  - ./run uv run python analysis/layout/sim/sma_launch.py --plan
+  result:
+    em:
+      view: response
+      provider: analysis.layout.sim.em_view:response
+      args:
+        name: P2
+    note: 'At 5.8 GHz S11 is {data: sim/survey.json#rows.em_p2.s11_db:.1f} dB and S21 {data: sim/survey.json#rows.em_p2.s21_db:.2f} dB; the mesh check moves |S11| by {data: sim/survey.json#rows.em_p2.d_s11_lin:.4f} and S21 by {data: sim/survey.json#rows.em_p2.d_s21_db:.3f} dB. No limit is set for this row, so the figure draws none.'
+  next_step: The EM results feed the RF chain budget (brd-04) through the hand-over; no layout action follows from them.
+  changes: 'None: evaluated only.'
+- id: em_launch_u15
+  short: EM launch U15
+  kind: survey
+  title: 'EM Run of SMA Launch U15: Model and S-Parameters'
+  rows:
+  - em_u15
+  question: What is the return loss at 5.8 GHz of the board side of launch U15 as the openEMS model sees it, and does the coarser mesh give the same curve?
+  visual:
+    type: em
+    view: structure
+    provider: analysis.layout.sim.em_view:structure
+    args:
+      name: U15
+    mesh: true
+  visual_note: 'Top: the copper, the plane cut-outs (hatched, one colour per layer), both ports and their reference planes (dashed red). Bottom: the stack-up through the structure along A to A. What is not modelled is named under the picture.'
+  model: 'sim/sma_launch.py builds the model of U15 from the board file: the connector pad and feed track, every copper layer in the window, the plane cut-outs under the pad and the ground vias. Port 1 sits on the feed line and port 2 on the pad carried on past its end, which stands in for the connector. The figure is drawn from that set-up, not from a solver run.'
+  inputs:
+  - text: openEMS runs stored in analysis/layout/sim/em/, keyed by a hash of their parameters and the geometry
+  commands:
+  - ./run uv run python analysis/layout/sim/sma_launch.py --plan
+  result:
+    em:
+      view: response
+      provider: analysis.layout.sim.em_view:response
+      args:
+        name: U15
+    note: 'At 5.8 GHz S11 is {data: sim/survey.json#rows.em_u15.s11_db:.1f} dB and S21 {data: sim/survey.json#rows.em_u15.s21_db:.2f} dB; the mesh check moves |S11| by {data: sim/survey.json#rows.em_u15.d_s11_lin:.4f} and S21 by {data: sim/survey.json#rows.em_u15.d_s21_db:.3f} dB. No limit is set for this row, so the figure draws none.'
+  next_step: The EM results feed the RF chain budget (brd-04) through the hand-over; no layout action follows from them.
+  changes: 'None: evaluated only.'
+- id: em_via_f1
+  short: EM via F1
+  kind: survey
+  title: 'EM Run of RF Via F1: Model and S-Parameters'
+  rows:
+  - em_f1
+  question: What are the return loss and insertion loss at 5.8 GHz of RF via F1, and does the mesh check give the same curves?
+  visual:
+    type: em
+    view: structure
+    provider: analysis.layout.sim.em_view:structure
+    args:
+      name: F1
+    mesh: true
+  visual_note: 'Top: the copper, the plane cut-outs (hatched, one colour per layer), both ports and their reference planes (dashed red). Bottom: the stack-up through the structure along A to A. What is not modelled is named under the picture.'
+  model: 'sim/rf_via.py builds the model of F1 from the board file: the signal via and its pads, the antipads in the planes, the ground vias beside it and the F.Cu and B.Cu tracks that leave it. Port 1 is on F.Cu and port 2 on B.Cu. The figure is drawn from that set-up, not from a solver run.'
+  inputs:
+  - text: openEMS runs stored in analysis/layout/sim/em/, keyed by a hash of their parameters and the geometry
+  commands:
+  - ./run uv run python analysis/layout/sim/rf_via.py --plan
+  result:
+    em:
+      view: response
+      provider: analysis.layout.sim.em_view:response
+      args:
+        name: F1
+    note: 'At 5.8 GHz S11 is {data: sim/survey.json#rows.em_f1.s11_db:.1f} dB and S21 {data: sim/survey.json#rows.em_f1.s21_db:.2f} dB; the mesh check moves |S11| by {data: sim/survey.json#rows.em_f1.d_s11_lin:.4f} and S21 by {data: sim/survey.json#rows.em_f1.d_s21_db:.3f} dB. No limit is set for this row, so the figure draws none.'
+  next_step: The EM results feed the RF chain budget (brd-04) through the hand-over; no layout action follows from them.
+  changes: 'None: evaluated only.'
+- id: em_via_f2
+  short: EM via F2
+  kind: survey
+  title: 'EM Run of RF Via F2: Model and S-Parameters'
+  rows:
+  - em_f2
+  question: What are the return loss and insertion loss at 5.8 GHz of RF via F2, and does the mesh check give the same curves?
+  visual:
+    type: em
+    view: structure
+    provider: analysis.layout.sim.em_view:structure
+    args:
+      name: F2
+    mesh: true
+  visual_note: 'Top: the copper, the plane cut-outs (hatched, one colour per layer), both ports and their reference planes (dashed red). Bottom: the stack-up through the structure along A to A. What is not modelled is named under the picture.'
+  model: 'sim/rf_via.py builds the model of F2 from the board file: the signal via and its pads, the antipads in the planes, the ground vias beside it and the F.Cu and B.Cu tracks that leave it. Port 1 is on F.Cu and port 2 on B.Cu. The figure is drawn from that set-up, not from a solver run.'
+  inputs:
+  - text: openEMS runs stored in analysis/layout/sim/em/, keyed by a hash of their parameters and the geometry
+  commands:
+  - ./run uv run python analysis/layout/sim/rf_via.py --plan
+  result:
+    em:
+      view: response
+      provider: analysis.layout.sim.em_view:response
+      args:
+        name: F2
+    note: 'At 5.8 GHz S11 is {data: sim/survey.json#rows.em_f2.s11_db:.1f} dB and S21 {data: sim/survey.json#rows.em_f2.s21_db:.2f} dB; the mesh check moves |S11| by {data: sim/survey.json#rows.em_f2.d_s11_lin:.4f} and S21 by {data: sim/survey.json#rows.em_f2.d_s21_db:.3f} dB. No limit is set for this row, so the figure draws none.'
   next_step: The EM results feed the RF chain budget (brd-04) through the hand-over; no layout action follows from them.
   changes: 'None: evaluated only.'
 - id: v12

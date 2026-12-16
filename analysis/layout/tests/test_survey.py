@@ -39,7 +39,7 @@ def test_every_card_picture_exists_and_every_row_is_on_a_card():
         on_cards.update(c.get("rows", []))
         for key in ("visual", "visual2"):
             v = c.get(key)
-            if v:
+            if v and v.get("type") != "em":            # an `em` figure is drawn by cardkit at build time (test_em_figures.py)
                 assert (HERE / v["file"]).is_file(), v["file"]
     assert on_cards >= {i for i, r in DATA["rows"].items() if not r.get("also")} or on_cards
 

@@ -3,7 +3,7 @@
 owner: layout
 schema_version: 1
 producer: analysis/layout/publish.py
-producer_hash: c6fb000e02dc346fe1730e53d6b23dec059c772e8d7047215e9559457c391599
+producer_hash: 9e5a74025a9ce628f390dc9e76ba819b8d3c9a6c6bf8c5df0e00200c74cbb1f3
 placeholder: false
 consumes: []
 quantities:

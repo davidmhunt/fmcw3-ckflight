@@ -22,6 +22,7 @@ import coverage as COV  # noqa: E402
 from . import expr as EX  # noqa: E402
 from . import numbers as NUM  # noqa: E402
 from . import charts as CH  # noqa: E402
+from . import emfig as EMF  # noqa: E402
 from . import visuals as VIS  # noqa: E402
 from . import board as BOARD  # noqa: E402
 
@@ -673,6 +674,14 @@ def _resolve_visual(spec: dict | None, analysis_dir: Path, resolver: Resolver, f
         resolver.warnings += [f"card '{card_id}': {n} is drawn as a board part but is not a refdes of the board ({spec['file']})"
                               for n in vis["board_not_on_board"]]
         return vis
+    if vtype == "em":
+        out_png = fig_dir / f"v_{card_id}{suffix}.png"
+        try:
+            meta = EMF.draw(spec, out_png)
+        except EMF.EmFigError as exc:
+            resolver.errors.append(f"card '{card_id}': em visual: {exc}")
+            return None
+        return dict(type="em", png=out_png, svg=None, board=[], assumed=[], model=[], stepped=False, file=out_png, em=meta)
     if vtype == "formula":
         out_png = fig_dir / f"v_{card_id}{suffix}.png"
         title = resolver.expand(spec.get("title", ""), f"card:{card_id}.visual.title")
@@ -893,6 +902,14 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                     res_fig = Path(res_chart["file"])
                 except CH.ChartError as exc:
                     resolver.errors.append(f"{where}: chart: {exc}")
+        res_em = bool(res_spec.get("em"))
+        if res_spec.get("em"):
+            if res_fig:
+                resolver.errors.append(f"{where}: result has an `em` figure and another figure or chart; use one")
+            else:
+                rv = _resolve_visual(dict(res_spec["em"], type="em"), analysis_dir, resolver, fig_dir, cid, suffix="_r")
+                if rv:
+                    res_fig = rv["png"]
         res_table = load_table(res_spec["table"], resolver, f"{where}.result.table") if res_spec.get("table") else None
 
         # Netlists (.cir files)
@@ -985,6 +1002,7 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 netlist=netlist_text,
                 netlist_paths=netlist_paths,
                 result_chart_spec=bool(res_spec.get("chart")),
+                result_em=res_em,
                 result_figure=res_fig,
                 result_chart=res_chart,
                 result_table=res_table,

@@ -638,6 +638,24 @@ def cleaned_layers(p: dict) -> list[str]:
     return COPPER[a:b] if a < b else COPPER[b + 1:a + 1]
 
 
+def mesh_key_lines(params: dict) -> tuple[dict, dict]:
+    """The mesh lines the set-up places by rule, before the uniform fill and openEMS's smoothing: `keys` (the
+    geometry's edges and the ports' ends) and `third` (a line det/3 inside and 2 det/3 outside each port strip's edge,
+    so the edge field and the port's current loop are resolved), each {"u": [...], "v": [...]}. Geometry only."""
+    g, m = params["geometry"], params["mesh"]
+    det = m["detail_mm"]
+    keys = {"u": list(g["mesh_keys"]["u"]), "v": list(g["mesh_keys"]["v"])}
+    third: dict[str, list[float]] = {"u": [], "v": []}
+    for p in params["ports"]:
+        a = p["axis"]
+        keys[a] += [p["start"], p["stop"]]
+        t = "v" if a == "u" else "u"
+        for s in (1, -1):
+            e = p["centre"] + s * p["width"] / 2
+            third[t] += [e - s * det / 3, e + s * 2 * det / 3]
+    return keys, third
+
+
 def build(params: dict, excite: int = 1):
     """CSXCAD model and openEMS set-up from the parameters alone, port `excite` driven. Returns
     (fdtd, csx, ports)."""
@@ -711,17 +729,7 @@ def build(params: dict, excite: int = 1):
     # ---- mesh
     det = m["detail_mm"]
     tol = 0.4 * det
-    keys = {"u": list(g["mesh_keys"]["u"]), "v": list(g["mesh_keys"]["v"])}
-    third: dict[str, list[float]] = {"u": [], "v": []}
-    for p in params["ports"]:
-        a = p["axis"]
-        keys[a] += [p["start"], p["stop"]]
-        # the strip edges by the openEMS rule: a line det/3 inside and 2 det/3 outside each edge (not on it),
-        # so the edge field and the port's current loop are resolved
-        t = "v" if a == "u" else "u"
-        for s in (1, -1):
-            e = p["centre"] + s * p["width"] / 2
-            third[t] += [e - s * det / 3, e + s * 2 * det / 3]
+    keys, third = mesh_key_lines(params)
     uni = {"u": np.arange(wu0, wu1 + det / 2, det), "v": np.arange(wv0, wv1 + det / 2, det)}
     fine_box = {"u": [], "v": []}
     if g.get("mesh_refine"):

@@ -122,7 +122,7 @@ def _figures(bundle: dict) -> list[tuple[str, Path, str]]:
     out = []
     for c in bundle["cards"]:
         cmd = next((x for x in reversed(c["commands"]) if "plots" in x or "figures" in x), None) or (c["commands"][-1] if c["commands"] else "")
-        if c["result_figure"] and not c.get("result_chart"):
+        if c["result_figure"] and not c.get("result_chart") and not c.get("result_em"):   # an em figure is drawn at build time
             out.append((f"card '{c['id']}' result.figure", Path(c["result_figure"]), cmd))
         for k in ("visual", "visual2"):
             v = c.get(k)

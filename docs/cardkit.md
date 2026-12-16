@@ -36,6 +36,7 @@ document is the specification. The tests are `tests/test_cardkit.py`.
 | `tools/cardkit/schema.py` | Loads `cards.yaml` and the analysis's `coverage.yaml` (`tools/coverage.py`), resolves the templates, the datasheets and the findings register, builds the verdict arithmetic, validates, writes the audit summary. |
 | `tools/cardkit/expr.py`, `numbers.py` | The whitelisted `{expr:}` evaluator; the typed-number rule and the `literal:` warnings. |
 | `tools/cardkit/charts.py`, `ltraw.py` | Built-in charts (waveform, bars, bode, xy); the binary LTspice `.raw` reader and the hash check against the `.cir`. |
+| `tools/cardkit/emfig.py` | Field-solver figures (`type: em`): structure picture and S-parameter response drawn from primitives the domain supplies. |
 | `tools/cardkit/visuals.py`, `board.py` | `.asc` circuit drawing with roles from the data; the refdes of the board, read headless. |
 | `tools/cardkit/checks.py` | The stale-data checks (freshness record, `.raw` against `.cir`, figure age). |
 | `tools/cardkit/render_html.py`, `render_pptx.py`, `render_md.py` | The three renderers. |
@@ -93,7 +94,32 @@ conclusions: ["... {row: tx_port_power.worst} dBm ..."]
 
 Visual types: `asc` (an LTspice circuit; `y_window`, `moves`, `value_subs`, `scale`, `font`, `keep_labels`, and the optional role
 overrides of section 8), `formula` (`title`, `equations`, `notes`), `kicad` / `image` (a file, with optional `board:` / `assumed:`
-name lists for the note), `table` (`csv:` or `headers:` + `rows:`, `status_col`, `max_rows`, `note`).
+name lists for the note), `table` (`csv:` or `headers:` + `rows:`, `status_col`, `max_rows`, `note`), `em` (an openEMS structure or its S-parameters, below).
+
+`type: em` draws a field-solver run without knowing the solver and without running it. The domain supplies plain primitives, inline
+(`data:`) or from a function (`provider: package.module:function`, called with `args:`); the kit draws them (`tools/cardkit/emfig.py`):
+
+```yaml
+visual:                                   # or `result: {em: {...}}` for the result slide
+  type: em
+  view: structure                         # structure | response
+  provider: analysis.layout.sim.em_view:structure
+  args: {name: P1}
+  mesh: true                              # structure only: overlay the mesh lines the set-up places by rule
+```
+
+- `structure`: top view of the modelled copper (the first layer filled, every other layer's plane cut-outs hatched and outlined, one colour per
+  layer), signal copper, ground vias, both ports, the reference planes (dashed red), the model window, optional mesh lines, and under it a
+  stack-up cross-section along `section: {axis, at}` (copper, antipads, vias, dielectric `er`). The caption line names what is not modelled
+  (`not_modelled`). Primitives: `window`, `layers[{name, z, rects}]`, `signal{boxes, discs, barrels}`, `barrels`, `holes`,
+  `ports[{label, axis, centre, width, start, stop, layer, ref_layer}]`, `ref_planes[{axis, at, label}]`, `slabs`, `mesh{u, v}`, `section`.
+- `response`: |S11| and |S21| in dB against frequency, the answer curve solid and the check curve dashed (`curves[{label, role, s11_db,
+  s21_db}]`), `band_hz` shaded, and the row's `limit` (`{s11_db: {value, kind, source}}`) as a red line labelled with its source, or "no limit
+  set for this row" when there is none.
+- A provider that cannot find its stored result raises, and the card fails validation with the provider's message. The module docstring of
+  `emfig.py` is the full primitive list; `tests/test_cardkit_em.py` renders a synthetic structure and sweep.
+- The openEMS providers are `analysis/layout/sim/em_view.py` (geometry from the set-up code of `sim/{common,sma_launch,rf_via}.py`, curves from the
+  stored runs in `sim/em/`; `analysis/layout/tests/test_em_figures.py` requires both figures on a card for every stored result).
 
 ## 4. Templates
 
