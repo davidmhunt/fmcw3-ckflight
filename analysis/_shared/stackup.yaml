@@ -1,0 +1,82 @@
+# Shared 6-layer stackup JLC06161H-3313 (Standard, finished thickness 1.54 mm +-10 %), and the
+# widths JLC's impedance calculator printed for it. Inputs for the layout line model and the openEMS runs.
+schema_version: 1
+stackup_id: JLC06161H-3313
+source: "docs/references/jlc-impedance-2026-12-15.md (calculator), docs/references/jlc-impedance-2026-12-02.md (dielectric constants, mask parameters)"
+
+layers:                       # top to bottom; thickness in mm
+  - {name: L1, kind: copper, material: "outer copper 1 oz", thickness_mm: 0.0350}
+  - {name: prepreg_L1_L2, kind: dielectric, material: "3313 RC57% 4.2 mil", thickness_mm: 0.0994, er: 4.1}
+  - {name: L2, kind: copper, material: "inner copper 0.5 oz", thickness_mm: 0.0152}
+  - {name: core_L2_L3, kind: dielectric, material: "core 0.55 mm H/H", thickness_mm: 0.5500, er: 4.6}
+  - {name: L3, kind: copper, material: "inner copper 0.5 oz", thickness_mm: 0.0152}
+  - {name: prepreg_L3_L4, kind: dielectric, material: "2116 RC54% 4.9 mil", thickness_mm: 0.1088, er: 4.16}
+  - {name: L4, kind: copper, material: "inner copper 0.5 oz", thickness_mm: 0.0152}
+  - {name: core_L4_L5, kind: dielectric, material: "core 0.55 mm H/H", thickness_mm: 0.5500, er: 4.6}
+  - {name: L5, kind: copper, material: "inner copper 0.5 oz", thickness_mm: 0.0152}
+  - {name: prepreg_L5_L6, kind: dielectric, material: "3313 RC57% 4.2 mil", thickness_mm: 0.0994, er: 4.1}
+  - {name: L6, kind: copper, material: "outer copper 1 oz", thickness_mm: 0.0350}
+
+er_source: "jlcpcb.com/impedance as read 2026-12-02; the calculator itself does not print dielectric constants"
+
+solder_mask:                  # jlcpcb.com/impedance as read 2026-12-02
+  er: 3.8
+  above_substrate_mm: 0.03048   # 1.2 mil (C1)
+  above_trace_mm: 0.01524       # 0.6 mil (C2)
+  between_traces_mm: 0.03048    # 1.2 mil (C3)
+
+copper:
+  conductivity_s_per_m: 5.8e7   # annealed copper, an assumption (JLC publishes none)
+
+loss_tangent:
+  value: 0.02
+  status: assumption            # JLC publishes no loss tangent for these materials
+  reason: "FR-4 class laminate near 5.8 GHz; typical datasheet values are 0.015 to 0.025. Treat loss results as an estimate with this uncertainty."
+
+# JLC calculator output: trace width (mm) for a target impedance (ohm), signal L1, reference L2.
+# Printed values only; nothing interpolated. Calculator tolerance field 0.5 %.
+jlc_calculator:
+  captured: 2026-12-15
+  tab: "JLC06161H-3313 (Standard)"
+  width_step_note: "the calculator steps the width on a grid of about 0.0071 mm (about 1 ohm here)"
+  single_ended_with_mask:       # Single Ended (Non coplanar)
+    - {z_ohm: 50, width_mm: 0.1509}
+    - {z_ohm: 48, width_mm: 0.1638}
+    - {z_ohm: 47, width_mm: 0.1684}
+    - {z_ohm: 46, width_mm: 0.1770}
+    - {z_ohm: 30, width_mm: 0.3729}
+    - {z_ohm: 29, width_mm: 0.4011}
+    - {z_ohm: 28, width_mm: 0.4153}
+  single_ended_without_mask:    # Single Ended (Non coplanar, without solder mask)
+    - {z_ohm: 56, width_mm: 0.1349}
+    - {z_ohm: 54, width_mm: 0.1455}
+    - {z_ohm: 52, width_mm: 0.1565}
+    - {z_ohm: 50, width_mm: 0.1707}
+    - {z_ohm: 36, width_mm: 0.2916}
+    - {z_ohm: 34, width_mm: 0.3203}
+    - {z_ohm: 33, width_mm: 0.3345}
+    - {z_ohm: 32, width_mm: 0.3487}
+    - {z_ohm: 31, width_mm: 0.3772}
+    - {z_ohm: 30, width_mm: 0.3914}
+    - {z_ohm: 29, width_mm: 0.4056}
+    - {z_ohm: 28, width_mm: 0.4341}
+  coplanar_with_mask:           # Coplanar Single Ended, gap 0.20 mm
+    gap_mm: 0.20
+    rows:
+      - {z_ohm: 50, width_mm: 0.1420}
+      - {z_ohm: 48, width_mm: 0.1565}
+      - {z_ohm: 46, width_mm: 0.1707}
+      - {z_ohm: 44, width_mm: 0.1849}
+  coplanar_without_mask:        # Coplanar Single Ended (without solder mask)
+    - {gap_mm: 0.20, z_ohm: 52, width_mm: 0.1529}
+    - {gap_mm: 0.20, z_ohm: 51, width_mm: 0.1565}
+    - {gap_mm: 0.20, z_ohm: 50, width_mm: 0.1636}
+    - {gap_mm: 0.20, z_ohm: 49, width_mm: 0.1707}
+    - {gap_mm: 0.20, z_ohm: 48, width_mm: 0.1778}
+    - {gap_mm: 0.20, z_ohm: 46, width_mm: 0.1920}
+    - {gap_mm: 0.20, z_ohm: 31, width_mm: 0.3630}
+    - {gap_mm: 0.20, z_ohm: 30, width_mm: 0.3772}
+    - {gap_mm: 0.20, z_ohm: 29, width_mm: 0.4056}
+    - {gap_mm: 0.15, z_ohm: 49, width_mm: 0.1636}
+    - {gap_mm: 0.15, z_ohm: 48, width_mm: 0.1707}
+    - {gap_mm: 0.15, z_ohm: 47, width_mm: 0.1778}
