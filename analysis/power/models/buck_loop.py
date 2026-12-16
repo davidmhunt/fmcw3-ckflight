@@ -621,7 +621,7 @@ def evaluate(nl: NL.Netlist, rails: dict[str, dict[str, Any]], loadres: dict[str
                           "t20_worst_us": sv["step_worst"]["t20_s"] * 1e6,
                           "sw_dip_typ_v": sw_dip["t"], "sw_dip_worst_v": sw_dip["w"], "sw_over_typ_v": sw_over["t"],
                           "sw_over_worst_v": sw_over["w"], "corner_typ": sv["step_typ"]["corner"], "corner_worst": sv["step_worst"]["corner"]},
-            "start": {"typ_over_v": start["t"]["over_v"], "worst_over_v": start["w"]["over_v"], "typ_final_v": start["t"]["final_v"],
+            "start": {"typ_over_v": start["t"]["over_v"], "worst_over_v": max(start["w"]["over_v"], start["t"]["over_v"]), "typ_final_v": start["t"]["final_v"],
                       "worst_final_v": start["w"]["final_v"], "worst_settled": start["w"]["settled"], "avg_typ_over_v": sv["start_avg"]["typ_over_v"],
                       "avg_worst_over_v": sv["start_avg"]["worst_over_v"], "tss_typ_s": TSS_TYP_S, "tss_worst_s": TSS_MIN_S,
                       "corner_typ": sv["typ"]["corner"] + f", tSS {TSS_TYP_S * 1e3:.1f} ms",

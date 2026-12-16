@@ -141,3 +141,11 @@ def test_step_rows_judged_against_static_room():
         assert (r["status"] == "Gap") == (r["worst"] > r["limit"]), rid
     # the PA enable: the 5V6 dip and release are larger than the room under U22's 6.0 V maximum (P19)
     assert sv["rows"]["step_5v6"]["status"] == "Gap" and sv["rows"]["step_5v6"]["finding"] == "P19"
+
+
+def test_buck_start_worst_not_below_typical():
+    """Rubric monotonic rule: the worst start-up peak is the larger of the typical and the least-margin corner peaks."""
+    rows = {k: v for k, v in _survey()["rows"].items() if k.startswith("buck_start_")}
+    assert rows
+    for rid, r in rows.items():
+        assert r["worst"] >= r["typ"], (rid, r["typ"], r["worst"])

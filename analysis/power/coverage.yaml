@@ -967,6 +967,7 @@ rows:
     limit: {data: "sim/survey.json#rows.load_12v.limit", type: max, kind: "REQ-06 goal: 12 V current at most 3 A (spec/targets.yaml supply_current_goal_a)"}
     out_of_range: "the sum holds the QPA9501 current at 24.4 dBm, which no datasheet gives (assumption A-PA, scaled from the 22 dBm sheet value), and the J2 and SD allowances (A-J2, A-SD)"
     finding: P12
+    note: "The sum includes U17's input current, which rests on A-U17, the LMR51420 sheet has no 1 V efficiency curve, so the loss of U17 uses the 3.3 V curve at the same output current (assumed; no finding)."
     unit: A
     digits: 3
 
@@ -1219,7 +1220,7 @@ rows:
       typ: {data: "sim/survey.json#rows.dis_bucks.typ"}
       worst: {data: "sim/survey.json#rows.dis_bucks.worst"}
       corner: {data: "sim/survey.json#rows.dis_bucks.corner"}
-    note: "No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
+    note: "A-U17: the LMR51420 sheet has no 1 V efficiency curve, so the loss of U17 uses the 3.3 V curve at the same output current (assumed; no finding). No limit: no datasheet gives a dissipation limit for the part (the specific information is not available); thermal (brd-02) judges it against the junction-temperature limit."
     unit: W
     digits: 3
 

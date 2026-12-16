@@ -8534,7 +8534,7 @@
             "what": "Fig. 7-3 1.1 MHz, VOUT 3.3 V, FPWM, VIN 12 V: efficiency at 0.2 A (read from the plot)"
           }
         ],
-        "note": "input power = output power + the loss of the 3.3 V curve at the same load current (Fig. 7-3, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower; no 1 V curve exists: the 3.3 V curve's loss at the same current is taken (assumed)",
+        "note": "input power = output power + the loss of the 3.3 V curve at the same load current (Fig. 7-3, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower; no 1 V curve exists: the 3.3 V curve's loss at the same current is taken (assumed); A-U17: the LMR51420 sheet has no 1 V efficiency curve; the loss of U17 (1V0) is the 3.3 V curve's loss at the same output current, so the 12 V input current and the dissipation of U17 rest on a stand-in",
         "assumed": true
       }
     ],
@@ -8704,7 +8704,8 @@
       "A-J2: header J2 pins 13 and 15 may draw 100 mA of 3V3D: an allowance, not a datasheet value; the user sets it (P13)",
       "A-SD: no SD card sheet is on file; the socket CON1 is given a card current of 0 typical and 200 mA maximum (the high-speed card limit of the SD specification, not on file)",
       "A-FPGA: DS181 Table 5 gives the quiescent current at 85 C junction only; at the rated 100 C junction the leakage is taken as 2.0 times that value (assumed); the dynamic current is the Vivado report's (typical) and 4 times it (maximum), a report made without an activity file (confidence Low)",
-      "A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states the board's pin loads"
+      "A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states the board's pin loads",
+      "A-U17: the LMR51420 sheet has no 1 V efficiency curve; the loss of U17 (1V0) is the 3.3 V curve's loss at the same output current, so the 12 V input current and the dissipation of U17 rest on a stand-in"
     ]
   },
   "dissipation": [
@@ -8733,7 +8734,7 @@
       "max_w": 0.2183899154363653,
       "basis": "efficiency-curve loss (Fig. 7-2 or 7-3) less the board inductor's I^2 R",
       "assumed": true,
-      "note": "input power = output power + the loss of the 3.3 V curve at the same load current (Fig. 7-3, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower; no 1 V curve exists: the 3.3 V curve's loss at the same current is taken (assumed)",
+      "note": "input power = output power + the loss of the 3.3 V curve at the same load current (Fig. 7-3, 12 V, FPWM, 1.1 MHz); maximum with the efficiency 3 points lower; no 1 V curve exists: the 3.3 V curve's loss at the same current is taken (assumed); A-U17: the LMR51420 sheet has no 1 V efficiency curve; the loss of U17 (1V0) is the 3.3 V curve's loss at the same output current, so the 12 V input current and the dissipation of U17 rest on a stand-in",
       "finding": null,
       "src": [
         {
@@ -10408,7 +10409,7 @@
         },
         "start": {
           "typ_over_v": 0.008394999999999708,
-          "worst_over_v": 0.006245999999999974,
+          "worst_over_v": 0.008394999999999708,
           "typ_final_v": 3.798589,
           "worst_final_v": 3.803036,
           "worst_settled": true,
@@ -10512,7 +10513,7 @@
         },
         "start": {
           "typ_over_v": 0.008164999999999978,
-          "worst_over_v": 0.0075270000000005055,
+          "worst_over_v": 0.008164999999999978,
           "typ_final_v": 5.578462,
           "worst_final_v": 5.588029,
           "worst_settled": true,
@@ -17419,7 +17420,7 @@
         "pm_deg": "48.3 / 18.5",
         "fc_khz": "12.4 / 26.5",
         "py_deg": "48.3 / 18.5",
-        "start_mv": "8.4 / 6.2",
+        "start_mv": "8.4 / 8.4",
         "avg_start_mv": "8.3 / 6.5",
         "room_mv": "1475.4"
       },
@@ -17429,7 +17430,7 @@
         "pm_deg": "52.7 / 18.1",
         "fc_khz": "17.5 / 34.4",
         "py_deg": "52.7 / 18.1",
-        "start_mv": "8.2 / 7.5",
+        "start_mv": "8.2 / 8.2",
         "avg_start_mv": "7.9 / 7.3",
         "room_mv": "71.3"
       }
@@ -18219,7 +18220,7 @@
       "margin": 1.67597,
       "margin_rel_pct": 83.8,
       "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
-      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; no named assumption in the sum",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the FPGA leakage and toggle factors (A-FPGA)",
       "out_of_range": false,
       "floor_max_a": 0.11403,
       "direct_max_a": 0.32403,
@@ -18265,8 +18266,8 @@
       "margin": 1.38243,
       "margin_rel_pct": 69.1,
       "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
-      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the J2 and SD allowances (A-J2, A-SD)",
-      "out_of_range": "the sum holds the J2 and SD allowances (A-J2, A-SD): an assumption, not a datasheet value",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the J2 and SD allowances (A-J2, A-SD), the FPGA VCCO leakage and toggle factors (A-FPGA) and the pin loads (A-IO)",
+      "out_of_range": "the sum holds the J2 and SD allowances (A-J2, A-SD), the FPGA VCCO leakage and toggle factors (A-FPGA) and the pin loads (A-IO): an assumption, not a datasheet value",
       "floor_max_a": 0.29057,
       "direct_max_a": 0.61757,
       "child_max_a": 0,
@@ -18334,8 +18335,8 @@
       "margin": 0.70047,
       "margin_rel_pct": 35.0,
       "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
-      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the J2 and SD allowances (A-J2, A-SD) through U25",
-      "out_of_range": "the sum holds the J2 and SD allowances (A-J2, A-SD) through U25: an assumption, not a datasheet value",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the J2 and SD allowances (A-J2, A-SD), the FPGA VCCO factors (A-FPGA) and the pin loads (A-IO) through U25",
+      "out_of_range": "the sum holds the J2 and SD allowances (A-J2, A-SD), the FPGA VCCO factors (A-FPGA) and the pin loads (A-IO) through U25: an assumption, not a datasheet value",
       "floor_max_a": 0.76253,
       "direct_max_a": 0.00311,
       "child_max_a": 1.29642,
@@ -18380,7 +18381,7 @@
       "margin": 1.36599,
       "margin_rel_pct": 68.3,
       "corner": "maximum currents of every load on the rail, regulator inputs at their maximum output",
-      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; no named assumption in the sum",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the FPGA leakage and toggle factors (A-FPGA)",
       "out_of_range": false,
       "floor_max_a": 0.23801,
       "direct_max_a": 0.63401,
@@ -18403,8 +18404,8 @@
       "margin": 1.76784,
       "margin_rel_pct": 58.9,
       "corner": "typical at 12.0 V; maximum at 11.4 V with every regulator at its maximum current (constant-power load), buck efficiency 3 points under the curve",
-      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the PA current at 24.4 dBm (A-PA) and the J2 and SD allowances (A-J2, A-SD)",
-      "out_of_range": "the sum holds the PA current at 24.4 dBm (A-PA) and the J2 and SD allowances (A-J2, A-SD): an assumption, not a datasheet value",
+      "validity_range": "datasheet currents at 25 C; FPGA at 100 C junction; holds the PA current at 24.4 dBm (A-PA), the J2 and SD allowances (A-J2, A-SD), the FPGA leakage and toggle factors (A-FPGA), the pin loads (A-IO) and U17's loss taken from the 3.3 V efficiency curve (A-U17)",
+      "out_of_range": "the sum holds the PA current at 24.4 dBm (A-PA), the J2 and SD allowances (A-J2, A-SD), the FPGA leakage and toggle factors (A-FPGA), the pin loads (A-IO) and U17's loss taken from the 3.3 V efficiency curve (A-U17): an assumption, not a datasheet value",
       "floor_max_a": 0.89763,
       "direct_max_a": 0.01091,
       "child_max_a": 1.22125,
@@ -18986,12 +18987,12 @@
       "placeholder": false,
       "id": "buck_start_u18",
       "typ": 8.39,
-      "worst": 6.25,
+      "worst": 8.39,
       "unit": "mV",
       "limit": 1475.43,
       "limit_type": "max",
-      "margin": 1469.18,
-      "margin_rel_pct": 99.6,
+      "margin": 1467.03,
+      "margin_rel_pct": 99.4,
       "avg_typ_mv": 8.25,
       "avg_worst_mv": 6.52,
       "worst_settled": true,
@@ -19036,12 +19037,12 @@
       "placeholder": false,
       "id": "buck_start_u19",
       "typ": 8.16,
-      "worst": 7.53,
+      "worst": 8.16,
       "unit": "mV",
       "limit": 71.3,
       "limit_type": "max",
-      "margin": 63.77,
-      "margin_rel_pct": 89.4,
+      "margin": 63.13,
+      "margin_rel_pct": 88.5,
       "avg_typ_mv": 7.9,
       "avg_worst_mv": 7.27,
       "worst_settled": true,

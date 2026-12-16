@@ -3,7 +3,7 @@
 owner: power
 schema_version: 1
 producer: analysis/power/survey.py
-producer_hash: fa77839cc95e19eea8771c5b6fc20cc339de9ce754d86f548554e719612c9854
+producer_hash: dfefd853f8c5ba258a03950b6ceedf86488b1bd63c4db0c2c58792255f10d1ab
 placeholder: false
 consumes: []
 quantities:
@@ -763,6 +763,8 @@ quantities:
       and 4 times it (maximum), a report made without an activity file (confidence Low)'
     - 'A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states
       the board''s pin loads'
+    - 'A-U17: the LMR51420 sheet has no 1 V efficiency curve; the loss of U17 (1V0) is the 3.3 V curve''s loss at
+      the same output current, so the 12 V input current and the dissipation of U17 rest on a stand-in'
     value:
       rails:
         10V:
@@ -2022,7 +2024,7 @@ quantities:
         fc_typ_hz: 12438.0
         fc_worst_hz: 26450.0
         start_over_typ_v: 0.00839
-        start_over_worst_v: 0.00625
+        start_over_worst_v: 0.00839
         start_worst_settled: true
         corner_typ: H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (50.1 uF),
           load 0.566 A, KS 0.75
@@ -2044,7 +2046,7 @@ quantities:
         fc_typ_hz: 17466.0
         fc_worst_hz: 34370.0
         start_over_typ_v: 0.00816
-        start_over_worst_v: 0.00753
+        start_over_worst_v: 0.00816
         start_worst_settled: true
         corner_typ: H1 (same network as the 500 kHz part), fit typ, 12.0 V, 1.10 MHz, 33.0 uH, COUT typ (22.2 uF),
           load 0.846 A, KS 0.75

@@ -1,0 +1,34 @@
+directive: brd-01
+date: 2026-12-15
+auditor: verifier
+evaluations:
+  PWR-01:
+    checked: "Netlist: U17 LMR51420YFDDCR, FB via R32 68k / R33 100k to /1V0 (L5 APS0650M330A). Recomputed 1V0: 0.6 x (1 + 68/100) + 0.8 nA x 68k = 1.008054 V typ; max with Vfb 0.609 V (LMR51420 p5), divider +-1 % +-100 ppm/C over 130 C and IFB 50 nA = 1.0462 V; against VCCINT/VCCBRAM 0.95-1.05 V (DS181 Table 2, p2) gives 3.8 mV room, row pin_1v0_u30_vccint Marginal on P1. Meets rows sampled: pin_3v3d_u33_vccio (FT2232HL VCCIO 2.97-3.63 V, FTDI p47; 3.234 V low end) and pin_adc_3v0_u8_vdd (LTC2292 VDD 2.7-3.4 V, ADI 229321fa p5; 2.94 V). Subject check: every net one bead, choke or resistor from a rail is either in the subject regex or only a pull-up; tools/coverage.py --check --missing: 0 in no row, 27 excluded with reasons."
+    result: pass
+  PWR-02:
+    checked: "load_3v0 traced: /3V0 is U20 (LP5907MFX-3.0) OUT feeding FB3, FB5-FB8 to U9, U13 (TRF37A73, 55/65 mA, TI p5), U10 (HMC431, 27/34 mA), U11, U16 (SKY65404, 13.3/18 mA); sum 163.6 / 200 mA against LP5907 250 mA IOUT (TI SNVS798Q p5): 20 % margin, Meets. load_adc_3v0: U8 LTC2292 IVDD 78/95 mA read from the LTC2292 column of 229321fa p5 (not the LTC2294 sheet on file). load_1v0 and load_1v8 carry A-FPGA as a note and deep_dive pointer (accepted by the user). D3/R25 LED current (12.6 - 1.8)/990 = 10.9 mA reproduced."
+    result: fixed
+  PWR-03:
+    checked: "buck_ton_u17 recomputed: 1.008 / (12.0 V x 1.1 MHz) = 76.4 ns typ, 0.971 / (12.6 V x 1.25 MHz) = 61.7 ns worst against tON(min) 70 ns typical (LMR51420 p5; fSW 0.95-1.25 MHz same page) -> Gap on P1 (severity C accepted). Ripple U17: (12 - 1.008)(1.008/12) / (33 uH x 1.1 MHz) = 25.4 mA = 1.27 % of 2 A, matches. buck_peak_u17: 0.634 A + half of 38 mA ripple at 12.6 V, 0.95 MHz, 26.4 uH = 0.653 A against Isat 3.53 A typ (Coilank APS sheet, APS0650M330A row) -> Meets, matches."
+    result: pass
+  PWR-04:
+    checked: "Decks sim/buck_ss_u1{7,8,9}.cir and buck_sw_*.cir exist and include _shared/sim/spice/regulators_ac.lib; test_decks_are_built_from_the_netlist checks R32-R37 in the decks against the netlist. Hand checks in tests not calling the model: crossover beta KM / (2 pi f C) within 10 %, anchor DC gain from LMR51420 Figure 9-6 (p20). buck_start_u17 limit 3.78 mV = 1.05 - 1.046217 V (PWR-01 row) reproduced; worst 60.3 mV Gap on P18 (mandatory depth, stays open). Phase-margin rows carry 45 deg as role: reference with no datasheet source, stated on the row and in P18."
+    result: fixed
+  PWR-05:
+    checked: "cap_u21: /10V holds C98 CL21A106KAYNNNE (10 uF 25 V X5R 0805), C21, C309. Samsung sheet p1 DC-bias curve read at 10 V: about -78 % (model -77.6 %); TCC at 70 C about -10 %; min = 10 uF x 0.9 x 0.2227 x 0.897 = 1.80 uF against TPS7A49 COUT 2.2 uF minimum (TI p5) -> Gap on P11, matches. LD39200 window checked on ST DS10079 Figure 20 (p13): COUT 1-22 uF nominal, ESR upper edge about 3.2-3.3 ohm, lower edge 10 mohm at 10 uF and over; cap_u23 68.3 uF nominal sum and esr_u23 1.65 mohm Gaps on P36 (mandatory depth)."
+    result: pass
+  PWR-06:
+    checked: "step_1v0: 0.237 A step (typ to max, PWR-02), fc 15.0 kHz, Cout typ 147 uF; hand dI / (2 pi fc C) = 17.1 mV, simulated 14.0 mV (ratio 0.82, in the 0.6-1.0 window of test_buck_step_by_hand); averaged and switching decks agree within 3 %. Limit = static room 3.8 mV from pin_1v0_u30_vccint (test_step_rows_judged_against_static_room recomputes every step limit from the pin rows). step_5v6 PA enable 0.621/0.764 A (A-PA) against 71 mV room under LD39200 6.0 V VIN max -> Gap on P19 (B accepted)."
+    result: pass
+  PWR-07:
+    checked: "Netlist: CON2 PJ-102AH pin 1 -> Net-(C64-Pad1) -> FB11 MPZ2012S101AT000 -> /power/12V; no series diode, FET, TVS or fuse. in12_reverse: -12.6 V against LMR51420 VIN -0.3 V absolute minimum (TI p4) -> Gap on P4 (A accepted). Lossless hot-plug bound recomputed independently by integrating the CL21A106 bias curve (differential capacitance, held at -92.7 % above 25 V): 49.25 V, as stated in P4/P22. in12_steady_min: 11.4 V - 1.232 A x (50 mohm CON2 contact + 20 mohm FB11 DCR max, TDK sheet) = 11.314 V against 4.5 V VIN min -> Meets. Jack rating 24 Vdc (CUI PJ-102AH p1)."
+    result: pass
+  PWR-08:
+    checked: "rate_res_led: R25 1k 0402 (0402WGF1001TCE) from /power/12V to D3 KT-0603R; (12.6 - 1.8 V)^2 bound = 120.2 mW against 62.5 mW -> Gap on T5. rate_cap_10v: C21 CL05B104KO5NNNC (16 V) at 10.77 V rated-bound maximum = 67 %, Meets. rate_led: D3 26.2 mW (10.9 mA x 2.4 V VF max) against Pd 40 mW and IF 25 mA (Kento KT-0603R p3), Meets. rate_bead_fb11: 1.232 A against 4 A (TDK MPZ2012S101A). FB4 value BLM18PG181SN1D but MPN BLM18KG221SN1D in the netlist: the 1.5 A stand-in is owned by T3."
+    result: pass
+  PWR-09:
+    checked: "LMR51420 overload output (Eq. 8): (ILS min 1.7 + IHS_PK min 2.7) / 2 = 2.2 A guaranteed, typ (2.5 + 3.5) / 2 = 3.0 A, max (3.4 + 5.1) / 2 = 4.25 A (TI p5, p6). LD39200 ISC 3.5 A typ, VOUT = 0 V (ST p7-p8). fault_src_u24: 3.5 A + rest of the 3V8 load = 4.03 A typ, 4.75 A worst against 2.2 A -> Gap on P43. fault_bead_5v: FB2, FB13 BLM18PG181SN1D rated 1.5 A at 85 C (Murata sheet) against 3.5 A -> Gap on P43. Netlist sources: U22 IN on /power/5V6 (U19), U23-U25 IN on /3V8 (U18)."
+    result: pass
+  PWR-10:
+    checked: "dis_ldos: U22 (5.6 - 5.0 V) x 0.841 A + 5.6 V x Iq = 510 mW typ, reproduced; dis_u14_pa: 5.0 V x 0.621 A - 24.4 dBm (275 mW) = 2.83 W, reproduced. Each of the nine dis_* rows carries no limit and states that thermal (brd-02) judges it against the junction limit (the user's 2026-12-15 exception). dis_u30_fpga carries A-FPGA as note plus deep_dive (accepted)."
+    result: fixed

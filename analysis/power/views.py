@@ -13,11 +13,13 @@ from .models.common import HEADLINE_CASE
 # rails whose sum holds a named assumption, with the finding that owns it (PWR-02)
 LOAD_ASSUMPTION_FINDING = {"12V": "P12", "5V": "P12", "5V6": "P12", "3V3D": "P13", "3V8": "P13"}
 LOAD_ASSUMPTION_TEXT = {
-    "12V": "holds the PA current at 24.4 dBm (A-PA) and the J2 and SD allowances (A-J2, A-SD)",
+    "12V": "holds the PA current at 24.4 dBm (A-PA), the J2 and SD allowances (A-J2, A-SD), the FPGA leakage and toggle factors (A-FPGA), the pin loads (A-IO) and U17's loss taken from the 3.3 V efficiency curve (A-U17)",
     "5V": "holds the PA current at 24.4 dBm (A-PA)",
     "5V6": "holds the PA current at 24.4 dBm (A-PA) through U22",
-    "3V3D": "holds the J2 and SD allowances (A-J2, A-SD)",
-    "3V8": "holds the J2 and SD allowances (A-J2, A-SD) through U25",
+    "3V3D": "holds the J2 and SD allowances (A-J2, A-SD), the FPGA VCCO leakage and toggle factors (A-FPGA) and the pin loads (A-IO)",
+    "3V8": "holds the J2 and SD allowances (A-J2, A-SD), the FPGA VCCO factors (A-FPGA) and the pin loads (A-IO) through U25",
+    "1V0": "holds the FPGA leakage and toggle factors (A-FPGA)",
+    "1V8": "holds the FPGA leakage and toggle factors (A-FPGA)",
 }
 RAIL_ROW_ID = {"ADC_3V0": "adc_3v0"}
 DIS_GROUPS = {   # coverage row id -> (kinds taken from models/dissipation.py, words)

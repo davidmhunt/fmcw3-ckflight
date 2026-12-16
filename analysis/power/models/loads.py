@@ -176,6 +176,8 @@ A_SD = "A-SD: no SD card sheet is on file; the socket CON1 is given a card curre
 A_FPGA = ("A-FPGA: DS181 Table 5 gives the quiescent current at 85 C junction only; at the rated 100 C junction the leakage is taken as 2.0 times "
           "that value (assumed); the dynamic current is the Vivado report's (typical) and 4 times it (maximum), a report made without an "
           "activity file (confidence Low)")
+A_U17 = ("A-U17: the LMR51420 sheet has no 1 V efficiency curve; the loss of U17 (1V0) is the 3.3 V curve's loss at the same output current, "
+          "so the 12 V input current and the dissipation of U17 rest on a stand-in")
 A_IO = "A-IO: output pin load 10 pF and 30 MHz toggling for the FT2232H FIFO and the ADC output bus; no sheet states the board's pin loads"
 
 
@@ -448,7 +450,7 @@ def evaluate(nl: NL.Netlist, rails: dict[str, dict[str, Any]], *, vin_min_v: flo
             note = (f"input power = output power + the loss of the {curve_v:g} V curve at the same load current "
                     f"(Fig. {'7-2' if curve_v == 5.0 else '7-3'}, 12 V, FPWM, 1.1 MHz); maximum with the efficiency {EFF_READ_UNCERTAINTY * 100:.0f} points lower")
             if rail == "1V0":
-                note += "; no 1 V curve exists: the 3.3 V curve's loss at the same current is taken (assumed)"
+                note += "; no 1 V curve exists: the 3.3 V curve's loss at the same current is taken (assumed); " + A_U17
             if rail == "3V8":
                 note += "; no 3.8 V curve exists: the 3.3 V curve is the nearest"
             ri = {"id": f"in_{reg['ref'].lower()}", "ref": reg["ref"], "rail_in": "12V", "rail_out": rail, "family": fam,
@@ -470,7 +472,7 @@ def evaluate(nl: NL.Netlist, rails: dict[str, dict[str, Any]], *, vin_min_v: flo
                      "margin_a": goal_a - s12["max_a"], "margin_rel_pct": 100.0 * (goal_a - s12["max_a"]) / goal_a,
                      "report_a": report_a, "vin_typ_v": vin_nom_v, "vin_min_v": vin_min_v, "vin_max_v": vin_max_v,
                      "max_without_assumptions_a": s12["floor_max_a"]}
-    assumptions = [A_PA, A_J2, A_SD, A_FPGA, A_IO]
+    assumptions = [A_PA, A_J2, A_SD, A_FPGA, A_IO, A_U17]
     return {"rows": rows, "reg_inputs": reg_inputs, "rails": totals, "assumptions": assumptions}
 
 
