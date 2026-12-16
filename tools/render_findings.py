@@ -39,6 +39,7 @@ RANKING_AND_DISPOSITION_FIELDS = (
     "fix_cost",
     "disposition",
     "disposition_rationale",
+    "next_step",
 )
 # Severity is the consequence if the condition occurs, worst first (A), not the size of the margin. An A names what breaks in
 # `severity_reason`. `fails_at` is the second ranking key of the Depth Backlog: where the limit is missed.
@@ -130,6 +131,8 @@ def optional_problems(findings: list[dict]) -> list[str]:
         if "fix_cost" in f:
             if not isinstance(f["fix_cost"], str) or not f["fix_cost"].strip():
                 bad.append(f"{fid}.fix_cost: must be a non-empty string")
+        if "next_step" in f and (not isinstance(f["next_step"], str) or not f["next_step"].strip()):
+            bad.append(f"{fid}.next_step: must be a non-empty string (what settles a finding that stays open)")
         if "disposition" in f:
             disp = f["disposition"]
             if isinstance(disp, dict):
