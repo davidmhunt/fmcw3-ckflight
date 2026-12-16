@@ -1,7 +1,7 @@
-# Power domain cards: rail voltage at every supply pin and LDO headroom (PWR-01).
+# Power domain cards: the ten power evaluations (PWR-01 to PWR-10).
 # Rendered exclusively through tools/cardkit/ (PLAN.md Rule 10).
 analysis: analysis/power
-title: "2-RX Power Tree: Rail Voltage and LDO Headroom"
+title: "2-RX Power Tree: Rails, Regulators and Supply Passives"
 subtitle: "Prepared by: David Hunt"
 slice_only: false
 board: kicad
@@ -43,78 +43,55 @@ literal:
   - "0.18 Ω"
   - "0.09 Ω"
   - "20 mΩ"
-  - "0.1 %"
-  - "25 ppm/°C"
-  - "17.4 kΩ"
-  - "48.7 kΩ"
-  - "18.7 kΩ"
-  - "0 mW"
   - "1.1 MHz"
   - "6.0 V"
   - "250 mV"
   - "125 °C"
+  - "11.4 to 12.6 V"
+  - "24 V"
+  - "25 V"
+  - "33 µH"
+  - "4.7–10 µH"
+  - "20 to 50 mohm"
+  - "10 uF"
 
 summary: >-
-  Rail voltage at all {data: sim/survey.json#summary.total_pin_rows:d} supply-pin
-  groups and headroom of all {data: sim/survey.json#summary.total_headroom_rows:d} LDOs across the
-  {data: sim/survey.json#summary.total_rails:d} power rails of the 2-RX board.
-  Of {data: sim/survey.json#summary.total_rows:d} total rows, {data: sim/survey.json#summary.pin_gaps:d}
-  supply-pin rows and {data: sim/survey.json#summary.headroom_gaps:d} LDO headroom rows are Gap, and
-  {data: sim/survey.json#summary.flagged_rows:d} rows are flagged for Depth (Rule 9).
-  Divider/passive TCR is evaluated over ambient (0 to 70 °C) and a fixed 155 °C rated_bound corner
-  (Rule 5 Option A: non-placeholder in one pass; brd-02 thermal verifies every part stays within rating).
+  Every rail, regulator and supply passive of the 2-RX board, evaluated ten ways: rail voltage at each supply pin and regulator headroom,
+  load current per rail and at 12 V, the three bucks (on-time, ripple, inductor peak), buck loop and start-up, output capacitance and
+  stability of the linear regulators, load-step response with the PA enable, the 12 V input (steady range, hot plug, reversed supply,
+  ripple), ratings on the rails, overload or short on each regulator output, and dissipation per part. Each card carries the circuit,
+  the equation and the verdict; the survey table and the attention list count every row by status.
 
 context:
   in_scope: >-
-    Static DC rail set points across 3 corners (typ, ambient 0 to 70 °C, rated_bound 0 to 155 °C
-    component rating), LDO input headroom (Vin_min vs Vout_max + Vdo_max), and supply-pin voltage at every
-    powered IC on the live 2-RX kicad/ netlist including ferrite-bead and series-resistor DC drops.
+    The 12 V input at CON2 and FB11, the three bucks U17-U19, the linear regulators U20-U25 and U39, every supply pin of every
+    powered part on the live 2-RX kicad/ netlist (with ferrite-bead and series-resistor drops), the loads on each rail and their
+    sums, and the passives on the rails (capacitors, beads, resistors, LEDs).
   out_of_scope: >-
-    Buck loop stability (P18), power sequencing (brd-03), thermal
-    plate solver (brd-02), and full passive stress audit (brd-01).
+    Local and junction temperatures (thermal), power-up and power-down order (sequencing), ripple and noise at the loads
+    (supply_noise), and the comparison or sizing of any fix. The user's inputs that stand in for a measurement (adapter lead,
+    J2 allowance, PA current) are named assumptions on flagged rows.
   conditions:
-    - "REQ-06 input supply: 12 V ±5 % at J1 via FB11 (20 mΩ max)."
-    - "REQ-05 required ambient: 0 to 70 °C; headline rated_bound evaluates divider TCR to the 155 °C 0402 resistor rating bound (independent of thermal.yaml under Rule 5 Option A)."
+    - "REQ-06 input supply: 12 V ±5 % at CON2 (11.4 to 12.6 V), through FB11 (20 mΩ max)."
+    - "Board ambient 0 to 70 °C; the headline set-point corner takes the dividers' temperature coefficient to the 155 °C rating of the 0402 resistors, so the result holds wherever the thermal analysis places a part."
     - "All 0402WGF divider resistors: ±1 % initial tolerance, ±100 ppm/°C TCR referenced to 25 °C."
-    - "Series ferrite beads: Murata BLM18PG181SN1D (0.09 Ω initial max / 0.18 Ω post-test max); FB4 sheet missing (T3, zero bead drop assumed)."
+    - "Series ferrite beads: Murata BLM18PG181SN1D (0.09 Ω initial max / 0.18 Ω post-test max); FB4 sheet missing (T3, a stand-in rating is used)."
   system_figure: build/fig/net_power_tree.png
-  system_caption: "Auto-drawn 2-RX power distribution tree from the live kicad/ netlist (rated_bound windows and flagged findings)."
+  system_caption: "Auto-drawn 2-RX power distribution tree from the live kicad/ netlist (rated-bound windows and flagged findings)."
 
 decisions:
-  - question: "Approve Depth Option C (8x 0.1 %, 25 ppm/°C thin-film dividers + R47 = 17.4 kΩ) for Schematic Change List #1 to close P10, P14, and P15?"
-    recommendation: "Approve Option C: recovers U22/U24/U25 headroom ({data: sim/deep/headroom.json#summary.u22_rec_mv:+.0f}/{data: sim/deep/headroom.json#summary.u24_rec_mv:+.0f}/{data: sim/deep/headroom.json#summary.u25_rec_mv:+.0f} mV), widens U22 VIN margin to +{data: sim/deep/headroom.json#summary.u22_vin_rec_margin_mv:.0f} mV below 6.0 V, and closes P14/P15 with 0 mW added LDO heat."
-    gate: "Schematic Change List #1"
-    findings: [P10, P14, P15]
-  - question: "Re-center U23 1V8 divider (R45 = 48.7 kΩ, R46 = 18.7 kΩ, 0.1 %, 25 ppm/°C) to close P16 (U30 VCCAUX) after verifying U51 release margin (P26)?"
-    recommendation: "Hold for Step 5 Depth co-check with brd-03 (sequencing) so U51 TPS3808G18 release margin stays positive."
-    gate: "before Schematic Change List #1"
-    findings: [P16]
-  - question: "Accept minor TRF37A73 gain/OIP3 derating at {data: sim/survey.json#pins.pin_3v0_u9_vcc.pin_min_v:.2f} V (P17) or move U9/U13 off fixed 3V0?"
-    recommendation: "Defer to Step 5 Depth (rf_chain + power); raising 3V0 conflicts with U10 VCO {row: pin_3v0_u10_vcc.hi} V ceiling."
-    gate: "before the order"
-    findings: [P17]
+  - P4
+  - P2
+  - P10
+  - P14
+  - P36
 proposed_changes:
-  - area: "U18/U19/U22/U24 dividers (R34-R37, R43/R44, R47/R48)"
-    change: "[Depth Option C] Upgrade 8x 0402 dividers to 0.1 %, 25 ppm/°C thin-film and set R47 = 17.4 kΩ (3V3A nominal {data: sim/deep/headroom.json#options.opt_c_prec_recenter.v33a_nom_v:.3f} V)"
-    effect: "U22 {data: sim/deep/headroom.json#summary.u22_as_built_mv:+.0f} -> {data: sim/deep/headroom.json#summary.u22_rec_mv:+.0f} mV; U24 {data: sim/deep/headroom.json#summary.u24_as_built_mv:+.0f} -> {data: sim/deep/headroom.json#summary.u24_rec_mv:+.0f} mV; U25 {data: sim/deep/headroom.json#summary.u25_as_built_mv:+.0f} -> {data: sim/deep/headroom.json#summary.u25_rec_mv:+.0f} mV; U29 +{data: sim/deep/headroom.json#summary.u29_rec_margin_mv:.0f} mV; U1 +{data: sim/deep/headroom.json#summary.u1_rec_margin_mv:.0f} mV; +{data: sim/deep/headroom.json#spice_transient.svr_recovery_db:.1f} dB typ SVR"
-    cost: "8 BOM resistor swaps; 0 mW added LDO heat; no layout change"
-    findings: [P10, P14, P15]
-    owner: "Depth (verified) / Schematic"
-    gate: "Schematic Change List #1"
-  - area: "U23 1V8 divider (R45/R46)"
-    change: "[Breadth -> Depth] Re-center R45 = 48.7 kΩ, R46 = 18.7 kΩ (0.1 %, 25 ppm/°C) and verify U51 TPS3808G18 release margin in brd-03"
-    effect: "Closes U30 VCCAUX Gap ({data: sim/survey.json#pins.pin_1v8_u30_vccaux.pin_max_v:.3f} V vs {row: pin_1v8_u30_vccaux.hi} V, {data: sim/survey.json#pins.pin_1v8_u30_vccaux.margin_mv:+.0f} mV)"
-    cost: "2 BOM resistor swaps; co-check P26 supervisor release"
-    findings: [P16]
-    owner: "Breadth -> Step 5 Depth"
-    gate: "before Schematic Change List #1"
-  - area: "3V0 RF loads (U9/U13 on U20) & U17 1V0 (R32/R33)"
-    change: "[Breadth -> Depth] Evaluate TRF37A73 derating at {data: sim/survey.json#pins.pin_3v0_u9_vcc.pin_min_v:.2f} V vs alternate rail (without exceeding U10 {row: pin_3v0_u10_vcc.hi} V max); co-check U17 R32/R33 precision with P1 fold-back; fetch FB4 datasheet"
-    effect: "U9/U13 Gap ({data: sim/survey.json#pins.pin_3v0_u9_vcc.margin_mv:+.0f} mV); U30 VCCINT tight Marginal (+{data: sim/survey.json#pins.pin_1v0_u30_vccint.margin_mv:.0f} mV); FB4 unverified"
-    cost: "Depth trade study (no schematic change committed yet)"
-    findings: [P17, P1, T3]
-    owner: "Breadth -> Step 5 Depth"
-    gate: "before the order"
+  - P4
+  - P2
+  - P10
+  - P14
+  - P15
+  - P36
 
 short_labels:
   rail_12v: "12V input rail"
@@ -301,8 +278,8 @@ cards:
         All adjustable rails widen at rated_bound because 0402WGF ±100 ppm/°C TCR adds ±1.3 % per
         resistor at 155 °C on top of ±1 % tolerance. Fixed LDOs (3V3D, 3V0, ADC 3V0) hold ±2 %
         when VIN >= VOUT + 1.0 V (not met at worst case on 3V8).
-    next_step: "Evaluate 0.1 %, 25 ppm/°C feedback dividers on adjustable rails to collapse rail spread across P10, P14, P15, and P16; brd-02 (thermal) independently checks every part against its rated temperature."
-    changes: "Breadth summary; rail limits are judged at each downstream load pin and LDO headroom row."
+    next_step: "The user decides the set points of the rails outside a load's range (P14 to P17); the temperature each part reaches is the thermal analysis's."
+    changes: "None: evaluated, nothing changed; rail limits are judged at each downstream load pin and LDO headroom row."
 
   # -------------------------------------------------------------------------- Card 1b: Set-point networks
   - id: setpoint_networks
@@ -412,7 +389,7 @@ cards:
         and are flagged.
     findings: [P12, P13]
     next_step: "Settle the QPA9501 current at 24.4 dBm (Qorvo evaluation data or a bench reading), the J2 allowance and the SD card current; then the sums need no assumption."
-    changes: "Breadth sums; the assumptions are listed on the next card."
+    changes: "None: evaluated, nothing changed; the assumptions are listed on the next card."
 
   # -------------------------------------------------------------------------- Card 1d: Loads with an assumed or bounded current
   - id: assumed_loads
@@ -824,8 +801,8 @@ cards:
       file: build/fig/sch_ldos_headroom.png
     visual_note: "KiCad power sheet: the LDOs U20-U25 and their output capacitors C93, C98, C100-C102, C106; U39 is on the ADC sheet."
     equations:
-      - "C_{\\min} = \\sum_i C_{\\text{nom},i}\\,(1 - \\text{tol}_i)\\,\\bigl(1 - \\ell(V_{\\text{out}})\\bigr)\\,(1 + \\mathrm{TCC}_{70\\,^\\circ\\mathrm{C}}), \\qquad C_{\\min} \\ge C_{\\text{window,min}}"
-      - "C_{\\max} = \\sum_i C_{\\text{nom},i}\\,(1 + \\text{tol}_i)\\,\\bigl(1 - \\ell(V_{\\text{out}})\\bigr) \\le C_{\\text{window,max}}, \\qquad \\text{ESR}_{\\text{net}} = \\frac{\\text{ESR}_{100\\,\\text{kHz}}}{n_{\\text{bulk}}}"
+      - "C_{\\min} = \\sum_i C_{\\text{nom},i}\\,(1 - \\text{tol}_i)\\,\\left(1 - \\ell(V_{\\text{out}})\\right)\\,(1 + \\mathrm{TCC}_{70\\,^\\circ\\mathrm{C}}), \\qquad C_{\\min} \\ge C_{\\text{window,min}}"
+      - "C_{\\max} = \\sum_i C_{\\text{nom},i}\\,(1 + \\text{tol}_i)\\,\\left(1 - \\ell(V_{\\text{out}})\\right) \\le C_{\\text{window,max}}, \\qquad \\text{ESR}_{\\text{net}} = \\frac{\\text{ESR}_{100\\,\\text{kHz}}}{n_{\\text{bulk}}}"
     model: >-
       models/output_caps.py. Each ground capacitor on the regulator's output net is derated by the DC-bias curve of the Samsung CL21A106 (read from its
       sheet; parts with no curve of their own take it at the same fraction of their rated voltage, A-CBIAS), by tolerance and by the 70 °C
@@ -1126,11 +1103,11 @@ cards:
     next_step: "The user decides whether to protect against a switch failure (P20)."
     changes: "None: evaluated, nothing changed."
 
-  # -------------------------------------------------------------------------- Card 2: Breadth SPICE Power-Tree Simulation
+  # -------------------------------------------------------------------------- SPICE power-tree consistency check
   - id: spice_power_tree
     short: "SPICE Power Tree"
     kind: survey
-    title: "Breadth SPICE Consistency Check: Full 11-Rail Power Tree & LDO Dropout"
+    title: "SPICE Consistency Check: Full 11-Rail Power Tree and LDO Dropout"
     literal: ["5 mV", "100 Ω"]
     rows:
       - spice_power_tree
@@ -1218,8 +1195,8 @@ cards:
         (3V3A -> {data: sim/survey.json#spice.rails.7.dropout_spice_v:.3f} V), and U25
         (3V3D -> {data: sim/survey.json#spice.rails.8.dropout_spice_v:.3f} V) at Vin - 250 mV.
     findings: [P10]
-    next_step: "Use the Gate B block deep dive (power/deep/headroom) with Murata vendor bead model & DS10079 dropout/SVR curves for physical anchoring; add separate regime libraries (regulators_seq.lib, regulators_ac.lib) under _shared/sim/spice/ in Step 4."
-    changes: "Breadth SPICE solver consistency check passes ({data: sim/survey.json#spice.max_in_reg_delta_mv:.2f} mV discrepancy) and verifies the P10 dropout clamping topology."
+    next_step: "None: the SPICE tree agrees with the closed-form set points; the headroom result is judged on the LDO headroom card (P10)."
+    changes: "SPICE solver consistency check passes ({data: sim/survey.json#spice.max_in_reg_delta_mv:.2f} mV discrepancy) and verifies the P10 dropout clamping topology."
 
   # -------------------------------------------------------------------------- Card 2: LDO Headroom (P10)
   - id: ldo_headroom
@@ -1302,8 +1279,8 @@ cards:
         U24 ({data: sim/survey.json#headroom.U24.margin_curve_125c_mv:+.0f} mV) remain negative.
     findings: [P10]
     deep: p10_headroom_deep
-    next_step: "See P10 Deep Dive card (power/deep/headroom): Option C (8x 0.1 %, 25 ppm/°C dividers + R47=17.4k) recovers all 3 LDO Gaps and closes P14 + P15 with zero added LDO heat."
-    changes: "Flagged (P10); answered by Gate B deep dive (analysis/power/deep/headroom/)."
+    next_step: "The user decides how U22, U24 and U25 keep their input headroom (P10); the P10 deep dive card shows what each option does, and this step compares no fix."
+    changes: "None: evaluated, nothing changed; the P10 deep dive is kept as the prototype left it."
 
   # -------------------------------------------------------------------------- Card 4 (Deep Dive): P10 LDO Headroom
   - id: p10_headroom_deep
@@ -1311,7 +1288,7 @@ cards:
     kind: deep_dive
     title: "Deep Dive (P10): LDO Dropout Ripple Breakthrough & Fix Trade Study"
     raised_by: [u22_headroom, u24_headroom, u25_headroom]
-    literal: ["0 dB", "105 kΩ", "107 kΩ", "40 mVpp", "3 GHz", "0.5 V", "0.955 A", "2 A", "1 A", "85 mV", "10 mA", "20 kHz", "2 MHz", "1 MHz", "40 dB", "40 °C/W"]
+    literal: ["0.1 %", "25 ppm/°C", "17.4 kΩ", "0 mW", "0 dB", "105 kΩ", "107 kΩ", "40 mVpp", "3 GHz", "0.5 V", "0.955 A", "2 A", "1 A", "85 mV", "10 mA", "20 kHz", "2 MHz", "1 MHz", "40 dB", "40 °C/W"]
     question: >-
       When U22, U24, and U25 lose regulation at rated_bound (P10), how much 1.1 MHz buck ripple breaks
       through U22 and Murata FB13 onto the U29 mixer supply, and which BOM change closes P10 cleanly
@@ -1379,13 +1356,13 @@ cards:
       (U1 +{data: sim/deep/headroom.json#summary.u1_rec_margin_mv:.0f} mV, U45
       +{data: sim/deep/headroom.json#summary.u45_rec_margin_mv:.0f} mV) with 0 mW added LDO heat.
     dd_verdict: >-
-      Recommend Option C (8x 0.1 %, 25 ppm/°C thin-film 0402 dividers on R34-R37, R43/R44, R47/R48 with
-      R47 = 17.4 kΩ). Raising upstream bucks (Option D: R36 = 105 kΩ, R34 = 107 kΩ) squeezes U22 to
+      The prototype's study found Option C (8x 0.1 %, 25 ppm/°C thin-film 0402 dividers on R34-R37, R43/R44, R47/R48 with
+      R47 = 17.4 kΩ) the cleanest of its four options; this survey compares no fix. Raising upstream bucks (Option D: R36 = 105 kΩ, R34 = 107 kΩ) squeezes U22 to
       +{data: sim/deep/headroom.json#summary.u22_vin_opt_d_margin_mv:.0f} mV below 6.0 V and adds
       +{data: sim/deep/headroom.json#summary.u22_pd_delta_d_vs_c_mw:.0f} mW nominal dissipation on U22.
     findings: [P10, P14, P15]
-    next_step: "Stage Option C (8x 0.1 %, 25 ppm/°C 0402 resistors, R47=17.4 kΩ) for Schematic Change List #1; no PCB layout change required."
-    changes: "No change applied to kicad/ yet; Option C closes P10, P14, and P15 via 8 resistor BOM swaps."
+    next_step: "The user decides the set points (P10, P14, P15); this deep dive is the prototype's and its Option C is its own recommendation, not a decision of this survey."
+    changes: "None: nothing applied to kicad/."
 
   # -------------------------------------------------------------------------- Card 3: 12V, 10V & 1V0 Pins
   - id: pins_12v_1v0_10v
@@ -1454,8 +1431,8 @@ cards:
         against {row: pin_1v0_u30_vccint.hi} V (+{data: sim/survey.json#pins.pin_1v0_u30_vccint.margin_mv:.0f} mV,
         {data: sim/survey.json#pins.pin_1v0_u30_vccint.margin_rel_pct:.1f} %, P1).
     findings: [P1]
-    next_step: "Co-check U17 R32/R33 upgrade (0.1 %, 25 ppm/°C and/or re-center closer to 1.0 V) alongside P1 minimum on-time fold-back in Step 5 Depth."
-    changes: "U30 VCCINT (P1) flagged Marginal (< 10 %) and deferred to Depth."
+    next_step: "The user decides U17's set point and fold-back together (P1): the room under VCCINT is {data: sim/survey.json#pins.pin_1v0_u30_vccint.margin_rel_pct:.0f} % of the band."
+    changes: "None: evaluated, nothing changed; U30 VCCINT (P1) is Marginal (under 10 %)."
 
   # -------------------------------------------------------------------------- Card 4: 3V8 Intermediate Pins
   - id: pins_3v8
@@ -1480,6 +1457,8 @@ cards:
       type: image
       file: build/fig/net_pins_3v8.png
     visual_note: "Top: KiCad power sheet (U18 feeding U20, U23-U25, U50/U51). Bottom: netlist connection map to all 7 loads on 3V8."
+    equations:
+      - "V_{\\text{pin,min}} = V_{\\text{rail,min}} - \\tfrac{1}{2}\\Delta V_{\\text{ripple}} - I_{\\text{max}} R_{\\text{series}}, \\qquad M_{\\text{rel}} = \\frac{\\min(V_{\\text{pin,min}}-V_{\\text{lo}},\\;V_{\\text{hi}}-V_{\\text{pin,max}})}{V_{\\text{hi}}-V_{\\text{lo}}}"
     model: >-
       U18 LMR51420 (R34/R35) worst-case window at rated_bound plus/minus half buck ripple judged against
       LP5907, LD39200, and TPS3808 recommended input ranges.
@@ -1524,7 +1503,7 @@ cards:
       note: >-
         All 7 loads on 3V8 pass with wide voltage margin (>= {data: sim/survey.json#pins.pin_3v8_u20_in.margin_rel_pct:.1f} %
         of band width), leaving room to raise 3V8 if selected to recover U24/U25 headroom (P10) subject to LDO dissipation.
-    next_step: "No pin-voltage action needed on 3V8; keep its wide VIN ceiling available as a lever for U24/U25 headroom in Gate B (P10)."
+    next_step: "No pin-voltage action needed on 3V8; its wide VIN ceiling stays available to U24 and U25 if the 3V8 set point is raised (P10)."
     changes: "No pin-voltage gaps on 3V8; LDO headroom constraints are tracked on the LDO Headroom card (P10)."
 
   # -------------------------------------------------------------------------- Card 5: 5V6, 5V, 3V3A & ADC 3V0 Pins
@@ -1603,12 +1582,12 @@ cards:
         {data: sim/survey.json#pins.pin_5v_u29_vpos.margin_mv:+.0f} mV, P14). U22 IN reaches {data: sim/survey.json#pins.pin_5v6_u22_in.pin_max_v:.3f} V
         vs {row: pin_5v6_u22_in.hi} V (+{data: sim/survey.json#pins.pin_5v6_u22_in.margin_mv:.0f} mV, P10).
     findings: [P10, P14, P15, T3]
-    next_step: "Tighten U22 (R43/R44) to 0.1 %, 25 ppm/°C (closes P14 and recovers U22 headroom); re-center U24 (R47/R48) to {data: sim/deep/headroom.json#options.opt_c_prec_recenter.v33a_nom_v:.3f} V with 0.1 %, 25 ppm/°C (closes P15 while keeping U45 > 3.0 V); fetch FB4 datasheet (T3)."
+    next_step: "The user decides the set points of 5V and 3V3A (P14, P15) and U22's input ceiling (P10); the FB4 sheet is still missing (T3)."
     row_next_steps:
-      pin_5v6_u22_in: "Option C (P10 Deep Dive) widens U22 VIN margin from +{data: sim/survey.json#pins.pin_5v6_u22_in.margin_mv:.0f} mV to +{data: sim/deep/headroom.json#summary.u22_vin_rec_margin_mv:.0f} mV below 6.0 V."
-      pin_5v_u14_vcc: "Fetch missing FB4 (BLM18KG221SN1D) datasheet to verify DC bead drop and close T3."
-      pin_3v3a_u45_vplus: "Option C keeps U45 V+ at +{data: sim/deep/headroom.json#summary.u45_rec_margin_mv:.0f} mV above 3.0 V (benign wide-band Marginal on 3..10 V)."
-    changes: "Flagged rows stop at Breadth; U22 5V6 ceiling constrains P10 options in Gate B."
+      pin_5v6_u22_in: "U22 IN has +{data: sim/survey.json#pins.pin_5v6_u22_in.margin_mv:.0f} mV below its 6.0 V recommended maximum; raising 5V6 for P10 would use it (P10)."
+      pin_5v_u14_vcc: "The FB4 datasheet is missing; the bead drop is a stand-in (T3)."
+      pin_3v3a_u45_vplus: "A wide-band Marginal on the 3 to 10 V range; a lower 3V3A set point would reduce it (P15)."
+    changes: "None: evaluated, nothing changed; the U22 6.0 V input ceiling limits any rise of 5V6 (P10)."
 
   # -------------------------------------------------------------------------- Card 6: 3V0 RF Pins
   - id: pins_3v0
@@ -1710,6 +1689,8 @@ cards:
       type: image
       file: build/fig/net_pins_1v8_3v3d_core.png
     visual_note: "Top: KiCad power sheet (U23 1V8, U25 3V3D, supervisors U50/U51). Bottom: multi-sheet netlist map to U30, U51, U8, U6, and Y2."
+    equations:
+      - "V_{\\text{pin,min}} = V_{\\text{rail,min}} - \\tfrac{1}{2}\\Delta V_{\\text{ripple}} - I_{\\text{max}} R_{\\text{series}}, \\qquad M_{\\text{rel}} = \\frac{\\min(V_{\\text{pin,min}}-V_{\\text{lo}},\\;V_{\\text{hi}}-V_{\\text{pin,max}})}{V_{\\text{hi}}-V_{\\text{lo}}}"
     model: >-
       Uses PDF-verified 3.3 V HR bank VCCO floor (DS181 Table 2 Note 5 p3), PL133-37 operating range (p3),
       and BLM18PG181SN1D post-test max DCR on FB1 (U6/Y2).
@@ -1757,10 +1738,10 @@ cards:
         {data: sim/survey.json#rows.rail_1v8.typ:.3f} V. U8 OVDD (+{data: sim/survey.json#pins.pin_3v3d_u8_ovdd.margin_mv:.0f} mV,
         {data: sim/survey.json#pins.pin_3v3d_u8_ovdd.margin_rel_pct:.1f} %, I13) is Marginal.
     findings: [P16, I13]
-    next_step: "Re-center U23 (R45=48.7k, R46=18.7k, 0.1 %, 25 ppm/°C -> 1.8 V nominal) to close P16, and verify U51 TPS3808G18 release margin (P26) stays positive in brd-03."
+    next_step: "The user decides the 1V8 set point (P16); the supervisor U51 release margin is the sequencing analysis's."
     row_next_steps:
-      pin_3v3d_u8_ovdd: "Benign wide-band Marginal (+{data: sim/survey.json#pins.pin_3v3d_u8_ovdd.margin_mv:.0f} mV below {row: pin_3v3d_u8_ovdd.hi} V on 0.5..3.6 V band) — no DC voltage change needed (co-check I13 sequencing in brd-03)."
-    changes: "Flagged rows (P16, I13) stop at Breadth; U23 re-centering must co-check U51 release margin (P26)."
+      pin_3v3d_u8_ovdd: "Benign wide-band Marginal (+{data: sim/survey.json#pins.pin_3v3d_u8_ovdd.margin_mv:.0f} mV below {row: pin_3v3d_u8_ovdd.hi} V on 0.5..3.6 V band) — no DC voltage change needed (I13)."
+    changes: "None: evaluated, nothing changed; a change of the 1V8 set point must keep the U51 release margin (P26, sequencing)."
 
   # -------------------------------------------------------------------------- Card 8: 3V3D USB & Flash Pins
   - id: pins_3v3d_usb_mem
@@ -1783,6 +1764,8 @@ cards:
       type: image
       file: build/fig/net_pins_3v3d_usb_mem.png
     visual_note: "Top: KiCad USB sheet (U33 FT2232H, FB12/FB14, U32 EEPROM). Bottom: netlist connection map for all 5 loads on 3V3D."
+    equations:
+      - "V_{\\text{pin,min}} = V_{\\text{rail,min}} - \\tfrac{1}{2}\\Delta V_{\\text{ripple}} - I_{\\text{max}} R_{\\text{series}}, \\qquad M_{\\text{rel}} = \\frac{\\min(V_{\\text{pin,min}}-V_{\\text{lo}},\\;V_{\\text{hi}}-V_{\\text{pin,max}})}{V_{\\text{hi}}-V_{\\text{lo}}}"
     model: >-
       Fixed LD39200PU33R (3.3 V ±2 %) minus BLM18PG181SN1D post-test max DCR (0.18 Ω) on FB12/FB14
       using FT2232H Iccphy max.
@@ -1825,7 +1808,7 @@ cards:
         All 5 USB, EEPROM, and configuration-flash pins pass with >= {data: sim/survey.json#pins.pin_3v3d_u32_vcc.margin_rel_pct:.1f} %
         of band width; U33 VPHY/VPLL holds +{data: sim/survey.json#pins.pin_3v3d_u33_vphy_vpll.margin_mv:.0f} mV
         above {row: pin_3v3d_u33_vphy_vpll.lo} V even after FB12/FB14 drop.
-    next_step: "No DC rail-voltage change required; USB back-power (P28) and flash sequencing are evaluated in brd-03 and brd-09."
+    next_step: "No DC rail-voltage change required; USB back-power (P28) and flash sequencing are the sequencing and digital I/O analyses's."
     changes: "None required for DC pin voltage on USB, EEPROM, or flash."
 
   # -------------------------------------------------------------------------- Cards 1p-1r: capacitor voltage on the rails (PWR-08)
@@ -2206,17 +2189,16 @@ cards:
 
 conclusions:
   - >-
-    Breadth screening across all {data: sim/survey.json#summary.total_rows:d} rows ({data: sim/survey.json#summary.total_rails:d}
-    rails, {data: sim/survey.json#summary.total_headroom_rows:d} LDOs, {data: sim/survey.json#summary.total_pin_rows:d} supply-pin groups)
-    flags {data: sim/survey.json#summary.flagged_rows:d} rows: {data: sim/survey.json#summary.headroom_gaps:d} LDO headroom Gaps
-    (U22, U24, U25; P10) and {data: sim/survey.json#summary.pin_gaps:d} supply-pin Gaps (U1 AVDD P15, U29 VPOS P14, U30 VCCAUX P16,
-    U9/U13 VCC P17).
+    The survey covers {data: sim/survey.json#summary.total_rails:d} rails, {data: sim/survey.json#summary.total_headroom_rows:d} LDOs and
+    {data: sim/survey.json#summary.total_pin_rows:d} supply-pin groups, and the loads, bucks, loop, step, output capacitors, 12 V input,
+    ratings and faults beside them; the status counts above give every row. At the pins, {data: sim/survey.json#summary.headroom_gaps:d} LDO
+    headroom Gaps (U22, U24, U25; P10) and {data: sim/survey.json#summary.pin_gaps:d} supply-pin Gaps (U1 AVDD P15, U29 VPOS P14,
+    U30 VCCAUX P16, U9/U13 VCC P17) stand.
+  - >-
+    The finding rated A is the 12 V input (P4): nothing blocks a reversed adapter, and a hot plug over an unmeasured lead rings past
+    the jack, the capacitors and the regulators' maxima. The buck loop, the inductor saturation (P2) and the ST regulators'
+    stability window (P36) stay open for the depth step.
   - >-
     U22 IN on 5V6 (+{data: sim/survey.json#pins.pin_5v6_u22_in.margin_mv:.0f} mV vs {row: pin_5v6_u22_in.hi} V) and U30 VCCINT on 1V0
-    (+{data: sim/survey.json#pins.pin_1v0_u30_vccint.margin_mv:.0f} mV, P1) are tight Marginal pins; raising 5V6 to fix P10 cannot
+    (+{data: sim/survey.json#pins.pin_1v0_u30_vccint.margin_mv:.0f} mV, P1) are tight Marginal pins; a rise of 5V6 for P10 cannot
     ignore U22's {row: pin_5v6_u22_in.hi} V recommended VIN ceiling.
-  - >-
-    power.yaml publishes cleanly non-placeholder in one pass under Rule 5 Option A ({data: sim/survey.json#summary.placeholder_rows:d}
-    placeholder rows; brd-02 thermal independently verifies every part stays within its rated temperature);
-    Gate B P10 Deep Dive recommends Option C (8x 0.1 %, 25 ppm/°C dividers + R47=17.4 kΩ), closing P10, P14, and P15 with
-    0 mW added LDO heat and restoring regulated SVR against 1.1 MHz in-IF-band ripple (exact mixer spur dBm evaluated in brd-06 supply_noise).
