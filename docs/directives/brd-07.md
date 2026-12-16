@@ -1,5 +1,5 @@
 # brd-07: layout, RF lines, ERC/DRC triage and the datasheet layout screen
-Status: blocked: Two decisions for you. 1. Run the independent 'verifier' audit of the layout domain, which writes analysis/layout/audit.yaml. I can't launch one from this session. Recommendation: run it, then fold any fixes it finds into brd-07 before marking the directive done. 2. Accept that LAY-01, LAY-04, LAY-08 and LAY-09 have no limit, or supply sourced limits. Recommendation: accept the rows as information-only. This needs your explicit sign-off on Acceptance bullet 1, as the user did for PWR-10. If you do want limits, the candidates are an RX1-RX2 phase-match target from the angle-of-arrival requirement, a switch-node-to-RF clearance, and a ground-break length of 0 mm unexplained. Each would need a source you name.
+Status: approved
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -163,3 +163,6 @@ Notes:
 Verify: Verify passed: ./run uv run python tools/analyze.py --check --breadth-only --strict-numbers layout && ./run uv run pytest tests/test_architecture.py tests/test_handover_and_analyze.py tests/test_docs_paths.py tests/test_manual.py tests/test_findings.py analysis/layout/tests -q
 Independent review: not recorded
 Blocked: Two decisions for you. 1. Run the independent 'verifier' audit of the layout domain, which writes analysis/layout/audit.yaml. I can't launch one from this session. Recommendation: run it, then fold any fixes it finds into brd-07 before marking the directive done. 2. Accept that LAY-01, LAY-04, LAY-08 and LAY-09 have no limit, or supply sourced limits. Recommendation: accept the rows as information-only. This needs your explicit sign-off on Acceptance bullet 1, as the user did for PWR-10. If you do want limits, the candidates are an RX1-RX2 phase-match target from the angle-of-arrival requirement, a switch-node-to-RF clearance, and a ground-break length of 0 mm unexplained. Each would need a source you name.
+
+### 2026-12-16
+Unblocked: was blocked: Two decisions for you. 1. Run the independent 'verifier' audit of the layout domain, which writes analysis/layout/audit.yaml. I can't launch one from this session. Recommendation: run it, then fold any fixes it finds into brd-07 before marking the directive done. 2. Accept that LAY-01, LAY-04, LAY-08 and LAY-09 have no limit, or supply sourced limits. Recommendation: accept the rows as information-only. This needs your explicit sign-off on Acceptance bullet 1, as the user did for PWR-10. If you do want limits, the candidates are an RX1-RX2 phase-match target from the angle-of-arrival requirement, a switch-node-to-RF clearance, and a ground-break length of 0 mm unexplained. Each would need a source you name.
