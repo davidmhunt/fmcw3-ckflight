@@ -113,6 +113,9 @@ class Pad:
     drill: float | None
     mask_margin: float | None      # pad's own solder_mask_margin, else None (footprint / board value applies)
     bbox: tuple[float, float, float, float]  # xmin, ymin, xmax, ymax of the copper, board frame
+    function: str = ""             # the board file's pinfunction (the symbol's pin name)
+    ptype: str = ""                # the board file's pintype (power_in, passive, ...)
+    form: str = ""                 # the pad's shape word as the file spells it (circle, rect, roundrect, oval, custom)
 
     @property
     def mask_open_layers(self) -> list[str]:
@@ -344,7 +347,10 @@ def _read_footprint(node: list, board_mask_clear: float, openings: list[MaskOpen
                   layers=tuple(_kid(pn, "layers")[1:]) if _kid(pn, "layers") else (),
                   net=net_n[1] if net_n else "", drill=drill,
                   mask_margin=float(mm[1]) if mm else None,
-                  bbox=_pad_bbox(pos, pang, size, shape))
+                  bbox=_pad_bbox(pos, pang, size, shape),
+                  function=(_kid(pn, "pinfunction") or ["", ""])[1],
+                  ptype=(_kid(pn, "pintype") or ["", ""])[1],
+                  form=pn[3] if len(pn) > 3 and isinstance(pn[3], str) else "")
         fp.pads.append(pad)
         eff = pad.mask_margin if pad.mask_margin is not None else (
             fp_margin if fp_margin is not None else board_mask_clear)
