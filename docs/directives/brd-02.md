@@ -1,5 +1,5 @@
 # brd-02: thermal, local and junction temperatures and the BOM rating audit
-Status: approved
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -97,3 +97,24 @@ Consumes: `power`. Requirements: REQ-05. Creates: nothing.
 - `ls *`
 
 ## Log
+
+### 2026-12-17
+Commits:
+- 76f05a4 brd-02: thermal drafted in lane/brd-02
+- 5de881f brd-02 step 8: thermal.yaml one flow-style row per part (92216 to 943 lines); survey test reads findings mapping
+- 4e77cf9 brd-02 step 8: thermal cards fit the slides (titles, Rows line, legend, breakable part numbers, structure figure)
+- 2392113 brd-02: T8 to T10 owned by THM-02, T11 by THM-01; generated tables rewritten
+- b792483 brd-02: U8 limits cite the LTC2293 family sheet, Y2 limit on p1, a line with no tests keeps its own hottest instance, case_keys on every case-keyed quantity
+- ac04c5d brd-02: reports show still and vented side by side, units and labels on verdicts, derating tables, other ambients, wide maps, split digital card
+- 580e639 brd-02: findings numbers follow one rounding rule, T1 family counts, T2 effect, T4/T11 ownership; tests; regenerated outputs
+- 95ddd26 brd-02: T9 severity A, T2 and T7 stay B, by the user's decision of 2026-12-17
+- 79b3699 brd-02: evaluations summary shows T9 as A
+- ee31391 brd-02: final fixes from the second review (note, T1 families, FPGA vented, R306/R307, U32 85 C range, T7 reason, figure and table layout)
+- b6129f5 brd-02: audit record of THM-01 to THM-03
+- 5f9bfa0 brd-02: evaluations summary shows the thermal audit
+Notes:
+- brd-02 audit 2026-12-17: Three independent read-only verifier reviews (rubric checklist and Acceptance; adversarial physics spot-check; reports as a design review), then a second-round verifier review of the fixes. Gaps fixed in commits b792483, ac04c5d, 580e639, 95ddd26 and ee31391.
+- open: Shared cardkit, outside this directive: verdict lines and the flagged-gaps table show one temperature (still air worst, labelled) rather than still and vented side by side; margins as a percent of a Celsius limit; the verdict line leads with the bounded temperature rather than the cooling needed; the Governing Equations panel on each card slide is too small to read; BOM result-table column widths cut long MPNs at the cell edge (HMC431LP4E, LMR51420YFDDCR, W25Q128JVPIQ). To be scoped as a cardkit change.
+- open: Domain, cosmetic: the RF-IC bar chart labels are about 7 pt on the PPTX.
+Verify: Verify passed: analyze --check --breadth-only --strict-numbers thermal PASSED; 186 repo-guard and thermal tests passed; evaluations --check ok
+Independent review: Three independent verifier reviews (rubric and acceptance, physics recompute, reports) and a second round; gaps fixed in b792483, ac04c5d, 580e639, ee31391; severities T9 A, T2/T7 B by the user 2026-12-17; cardkit-only presentation items left open (runs/brd-02/notes.md)
