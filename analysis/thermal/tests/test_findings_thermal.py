@@ -26,7 +26,13 @@ def r1(x: float) -> str:
 
 
 def tj(ref: str, case: str) -> float:
-    return Q["junction_temperature"]["value"]["rows"][ref]["cases"][case]["tj_c"]
+    jt = Q["junction_temperature"]["value"]
+    return jt["rows"][ref]["tj_c"][jt["case_order"].index(case)]
+
+
+def verdict(ref: str, case: str) -> str:
+    jt = Q["junction_temperature"]["value"]
+    return jt["rows"][ref]["verdict"][jt["case_order"].index(case)]
 
 
 def test_every_own_finding_exists_names_this_directive_and_has_a_severity():
@@ -65,7 +71,12 @@ def test_pa_is_past_170_c_in_all_eight_headline_cases_as_t9_says():
 
 def test_bom_failure_counts_quoted_by_t1_are_the_handover_counts():
     s = Q["bom_rating_checks"]["value"]["summary"]
+    lines = Q["bom_rating_checks"]["value"]["lines"]
+    order = Q["bom_rating_checks"]["value"]["case_order"]
     t = text("T1")
+    for case in order:      # the summary counts are the per-line verdict strings, counted
+        i = order.index(case)
+        assert s[case]["n_fail"] == sum(1 for v in lines.values() if not v["excluded"] and v["verdict"][i] == "f"), case
     for case in ("still/typ/req_max/none", "vented/typ/req_max/none", "still/max/req_max/none", "vented/max/req_max/none"):
         assert str(s[case]["n_fail"]) in t, case
 
@@ -79,7 +90,7 @@ def test_emissivity_decision_and_citation_are_in_the_headline_finding():
 def test_every_part_past_its_junction_bound_at_70c_is_covered_by_a_finding():
     """Each failing junction row at 70 C, still air, worst case is named by a thermal finding or by the board-wide P9/T1."""
     rows = Q["junction_temperature"]["value"]["rows"]
-    failing = [r for r, v in rows.items() if v["cases"].get("still/max/req_max/none", {}).get("verdict") == "fail"]
+    failing = [r for r, v in rows.items() if "verdict" in v and verdict(r, "still/max/req_max/none") == "f"]
     assert "U30" in failing and "U14" in failing
     named = " ".join(text(f) for f in OWN)
     assert "U30" in named and "U14" in named

@@ -53,18 +53,25 @@ def test_every_quantity_the_directive_names_is_published(Q):
             "flagged_rows", "assumptions"} <= set(Q)
 
 
+def T(Q, ref, key):
+    loc = Q["local_temperature_per_part"]
+    return loc["t_local_c"][ref][loc["case_order"].index(key)]
+
+
 def test_every_table_has_still_and_vented_side_by_side_and_both_emissivities(Q):
-    for ref, cases in Q["local_temperature_per_part"]["t_local_c"].items():
-        assert len(cases) == 40, ref
-        for c in COOL:
-            for rad in ("none", "black"):
-                assert any(k.startswith(f"{c}/") and k.endswith(f"/{rad}") for k in cases)
+    order = Q["local_temperature_per_part"]["case_order"]
+    assert len(order) == 40 and Q["junction_temperature"]["case_order"] == order == Q["bom_rating_checks"]["case_order"]
+    for c in COOL:
+        for rad in ("none", "black"):
+            assert any(k.startswith(f"{c}/") and k.endswith(f"/{rad}") for k in order)
+    for ref, v in Q["local_temperature_per_part"]["t_local_c"].items():
+        assert len(v) == 40, ref
     for key, line in Q["bom_rating_checks"]["lines"].items():
         if not line["excluded"]:
-            assert len(line["cases"]) == 40, key
+            assert len(line["verdict"]) == len(line["hottest_local_c"]) == len(line["hottest_ref"]) == 40, key
     for ref, row in Q["junction_temperature"]["rows"].items():
-        if row["placed"]:
-            assert len(row["cases"]) == 40, ref
+        if row["placed"] and "verdict" in row:
+            assert len(row["verdict"]) == len(row["tj_c"]) == 40, ref
 
 
 def test_every_netlist_part_has_a_temperature_or_a_reason(Q):
@@ -90,7 +97,9 @@ def test_board_heat_balance_closes_against_p_over_2hA(Q):
 
 def test_physical_ordering_of_cases(Q):
     loc = Q["local_temperature_per_part"]["t_local_c"]
-    for ref, t in loc.items():
+    order = Q["local_temperature_per_part"]["case_order"]
+    for ref, v in loc.items():
+        t = dict(zip(order, v))
         for d in ("typ", "max"):
             for a in ("req_min", "typ", "req_max", "goal_min", "goal_max"):
                 assert t[K("vented", d, a)] <= t[K("still", d, a)] + 1e-6, ref   # more air, cooler
@@ -99,7 +108,7 @@ def test_physical_ordering_of_cases(Q):
         assert t[K("still", "max", "goal_min")] < t[K("still", "max", "req_min")] < t[K("still", "max", "req_max")] < t[K("still", "max", "goal_max")]
     # ambient shifts convection-only temperatures one for one
     ref = next(iter(loc))
-    assert loc[ref][K("still", "max", "req_max")] - loc[ref][K("still", "max", "req_min")] == pytest.approx(70.0, abs=0.02)
+    assert T(Q, ref, K("still", "max", "req_max")) - T(Q, ref, K("still", "max", "req_min")) == pytest.approx(70.0, abs=0.02)
 
 
 def test_u30_junction_is_local_plus_power_times_package_term(Q):
@@ -125,16 +134,34 @@ def test_u30_ambient_that_holds_the_bound_follows_from_the_70c_case(Q):
 def test_every_failed_rating_names_a_test_and_flags_have_a_reason(Q):
     for key, line in Q["bom_rating_checks"]["lines"].items():
         if line["excluded"]:
-            assert line["excluded"], key
             continue
-        for k, c in line["cases"].items():
-            if c["verdict"] == "fail":
-                assert c["failing_tests"], (key, k)
+        if "f" in line["verdict"]:
+            assert line["failing_tests"], key
+        order = Q["bom_rating_checks"]["case_order"]
+        for k, wt in line["worst_test"].items():
+            v = line["verdict"][order.index(k)]
+            if v == "f":
+                assert wt["verdict"] == "fail" and wt["id"] in line["failing_tests"], (key, k)
+            elif v == "p":
+                assert wt["verdict"] == "pass", (key, k)
         if line["flags"]:
             assert all(isinstance(x, str) and x for x in line["flags"])
     flagged = Q["flagged_rows"]["parts_without_dissipation_or_position"]
     for ref in ("L12", "U3", "U12", "R302", "Y1", "Z1", "C308", "U50"):
         assert ref in flagged, ref
+
+
+def test_bom_summary_counts_are_the_verdict_strings_counted(Q):
+    b = Q["bom_rating_checks"]
+    for i, k in enumerate(b["case_order"]):
+        rows = [v["verdict"][i] for v in b["lines"].values() if not v["excluded"]]
+        s = b["summary"][k]
+        assert (s["n_fail"], s["n_pass"], s["n_flagged"]) == (rows.count("f"), rows.count("p"), rows.count("-")), k
+
+
+def test_handover_is_compact(doc):
+    n = len(HERE.read_text().splitlines())
+    assert n < 6000, n       # power.yaml 2740, layout.yaml 5506: one row per part, not one line per number
 
 
 def test_emissivity_decision_and_source_are_on_record(Q):

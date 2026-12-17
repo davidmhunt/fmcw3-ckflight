@@ -20,7 +20,7 @@ from analysis.thermal import views as V  # noqa: E402
 DATA = json.loads((HERE / "sim" / "survey.json").read_text())
 COV = yaml.safe_load((HERE / "coverage.yaml").read_text())
 CARDS = yaml.safe_load((HERE / "cards.yaml").read_text())
-FINDINGS = {f["id"]: f for f in yaml.safe_load((ROOT / "spec" / "findings.yaml").read_text())}
+FINDINGS = {f["id"]: f for f in yaml.safe_load((ROOT / "spec" / "findings.yaml").read_text())["findings"]}
 ROWS = DATA["rows"]
 
 

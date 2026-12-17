@@ -158,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     from analysis.thermal import diagrams  # late: matplotlib
 
     n = diagrams.draw_all(res["world"], data["rows"])
-    out = HO.write_handover("thermal", producer=publish.PRODUCER, producer_hash_val=phash, quantities=qs, consumes=["power"])
+    out = publish.write(qs, phash)
     print(f"wrote {SURVEY_JSON.relative_to(ROOT)} ({data['summary']['total_rows']} rows, {data['summary']['flagged_rows']} flagged), "
           f"{n} pictures, {out.relative_to(ROOT)}")
     return 0

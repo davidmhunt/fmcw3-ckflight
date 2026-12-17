@@ -57,6 +57,40 @@ def r(x, n: int = 2):
     return None if x is None else round(float(x), n)
 
 
+class _Flow(dict):
+    """A mapping dumped on one line (flow style)."""
+
+
+class _FlowList(list):
+    """A sequence dumped on one line (flow style)."""
+
+
+class _Dumper(yaml.SafeDumper):
+    pass
+
+
+_Dumper.add_representer(_Flow, lambda d, x: d.represent_mapping("tag:yaml.org,2002:map", x, flow_style=True))
+_Dumper.add_representer(_FlowList, lambda d, x: d.represent_sequence("tag:yaml.org,2002:seq", x, flow_style=True))
+_Dumper.add_representer(dict, lambda d, x: d.represent_mapping("tag:yaml.org,2002:map", x))
+
+
+def flow(x):
+    """Every mapping and list inside `x` becomes a one-line (flow) value: one row per part, not one line per number."""
+    if isinstance(x, dict):
+        return _Flow((k, flow(v)) for k, v in x.items())
+    if isinstance(x, (list, tuple)):
+        return _FlowList(flow(v) for v in x)
+    return x
+
+
+def _vec(cases: dict, field: str, keys: list[str], n: int = 2) -> list:
+    return _FlowList(r(cases[k][field], n) if k in cases else None for k in keys)
+
+
+def _vchars(cases: dict, keys: list[str]) -> str:
+    return "".join({"pass": "p", "fail": "f"}.get(cases[k]["verdict"], "-") for k in keys)
+
+
 def _producer_files() -> list[pathlib.Path]:
     out = [ROOT / "kicad" / "fmcw3.kicad_pcb", ROOT / "analysis" / "_shared" / "stackup.yaml",
            ROOT / "analysis" / "_shared" / "corners.yaml", ROOT / "analysis" / "_shared" / "board_geometry.py",
@@ -86,14 +120,16 @@ def _keys() -> list[str]:
 def _local(w: dict) -> dict:
     out = {}
     for ref, cases in sorted(w["res"]["local"].items()):
-        out[ref] = {k: r(cases[k]) for k in _keys()}
+        out[ref] = _FlowList(r(cases[k]) for k in _keys())
     return {
+        "case_order": flow(_keys()),
         "case_keys": "cooling (still | vented) / dissipation (typ | max) / ambient (req_min 0 C | typ 25 C | req_max 70 C | "
                      "goal_min -40 C | goal_max 85 C) / radiation (none = emissivity 0, the headline | black = emissivity 1, "
                      "the bracket)",
-        "ambient_c": {k: v["t_c"] for k, v in w["inp"]["ambient"].items()},
-        "film_w_m2k": {k: v["h_w_m2k"] for k, v in w["inp"]["film"].items() if isinstance(v, dict)},
+        "ambient_c": flow({k: v["t_c"] for k, v in w["inp"]["ambient"].items()}),
+        "film_w_m2k": flow({k: v["h_w_m2k"] for k, v in w["inp"]["film"].items() if isinstance(v, dict)}),
         "t_local_c": out,
+        "t_local_c_row": "t_local_c[ref][i] is the temperature at case_order[i], degC",
         "excluded": dict(sorted(w["res"]["excluded"].items())),
     }
 
@@ -101,16 +137,16 @@ def _local(w: dict) -> dict:
 def _balance(w: dict) -> dict:
     rows = {}
     for c in w["res"]["cases"]:
-        rows[c["key"]] = {"h_w_m2k": c["h_w_m2k"], "emissivity": c["emissivity"], "t_amb_c": c["t_amb_c"],
+        rows[c["key"]] = flow({"h_w_m2k": c["h_w_m2k"], "emissivity": c["emissivity"], "t_amb_c": c["t_amb_c"],
                           "q_in_w": r(c["q_in_w"], 3), "conv_out_w": r(c["conv_out_w"], 3), "rad_out_w": r(c["rad_out_w"], 3),
                           "mean_rise_k": r(c["mean_rise_k"]), "max_rise_k": r(c["max_rise_k"]),
-                          "hottest_part": c["hottest_part"], "hottest_local_c": r(c["hottest_local_c"])}
+                          "hottest_part": c["hottest_part"], "hottest_local_c": r(c["hottest_local_c"])})
     return {"area_mm2": r(w["res"]["area_m2"] * 1e6, 1), "cases": rows,
-            "closed_form_mean_rise_k_emissivity_0": {
+            "closed_form_mean_rise_k_emissivity_0": flow({
                 f"{c}/{d}": r(PL.closed_form_mean_rise(
                     sum(p[f"{d}_w"] for p in w["inp"]["parts"].values() if p[f"{d}_w"] is not None),
                     w["res"]["area_m2"], w["inp"]["film"][c]["h_w_m2k"]))
-                for c in ("still", "vented") for d in ("typ", "max")}}
+                for c in ("still", "vented") for d in ("typ", "max")})}
 
 
 def _cooling(w: dict) -> dict:
@@ -127,30 +163,36 @@ def _cooling_solve(w: dict) -> dict:
         t = w["inp"]["ambient"][amb]["t_c"]
         for diss in ("typ", "max"):
             res = PL.h_needed(w["inp"], w["plate"], w["geom"].pads, limits, t, diss)
-            out[f"{amb}/{diss}"] = {ref: {"limit_c": x["limit_c"], "kind": x["kind"], "p_w": r(x["p_w"], 4), "room_k": r(x["room_k"]),
-                                          "h_needed_w_m2k": r(x["h_w_m2k"], 1), "reason": x["reason"]} for ref, x in sorted(res.items())}
+            out[f"{amb}/{diss}"] = {ref: flow({"limit_c": x["limit_c"], "kind": x["kind"], "p_w": r(x["p_w"], 4), "room_k": r(x["room_k"]),
+                                               "h_needed_w_m2k": r(x["h_w_m2k"], 1), "reason": x["reason"]})
+                                    for ref, x in sorted(res.items())}
     return {"meaning": "smallest film coefficient per face, convection only (emissivity 0), at which the part's limit holds at that "
                        "ambient and dissipation; null with a reason when air cannot do it",
-            "t_amb_c": {a: w["inp"]["ambient"][a]["t_c"] for a in ("req_max", "goal_max")}, "cases": out}
+            "t_amb_c": flow({a: w["inp"]["ambient"][a]["t_c"] for a in ("req_max", "goal_max")}), "cases": out}
 
 
 def _junction(w: dict) -> dict:
+    keys = _keys()
     out = {}
     for ref, row in w["jr"].items():
-        cs = {}
-        for k, c in row["cases"].items():
-            cs[k] = {"t_local_c": r(c["t_local_c"]), "p_w": r(c["p_w"], 4), "tj_c": r(c["tj_c"]), "tj_lower_c": r(c["tj_lower_c"]),
-                     "verdict": c["verdict"],
-                     "tests": [{"limit": t["limit"], "limit_c": t["limit_c"], "margin_k": r(t["margin_k"]), "verdict": t["verdict"]}
-                               for t in c["tests"]]}
-        out[ref] = {"mpn": row["mpn"], "value": row["value"], "placed": row["placed"], "typ_w": r(row["typ_w"], 4),
-                    "max_w": r(row["max_w"], 4), "term_c_per_w": r(row["term_c_per_w"], 3), "term_basis": row["term_basis"],
-                    "bracketed": row["bracketed"],
-                    "limits": [{"name": x["name"], "kind": x["kind"], "limit_c": x["limit_c"], "sheet": x["sheet"], "page": x["page"],
-                                "what": x["what"], "primary": x["primary"]} for x in row["limits"]],
-                    "flags": row["flags"], "cases": cs}
+        cs = row["cases"]
+        d = {"mpn": row["mpn"], "value": row["value"], "placed": row["placed"], "typ_w": r(row["typ_w"], 4),
+             "max_w": r(row["max_w"], 4), "term_c_per_w": r(row["term_c_per_w"], 3), "term_basis": row["term_basis"],
+             "bracketed": row["bracketed"],
+             "limits": [[x["name"], x["kind"], x["limit_c"], x["sheet"], x["page"], x["primary"]] for x in row["limits"]]}
+        if row["flags"]:
+            d["flags"] = row["flags"]
+        if cs:
+            d["tj_c"] = _vec(cs, "tj_c", keys)
+            if row["bracketed"]:
+                d["tj_lower_c"] = _vec(cs, "tj_lower_c", keys)
+            d["verdict"] = _vchars(cs, keys)
+        out[ref] = flow(d)
     return {"verdict_rule": "fail when Tj (upper bound where only theta JA is known) or, for a local limit, T_local is above the "
                             "limit; flagged when no junction can be computed; the PA's operating point is not fed back (U14)",
+            "case_order": flow(keys), "limits_columns": flow(["name", "kind", "limit_c", "sheet", "page", "primary"]),
+            "row": "tj_c[i] and verdict[i] are for case_order[i]; verdict characters p pass, f fail, - flagged (no junction); "
+                   "local temperature is local_temperature_per_part, power is typ_w / max_w",
             "rows": out}
 
 
@@ -164,13 +206,13 @@ def _fpga(w: dict) -> dict:
     row = w["jr"]["U30"]
     return {"ref": "U30", "mpn": row["mpn"], "bound_c": bound, "bound_source": w["inp"]["film"]["source"],
             "grade": row["grade"], "package_term_c_per_w": r(row["term_c_per_w"], 3), "term_basis": row["term_basis"],
-            "limits": [{"name": x["name"], "limit_c": x["limit_c"], "sheet": x["sheet"], "page": x["page"]} for x in row["limits"]],
-            "tj_c": {k: {"tj_c": r(c["tj_c"]), "t_local_c": r(c["t_local_c"]), "margin_to_bound_k": r(c["margin_to_bound_k"]),
-                         "verdict": c["verdict"]} for k, c in cases.items()},
-            "highest_ambient_that_holds_the_bound_c": held,
+            "limits": [flow({"name": x["name"], "limit_c": x["limit_c"], "sheet": x["sheet"], "page": x["page"]}) for x in row["limits"]],
+            "tj_c": {k: flow({"tj_c": r(c["tj_c"]), "t_local_c": r(c["t_local_c"]), "margin_to_bound_k": r(c["margin_to_bound_k"]),
+                              "verdict": c["verdict"]}) for k, c in cases.items()},
+            "highest_ambient_that_holds_the_bound_c": flow(held),
             "highest_ambient_note": "headline radiation (emissivity 0): the rise does not move with the ambient; negative means "
                                     "the bound is exceeded even at that ambient minus the rise, null where no junction is known",
-            "dissipation_w": {"typ": r(row["typ_w"], 4), "max": r(row["max_w"], 4)}}
+            "dissipation_w": flow({"typ": r(row["typ_w"], 4), "max": r(row["max_w"], 4)})}
 
 
 def _worst_test(c: dict) -> dict | None:
@@ -190,40 +232,50 @@ def _worst_test(c: dict) -> dict | None:
     return out
 
 
+HEADLINE_BOM = ("still/max/req_max/none", "vented/typ/req_max/none")
+
+
 def _bom(w: dict) -> dict:
+    keys = _keys()
     lines = {}
     for key, row in w["rr"].items():
         base = {"mpn": row["mpn"], "values": row["values"], "footprints": row["footprints"], "refs": row["refs"],
                 "n": row["n"], "family": row["family"], "excluded": row["excluded"], "flags": row["flags"]}
-        if row["excluded"]:
-            lines[key] = base
-            continue
-        base["limits"] = [{k: x.get(k) for k in ("id", "kind", "basis", "tmin_c", "tmax_c", "sheet", "page", "what", "primary")}
-                          for x in row["limits"]]
-        base["power_model"] = row["power_model"]
-        base["notes"] = row["notes"]
-        base["n_with_dissipation"] = row["n_with_dissipation"]
-        cases = {}
-        for k, c in row["cases"].items():
-            cases[k] = {"verdict": c["verdict"], "hottest_ref": c["hottest_ref"], "hottest_local_c": r(c["hottest_local_c"]),
-                        "failing_tests": sorted(t["id"] for t in c["tests"] if t["verdict"] == "fail"),
-                        "worst_test": _worst_test(c)}
-        base["cases"] = cases
-        lines[key] = base
+        if not row["excluded"]:
+            cs = row["cases"]
+            base["limits"] = [[x.get("id"), x.get("kind"), x.get("basis"), x.get("tmin_c"), x.get("tmax_c"), x.get("sheet"),
+                               x.get("page"), x.get("primary")] for x in row["limits"]]
+            base["power_model"] = row["power_model"]
+            base["n_with_dissipation"] = row["n_with_dissipation"]
+            base["verdict"] = _vchars(cs, keys)
+            base["hottest_local_c"] = _vec(cs, "hottest_local_c", keys)
+            base["hottest_ref"] = _FlowList(cs[k]["hottest_ref"] for k in keys)
+            base["failing_tests"] = sorted({t["id"] for c in cs.values() for t in c["tests"] if t["verdict"] == "fail"})
+            base["worst_test"] = {k: _worst_test(cs[k]) for k in HEADLINE_BOM}
+        lines[key] = flow(base)
     return {"meaning": "the rated range, and where the sheet gives a power or current derating, the power, of every BOM line at the "
                        "hottest instance's local temperature (junction basis uses Tj); resistor and bead ratings derated at that "
                        "temperature with power.yaml's dissipation",
-            "summary": R.summary(w["rr"]), "coverage": R.coverage(w["inp"], w["rr"]), "lines": lines}
+            "case_order": flow(keys),
+            "limits_columns": flow(["id", "kind", "basis", "tmin_c", "tmax_c", "sheet", "page", "primary"]),
+            "row": "verdict[i], hottest_local_c[i] and hottest_ref[i] are for case_order[i]; verdict characters p pass, f fail, "
+                   "- flagged; failing_tests lists the test ids that fail in any case; worst_test is given for "
+                   + " and ".join(HEADLINE_BOM),
+            "summary": flow(R.summary(w["rr"])), "coverage": flow(R.coverage(w["inp"], w["rr"])), "lines": lines}
 
 
 def _flagged(w: dict) -> dict:
-    parts = {x["ref"]: {"heat": x["heat"], "value": x["value"], "placed": x["placed"],
-                        "flag": x["position_flag"] or "no row in power.yaml: dissipation not published, never taken as zero"}
+    parts = {x["ref"]: flow({"heat": x["heat"], "value": x["value"], "placed": x["placed"],
+                             "flag": x["position_flag"] or "no row in power.yaml: dissipation not published, never taken as zero"})
              for x in I.flagged(w["inp"])}
-    nothe = {ref: row["flags"] for ref, row in w["jr"].items() if row["flags"]}
-    lines = {k: row["flags"] for k, row in w["rr"].items() if row["flags"] and not row["excluded"]}
-    return {"parts_without_dissipation_or_position": parts, "junction_rows": nothe, "bom_lines": lines,
-            "power_rows_without_part": list(w["inp"]["power_rows_without_part"])}
+    by_flag: dict[str, list[str]] = {}
+    for ref, row in w["jr"].items():
+        for f in row["flags"]:
+            by_flag.setdefault(f, []).append(ref)
+    lines = {k: flow(row["flags"]) for k, row in w["rr"].items() if row["flags"] and not row["excluded"]}
+    return {"parts_without_dissipation_or_position": parts,
+            "junction_rows_by_flag": {f: flow(sorted(v, key=lambda x: (len(x), x))) for f, v in sorted(by_flag.items())},
+            "bom_lines": lines, "power_rows_without_part": flow(list(w["inp"]["power_rows_without_part"]))}
 
 
 def _assumptions(w: dict) -> dict:
@@ -270,6 +322,21 @@ def build(w: dict | None = None) -> tuple[dict, str]:
     return quantities(w), HO.producer_hash(_producer_files())
 
 
+def write(qs: dict, phash: str) -> pathlib.Path:
+    """The tools/handover.py writer puts every number on its own line (92 000 lines); this one keeps the same document, the same
+    validation and the same header, with one flow-style row per part."""
+    doc = {"owner": "thermal", "schema_version": 1, "producer": PRODUCER, "producer_hash": phash, "placeholder": False,
+           "consumes": ["power"], "quantities": qs}
+    errs = HO.validate_document(json.loads(json.dumps(doc)), expected_stem="thermal")
+    if errs:
+        raise HO.HandoverError("refusing to write invalid handover thermal.yaml:\n" + "\n".join(errs))
+    out = HO.handover_path("thermal")
+    header = ("# Published cross-domain hand-over owned exclusively by analysis/thermal/ (PLAN.md Rule 2 & Appendix A).\n"
+              "# Generated by analysis/thermal/publish.py; do not hand-edit.\n")
+    out.write_text(header + yaml.dump(doc, Dumper=_Dumper, sort_keys=False, width=100000, allow_unicode=True))
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Publish analysis/_shared/handover/thermal.yaml")
     ap.add_argument("--check", action="store_true", help="recompute and compare with the committed file")
@@ -291,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(f"[thermal/publish] check OK ({len(qs)} quantities)")
         return 0
-    out = HO.write_handover("thermal", producer=PRODUCER, producer_hash_val=phash, quantities=qs, consumes=["power"])
+    out = write(qs, phash)
     print(f"wrote {out.relative_to(ROOT)} ({len(qs)} quantities)")
     return 0
 
