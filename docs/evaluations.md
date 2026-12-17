@@ -108,7 +108,7 @@ Board heat balance, junction temperatures and temperature ratings of every part.
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
 | THM-01 | Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs | plate model, still air (10 W/m2K, pessimistic) and vented (20 W/m2K, the likely drone case) side by side | calculation | P9 (severity B), T11 (severity C) | flagged |
-| THM-02 | Junction temperature of every heat-making part, FPGA at most 100 C | thermal resistance on local temperature | calculation | T2 (severity B), T7 (severity B), T8 (severity A), T9 (severity B), T10 (severity C) | flagged |
+| THM-02 | Junction temperature of every heat-making part, FPGA at most 100 C | thermal resistance on local temperature | calculation | T2 (severity B), T7 (severity B), T8 (severity A), T9 (severity A), T10 (severity C) | flagged |
 | THM-03 | Temperature rating of every BOM line | rating against local temperature | calculation | T1 (severity B), T3 (severity B), T4 (severity B) | flagged |
 
 ## clocks (brd-08)
