@@ -33,7 +33,6 @@ inputs:
   - ../../datasheets/files/adi/adl5802.pdf
   - ../../datasheets/files/adi/hmc431lp4.pdf
   - ../../datasheets/files/adi/lt6232.pdf
-  - ../../datasheets/files/adi/ltc2292.pdf
   - ../../datasheets/files/adi/ltc2293-2292-2291.pdf
   - ../../datasheets/files/amd/ds181-artix7.pdf
   - ../../datasheets/files/amd/ug475-pkg-pinout.pdf

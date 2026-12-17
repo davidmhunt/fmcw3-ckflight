@@ -117,15 +117,17 @@ def _keys() -> list[str]:
     return [PL.case_key(c, d, a, rad) for c, d, a, rad in J.case_keys()]
 
 
+CASE_KEYS_TEXT = ("cooling (still | vented) / dissipation (typ | max) / ambient (req_min 0 C | typ 25 C | req_max 70 C | "
+                  "goal_min -40 C | goal_max 85 C) / radiation (none = emissivity 0, the headline | black = emissivity 1, the bracket)")
+
+
 def _local(w: dict) -> dict:
     out = {}
     for ref, cases in sorted(w["res"]["local"].items()):
         out[ref] = _FlowList(r(cases[k]) for k in _keys())
     return {
         "case_order": flow(_keys()),
-        "case_keys": "cooling (still | vented) / dissipation (typ | max) / ambient (req_min 0 C | typ 25 C | req_max 70 C | "
-                     "goal_min -40 C | goal_max 85 C) / radiation (none = emissivity 0, the headline | black = emissivity 1, "
-                     "the bracket)",
+        "case_keys": CASE_KEYS_TEXT,
         "ambient_c": flow({k: v["t_c"] for k, v in w["inp"]["ambient"].items()}),
         "film_w_m2k": flow({k: v["h_w_m2k"] for k, v in w["inp"]["film"].items() if isinstance(v, dict)}),
         "t_local_c": out,
@@ -141,7 +143,7 @@ def _balance(w: dict) -> dict:
                           "q_in_w": r(c["q_in_w"], 3), "conv_out_w": r(c["conv_out_w"], 3), "rad_out_w": r(c["rad_out_w"], 3),
                           "mean_rise_k": r(c["mean_rise_k"]), "max_rise_k": r(c["max_rise_k"]),
                           "hottest_part": c["hottest_part"], "hottest_local_c": r(c["hottest_local_c"])})
-    return {"area_mm2": r(w["res"]["area_m2"] * 1e6, 1), "cases": rows,
+    return {"area_mm2": r(w["res"]["area_m2"] * 1e6, 1), "case_keys": CASE_KEYS_TEXT, "cases": rows,
             "closed_form_mean_rise_k_emissivity_0": flow({
                 f"{c}/{d}": r(PL.closed_form_mean_rise(
                     sum(p[f"{d}_w"] for p in w["inp"]["parts"].values() if p[f"{d}_w"] is not None),
@@ -190,7 +192,8 @@ def _junction(w: dict) -> dict:
         out[ref] = flow(d)
     return {"verdict_rule": "fail when Tj (upper bound where only theta JA is known) or, for a local limit, T_local is above the "
                             "limit; flagged when no junction can be computed; the PA's operating point is not fed back (U14)",
-            "case_order": flow(keys), "limits_columns": flow(["name", "kind", "limit_c", "sheet", "page", "primary"]),
+            "case_order": flow(keys), "case_keys": CASE_KEYS_TEXT,
+            "limits_columns": flow(["name", "kind", "limit_c", "sheet", "page", "primary"]),
             "row": "tj_c[i] and verdict[i] are for case_order[i]; verdict characters p pass, f fail, - flagged (no junction); "
                    "local temperature is local_temperature_per_part, power is typ_w / max_w",
             "rows": out}
@@ -204,7 +207,7 @@ def _fpga(w: dict) -> dict:
         for diss in ("typ", "max"):
             held[f"{cooling}/{diss}"] = r(J.max_ambient_for_limits(w["jr"], cooling, diss).get("U30"))
     row = w["jr"]["U30"]
-    return {"ref": "U30", "mpn": row["mpn"], "bound_c": bound, "bound_source": w["inp"]["film"]["source"],
+    return {"ref": "U30", "case_keys": CASE_KEYS_TEXT, "mpn": row["mpn"], "bound_c": bound, "bound_source": w["inp"]["film"]["source"],
             "grade": row["grade"], "package_term_c_per_w": r(row["term_c_per_w"], 3), "term_basis": row["term_basis"],
             "limits": [flow({"name": x["name"], "limit_c": x["limit_c"], "sheet": x["sheet"], "page": x["page"]}) for x in row["limits"]],
             "tj_c": {k: flow({"tj_c": r(c["tj_c"]), "t_local_c": r(c["t_local_c"]), "margin_to_bound_k": r(c["margin_to_bound_k"]),
@@ -256,7 +259,7 @@ def _bom(w: dict) -> dict:
     return {"meaning": "the rated range, and where the sheet gives a power or current derating, the power, of every BOM line at the "
                        "hottest instance's local temperature (junction basis uses Tj); resistor and bead ratings derated at that "
                        "temperature with power.yaml's dissipation",
-            "case_order": flow(keys),
+            "case_order": flow(keys), "case_keys": CASE_KEYS_TEXT,
             "limits_columns": flow(["id", "kind", "basis", "tmin_c", "tmax_c", "sheet", "page", "primary"]),
             "row": "verdict[i], hottest_local_c[i] and hottest_ref[i] are for case_order[i]; verdict characters p pass, f fail, "
                    "- flagged; failing_tests lists the test ids that fail in any case; worst_test is given for "

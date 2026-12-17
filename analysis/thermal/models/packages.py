@@ -53,7 +53,7 @@ FTDI = "ftdi-ft2232h-datasheet"
 WIN = "winbond-w25q128jv-datasheet"
 LT62 = "adi-lt6232-datasheet"
 TLV = "ti-tlv172-datasheet"
-LTC = "adi-ltc2292-datasheet"
+LTC = "adi-ltc2293-2292-2291-datasheet"
 PL13 = "microchip-pl133-37-datasheet"
 EPS = "epson-tg2520smn-datasheet"
 TPS49 = "ti-tps7a49-datasheet"
@@ -139,7 +139,7 @@ c("ltc2292_tj_max_c", 125.0, LTC, 2, "Package/Order Information: TJMAX = 125 C",
 c("tps3808_tj_max_c", 150.0, TPS38, 5, "Absolute Maximum Ratings: operating junction TJ -40 to 150 C; note 2: 'low dissipated power, TJ = TA'", symbol="junction")
 # ---- pl133-37 U6, tg2520 Y2 -----------------------------------------------------------------------------------------
 c("pl133_ta_max_c", 85.0, PL13, 3, "Absolute Maximum Ratings: ambient operating temperature -40 to 85 C", symbol="Ambient")
-c("tg2520_t_use_max_c", 85.0, EPS, 4, "Absolute maximum ratings: operating temperature T_use -40 to +85 C", symbol="T_use")
+c("tg2520_t_use_max_c", 85.0, EPS, 1, "Specifications (X1G0054210307): operating temperature range T_use -40 to +85 C", symbol="T_use")
 
 # Which grade's junction limit applies to U30.
 U30_GRADE = {

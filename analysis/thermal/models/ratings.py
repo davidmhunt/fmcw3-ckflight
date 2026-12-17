@@ -221,11 +221,11 @@ def instance_tests(ref: str, part: dict, sp: dict, t_local: float, tj: float | N
         return tests
     if pw["type"] == "power":
         allow = power_allowed_w(pw["p70_w"], pw["knee_c"], pw["zero_c"], t_local)
-        tests.append(_power_test(p, allow))
+        tests.append(_power_test(p, allow, t_local))
     elif pw["type"] == "current":
         i = current_allowed_a(pw["i1_a"], pw["t1_c"], pw["i2_a"], pw["t2_c"], t_local)
         r = pw["r_typ_ohm"] if diss == "typ" else pw["r_max_ohm"]
-        t = _power_test(p, i * i * r)
+        t = _power_test(p, i * i * r, t_local)
         t["i_allowed_a"] = i
         t["i_implied_a"] = None if p is None else math.sqrt(p / r)
         tests.append(t)
@@ -242,12 +242,14 @@ def instance_tests(ref: str, part: dict, sp: dict, t_local: float, tj: float | N
     return tests
 
 
-def _power_test(p: float | None, allow: float) -> dict:
+def _power_test(p: float | None, allow: float, t_local: float) -> dict:
+    """Dissipation against the derated allowance at the instance's local temperature (kept in the test so a report can show both)."""
     if p is None:
-        return {"id": "power", "label": "power", "basis": "power", "side": "max", "limit_w": allow, "p_w": None, "margin_w": None, "verdict": "na"}
+        return {"id": "power", "label": "power", "basis": "power", "side": "max", "limit_w": allow, "p_w": None, "margin_w": None,
+                "t_local_c": t_local, "verdict": "na"}
     m = allow - p
     return {"id": "power", "label": "power", "basis": "power", "side": "max", "limit_w": allow, "p_w": p, "margin_w": m,
-            "verdict": "fail" if m < -EPS else "pass"}
+            "t_local_c": t_local, "verdict": "fail" if m < -EPS else "pass"}
 
 
 def _worse(a: dict, b: dict) -> dict:
@@ -307,8 +309,10 @@ def line_row(key: str, ln: dict, inp: dict, res: dict, jrows: dict) -> dict:
         # an instance with no position is tested at a bound (the hottest placed part): it can flag the line, never fail it
         bound_fail = [t for t in bound_worst.values() if t["verdict"] == "fail"]
         tests = list(worst.values()) if worst else list(bound_worst.values())
-        if not worst:
-            hot_ref, hot_t = None, _case_t_hot(res, k)
+        if hot_ref is None:
+            # no instance of the line is on the board file: the hottest placed part's temperature stands in, as a bound. A line that
+            # has a placed instance but no range to test (its sheet gives none) still reports its own hottest placed instance.
+            hot_t = _case_t_hot(res, k)
         verdicts = [t["verdict"] for t in tests] if worst else [("flagged" if t["verdict"] == "fail" else t["verdict"]) for t in tests]
         if worst and "fail" in verdicts:
             v = "fail"
@@ -317,7 +321,8 @@ def line_row(key: str, ln: dict, inp: dict, res: dict, jrows: dict) -> dict:
         else:
             v = "pass"
         row["cases"][k] = {"verdict": v, "hottest_ref": hot_ref, "hottest_local_c": hot_t, "tests": tests,
-                           "bound_tests_fail": [t["id"] for t in bound_fail]}
+                           "bound_tests_fail": [t["id"] for t in bound_fail],
+                           "bound_local_c": _case_t_hot(res, k) if unplaced else None}
     return row
 
 
