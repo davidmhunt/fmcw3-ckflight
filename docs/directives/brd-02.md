@@ -20,8 +20,8 @@ Consumes: `power`. Requirements: REQ-05. Creates: nothing.
 
 | Id | Evaluation | Screening method | Least method | Findings |
 |---|---|---|---|---|
-| THM-01 | Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs | plate model, still air (10 W/m2K, pessimistic) and vented (20 W/m2K, the likely drone case) side by side | calculation | P9 |
-| THM-02 | Junction temperature of every heat-making part, FPGA at most 100 C | thermal resistance on local temperature | calculation | T2, T7 |
+| THM-01 | Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs | plate model, still air (10 W/m2K, pessimistic) and vented (20 W/m2K, the likely drone case) side by side | calculation | P9, T11 |
+| THM-02 | Junction temperature of every heat-making part, FPGA at most 100 C | thermal resistance on local temperature | calculation | T2, T7, T8, T9, T10 |
 | THM-03 | Temperature rating of every BOM line | rating against local temperature | calculation | T1, T3, T4 |
 <!-- evaluations:end -->
 

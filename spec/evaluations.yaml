@@ -170,14 +170,14 @@ evaluations:
     what: "Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs"
     how: "plate model, still air (10 W/m2K, pessimistic) and vented (20 W/m2K, the likely drone case) side by side"
     method: calculation
-    findings: [P9]
+    findings: [P9, T11]
   - id: THM-02
     domain: thermal
     directive: brd-02
     what: "Junction temperature of every heat-making part, FPGA at most 100 C"
     how: "thermal resistance on local temperature"
     method: calculation
-    findings: [T2, T7]
+    findings: [T2, T7, T8, T9, T10]
   - id: THM-03
     domain: thermal
     directive: brd-02
