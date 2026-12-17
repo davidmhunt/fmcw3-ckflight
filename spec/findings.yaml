@@ -1108,6 +1108,7 @@ findings:
     answered_by: "brd-02 (THM-02, THM-03)"
     options: "LT6232IGN#PBF (industrial, same die and footprint; consign from DigiKey if JLC has none); accept for a 0 to 70 C board with cooling that holds the part under 70 C"
     status: confirmed
+    severity_reason: "U45 is outside its 0 to 70 C rated range (a datasheet limit) but inside its 150 C junction maximum vented at typical power, and the cooling decision of P9 and T8 plus the I-grade swap resolve it; B by the user's decision of 2026-12-17."
     decision:
       question: Which parts rated narrower than the ambient are changed (U45, the crystal, R25)?
       recommendation: Change all three.
@@ -1169,6 +1170,7 @@ findings:
     answered_by: "brd-02 (THM-02, THM-03)"
     options: "Cooling that holds the parts inside their rated range (P9); accept for a lower ambient; parts rated higher where they exist (the user's)"
     status: confirmed
+    severity_reason: "U8 and U39 are inside their junction limits vented at typical power (emissivity 1 bracket) at 70 C, so the cooling decision of P9 and T8 resolves them without a part change; B by the user's decision of 2026-12-17."
   - id: T8
     board: 2-RX
     severity: A
@@ -1182,12 +1184,14 @@ findings:
     next_step: "The housing and airflow decision (P9), then re-read fpga_junction at that h"
   - id: T9
     board: 2-RX
-    severity: B
+    severity: A
     what: "The PA U14 (QPA9501) is past its 170 C junction limit at 70 C ambient in all 8 cooling cases checked (4 at emissivity 0, the headline, and 4 at emissivity 1, the bracket), by 13 K at best, and its dissipation is not iterated with its temperature"
-    evidence: "brd-02 step 4 (THM-02; handover thermal.yaml junction_temperature, cooling_needed). Package term theta JC 17 C/W to the pad (the sheets on file give only theta JC; the QPA9501 sheet gives the 170 C junction limit, p2) on the plate's local temperature, dissipation 2.83 W typical and 4.06 W worst case (power.yaml, assumption A-PA of power). Junction at 70 C ambient, typical / worst, emissivity 0 (emissivity 1): still air 251.8 / 353.5 C (199.0 / 258.5), vented 202.9 / 270.2 C (183.4 / 235.9). Against the TQP5525's 100 C case-temperature survival limit (qorvo-tqp5525-datasheet p2, the sheet of U14's value field) it is past the limit by 35 to 184 K. Cooling needed at 70 C: 46.7 W/m2K typical and 288.5 worst; at the 85 C goal 90.0 and 1267.4. The PA's operating point at the TX power is not fed back, so a hotter PA is not iterated and the figures are a fixed-power bound. The QPA9501 and TQP5525 sheets differ for these limits (which sheet governs the part as bought is not settled). Local temperature at U14 is the plate model's (P9), not a measured board."
+    evidence: "brd-02 step 4 (THM-02; handover thermal.yaml junction_temperature, cooling_needed). Package term theta JC 17 C/W to the pad (the sheets on file give only theta JC; the QPA9501 sheet gives the 170 C junction limit, p2) on the plate's local temperature, dissipation 2.83 W typical and 4.06 W worst case (power.yaml, assumption A-PA of power). Junction at 70 C ambient, typical / worst, emissivity 0 (emissivity 1): still air 251.8 / 353.5 C (199.0 / 258.5), vented 202.9 / 270.2 C (183.4 / 235.9). Against the TQP5525's 100 C case-temperature survival limit (qorvo-tqp5525-datasheet p2, the sheet of U14's value field) it is past the limit by 35 to 184 K. Cooling needed at 70 C: 46.7 W/m2K typical and 288.5 worst; at the 85 C goal 90.0 and 1267.4. The PA's operating point at the TX power is not fed back, so a hotter PA is not iterated and the figures are a fixed-power bound. The QPA9501 and TQP5525 sheets differ for these limits (which sheet governs the part as bought is not settled). Local temperature at U14 is the plate model's (P9), not a measured board. Severity A, by the user's decision of 2026-12-17 (severity_reason): past its junction and case-survival limits in every cooling case at the required ambient."
     answered_by: "brd-02 (THM-02)"
     options: "A heat path from U14 to the housing and airflow; a lower PA duty cycle or a switching stage for its supply (the user's); confirm the QPA9501's thermal resistance and case limit with Qorvo"
     status: confirmed
+    severity_reason: "The PA is past its 170 C junction limit and the TQP5525 100 C case-survival limit at the required 70 C ambient in every cooling case, even vented at typical power with emissivity 1: it will be damaged without a heat path or airflow; severity A set by the user 2026-12-17."
+    fails_at: "typical"
     next_step: "Qorvo's thermal data for the QPA9501 and the housing decision (P9)"
   - id: T10
     board: 2-RX

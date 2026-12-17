@@ -51,9 +51,13 @@ def test_every_own_finding_exists_names_this_directive_and_has_a_severity():
         f = FINDINGS[fid]
         assert "brd-02" in f["answered_by"], fid
         assert f["severity"] in ("A", "B", "C"), fid
-    # severity A is the user's decision (2026-12-16): T8 only (the FPGA cannot meet the required ambient without a housing or airflow change)
-    assert [fid for fid in OWN if FINDINGS[fid]["severity"] == "A"] == ["T8"]
+    # severity A is the user's decision: T8 (2026-12-16, the FPGA) and T9 (2026-12-17, the PA past its junction
+    # and case-survival limits in every cooling case); T2 and T7 stay B with the user's reason recorded (2026-12-17)
+    assert sorted(fid for fid in OWN if FINDINGS[fid]["severity"] == "A") == ["T8", "T9"]
     assert "user 2026-12-16" in FINDINGS["T8"]["severity_reason"]
+    assert "user 2026-12-17" in FINDINGS["T9"]["severity_reason"]
+    for fid in ("T2", "T7"):
+        assert FINDINGS[fid]["severity"] == "B" and "user's decision of 2026-12-17" in FINDINGS[fid]["severity_reason"], fid
 
 
 def test_new_findings_use_the_thermal_prefix():
