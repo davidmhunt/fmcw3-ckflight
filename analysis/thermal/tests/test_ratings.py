@@ -203,6 +203,32 @@ def test_unplaced_parts_flag_but_never_fail_a_line(world):
         assert c["hottest_ref"] is None
 
 
+def test_a_line_with_no_range_still_reports_its_own_hottest_placed_instance(world):
+    """J2 (the sheet states no temperature) and Z1 (copper, no sheet) have no test, but they are on the board file: their row carries
+    their own local temperature, not the board's hottest part (C302) as a bound."""
+    inp, res, rows = world
+    for key, ref in (("2.54-2*8PPin", "J2"), ("(15dB COUPLER)", "Z1")):
+        r = rows[key]
+        assert r["limits"] == [] and r["placed_refs"] == [ref]
+        for c, d in (("still", "max"), ("vented", "typ"), ("still", "typ"), ("vented", "max")):
+            k = K(c, d)
+            cs = r["cases"][k]
+            assert cs["hottest_ref"] == ref and cs["verdict"] == "flagged"
+            assert cs["hottest_local_c"] == pytest.approx(res["local"][ref][k])
+            assert cs["hottest_local_c"] < max(v[k] for v in res["local"].values()) - 1.0       # not the board's hottest cell
+
+
+def test_a_resistor_power_test_keeps_its_derating_inputs(world):
+    """The allowance is a derating of 62.5 mW at 70 C to zero at 155 C: the test carries the temperature it was taken at, so a report
+    shows allowance against dissipation at that temperature (R25 at the vented typical case)."""
+    _, _, rows = world
+    k = K("vented", "typ")
+    t = next(t for t in rows["0402WGF1001TCE"]["cases"][k]["tests"] if t["id"] == "power")
+    assert t["ref"] == "R25" and t["verdict"] == "fail"
+    assert t["limit_w"] == pytest.approx(0.0625 * (155.0 - t["t_local_c"]) / 85.0)
+    assert t["p_w"] == pytest.approx(0.09801, abs=1e-4)
+
+
 def test_hottest_instance_is_the_one_the_row_names(world):
     inp, res, rows = world
     k = K()

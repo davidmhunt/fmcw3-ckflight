@@ -7,7 +7,7 @@ and renders through `tools/cardkit/`.
 | Domain | Stage | Directive | Survey Rows | Hand-Over |
 |---|---|---|---|---|
 | `power` | breadth | `brd-01` | 174 (69 flagged) | `power.yaml` |
-| `thermal` | breadth | `brd-02` | 111 (109 flagged) | `thermal.yaml` |
+| `thermal` | breadth | `brd-02` | 111 (111 flagged) | `thermal.yaml` |
 | `sequencing` | empty | `brd-03` | — | `sequencing.yaml` (not yet published) |
 | `rf_chain` | empty | `brd-04` | — | `rf_chain.yaml` (not yet published) |
 | `if_adc` | empty | `brd-05` | — | `if_adc.yaml` (not yet published) |

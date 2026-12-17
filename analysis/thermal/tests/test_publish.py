@@ -177,3 +177,12 @@ def test_cooling_needed_is_consistent_with_the_limit(Q):
     # room = 100 - 70 - P x term; the h needed is only meaningful when room > 0
     assert row["room_k"] == pytest.approx(30.0 - row["p_w"] * Q["fpga_junction"]["package_term_c_per_w"], abs=0.02)
     assert row["h_needed_w_m2k"] > 20.0          # vented air alone does not hold U30 at 70 C worst case
+
+
+def test_every_quantity_with_a_case_table_describes_its_keys(Q):
+    """Each case-keyed quantity decodes its own keys (no reader has to find them in another quantity)."""
+    for name in ("local_temperature_per_part", "board_heat_balance", "junction_temperature", "fpga_junction", "bom_rating_checks"):
+        text = Q[name]["case_keys"]
+        for word in ("still", "vented", "typ", "max", "req_min", "goal_max", "emissivity 0", "emissivity 1"):
+            assert word in text, (name, word)
+    assert Q["junction_temperature"]["case_order"] == Q["bom_rating_checks"]["case_order"] == Q["local_temperature_per_part"]["case_order"]

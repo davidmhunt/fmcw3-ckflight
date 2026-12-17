@@ -12,7 +12,7 @@ domains:
   directive: brd-02
   handover: analysis/_shared/handover/thermal.yaml
   rows: 111
-  flagged: 109
+  flagged: 111
   placeholder: false
 - name: sequencing
   stage: empty

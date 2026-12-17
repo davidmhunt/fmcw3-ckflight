@@ -37,7 +37,8 @@ rows:
   - U30
   method: calculated
   evaluation: survey.py
-  what: 'U30 XC7A100T-1FTG256I: junction against junction (operating), still air and vented'
+  what: 'U30 XC7A100T-1FTG256I: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and
+    the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u30.typ
@@ -51,10 +52,13 @@ rows:
     sheet: amd-ds181-artix7-datasheet
     page: 3
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, amd-ds181-artix7-datasheet p3'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, amd-ds181-artix7-datasheet p3'
+  unit: C Tj
   digits: 1
   finding: T8
+  out_of_range: 'the still-air worst case, 224.7 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 29.0 at typical and 73.3 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 72.5 and 329.7)'
 - id: tj_u14
   answers:
   - THM-01
@@ -64,7 +68,8 @@ rows:
   - U14
   method: calculated
   evaluation: survey.py
-  what: 'U14 QPA9501TR13: junction against junction (operating), still air and vented'
+  what: 'U14 QPA9501TR13: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u14.typ
@@ -78,10 +83,13 @@ rows:
     sheet: qorvo-qpa9501-datasheet
     page: 2
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, qorvo-qpa9501-datasheet p2'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, qorvo-qpa9501-datasheet p2'
+  unit: C Tj
   digits: 1
   finding: T9
+  out_of_range: 'the still-air worst case, 353.5 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 46.7 at typical and 288.5 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 90.0 and 1267.4)'
   note: 'the PA''s operating point at the TX power is not fed back (PLAN.md Appendix A): its dissipation is power.yaml''s fixed value, so a hotter
     PA is not iterated'
 - id: tj_u1
@@ -93,7 +101,8 @@ rows:
   - U1
   method: calculated
   evaluation: survey.py
-  what: 'U1 ADF4158CCPZ-RL7: junction against junction (absolute), still air and vented'
+  what: 'U1 ADF4158CCPZ-RL7: junction against junction (absolute), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u1.typ
@@ -107,10 +116,13 @@ rows:
     sheet: adi-adf4158-datasheet
     page: 7
     role: limit
-    kind: 'sheet limit: junction (absolute) upper limit, adi-adf4158-datasheet p7'
-  unit: C
+    kind: 'junction limit: junction (absolute) upper limit, adi-adf4158-datasheet p7'
+  unit: C Tj
   digits: 1
   finding: T10
+  out_of_range: 'the still-air worst case, 257.2 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 15.3 at typical and 28.3 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 20.0 and 36.9)'
   note: 'only theta JA (and a case term that is not a board path) is given: no package term; the split is Step 3''s'
 - id: tj_u10
   answers:
@@ -121,7 +133,8 @@ rows:
   - U10
   method: calculated
   evaluation: survey.py
-  what: 'U10 HMC431LP4E: junction against junction (channel), still air and vented'
+  what: 'U10 HMC431LP4E: junction against junction (channel), still air and vented; the verdict is the still-air worst case (worst) and the vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u10.typ
@@ -135,10 +148,13 @@ rows:
     sheet: adi-hmc431lp4-datasheet
     page: 3
     role: limit
-    kind: 'sheet limit: junction (channel) upper limit, adi-hmc431lp4-datasheet p3'
-  unit: C
+    kind: 'junction limit: junction (channel) upper limit, adi-hmc431lp4-datasheet p3'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 268.4 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 24.2 at typical and 47.5 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 36.6 and 72.8)'
 - id: tj_u13
   answers:
   - THM-01
@@ -148,7 +164,8 @@ rows:
   - U13
   method: calculated
   evaluation: survey.py
-  what: 'U13 TRF37A73IDSGR: junction against junction (operating), still air and vented'
+  what: 'U13 TRF37A73IDSGR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u13.typ
@@ -162,10 +179,13 @@ rows:
     sheet: ti-trf37a73-datasheet
     page: 4
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ti-trf37a73-datasheet p4'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ti-trf37a73-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 252.4 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 24.7 at typical and 40.5 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 37.0 and 59.4)'
 - id: tj_u9
   answers:
   - THM-01
@@ -175,7 +195,8 @@ rows:
   - U9
   method: calculated
   evaluation: survey.py
-  what: 'U9 TRF37A73IDSGR: junction against junction (operating), still air and vented'
+  what: 'U9 TRF37A73IDSGR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u9.typ
@@ -189,10 +210,13 @@ rows:
     sheet: ti-trf37a73-datasheet
     page: 4
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ti-trf37a73-datasheet p4'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ti-trf37a73-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 235.2 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 19.8 at typical and 31.0 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 28.1 and 42.8)'
 - id: tj_u29
   answers:
   - THM-01
@@ -202,7 +226,8 @@ rows:
   - U29
   method: calculated
   evaluation: survey.py
-  what: 'U29 ADL5802ACPZ-R7: junction against junction (absolute), still air and vented'
+  what: 'U29 ADL5802ACPZ-R7: junction against junction (absolute), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u29.typ
@@ -216,10 +241,13 @@ rows:
     sheet: adi-adl5802-datasheet
     page: 5
     role: limit
-    kind: 'sheet limit: junction (absolute) upper limit, adi-adl5802-datasheet p5'
-  unit: C
+    kind: 'junction limit: junction (absolute) upper limit, adi-adl5802-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 259.6 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 16.3 at typical and 30.8 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 21.9 and 42.1)'
 - id: tj_u11
   answers:
   - THM-01
@@ -229,7 +257,8 @@ rows:
   - U11
   method: calculated
   evaluation: survey.py
-  what: 'U11 SKY65404-31: local temperature against local (operating or ambient range), still air and vented'
+  what: 'U11 SKY65404-31: local temperature against local (operating or ambient range), still air and vented; the verdict is the still-air worst
+    case (worst) and the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u11.typ
@@ -243,10 +272,14 @@ rows:
     sheet: skyworks-sky65404-datasheet
     page: 2
     role: limit
-    kind: 'sheet limit: local (operating or ambient range) upper limit, skyworks-sky65404-datasheet p2'
-  unit: C
+    kind: 'local-temperature limit (no thermal resistance on the sheet): local (operating or ambient range) upper limit, skyworks-sky65404-datasheet
+      p2'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: 'the still-air worst case, 228.1 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 60.1 at typical and 82.7 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: none (air cannot) and none (air cannot))'
   note: 'no thermal resistance in the sheet: junction temperature cannot be computed (Step 4 flags it) no junction limit in the sheet: the ambient
     or operating range is the limit (Step 5)'
 - id: tj_u16
@@ -258,7 +291,8 @@ rows:
   - U16
   method: calculated
   evaluation: survey.py
-  what: 'U16 SKY65404-31: local temperature against local (operating or ambient range), still air and vented'
+  what: 'U16 SKY65404-31: local temperature against local (operating or ambient range), still air and vented; the verdict is the still-air worst
+    case (worst) and the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u16.typ
@@ -272,10 +306,14 @@ rows:
     sheet: skyworks-sky65404-datasheet
     page: 2
     role: limit
-    kind: 'sheet limit: local (operating or ambient range) upper limit, skyworks-sky65404-datasheet p2'
-  unit: C
+    kind: 'local-temperature limit (no thermal resistance on the sheet): local (operating or ambient range) upper limit, skyworks-sky65404-datasheet
+      p2'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: 'the still-air worst case, 243.3 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 86.4 at typical and 123.3 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: none (air cannot) and none (air cannot))'
   note: 'no thermal resistance in the sheet: junction temperature cannot be computed (Step 4 flags it) no junction limit in the sheet: the ambient
     or operating range is the limit (Step 5)'
 - id: tj_u17
@@ -287,7 +325,8 @@ rows:
   - U17
   method: calculated
   evaluation: survey.py
-  what: 'U17 LMR51420YFDDCR: junction against junction (operating), still air and vented'
+  what: 'U17 LMR51420YFDDCR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and
+    the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u17.typ
@@ -301,10 +340,13 @@ rows:
     sheet: ti-lmr51420-datasheet
     page: 4
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ti-lmr51420-datasheet p4'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ti-lmr51420-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 211.8 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 9.0 at typical and 17.8 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 10.8 and 22.1)'
 - id: tj_u18
   answers:
   - THM-01
@@ -314,7 +356,8 @@ rows:
   - U18
   method: calculated
   evaluation: survey.py
-  what: 'U18 LMR51420YFDDCR: junction against junction (operating), still air and vented'
+  what: 'U18 LMR51420YFDDCR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and
+    the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u18.typ
@@ -328,10 +371,13 @@ rows:
     sheet: ti-lmr51420-datasheet
     page: 4
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ti-lmr51420-datasheet p4'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ti-lmr51420-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 232.7 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 10.2 at typical and 22.8 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 12.6 and 29.6)'
 - id: tj_u19
   answers:
   - THM-01
@@ -341,7 +387,8 @@ rows:
   - U19
   method: calculated
   evaluation: survey.py
-  what: 'U19 LMR51420YFDDCR: junction against junction (operating), still air and vented'
+  what: 'U19 LMR51420YFDDCR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and
+    the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u19.typ
@@ -355,10 +402,13 @@ rows:
     sheet: ti-lmr51420-datasheet
     page: 4
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ti-lmr51420-datasheet p4'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ti-lmr51420-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 248.8 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 12.3 at typical and 27.4 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 15.6 and 36.5)'
 - id: tj_u20
   answers:
   - THM-01
@@ -368,7 +418,8 @@ rows:
   - U20
   method: calculated
   evaluation: survey.py
-  what: 'U20 LP5907MFX-3.0/NOPB: junction against junction (operating), still air and vented'
+  what: 'U20 LP5907MFX-3.0/NOPB: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst)
+    and the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u20.typ
@@ -382,10 +433,13 @@ rows:
     sheet: ti-lp5907-datasheet
     page: 4
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ti-lp5907-datasheet p4'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ti-lp5907-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 250.9 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 21.6 at typical and 44.8 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 32.6 and 70.9)'
 - id: tj_u21
   answers:
   - THM-01
@@ -395,7 +449,8 @@ rows:
   - U21
   method: calculated
   evaluation: survey.py
-  what: 'U21 TPS7A4901DGNR: junction against junction (operating), still air and vented'
+  what: 'U21 TPS7A4901DGNR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u21.typ
@@ -409,10 +464,13 @@ rows:
     sheet: ti-tps7a49-datasheet
     page: 5
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ti-tps7a49-datasheet p5'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ti-tps7a49-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 243.1 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 19.1 at typical and 36.8 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 27.4 and 53.0)'
 - id: tj_u22
   answers:
   - THM-01
@@ -422,7 +480,8 @@ rows:
   - U22
   method: calculated
   evaluation: survey.py
-  what: 'U22 LD39200DPUR: junction against junction (operating), still air and vented'
+  what: 'U22 LD39200DPUR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u22.typ
@@ -436,10 +495,13 @@ rows:
     sheet: st-ld39200-datasheet
     page: 5
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, st-ld39200-datasheet p5'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, st-ld39200-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 249.0 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 19.1 at typical and 45.5 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 28.0 and 73.6)'
 - id: tj_u23
   answers:
   - THM-01
@@ -449,7 +511,8 @@ rows:
   - U23
   method: calculated
   evaluation: survey.py
-  what: 'U23 LD39200DPUR: junction against junction (operating), still air and vented'
+  what: 'U23 LD39200DPUR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u23.typ
@@ -463,10 +526,13 @@ rows:
     sheet: st-ld39200-datasheet
     page: 5
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, st-ld39200-datasheet p5'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, st-ld39200-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 215.9 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 12.9 at typical and 28.1 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 17.3 and 41.0)'
 - id: tj_u24
   answers:
   - THM-01
@@ -476,7 +542,8 @@ rows:
   - U24
   method: calculated
   evaluation: survey.py
-  what: 'U24 LD39200DPUR: junction against junction (operating), still air and vented'
+  what: 'U24 LD39200DPUR: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u24.typ
@@ -490,10 +557,13 @@ rows:
     sheet: st-ld39200-datasheet
     page: 5
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, st-ld39200-datasheet p5'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, st-ld39200-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 243.4 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 19.1 at typical and 37.1 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 27.4 and 53.5)'
 - id: tj_u25
   answers:
   - THM-01
@@ -503,7 +573,8 @@ rows:
   - U25
   method: calculated
   evaluation: survey.py
-  what: 'U25 LD39200PU33R: junction against junction (operating), still air and vented'
+  what: 'U25 LD39200PU33R: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u25.typ
@@ -517,10 +588,13 @@ rows:
     sheet: st-ld39200-datasheet
     page: 5
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, st-ld39200-datasheet p5'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, st-ld39200-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 211.9 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 11.9 at typical and 26.8 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 15.8 and 39.0)'
 - id: tj_u39
   answers:
   - THM-01
@@ -530,7 +604,8 @@ rows:
   - U39
   method: calculated
   evaluation: survey.py
-  what: 'U39 LP5907MFX-3.0/NOPB: junction against junction (operating), still air and vented'
+  what: 'U39 LP5907MFX-3.0/NOPB: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst)
+    and the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u39.typ
@@ -544,10 +619,13 @@ rows:
     sheet: ti-lp5907-datasheet
     page: 4
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ti-lp5907-datasheet p4'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ti-lp5907-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: T7
+  out_of_range: 'the still-air worst case, 239.1 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 18.8 at typical and 35.3 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 27.1 and 51.5)'
 - id: tj_u8
   answers:
   - THM-01
@@ -557,7 +635,8 @@ rows:
   - U8
   method: calculated
   evaluation: survey.py
-  what: 'U8 LTC2292IUP#PBF: junction against junction (operating), still air and vented'
+  what: 'U8 LTC2292IUP#PBF: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u8.typ
@@ -568,13 +647,16 @@ rows:
   limit:
     type: max
     value: 125.0
-    sheet: adi-ltc2292-datasheet
+    sheet: adi-ltc2293-2292-2291-datasheet
     page: 2
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, adi-ltc2292-datasheet p2'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, adi-ltc2293-2292-2291-datasheet p2'
+  unit: C Tj
   digits: 1
   finding: T7
+  out_of_range: 'the still-air worst case, 232.2 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 17.7 at typical and 32.4 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 25.2 and 46.8)'
   note: 'only theta JA (and a case term that is not a board path) is given: no package term; the split is Step 3''s'
 - id: tj_u45
   answers:
@@ -585,7 +667,8 @@ rows:
   - U45
   method: calculated
   evaluation: survey.py
-  what: 'U45 LT6232CGN#PBF: junction against junction (absolute), still air and vented'
+  what: 'U45 LT6232CGN#PBF: junction against junction (absolute), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u45.typ
@@ -599,10 +682,13 @@ rows:
     sheet: adi-lt6232-datasheet
     page: 2
     role: limit
-    kind: 'sheet limit: junction (absolute) upper limit, adi-lt6232-datasheet p2'
-  unit: C
+    kind: 'junction limit: junction (absolute) upper limit, adi-lt6232-datasheet p2'
+  unit: C Tj
   digits: 1
   finding: T2
+  out_of_range: 'the still-air worst case, 229.6 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 12.1 at typical and 20.2 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 15.1 and 25.0)'
   note: 'only theta JA (and a case term that is not a board path) is given: no package term; the split is Step 3''s'
 - id: tj_u7
   answers:
@@ -613,7 +699,8 @@ rows:
   - U7
   method: calculated
   evaluation: survey.py
-  what: 'U7 TLV172IDCKT: junction against junction (absolute), still air and vented'
+  what: 'U7 TLV172IDCKT: junction against junction (absolute), still air and vented; the verdict is the still-air worst case (worst) and the vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u7.typ
@@ -627,10 +714,13 @@ rows:
     sheet: ti-tlv172-datasheet
     page: 7
     role: limit
-    kind: 'sheet limit: junction (absolute) upper limit, ti-tlv172-datasheet p7'
-  unit: C
+    kind: 'junction limit: junction (absolute) upper limit, ti-tlv172-datasheet p7'
+  unit: C Tj
   digits: 1
   finding: P9
+  out_of_range: 'the still-air worst case, 247.5 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 13.6 at typical and 25.0 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 17.4 and 31.8)'
 - id: tj_u33
   answers:
   - THM-01
@@ -640,7 +730,8 @@ rows:
   - U33
   method: calculated
   evaluation: survey.py
-  what: 'U33 FT2232HL-REEL: junction against junction (operating), still air and vented'
+  what: 'U33 FT2232HL-REEL: junction against junction (operating), still air and vented; the verdict is the still-air worst case (worst) and the
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u33.typ
@@ -654,10 +745,13 @@ rows:
     sheet: ftdi-ft2232h-datasheet
     page: 49
     role: limit
-    kind: 'sheet limit: junction (operating) upper limit, ftdi-ft2232h-datasheet p49'
-  unit: C
+    kind: 'junction limit: junction (operating) upper limit, ftdi-ft2232h-datasheet p49'
+  unit: C Tj
   digits: 1
   finding: T10
+  out_of_range: 'the still-air worst case, 222.3 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 13.9 at typical and 37.9 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 20.0 and 80.5)'
   note: 'only theta JA (and a case term that is not a board path) is given: no package term; the split is Step 3''s'
 - id: tj_u32
   answers:
@@ -668,7 +762,8 @@ rows:
   - U32
   method: calculated
   evaluation: survey.py
-  what: 'U32 93LC46BT-I/OT: local temperature against local (operating or ambient range), still air and vented'
+  what: 'U32 93LC46BT-I/OT: local temperature against local (operating or ambient range), still air and vented; the verdict is the still-air worst
+    case (worst) and the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u32.typ
@@ -682,10 +777,14 @@ rows:
     sheet: microchip-93lc46b-datasheet
     page: 3
     role: limit
-    kind: 'sheet limit: local (operating or ambient range) upper limit, microchip-93lc46b-datasheet p3'
-  unit: C
+    kind: 'local-temperature limit (no thermal resistance on the sheet): local (operating or ambient range) upper limit, microchip-93lc46b-datasheet
+      p3'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: 'the still-air worst case, 193.4 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 10.9 at typical and 20.0 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 14.1 and 26.2)'
   note: 'no thermal resistance in the sheet: junction temperature cannot be computed (Step 4 flags it) no junction limit in the sheet: the ambient
     or operating range is the limit (Step 5)'
 - id: tj_u40
@@ -697,7 +796,8 @@ rows:
   - U40
   method: calculated
   evaluation: survey.py
-  what: 'U40 W25Q128JVPIQ: local temperature against local (operating or ambient range), still air and vented'
+  what: 'U40 W25Q128JVPIQ: local temperature against local (operating or ambient range), still air and vented; the verdict is the still-air worst
+    case (worst) and the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u40.typ
@@ -711,10 +811,14 @@ rows:
     sheet: winbond-w25q128jv-datasheet
     page: 61
     role: limit
-    kind: 'sheet limit: local (operating or ambient range) upper limit, winbond-w25q128jv-datasheet p61'
-  unit: C
+    kind: 'local-temperature limit (no thermal resistance on the sheet): local (operating or ambient range) upper limit, winbond-w25q128jv-datasheet
+      p61'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: 'the still-air worst case, 211.9 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 42.2 at typical and 67.8 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: none (air cannot) and none (air cannot))'
   note: 'no thermal resistance in the sheet: junction temperature cannot be computed (Step 4 flags it) no junction limit in the sheet: the ambient
     or operating range is the limit (Step 5)'
 - id: tj_u6
@@ -726,7 +830,8 @@ rows:
   - U6
   method: calculated
   evaluation: survey.py
-  what: 'U6 PL133-37TI-R: local temperature against local (operating or ambient range), still air and vented'
+  what: 'U6 PL133-37TI-R: local temperature against local (operating or ambient range), still air and vented; the verdict is the still-air worst
+    case (worst) and the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_u6.typ
@@ -740,10 +845,14 @@ rows:
     sheet: microchip-pl133-37-datasheet
     page: 3
     role: limit
-    kind: 'sheet limit: local (operating or ambient range) upper limit, microchip-pl133-37-datasheet p3'
-  unit: C
+    kind: 'local-temperature limit (no thermal resistance on the sheet): local (operating or ambient range) upper limit, microchip-pl133-37-datasheet
+      p3'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: 'the still-air worst case, 225.6 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 54.9 at typical and 115.4 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: none (air cannot) and none (air cannot))'
   note: 'no thermal resistance in the sheet: junction temperature cannot be computed (Step 4 flags it) no junction limit in the sheet: the ambient
     or operating range is the limit (Step 5)'
 - id: tj_y2
@@ -755,7 +864,8 @@ rows:
   - Y2
   method: calculated
   evaluation: survey.py
-  what: 'Y2 X1G0054210307: local temperature against local (operating or ambient range), still air and vented'
+  what: 'Y2 X1G0054210307: local temperature against local (operating or ambient range), still air and vented; the verdict is the still-air worst
+    case (worst) and the vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.tj_y2.typ
@@ -767,12 +877,16 @@ rows:
     type: max
     value: 85.0
     sheet: epson-tg2520smn-datasheet
-    page: 4
+    page: 1
     role: limit
-    kind: 'sheet limit: local (operating or ambient range) upper limit, epson-tg2520smn-datasheet p4'
-  unit: C
+    kind: 'local-temperature limit (no thermal resistance on the sheet): local (operating or ambient range) upper limit, epson-tg2520smn-datasheet
+      p1'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: 'the still-air worst case, 220.5 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 49.4 at typical and 108.0 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: none (air cannot) and none (air cannot))'
   note: 'no thermal resistance in the sheet: junction temperature cannot be computed (Step 4 flags it) no junction limit in the sheet: the ambient
     or operating range is the limit (Step 5)'
 - id: bom_0402cg101j500nt
@@ -794,7 +908,8 @@ rows:
   - C213
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402CG101J500NT (capacitor, 11 parts): rated range, still air and vented'
+  what: 'BOM line 0402CG101J500NT (capacitor, 11 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402cg101j500nt.typ
@@ -808,10 +923,12 @@ rows:
     sheet: dk-0402cg101j500nt
     page: 5
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-0402cg101j500nt p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-0402cg101j500nt p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 247.8 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_0402cg150j500nt
   answers:
   - THM-01
@@ -822,7 +939,8 @@ rows:
   - C209
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402CG150J500NT (capacitor, 2 parts): rated range, still air and vented'
+  what: 'BOM line 0402CG150J500NT (capacitor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402cg150j500nt.typ
@@ -836,10 +954,12 @@ rows:
     sheet: dk-0402cg150j500nt
     page: 5
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-0402cg150j500nt p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-0402cg150j500nt p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 191.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_0402cg180j500nt
   answers:
   - THM-01
@@ -852,7 +972,8 @@ rows:
   - C55
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402CG180J500NT (capacitor, 4 parts): rated range, still air and vented'
+  what: 'BOM line 0402CG180J500NT (capacitor, 4 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402cg180j500nt.typ
@@ -866,10 +987,12 @@ rows:
     sheet: dk-0402cg180j500nt
     page: 5
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-0402cg180j500nt p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-0402cg180j500nt p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 252.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_0402cg5r0c500nt
   answers:
   - THM-01
@@ -882,7 +1005,8 @@ rows:
   - C40
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402CG5R0C500NT (capacitor, 4 parts): rated range, still air and vented'
+  what: 'BOM line 0402CG5R0C500NT (capacitor, 4 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402cg5r0c500nt.typ
@@ -896,10 +1020,12 @@ rows:
     sheet: dk-0402cg5r0c500nt
     page: 5
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-0402cg5r0c500nt p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-0402cg5r0c500nt p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 222.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl05a474kp5nnnc
   answers:
   - THM-01
@@ -930,7 +1056,8 @@ rows:
   - C251
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL05A474KP5NNNC (capacitor, 22 parts): rated range, still air and vented'
+  what: 'BOM line CL05A474KP5NNNC (capacitor, 22 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl05a474kp5nnnc.typ
@@ -944,10 +1071,12 @@ rows:
     sheet: dk-cl05a474kp5nnnc
     page: 2
     role: limit
-    kind: 'rated range: X5R operating range upper limit, dk-cl05a474kp5nnnc p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X5R operating range upper limit, dk-cl05a474kp5nnnc p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 243.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl05b103kb5nnnc
   answers:
   - THM-01
@@ -962,7 +1091,8 @@ rows:
   - C309
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL05B103KB5NNNC (capacitor, 6 parts): rated range, still air and vented'
+  what: 'BOM line CL05B103KB5NNNC (capacitor, 6 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl05b103kb5nnnc.typ
@@ -976,10 +1106,12 @@ rows:
     sheet: dk-cl05b103kb5nnnc
     page: 2
     role: limit
-    kind: 'rated range: X7R operating range upper limit, dk-cl05b103kb5nnnc p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X7R operating range upper limit, dk-cl05b103kb5nnnc p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 254.6 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'C308, C309 not on the board file (netlist part with no footprint): rated at the hottest local temperature of any placed part, a bound,
     until it is placed'
 - id: bom_cl05b104ko5nnnc
@@ -1037,7 +1169,8 @@ rows:
   - C302
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL05B104KO5NNNC (capacitor, 47 parts): rated range, still air and vented'
+  what: 'BOM line CL05B104KO5NNNC (capacitor, 47 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl05b104ko5nnnc.typ
@@ -1051,10 +1184,12 @@ rows:
     sheet: dk-cl05b104ko5nnnc
     page: 2
     role: limit
-    kind: 'rated range: X7R operating range upper limit, dk-cl05b104ko5nnnc p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X7R operating range upper limit, dk-cl05b104ko5nnnc p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 286.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl05c100jb5nnnc
   answers:
   - THM-01
@@ -1077,7 +1212,8 @@ rows:
   - C300
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL05C100JB5NNNC (capacitor, 14 parts): rated range, still air and vented'
+  what: 'BOM line CL05C100JB5NNNC (capacitor, 14 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl05c100jb5nnnc.typ
@@ -1091,10 +1227,12 @@ rows:
     sheet: dk-cl05c100jb5nnnc
     page: 2
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-cl05c100jb5nnnc p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-cl05c100jb5nnnc p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 275.6 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl10a105kb8nnnc
   answers:
   - THM-01
@@ -1107,7 +1245,8 @@ rows:
   - C249
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL10A105KB8NNNC (capacitor, 4 parts): rated range, still air and vented'
+  what: 'BOM line CL10A105KB8NNNC (capacitor, 4 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl10a105kb8nnnc.typ
@@ -1121,10 +1260,12 @@ rows:
     sheet: dk-cl10a105kb8nnnc
     page: 2
     role: limit
-    kind: 'rated range: X5R operating range upper limit, dk-cl10a105kb8nnnc p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X5R operating range upper limit, dk-cl10a105kb8nnnc p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 242.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl10a475ko8nnnc
   answers:
   - THM-01
@@ -1142,7 +1283,8 @@ rows:
   - C195
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL10A475KO8NNNC (capacitor, 9 parts): rated range, still air and vented'
+  what: 'BOM line CL10A475KO8NNNC (capacitor, 9 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl10a475ko8nnnc.typ
@@ -1156,10 +1298,12 @@ rows:
     sheet: dk-cl10a475ko8nnnc
     page: 2
     role: limit
-    kind: 'rated range: X5R operating range upper limit, dk-cl10a475ko8nnnc p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X5R operating range upper limit, dk-cl10a475ko8nnnc p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 218.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl10b105ka8nnnc
   answers:
   - THM-01
@@ -1172,7 +1316,8 @@ rows:
   - C218
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL10B105KA8NNNC (capacitor, 4 parts): rated range, still air and vented'
+  what: 'BOM line CL10B105KA8NNNC (capacitor, 4 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl10b105ka8nnnc.typ
@@ -1186,10 +1331,12 @@ rows:
     sheet: dk-cl10b105ka8nnnc
     page: 2
     role: limit
-    kind: 'rated range: X7R operating range upper limit, dk-cl10b105ka8nnnc p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X7R operating range upper limit, dk-cl10b105ka8nnnc p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 218.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl10b225kp8nnnc
   answers:
   - THM-01
@@ -1202,7 +1349,8 @@ rows:
   - C220
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL10B225KP8NNNC (capacitor, 4 parts): rated range, still air and vented'
+  what: 'BOM line CL10B225KP8NNNC (capacitor, 4 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl10b225kp8nnnc.typ
@@ -1216,10 +1364,12 @@ rows:
     sheet: dk-cl10b225kp8nnnc
     page: 2
     role: limit
-    kind: 'rated range: X7R operating range upper limit, dk-cl10b225kp8nnnc p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X7R operating range upper limit, dk-cl10b225kp8nnnc p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 223.8 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl21a106kaynnne
   answers:
   - THM-01
@@ -1259,7 +1409,8 @@ rows:
   - C306
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL21A106KAYNNNE (capacitor, 31 parts): rated range, still air and vented'
+  what: 'BOM line CL21A106KAYNNNE (capacitor, 31 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl21a106kaynnne.typ
@@ -1273,10 +1424,12 @@ rows:
     sheet: dk-cl21a106kaynnne
     page: 2
     role: limit
-    kind: 'rated range: X5R operating range upper limit, dk-cl21a106kaynnne p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X5R operating range upper limit, dk-cl21a106kaynnne p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 277.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl31a476mphnnne
   answers:
   - THM-01
@@ -1288,7 +1441,8 @@ rows:
   - C196
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL31A476MPHNNNE (capacitor, 3 parts): rated range, still air and vented'
+  what: 'BOM line CL31A476MPHNNNE (capacitor, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl31a476mphnnne.typ
@@ -1302,10 +1456,12 @@ rows:
     sheet: dk-cl31a476mphnnne
     page: 2
     role: limit
-    kind: 'rated range: X5R operating range upper limit, dk-cl31a476mphnnne p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X5R operating range upper limit, dk-cl31a476mphnnne p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 213.8 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cl32a107mpvnnne
   answers:
   - THM-01
@@ -1315,7 +1471,8 @@ rows:
   - C181
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CL32A107MPVNNNE (capacitor, 1 parts): rated range, still air and vented'
+  what: 'BOM line CL32A107MPVNNNE (capacitor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cl32a107mpvnnne.typ
@@ -1329,10 +1486,12 @@ rows:
     sheet: dk-cl32a107mpvnnne
     page: 2
     role: limit
-    kind: 'rated range: X5R operating range upper limit, dk-cl32a107mpvnnne p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): X5R operating range upper limit, dk-cl32a107mpvnnne p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 197.6 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_gjm1555c1hr50wb01d
   answers:
   - THM-01
@@ -1343,7 +1502,8 @@ rows:
   - C57
   method: calculated
   evaluation: survey.py
-  what: 'BOM line GJM1555C1HR50WB01D (capacitor, 2 parts): rated range, still air and vented'
+  what: 'BOM line GJM1555C1HR50WB01D (capacitor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_gjm1555c1hr50wb01d.typ
@@ -1357,10 +1517,12 @@ rows:
     sheet: dk-gjm1555c1hr50wb01d
     page: 2
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-gjm1555c1hr50wb01d p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-gjm1555c1hr50wb01d p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 243.6 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_grm1555c1h103je01d
   answers:
   - THM-01
@@ -1373,7 +1535,8 @@ rows:
   - C38
   method: calculated
   evaluation: survey.py
-  what: 'BOM line GRM1555C1H103JE01D (capacitor, 4 parts): rated range, still air and vented'
+  what: 'BOM line GRM1555C1H103JE01D (capacitor, 4 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_grm1555c1h103je01d.typ
@@ -1387,10 +1550,12 @@ rows:
     sheet: dk-grm1555c1h103je01d
     page: 8
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-grm1555c1h103je01d p8'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-grm1555c1h103je01d p8'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 227.1 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_grm1555c1h221ja01d
   answers:
   - THM-01
@@ -1403,7 +1568,8 @@ rows:
   - C307
   method: calculated
   evaluation: survey.py
-  what: 'BOM line GRM1555C1H221JA01D (capacitor, 4 parts): rated range, still air and vented'
+  what: 'BOM line GRM1555C1H221JA01D (capacitor, 4 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_grm1555c1h221ja01d.typ
@@ -1417,10 +1583,12 @@ rows:
     sheet: dk-grm1555c1h221ja01d
     page: 8
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-grm1555c1h221ja01d p8'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-grm1555c1h221ja01d p8'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 276.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_grm1555c1h222ga01d
   answers:
   - THM-01
@@ -1432,7 +1600,8 @@ rows:
   - C36
   method: calculated
   evaluation: survey.py
-  what: 'BOM line GRM1555C1H222GA01D (capacitor, 3 parts): rated range, still air and vented'
+  what: 'BOM line GRM1555C1H222GA01D (capacitor, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_grm1555c1h222ga01d.typ
@@ -1446,10 +1615,12 @@ rows:
     sheet: dk-grm1555c1h222ga01d
     page: 2
     role: limit
-    kind: 'rated range: C0G operating range upper limit, dk-grm1555c1h222ga01d p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): C0G operating range upper limit, dk-grm1555c1h222ga01d p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 241.7 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_0402wgf0000tce
   answers:
   - THM-01
@@ -1476,7 +1647,8 @@ rows:
   - R115
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF0000TCE (resistor, 18 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF0000TCE (resistor, 18 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf0000tce.typ
@@ -1490,10 +1662,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 261.5 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '18 of 18 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf1000tce
   answers:
@@ -1505,7 +1679,8 @@ rows:
   - R23
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF1000TCE (resistor, 2 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF1000TCE (resistor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf1000tce.typ
@@ -1519,10 +1694,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 238.5 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '2 of 2 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf1001tce
   answers:
@@ -1545,7 +1722,8 @@ rows:
   - R301
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF1001TCE (resistor, 13 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF1001TCE (resistor, 13 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf1001tce.typ
@@ -1559,10 +1737,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 264.5 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '6 of 13 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf1002tce
   answers:
@@ -1581,7 +1761,8 @@ rows:
   - R308
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF1002TCE (resistor, 9 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF1002TCE (resistor, 9 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf1002tce.typ
@@ -1595,10 +1776,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 222.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'R308 not on the board file (netlist part with no footprint): rated at the hottest local temperature of any placed part, a bound, until
     it is placed 6 of 9 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf1003tce
@@ -1612,7 +1795,8 @@ rows:
   - R36
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF1003TCE (resistor, 3 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF1003TCE (resistor, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf1003tce.typ
@@ -1626,10 +1810,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 240.3 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '3 of 3 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf1202tce
   answers:
@@ -1641,7 +1827,8 @@ rows:
   - R71
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF1202TCE (resistor, 2 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF1202TCE (resistor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf1202tce.typ
@@ -1655,10 +1842,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 239.1 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '2 of 2 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf1503tce
   answers:
@@ -1669,7 +1858,8 @@ rows:
   - R306
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF1503TCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF1503TCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf1503tce.typ
@@ -1683,10 +1873,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
-  finding: T4
+  finding: T11
+  out_of_range: the hottest instance's still-air worst case, 286.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'no sheet of its own on file: the Uniroyal series sheet (manifest dk-0402wgf1001tce, the document behind every other 0402WGF line) covers
     it by its part-number code (p2: 0402, WG 1/16 W, F 1 %); the row is flagged for the missing individual sheet and rated by the series R306
     not on the board file (netlist part with no footprint): rated at the hottest local temperature of any placed part, a bound, until it is placed
@@ -1702,7 +1894,8 @@ rows:
   - R12
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF169JTCE (resistor, 3 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF169JTCE (resistor, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf169jtce.typ
@@ -1716,10 +1909,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 262.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '3 of 3 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf1802tce
   answers:
@@ -1730,7 +1925,8 @@ rows:
   - R43
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF1802TCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF1802TCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf1802tce.typ
@@ -1744,10 +1940,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 242.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf1872tce
   answers:
@@ -1760,7 +1958,8 @@ rows:
   - R47
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF1872TCE (resistor, 3 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF1872TCE (resistor, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf1872tce.typ
@@ -1774,10 +1973,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 244.6 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '3 of 3 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf2001tce
   answers:
@@ -1789,7 +1990,8 @@ rows:
   - R49
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF2001TCE (resistor, 2 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF2001TCE (resistor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf2001tce.typ
@@ -1803,10 +2005,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 245.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '1 of 2 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf2002tce
   answers:
@@ -1817,7 +2021,8 @@ rows:
   - R307
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF2002TCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF2002TCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf2002tce.typ
@@ -1831,10 +2036,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
-  finding: T4
+  finding: T11
+  out_of_range: the hottest instance's still-air worst case, 286.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'no sheet of its own on file: the Uniroyal series sheet (manifest dk-0402wgf1001tce, the document behind every other 0402WGF line) covers
     it by its part-number code (p2: 0402, WG 1/16 W, F 1 %); the row is flagged for the missing individual sheet and rated by the series R307
     not on the board file (netlist part with no footprint): rated at the hottest local temperature of any placed part, a bound, until it is placed
@@ -1848,7 +2055,8 @@ rows:
   - R79
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF2201TCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF2201TCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf2201tce.typ
@@ -1862,10 +2070,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 194.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf270jtce
   answers:
@@ -1876,7 +2086,8 @@ rows:
   - R302
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF270JTCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF270JTCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf270jtce.typ
@@ -1890,10 +2101,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 275.1 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf2742tce
   answers:
@@ -1904,7 +2117,8 @@ rows:
   - R304
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF2742TCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF2742TCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf2742tce.typ
@@ -1918,10 +2132,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 259.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf3301tce
   answers:
@@ -1933,7 +2149,8 @@ rows:
   - R48
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF3301TCE (resistor, 2 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF3301TCE (resistor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf3301tce.typ
@@ -1947,10 +2164,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 254.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '2 of 2 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf330jtce
   answers:
@@ -1968,7 +2187,8 @@ rows:
   - R130
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF330JTCE (resistor, 8 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF330JTCE (resistor, 8 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf330jtce.typ
@@ -1982,10 +2202,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 234.1 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '8 of 8 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf4701tce
   answers:
@@ -2003,7 +2225,8 @@ rows:
   - R118
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF4701TCE (resistor, 8 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF4701TCE (resistor, 8 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf4701tce.typ
@@ -2017,10 +2240,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 246.3 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '3 of 8 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf4992tce
   answers:
@@ -2031,7 +2256,8 @@ rows:
   - R45
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF4992TCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF4992TCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf4992tce.typ
@@ -2045,10 +2271,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 208.8 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf499jtce
   answers:
@@ -2067,7 +2295,8 @@ rows:
   - R100
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF499JTCE (resistor, 9 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF499JTCE (resistor, 9 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf499jtce.typ
@@ -2081,10 +2310,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 256.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '9 of 9 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf5101tce
   answers:
@@ -2096,7 +2327,8 @@ rows:
   - R8
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF5101TCE (resistor, 2 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF5101TCE (resistor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf5101tce.typ
@@ -2110,10 +2342,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 189.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '2 of 2 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf5491tce
   answers:
@@ -2124,7 +2358,8 @@ rows:
   - R1
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF5491TCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF5491TCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf5491tce.typ
@@ -2138,10 +2373,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 258.5 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0402wgf6802tce
   answers:
@@ -2152,7 +2389,8 @@ rows:
   - R32
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0402WGF6802TCE (resistor, 1 parts): rated range, still air and vented'
+  what: 'BOM line 0402WGF6802TCE (resistor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0402wgf6802tce.typ
@@ -2166,10 +2404,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 209.1 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_0603waf200kt5e
   answers:
@@ -2181,7 +2421,8 @@ rows:
   - R305
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 0603WAF200KT5E (resistor, 2 parts): rated range, still air and vented'
+  what: 'BOM line 0603WAF200KT5E (resistor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_0603waf200kt5e.typ
@@ -2195,10 +2436,12 @@ rows:
     sheet: dk-0402wgf1001tce
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, dk-0402wgf1001tce p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-0402wgf1001tce p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 275.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: '2 of 2 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
 - id: bom_aps0650m330a
   answers:
@@ -2211,7 +2454,8 @@ rows:
   - L7
   method: calculated
   evaluation: survey.py
-  what: 'BOM line APS0650M330A (inductor, 3 parts): rated range, still air and vented'
+  what: 'BOM line APS0650M330A (inductor, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_aps0650m330a.typ
@@ -2225,10 +2469,12 @@ rows:
     sheet: coilank-aps-series-datasheet
     page: 1
     role: limit
-    kind: 'rated range: operating range incl. self-rise upper limit, coilank-aps-series-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range incl. self-rise upper limit, coilank-aps-series-datasheet p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 230.1 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_blm18kg221sn1d
   answers:
   - THM-01
@@ -2238,7 +2484,8 @@ rows:
   - FB4
   method: calculated
   evaluation: survey.py
-  what: 'BOM line BLM18KG221SN1D (ferrite bead, 1 parts): rated range, still air and vented'
+  what: 'BOM line BLM18KG221SN1D (ferrite bead, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_blm18kg221sn1d.typ
@@ -2252,10 +2499,12 @@ rows:
     sheet: murata-blm18pg181sn1d-datasheet
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, murata-blm18pg181sn1d-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, murata-blm18pg181sn1d-datasheet p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 270.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'FB4''s MPN is BLM18KG221SN1D (value field BLM18PG181SN1D). Its own row is in the Murata BLM18 series specification already on file (manifest
     murata-blm18pg181sn1d-datasheet, p2): the gap is closed by that sheet, not a new file. power.yaml''s dissipation for FB4 was computed at the
     PG181 DCR (90 / 180 mohm), so the current it implies is inverted with that DCR'
@@ -2277,7 +2526,8 @@ rows:
   - FB14
   method: calculated
   evaluation: survey.py
-  what: 'BOM line BLM18PG181SN1D (ferrite bead, 10 parts): rated range, still air and vented'
+  what: 'BOM line BLM18PG181SN1D (ferrite bead, 10 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_blm18pg181sn1d.typ
@@ -2291,10 +2541,12 @@ rows:
     sheet: murata-blm18pg181sn1d-datasheet
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, murata-blm18pg181sn1d-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, murata-blm18pg181sn1d-datasheet p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 258.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_cmi201209u2r2kt
   answers:
   - THM-01
@@ -2307,7 +2559,8 @@ rows:
   - L15
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CMI201209U2R2KT (inductor, 4 parts): rated range, still air and vented'
+  what: 'BOM line CMI201209U2R2KT (inductor, 4 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_cmi201209u2r2kt.typ
@@ -2321,10 +2574,12 @@ rows:
     sheet: dk-cmi201209u2r2kt
     page: 7
     role: limit
-    kind: 'rated range: operating range upper limit, dk-cmi201209u2r2kt p7'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-cmi201209u2r2kt p7'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 225.7 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_kt_0603r
   answers:
   - THM-01
@@ -2339,7 +2594,8 @@ rows:
   - D7
   method: calculated
   evaluation: survey.py
-  what: 'BOM line KT-0603R (LED, 6 parts): rated range, still air and vented'
+  what: 'BOM line KT-0603R (LED, 6 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical case
+    (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_kt_0603r.typ
@@ -2353,10 +2609,12 @@ rows:
     sheet: kento-kt-0603-led-datasheet
     page: 3
     role: limit
-    kind: 'rated range: operating range upper limit, kento-kt-0603-led-datasheet p3'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, kento-kt-0603-led-datasheet p3'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 267.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_lqw15an9n9j80d
   answers:
   - THM-01
@@ -2367,7 +2625,8 @@ rows:
   - L3
   method: calculated
   evaluation: survey.py
-  what: 'BOM line LQW15AN9N9J80D (inductor, 2 parts): rated range, still air and vented'
+  what: 'BOM line LQW15AN9N9J80D (inductor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_lqw15an9n9j80d.typ
@@ -2381,10 +2640,12 @@ rows:
     sheet: dk-lqw15an9n9j80d
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, dk-lqw15an9n9j80d p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-lqw15an9n9j80d p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 251.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_mlg1005s0n6bt000
   answers:
   - THM-01
@@ -2395,7 +2656,8 @@ rows:
   - L4
   method: calculated
   evaluation: survey.py
-  what: 'BOM line MLG1005S0N6BT000 (inductor, 2 parts): rated range, still air and vented'
+  what: 'BOM line MLG1005S0N6BT000 (inductor, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_mlg1005s0n6bt000.typ
@@ -2409,10 +2671,12 @@ rows:
     sheet: dk-mlg1005s0n6bt000
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, dk-mlg1005s0n6bt000 p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-mlg1005s0n6bt000 p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 240.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'the sheet gives no derating of the rated current: held flat to 125 C'
 - id: bom_mpz2012s101at000
   answers:
@@ -2423,7 +2687,8 @@ rows:
   - FB11
   method: calculated
   evaluation: survey.py
-  what: 'BOM line MPZ2012S101AT000 (ferrite bead, 1 parts): rated range, still air and vented'
+  what: 'BOM line MPZ2012S101AT000 (ferrite bead, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_mpz2012s101at000.typ
@@ -2437,10 +2702,12 @@ rows:
     sheet: tdk-mpz2012s101a-datasheet
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, tdk-mpz2012s101a-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, tdk-mpz2012s101a-datasheet p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 194.6 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_15db_coupler
   answers:
   - THM-01
@@ -2448,9 +2715,10 @@ rows:
   kind: part
   parts:
   - Z1
-  method: calculated
+  method: not evaluated
   evaluation: survey.py
-  what: 'BOM line 15dB COUPLER (coupler (copper), 1 parts): rated range, still air and vented'
+  what: 'BOM line 15dB COUPLER (coupler (copper), 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_15db_coupler.typ
@@ -2458,9 +2726,12 @@ rows:
       data: sim/survey.json#rows.bom_15db_coupler.worst
     corner:
       data: sim/survey.json#rows.bom_15db_coupler.corner
-  unit: C
+  reason: 'a coupler drawn in copper, not a purchased part: no rating exists'
+  unit: C local
   digits: 1
-  finding: T11
+  finding: T4
+  out_of_range: the hottest instance's still-air worst case, 264.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'no MPN: the Z1 coupler is a 15 dB directional coupler drawn in copper on the board (footprint Directional_Coupler_15dB), not a purchased
     part'
 - id: bom_2_54_2_8ppin
@@ -2470,9 +2741,10 @@ rows:
   kind: part
   parts:
   - J2
-  method: calculated
+  method: not evaluated
   evaluation: survey.py
-  what: 'BOM line 2.54-2*8PPin (connector, 1 parts): rated range, still air and vented'
+  what: 'BOM line 2.54-2*8PPin (connector, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_2_54_2_8ppin.typ
@@ -2480,9 +2752,12 @@ rows:
       data: sim/survey.json#rows.bom_2_54_2_8ppin.worst
     corner:
       data: sim/survey.json#rows.bom_2_54_2_8ppin.corner
-  unit: C
+  reason: 'the sheet states no operating temperature: nothing to test'
+  unit: C local
   digits: 1
   finding: T4
+  out_of_range: the hottest instance's still-air worst case, 199.8 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'J2''s sheet (BOOMELE 2.54 2x8 header, 1 page) states a soldering temperature of 230 C for 10 s and no operating temperature: no rating
     exists to test against'
 - id: bom_5400bl15b0050001e
@@ -2496,7 +2771,8 @@ rows:
   - U28
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 5400BL15B0050001E (balun, 3 parts): rated range, still air and vented'
+  what: 'BOM line 5400BL15B0050001E (balun, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_5400bl15b0050001e.typ
@@ -2510,10 +2786,12 @@ rows:
     sheet: johanson-5400bl15b0050001e-datasheet
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, johanson-5400bl15b0050001e-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, johanson-5400bl15b0050001e-datasheet p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 242.8 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_b3u_1000p
   answers:
   - THM-01
@@ -2524,7 +2802,8 @@ rows:
   - SW2
   method: calculated
   evaluation: survey.py
-  what: 'BOM line B3U-1000P (switch, 2 parts): rated range, still air and vented'
+  what: 'BOM line B3U-1000P (switch, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_b3u_1000p.typ
@@ -2538,10 +2817,12 @@ rows:
     sheet: dk-b3u-1000p
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, dk-b3u-1000p p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-b3u-1000p p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 212.8 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_consma003_062
   answers:
   - THM-01
@@ -2553,7 +2834,8 @@ rows:
   - U15
   method: calculated
   evaluation: survey.py
-  what: 'BOM line CONSMA003.062 (connector, 3 parts): rated range, still air and vented'
+  what: 'BOM line CONSMA003.062 (connector, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_consma003_062.typ
@@ -2567,10 +2849,12 @@ rows:
     sheet: dk-consma003.062
     page: 2
     role: limit
-    kind: 'rated range: operating range upper limit, dk-consma003.062 p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-consma003.062 p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 257.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_dm3bt_dsf_pejs
   answers:
   - THM-01
@@ -2580,7 +2864,8 @@ rows:
   - CON1
   method: calculated
   evaluation: survey.py
-  what: 'BOM line DM3BT-DSF-PEJS (connector, 1 parts): rated range, still air and vented'
+  what: 'BOM line DM3BT-DSF-PEJS (connector, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_dm3bt_dsf_pejs.typ
@@ -2594,10 +2879,12 @@ rows:
     sheet: dk-dm3bt-dsf-pejs
     page: 2
     role: limit
-    kind: 'rated range: operating range upper limit, dk-dm3bt-dsf-pejs p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, dk-dm3bt-dsf-pejs p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 192.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_pat1220_c_6db_t5
   answers:
   - THM-01
@@ -2607,7 +2894,8 @@ rows:
   - U3
   method: calculated
   evaluation: survey.py
-  what: 'BOM line PAT1220-C-6DB-T5 (attenuator, 1 parts): rated range, still air and vented'
+  what: 'BOM line PAT1220-C-6DB-T5 (attenuator, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_pat1220_c_6db_t5.typ
@@ -2621,10 +2909,12 @@ rows:
     sheet: pat1220-attenuator-datasheet
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, pat1220-attenuator-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, pat1220-attenuator-datasheet p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 266.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_pj_102ah
   answers:
   - THM-01
@@ -2634,7 +2924,8 @@ rows:
   - CON2
   method: calculated
   evaluation: survey.py
-  what: 'BOM line PJ-102AH (connector, 1 parts): rated range, still air and vented'
+  what: 'BOM line PJ-102AH (connector, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_pj_102ah.typ
@@ -2648,10 +2939,12 @@ rows:
     sheet: cui-pj-102ah-datasheet
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, cui-pj-102ah-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, cui-pj-102ah-datasheet p1'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 192.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_usb4105_gf_a
   answers:
   - THM-01
@@ -2661,7 +2954,8 @@ rows:
   - J1
   method: calculated
   evaluation: survey.py
-  what: 'BOM line USB4105-GF-A (connector, 1 parts): rated range, still air and vented'
+  what: 'BOM line USB4105-GF-A (connector, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_usb4105_gf_a.typ
@@ -2675,10 +2969,12 @@ rows:
     sheet: gct-usb4105-datasheet
     page: 2
     role: limit
-    kind: 'rated range: operating range upper limit, gct-usb4105-datasheet p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, gct-usb4105-datasheet p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 189.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_yat_3a
   answers:
   - THM-01
@@ -2688,7 +2984,8 @@ rows:
   - U12
   method: calculated
   evaluation: survey.py
-  what: 'BOM line YAT-3A+ (attenuator, 1 parts): rated range, still air and vented'
+  what: 'BOM line YAT-3A+ (attenuator, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_yat_3a.typ
@@ -2702,10 +2999,12 @@ rows:
     sheet: minicircuits-yat-3a-datasheet
     page: 2
     role: limit
-    kind: 'rated range: operating range upper limit, minicircuits-yat-3a-datasheet p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, minicircuits-yat-3a-datasheet p2'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 267.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_ltc2292iup_pbf
   answers:
   - THM-03
@@ -2715,7 +3014,8 @@ rows:
     - U8
   method: calculated
   evaluation: survey.py
-  what: 'BOM line LTC2292IUP#PBF (ADC, 1 parts): rated range, still air and vented'
+  what: 'BOM line LTC2292IUP#PBF (ADC, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_ltc2292iup_pbf.typ
@@ -2729,10 +3029,12 @@ rows:
     sheet: adi-ltc2293-2292-2291-datasheet
     page: 2
     role: limit
-    kind: 'rated range: operating range upper limit, adi-ltc2293-2292-2291-datasheet p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, adi-ltc2293-2292-2291-datasheet p2'
+  unit: C local
   digits: 1
   finding: T7
+  out_of_range: the hottest instance's still-air worst case, 224.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_93lc46bt_i_ot
   answers:
   - THM-03
@@ -2742,7 +3044,8 @@ rows:
     - U32
   method: calculated
   evaluation: survey.py
-  what: 'BOM line 93LC46BT-I/OT (EEPROM, 1 parts): rated range, still air and vented'
+  what: 'BOM line 93LC46BT-I/OT (EEPROM, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_93lc46bt_i_ot.typ
@@ -2756,10 +3059,12 @@ rows:
     sheet: microchip-93lc46b-datasheet
     page: 3
     role: limit
-    kind: 'rated range: operating range upper limit, microchip-93lc46b-datasheet p3'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, microchip-93lc46b-datasheet p3'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: the hottest instance's still-air worst case, 193.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_xc7a100t_1ftg256i
   answers:
   - THM-03
@@ -2769,7 +3074,8 @@ rows:
     - U30
   method: calculated
   evaluation: survey.py
-  what: 'BOM line XC7A100T-1FTG256I (FPGA, 1 parts): rated range, still air and vented'
+  what: 'BOM line XC7A100T-1FTG256I (FPGA, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_xc7a100t_1ftg256i.typ
@@ -2783,10 +3089,12 @@ rows:
     sheet: amd-ds181-artix7-datasheet
     page: 3
     role: limit
-    kind: 'rated range: industrial (I) junction range upper limit, amd-ds181-artix7-datasheet p3'
-  unit: C
+    kind: 'rated range (operating-range verdict): industrial (I) junction range upper limit, amd-ds181-artix7-datasheet p3'
+  unit: C Tj
   digits: 1
   finding: T8
+  out_of_range: the hottest instance's still-air worst case, 224.7 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: U30 is rated at its MPN, XC7A100T-1FTG256I (industrial, 100 C); the value field reads -1FTG256C, so the commercial 0..85 C junction range
     is tested beside it
 - id: bom_ld39200dpur
@@ -2800,7 +3108,8 @@ rows:
     - U24
   method: calculated
   evaluation: survey.py
-  what: 'BOM line LD39200DPUR (LDO, 3 parts): rated range, still air and vented'
+  what: 'BOM line LD39200DPUR (LDO, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_ld39200dpur.typ
@@ -2814,10 +3123,12 @@ rows:
     sheet: st-ld39200-datasheet
     page: 5
     role: limit
-    kind: 'rated range: recommended junction range upper limit, st-ld39200-datasheet p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended junction range upper limit, st-ld39200-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 249.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_ld39200pu33r
   answers:
   - THM-03
@@ -2827,7 +3138,8 @@ rows:
     - U25
   method: calculated
   evaluation: survey.py
-  what: 'BOM line LD39200PU33R (LDO, 1 parts): rated range, still air and vented'
+  what: 'BOM line LD39200PU33R (LDO, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_ld39200pu33r.typ
@@ -2841,10 +3153,12 @@ rows:
     sheet: st-ld39200-datasheet
     page: 5
     role: limit
-    kind: 'rated range: recommended junction range upper limit, st-ld39200-datasheet p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended junction range upper limit, st-ld39200-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 211.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_lp5907mfx_3_0_nopb
   answers:
   - THM-03
@@ -2855,7 +3169,8 @@ rows:
     - U39
   method: calculated
   evaluation: survey.py
-  what: 'BOM line LP5907MFX-3.0/NOPB (LDO, 2 parts): rated range, still air and vented'
+  what: 'BOM line LP5907MFX-3.0/NOPB (LDO, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_lp5907mfx_3_0_nopb.typ
@@ -2869,10 +3184,12 @@ rows:
     sheet: ti-lp5907-datasheet
     page: 4
     role: limit
-    kind: 'rated range: recommended junction range upper limit, ti-lp5907-datasheet p4'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended junction range upper limit, ti-lp5907-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: T7
+  out_of_range: the hottest instance's still-air worst case, 250.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_tps7a4901dgnr
   answers:
   - THM-03
@@ -2882,7 +3199,8 @@ rows:
     - U21
   method: calculated
   evaluation: survey.py
-  what: 'BOM line TPS7A4901DGNR (LDO, 1 parts): rated range, still air and vented'
+  what: 'BOM line TPS7A4901DGNR (LDO, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_tps7a4901dgnr.typ
@@ -2896,10 +3214,12 @@ rows:
     sheet: ti-tps7a49-datasheet
     page: 5
     role: limit
-    kind: 'rated range: recommended junction range upper limit, ti-tps7a49-datasheet p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended junction range upper limit, ti-tps7a49-datasheet p5'
+  unit: C Tj
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 243.1 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_sky65404_31
   answers:
   - THM-03
@@ -2910,7 +3230,8 @@ rows:
     - U16
   method: calculated
   evaluation: survey.py
-  what: 'BOM line SKY65404-31 (LNA, 2 parts): rated range, still air and vented'
+  what: 'BOM line SKY65404-31 (LNA, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_sky65404_31.typ
@@ -2924,10 +3245,12 @@ rows:
     sheet: skyworks-sky65404-datasheet
     page: 2
     role: limit
-    kind: 'rated range: operating range upper limit, skyworks-sky65404-datasheet p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, skyworks-sky65404-datasheet p2'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: the hottest instance's still-air worst case, 243.3 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_trf37a73idsgr
   answers:
   - THM-03
@@ -2938,7 +3261,8 @@ rows:
     - U13
   method: calculated
   evaluation: survey.py
-  what: 'BOM line TRF37A73IDSGR (RF gain block, 2 parts): rated range, still air and vented'
+  what: 'BOM line TRF37A73IDSGR (RF gain block, 2 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_trf37a73idsgr.typ
@@ -2952,10 +3276,12 @@ rows:
     sheet: ti-trf37a73-datasheet
     page: 4
     role: limit
-    kind: 'rated range: recommended junction range upper limit, ti-trf37a73-datasheet p4'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended junction range upper limit, ti-trf37a73-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 252.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_ft2232hl_reel
   answers:
   - THM-03
@@ -2965,7 +3291,8 @@ rows:
     - U33
   method: calculated
   evaluation: survey.py
-  what: 'BOM line FT2232HL-REEL (USB bridge, 1 parts): rated range, still air and vented'
+  what: 'BOM line FT2232HL-REEL (USB bridge, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_ft2232hl_reel.typ
@@ -2979,10 +3306,12 @@ rows:
     sheet: ftdi-ft2232h-datasheet
     page: 47
     role: limit
-    kind: 'rated range: operating range upper limit, ftdi-ft2232h-datasheet p47'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, ftdi-ft2232h-datasheet p47'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: the hottest instance's still-air worst case, 194.1 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_hmc431lp4e
   answers:
   - THM-03
@@ -2992,7 +3321,8 @@ rows:
     - U10
   method: calculated
   evaluation: survey.py
-  what: 'BOM line HMC431LP4E (VCO, 1 parts): rated range, still air and vented'
+  what: 'BOM line HMC431LP4E (VCO, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_hmc431lp4e.typ
@@ -3006,10 +3336,12 @@ rows:
     sheet: adi-hmc431lp4-datasheet
     page: 3
     role: limit
-    kind: 'rated range: operating range upper limit, adi-hmc431lp4-datasheet p3'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, adi-hmc431lp4-datasheet p3'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 251.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_lmr51420yfddcr
   answers:
   - THM-03
@@ -3021,7 +3353,8 @@ rows:
     - U19
   method: calculated
   evaluation: survey.py
-  what: 'BOM line LMR51420YFDDCR (buck regulator, 3 parts): rated range, still air and vented'
+  what: 'BOM line LMR51420YFDDCR (buck regulator, 3 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_lmr51420yfddcr.typ
@@ -3035,10 +3368,12 @@ rows:
     sheet: ti-lmr51420-datasheet
     page: 4
     role: limit
-    kind: 'rated range: recommended junction range upper limit, ti-lmr51420-datasheet p4'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended junction range upper limit, ti-lmr51420-datasheet p4'
+  unit: C Tj
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 248.8 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_pl133_37ti_r
   answers:
   - THM-03
@@ -3048,7 +3383,8 @@ rows:
     - U6
   method: calculated
   evaluation: survey.py
-  what: 'BOM line PL133-37TI-R (clock buffer, 1 parts): rated range, still air and vented'
+  what: 'BOM line PL133-37TI-R (clock buffer, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_pl133_37ti_r.typ
@@ -3062,10 +3398,12 @@ rows:
     sheet: microchip-pl133-37-datasheet
     page: 3
     role: limit
-    kind: 'rated range: operating range upper limit, microchip-pl133-37-datasheet p3'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, microchip-pl133-37-datasheet p3'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: the hottest instance's still-air worst case, 225.6 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_abm10_167_12_000mhz_t3
   answers:
   - THM-01
@@ -3075,7 +3413,8 @@ rows:
   - Y1
   method: calculated
   evaluation: survey.py
-  what: 'BOM line ABM10-167-12.000MHZ-T3 (crystal, 1 parts): rated range, still air and vented'
+  what: 'BOM line ABM10-167-12.000MHZ-T3 (crystal, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and
+    vented typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_abm10_167_12_000mhz_t3.typ
@@ -3089,10 +3428,13 @@ rows:
     sheet: abracon-abm10-datasheet
     page: 1
     role: limit
-    kind: 'rated range: standard operating range (the option -167 is not decoded) upper limit, abracon-abm10-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): standard operating range (the option -167 is not decoded) upper limit, abracon-abm10-datasheet
+      p1'
+  unit: C local
   digits: 1
   finding: T4
+  out_of_range: the hottest instance's still-air worst case, 191.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'the ABM10 sheet''s option table (p1) decodes the operating temperature, frequency tolerance and load capacitance but not the ''-167''
     of Y1''s part number, so the range this crystal is built for is unknown: the row tests the sheet''s standard range (-10 to +60 C) and, beside
     it, the widest option (-40 to +125 C)'
@@ -3105,7 +3447,8 @@ rows:
     - U40
   method: calculated
   evaluation: survey.py
-  what: 'BOM line W25Q128JVPIQ (flash, 1 parts): rated range, still air and vented'
+  what: 'BOM line W25Q128JVPIQ (flash, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_w25q128jvpiq.typ
@@ -3119,10 +3462,12 @@ rows:
     sheet: winbond-w25q128jv-datasheet
     page: 61
     role: limit
-    kind: 'rated range: operating range upper limit, winbond-w25q128jv-datasheet p61'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, winbond-w25q128jv-datasheet p61'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: the hottest instance's still-air worst case, 211.9 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_adl5802acpz_r7
   answers:
   - THM-03
@@ -3132,7 +3477,8 @@ rows:
     - U29
   method: calculated
   evaluation: survey.py
-  what: 'BOM line ADL5802ACPZ-R7 (mixer, 1 parts): rated range, still air and vented'
+  what: 'BOM line ADL5802ACPZ-R7 (mixer, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_adl5802acpz_r7.typ
@@ -3146,10 +3492,12 @@ rows:
     sheet: adi-adl5802-datasheet
     page: 5
     role: limit
-    kind: 'rated range: operating range upper limit, adi-adl5802-datasheet p5'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, adi-adl5802-datasheet p5'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 245.7 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_lt6232cgn_pbf
   answers:
   - THM-03
@@ -3159,7 +3507,8 @@ rows:
     - U45
   method: calculated
   evaluation: survey.py
-  what: 'BOM line LT6232CGN#PBF (op amp, 1 parts): rated range, still air and vented'
+  what: 'BOM line LT6232CGN#PBF (op amp, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_lt6232cgn_pbf.typ
@@ -3173,10 +3522,12 @@ rows:
     sheet: adi-lt6232-datasheet
     page: 3
     role: limit
-    kind: 'rated range: C-grade specified range upper limit, adi-lt6232-datasheet p3'
-  unit: C
+    kind: 'rated range (operating-range verdict): C-grade specified range upper limit, adi-lt6232-datasheet p3'
+  unit: C local
   digits: 1
   finding: T2
+  out_of_range: the hottest instance's still-air worst case, 221.2 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'the fitted grade is commercial: the specified range stops at 70 C, the REQ-05 ambient'
 - id: bom_tlv172idckt
   answers:
@@ -3187,7 +3538,8 @@ rows:
     - U7
   method: calculated
   evaluation: survey.py
-  what: 'BOM line TLV172IDCKT (op amp, 1 parts): rated range, still air and vented'
+  what: 'BOM line TLV172IDCKT (op amp, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented typical
+    case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_tlv172idckt.typ
@@ -3201,10 +3553,12 @@ rows:
     sheet: ti-tlv172-datasheet
     page: 7
     role: limit
-    kind: 'rated range: specified range upper limit, ti-tlv172-datasheet p7'
-  unit: C
+    kind: 'rated range (operating-range verdict): specified range upper limit, ti-tlv172-datasheet p7'
+  unit: C local
   digits: 1
   finding: T1
+  out_of_range: the hottest instance's still-air worst case, 245.5 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_x1g0054210307
   answers:
   - THM-03
@@ -3214,7 +3568,8 @@ rows:
     - Y2
   method: calculated
   evaluation: survey.py
-  what: 'BOM line X1G0054210307 (oscillator, 1 parts): rated range, still air and vented'
+  what: 'BOM line X1G0054210307 (oscillator, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_x1g0054210307.typ
@@ -3228,10 +3583,12 @@ rows:
     sheet: epson-tg2520smn-datasheet
     page: 1
     role: limit
-    kind: 'rated range: operating range upper limit, epson-tg2520smn-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, epson-tg2520smn-datasheet p1'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: the hottest instance's still-air worst case, 220.5 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
 - id: bom_qpa9501tr13
   answers:
   - THM-03
@@ -3241,7 +3598,8 @@ rows:
     - U14
   method: calculated
   evaluation: survey.py
-  what: 'BOM line QPA9501TR13 (power amplifier, 1 parts): rated range, still air and vented'
+  what: 'BOM line QPA9501TR13 (power amplifier, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_qpa9501tr13.typ
@@ -3255,10 +3613,12 @@ rows:
     sheet: qorvo-qpa9501-datasheet
     page: 2
     role: limit
-    kind: 'rated range: recommended ambient upper limit, qorvo-qpa9501-datasheet p2'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended ambient upper limit, qorvo-qpa9501-datasheet p2'
+  unit: C local
   digits: 1
   finding: T9
+  out_of_range: the hottest instance's still-air worst case, 284.5 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: the PA's operating point at the TX power is not fed back (PLAN.md Appendix A)
 - id: bom_tps3808g09dbvr
   answers:
@@ -3269,7 +3629,8 @@ rows:
   - U50
   method: calculated
   evaluation: survey.py
-  what: 'BOM line TPS3808G09DBVR (supervisor, 1 parts): rated range, still air and vented'
+  what: 'BOM line TPS3808G09DBVR (supervisor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_tps3808g09dbvr.typ
@@ -3283,10 +3644,12 @@ rows:
     sheet: ti-tps3808-datasheet
     page: 1
     role: limit
-    kind: 'rated range: recommended junction range upper limit, ti-tps3808-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended junction range upper limit, ti-tps3808-datasheet p1'
+  unit: C Tj
   digits: 1
   finding: T11
+  out_of_range: the hottest instance's still-air worst case, 286.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'U50 not on the board file (netlist part with no footprint): rated at the hottest local temperature of any placed part, a bound, until
     it is placed'
 - id: bom_tps3808g18dbvr
@@ -3298,7 +3661,8 @@ rows:
   - U51
   method: calculated
   evaluation: survey.py
-  what: 'BOM line TPS3808G18DBVR (supervisor, 1 parts): rated range, still air and vented'
+  what: 'BOM line TPS3808G18DBVR (supervisor, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_tps3808g18dbvr.typ
@@ -3312,10 +3676,12 @@ rows:
     sheet: ti-tps3808-datasheet
     page: 1
     role: limit
-    kind: 'rated range: recommended junction range upper limit, ti-tps3808-datasheet p1'
-  unit: C
+    kind: 'rated range (operating-range verdict): recommended junction range upper limit, ti-tps3808-datasheet p1'
+  unit: C Tj
   digits: 1
   finding: T11
+  out_of_range: the hottest instance's still-air worst case, 286.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'U51 not on the board file (netlist part with no footprint): rated at the hottest local temperature of any placed part, a bound, until
     it is placed'
 - id: bom_adf4158ccpz_rl7
@@ -3327,7 +3693,8 @@ rows:
     - U1
   method: calculated
   evaluation: survey.py
-  what: 'BOM line ADF4158CCPZ-RL7 (synthesizer, 1 parts): rated range, still air and vented'
+  what: 'BOM line ADF4158CCPZ-RL7 (synthesizer, 1 parts): operating-range verdict at the hottest instance, still-air worst case (worst) and vented
+    typical case (typical) at 70 C ambient, emissivity 0 (headline)'
   result:
     typ:
       data: sim/survey.json#rows.bom_adf4158ccpz_rl7.typ
@@ -3341,7 +3708,9 @@ rows:
     sheet: adi-adf4158-datasheet
     page: 7
     role: limit
-    kind: 'rated range: operating range upper limit, adi-adf4158-datasheet p7'
-  unit: C
+    kind: 'rated range (operating-range verdict): operating range upper limit, adi-adf4158-datasheet p7'
+  unit: C local
   digits: 1
   finding: T10
+  out_of_range: the hottest instance's still-air worst case, 253.0 C, is above 165 C, the highest temperature any sheet of this board rates, so
+    it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)

@@ -9,6 +9,9 @@ names:
 literal:
 - 70 C
 - 85 C
+- 39.8 mW
+- 98.0 mW
+- 100.0 mW
 - 20 W/m2K
 - 9 to 25 W
 - 288 W
@@ -17,7 +20,7 @@ literal:
 summary: 'The board of kicad/fmcw3.kicad_pcb as a copper plate cooled on both faces, with the dissipation of power.yaml: the temperature under
   every part, the junction of every heat-making part against its sheet, and every BOM line against its rated range. Still air (a pessimistic film
   coefficient) and vented air (the likely drone case) side by side; emissivity 0 (convection only) is the headline and emissivity 1 the bracket,
-  by the user''s decision of 2026-12-16.'
+  by the user''s decision of 2026-12-16. Where a temperature is above every rating on the board it is a bound: the cooling needed is the result.'
 context:
   in_scope: 'Every part of the 2-RX netlist: local temperature on the plate model, junction temperature of every part with a thermal resistance,
     the rating of every BOM line, at 0, 25 and 70 C ambient and the -40 and 85 C goal, typical and worst-case dissipation, still air and vented.'
@@ -139,7 +142,7 @@ short_labels:
   bom_hmc431lp4e: HMC431LP4E
   bom_lmr51420yfddcr: LMR51420YFDDCR
   bom_pl133_37ti_r: PL133-37TI-R
-  bom_abm10_167_12_000mhz_t3: ABM10-167-12.000MH
+  bom_abm10_167_12_000mhz_t3: ABM10-167-12.000MHZ-T3
   bom_w25q128jvpiq: W25Q128JVPIQ
   bom_adl5802acpz_r7: ADL5802ACPZ-R7
   bom_lt6232cgn_pbf: LT6232CGN#PBF
@@ -153,17 +156,18 @@ cards:
 - id: tj_fpga_pa
   short: FPGA and PA
   kind: survey
-  title: 'Junction Temp: FPGA and PA'
+  title: 'Junction Limit: FPGA and PA'
   rows:
   - tj_u30
   - tj_u14
-  question: At the required hot ambient, does each part stay inside its sheet's limit, in still air and vented, at typical and worst-case dissipation,
-    and what film coefficient would its limit need?
+  question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
+    at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
+    thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
   visual:
     type: image
     file: build/fig/tj_fpga_pa_maps.png
-  visual_note: 'Plate model of the board file: temperature of every cell, still air left and vented right, typical dissipation above and worst
-    case below, on one scale; the parts of this card are marked (red: past the limit in the worst case).'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
   equations: &id001
   - \bar{\Delta T} = \frac{P_{\mathrm{board}}}{2\,h\,A}
   - T_{\mathrm{local}} = T_a + \Delta T_{\mathrm{plate}}(x, y;\ h,\ P_i)
@@ -199,29 +203,28 @@ cards:
         label: P typ / max, W
       - key: limit
         label: Limit, C
-      - key: basis
-        label: Limit on
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
-      - key: h_typ
-        label: h needed typ
-      - key: h_max
-        label: h needed max
+      - key: h70
+        label: h needed 70 C, typ / max
+      - key: h85
+        label: h needed 85 C, typ / max
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 (convection only) unless the column says eps 1; h needed in W/m2K per face.
-      Verdict is the still-air worst case / the vented typical case. Still air and vented are side by side in every table; emissivity 1 is the
-      bracket, never the headline.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. Lead with the cooling needed: where a temperature is above the highest rating on the
+      board it is a bound. The verdict column is the junction limit; the operating-range verdict of the same part may differ (see the BOM cards).'
   corner_table:
     data: sim/survey.json#tables.tj_fpga_pa_ambient
     columns:
@@ -230,22 +233,24 @@ cards:
     - key: ambient
       label: Ambient
     - key: still_typ
-      label: Still, typ
+      label: Still air, typical dissipation, emissivity 0, Tj or local, C
     - key: still_max
-      label: Still, max
+      label: Still air, worst case, emissivity 0, Tj or local, C
     - key: vent_typ
-      label: Vented, typ
+      label: Vented, typical, emissivity 0, Tj or local, C
     - key: vent_max
-      label: Vented, max
+      label: Vented, worst case, emissivity 0, Tj or local, C
     - key: local_still_typ
-      label: Local still typ
+      label: Local temperature under the part, still air, typical, C
     - key: local_vent_typ
-      label: Local vented typ
+      label: Local temperature under the part, vented, typical, C
   row_next_steps:
     tj_u30: 'The housing and airflow decision (P9), a heat path from U30 to the housing, or a lower maximum ambient: the user''s. Then re-read
       fpga_junction.'
     tj_u14: 'Qorvo''s thermal data for the QPA9501 and the heat path of P9: the user''s decision.'
-  next_step: 'See the next step of each row: the cooling decision of P9 sets every one.'
+  next_step: 'See the next step of each row: the cooling decision of P9 sets every one. These verdicts judge the junction limit only; the operating-range
+    verdicts are on the BOM cards (U30: ICs, oscillators (a of 5); U14: ICs, oscillators (d of 5)). Verdict lines: worst is still air at worst-case
+    dissipation, typical is vented at typical dissipation, at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
   changes: 'None: findings only. The housing, airflow, heat path and parts are the user''s.'
   visual2:
     type: table
@@ -275,7 +280,7 @@ cards:
 - id: tj_rf_ics
   short: RF ICs
   kind: survey
-  title: 'Junction Temp: RF ICs'
+  title: 'Junction Limit: RF ICs'
   rows:
   - tj_u1
   - tj_u10
@@ -284,13 +289,14 @@ cards:
   - tj_u29
   - tj_u11
   - tj_u16
-  question: At the required hot ambient, does each part stay inside its sheet's limit, in still air and vented, at typical and worst-case dissipation,
-    and what film coefficient would its limit need?
+  question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
+    at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
+    thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
   visual:
     type: image
     file: build/fig/tj_rf_ics_maps.png
-  visual_note: 'Plate model of the board file: temperature of every cell, still air left and vented right, typical dissipation above and worst
-    case below, on one scale; the parts of this card are marked (red: past the limit in the worst case).'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
   equations: *id001
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
@@ -303,13 +309,13 @@ cards:
   - text: 'U10: junction (channel) limit'
     sheet: adi-hmc431lp4-datasheet
     page: 3
-  - text: 'U13: junction (operating) limit'
+  - text: 'U13, U9: junction (operating) limit'
     sheet: ti-trf37a73-datasheet
     page: 4
   - text: 'U29: junction (absolute) limit'
     sheet: adi-adl5802-datasheet
     page: 5
-  - text: 'U11: local (operating or ambient range) limit'
+  - text: 'U11, U16: local (operating or ambient range) limit'
     sheet: skyworks-sky65404-datasheet
     page: 2
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -331,29 +337,28 @@ cards:
         label: P typ / max, W
       - key: limit
         label: Limit, C
-      - key: basis
-        label: Limit on
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
-      - key: h_typ
-        label: h needed typ
-      - key: h_max
-        label: h needed max
+      - key: h70
+        label: h needed 70 C, typ / max
+      - key: h85
+        label: h needed 85 C, typ / max
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 (convection only) unless the column says eps 1; h needed in W/m2K per face.
-      Verdict is the still-air worst case / the vented typical case. Still air and vented are side by side in every table; emissivity 1 is the
-      bracket, never the headline.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. Lead with the cooling needed: where a temperature is above the highest rating on the
+      board it is a bound. The verdict column is the junction limit; the operating-range verdict of the same part may differ (see the BOM cards).'
   corner_table:
     data: sim/survey.json#tables.tj_rf_ics_ambient
     columns:
@@ -362,58 +367,58 @@ cards:
     - key: ambient
       label: Ambient
     - key: still_typ
-      label: Still, typ
+      label: Still air, typical dissipation, emissivity 0, Tj or local, C
     - key: still_max
-      label: Still, max
+      label: Still air, worst case, emissivity 0, Tj or local, C
     - key: vent_typ
-      label: Vented, typ
+      label: Vented, typical, emissivity 0, Tj or local, C
     - key: vent_max
-      label: Vented, max
+      label: Vented, worst case, emissivity 0, Tj or local, C
     - key: local_still_typ
-      label: Local still typ
+      label: Local temperature under the part, still air, typical, C
     - key: local_vent_typ
-      label: Local vented typ
+      label: Local temperature under the part, vented, typical, C
   row_next_steps:
     tj_u1: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
       stands.
-    tj_u10: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
-    tj_u13: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
-    tj_u9: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
-    tj_u29: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
+    tj_u10: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+    tj_u13: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+    tj_u9: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+    tj_u29: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
     tj_u11: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
       stands.
     tj_u16: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
       stands.
-  next_step: 'See the next step of each row: the cooling decision of P9 sets every one.'
+  next_step: 'See the next step of each row: the cooling decision of P9 sets every one. These verdicts judge the junction limit only; the operating-range
+    verdicts are on the BOM cards (U1: ICs, oscillators (e of 5); U10: ICs, oscillators (c of 5); U13: ICs, oscillators (b of 5); U9: ICs, oscillators
+    (b of 5); U29: ICs, oscillators (d of 5); U11: ICs, oscillators (b of 5); U16: ICs, oscillators (b of 5)). Verdict lines: worst is still air
+    at worst-case dissipation, typical is vented at typical dissipation, at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
   changes: 'None: findings only. The housing, airflow, heat path and parts are the user''s.'
 - id: tj_buck_ldo_a
   short: Regulators (a of 2)
   kind: survey
-  title: 'Junction Temp: Regulators (a of 2)'
+  title: 'Junction Limit: Regulators (a of 2)'
   rows:
   - tj_u17
   - tj_u18
   - tj_u19
   - tj_u20
   - tj_u21
-  question: At the required hot ambient, does each part stay inside its sheet's limit, in still air and vented, at typical and worst-case dissipation,
-    and what film coefficient would its limit need?
+  question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
+    at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
+    thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
   visual:
     type: image
     file: build/fig/tj_buck_ldo_a_maps.png
-  visual_note: 'Plate model of the board file: temperature of every cell, still air left and vented right, typical dissipation above and worst
-    case below, on one scale; the parts of this card are marked (red: past the limit in the worst case).'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
   equations: *id001
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
     to the local temperature under the part. A part with only a junction-to-ambient resistance is bracketed and its upper bound is the verdict;
     a part with none is held to the sheet's local range and flagged.
   inputs:
-  - text: 'U17: junction (operating) limit'
+  - text: 'U17, U18, U19: junction (operating) limit'
     sheet: ti-lmr51420-datasheet
     page: 4
   - text: 'U20: junction (operating) limit'
@@ -441,29 +446,28 @@ cards:
         label: P typ / max, W
       - key: limit
         label: Limit, C
-      - key: basis
-        label: Limit on
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
-      - key: h_typ
-        label: h needed typ
-      - key: h_max
-        label: h needed max
+      - key: h70
+        label: h needed 70 C, typ / max
+      - key: h85
+        label: h needed 85 C, typ / max
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 (convection only) unless the column says eps 1; h needed in W/m2K per face.
-      Verdict is the still-air worst case / the vented typical case. Still air and vented are side by side in every table; emissivity 1 is the
-      bracket, never the headline.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. Lead with the cooling needed: where a temperature is above the highest rating on the
+      board it is a bound. The verdict column is the junction limit; the operating-range verdict of the same part may differ (see the BOM cards).'
   corner_table:
     data: sim/survey.json#tables.tj_buck_ldo_a_ambient
     columns:
@@ -472,44 +476,48 @@ cards:
     - key: ambient
       label: Ambient
     - key: still_typ
-      label: Still, typ
+      label: Still air, typical dissipation, emissivity 0, Tj or local, C
     - key: still_max
-      label: Still, max
+      label: Still air, worst case, emissivity 0, Tj or local, C
     - key: vent_typ
-      label: Vented, typ
+      label: Vented, typical, emissivity 0, Tj or local, C
     - key: vent_max
-      label: Vented, max
+      label: Vented, worst case, emissivity 0, Tj or local, C
     - key: local_still_typ
-      label: Local still typ
+      label: Local temperature under the part, still air, typical, C
     - key: local_vent_typ
-      label: Local vented typ
-  next_step: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-    at that coefficient.
+      label: Local temperature under the part, vented, typical, C
+  next_step: 'The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+    These verdicts judge the junction limit only; the operating-range verdicts are on the BOM cards (U17: ICs, oscillators (c of 5); U18: ICs,
+    oscillators (c of 5); U19: ICs, oscillators (c of 5); U20: ICs, oscillators (b of 5); U21: ICs, oscillators (b of 5)). Verdict lines: worst
+    is still air at worst-case dissipation, typical is vented at typical dissipation, at 70 C ambient with emissivity 0; Tj or local is the temperature
+    judged.'
   changes: 'None: findings only. The housing, airflow, heat path and parts are the user''s.'
 - id: tj_buck_ldo_b
   short: Regulators (b of 2)
   kind: survey
-  title: 'Junction Temp: Regulators (b of 2)'
+  title: 'Junction Limit: Regulators (b of 2)'
   rows:
   - tj_u22
   - tj_u23
   - tj_u24
   - tj_u25
   - tj_u39
-  question: At the required hot ambient, does each part stay inside its sheet's limit, in still air and vented, at typical and worst-case dissipation,
-    and what film coefficient would its limit need?
+  question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
+    at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
+    thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
   visual:
     type: image
     file: build/fig/tj_buck_ldo_b_maps.png
-  visual_note: 'Plate model of the board file: temperature of every cell, still air left and vented right, typical dissipation above and worst
-    case below, on one scale; the parts of this card are marked (red: past the limit in the worst case).'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
   equations: *id001
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
     to the local temperature under the part. A part with only a junction-to-ambient resistance is bracketed and its upper bound is the verdict;
     a part with none is held to the sheet's local range and flagged.
   inputs:
-  - text: 'U22: junction (operating) limit'
+  - text: 'U22, U23, U24, U25: junction (operating) limit'
     sheet: st-ld39200-datasheet
     page: 5
   - text: 'U39: junction (operating) limit'
@@ -534,29 +542,28 @@ cards:
         label: P typ / max, W
       - key: limit
         label: Limit, C
-      - key: basis
-        label: Limit on
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
-      - key: h_typ
-        label: h needed typ
-      - key: h_max
-        label: h needed max
+      - key: h70
+        label: h needed 70 C, typ / max
+      - key: h85
+        label: h needed 85 C, typ / max
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 (convection only) unless the column says eps 1; h needed in W/m2K per face.
-      Verdict is the still-air worst case / the vented typical case. Still air and vented are side by side in every table; emissivity 1 is the
-      bracket, never the headline.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. Lead with the cooling needed: where a temperature is above the highest rating on the
+      board it is a bound. The verdict column is the junction limit; the operating-range verdict of the same part may differ (see the BOM cards).'
   corner_table:
     data: sim/survey.json#tables.tj_buck_ldo_b_ambient
     columns:
@@ -565,49 +572,45 @@ cards:
     - key: ambient
       label: Ambient
     - key: still_typ
-      label: Still, typ
+      label: Still air, typical dissipation, emissivity 0, Tj or local, C
     - key: still_max
-      label: Still, max
+      label: Still air, worst case, emissivity 0, Tj or local, C
     - key: vent_typ
-      label: Vented, typ
+      label: Vented, typical, emissivity 0, Tj or local, C
     - key: vent_max
-      label: Vented, max
+      label: Vented, worst case, emissivity 0, Tj or local, C
     - key: local_still_typ
-      label: Local still typ
+      label: Local temperature under the part, still air, typical, C
     - key: local_vent_typ
-      label: Local vented typ
+      label: Local temperature under the part, vented, typical, C
   row_next_steps:
-    tj_u22: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
-    tj_u23: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
-    tj_u24: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
-    tj_u25: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
+    tj_u22: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+    tj_u23: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+    tj_u24: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+    tj_u25: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
     tj_u39: 'Cooling that holds the converter and its regulator inside the rated range (P9), or parts rated higher: the user''s.'
-  next_step: 'See the next step of each row: the cooling decision of P9 sets every one.'
+  next_step: 'See the next step of each row: the cooling decision of P9 sets every one. These verdicts judge the junction limit only; the operating-range
+    verdicts are on the BOM cards (U22: ICs, oscillators (a of 5); U23: ICs, oscillators (a of 5); U24: ICs, oscillators (a of 5); U25: ICs, oscillators
+    (a of 5); U39: ICs, oscillators (b of 5)). Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
   changes: 'None: findings only. The housing, airflow, heat path and parts are the user''s.'
-- id: tj_digital
-  short: Digital and analog ICs
+- id: tj_digital_a
+  short: Digital, analog (a of 2)
   kind: survey
-  title: 'Junction Temp: Digital and analog ICs'
+  title: 'Junction Limit: Digital, analog (a of 2)'
   rows:
   - tj_u8
   - tj_u45
   - tj_u7
   - tj_u33
-  - tj_u32
-  - tj_u40
-  - tj_u6
-  - tj_y2
-  question: At the required hot ambient, does each part stay inside its sheet's limit, in still air and vented, at typical and worst-case dissipation,
-    and what film coefficient would its limit need?
+  question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
+    at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
+    thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
   visual:
     type: image
-    file: build/fig/tj_digital_maps.png
-  visual_note: 'Plate model of the board file: temperature of every cell, still air left and vented right, typical dissipation above and worst
-    case below, on one scale; the parts of this card are marked (red: past the limit in the worst case).'
+    file: build/fig/tj_digital_a_maps.png
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
   equations: *id001
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
@@ -615,7 +618,7 @@ cards:
     a part with none is held to the sheet's local range and flagged.
   inputs:
   - text: 'U8: junction (operating) limit'
-    sheet: adi-ltc2292-datasheet
+    sheet: adi-ltc2293-2292-2291-datasheet
     page: 2
   - text: 'U45: junction (absolute) limit'
     sheet: adi-lt6232-datasheet
@@ -626,6 +629,100 @@ cards:
   - text: 'U33: junction (operating) limit'
     sheet: ftdi-ft2232h-datasheet
     page: 49
+  - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
+  - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
+      parts and outline: kicad/fmcw3.kicad_pcb read-only'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  - ./run uv run python tools/analyze.py --check --breadth-only --strict-numbers thermal
+  result:
+    figure: build/fig/tj_digital_a_bars.png
+    table:
+      data: sim/survey.json#tables.tj_digital_a
+      columns:
+      - key: ref
+        label: Part
+      - key: part
+        label: Type
+      - key: p_w
+        label: P typ / max, W
+      - key: limit
+        label: Limit, C
+      - key: h70
+        label: h needed 70 C, typ / max
+      - key: h85
+        label: h needed 85 C, typ / max
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
+      - key: verdict
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. Lead with the cooling needed: where a temperature is above the highest rating on the
+      board it is a bound. The verdict column is the junction limit; the operating-range verdict of the same part may differ (see the BOM cards).'
+  corner_table:
+    data: sim/survey.json#tables.tj_digital_a_ambient
+    columns:
+    - key: ref
+      label: Part
+    - key: ambient
+      label: Ambient
+    - key: still_typ
+      label: Still air, typical dissipation, emissivity 0, Tj or local, C
+    - key: still_max
+      label: Still air, worst case, emissivity 0, Tj or local, C
+    - key: vent_typ
+      label: Vented, typical, emissivity 0, Tj or local, C
+    - key: vent_max
+      label: Vented, worst case, emissivity 0, Tj or local, C
+    - key: local_still_typ
+      label: Local temperature under the part, still air, typical, C
+    - key: local_vent_typ
+      label: Local temperature under the part, vented, typical, C
+  row_next_steps:
+    tj_u8: 'Cooling that holds the converter and its regulator inside the rated range (P9), or parts rated higher: the user''s.'
+    tj_u45: 'The industrial grade of the op-amp or cooling under its limit (P9): the user''s part choice.'
+    tj_u7: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+    tj_u33: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
+      stands.
+  next_step: 'See the next step of each row: the cooling decision of P9 sets every one. These verdicts judge the junction limit only; the operating-range
+    verdicts are on the BOM cards (U8: ICs, oscillators (a of 5); U45: ICs, oscillators (d of 5); U7: ICs, oscillators (d of 5); U33: ICs, oscillators
+    (b of 5)). Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70 C ambient with emissivity
+    0; Tj or local is the temperature judged.'
+  changes: 'None: findings only. The housing, airflow, heat path and parts are the user''s.'
+- id: tj_digital_b
+  short: Digital, analog (b of 2)
+  kind: survey
+  title: 'Junction Limit: Digital, analog (b of 2)'
+  rows:
+  - tj_u32
+  - tj_u40
+  - tj_u6
+  - tj_y2
+  question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
+    at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
+    thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
+  visual:
+    type: image
+    file: build/fig/tj_digital_b_maps.png
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
+  equations: *id001
+  model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
+    1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
+    to the local temperature under the part. A part with only a junction-to-ambient resistance is bracketed and its upper bound is the verdict;
+    a part with none is held to the sheet's local range and flagged.
+  inputs:
   - text: 'U32: local (operating or ambient range) limit'
     sheet: microchip-93lc46b-datasheet
     page: 3
@@ -637,7 +734,7 @@ cards:
     page: 3
   - text: 'Y2: local (operating or ambient range) limit'
     sheet: epson-tg2520smn-datasheet
-    page: 4
+    page: 1
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
   - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
       parts and outline: kicad/fmcw3.kicad_pcb read-only'
@@ -645,9 +742,9 @@ cards:
   - ./run uv run python analysis/thermal/run.py --show
   - ./run uv run python tools/analyze.py --check --breadth-only --strict-numbers thermal
   result:
-    figure: build/fig/tj_digital_bars.png
+    figure: build/fig/tj_digital_b_bars.png
     table:
-      data: sim/survey.json#tables.tj_digital
+      data: sim/survey.json#tables.tj_digital_b
       columns:
       - key: ref
         label: Part
@@ -657,65 +754,128 @@ cards:
         label: P typ / max, W
       - key: limit
         label: Limit, C
-      - key: basis
-        label: Limit on
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
-      - key: h_typ
-        label: h needed typ
-      - key: h_max
-        label: h needed max
+      - key: h70
+        label: h needed 70 C, typ / max
+      - key: h85
+        label: h needed 85 C, typ / max
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 (convection only) unless the column says eps 1; h needed in W/m2K per face.
-      Verdict is the still-air worst case / the vented typical case. Still air and vented are side by side in every table; emissivity 1 is the
-      bracket, never the headline.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. Lead with the cooling needed: where a temperature is above the highest rating on the
+      board it is a bound. The verdict column is the junction limit; the operating-range verdict of the same part may differ (see the BOM cards).'
   corner_table:
-    data: sim/survey.json#tables.tj_digital_ambient
+    data: sim/survey.json#tables.tj_digital_b_ambient
     columns:
     - key: ref
       label: Part
     - key: ambient
       label: Ambient
     - key: still_typ
+      label: Still air, typical dissipation, emissivity 0, Tj or local, C
+    - key: still_max
+      label: Still air, worst case, emissivity 0, Tj or local, C
+    - key: vent_typ
+      label: Vented, typical, emissivity 0, Tj or local, C
+    - key: vent_max
+      label: Vented, worst case, emissivity 0, Tj or local, C
+    - key: local_still_typ
+      label: Local temperature under the part, still air, typical, C
+    - key: local_vent_typ
+      label: Local temperature under the part, vented, typical, C
+  next_step: 'Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter
+    one) stands. These verdicts judge the junction limit only; the operating-range verdicts are on the BOM cards (U32: ICs, oscillators (a of
+    5); U40: ICs, oscillators (c of 5); U6: ICs, oscillators (c of 5); Y2: ICs, oscillators (d of 5)). Verdict lines: worst is still air at worst-case
+    dissipation, typical is vented at typical dissipation, at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
+  changes: 'None: findings only. The housing, airflow, heat path and parts are the user''s.'
+- id: ambients
+  short: Other ambients
+  kind: table
+  title: 'Other Ambients: 0, 25, -40 and 85 C, Still Air and Vented'
+  question: 'What changes at the other ambients (0, 25 and the -40 and 85 C goal): the key parts'' junction temperatures, how many BOM lines stay
+    outside their range, how high an ambient the FPGA and the PA can take, and the cooling needed at the 85 C goal?'
+  visual:
+    type: table
+    title: 'Key parts at every ambient: still air and vented, typical / worst-case dissipation, emissivity 0 (junction or local temperature of
+      each part''s sheet limit, C)'
+    data: sim/survey.json#tables.ambient_key_parts
+    columns:
+    - key: part
+      label: Part, cooling
+    - key: limit
+      label: Limit, C
+    - key: req_min
+      label: 0 C, typ / max, C
+    - key: typ
+      label: 25 C, typ / max, C
+    - key: req_max
+      label: 70 C, typ / max, C
+    - key: goal_min
+      label: -40 C, typ / max, C
+    - key: goal_max
+      label: 85 C, typ / max, C
+  visual2:
+    type: table
+    title: BOM lines outside their rated range at every ambient (of the rated lines), still air and vented, typical and worst-case dissipation,
+      emissivity 0 and the eps 1 bracket
+    data: sim/survey.json#tables.ambient_line_counts
+    columns:
+    - key: ambient
+      label: Ambient
+    - key: rated
+      label: Lines rated
+    - key: still_typ
       label: Still, typ
     - key: still_max
       label: Still, max
-    - key: vent_typ
+    - key: vented_typ
       label: Vented, typ
-    - key: vent_max
+    - key: vented_max
       label: Vented, max
-    - key: local_still_typ
-      label: Local still typ
-    - key: local_vent_typ
-      label: Local vented typ
-  row_next_steps:
-    tj_u8: 'Cooling that holds the converter and its regulator inside the rated range (P9), or parts rated higher: the user''s.'
-    tj_u45: 'The industrial grade of the op-amp or cooling under its limit (P9): the user''s part choice.'
-    tj_u7: The housing and airflow decision of P9 sets the film coefficient; the table gives the coefficient each part needs. Re-read this card
-      at that coefficient.
-    tj_u33: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
-      stands.
-    tj_u32: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
-      stands.
-    tj_u40: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
-      stands.
-    tj_u6: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
-      stands.
-    tj_y2: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter one)
-      stands.
-  next_step: 'See the next step of each row: the cooling decision of P9 sets every one.'
-  changes: 'None: findings only. The housing, airflow, heat path and parts are the user''s.'
+    - key: still_typ_eps1
+      label: Still, typ, eps 1
+    - key: vented_typ_eps1
+      label: Vented, typ, eps 1
+    note: 'Counts of the rated lines whose hottest instance is above the sheet''s range (at -40 C: whose coldest instance is below it); typ and
+      max are the typical and worst-case dissipation of power.yaml; emissivity 0 unless the column says eps 1.'
+  result:
+    table:
+      data: sim/survey.json#tables.ambient_hold
+      columns:
+      - key: part
+        label: Part
+      - key: limit
+        label: Limit, C
+      - key: hold_typ
+        label: Holds up to, typ, C
+      - key: hold_max
+        label: Holds up to, max, C
+      - key: h70
+        label: h needed 70 C, typ / max
+      - key: h85
+        label: h needed 85 C, typ / max
+    note: 'Pairs are typ / max dissipation, emissivity 0 (convection only), the ambients REQ-05 and its goal. The third table gives, for the FPGA
+      and the PA, the highest ambient at which the sheet limit holds (negative: never) and the film coefficient needed at 70 and 85 C, W/m2K per
+      face; open still air gives 10 and vented 20.'
+  inputs:
+  - text: every number is a model result of this domain (sim/survey.json, tables ambient_*); the ambients are spec/targets.yaml REQ-05 and its
+      goal
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  next_step: The housing and airflow decision (P9) sets the film coefficient; the table gives what each part needs. Re-read at that coefficient.
+  changes: 'None: findings only.'
 - id: bom_caps_a
   short: Capacitors (a of 5)
   kind: survey
@@ -725,13 +885,14 @@ cards:
   - bom_0402cg150j500nt
   - bom_0402cg180j500nt
   - bom_0402cg5r0c500nt
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_caps_a_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: &id002
   - T_{\mathrm{part}} = \max_i T_{\mathrm{local},i}
   - T_{\min} \le T_{\mathrm{part}} \le T_{\max}
@@ -770,30 +931,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Capacitors (a of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_caps_a_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_caps_b
   short: Capacitors (b of 5)
   kind: survey
@@ -803,13 +984,14 @@ cards:
   - bom_cl05b103kb5nnnc
   - bom_cl05b104ko5nnnc
   - bom_cl05c100jb5nnnc
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_caps_b_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -845,30 +1027,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Capacitors (b of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_caps_b_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_caps_c
   short: Capacitors (c of 5)
   kind: survey
@@ -878,13 +1080,14 @@ cards:
   - bom_cl10a475ko8nnnc
   - bom_cl10b105ka8nnnc
   - bom_cl10b225kp8nnnc
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_caps_c_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -920,30 +1123,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Capacitors (c of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_caps_c_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_caps_d
   short: Capacitors (d of 5)
   kind: survey
@@ -953,13 +1176,14 @@ cards:
   - bom_cl31a476mphnnne
   - bom_cl32a107mpvnnne
   - bom_gjm1555c1hr50wb01d
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_caps_d_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -995,30 +1219,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Capacitors (d of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_caps_d_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_caps_e
   short: Capacitors (e of 5)
   kind: survey
@@ -1027,13 +1271,14 @@ cards:
   - bom_grm1555c1h103je01d
   - bom_grm1555c1h221ja01d
   - bom_grm1555c1h222ga01d
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_caps_e_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -1066,30 +1311,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Capacitors (e of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_caps_e_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_res_a
   short: Resistors (a of 5)
   kind: survey
@@ -1100,19 +1365,20 @@ cards:
   - bom_0402wgf1001tce
   - bom_0402wgf1002tce
   - bom_0402wgf1003tce
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_res_a_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: '0402WGF0000TCE: operating range limit'
+  - text: '0402WGF0000TCE, 0402WGF1000TCE, 0402WGF1001TCE, 0402WGF1002TCE, 0402WGF1003TCE: operating range limit'
     sheet: dk-0402wgf1001tce
     page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -1133,30 +1399,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Resistors (a of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_res_a_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_res_b
   short: Resistors (b of 5)
   kind: survey
@@ -1167,19 +1453,20 @@ cards:
   - bom_0402wgf169jtce
   - bom_0402wgf1802tce
   - bom_0402wgf1872tce
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_res_b_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: '0402WGF1202TCE: operating range limit'
+  - text: '0402WGF1202TCE, 0402WGF1503TCE, 0402WGF169JTCE, 0402WGF1802TCE, 0402WGF1872TCE: operating range limit'
     sheet: dk-0402wgf1001tce
     page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -1200,31 +1487,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Resistors (b of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_res_b_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   row_next_steps:
     bom_0402wgf1202tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
-    bom_0402wgf1503tce: The maker's reply on the missing option or range (T4); the user chooses the part.
+    bom_0402wgf1503tce: Dissipation rows from power for the part and its placement on the board file; until then it is a bound.
     bom_0402wgf169jtce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
     bom_0402wgf1802tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
@@ -1232,7 +1538,8 @@ cards:
     bom_0402wgf1872tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
+  next_step: 'See the next step of each row. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_res_c
   short: Resistors (c of 5)
   kind: survey
@@ -1243,19 +1550,20 @@ cards:
   - bom_0402wgf2201tce
   - bom_0402wgf270jtce
   - bom_0402wgf2742tce
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_res_c_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: '0402WGF2001TCE: operating range limit'
+  - text: '0402WGF2001TCE, 0402WGF2002TCE, 0402WGF2201TCE, 0402WGF270JTCE, 0402WGF2742TCE: operating range limit'
     sheet: dk-0402wgf1001tce
     page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -1276,31 +1584,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Resistors (c of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_res_c_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   row_next_steps:
     bom_0402wgf2001tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
-    bom_0402wgf2002tce: The maker's reply on the missing option or range (T4); the user chooses the part.
+    bom_0402wgf2002tce: Dissipation rows from power for the part and its placement on the board file; until then it is a bound.
     bom_0402wgf2201tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
     bom_0402wgf270jtce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
@@ -1308,7 +1635,8 @@ cards:
     bom_0402wgf2742tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
+  next_step: 'See the next step of each row. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_res_d
   short: Resistors (d of 5)
   kind: survey
@@ -1319,19 +1647,20 @@ cards:
   - bom_0402wgf4701tce
   - bom_0402wgf4992tce
   - bom_0402wgf499jtce
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_res_d_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: '0402WGF3301TCE: operating range limit'
+  - text: '0402WGF3301TCE, 0402WGF330JTCE, 0402WGF4701TCE, 0402WGF4992TCE, 0402WGF499JTCE: operating range limit'
     sheet: dk-0402wgf1001tce
     page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -1352,30 +1681,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Resistors (d of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_res_d_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_res_e
   short: Resistors (e of 5)
   kind: survey
@@ -1385,19 +1734,20 @@ cards:
   - bom_0402wgf5491tce
   - bom_0402wgf6802tce
   - bom_0603waf200kt5e
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_res_e_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: '0402WGF5101TCE: operating range limit'
+  - text: '0402WGF5101TCE, 0402WGF5491TCE, 0402WGF6802TCE, 0603WAF200KT5E: operating range limit'
     sheet: dk-0402wgf1001tce
     page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -1418,30 +1768,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Resistors (e of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_res_e_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_mag_a
   short: Magnetics, LEDs (a of 2)
   kind: survey
@@ -1452,13 +1822,14 @@ cards:
   - bom_blm18pg181sn1d
   - bom_cmi201209u2r2kt
   - bom_kt_0603r
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_mag_a_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -1467,7 +1838,7 @@ cards:
   - text: 'APS0650M330A: operating range incl. self-rise limit'
     sheet: coilank-aps-series-datasheet
     page: 1
-  - text: 'BLM18KG221SN1D: operating range limit'
+  - text: 'BLM18KG221SN1D, BLM18PG181SN1D: operating range limit'
     sheet: murata-blm18pg181sn1d-datasheet
     page: 1
   - text: 'CMI201209U2R2KT: operating range limit'
@@ -1494,30 +1865,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Magnetics, LEDs (a of 2): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_mag_a_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_mag_b
   short: Magnetics, LEDs (b of 2)
   kind: survey
@@ -1526,13 +1917,14 @@ cards:
   - bom_lqw15an9n9j80d
   - bom_mlg1005s0n6bt000
   - bom_mpz2012s101at000
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_mag_b_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -1565,30 +1957,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Magnetics, LEDs (b of 2): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_mag_b_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_misc_a
   short: Connectors and RF (a of 2)
   kind: survey
@@ -1599,13 +2011,14 @@ cards:
   - bom_5400bl15b0050001e
   - bom_b3u_1000p
   - bom_consma003_062
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_misc_a_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -1638,29 +2051,48 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Connectors and RF (a of 2): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_misc_a_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   row_next_steps:
-    bom_15db_coupler: Dissipation rows from power for the part and its placement on the board file; until then it is a bound.
+    bom_15db_coupler: The maker's reply on the missing option or range (T4); the user chooses the part.
     bom_2_54_2_8ppin: The maker's reply on the missing option or range (T4); the user chooses the part.
     bom_5400bl15b0050001e: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for
       the lines with narrow ranges is the user's.
@@ -1669,7 +2101,8 @@ cards:
     bom_consma003_062: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
+  next_step: 'See the next step of each row. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_misc_b
   short: Connectors and RF (b of 2)
   kind: survey
@@ -1680,13 +2113,14 @@ cards:
   - bom_pj_102ah
   - bom_usb4105_gf_a
   - bom_yat_3a
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_misc_b_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -1725,30 +2159,50 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'Connectors and RF (b of 2): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_misc_b_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
-    narrow ranges is the user's.
+  next_step: 'The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user''s. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation, at 70
+    C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_ics_a
   short: ICs, oscillators (a of 5)
   kind: survey
@@ -1759,13 +2213,14 @@ cards:
   - bom_xc7a100t_1ftg256i
   - bom_ld39200dpur
   - bom_ld39200pu33r
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_ics_a_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -1780,7 +2235,7 @@ cards:
   - text: 'XC7A100T-1FTG256I: industrial (I) junction range limit'
     sheet: amd-ds181-artix7-datasheet
     page: 3
-  - text: 'LD39200DPUR: recommended junction range limit'
+  - text: 'LD39200DPUR, LD39200PU33R: recommended junction range limit'
     sheet: st-ld39200-datasheet
     page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -1801,27 +2256,46 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'ICs, oscillators (a of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_ics_a_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   row_next_steps:
     bom_ltc2292iup_pbf: 'Cooling that holds the converter and its regulator inside the rated range (P9), or parts rated higher: the user''s.'
     bom_93lc46bt_i_ot: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the
@@ -1833,7 +2307,8 @@ cards:
     bom_ld39200pu33r: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
+  next_step: 'See the next step of each row. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_ics_b
   short: ICs, oscillators (b of 5)
   kind: survey
@@ -1844,13 +2319,14 @@ cards:
   - bom_sky65404_31
   - bom_trf37a73idsgr
   - bom_ft2232hl_reel
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_ics_b_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -1889,27 +2365,46 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'ICs, oscillators (b of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_ics_b_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   row_next_steps:
     bom_lp5907mfx_3_0_nopb: 'Cooling that holds the converter and its regulator inside the rated range (P9), or parts rated higher: the user''s.'
     bom_tps7a4901dgnr: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
@@ -1921,7 +2416,8 @@ cards:
     bom_ft2232hl_reel: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the
       stricter one) stands.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
+  next_step: 'See the next step of each row. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_ics_c
   short: ICs, oscillators (c of 5)
   kind: survey
@@ -1932,13 +2428,14 @@ cards:
   - bom_pl133_37ti_r
   - bom_abm10_167_12_000mhz_t3
   - bom_w25q128jvpiq
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_ics_c_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -1977,27 +2474,46 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'ICs, oscillators (c of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_ics_c_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   row_next_steps:
     bom_hmc431lp4e: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines
       with narrow ranges is the user's.
@@ -2009,7 +2525,8 @@ cards:
     bom_w25q128jvpiq: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter
       one) stands.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
+  next_step: 'See the next step of each row. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_ics_d
   short: ICs, oscillators (d of 5)
   kind: survey
@@ -2020,13 +2537,14 @@ cards:
   - bom_tlv172idckt
   - bom_x1g0054210307
   - bom_qpa9501tr13
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_ics_d_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
@@ -2065,27 +2583,46 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'ICs, oscillators (d of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_ics_d_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   row_next_steps:
     bom_adl5802acpz_r7: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
@@ -2096,7 +2633,8 @@ cards:
       stricter one) stands.
     bom_qpa9501tr13: 'Qorvo''s thermal data for the QPA9501 and the heat path of P9: the user''s decision.'
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
+  next_step: 'See the next step of each row. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
 - id: bom_ics_e
   short: ICs, oscillators (e of 5)
   kind: survey
@@ -2105,19 +2643,20 @@ cards:
   - bom_tps3808g09dbvr
   - bom_tps3808g18dbvr
   - bom_adf4158ccpz_rl7
-  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
-    inside it at the cold goal ambient?
+  question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
+    and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
+    the part dissipates, and why does each failing or flagged line fail?
   visual:
     type: image
     file: build/fig/bom_ics_e_maps.png
-  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
-    every placed instance of the card''s lines is marked.'
+  visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
+    on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
   equations: *id002
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: 'TPS3808G09DBVR: recommended junction range limit'
+  - text: 'TPS3808G09DBVR, TPS3808G18DBVR: recommended junction range limit'
     sheet: ti-tps3808-datasheet
     page: 1
   - text: 'ADF4158CCPZ-RL7: operating range limit'
@@ -2141,35 +2680,60 @@ cards:
         label: Parts
       - key: range
         label: Rated range, C
-      - key: still_typ
-        label: Still, typ
-      - key: still_max
-        label: Still, max
-      - key: vent_typ
-        label: Vented, typ
-      - key: vent_max
-        label: Vented, max
-      - key: vent_typ_eps1
-        label: Vented typ, eps 1
-      - key: vent_max_eps1
-        label: Vented max, eps 1
+      - key: still
+        label: Still, typ / max, C
+      - key: vent
+        label: Vented, typ / max, C
+      - key: vent_eps1
+        label: Vented eps 1, typ / max
+      - key: m_still
+        label: Margin still, K
+      - key: m_vent
+        label: Margin vented, K
       - key: hot
         label: Hottest (still max)
       - key: cold
-        label: Coldest at goal min
+        label: 'Cold: still / vented'
       - key: verdict
-        label: Verdict
-    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
-      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
-      are side by side.
+        label: Verdict, S / V
+    note: 'Every temperature is in C at the 70 C required hot ambient with emissivity 0 (convection only, the headline) unless the column says
+      eps 1 (the black-body bracket); typ and max are the typical and worst-case dissipation of power.yaml; Still air is open still air and Vented
+      the likely drone case (films: 10 and 20 W/m2K per face); h needed is the film coefficient in W/m2K per face that holds the limit (cooling
+      needed); a pair of numbers is typ / max; margins are in kelvin, limit minus temperature (negative is past the limit); Verdict, S / V is
+      the still-air worst case / the vented typical case. The Cold column is the typical dissipation at the -40 C goal ambient against the lower
+      limit, still air / vented. The verdict is the operating-range verdict of the hottest instance; the junction-limit verdict of a heat-making
+      part is on its junction card.'
+  visual2:
+    type: table
+    title: 'ICs, oscillators (e of 5): derating and the reason for each line that is not a pass'
+    data: sim/survey.json#tables.bom_ics_e_why
+    columns:
+    - key: line
+      label: BOM line
+    - key: n
+      label: Parts
+    - key: power_still
+      label: Derating, still, max
+    - key: power_vent
+      label: Derating, vented, typ
+    - key: why_still
+      label: Why, still, max
+    - key: why_vent
+      label: Why, vented, typ
   row_next_steps:
     bom_tps3808g09dbvr: Dissipation rows from power for the part and its placement on the board file; until then it is a bound.
     bom_tps3808g18dbvr: Dissipation rows from power for the part and its placement on the board file; until then it is a bound.
     bom_adf4158ccpz_rl7: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the
       stricter one) stands.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
-  visual2:
+  next_step: 'See the next step of each row. Verdict lines: worst is still air at worst-case dissipation, typical is vented at typical dissipation,
+    at 70 C ambient with emissivity 0; Tj or local is the temperature judged.'
+- id: excluded
+  short: Excluded lines
+  kind: table
+  title: BOM Lines Excluded From the Rating Audit
+  question: Which netlist parts have no rating row of their own, and why?
+  visual:
     type: table
     title: BOM lines excluded from the rating audit, with the reason
     data: sim/survey.json#tables.excluded_lines
@@ -2180,10 +2744,27 @@ cards:
       label: Parts
     - key: reason
       label: Reason
+  inputs:
+  - text: 'the netlist of kicad/fmcw3.kicad_sch: a layout object, a do-not-populate part or a mounting hole is not a component to rate'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  next_step: 'None: these are not parts.'
+  changes: None.
 conclusions:
-- 'FPGA U30 at the required hot ambient, worst case in still air: junction {row: tj_u30.worst:.1f} C against the sheet''s {row: tj_u30.limit_val}
-  C; vented at typical dissipation {row: tj_u30.typ:.1f} C (T8).'
-- 'Power amplifier U14, worst case in still air: junction {row: tj_u14.worst:.1f} C against {row: tj_u14.limit_val} C; vented at typical dissipation
-  {row: tj_u14.typ:.1f} C (T9).'
+- 'FPGA U30 needs {data: sim/survey.json#rows.tj_u30.h_need_typ:.1f} W/m2K per face at typical and {data: sim/survey.json#rows.tj_u30.h_need_max:.1f}
+  at worst-case dissipation to hold 100 C at the required 70 C ambient (emissivity 0), against 10 in open still air and 20 vented; at the 85 C
+  goal {data: sim/survey.json#rows.tj_u30.h_need_85_typ:.1f} and {data: sim/survey.json#rows.tj_u30.h_need_85_max:.1f} (T8). It holds 100 C at
+  typical dissipation up to {data: sim/survey.json#rows.tj_u30.hold_amb_still_typ:.1f} C ambient in still air and {data: sim/survey.json#rows.tj_u30.hold_amb_vented_typ:.1f}
+  C vented. Supporting, junction at 70 C ambient, typical / worst case: still air {data: sim/survey.json#rows.tj_u30.val_still_typ_req_max:.1f}
+  / {data: sim/survey.json#rows.tj_u30.val_still_max_req_max:.1f} C.'
+- 'Power amplifier U14 needs {data: sim/survey.json#rows.tj_u14.h_need_typ:.1f} W/m2K per face at typical and {data: sim/survey.json#rows.tj_u14.h_need_max:.1f}
+  at worst-case dissipation to hold 170 C at 70 C ambient; at the 85 C goal {data: sim/survey.json#rows.tj_u14.h_need_85_typ:.1f} and {data: sim/survey.json#rows.tj_u14.h_need_85_max:.1f}:
+  only a heat path to the housing gives that (T9). The junction temperatures of both parts are above every rating on the board in still air, so
+  they are bounds, not predictions.'
+- 'At the required 70 C ambient, of the rated BOM lines {data: sim/survey.json#summary.lines_failing_still_typ_req_max} fail their rated range
+  in still air and {data: sim/survey.json#summary.lines_failing_vented_typ_req_max} vented at typical dissipation, and {data: sim/survey.json#summary.lines_failing_still_max_req_max}
+  and {data: sim/survey.json#summary.lines_failing_vented_max_req_max} at worst-case dissipation (of {data: sim/survey.json#summary.lines_rated};
+  T1); at the 0 C ambient {data: sim/survey.json#summary.lines_failing_still_typ_req_min} and {data: sim/survey.json#summary.lines_failing_vented_typ_req_min}
+  (typical, still air and vented), at the 85 C goal {data: sim/survey.json#summary.lines_failing_still_typ_goal_max} and {data: sim/survey.json#summary.lines_failing_vented_typ_goal_max}.'
 - '{data: sim/survey.json#summary.flagged_rows} of {data: sim/survey.json#summary.total_rows} rows are flagged, each with its finding; the cooling
   decision of P9 settles most of them.'
