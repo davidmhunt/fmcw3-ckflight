@@ -87,7 +87,7 @@ def compute() -> dict:
     data = {
         "domain": "thermal", "stage": "breadth", "board_file": "kicad/fmcw3.kicad_pcb", "validity": publish.VALIDITY,
         "summary": {"total_rows": len(rows), "flagged_rows": sum(1 for v in rows.values() if v["needs_depth"]),
-                    "by_status": dict(sorted(counts.items())), **V.summary(rows),
+                    "by_status": dict(sorted(counts.items())), **V.summary(rows, w["rr"]),
                     "coverage_errors": list(sv.errors), "coverage_warnings": list(sv.warnings)},
         "rows": rows,
         "tables": V.build_tables(w, rows),

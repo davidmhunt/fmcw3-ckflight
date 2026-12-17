@@ -6,8 +6,8 @@ Writes gitignored PNGs into `analysis/thermal/build/fig/`, all drawn from the pl
 
     thm_structure.png   the plate as simulated: copper conductance per cell (the zone fills that spread heat) and the heat
                         entering the cells under each part, typical and worst-case dissipation, board outline
-    <card>_maps.png     board temperature map at the 70 C ambient, still air (left) and vented (right), typical dissipation
-                        (top) and worst-case (bottom) on one colour scale, emissivity 0; the card's parts marked
+    <card>_maps.png     four board temperature maps in one wide row at the 70 C ambient: still air then vented, typical dissipation
+                        then worst case, on one scale that stops at the highest rating on the board (emissivity 0); the card's parts marked
     <card>_bars.png     the card's parts or BOM lines: still air and vented, typical and worst-case, against the limit
 """
 from __future__ import annotations
@@ -91,37 +91,44 @@ def structure(w: dict) -> pathlib.Path:
     return p
 
 
-def maps(w: dict, card: str, title: str, marks: list[tuple[str, float, float, str]], label: bool) -> pathlib.Path:
-    """Four maps (still | vented, typical above worst case) at 70 C with `marks` = (ref, x, y, colour)."""
+def maps(w: dict, card: str, title: str, marks: list[tuple[str, float, float, str]], label: bool, valid_c: float) -> pathlib.Path:
+    """Four maps in one row (still air then vented, typical dissipation then worst case) at 70 C with `marks` = (ref, x, y, colour).
+
+    One wide row, large type: the deck draws a wide figure across the slide, so the type keeps its size there. The colour scale stops
+    at `valid_c`, the highest temperature any sheet of this board rates: above it the model's number is a bound, not a prediction
+    (docs/design-review-decks.md), so the cell is drawn in one colour and no temperature above it is printed."""
     plate, geom, res = w["plate"], w["geom"], w["res"]
     arrs = {(c, d): res["maps"][V.key(c, d)] for c in V.COOLING for d in V.DISS}
     vmin = 70.0
-    vmax = float(max(np.nanmax(a) for a in arrs.values()))
     ext = _extent(plate)
-    fig, axes = plt.subplots(2, 2, figsize=(11.5, 9.0), dpi=DPI)
-    for i, d in enumerate(V.DISS):
-        for j, c in enumerate(V.COOLING):
-            ax = axes[i][j]
-            a = arrs[(c, d)]
-            im = ax.imshow(a, extent=ext, cmap="turbo", vmin=vmin, vmax=vmax, interpolation="nearest")
-            _outline(ax, geom)
-            h = w["inp"]["film"][c]["h_w_m2k"]
-            tot = next(x["q_in_w"] for x in res["cases"] if x["key"] == V.key(c, d))
-            ax.set_title(f"{'Still air' if c == 'still' else 'Vented'}, h = {h:g} W/m2K per face, {'typical' if d == 'typ' else 'worst-case'} "
-                         f"dissipation {tot:.2f} W\nhottest cell {np.nanmax(a):.0f} C, board mean {np.nanmean(a):.0f} C", fontsize=8.5, color=NAVY)
-            for ref, x, y, col in marks:
-                ax.plot([x], [y], "o", mfc="none" if not label else col, mec="white" if label else col, ms=5 if label else 3, mew=0.8, zorder=6)
-                if label:
-                    ax.annotate(ref, (x, y), xytext=(3, 3), textcoords="offset points", fontsize=7, color="white",
-                                bbox=dict(boxstyle="round,pad=0.1", fc="black", ec="none", alpha=0.55), zorder=7)
-            ax.set_xlim(ext[0] - 1, ext[1] + 1)
-            ax.set_ylim(ext[2] + 1, ext[3] - 1)
-            ax.set_aspect("equal")
-            ax.tick_params(labelsize=7)
-    fig.subplots_adjust(left=0.05, right=0.9, top=0.9, bottom=0.05, wspace=0.12, hspace=0.18)
-    cax = fig.add_axes([0.92, 0.1, 0.015, 0.75])
-    fig.colorbar(im, cax=cax).set_label("temperature, C (emissivity 0, convection only; 70 C ambient)", fontsize=8)
-    fig.suptitle(f"{title}: board temperature, still air against vented", fontsize=10, color=NAVY)
+    cmap = matplotlib.colormaps["turbo"].copy()
+    cmap.set_over("#2b0a3d")
+    fig, axes = plt.subplots(1, 4, figsize=(13.6, 3.1), dpi=DPI)
+    im = None
+    for ax, (d, c) in zip(axes, ((d, c) for d in V.DISS for c in V.COOLING)):
+        a = arrs[(c, d)]
+        im = ax.imshow(a, extent=ext, cmap=cmap, vmin=vmin, vmax=valid_c, interpolation="nearest")
+        _outline(ax, geom)
+        h = w["inp"]["film"][c]["h_w_m2k"]
+        tot = next(x["q_in_w"] for x in res["cases"] if x["key"] == V.key(c, d))
+        ax.set_title(f"{'Still air' if c == 'still' else 'Vented'}, {'typical' if d == 'typ' else 'worst case'}\n"
+                     f"{h:g} W/m2K per face, {tot:.2f} W", fontsize=11.5, color=NAVY)
+        for ref, x, y, col in marks:
+            ax.plot([x], [y], "o", mfc="none" if not label else col, mec="white" if label else col, ms=6 if label else 3.5, mew=0.9, zorder=6)
+            if label:
+                ax.annotate(ref, (x, y), xytext=(3, 3), textcoords="offset points", fontsize=9.5, color="white",
+                            bbox=dict(boxstyle="round,pad=0.1", fc="black", ec="none", alpha=0.6), zorder=7)
+        ax.set_xlim(ext[0] - 1, ext[1] + 1)
+        ax.set_ylim(ext[2] + 1, ext[3] - 1)
+        ax.set_aspect("equal")
+        ax.tick_params(labelsize=9.5)
+    fig.subplots_adjust(left=0.035, right=0.925, top=0.66, bottom=0.15, wspace=0.17)
+    cax = fig.add_axes([0.94, 0.15, 0.011, 0.51])
+    cb = fig.colorbar(im, cax=cax, extend="max")
+    cb.ax.tick_params(labelsize=9.5)
+    cb.set_label(f"C; dark: above {valid_c:g} C", fontsize=9.5)
+    fig.suptitle(f"{title}: board temperature at 70 C ambient, emissivity 0 (above {valid_c:g} C, the highest rating on the board, the cell is a bound)",
+                 fontsize=11.5, color=NAVY, y=0.985)
     p = OUT / f"{card}_maps.png"
     fig.savefig(p)
     plt.close(fig)
@@ -129,9 +136,10 @@ def maps(w: dict, card: str, title: str, marks: list[tuple[str, float, float, st
 
 
 def bars(card: str, title: str, items: list[dict], note: str) -> pathlib.Path:
-    """Horizontal grouped bars per item: the four headline cases, a tick at the limit."""
+    """Horizontal grouped bars per item: the four headline cases, a tick at the limit. The axis starts below the lowest limit so
+    a limit at or under the 70 C ambient is drawn inside the axes, not on its spine."""
     n = len(items)
-    fig_h = max(3.4, 0.55 * n + 1.9)
+    fig_h = max(3.6, 0.6 * n + 2.1)
     fig, ax = plt.subplots(figsize=(11.5, fig_h), dpi=DPI)
     h = 0.2
     y0 = np.arange(n)
@@ -140,20 +148,24 @@ def bars(card: str, title: str, items: list[dict], note: str) -> pathlib.Path:
         s = f"{c}_{d}"
         vals = [it["vals"][s] if it["vals"][s] is not None else np.nan for it in items]
         ax.barh(y0 + (k - 1.5) * h, np.array(vals) - lo, left=lo, height=h * 0.92, color=COL[s], label=LAB[s])
+    lims = [it["limit"] for it in items if it["limit"] is not None]
     for i, it in enumerate(items):
         if it["limit"] is not None:
-            ax.plot([it["limit"]] * 2, [i - 0.45, i + 0.45], color=RED, lw=2.0, zorder=4)
-    ax.plot([], [], color=RED, lw=2.0, label="limit of the sheet")
-    ax.axvline(70, color=GREY, lw=0.8, ls=":")
+            ax.plot([it["limit"]] * 2, [i - 0.45, i + 0.45], color=RED, lw=2.4, zorder=4)
+    ax.plot([], [], color=RED, lw=2.4, label="limit of the sheet")
+    ax.axvline(70, color=GREY, lw=0.9, ls=":")
+    x_lo = min([lo] + lims) - 12.0
+    ax.set_xlim(left=x_lo)
     ax.set_yticks(y0)
-    ax.set_yticklabels([it["label"] for it in items], fontsize=8)
+    ax.set_yticklabels([it["label"] for it in items], fontsize=10)
+    ax.tick_params(axis="x", labelsize=10)
     ax.invert_yaxis()
-    ax.set_xlabel(f"temperature, C ({note}); bars start at the 70 C ambient")
-    ax.set_title(title, fontsize=10, color=NAVY, loc="left")
+    ax.set_xlabel(f"temperature, C, at 70 C ambient, emissivity 0 ({note}); bars start at the 70 C ambient", fontsize=10)
+    ax.set_title(title, fontsize=11, color=NAVY, loc="left")
     handles, labels = ax.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8, frameon=False)   # below the axis label, never over it
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=10, frameon=False)   # below the axis label, never over it
     ax.grid(axis="x", alpha=0.3)
-    fig.tight_layout(rect=(0, 0.45 / fig_h, 1, 1))
+    fig.tight_layout(rect=(0, 0.55 / fig_h, 1, 1))
     p = OUT / f"{card}_bars.png"
     fig.savefig(p)
     plt.close(fig)
@@ -163,13 +175,14 @@ def bars(card: str, title: str, items: list[dict], note: str) -> pathlib.Path:
 def draw_all(w: dict, rows: dict) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     parts = w["inp"]["parts"]
+    valid_c = next(iter(rows.values()))["valid_c"]
     n = 0
     structure(w)
     n += 1
     for cid, title, refs in V.TJ_CARDS:
         rs = [x for x in refs if V.tj_id(x) in rows]
         marks = [(x, parts[x]["x_mm"], parts[x]["y_mm"], RED if rows[V.tj_id(x)]["worst"] > rows[V.tj_id(x)]["limit_c"] else GREEN) for x in rs]
-        maps(w, f"tj_{cid}", title, marks, True)
+        maps(w, f"tj_{cid}", title, marks, True, valid_c)
         items = [{"label": f"{x}  {rows[V.tj_id(x)]['mpn']}", "limit": rows[V.tj_id(x)]["limit_c"],
                   "vals": {f"{c}_{d}": rows[V.tj_id(x)][f"val_{c}_{d}_req_max"] for c in V.COOLING for d in V.DISS}} for x in rs]
         bars(f"tj_{cid}", f"{title}: junction (or local) temperature at 70 C ambient against the sheet's limit", items,
@@ -181,9 +194,9 @@ def draw_all(w: dict, rows: dict) -> int:
             row = rows[V.bom_id(k)]
             for ref in row["placed_refs"]:
                 marks.append((ref, parts[ref]["x_mm"], parts[ref]["y_mm"], RED if (row["limit_c"] is not None and row["worst"] > row["limit_c"]) else AMBER))
-            items.append({"label": f"{(row['mpn'] or row['values'][0])[:26]}  x{row['n']}", "limit": row["limit_c"],
+            items.append({"label": f"{row['mpn'] or row['values'][0]}  x{row['n']}", "limit": row["limit_c"],
                           "vals": {f"{c}_{d}": row[f"val_{c}_{d}_req_max"] for c in V.COOLING for d in V.DISS}})
-        maps(w, cid, title, marks, False)
+        maps(w, cid, title, marks, False, valid_c)
         bars(cid, f"{title}: hottest instance of each BOM line at 70 C ambient against the sheet's upper limit", items,
              "hottest instance, junction for junction-rated lines")
         n += 2
