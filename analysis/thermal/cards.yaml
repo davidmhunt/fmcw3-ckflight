@@ -13,7 +13,7 @@ literal:
 - 9 to 25 W
 - 288 W
 - 15dB
-- 3A
+- YAT-3A+
 summary: 'The board of kicad/fmcw3.kicad_pcb as a copper plate cooled on both faces, with the dissipation of power.yaml: the temperature under
   every part, the junction of every heat-making part against its sheet, and every BOM line against its rated range. Still air (a pessimistic film
   coefficient) and vented air (the likely drone case) side by side; emissivity 0 (convection only) is the headline and emissivity 1 the bracket,
@@ -153,7 +153,7 @@ cards:
 - id: tj_fpga_pa
   short: FPGA and PA
   kind: survey
-  title: 'Junction Temperature: FPGA and PA'
+  title: 'Junction Temp: FPGA and PA'
   rows:
   - tj_u30
   - tj_u14
@@ -275,7 +275,7 @@ cards:
 - id: tj_rf_ics
   short: RF ICs
   kind: survey
-  title: 'Junction Temperature: RF ICs'
+  title: 'Junction Temp: RF ICs'
   rows:
   - tj_u1
   - tj_u10
@@ -393,7 +393,7 @@ cards:
 - id: tj_buck_ldo_a
   short: Regulators (a of 2)
   kind: survey
-  title: 'Junction Temperature: Regulators (a of 2)'
+  title: 'Junction Temp: Regulators (a of 2)'
   rows:
   - tj_u17
   - tj_u18
@@ -489,7 +489,7 @@ cards:
 - id: tj_buck_ldo_b
   short: Regulators (b of 2)
   kind: survey
-  title: 'Junction Temperature: Regulators (b of 2)'
+  title: 'Junction Temp: Regulators (b of 2)'
   rows:
   - tj_u22
   - tj_u23
@@ -591,7 +591,7 @@ cards:
 - id: tj_digital
   short: Digital and analog ICs
   kind: survey
-  title: 'Junction Temperature: Digital and analog ICs'
+  title: 'Junction Temp: Digital and analog ICs'
   rows:
   - tj_u8
   - tj_u45
@@ -717,17 +717,14 @@ cards:
   next_step: 'See the next step of each row: the cooling decision of P9 sets every one.'
   changes: 'None: findings only. The housing, airflow, heat path and parts are the user''s.'
 - id: bom_caps_a
-  short: Capacitors (a of 3)
+  short: Capacitors (a of 5)
   kind: survey
-  title: 'BOM Rating Audit: Capacitors (a of 3)'
+  title: 'BOM Rating Audit: Capacitors (a of 5)'
   rows:
   - bom_0402cg101j500nt
   - bom_0402cg150j500nt
   - bom_0402cg180j500nt
   - bom_0402cg5r0c500nt
-  - bom_cl05a474kp5nnnc
-  - bom_cl05b103kb5nnnc
-  - bom_cl05b104ko5nnnc
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -755,15 +752,6 @@ cards:
   - text: '0402CG5R0C500NT: C0G operating range limit'
     sheet: dk-0402cg5r0c500nt
     page: 5
-  - text: 'CL05A474KP5NNNC: X5R operating range limit'
-    sheet: dk-cl05a474kp5nnnc
-    page: 2
-  - text: 'CL05B103KB5NNNC: X7R operating range limit'
-    sheet: dk-cl05b103kb5nnnc
-    page: 2
-  - text: 'CL05B104KO5NNNC: X7R operating range limit'
-    sheet: dk-cl05b104ko5nnnc
-    page: 2
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
   - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
       parts and outline: kicad/fmcw3.kicad_pcb read-only'
@@ -807,17 +795,14 @@ cards:
   next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
     narrow ranges is the user's.
 - id: bom_caps_b
-  short: Capacitors (b of 3)
+  short: Capacitors (b of 5)
   kind: survey
-  title: 'BOM Rating Audit: Capacitors (b of 3)'
+  title: 'BOM Rating Audit: Capacitors (b of 5)'
   rows:
+  - bom_cl05a474kp5nnnc
+  - bom_cl05b103kb5nnnc
+  - bom_cl05b104ko5nnnc
   - bom_cl05c100jb5nnnc
-  - bom_cl10a105kb8nnnc
-  - bom_cl10a475ko8nnnc
-  - bom_cl10b105ka8nnnc
-  - bom_cl10b225kp8nnnc
-  - bom_cl21a106kaynnne
-  - bom_cl31a476mphnnne
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -830,26 +815,17 @@ cards:
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
+  - text: 'CL05A474KP5NNNC: X5R operating range limit'
+    sheet: dk-cl05a474kp5nnnc
+    page: 2
+  - text: 'CL05B103KB5NNNC: X7R operating range limit'
+    sheet: dk-cl05b103kb5nnnc
+    page: 2
+  - text: 'CL05B104KO5NNNC: X7R operating range limit'
+    sheet: dk-cl05b104ko5nnnc
+    page: 2
   - text: 'CL05C100JB5NNNC: C0G operating range limit'
     sheet: dk-cl05c100jb5nnnc
-    page: 2
-  - text: 'CL10A105KB8NNNC: X5R operating range limit'
-    sheet: dk-cl10a105kb8nnnc
-    page: 2
-  - text: 'CL10A475KO8NNNC: X5R operating range limit'
-    sheet: dk-cl10a475ko8nnnc
-    page: 2
-  - text: 'CL10B105KA8NNNC: X7R operating range limit'
-    sheet: dk-cl10b105ka8nnnc
-    page: 2
-  - text: 'CL10B225KP8NNNC: X7R operating range limit'
-    sheet: dk-cl10b225kp8nnnc
-    page: 2
-  - text: 'CL21A106KAYNNNE: X5R operating range limit'
-    sheet: dk-cl21a106kaynnne
-    page: 2
-  - text: 'CL31A476MPHNNNE: X5R operating range limit'
-    sheet: dk-cl31a476mphnnne
     page: 2
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
   - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
@@ -894,15 +870,14 @@ cards:
   next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
     narrow ranges is the user's.
 - id: bom_caps_c
-  short: Capacitors (c of 3)
+  short: Capacitors (c of 5)
   kind: survey
-  title: 'BOM Rating Audit: Capacitors (c of 3)'
+  title: 'BOM Rating Audit: Capacitors (c of 5)'
   rows:
-  - bom_cl32a107mpvnnne
-  - bom_gjm1555c1hr50wb01d
-  - bom_grm1555c1h103je01d
-  - bom_grm1555c1h221ja01d
-  - bom_grm1555c1h222ga01d
+  - bom_cl10a105kb8nnnc
+  - bom_cl10a475ko8nnnc
+  - bom_cl10b105ka8nnnc
+  - bom_cl10b225kp8nnnc
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -915,20 +890,17 @@ cards:
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: 'CL32A107MPVNNNE: X5R operating range limit'
-    sheet: dk-cl32a107mpvnnne
+  - text: 'CL10A105KB8NNNC: X5R operating range limit'
+    sheet: dk-cl10a105kb8nnnc
     page: 2
-  - text: 'GJM1555C1HR50WB01D: C0G operating range limit'
-    sheet: dk-gjm1555c1hr50wb01d
+  - text: 'CL10A475KO8NNNC: X5R operating range limit'
+    sheet: dk-cl10a475ko8nnnc
     page: 2
-  - text: 'GRM1555C1H103JE01D: C0G operating range limit'
-    sheet: dk-grm1555c1h103je01d
-    page: 8
-  - text: 'GRM1555C1H221JA01D: C0G operating range limit'
-    sheet: dk-grm1555c1h221ja01d
-    page: 8
-  - text: 'GRM1555C1H222GA01D: C0G operating range limit'
-    sheet: dk-grm1555c1h222ga01d
+  - text: 'CL10B105KA8NNNC: X7R operating range limit'
+    sheet: dk-cl10b105ka8nnnc
+    page: 2
+  - text: 'CL10B225KP8NNNC: X7R operating range limit'
+    sheet: dk-cl10b225kp8nnnc
     page: 2
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
   - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
@@ -972,19 +944,162 @@ cards:
   changes: 'None: findings only; the parts and the cooling are the user''s.'
   next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
     narrow ranges is the user's.
-- id: bom_res_a
-  short: Resistors (a of 3)
+- id: bom_caps_d
+  short: Capacitors (d of 5)
   kind: survey
-  title: 'BOM Rating Audit: Resistors (a of 3)'
+  title: 'BOM Rating Audit: Capacitors (d of 5)'
+  rows:
+  - bom_cl21a106kaynnne
+  - bom_cl31a476mphnnne
+  - bom_cl32a107mpvnnne
+  - bom_gjm1555c1hr50wb01d
+  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
+    inside it at the cold goal ambient?
+  visual:
+    type: image
+    file: build/fig/bom_caps_d_maps.png
+  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
+    every placed instance of the card''s lines is marked.'
+  equations: *id002
+  model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
+    temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
+    and flags a line whose sheet is missing or whose parts are not on the board file.
+  inputs:
+  - text: 'CL21A106KAYNNNE: X5R operating range limit'
+    sheet: dk-cl21a106kaynnne
+    page: 2
+  - text: 'CL31A476MPHNNNE: X5R operating range limit'
+    sheet: dk-cl31a476mphnnne
+    page: 2
+  - text: 'CL32A107MPVNNNE: X5R operating range limit'
+    sheet: dk-cl32a107mpvnnne
+    page: 2
+  - text: 'GJM1555C1HR50WB01D: C0G operating range limit'
+    sheet: dk-gjm1555c1hr50wb01d
+    page: 2
+  - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
+  - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
+      parts and outline: kicad/fmcw3.kicad_pcb read-only'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  result:
+    figure: build/fig/bom_caps_d_bars.png
+    table:
+      data: sim/survey.json#tables.bom_caps_d
+      columns:
+      - key: line
+        label: BOM line
+      - key: family
+        label: Family
+      - key: n
+        label: Parts
+      - key: range
+        label: Rated range, C
+      - key: still_typ
+        label: Still, typ
+      - key: still_max
+        label: Still, max
+      - key: vent_typ
+        label: Vented, typ
+      - key: vent_max
+        label: Vented, max
+      - key: vent_typ_eps1
+        label: Vented typ, eps 1
+      - key: vent_max_eps1
+        label: Vented max, eps 1
+      - key: hot
+        label: Hottest (still max)
+      - key: cold
+        label: Coldest at goal min
+      - key: verdict
+        label: Verdict
+    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
+      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
+      are side by side.
+  changes: 'None: findings only; the parts and the cooling are the user''s.'
+  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user's.
+- id: bom_caps_e
+  short: Capacitors (e of 5)
+  kind: survey
+  title: 'BOM Rating Audit: Capacitors (e of 5)'
+  rows:
+  - bom_grm1555c1h103je01d
+  - bom_grm1555c1h221ja01d
+  - bom_grm1555c1h222ga01d
+  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
+    inside it at the cold goal ambient?
+  visual:
+    type: image
+    file: build/fig/bom_caps_e_maps.png
+  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
+    every placed instance of the card''s lines is marked.'
+  equations: *id002
+  model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
+    temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
+    and flags a line whose sheet is missing or whose parts are not on the board file.
+  inputs:
+  - text: 'GRM1555C1H103JE01D: C0G operating range limit'
+    sheet: dk-grm1555c1h103je01d
+    page: 8
+  - text: 'GRM1555C1H221JA01D: C0G operating range limit'
+    sheet: dk-grm1555c1h221ja01d
+    page: 8
+  - text: 'GRM1555C1H222GA01D: C0G operating range limit'
+    sheet: dk-grm1555c1h222ga01d
+    page: 2
+  - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
+  - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
+      parts and outline: kicad/fmcw3.kicad_pcb read-only'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  result:
+    figure: build/fig/bom_caps_e_bars.png
+    table:
+      data: sim/survey.json#tables.bom_caps_e
+      columns:
+      - key: line
+        label: BOM line
+      - key: family
+        label: Family
+      - key: n
+        label: Parts
+      - key: range
+        label: Rated range, C
+      - key: still_typ
+        label: Still, typ
+      - key: still_max
+        label: Still, max
+      - key: vent_typ
+        label: Vented, typ
+      - key: vent_max
+        label: Vented, max
+      - key: vent_typ_eps1
+        label: Vented typ, eps 1
+      - key: vent_max_eps1
+        label: Vented max, eps 1
+      - key: hot
+        label: Hottest (still max)
+      - key: cold
+        label: Coldest at goal min
+      - key: verdict
+        label: Verdict
+    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
+      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
+      are side by side.
+  changes: 'None: findings only; the parts and the cooling are the user''s.'
+  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user's.
+- id: bom_res_a
+  short: Resistors (a of 5)
+  kind: survey
+  title: 'BOM Rating Audit: Resistors (a of 5)'
   rows:
   - bom_0402wgf0000tce
   - bom_0402wgf1000tce
   - bom_0402wgf1001tce
   - bom_0402wgf1002tce
   - bom_0402wgf1003tce
-  - bom_0402wgf1202tce
-  - bom_0402wgf1503tce
-  - bom_0402wgf169jtce
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -1039,37 +1154,19 @@ cards:
     note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
       case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
       are side by side.
-  row_next_steps:
-    bom_0402wgf0000tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf1000tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf1001tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf1002tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf1003tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf1202tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf1503tce: The maker's reply on the missing option or range (T4); the user chooses the part.
-    bom_0402wgf169jtce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
-  next_step: See the next step of each row.
+  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user's.
 - id: bom_res_b
-  short: Resistors (b of 3)
+  short: Resistors (b of 5)
   kind: survey
-  title: 'BOM Rating Audit: Resistors (b of 3)'
+  title: 'BOM Rating Audit: Resistors (b of 5)'
   rows:
+  - bom_0402wgf1202tce
+  - bom_0402wgf1503tce
+  - bom_0402wgf169jtce
   - bom_0402wgf1802tce
   - bom_0402wgf1872tce
-  - bom_0402wgf2001tce
-  - bom_0402wgf2002tce
-  - bom_0402wgf2201tce
-  - bom_0402wgf270jtce
-  - bom_0402wgf2742tce
-  - bom_0402wgf3301tce
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -1082,7 +1179,7 @@ cards:
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: '0402WGF1802TCE: operating range limit'
+  - text: '0402WGF1202TCE: operating range limit'
     sheet: dk-0402wgf1001tce
     page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -1125,36 +1222,27 @@ cards:
       case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
       are side by side.
   row_next_steps:
+    bom_0402wgf1202tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
+    bom_0402wgf1503tce: The maker's reply on the missing option or range (T4); the user chooses the part.
+    bom_0402wgf169jtce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
     bom_0402wgf1802tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
     bom_0402wgf1872tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
-    bom_0402wgf2001tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf2002tce: The maker's reply on the missing option or range (T4); the user chooses the part.
-    bom_0402wgf2201tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf270jtce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf2742tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_0402wgf3301tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
   next_step: See the next step of each row.
 - id: bom_res_c
-  short: Resistors (c of 3)
+  short: Resistors (c of 5)
   kind: survey
-  title: 'BOM Rating Audit: Resistors (c of 3)'
+  title: 'BOM Rating Audit: Resistors (c of 5)'
   rows:
-  - bom_0402wgf330jtce
-  - bom_0402wgf4701tce
-  - bom_0402wgf4992tce
-  - bom_0402wgf499jtce
-  - bom_0402wgf5101tce
-  - bom_0402wgf5491tce
-  - bom_0402wgf6802tce
-  - bom_0603waf200kt5e
+  - bom_0402wgf2001tce
+  - bom_0402wgf2002tce
+  - bom_0402wgf2201tce
+  - bom_0402wgf270jtce
+  - bom_0402wgf2742tce
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -1167,7 +1255,7 @@ cards:
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: '0402WGF330JTCE: operating range limit'
+  - text: '0402WGF2001TCE: operating range limit'
     sheet: dk-0402wgf1001tce
     page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
@@ -1209,27 +1297,166 @@ cards:
     note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
       case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
       are side by side.
+  row_next_steps:
+    bom_0402wgf2001tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
+    bom_0402wgf2002tce: The maker's reply on the missing option or range (T4); the user chooses the part.
+    bom_0402wgf2201tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
+    bom_0402wgf270jtce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
+    bom_0402wgf2742tce: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
+  changes: 'None: findings only; the parts and the cooling are the user''s.'
+  next_step: See the next step of each row.
+- id: bom_res_d
+  short: Resistors (d of 5)
+  kind: survey
+  title: 'BOM Rating Audit: Resistors (d of 5)'
+  rows:
+  - bom_0402wgf3301tce
+  - bom_0402wgf330jtce
+  - bom_0402wgf4701tce
+  - bom_0402wgf4992tce
+  - bom_0402wgf499jtce
+  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
+    inside it at the cold goal ambient?
+  visual:
+    type: image
+    file: build/fig/bom_res_d_maps.png
+  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
+    every placed instance of the card''s lines is marked.'
+  equations: *id002
+  model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
+    temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
+    and flags a line whose sheet is missing or whose parts are not on the board file.
+  inputs:
+  - text: '0402WGF3301TCE: operating range limit'
+    sheet: dk-0402wgf1001tce
+    page: 5
+  - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
+  - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
+      parts and outline: kicad/fmcw3.kicad_pcb read-only'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  result:
+    figure: build/fig/bom_res_d_bars.png
+    table:
+      data: sim/survey.json#tables.bom_res_d
+      columns:
+      - key: line
+        label: BOM line
+      - key: family
+        label: Family
+      - key: n
+        label: Parts
+      - key: range
+        label: Rated range, C
+      - key: still_typ
+        label: Still, typ
+      - key: still_max
+        label: Still, max
+      - key: vent_typ
+        label: Vented, typ
+      - key: vent_max
+        label: Vented, max
+      - key: vent_typ_eps1
+        label: Vented typ, eps 1
+      - key: vent_max_eps1
+        label: Vented max, eps 1
+      - key: hot
+        label: Hottest (still max)
+      - key: cold
+        label: Coldest at goal min
+      - key: verdict
+        label: Verdict
+    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
+      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
+      are side by side.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
   next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
     narrow ranges is the user's.
-- id: bom_mag
-  short: Magnetics and LEDs
+- id: bom_res_e
+  short: Resistors (e of 5)
   kind: survey
-  title: 'BOM Rating Audit: Magnetics and LEDs'
+  title: 'BOM Rating Audit: Resistors (e of 5)'
+  rows:
+  - bom_0402wgf5101tce
+  - bom_0402wgf5491tce
+  - bom_0402wgf6802tce
+  - bom_0603waf200kt5e
+  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
+    inside it at the cold goal ambient?
+  visual:
+    type: image
+    file: build/fig/bom_res_e_maps.png
+  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
+    every placed instance of the card''s lines is marked.'
+  equations: *id002
+  model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
+    temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
+    and flags a line whose sheet is missing or whose parts are not on the board file.
+  inputs:
+  - text: '0402WGF5101TCE: operating range limit'
+    sheet: dk-0402wgf1001tce
+    page: 5
+  - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
+  - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
+      parts and outline: kicad/fmcw3.kicad_pcb read-only'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  result:
+    figure: build/fig/bom_res_e_bars.png
+    table:
+      data: sim/survey.json#tables.bom_res_e
+      columns:
+      - key: line
+        label: BOM line
+      - key: family
+        label: Family
+      - key: n
+        label: Parts
+      - key: range
+        label: Rated range, C
+      - key: still_typ
+        label: Still, typ
+      - key: still_max
+        label: Still, max
+      - key: vent_typ
+        label: Vented, typ
+      - key: vent_max
+        label: Vented, max
+      - key: vent_typ_eps1
+        label: Vented typ, eps 1
+      - key: vent_max_eps1
+        label: Vented max, eps 1
+      - key: hot
+        label: Hottest (still max)
+      - key: cold
+        label: Coldest at goal min
+      - key: verdict
+        label: Verdict
+    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
+      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
+      are side by side.
+  changes: 'None: findings only; the parts and the cooling are the user''s.'
+  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user's.
+- id: bom_mag_a
+  short: Magnetics, LEDs (a of 2)
+  kind: survey
+  title: 'BOM Rating Audit: Magnetics, LEDs (a of 2)'
   rows:
   - bom_aps0650m330a
   - bom_blm18kg221sn1d
   - bom_blm18pg181sn1d
   - bom_cmi201209u2r2kt
   - bom_kt_0603r
-  - bom_lqw15an9n9j80d
-  - bom_mlg1005s0n6bt000
-  - bom_mpz2012s101at000
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
     type: image
-    file: build/fig/bom_mag_maps.png
+    file: build/fig/bom_mag_a_maps.png
   visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
     every placed instance of the card''s lines is marked.'
   equations: *id002
@@ -1249,6 +1476,68 @@ cards:
   - text: 'KT-0603R: operating range limit'
     sheet: kento-kt-0603-led-datasheet
     page: 3
+  - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
+  - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
+      parts and outline: kicad/fmcw3.kicad_pcb read-only'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  result:
+    figure: build/fig/bom_mag_a_bars.png
+    table:
+      data: sim/survey.json#tables.bom_mag_a
+      columns:
+      - key: line
+        label: BOM line
+      - key: family
+        label: Family
+      - key: n
+        label: Parts
+      - key: range
+        label: Rated range, C
+      - key: still_typ
+        label: Still, typ
+      - key: still_max
+        label: Still, max
+      - key: vent_typ
+        label: Vented, typ
+      - key: vent_max
+        label: Vented, max
+      - key: vent_typ_eps1
+        label: Vented typ, eps 1
+      - key: vent_max_eps1
+        label: Vented max, eps 1
+      - key: hot
+        label: Hottest (still max)
+      - key: cold
+        label: Coldest at goal min
+      - key: verdict
+        label: Verdict
+    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
+      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
+      are side by side.
+  changes: 'None: findings only; the parts and the cooling are the user''s.'
+  next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
+    narrow ranges is the user's.
+- id: bom_mag_b
+  short: Magnetics, LEDs (b of 2)
+  kind: survey
+  title: 'BOM Rating Audit: Magnetics, LEDs (b of 2)'
+  rows:
+  - bom_lqw15an9n9j80d
+  - bom_mlg1005s0n6bt000
+  - bom_mpz2012s101at000
+  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
+    inside it at the cold goal ambient?
+  visual:
+    type: image
+    file: build/fig/bom_mag_b_maps.png
+  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
+    every placed instance of the card''s lines is marked.'
+  equations: *id002
+  model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
+    temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
+    and flags a line whose sheet is missing or whose parts are not on the board file.
+  inputs:
   - text: 'LQW15AN9N9J80D: operating range limit'
     sheet: dk-lqw15an9n9j80d
     page: 1
@@ -1264,9 +1553,9 @@ cards:
   commands:
   - ./run uv run python analysis/thermal/run.py --show
   result:
-    figure: build/fig/bom_mag_bars.png
+    figure: build/fig/bom_mag_b_bars.png
     table:
-      data: sim/survey.json#tables.bom_mag
+      data: sim/survey.json#tables.bom_mag_b
       columns:
       - key: line
         label: BOM line
@@ -1301,9 +1590,9 @@ cards:
   next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
     narrow ranges is the user's.
 - id: bom_misc_a
-  short: Connectors and RF parts (a of 2)
+  short: Connectors and RF (a of 2)
   kind: survey
-  title: 'BOM Rating Audit: Connectors and RF parts (a of 2)'
+  title: 'BOM Rating Audit: Connectors and RF (a of 2)'
   rows:
   - bom_15db_coupler
   - bom_2_54_2_8ppin
@@ -1382,9 +1671,9 @@ cards:
   changes: 'None: findings only; the parts and the cooling are the user''s.'
   next_step: See the next step of each row.
 - id: bom_misc_b
-  short: Connectors and RF parts (b of 2)
+  short: Connectors and RF (b of 2)
   kind: survey
-  title: 'BOM Rating Audit: Connectors and RF parts (b of 2)'
+  title: 'BOM Rating Audit: Connectors and RF (b of 2)'
   rows:
   - bom_dm3bt_dsf_pejs
   - bom_pat1220_c_6db_t5
@@ -1461,18 +1750,15 @@ cards:
   next_step: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines with
     narrow ranges is the user's.
 - id: bom_ics_a
-  short: ICs and oscillators (a of 3)
+  short: ICs, oscillators (a of 5)
   kind: survey
-  title: 'BOM Rating Audit: ICs and oscillators (a of 3)'
+  title: 'BOM Rating Audit: ICs, oscillators (a of 5)'
   rows:
   - bom_ltc2292iup_pbf
   - bom_93lc46bt_i_ot
   - bom_xc7a100t_1ftg256i
   - bom_ld39200dpur
   - bom_ld39200pu33r
-  - bom_lp5907mfx_3_0_nopb
-  - bom_tps7a4901dgnr
-  - bom_sky65404_31
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -1497,15 +1783,6 @@ cards:
   - text: 'LD39200DPUR: recommended junction range limit'
     sheet: st-ld39200-datasheet
     page: 5
-  - text: 'LP5907MFX-3.0/NOPB: recommended junction range limit'
-    sheet: ti-lp5907-datasheet
-    page: 4
-  - text: 'TPS7A4901DGNR: recommended junction range limit'
-    sheet: ti-tps7a49-datasheet
-    page: 5
-  - text: 'SKY65404-31: operating range limit'
-    sheet: skyworks-sky65404-datasheet
-    page: 2
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
   - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
       parts and outline: kicad/fmcw3.kicad_pcb read-only'
@@ -1555,26 +1832,18 @@ cards:
       lines with narrow ranges is the user's.
     bom_ld39200pu33r: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
-    bom_lp5907mfx_3_0_nopb: 'Cooling that holds the converter and its regulator inside the rated range (P9), or parts rated higher: the user''s.'
-    bom_tps7a4901dgnr: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_sky65404_31: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter
-      one) stands.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
   next_step: See the next step of each row.
 - id: bom_ics_b
-  short: ICs and oscillators (b of 3)
+  short: ICs, oscillators (b of 5)
   kind: survey
-  title: 'BOM Rating Audit: ICs and oscillators (b of 3)'
+  title: 'BOM Rating Audit: ICs, oscillators (b of 5)'
   rows:
+  - bom_lp5907mfx_3_0_nopb
+  - bom_tps7a4901dgnr
+  - bom_sky65404_31
   - bom_trf37a73idsgr
   - bom_ft2232hl_reel
-  - bom_hmc431lp4e
-  - bom_lmr51420yfddcr
-  - bom_pl133_37ti_r
-  - bom_abm10_167_12_000mhz_t3
-  - bom_w25q128jvpiq
-  - bom_adl5802acpz_r7
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -1587,30 +1856,21 @@ cards:
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
+  - text: 'LP5907MFX-3.0/NOPB: recommended junction range limit'
+    sheet: ti-lp5907-datasheet
+    page: 4
+  - text: 'TPS7A4901DGNR: recommended junction range limit'
+    sheet: ti-tps7a49-datasheet
+    page: 5
+  - text: 'SKY65404-31: operating range limit'
+    sheet: skyworks-sky65404-datasheet
+    page: 2
   - text: 'TRF37A73IDSGR: recommended junction range limit'
     sheet: ti-trf37a73-datasheet
     page: 4
   - text: 'FT2232HL-REEL: operating range limit'
     sheet: ftdi-ft2232h-datasheet
     page: 47
-  - text: 'HMC431LP4E: operating range limit'
-    sheet: adi-hmc431lp4-datasheet
-    page: 3
-  - text: 'LMR51420YFDDCR: recommended junction range limit'
-    sheet: ti-lmr51420-datasheet
-    page: 4
-  - text: 'PL133-37TI-R: operating range limit'
-    sheet: microchip-pl133-37-datasheet
-    page: 3
-  - text: 'ABM10-167-12.000MHZ-T3: standard operating range (the option -167 is not decoded) limit'
-    sheet: abracon-abm10-datasheet
-    page: 1
-  - text: 'W25Q128JVPIQ: operating range limit'
-    sheet: winbond-w25q128jv-datasheet
-    page: 61
-  - text: 'ADL5802ACPZ-R7: operating range limit'
-    sheet: adi-adl5802-datasheet
-    page: 5
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
   - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
       parts and outline: kicad/fmcw3.kicad_pcb read-only'
@@ -1651,35 +1911,27 @@ cards:
       case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
       are side by side.
   row_next_steps:
+    bom_lp5907mfx_3_0_nopb: 'Cooling that holds the converter and its regulator inside the rated range (P9), or parts rated higher: the user''s.'
+    bom_tps7a4901dgnr: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
+    bom_sky65404_31: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter
+      one) stands.
     bom_trf37a73idsgr: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
     bom_ft2232hl_reel: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the
       stricter one) stands.
-    bom_hmc431lp4e: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines
-      with narrow ranges is the user's.
-    bom_lmr51420yfddcr: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
-    bom_pl133_37ti_r: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter
-      one) stands.
-    bom_abm10_167_12_000mhz_t3: The maker's reply on the missing option or range (T4); the user chooses the part.
-    bom_w25q128jvpiq: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter
-      one) stands.
-    bom_adl5802acpz_r7: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
-      lines with narrow ranges is the user's.
   changes: 'None: findings only; the parts and the cooling are the user''s.'
   next_step: See the next step of each row.
 - id: bom_ics_c
-  short: ICs and oscillators (c of 3)
+  short: ICs, oscillators (c of 5)
   kind: survey
-  title: 'BOM Rating Audit: ICs and oscillators (c of 3)'
+  title: 'BOM Rating Audit: ICs, oscillators (c of 5)'
   rows:
-  - bom_lt6232cgn_pbf
-  - bom_tlv172idckt
-  - bom_x1g0054210307
-  - bom_qpa9501tr13
-  - bom_tps3808g09dbvr
-  - bom_tps3808g18dbvr
-  - bom_adf4158ccpz_rl7
+  - bom_hmc431lp4e
+  - bom_lmr51420yfddcr
+  - bom_pl133_37ti_r
+  - bom_abm10_167_12_000mhz_t3
+  - bom_w25q128jvpiq
   question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
     inside it at the cold goal ambient?
   visual:
@@ -1692,24 +1944,21 @@ cards:
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
   inputs:
-  - text: 'LT6232CGN#PBF: C-grade specified range limit'
-    sheet: adi-lt6232-datasheet
+  - text: 'HMC431LP4E: operating range limit'
+    sheet: adi-hmc431lp4-datasheet
     page: 3
-  - text: 'TLV172IDCKT: specified range limit'
-    sheet: ti-tlv172-datasheet
-    page: 7
-  - text: 'X1G0054210307: operating range limit'
-    sheet: epson-tg2520smn-datasheet
+  - text: 'LMR51420YFDDCR: recommended junction range limit'
+    sheet: ti-lmr51420-datasheet
+    page: 4
+  - text: 'PL133-37TI-R: operating range limit'
+    sheet: microchip-pl133-37-datasheet
+    page: 3
+  - text: 'ABM10-167-12.000MHZ-T3: standard operating range (the option -167 is not decoded) limit'
+    sheet: abracon-abm10-datasheet
     page: 1
-  - text: 'QPA9501TR13: recommended ambient limit'
-    sheet: qorvo-qpa9501-datasheet
-    page: 2
-  - text: 'TPS3808G09DBVR: recommended junction range limit'
-    sheet: ti-tps3808-datasheet
-    page: 1
-  - text: 'ADF4158CCPZ-RL7: operating range limit'
-    sheet: adi-adf4158-datasheet
-    page: 7
+  - text: 'W25Q128JVPIQ: operating range limit'
+    sheet: winbond-w25q128jv-datasheet
+    page: 61
   - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
   - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
       parts and outline: kicad/fmcw3.kicad_pcb read-only'
@@ -1750,12 +1999,170 @@ cards:
       case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
       are side by side.
   row_next_steps:
+    bom_hmc431lp4e: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the lines
+      with narrow ranges is the user's.
+    bom_lmr51420yfddcr: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
+    bom_pl133_37ti_r: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter
+      one) stands.
+    bom_abm10_167_12_000mhz_t3: The maker's reply on the missing option or range (T4); the user chooses the part.
+    bom_w25q128jvpiq: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the stricter
+      one) stands.
+  changes: 'None: findings only; the parts and the cooling are the user''s.'
+  next_step: See the next step of each row.
+- id: bom_ics_d
+  short: ICs, oscillators (d of 5)
+  kind: survey
+  title: 'BOM Rating Audit: ICs, oscillators (d of 5)'
+  rows:
+  - bom_adl5802acpz_r7
+  - bom_lt6232cgn_pbf
+  - bom_tlv172idckt
+  - bom_x1g0054210307
+  - bom_qpa9501tr13
+  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
+    inside it at the cold goal ambient?
+  visual:
+    type: image
+    file: build/fig/bom_ics_d_maps.png
+  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
+    every placed instance of the card''s lines is marked.'
+  equations: *id002
+  model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
+    temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
+    and flags a line whose sheet is missing or whose parts are not on the board file.
+  inputs:
+  - text: 'ADL5802ACPZ-R7: operating range limit'
+    sheet: adi-adl5802-datasheet
+    page: 5
+  - text: 'LT6232CGN#PBF: C-grade specified range limit'
+    sheet: adi-lt6232-datasheet
+    page: 3
+  - text: 'TLV172IDCKT: specified range limit'
+    sheet: ti-tlv172-datasheet
+    page: 7
+  - text: 'X1G0054210307: operating range limit'
+    sheet: epson-tg2520smn-datasheet
+    page: 1
+  - text: 'QPA9501TR13: recommended ambient limit'
+    sheet: qorvo-qpa9501-datasheet
+    page: 2
+  - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
+  - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
+      parts and outline: kicad/fmcw3.kicad_pcb read-only'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  result:
+    figure: build/fig/bom_ics_d_bars.png
+    table:
+      data: sim/survey.json#tables.bom_ics_d
+      columns:
+      - key: line
+        label: BOM line
+      - key: family
+        label: Family
+      - key: n
+        label: Parts
+      - key: range
+        label: Rated range, C
+      - key: still_typ
+        label: Still, typ
+      - key: still_max
+        label: Still, max
+      - key: vent_typ
+        label: Vented, typ
+      - key: vent_max
+        label: Vented, max
+      - key: vent_typ_eps1
+        label: Vented typ, eps 1
+      - key: vent_max_eps1
+        label: Vented max, eps 1
+      - key: hot
+        label: Hottest (still max)
+      - key: cold
+        label: Coldest at goal min
+      - key: verdict
+        label: Verdict
+    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
+      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
+      are side by side.
+  row_next_steps:
+    bom_adl5802acpz_r7: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
+      lines with narrow ranges is the user's.
     bom_lt6232cgn_pbf: 'The industrial grade of the op-amp or cooling under its limit (P9): the user''s part choice.'
     bom_tlv172idckt: The housing decision (P9) sets the film coefficient and the ambient; then re-read bom_rating_checks. A part swap for the
       lines with narrow ranges is the user's.
     bom_x1g0054210307: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the
       stricter one) stands.
     bom_qpa9501tr13: 'Qorvo''s thermal data for the QPA9501 and the heat path of P9: the user''s decision.'
+  changes: 'None: findings only; the parts and the cooling are the user''s.'
+  next_step: See the next step of each row.
+- id: bom_ics_e
+  short: ICs, oscillators (e of 5)
+  kind: survey
+  title: 'BOM Rating Audit: ICs, oscillators (e of 5)'
+  rows:
+  - bom_tps3808g09dbvr
+  - bom_tps3808g18dbvr
+  - bom_adf4158ccpz_rl7
+  question: Is the hottest instance of each BOM line inside its sheet's rated range at the required hot ambient, in still air and vented, and
+    inside it at the cold goal ambient?
+  visual:
+    type: image
+    file: build/fig/bom_ics_e_maps.png
+  visual_note: 'Plate model of the board file: still air left and vented right, typical dissipation above and worst case below, on one scale;
+    every placed instance of the card''s lines is marked.'
+  equations: *id002
+  model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
+    temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
+    and flags a line whose sheet is missing or whose parts are not on the board file.
+  inputs:
+  - text: 'TPS3808G09DBVR: recommended junction range limit'
+    sheet: ti-tps3808-datasheet
+    page: 1
+  - text: 'ADF4158CCPZ-RL7: operating range limit'
+    sheet: adi-adf4158-datasheet
+    page: 7
+  - text: 'dissipation per part, typical and worst case: analysis/_shared/handover/power.yaml (dissipation_per_part), never recomputed here'
+  - text: 'film coefficients and the FPGA bound: analysis/_shared/corners.yaml; ambient range: spec/targets.yaml (REQ-05); copper: analysis/_shared/stackup.yaml;
+      parts and outline: kicad/fmcw3.kicad_pcb read-only'
+  commands:
+  - ./run uv run python analysis/thermal/run.py --show
+  result:
+    figure: build/fig/bom_ics_e_bars.png
+    table:
+      data: sim/survey.json#tables.bom_ics_e
+      columns:
+      - key: line
+        label: BOM line
+      - key: family
+        label: Family
+      - key: n
+        label: Parts
+      - key: range
+        label: Rated range, C
+      - key: still_typ
+        label: Still, typ
+      - key: still_max
+        label: Still, max
+      - key: vent_typ
+        label: Vented, typ
+      - key: vent_max
+        label: Vented, max
+      - key: vent_typ_eps1
+        label: Vented typ, eps 1
+      - key: vent_max_eps1
+        label: Vented max, eps 1
+      - key: hot
+        label: Hottest (still max)
+      - key: cold
+        label: Coldest at goal min
+      - key: verdict
+        label: Verdict
+    note: Temperatures in C at the required hot ambient, emissivity 0 unless the column says eps 1; the coldest-at-goal column is the vented typical
+      case at the cold goal ambient against the lower limit. Verdict is the still-air worst case / the vented typical case. Still air and vented
+      are side by side.
+  row_next_steps:
     bom_tps3808g09dbvr: Dissipation rows from power for the part and its placement on the board file; until then it is a bound.
     bom_tps3808g18dbvr: Dissipation rows from power for the part and its placement on the board file; until then it is a bound.
     bom_adf4158ccpz_rl7: Vendor thermal data for the part, or a thermal image of the first board; until then the local-temperature verdict (the

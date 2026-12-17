@@ -25619,7 +25619,7 @@
   "tj_fpga_pa": [
    {
     "ref": "U30",
-    "part": "XC7A100T-1FTG256I",
+    "part": "XC7A100\u200bT-1FTG2\u200b56I",
     "p_w": "0.705 / 1.359",
     "limit": "100",
     "basis": "junction",
@@ -25635,7 +25635,7 @@
    },
    {
     "ref": "U14",
-    "part": "QPA9501TR13",
+    "part": "QPA9501\u200bTR13",
     "p_w": "2.830 / 4.061",
     "limit": "170",
     "basis": "junction",
@@ -25755,7 +25755,7 @@
   "tj_rf_ics": [
    {
     "ref": "U1",
-    "part": "ADF4158CCPZ-RL7",
+    "part": "ADF4158\u200bCCPZ-RL\u200b7",
     "p_w": "0.077 / 0.140",
     "limit": "150",
     "basis": "junction",
@@ -25771,7 +25771,7 @@
    },
    {
     "ref": "U10",
-    "part": "HMC431LP4E",
+    "part": "HMC431L\u200bP4E",
     "p_w": "0.081 / 0.104",
     "limit": "135",
     "basis": "junction",
@@ -25787,7 +25787,7 @@
    },
    {
     "ref": "U13",
-    "part": "TRF37A73IDSGR",
+    "part": "TRF37A7\u200b3IDSGR",
     "p_w": "0.165 / 0.199",
     "limit": "125",
     "basis": "junction",
@@ -25803,7 +25803,7 @@
    },
    {
     "ref": "U9",
-    "part": "TRF37A73IDSGR",
+    "part": "TRF37A7\u200b3IDSGR",
     "p_w": "0.165 / 0.199",
     "limit": "125",
     "basis": "junction",
@@ -25819,7 +25819,7 @@
    },
    {
     "ref": "U29",
-    "part": "ADL5802ACPZ-R7",
+    "part": "ADL5802\u200bACPZ-R7",
     "p_w": "1.100 / 1.595",
     "limit": "150",
     "basis": "junction",
@@ -25835,7 +25835,7 @@
    },
    {
     "ref": "U11",
-    "part": "SKY65404-31",
+    "part": "SKY6540\u200b4-31",
     "p_w": "0.040 / 0.055",
     "limit": "85",
     "basis": "local temperature",
@@ -25851,7 +25851,7 @@
    },
    {
     "ref": "U16",
-    "part": "SKY65404-31",
+    "part": "SKY6540\u200b4-31",
     "p_w": "0.040 / 0.055",
     "limit": "85",
     "basis": "local temperature",
@@ -26221,7 +26221,7 @@
   "tj_buck_ldo_a": [
    {
     "ref": "U17",
-    "part": "LMR51420YFDDCR",
+    "part": "LMR5142\u200b0YFDDCR",
     "p_w": "0.120 / 0.218",
     "limit": "150",
     "basis": "junction",
@@ -26237,7 +26237,7 @@
    },
    {
     "ref": "U18",
-    "part": "LMR51420YFDDCR",
+    "part": "LMR5142\u200b0YFDDCR",
     "p_w": "0.130 / 0.387",
     "limit": "150",
     "basis": "junction",
@@ -26253,7 +26253,7 @@
    },
    {
     "ref": "U19",
-    "part": "LMR51420YFDDCR",
+    "part": "LMR5142\u200b0YFDDCR",
     "p_w": "0.185 / 0.414",
     "limit": "150",
     "basis": "junction",
@@ -26269,7 +26269,7 @@
    },
    {
     "ref": "U20",
-    "part": "LP5907MFX-3.0/NOPB",
+    "part": "LP5907M\u200bFX-3.0/\u200bNOPB",
     "p_w": "0.133 / 0.218",
     "limit": "125",
     "basis": "junction",
@@ -26285,7 +26285,7 @@
    },
    {
     "ref": "U21",
-    "part": "TPS7A4901DGNR",
+    "part": "TPS7A49\u200b01DGNR",
     "p_w": "0.004 / 0.018",
     "limit": "125",
     "basis": "junction",
@@ -26555,7 +26555,7 @@
   "tj_buck_ldo_b": [
    {
     "ref": "U22",
-    "part": "LD39200DPUR",
+    "part": "LD39200\u200bDPUR",
     "p_w": "0.510 / 1.334",
     "limit": "125",
     "basis": "junction",
@@ -26571,7 +26571,7 @@
    },
    {
     "ref": "U23",
-    "part": "LD39200DPUR",
+    "part": "LD39200\u200bDPUR",
     "p_w": "0.300 / 0.754",
     "limit": "125",
     "basis": "junction",
@@ -26587,7 +26587,7 @@
    },
    {
     "ref": "U24",
-    "part": "LD39200DPUR",
+    "part": "LD39200\u200bDPUR",
     "p_w": "0.021 / 0.056",
     "limit": "125",
     "basis": "junction",
@@ -26603,7 +26603,7 @@
    },
    {
     "ref": "U25",
-    "part": "LD39200PU33R",
+    "part": "LD39200\u200bPU33R",
     "p_w": "0.072 / 0.500",
     "limit": "125",
     "basis": "junction",
@@ -26619,7 +26619,7 @@
    },
    {
     "ref": "U39",
-    "part": "LP5907MFX-3.0/NOPB",
+    "part": "LP5907M\u200bFX-3.0/\u200bNOPB",
     "p_w": "0.064 / 0.105",
     "limit": "125",
     "basis": "junction",
@@ -26889,7 +26889,7 @@
   "tj_digital": [
    {
     "ref": "U8",
-    "part": "LTC2292IUP#PBF",
+    "part": "LTC2292\u200bIUP#PBF",
     "p_w": "0.264 / 0.400",
     "limit": "125",
     "basis": "junction",
@@ -26905,7 +26905,7 @@
    },
    {
     "ref": "U45",
-    "part": "LT6232CGN#PBF",
+    "part": "LT6232C\u200bGN#PBF",
     "p_w": "0.042 / 0.062",
     "limit": "150",
     "basis": "junction",
@@ -26921,7 +26921,7 @@
    },
    {
     "ref": "U7",
-    "part": "TLV172IDCKT",
+    "part": "TLV172I\u200bDCKT",
     "p_w": "0.016 / 0.025",
     "limit": "150",
     "basis": "junction",
@@ -26937,7 +26937,7 @@
    },
    {
     "ref": "U33",
-    "part": "FT2232HL-REEL",
+    "part": "FT2232H\u200bL-REEL",
     "p_w": "0.356 / 0.748",
     "limit": "125",
     "basis": "junction",
@@ -26953,7 +26953,7 @@
    },
    {
     "ref": "U32",
-    "part": "93LC46BT-I/OT",
+    "part": "93LC46B\u200bT-I/OT",
     "p_w": "0.000 / 0.007",
     "limit": "125",
     "basis": "local temperature",
@@ -26969,7 +26969,7 @@
    },
    {
     "ref": "U40",
-    "part": "W25Q128JVPIQ",
+    "part": "W25Q128\u200bJVPIQ",
     "p_w": "0.000 / 0.067",
     "limit": "85",
     "basis": "local temperature",
@@ -26985,7 +26985,7 @@
    },
    {
     "ref": "U6",
-    "part": "PL133-37TI-R",
+    "part": "PL133-3\u200b7TI-R",
     "p_w": "0.006 / 0.027",
     "limit": "85",
     "basis": "local temperature",
@@ -27001,7 +27001,7 @@
    },
    {
     "ref": "Y2",
-    "part": "X1G0054210307",
+    "part": "X1G0054\u200b210307",
     "p_w": "0.006 / 0.006",
     "limit": "85",
     "basis": "local temperature",
@@ -27420,8 +27420,8 @@
   ],
   "bom_caps_a": [
    {
-    "line": "0402CG101J500NT",
-    "family": "capacitor",
+    "line": "0402CG1\u200b01J500N\u200bT",
+    "family": "capacito\u200br",
     "n": 11,
     "range": "-55 to 125",
     "still_typ": "179.4",
@@ -27435,8 +27435,8 @@
     "cold": "-2.0"
    },
    {
-    "line": "0402CG150J500NT",
-    "family": "capacitor",
+    "line": "0402CG1\u200b50J500N\u200bT",
+    "family": "capacito\u200br",
     "n": 2,
     "range": "-55 to 125",
     "still_typ": "130.7",
@@ -27450,8 +27450,8 @@
     "cold": "-15.5"
    },
    {
-    "line": "0402CG180J500NT",
-    "family": "capacitor",
+    "line": "0402CG1\u200b80J500N\u200bT",
+    "family": "capacito\u200br",
     "n": 4,
     "range": "-55 to 125",
     "still_typ": "182.7",
@@ -27465,8 +27465,8 @@
     "cold": "9.5"
    },
    {
-    "line": "0402CG5R0C500NT",
-    "family": "capacitor",
+    "line": "0402CG5\u200bR0C500N\u200bT",
+    "family": "capacito\u200br",
     "n": 4,
     "range": "-55 to 125",
     "still_typ": "160.8",
@@ -27478,10 +27478,12 @@
     "hot": "C39",
     "verdict": "fail / pass",
     "cold": "2.9"
-   },
+   }
+  ],
+  "bom_caps_b": [
    {
-    "line": "CL05A474KP5NNNC",
-    "family": "capacitor",
+    "line": "CL05A47\u200b4KP5NNN\u200bC",
+    "family": "capacito\u200br",
     "n": 22,
     "range": "-55 to 85",
     "still_typ": "168.7",
@@ -27495,8 +27497,8 @@
     "cold": "-11.5"
    },
    {
-    "line": "CL05B103KB5NNNC",
-    "family": "capacitor",
+    "line": "CL05B10\u200b3KB5NNN\u200bC",
+    "family": "capacito\u200br",
     "n": 6,
     "range": "-55 to 125",
     "still_typ": "180.4",
@@ -27510,8 +27512,8 @@
     "cold": "11.3"
    },
    {
-    "line": "CL05B104KO5NNNC",
-    "family": "capacitor",
+    "line": "CL05B10\u200b4KO5NNN\u200bC",
+    "family": "capacito\u200br",
     "n": 47,
     "range": "-55 to 125",
     "still_typ": "205.0",
@@ -27523,12 +27525,10 @@
     "hot": "C302",
     "verdict": "fail / fail",
     "cold": "-15.1"
-   }
-  ],
-  "bom_caps_b": [
+   },
    {
-    "line": "CL05C100JB5NNNC",
-    "family": "capacitor",
+    "line": "CL05C10\u200b0JB5NNN\u200bC",
+    "family": "capacito\u200br",
     "n": 14,
     "range": "-55 to 125",
     "still_typ": "196.8",
@@ -27540,10 +27540,12 @@
     "hot": "C300",
     "verdict": "fail / fail",
     "cold": "11.6"
-   },
+   }
+  ],
+  "bom_caps_c": [
    {
-    "line": "CL10A105KB8NNNC",
-    "family": "capacitor",
+    "line": "CL10A10\u200b5KB8NNN\u200bC",
+    "family": "capacito\u200br",
     "n": 4,
     "range": "-55 to 85",
     "still_typ": "166.3",
@@ -27557,8 +27559,8 @@
     "cold": "-3.3"
    },
    {
-    "line": "CL10A475KO8NNNC",
-    "family": "capacitor",
+    "line": "CL10A47\u200b5KO8NNN\u200bC",
+    "family": "capacito\u200br",
     "n": 9,
     "range": "-55 to 85",
     "still_typ": "146.7",
@@ -27572,8 +27574,8 @@
     "cold": "-14.4"
    },
    {
-    "line": "CL10B105KA8NNNC",
-    "family": "capacitor",
+    "line": "CL10B10\u200b5KA8NNN\u200bC",
+    "family": "capacito\u200br",
     "n": 4,
     "range": "-55 to 125",
     "still_typ": "154.9",
@@ -27587,8 +27589,8 @@
     "cold": "-0.6"
    },
    {
-    "line": "CL10B225KP8NNNC",
-    "family": "capacitor",
+    "line": "CL10B22\u200b5KP8NNN\u200bC",
+    "family": "capacito\u200br",
     "n": 4,
     "range": "-55 to 125",
     "still_typ": "158.3",
@@ -27600,10 +27602,12 @@
     "hot": "C31",
     "verdict": "fail / pass",
     "cold": "-1.2"
-   },
+   }
+  ],
+  "bom_caps_d": [
    {
-    "line": "CL21A106KAYNNNE",
-    "family": "capacitor",
+    "line": "CL21A10\u200b6KAYNNN\u200bE",
+    "family": "capacito\u200br",
     "n": 31,
     "range": "-55 to 85",
     "still_typ": "198.9",
@@ -27617,8 +27621,8 @@
     "cold": "-15.0"
    },
    {
-    "line": "CL31A476MPHNNNE",
-    "family": "capacitor",
+    "line": "CL31A47\u200b6MPHNNN\u200bE",
+    "family": "capacito\u200br",
     "n": 3,
     "range": "-55 to 85",
     "still_typ": "142.2",
@@ -27630,12 +27634,10 @@
     "hot": "C196",
     "verdict": "fail / fail",
     "cold": "-12.3"
-   }
-  ],
-  "bom_caps_c": [
+   },
    {
-    "line": "CL32A107MPVNNNE",
-    "family": "capacitor",
+    "line": "CL32A10\u200b7MPVNNN\u200bE",
+    "family": "capacito\u200br",
     "n": 1,
     "range": "-55 to 85",
     "still_typ": "133.4",
@@ -27649,8 +27651,8 @@
     "cold": "-12.9"
    },
    {
-    "line": "GJM1555C1HR50WB01D",
-    "family": "capacitor",
+    "line": "GJM1555\u200bC1HR50W\u200bB01D",
+    "family": "capacito\u200br",
     "n": 2,
     "range": "-55 to 125",
     "still_typ": "176.9",
@@ -27662,10 +27664,12 @@
     "hot": "C57",
     "verdict": "fail / fail",
     "cold": "9.4"
-   },
+   }
+  ],
+  "bom_caps_e": [
    {
-    "line": "GRM1555C1H103JE01D",
-    "family": "capacitor",
+    "line": "GRM1555\u200bC1H103J\u200bE01D",
+    "family": "capacito\u200br",
     "n": 4,
     "range": "-55 to 125",
     "still_typ": "164.2",
@@ -27679,8 +27683,8 @@
     "cold": "3.3"
    },
    {
-    "line": "GRM1555C1H221JA01D",
-    "family": "capacitor",
+    "line": "GRM1555\u200bC1H221J\u200bA01D",
+    "family": "capacito\u200br",
     "n": 4,
     "range": "-55 to 125",
     "still_typ": "198.5",
@@ -27694,8 +27698,8 @@
     "cold": "15.1"
    },
    {
-    "line": "GRM1555C1H222GA01D",
-    "family": "capacitor",
+    "line": "GRM1555\u200bC1H222G\u200bA01D",
+    "family": "capacito\u200br",
     "n": 3,
     "range": "-55 to 125",
     "still_typ": "170.8",
@@ -27711,7 +27715,7 @@
   ],
   "bom_res_a": [
    {
-    "line": "0402WGF0000TCE",
+    "line": "0402WGF\u200b0000TCE",
     "family": "resistor",
     "n": 18,
     "range": "-55 to 155",
@@ -27726,7 +27730,7 @@
     "cold": "-15.4"
    },
    {
-    "line": "0402WGF1000TCE",
+    "line": "0402WGF\u200b1000TCE",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -27741,7 +27745,7 @@
     "cold": "7.8"
    },
    {
-    "line": "0402WGF1001TCE",
+    "line": "0402WGF\u200b1001TCE",
     "family": "resistor",
     "n": 13,
     "range": "-55 to 155",
@@ -27756,7 +27760,7 @@
     "cold": "-15.0"
    },
    {
-    "line": "0402WGF1002TCE",
+    "line": "0402WGF\u200b1002TCE",
     "family": "resistor",
     "n": 9,
     "range": "-55 to 155",
@@ -27771,7 +27775,7 @@
     "cold": "-16.0"
    },
    {
-    "line": "0402WGF1003TCE",
+    "line": "0402WGF\u200b1003TCE",
     "family": "resistor",
     "n": 3,
     "range": "-55 to 155",
@@ -27784,9 +27788,11 @@
     "hot": "R36",
     "verdict": "fail / pass",
     "cold": "-8.8"
-   },
+   }
+  ],
+  "bom_res_b": [
    {
-    "line": "0402WGF1202TCE",
+    "line": "0402WGF\u200b1202TCE",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -27801,7 +27807,7 @@
     "cold": "-15.1"
    },
    {
-    "line": "0402WGF1503TCE",
+    "line": "0402WGF\u200b1503TCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -27816,7 +27822,7 @@
     "cold": "46.0"
    },
    {
-    "line": "0402WGF169JTCE",
+    "line": "0402WGF\u200b169JTCE",
     "family": "resistor",
     "n": 3,
     "range": "-55 to 155",
@@ -27829,11 +27835,9 @@
     "hot": "R11",
     "verdict": "fail / pass",
     "cold": "25.3"
-   }
-  ],
-  "bom_res_b": [
+   },
    {
-    "line": "0402WGF1802TCE",
+    "line": "0402WGF\u200b1802TCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -27848,7 +27852,7 @@
     "cold": "11.3"
    },
    {
-    "line": "0402WGF1872TCE",
+    "line": "0402WGF\u200b1872TCE",
     "family": "resistor",
     "n": 3,
     "range": "-55 to 155",
@@ -27861,9 +27865,11 @@
     "hot": "R47",
     "verdict": "fail / pass",
     "cold": "-6.5"
-   },
+   }
+  ],
+  "bom_res_c": [
    {
-    "line": "0402WGF2001TCE",
+    "line": "0402WGF\u200b2001TCE",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -27878,7 +27884,7 @@
     "cold": "11.3"
    },
    {
-    "line": "0402WGF2002TCE",
+    "line": "0402WGF\u200b2002TCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -27893,7 +27899,7 @@
     "cold": "46.0"
    },
    {
-    "line": "0402WGF2201TCE",
+    "line": "0402WGF\u200b2201TCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -27908,7 +27914,7 @@
     "cold": "-14.1"
    },
    {
-    "line": "0402WGF270JTCE",
+    "line": "0402WGF\u200b270JTCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -27923,7 +27929,7 @@
     "cold": "37.6"
    },
    {
-    "line": "0402WGF2742TCE",
+    "line": "0402WGF\u200b2742TCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -27936,9 +27942,11 @@
     "hot": "R304",
     "verdict": "fail / pass",
     "cold": "25.8"
-   },
+   }
+  ],
+  "bom_res_d": [
    {
-    "line": "0402WGF3301TCE",
+    "line": "0402WGF\u200b3301TCE",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -27951,11 +27959,9 @@
     "hot": "R2",
     "verdict": "fail / pass",
     "cold": "14.4"
-   }
-  ],
-  "bom_res_c": [
+   },
    {
-    "line": "0402WGF330JTCE",
+    "line": "0402WGF\u200b330JTCE",
     "family": "resistor",
     "n": 8,
     "range": "-55 to 155",
@@ -27970,7 +27976,7 @@
     "cold": "-12.6"
    },
    {
-    "line": "0402WGF4701TCE",
+    "line": "0402WGF\u200b4701TCE",
     "family": "resistor",
     "n": 8,
     "range": "-55 to 155",
@@ -27985,7 +27991,7 @@
     "cold": "-16.0"
    },
    {
-    "line": "0402WGF4992TCE",
+    "line": "0402WGF\u200b4992TCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -28000,7 +28006,7 @@
     "cold": "-8.7"
    },
    {
-    "line": "0402WGF499JTCE",
+    "line": "0402WGF\u200b499JTCE",
     "family": "resistor",
     "n": 9,
     "range": "-55 to 155",
@@ -28013,9 +28019,11 @@
     "hot": "R17",
     "verdict": "fail / pass",
     "cold": "-1.6"
-   },
+   }
+  ],
+  "bom_res_e": [
    {
-    "line": "0402WGF5101TCE",
+    "line": "0402WGF\u200b5101TCE",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -28030,7 +28038,7 @@
     "cold": "-15.9"
    },
    {
-    "line": "0402WGF5491TCE",
+    "line": "0402WGF\u200b5491TCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -28045,7 +28053,7 @@
     "cold": "26.8"
    },
    {
-    "line": "0402WGF6802TCE",
+    "line": "0402WGF\u200b6802TCE",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -28060,7 +28068,7 @@
     "cold": "-8.2"
    },
    {
-    "line": "0603WAF200KT5E",
+    "line": "0603WAF\u200b200KT5E",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -28075,9 +28083,9 @@
     "cold": "30.4"
    }
   ],
-  "bom_mag": [
+  "bom_mag_a": [
    {
-    "line": "APS0650M330A",
+    "line": "APS0650\u200bM330A",
     "family": "inductor",
     "n": 3,
     "range": "-40 to 125",
@@ -28092,8 +28100,8 @@
     "cold": "-12.3"
    },
    {
-    "line": "BLM18KG221SN1D",
-    "family": "ferrite bead",
+    "line": "BLM18KG\u200b221SN1D",
+    "family": "ferrite \u200bbead",
     "n": 1,
     "range": "-55 to 125",
     "still_typ": "192.2",
@@ -28107,8 +28115,8 @@
     "cold": "33.7"
    },
    {
-    "line": "BLM18PG181SN1D",
-    "family": "ferrite bead",
+    "line": "BLM18PG\u200b181SN1D",
+    "family": "ferrite \u200bbead",
     "n": 10,
     "range": "-55 to 125",
     "still_typ": "185.9",
@@ -28122,7 +28130,7 @@
     "cold": "-15.3"
    },
    {
-    "line": "CMI201209U2R2KT",
+    "line": "CMI2012\u200b09U2R2K\u200bT",
     "family": "inductor",
     "n": 4,
     "range": "-40 to 85",
@@ -28137,7 +28145,7 @@
     "cold": "4.1"
    },
    {
-    "line": "KT-0603R",
+    "line": "KT-0603\u200bR",
     "family": "LED",
     "n": 6,
     "range": "-40 to 85",
@@ -28150,9 +28158,11 @@
     "hot": "D5",
     "verdict": "fail / fail",
     "cold": "-12.4"
-   },
+   }
+  ],
+  "bom_mag_b": [
    {
-    "line": "LQW15AN9N9J80D",
+    "line": "LQW15AN\u200b9N9J80D",
     "family": "inductor",
     "n": 2,
     "range": "-55 to 125",
@@ -28167,7 +28177,7 @@
     "cold": "12.2"
    },
    {
-    "line": "MLG1005S0N6BT000",
+    "line": "MLG1005\u200bS0N6BT0\u200b00",
     "family": "inductor",
     "n": 2,
     "range": "-55 to 125",
@@ -28182,8 +28192,8 @@
     "cold": "7.9"
    },
    {
-    "line": "MPZ2012S101AT000",
-    "family": "ferrite bead",
+    "line": "MPZ2012\u200bS101AT0\u200b00",
+    "family": "ferrite \u200bbead",
     "n": 1,
     "range": "-55 to 125",
     "still_typ": "131.8",
@@ -28199,8 +28209,8 @@
   ],
   "bom_misc_a": [
    {
-    "line": "15dB COUPLER",
-    "family": "coupler (copper)",
+    "line": "15dB CO\u200bUPLER",
+    "family": "coupler \u200b(copper)",
     "n": 1,
     "range": "none on file",
     "still_typ": "205.0",
@@ -28214,8 +28224,8 @@
     "cold": "-"
    },
    {
-    "line": "2.54-2*8PPin",
-    "family": "connector",
+    "line": "2.54-2*\u200b8PPin",
+    "family": "connecto\u200br",
     "n": 1,
     "range": "none on file",
     "still_typ": "205.0",
@@ -28229,7 +28239,7 @@
     "cold": "-"
    },
    {
-    "line": "5400BL15B0050001E",
+    "line": "5400BL1\u200b5B00500\u200b01E",
     "family": "balun",
     "n": 3,
     "range": "-40 to 85",
@@ -28244,7 +28254,7 @@
     "cold": "11.4"
    },
    {
-    "line": "B3U-1000P",
+    "line": "B3U-100\u200b0P",
     "family": "switch",
     "n": 2,
     "range": "-25 to 70",
@@ -28259,8 +28269,8 @@
     "cold": "-4.0"
    },
    {
-    "line": "CONSMA003.062",
-    "family": "connector",
+    "line": "CONSMA0\u200b03.062",
+    "family": "connecto\u200br",
     "n": 3,
     "range": "-65 to 165",
     "still_typ": "185.8",
@@ -28276,8 +28286,8 @@
   ],
   "bom_misc_b": [
    {
-    "line": "DM3BT-DSF-PEJS",
-    "family": "connector",
+    "line": "DM3BT-D\u200bSF-PEJS",
+    "family": "connecto\u200br",
     "n": 1,
     "range": "-25 to 85",
     "still_typ": "130.6",
@@ -28291,8 +28301,8 @@
     "cold": "-15.1"
    },
    {
-    "line": "PAT1220-C-6DB-T5",
-    "family": "attenuator",
+    "line": "PAT1220\u200b-C-6DB-\u200bT5",
+    "family": "attenuat\u200bor",
     "n": 1,
     "range": "-55 to 125",
     "still_typ": "191.8",
@@ -28306,8 +28316,8 @@
     "cold": "32.8"
    },
    {
-    "line": "PJ-102AH",
-    "family": "connector",
+    "line": "PJ-102A\u200bH",
+    "family": "connecto\u200br",
     "n": 1,
     "range": "-25 to 85",
     "still_typ": "130.7",
@@ -28321,8 +28331,8 @@
     "cold": "-15.1"
    },
    {
-    "line": "USB4105-GF-A",
-    "family": "connector",
+    "line": "USB4105\u200b-GF-A",
+    "family": "connecto\u200br",
     "n": 1,
     "range": "-40 to 85",
     "still_typ": "129.4",
@@ -28337,7 +28347,7 @@
    },
    {
     "line": "YAT-3A+",
-    "family": "attenuator",
+    "family": "attenuat\u200bor",
     "n": 1,
     "range": "-40 to 85",
     "still_typ": "190.3",
@@ -28353,7 +28363,7 @@
   ],
   "bom_ics_a": [
    {
-    "line": "LTC2292IUP#PBF",
+    "line": "LTC2292\u200bIUP#PBF",
     "family": "ADC",
     "n": 1,
     "range": "-40 to 85",
@@ -28368,7 +28378,7 @@
     "cold": "3.9"
    },
    {
-    "line": "93LC46BT-I/OT",
+    "line": "93LC46B\u200bT-I/OT",
     "family": "EEPROM",
     "n": 1,
     "range": "-40 to 85",
@@ -28383,7 +28393,7 @@
     "cold": "-14.3"
    },
    {
-    "line": "XC7A100T-1FTG256I",
+    "line": "XC7A100\u200bT-1FTG2\u200b56I",
     "family": "FPGA",
     "n": 1,
     "range": "-40 to 100",
@@ -28398,7 +28408,7 @@
     "cold": "-3.0"
    },
    {
-    "line": "LD39200DPUR",
+    "line": "LD39200\u200bDPUR",
     "family": "LDO",
     "n": 3,
     "range": "-40 to 125",
@@ -28413,7 +28423,7 @@
     "cold": "-6.8"
    },
    {
-    "line": "LD39200PU33R",
+    "line": "LD39200\u200bPU33R",
     "family": "LDO",
     "n": 1,
     "range": "-40 to 125",
@@ -28426,9 +28436,11 @@
     "hot": "U25",
     "verdict": "fail / pass",
     "cold": "-10.2"
-   },
+   }
+  ],
+  "bom_ics_b": [
    {
-    "line": "LP5907MFX-3.0/NOPB",
+    "line": "LP5907M\u200bFX-3.0/\u200bNOPB",
     "family": "LDO",
     "n": 2,
     "range": "-40 to 125",
@@ -28443,7 +28455,7 @@
     "cold": "9.2"
    },
    {
-    "line": "TPS7A4901DGNR",
+    "line": "TPS7A49\u200b01DGNR",
     "family": "LDO",
     "n": 1,
     "range": "-40 to 125",
@@ -28458,7 +28470,7 @@
     "cold": "12.7"
    },
    {
-    "line": "SKY65404-31",
+    "line": "SKY6540\u200b4-31",
     "family": "LNA",
     "n": 2,
     "range": "-40 to 85",
@@ -28471,12 +28483,10 @@
     "hot": "U16",
     "verdict": "fail / fail",
     "cold": "9.2"
-   }
-  ],
-  "bom_ics_b": [
+   },
    {
-    "line": "TRF37A73IDSGR",
-    "family": "RF gain block",
+    "line": "TRF37A7\u200b3IDSGR",
+    "family": "RF gain \u200bblock",
     "n": 2,
     "range": "-40 to 125",
     "still_typ": "183.3",
@@ -28490,8 +28500,8 @@
     "cold": "11.3"
    },
    {
-    "line": "FT2232HL-REEL",
-    "family": "USB bridge",
+    "line": "FT2232H\u200bL-REEL",
+    "family": "USB brid\u200bge",
     "n": 1,
     "range": "-40 to 85",
     "still_typ": "132.3",
@@ -28503,9 +28513,11 @@
     "hot": "U33",
     "verdict": "fail / fail",
     "cold": "-13.5"
-   },
+   }
+  ],
+  "bom_ics_c": [
    {
-    "line": "HMC431LP4E",
+    "line": "HMC431L\u200bP4E",
     "family": "VCO",
     "n": 1,
     "range": "-40 to 85",
@@ -28520,8 +28532,8 @@
     "cold": "20.8"
    },
    {
-    "line": "LMR51420YFDDCR",
-    "family": "buck regulator",
+    "line": "LMR5142\u200b0YFDDCR",
+    "family": "buck reg\u200bulator",
     "n": 3,
     "range": "-40 to 150",
     "still_typ": "165.8",
@@ -28535,8 +28547,8 @@
     "cold": "-9.0"
    },
    {
-    "line": "PL133-37TI-R",
-    "family": "clock buffer",
+    "line": "PL133-3\u200b7TI-R",
+    "family": "clock bu\u200bffer",
     "n": 1,
     "range": "-40 to 85",
     "still_typ": "152.7",
@@ -28550,7 +28562,7 @@
     "cold": "1.2"
    },
    {
-    "line": "ABM10-167-12.000MHZ-T3",
+    "line": "ABM10-1\u200b67-12.0\u200b00MHZ-T\u200b3",
     "family": "crystal",
     "n": 1,
     "range": "-10 to 60",
@@ -28565,7 +28577,7 @@
     "cold": "-15.2"
    },
    {
-    "line": "W25Q128JVPIQ",
+    "line": "W25Q128\u200bJVPIQ",
     "family": "flash",
     "n": 1,
     "range": "-40 to 85",
@@ -28578,9 +28590,11 @@
     "hot": "U40",
     "verdict": "fail / fail",
     "cold": "-3.1"
-   },
+   }
+  ],
+  "bom_ics_d": [
    {
-    "line": "ADL5802ACPZ-R7",
+    "line": "ADL5802\u200bACPZ-R7",
     "family": "mixer",
     "n": 1,
     "range": "-40 to 85",
@@ -28593,11 +28607,9 @@
     "hot": "U29",
     "verdict": "fail / fail",
     "cold": "19.6"
-   }
-  ],
-  "bom_ics_c": [
+   },
    {
-    "line": "LT6232CGN#PBF",
+    "line": "LT6232C\u200bGN#PBF",
     "family": "op amp",
     "n": 1,
     "range": "0 to 70",
@@ -28612,7 +28624,7 @@
     "cold": "4.2"
    },
    {
-    "line": "TLV172IDCKT",
+    "line": "TLV172I\u200bDCKT",
     "family": "op amp",
     "n": 1,
     "range": "-40 to 125",
@@ -28627,8 +28639,8 @@
     "cold": "16.6"
    },
    {
-    "line": "X1G0054210307",
-    "family": "oscillator",
+    "line": "X1G0054\u200b210307",
+    "family": "oscillat\u200bor",
     "n": 1,
     "range": "-40 to 85",
     "still_typ": "148.1",
@@ -28642,8 +28654,8 @@
     "cold": "-2.0"
    },
    {
-    "line": "QPA9501TR13",
-    "family": "power amplifier",
+    "line": "QPA9501\u200bTR13",
+    "family": "power am\u200bplifier",
     "n": 1,
     "range": "-40 to 105",
     "still_typ": "203.7",
@@ -28655,10 +28667,12 @@
     "hot": "U14",
     "verdict": "fail / fail",
     "cold": "44.8"
-   },
+   }
+  ],
+  "bom_ics_e": [
    {
-    "line": "TPS3808G09DBVR",
-    "family": "supervisor",
+    "line": "TPS3808\u200bG09DBVR",
+    "family": "supervis\u200bor",
     "n": 1,
     "range": "-40 to 125",
     "still_typ": "205.0",
@@ -28672,8 +28686,8 @@
     "cold": "46.0"
    },
    {
-    "line": "TPS3808G18DBVR",
-    "family": "supervisor",
+    "line": "TPS3808\u200bG18DBVR",
+    "family": "supervis\u200bor",
     "n": 1,
     "range": "-40 to 125",
     "still_typ": "205.0",
@@ -28687,8 +28701,8 @@
     "cold": "46.0"
    },
    {
-    "line": "ADF4158CCPZ-RL7",
-    "family": "synthesizer",
+    "line": "ADF4158\u200bCCPZ-RL\u200b7",
+    "family": "synthesi\u200bzer",
     "n": 1,
     "range": "-40 to 125",
     "still_typ": "180.1",

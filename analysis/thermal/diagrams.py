@@ -55,7 +55,9 @@ def structure(w: dict) -> pathlib.Path:
     inp = w["inp"]
     from analysis.thermal.models import plate as PLm
     cells = PLm.footprint_cells(plate, geom.pads, inp["parts"])
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5.6), dpi=DPI)
+    fig, grid = plt.subplots(2, 2, figsize=(13, 8.4), dpi=DPI)
+    axes = [grid[0][0], grid[0][1], grid[1][0]]
+    note = grid[1][1]
     ext = _extent(plate)
     g = np.where(plate.mask, plate.conductance(), np.nan)
     im = axes[0].imshow(g, extent=ext, cmap="viridis", interpolation="nearest")
@@ -75,6 +77,12 @@ def structure(w: dict) -> pathlib.Path:
         ax.set_aspect("equal")
         ax.set_xlabel("x, mm")
     axes[0].set_ylabel("y, mm")
+    note.axis("off")
+    note.text(0.0, 0.95, "How to read the plate\n\n"
+              "- each 0.5 mm cell conducts to its four neighbours through\n  the copper of the six layers (top left); FR-4 conducts nothing\n"
+              "- the heat of a part enters under its pads (top right: typical,\n  bottom left: worst case), as power.yaml publishes it\n"
+              "- both faces lose heat by convection at h per face: still air\n  10 W/m2K, vented 20 W/m2K; edges and cables lose nothing\n"
+              "- emissivity 0 (convection only) is the headline, emissivity 1\n  the bracket", fontsize=10.5, va="top", color=NAVY)
     fig.suptitle("The plate as simulated: board outline on a 0.5 mm grid, both faces cooled by film coefficient h per face", fontsize=10, color=NAVY)
     fig.tight_layout()
     p = OUT / "thm_structure.png"
@@ -123,7 +131,8 @@ def maps(w: dict, card: str, title: str, marks: list[tuple[str, float, float, st
 def bars(card: str, title: str, items: list[dict], note: str) -> pathlib.Path:
     """Horizontal grouped bars per item: the four headline cases, a tick at the limit."""
     n = len(items)
-    fig, ax = plt.subplots(figsize=(11.5, max(3.0, 0.55 * n + 1.6)), dpi=DPI)
+    fig_h = max(3.4, 0.55 * n + 1.9)
+    fig, ax = plt.subplots(figsize=(11.5, fig_h), dpi=DPI)
     h = 0.2
     y0 = np.arange(n)
     lo = 70.0
@@ -141,9 +150,10 @@ def bars(card: str, title: str, items: list[dict], note: str) -> pathlib.Path:
     ax.invert_yaxis()
     ax.set_xlabel(f"temperature, C ({note}); bars start at the 70 C ambient")
     ax.set_title(title, fontsize=10, color=NAVY, loc="left")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=5, fontsize=8, frameon=False)
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=8, frameon=False)   # below the axis label, never over it
     ax.grid(axis="x", alpha=0.3)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.45 / fig_h, 1, 1))
     p = OUT / f"{card}_bars.png"
     fig.savefig(p)
     plt.close(fig)

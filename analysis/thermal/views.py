@@ -52,10 +52,11 @@ TJ_CARDS = [
 BOM_GROUPS = [
     ("caps", "Capacitors", {"capacitor"}),
     ("res", "Resistors", {"resistor"}),
-    ("mag", "Magnetics and LEDs", {"inductor", "ferrite bead", "LED"}),
-    ("misc", "Connectors and RF parts", {"connector", "switch", "coupler (copper)", "attenuator", "balun"}),
+    ("mag", "Magnetics, LEDs", {"inductor", "ferrite bead", "LED"}),
+    ("misc", "Connectors and RF", {"connector", "switch", "coupler (copper)", "attenuator", "balun"}),
 ]
 CHUNK = 8
+ROWS_LINE_CHARS = 100        # characters of the "Rows:" line that fit beside the card badge on a slide
 
 # the finding each row rests on (every row that is flagged names one): the parts a finding is about first, else the family's
 TJ_FINDING = {"U30": "T8", "U14": "T9", "U45": "T2", "U8": "T7", "U39": "T7"}
@@ -79,6 +80,12 @@ def bom_finding(line_key: str) -> str:
 
 def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
+
+
+def breakable(text: str, n: int = 7) -> str:
+    """A long part number with a zero-width space every `n` characters, so the PDF table breaks it instead of running into the
+    next column (the slide tables already wrap it)."""
+    return "\u200b".join(text[i:i + n] for i in range(0, len(text), n)) if text and len(text) > n else text
 
 
 def bom_id(line_key: str) -> str:
@@ -105,16 +112,25 @@ def bom_cards(rr: dict) -> list[tuple[str, str, list[str]]]:
         taken |= set(keys)
         out += _chunks(gid, title, keys)
     ics = sorted((k for k in rated if k not in taken), key=lambda k: (rr[k]["family"], k))
-    out += _chunks("ics", "ICs and oscillators", ics)
+    out += _chunks("ics", "ICs, oscillators", ics)
     return out
 
 
 def _chunks(gid: str, title: str, keys: list[str]) -> list[tuple[str, str, list[str]]]:
-    n = max(1, -(-len(keys) // CHUNK))
-    size = -(-len(keys) // n)
+    """Cut a group into cards of at most `CHUNK` lines whose row ids fit the slide's one-line "Rows:" header (filled in key order)."""
+    def fill(size: int) -> list[list[str]]:
+        out: list[list[str]] = []
+        for k in keys:
+            cur = out[-1] if out else None
+            if cur is None or len(cur) >= size or sum(len(bom_id(x)) + 2 for x in cur) + len(bom_id(k)) + 2 > ROWS_LINE_CHARS:
+                out.append([])
+            out[-1].append(k)
+        return out
+    greedy = fill(CHUNK)
+    n = max(1, len(greedy))
     if n == 1:
         return [(f"bom_{gid}", title, keys)]
-    return [(f"bom_{gid}_{chr(97 + i)}", f"{title} ({chr(97 + i)} of {n})", keys[i * size:(i + 1) * size]) for i in range(n)]
+    return [(f"bom_{gid}_{chr(97 + i)}", f"{title} ({chr(97 + i)} of {n})", g) for i, g in enumerate(greedy)]
 
 
 # ---- junction rows ---------------------------------------------------------------------------------------------------
@@ -260,7 +276,7 @@ def _fmt(x, n: int = 1, none: str = "-") -> str:
 
 
 def _tj_table_row(row: dict) -> dict:
-    return {"ref": row["ref"], "part": row["mpn"], "p_w": f"{_fmt(row['typ_w'], 3)} / {_fmt(row['max_w'], 3)}",
+    return {"ref": row["ref"], "part": breakable(row["mpn"]), "p_w": f"{_fmt(row['typ_w'], 3)} / {_fmt(row['max_w'], 3)}",
             "limit": f"{row['limit_c']:g}", "basis": row["limit_basis"],
             "still_typ": _fmt(row["val_still_typ_req_max"]), "still_max": _fmt(row["val_still_max_req_max"]),
             "vent_typ": _fmt(row["val_vented_typ_req_max"]), "vent_max": _fmt(row["val_vented_max_req_max"]),
@@ -281,7 +297,7 @@ def _amb_table(row: dict) -> list[dict]:
 
 def _bom_table_row(row: dict) -> dict:
     n_fail = lambda c, d: sum(1 for t in row["power_tests"].get(f"{c}_{d}", {}) and [row["power_tests"][f"{c}_{d}"]] if t["verdict"] == "fail")
-    return {"line": row["mpn"] or row["values"][0], "family": row["family"], "n": row["n"],
+    return {"line": breakable(row["mpn"] or row["values"][0]), "family": breakable(row["family"], 8), "n": row["n"],
             "range": "none on file" if row["limit_c"] is None else f"{row['limit_lo_c']:g} to {row['limit_c']:g}",
             "still_typ": _fmt(row["val_still_typ_req_max"]), "still_max": _fmt(row["val_still_max_req_max"]),
             "vent_typ": _fmt(row["val_vented_typ_req_max"]), "vent_max": _fmt(row["val_vented_max_req_max"]),

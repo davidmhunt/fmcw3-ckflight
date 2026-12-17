@@ -129,7 +129,7 @@ BOM_COLS = [("line", "BOM line"), ("family", "Family"), ("n", "Parts"), ("range"
 CASE_COLS = [("cooling", "Cooling"), ("dissipation", "Dissipation"), ("q_w", "Heat in, W"), ("mean", "Mean rise, K"), ("max", "Hottest-cell rise, K"),
              ("hot", "Hottest part, C"), ("closed", "P / (2 h A), K"), ("mean_eps1", "Mean rise eps 1, K"), ("max_eps1", "Max rise eps 1, K"),
              ("rad_w_eps1", "Radiated eps 1, W")]
-LIT = ["70 C", "85 C", "20 W/m2K", "9 to 25 W", "288 W", "15dB", "3A"]
+LIT = ["70 C", "85 C", "20 W/m2K", "9 to 25 W", "288 W", "15dB", "YAT-3A+"]
 
 
 def _table(name: str, cols) -> dict:
@@ -161,7 +161,7 @@ def cards(w: dict, rows: dict) -> str:
         rids = [V.tj_id(x) for x in refs]
         rs = [rows[i] for i in rids]
         fids = sorted({r_["finding"] for r_ in rs})
-        c = {"id": f"tj_{cid}", "short": title, "kind": "survey", "title": f"Junction Temperature: {title}", "rows": rids,
+        c = {"id": f"tj_{cid}", "short": title, "kind": "survey", "title": f"Junction Temp: {title}", "rows": rids,
              "question": "At the required hot ambient, does each part stay inside its sheet's limit, in still air and vented, at typical and worst-case "
                          "dissipation, and what film coefficient would its limit need?",
              "visual": {"type": "image", "file": f"build/fig/tj_{cid}_maps.png"},
