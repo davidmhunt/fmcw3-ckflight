@@ -3042,7 +3042,7 @@
    "value": "93LC46B",
    "typ_w": 0.0,
    "max_w": 0.0067,
-   "limit_c": 125.0,
+   "limit_c": 85.0,
    "limit_name": "local (operating or ambient range)",
    "limit_basis": "local temperature",
    "limit_sheet": "microchip-93lc46b-datasheet",
@@ -3076,8 +3076,8 @@
    "loc_still_typ_goal_max": 146.5,
    "val_still_typ_goal_max_eps1": 107.8,
    "loc_still_typ_goal_max_eps1": 107.8,
-   "margin_still_typ": -6.5,
-   "hold_still_typ": 63.5,
+   "margin_still_typ": -46.5,
+   "hold_still_typ": 23.5,
    "verdict_still_typ": "fail",
    "val_still_max_req_min": 123.4,
    "loc_still_max_req_min": 123.4,
@@ -3099,8 +3099,8 @@
    "loc_still_max_goal_max": 208.4,
    "val_still_max_goal_max_eps1": 131.2,
    "loc_still_max_goal_max_eps1": 131.2,
-   "margin_still_max": -68.4,
-   "hold_still_max": 1.6,
+   "margin_still_max": -108.4,
+   "hold_still_max": -38.4,
    "verdict_still_max": "fail",
    "val_vented_typ_req_min": 25.7,
    "loc_vented_typ_req_min": 25.7,
@@ -3122,9 +3122,9 @@
    "loc_vented_typ_goal_max": 110.7,
    "val_vented_typ_goal_max_eps1": 99.3,
    "loc_vented_typ_goal_max_eps1": 99.3,
-   "margin_vented_typ": 29.3,
-   "hold_vented_typ": 99.3,
-   "verdict_vented_typ": "pass",
+   "margin_vented_typ": -10.7,
+   "hold_vented_typ": 59.3,
+   "verdict_vented_typ": "fail",
    "val_vented_max_req_min": 55.1,
    "loc_vented_max_req_min": 55.1,
    "val_vented_max_req_min_eps1": 40.2,
@@ -3145,26 +3145,26 @@
    "loc_vented_max_goal_max": 140.1,
    "val_vented_max_goal_max_eps1": 116.2,
    "loc_vented_max_goal_max_eps1": 116.2,
-   "margin_vented_max": -0.1,
-   "hold_vented_max": 69.9,
+   "margin_vented_max": -40.1,
+   "hold_vented_max": 29.9,
    "verdict_vented_max": "fail",
    "typ": 95.7,
    "worst": 193.4,
    "valid_c": 165.0,
    "past_validity": true,
-   "h_need_typ": 10.9,
+   "h_need_typ": 30.3,
    "h_need_typ_reason": null,
-   "h_need_85_typ": 14.1,
-   "h_need_85_typ_reason": null,
-   "h_need_max": 20.0,
+   "h_need_85_typ": null,
+   "h_need_85_typ_reason": "not reachable by air: the package term alone uses the limit's whole room",
+   "h_need_max": 59.7,
    "h_need_max_reason": null,
-   "h_need_85_max": 26.2,
-   "h_need_85_max_reason": null,
-   "corner": "worst: still air, worst-case dissipation 0.00673 W, 70 C ambient, emissivity 0 (headline): 193.4 C local temperature against 125 C (local (operating or ambient range)), margin -68.4 K; typical: vented, typical dissipation 3e-06 W: 95.7 C, margin 29.3 K",
-   "hold_amb_still_typ": 63.5,
-   "hold_amb_still_max": 1.6,
-   "hold_amb_vented_typ": 99.3,
-   "hold_amb_vented_max": 69.9,
+   "h_need_85_max": null,
+   "h_need_85_max_reason": "not reachable by air: the package term alone uses the limit's whole room",
+   "corner": "worst: still air, worst-case dissipation 0.00673 W, 70 C ambient, emissivity 0 (headline): 193.4 C local temperature against 85 C (local (operating or ambient range)), margin -108.4 K; typical: vented, typical dissipation 3e-06 W: 95.7 C, margin -10.7 K",
+   "hold_amb_still_typ": 23.5,
+   "hold_amb_still_max": -38.4,
+   "hold_amb_vented_typ": 59.3,
+   "hold_amb_vented_max": 29.9,
    "status": "Gap",
    "unit": "C local",
    "answers": [
@@ -3173,8 +3173,8 @@
    ],
    "method": "calculated",
    "needs_depth": true,
-   "margin": -68.4,
-   "margin_rel_pct": -54.72,
+   "margin": -108.4,
+   "margin_rel_pct": -127.529,
    "limit_role": "limit"
   },
   "tj_u33": {
@@ -7063,7 +7063,7 @@
    "worst": 286.4,
    "valid_c": 165.0,
    "past_validity": true,
-   "corner": "worst: still air, worst-case dissipation, 70 C ambient, emissivity 0 (headline): hottest instance R306, 286.4 C local temperature against 155 C (operating range), margin -131.4 K; typical: vented, typical dissipation: hottest instance R306, 156.0 C, margin -1.0 K",
+   "corner": "worst: still air, worst-case dissipation, 70 C ambient, emissivity 0 (headline): no instance on the board file: the hottest placed part's temperature as a bound, 286.4 C local temperature against 155 C (operating range), margin -131.4 K; typical: vented, typical dissipation: no instance on the board file: the hottest placed part's temperature as a bound, 156.0 C, margin -1.0 K",
    "cold_goal_still_c": 95.0,
    "cold_goal_vented_c": 46.0,
    "cold_goal_c": 46.0,
@@ -8375,7 +8375,7 @@
    "worst": 286.4,
    "valid_c": 165.0,
    "past_validity": true,
-   "corner": "worst: still air, worst-case dissipation, 70 C ambient, emissivity 0 (headline): hottest instance R307, 286.4 C local temperature against 155 C (operating range), margin -131.4 K; typical: vented, typical dissipation: hottest instance R307, 156.0 C, margin -1.0 K",
+   "corner": "worst: still air, worst-case dissipation, 70 C ambient, emissivity 0 (headline): no instance on the board file: the hottest placed part's temperature as a bound, 286.4 C local temperature against 155 C (operating range), margin -131.4 K; typical: vented, typical dissipation: no instance on the board file: the hottest placed part's temperature as a bound, 156.0 C, margin -1.0 K",
    "cold_goal_still_c": 95.0,
    "cold_goal_vented_c": 46.0,
    "cold_goal_c": 46.0,
@@ -26699,7 +26699,7 @@
   "tj_fpga_pa": [
    {
     "ref": "U30",
-    "part": "XC7A100\u200bT-1FTG\u200b256I",
+    "part": "XC7A100T-\u200b1FTG256I",
     "p_w": "0.705 / 1.359",
     "limit": "100 Tj",
     "h70": "29.0 / 73.3",
@@ -26713,7 +26713,7 @@
    },
    {
     "ref": "U14",
-    "part": "QPA9501\u200bTR13",
+    "part": "QPA9501TR13",
     "p_w": "2.830 / 4.061",
     "limit": "170 Tj",
     "h70": "46.7 / 288.5",
@@ -26831,7 +26831,7 @@
   "tj_rf_ics": [
    {
     "ref": "U1",
-    "part": "ADF4158\u200bCCPZ-\u200bRL7",
+    "part": "ADF4158CCPZ-\u200bRL7",
     "p_w": "0.077 / 0.140",
     "limit": "150 Tj",
     "h70": "15.3 / 28.3",
@@ -26859,7 +26859,7 @@
    },
    {
     "ref": "U13",
-    "part": "TRF37A\u200b73IDSGR",
+    "part": "TRF37A73IDSGR",
     "p_w": "0.165 / 0.199",
     "limit": "125 Tj",
     "h70": "24.7 / 40.5",
@@ -26873,7 +26873,7 @@
    },
    {
     "ref": "U9",
-    "part": "TRF37A\u200b73IDSGR",
+    "part": "TRF37A73IDSGR",
     "p_w": "0.165 / 0.199",
     "limit": "125 Tj",
     "h70": "19.8 / 31.0",
@@ -26887,7 +26887,7 @@
    },
    {
     "ref": "U29",
-    "part": "ADL5802\u200bACPZ-\u200bR7",
+    "part": "ADL5802ACPZ-\u200bR7",
     "p_w": "1.100 / 1.595",
     "limit": "150 Tj",
     "h70": "16.3 / 30.8",
@@ -27283,7 +27283,7 @@
   "tj_buck_ldo_a": [
    {
     "ref": "U17",
-    "part": "LMR51420\u200bYFDDCR",
+    "part": "LMR51420YFDDCR",
     "p_w": "0.120 / 0.218",
     "limit": "150 Tj",
     "h70": "9.0 / 17.8",
@@ -27297,7 +27297,7 @@
    },
    {
     "ref": "U18",
-    "part": "LMR51420\u200bYFDDCR",
+    "part": "LMR51420YFDDCR",
     "p_w": "0.130 / 0.387",
     "limit": "150 Tj",
     "h70": "10.2 / 22.8",
@@ -27311,7 +27311,7 @@
    },
    {
     "ref": "U19",
-    "part": "LMR51420\u200bYFDDCR",
+    "part": "LMR51420YFDDCR",
     "p_w": "0.185 / 0.414",
     "limit": "150 Tj",
     "h70": "12.3 / 27.4",
@@ -27325,7 +27325,7 @@
    },
    {
     "ref": "U20",
-    "part": "LP5907\u200bMFX-\u200b3.0/\u200bNOPB",
+    "part": "LP5907MFX-\u200b3.0/\u200bNOPB",
     "p_w": "0.133 / 0.218",
     "limit": "125 Tj",
     "h70": "21.6 / 44.8",
@@ -27339,7 +27339,7 @@
    },
    {
     "ref": "U21",
-    "part": "TPS7A4901\u200bDGNR",
+    "part": "TPS7A4901DGNR",
     "p_w": "0.004 / 0.018",
     "limit": "125 Tj",
     "h70": "19.1 / 36.8",
@@ -27607,7 +27607,7 @@
   "tj_buck_ldo_b": [
    {
     "ref": "U22",
-    "part": "LD39200\u200bDPUR",
+    "part": "LD39200DPUR",
     "p_w": "0.510 / 1.334",
     "limit": "125 Tj",
     "h70": "19.1 / 45.5",
@@ -27621,7 +27621,7 @@
    },
    {
     "ref": "U23",
-    "part": "LD39200\u200bDPUR",
+    "part": "LD39200DPUR",
     "p_w": "0.300 / 0.754",
     "limit": "125 Tj",
     "h70": "12.9 / 28.1",
@@ -27635,7 +27635,7 @@
    },
    {
     "ref": "U24",
-    "part": "LD39200\u200bDPUR",
+    "part": "LD39200DPUR",
     "p_w": "0.021 / 0.056",
     "limit": "125 Tj",
     "h70": "19.1 / 37.1",
@@ -27649,7 +27649,7 @@
    },
    {
     "ref": "U25",
-    "part": "LD39200\u200bPU33R",
+    "part": "LD39200PU33R",
     "p_w": "0.072 / 0.500",
     "limit": "125 Tj",
     "h70": "11.9 / 26.8",
@@ -27663,7 +27663,7 @@
    },
    {
     "ref": "U39",
-    "part": "LP5907\u200bMFX-\u200b3.0/\u200bNOPB",
+    "part": "LP5907MFX-\u200b3.0/\u200bNOPB",
     "p_w": "0.064 / 0.105",
     "limit": "125 Tj",
     "h70": "18.8 / 35.3",
@@ -27931,7 +27931,7 @@
   "tj_digital_a": [
    {
     "ref": "U8",
-    "part": "LTC2292\u200bIUP#\u200bPBF",
+    "part": "LTC2292IUP#\u200bPBF",
     "p_w": "0.264 / 0.400",
     "limit": "125 Tj",
     "h70": "17.7 / 32.4",
@@ -27945,7 +27945,7 @@
    },
    {
     "ref": "U45",
-    "part": "LT6232\u200bCGN#\u200bPBF",
+    "part": "LT6232CGN#\u200bPBF",
     "p_w": "0.042 / 0.062",
     "limit": "150 Tj",
     "h70": "12.1 / 20.2",
@@ -27959,7 +27959,7 @@
    },
    {
     "ref": "U7",
-    "part": "TLV172\u200bIDCKT",
+    "part": "TLV172IDCKT",
     "p_w": "0.016 / 0.025",
     "limit": "150 Tj",
     "h70": "13.6 / 25.0",
@@ -27973,7 +27973,7 @@
    },
    {
     "ref": "U33",
-    "part": "FT2232\u200bHL-REEL",
+    "part": "FT2232HL-\u200bREEL",
     "p_w": "0.356 / 0.748",
     "limit": "125 Tj",
     "h70": "13.9 / 37.9",
@@ -28191,21 +28191,21 @@
   "tj_digital_b": [
    {
     "ref": "U32",
-    "part": "93LC46\u200bBT-I/\u200bOT",
+    "part": "93LC46BT-\u200bI/OT",
     "p_w": "0.000 / 0.007",
-    "limit": "125 local",
-    "h70": "10.9 / 20.0",
-    "h85": "14.1 / 26.2",
+    "limit": "85 local",
+    "h70": "30.3 / 59.7",
+    "h85": "no h holds / no h holds",
     "still": "131.5 / 193.4",
     "vent": "95.7 / 125.1",
     "vent_eps1": "85.1 / 102.8",
-    "m_still": "\u22126.5 / \u221268.4",
-    "m_vent": "29.3 / \u22120.1",
-    "verdict": "fail / pass"
+    "m_still": "\u221246.5 / \u2212108.4",
+    "m_vent": "\u221210.7 / \u221240.1",
+    "verdict": "fail / fail"
    },
    {
     "ref": "U40",
-    "part": "W25Q128\u200bJVPIQ",
+    "part": "W25Q128JVPIQ",
     "p_w": "0.000 / 0.067",
     "limit": "85 local",
     "h70": "42.2 / 67.8",
@@ -28450,7 +28450,7 @@
   ],
   "bom_caps_a": [
    {
-    "line": "0402CG\u200b101J500NT",
+    "line": "0402CG101J500NT x11",
     "family": "capacitor",
     "n": 11,
     "range": "-55 to 125",
@@ -28464,7 +28464,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "0402CG\u200b150J500NT",
+    "line": "0402CG150J500NT x2",
     "family": "capacitor",
     "n": 2,
     "range": "-55 to 125",
@@ -28478,7 +28478,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402CG\u200b180J500NT",
+    "line": "0402CG180J500NT x4",
     "family": "capacitor",
     "n": 4,
     "range": "-55 to 125",
@@ -28492,7 +28492,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "0402CG\u200b5R0C500NT",
+    "line": "0402CG5R0C500NT x4",
     "family": "capacitor",
     "n": 4,
     "range": "-55 to 125",
@@ -28508,7 +28508,7 @@
   ],
   "bom_caps_a_why": [
    {
-    "line": "0402CG\u200b101J500NT",
+    "line": "0402CG101J500NT",
     "n": 11,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28516,7 +28516,7 @@
     "why_vent": "fail: C0G operating range upper C213: 131.1 C against 125 C"
    },
    {
-    "line": "0402CG\u200b150J500NT",
+    "line": "0402CG150J500NT",
     "n": 2,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28524,7 +28524,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402CG\u200b180J500NT",
+    "line": "0402CG180J500NT",
     "n": 4,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28532,7 +28532,7 @@
     "why_vent": "fail: C0G operating range upper C52: 134.2 C against 125 C"
    },
    {
-    "line": "0402CG\u200b5R0C500NT",
+    "line": "0402CG5R0C500NT",
     "n": 4,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28542,7 +28542,7 @@
   ],
   "bom_caps_b": [
    {
-    "line": "CL05A474\u200bKP5NNNC",
+    "line": "CL05A474KP5NNNC x22",
     "family": "capacitor",
     "n": 22,
     "range": "-55 to 85",
@@ -28556,7 +28556,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CL05B103\u200bKB5NNNC",
+    "line": "CL05B103KB5NNNC x6",
     "family": "capacitor",
     "n": 6,
     "range": "-55 to 125",
@@ -28570,7 +28570,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CL05B104\u200bKO5NNNC",
+    "line": "CL05B104KO5NNNC x47",
     "family": "capacitor",
     "n": 47,
     "range": "-55 to 125",
@@ -28584,7 +28584,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CL05C100\u200bJB5NNNC",
+    "line": "CL05C100JB5NNNC x14",
     "family": "capacitor",
     "n": 14,
     "range": "-55 to 125",
@@ -28600,7 +28600,7 @@
   ],
   "bom_caps_b_why": [
    {
-    "line": "CL05A474\u200bKP5NNNC",
+    "line": "CL05A474KP5NNNC",
     "n": 22,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28608,7 +28608,7 @@
     "why_vent": "fail: X5R operating range upper C99: 123.5 C against 85 C"
    },
    {
-    "line": "CL05B103\u200bKB5NNNC",
+    "line": "CL05B103KB5NNNC",
     "n": 6,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28616,7 +28616,7 @@
     "why_vent": "fail: X7R operating range upper C28: 132.7 C against 125 C; C308, C309 not on the board file, tested at the hottest placed part (156.0 C), a bound"
    },
    {
-    "line": "CL05B104\u200bKO5NNNC",
+    "line": "CL05B104KO5NNNC",
     "n": 47,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28624,7 +28624,7 @@
     "why_vent": "fail: X7R operating range upper C302: 156.0 C against 125 C"
    },
    {
-    "line": "CL05C100\u200bJB5NNNC",
+    "line": "CL05C100JB5NNNC",
     "n": 14,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28634,7 +28634,7 @@
   ],
   "bom_caps_c": [
    {
-    "line": "CL10A105\u200bKB8NNNC",
+    "line": "CL10A105KB8NNNC x4",
     "family": "capacitor",
     "n": 4,
     "range": "-55 to 85",
@@ -28648,7 +28648,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CL10A475\u200bKO8NNNC",
+    "line": "CL10A475KO8NNNC x9",
     "family": "capacitor",
     "n": 9,
     "range": "-55 to 85",
@@ -28662,7 +28662,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CL10B105\u200bKA8NNNC",
+    "line": "CL10B105KA8NNNC x4",
     "family": "capacitor",
     "n": 4,
     "range": "-55 to 125",
@@ -28676,7 +28676,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "CL10B225\u200bKP8NNNC",
+    "line": "CL10B225KP8NNNC x4",
     "family": "capacitor",
     "n": 4,
     "range": "-55 to 125",
@@ -28692,7 +28692,7 @@
   ],
   "bom_caps_c_why": [
    {
-    "line": "CL10A105\u200bKB8NNNC",
+    "line": "CL10A105KB8NNNC",
     "n": 4,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28700,7 +28700,7 @@
     "why_vent": "fail: X5R operating range upper C89: 121.7 C against 85 C"
    },
    {
-    "line": "CL10A475\u200bKO8NNNC",
+    "line": "CL10A475KO8NNNC",
     "n": 9,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28708,7 +28708,7 @@
     "why_vent": "fail: X5R operating range upper C195: 107.0 C against 85 C"
    },
    {
-    "line": "CL10B105\u200bKA8NNNC",
+    "line": "CL10B105KA8NNNC",
     "n": 4,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28716,7 +28716,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "CL10B225\u200bKP8NNNC",
+    "line": "CL10B225KP8NNNC",
     "n": 4,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28726,7 +28726,7 @@
   ],
   "bom_caps_d": [
    {
-    "line": "CL21A106\u200bKAYNNNE",
+    "line": "CL21A106KAYNNNE x31",
     "family": "capacitor",
     "n": 31,
     "range": "-55 to 85",
@@ -28740,7 +28740,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CL31A476\u200bMPHNNNE",
+    "line": "CL31A476MPHNNNE x3",
     "family": "capacitor",
     "n": 3,
     "range": "-55 to 85",
@@ -28754,7 +28754,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CL32A107\u200bMPVNNNE",
+    "line": "CL32A107MPVNNNE x1",
     "family": "capacitor",
     "n": 1,
     "range": "-55 to 85",
@@ -28768,7 +28768,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "GJM1555\u200bC1HR50\u200bWB01D",
+    "line": "GJM1555C1HR50WB01D x2",
     "family": "capacitor",
     "n": 2,
     "range": "-55 to 125",
@@ -28784,7 +28784,7 @@
   ],
   "bom_caps_d_why": [
    {
-    "line": "CL21A106\u200bKAYNNNE",
+    "line": "CL21A106KAYNNNE",
     "n": 31,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28792,7 +28792,7 @@
     "why_vent": "fail: X5R operating range upper C306: 150.1 C against 85 C"
    },
    {
-    "line": "CL31A476\u200bMPHNNNE",
+    "line": "CL31A476MPHNNNE",
     "n": 3,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28800,7 +28800,7 @@
     "why_vent": "fail: X5R operating range upper C196: 104.0 C against 85 C"
    },
    {
-    "line": "CL32A107\u200bMPVNNNE",
+    "line": "CL32A107MPVNNNE",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28808,7 +28808,7 @@
     "why_vent": "fail: X5R operating range upper C181: 97.1 C against 85 C"
    },
    {
-    "line": "GJM1555\u200bC1HR50\u200bWB01D",
+    "line": "GJM1555C1HR50WB01D",
     "n": 2,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28818,7 +28818,7 @@
   ],
   "bom_caps_e": [
    {
-    "line": "GRM1555\u200bC1H103\u200bJE01D",
+    "line": "GRM1555C1H103JE01D x4",
     "family": "capacitor",
     "n": 4,
     "range": "-55 to 125",
@@ -28832,7 +28832,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "GRM1555\u200bC1H221\u200bJA01D",
+    "line": "GRM1555C1H221JA01D x4",
     "family": "capacitor",
     "n": 4,
     "range": "-55 to 125",
@@ -28846,7 +28846,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "GRM1555\u200bC1H222\u200bGA01D",
+    "line": "GRM1555C1H222GA01D x3",
     "family": "capacitor",
     "n": 3,
     "range": "-55 to 125",
@@ -28862,7 +28862,7 @@
   ],
   "bom_caps_e_why": [
    {
-    "line": "GRM1555\u200bC1H103\u200bJE01D",
+    "line": "GRM1555C1H103JE01D",
     "n": 4,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28870,7 +28870,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "GRM1555\u200bC1H221\u200bJA01D",
+    "line": "GRM1555C1H221JA01D",
     "n": 4,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28878,7 +28878,7 @@
     "why_vent": "fail: C0G operating range upper C304: 149.4 C against 125 C"
    },
    {
-    "line": "GRM1555\u200bC1H222\u200bGA01D",
+    "line": "GRM1555C1H222GA01D",
     "n": 3,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -28888,7 +28888,7 @@
   ],
   "bom_res_a": [
    {
-    "line": "0402WGF\u200b0000TCE",
+    "line": "0402WGF0000TCE x18",
     "family": "resistor",
     "n": 18,
     "range": "-55 to 155",
@@ -28902,7 +28902,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b1000TCE",
+    "line": "0402WGF1000TCE x2",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -28916,7 +28916,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b1001TCE",
+    "line": "0402WGF1001TCE x13",
     "family": "resistor",
     "n": 13,
     "range": "-55 to 155",
@@ -28930,7 +28930,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "0402WGF\u200b1002TCE",
+    "line": "0402WGF1002TCE x9",
     "family": "resistor",
     "n": 9,
     "range": "-55 to 155",
@@ -28944,7 +28944,7 @@
     "verdict": "fail / flagged"
    },
    {
-    "line": "0402WGF\u200b1003TCE",
+    "line": "0402WGF1003TCE x3",
     "family": "resistor",
     "n": 3,
     "range": "-55 to 155",
@@ -28960,7 +28960,7 @@
   ],
   "bom_res_a_why": [
    {
-    "line": "0402WGF\u200b0000TCE",
+    "line": "0402WGF0000TCE",
     "n": 18,
     "power_still": "R110: no dissipation in power.yaml; 0.0 mW allowed at 204.1 C",
     "power_vent": "R110: no dissipation in power.yaml; 40.6 mW allowed at 99.8 C",
@@ -28968,7 +28968,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b1000TCE",
+    "line": "0402WGF1000TCE",
     "n": 2,
     "power_still": "R22: no dissipation in power.yaml; 0.0 mW allowed at 226.0 C",
     "power_vent": "R22: no dissipation in power.yaml; 27.4 mW allowed at 117.8 C",
@@ -28976,7 +28976,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b1001TCE",
+    "line": "0402WGF1001TCE",
     "n": 13,
     "power_still": "R25: 120.2 mW against 0.0 mW allowed at 241.9 C",
     "power_vent": "R25: 98.0 mW against 24.9 mW allowed at 121.2 C",
@@ -28984,7 +28984,7 @@
     "why_vent": "fail: power R25: 98.0 mW against 24.9 mW allowed at 121.2 C"
    },
    {
-    "line": "0402WGF\u200b1002TCE",
+    "line": "0402WGF1002TCE",
     "n": 9,
     "power_still": "R104: 1.7 mW against 0.0 mW allowed at 201.1 C",
     "power_vent": "R104: 0.0 mW against 41.9 mW allowed at 98.0 C",
@@ -28992,7 +28992,7 @@
     "why_vent": "flagged: R308 not on the board file, tested at the hottest placed part (156.0 C), a bound"
    },
    {
-    "line": "0402WGF\u200b1003TCE",
+    "line": "0402WGF1003TCE",
     "n": 3,
     "power_still": "R33: no dissipation in power.yaml; 0.0 mW allowed at 207.4 C",
     "power_vent": "R33: no dissipation in power.yaml; 39.6 mW allowed at 101.2 C",
@@ -29002,7 +29002,7 @@
   ],
   "bom_res_b": [
    {
-    "line": "0402WGF\u200b1202TCE",
+    "line": "0402WGF1202TCE x2",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -29016,7 +29016,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b1503TCE",
+    "line": "0402WGF1503TCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29030,7 +29030,7 @@
     "verdict": "flagged / flagged"
    },
    {
-    "line": "0402WGF\u200b169JTCE",
+    "line": "0402WGF169JTCE x3",
     "family": "resistor",
     "n": 3,
     "range": "-55 to 155",
@@ -29044,7 +29044,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b1802TCE",
+    "line": "0402WGF1802TCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29058,7 +29058,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b1872TCE",
+    "line": "0402WGF1872TCE x3",
     "family": "resistor",
     "n": 3,
     "range": "-55 to 155",
@@ -29074,7 +29074,7 @@
   ],
   "bom_res_b_why": [
    {
-    "line": "0402WGF\u200b1202TCE",
+    "line": "0402WGF1202TCE",
     "n": 2,
     "power_still": "R37: no dissipation in power.yaml; 0.0 mW allowed at 239.1 C",
     "power_vent": "R37: no dissipation in power.yaml; 26.8 mW allowed at 118.6 C",
@@ -29082,7 +29082,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b1503TCE",
+    "line": "0402WGF1503TCE",
     "n": 1,
     "power_still": "R306: no dissipation in power.yaml; 0.0 mW allowed at 286.4 C",
     "power_vent": "R306: no dissipation in power.yaml; 0.0 mW allowed at 156.0 C",
@@ -29090,7 +29090,7 @@
     "why_vent": "flagged: operating range upper R306: 156.0 C against 155 C; R306 not on the board file, tested at the hottest placed part (156.0 C), a bound"
    },
    {
-    "line": "0402WGF\u200b169JTCE",
+    "line": "0402WGF169JTCE",
     "n": 3,
     "power_still": "R11: no dissipation in power.yaml; 0.0 mW allowed at 262.2 C",
     "power_vent": "R11: no dissipation in power.yaml; 12.1 mW allowed at 138.6 C",
@@ -29098,7 +29098,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b1802TCE",
+    "line": "0402WGF1802TCE",
     "n": 1,
     "power_still": "R43: no dissipation in power.yaml; 0.0 mW allowed at 242.4 C",
     "power_vent": "R43: no dissipation in power.yaml; 24.8 mW allowed at 121.3 C",
@@ -29106,7 +29106,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b1872TCE",
+    "line": "0402WGF1872TCE",
     "n": 3,
     "power_still": "R35: no dissipation in power.yaml; 0.0 mW allowed at 222.6 C",
     "power_vent": "R35: no dissipation in power.yaml; 34.1 mW allowed at 108.6 C",
@@ -29116,7 +29116,7 @@
   ],
   "bom_res_c": [
    {
-    "line": "0402WGF\u200b2001TCE",
+    "line": "0402WGF2001TCE x2",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -29130,7 +29130,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b2002TCE",
+    "line": "0402WGF2002TCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29144,7 +29144,7 @@
     "verdict": "flagged / flagged"
    },
    {
-    "line": "0402WGF\u200b2201TCE",
+    "line": "0402WGF2201TCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29158,7 +29158,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b270JTCE",
+    "line": "0402WGF270JTCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29172,7 +29172,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b2742TCE",
+    "line": "0402WGF2742TCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29188,7 +29188,7 @@
   ],
   "bom_res_c_why": [
    {
-    "line": "0402WGF\u200b2001TCE",
+    "line": "0402WGF2001TCE",
     "n": 2,
     "power_still": "R49: 14.4 mW against 0.0 mW allowed at 233.7 C",
     "power_vent": "R49: 0.0 mW against 24.8 mW allowed at 121.3 C",
@@ -29196,7 +29196,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b2002TCE",
+    "line": "0402WGF2002TCE",
     "n": 1,
     "power_still": "R307: no dissipation in power.yaml; 0.0 mW allowed at 286.4 C",
     "power_vent": "R307: no dissipation in power.yaml; 0.0 mW allowed at 156.0 C",
@@ -29204,7 +29204,7 @@
     "why_vent": "flagged: operating range upper R307: 156.0 C against 155 C; R307 not on the board file, tested at the hottest placed part (156.0 C), a bound"
    },
    {
-    "line": "0402WGF\u200b2201TCE",
+    "line": "0402WGF2201TCE",
     "n": 1,
     "power_still": "R79: no dissipation in power.yaml; 0.0 mW allowed at 194.0 C",
     "power_vent": "R79: no dissipation in power.yaml; 43.4 mW allowed at 95.9 C",
@@ -29212,7 +29212,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b270JTCE",
+    "line": "0402WGF270JTCE",
     "n": 1,
     "power_still": "R302: no dissipation in power.yaml; 0.0 mW allowed at 275.1 C",
     "power_vent": "R302: no dissipation in power.yaml; 5.4 mW allowed at 147.6 C",
@@ -29220,7 +29220,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b2742TCE",
+    "line": "0402WGF2742TCE",
     "n": 1,
     "power_still": "R304: no dissipation in power.yaml; 0.0 mW allowed at 259.0 C",
     "power_vent": "R304: no dissipation in power.yaml; 14.1 mW allowed at 135.8 C",
@@ -29230,7 +29230,7 @@
   ],
   "bom_res_d": [
    {
-    "line": "0402WGF\u200b3301TCE",
+    "line": "0402WGF3301TCE x2",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -29244,7 +29244,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b330JTCE",
+    "line": "0402WGF330JTCE x8",
     "family": "resistor",
     "n": 8,
     "range": "-55 to 155",
@@ -29258,7 +29258,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b4701TCE",
+    "line": "0402WGF4701TCE x8",
     "family": "resistor",
     "n": 8,
     "range": "-55 to 155",
@@ -29272,7 +29272,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b4992TCE",
+    "line": "0402WGF4992TCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29286,7 +29286,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b499JTCE",
+    "line": "0402WGF499JTCE x9",
     "family": "resistor",
     "n": 9,
     "range": "-55 to 155",
@@ -29302,7 +29302,7 @@
   ],
   "bom_res_d_why": [
    {
-    "line": "0402WGF\u200b3301TCE",
+    "line": "0402WGF3301TCE",
     "n": 2,
     "power_still": "R2: no dissipation in power.yaml; 0.0 mW allowed at 254.4 C",
     "power_vent": "R2: no dissipation in power.yaml; 15.4 mW allowed at 134.1 C",
@@ -29310,7 +29310,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b330JTCE",
+    "line": "0402WGF330JTCE",
     "n": 8,
     "power_still": "R13: no dissipation in power.yaml; 0.0 mW allowed at 225.1 C",
     "power_vent": "R13: no dissipation in power.yaml; 32.0 mW allowed at 111.4 C",
@@ -29318,7 +29318,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b4701TCE",
+    "line": "0402WGF4701TCE",
     "n": 8,
     "power_still": "R112: 2.5 mW against 0.0 mW allowed at 208.7 C",
     "power_vent": "R91: 0.2 mW against 33.7 mW allowed at 109.2 C",
@@ -29326,7 +29326,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b4992TCE",
+    "line": "0402WGF4992TCE",
     "n": 1,
     "power_still": "R45: no dissipation in power.yaml; 0.0 mW allowed at 208.8 C",
     "power_vent": "R45: no dissipation in power.yaml; 39.5 mW allowed at 101.3 C",
@@ -29334,7 +29334,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b499JTCE",
+    "line": "0402WGF499JTCE",
     "n": 9,
     "power_still": "R100: no dissipation in power.yaml; 0.0 mW allowed at 219.5 C",
     "power_vent": "R100: no dissipation in power.yaml; 31.4 mW allowed at 112.3 C",
@@ -29344,7 +29344,7 @@
   ],
   "bom_res_e": [
    {
-    "line": "0402WGF\u200b5101TCE",
+    "line": "0402WGF5101TCE x2",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -29358,7 +29358,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b5491TCE",
+    "line": "0402WGF5491TCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29372,7 +29372,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0402WGF\u200b6802TCE",
+    "line": "0402WGF6802TCE x1",
     "family": "resistor",
     "n": 1,
     "range": "-55 to 155",
@@ -29386,7 +29386,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "0603WAF\u200b200KT5E",
+    "line": "0603WAF200KT5E x2",
     "family": "resistor",
     "n": 2,
     "range": "-55 to 155",
@@ -29402,7 +29402,7 @@
   ],
   "bom_res_e_why": [
    {
-    "line": "0402WGF\u200b5101TCE",
+    "line": "0402WGF5101TCE",
     "n": 2,
     "power_still": "R3: no dissipation in power.yaml; 0.0 mW allowed at 189.2 C",
     "power_vent": "R3: no dissipation in power.yaml; 44.8 mW allowed at 94.1 C",
@@ -29410,7 +29410,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b5491TCE",
+    "line": "0402WGF5491TCE",
     "n": 1,
     "power_still": "R1: no dissipation in power.yaml; 0.0 mW allowed at 258.5 C",
     "power_vent": "R1: no dissipation in power.yaml; 13.4 mW allowed at 136.8 C",
@@ -29418,7 +29418,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0402WGF\u200b6802TCE",
+    "line": "0402WGF6802TCE",
     "n": 1,
     "power_still": "R32: no dissipation in power.yaml; 0.0 mW allowed at 209.1 C",
     "power_vent": "R32: no dissipation in power.yaml; 39.1 mW allowed at 101.8 C",
@@ -29426,7 +29426,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "0603WAF\u200b200KT5E",
+    "line": "0603WAF200KT5E",
     "n": 2,
     "power_still": "R303: no dissipation in power.yaml; 0.0 mW allowed at 275.0 C",
     "power_vent": "R303: no dissipation in power.yaml; 8.0 mW allowed at 148.2 C",
@@ -29436,7 +29436,7 @@
   ],
   "bom_mag_a": [
    {
-    "line": "APS0650\u200bM330A",
+    "line": "APS0650M330A x3",
     "family": "inductor",
     "n": 3,
     "range": "-40 to 125",
@@ -29450,7 +29450,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "BLM18KG\u200b221SN1D",
+    "line": "BLM18KG221SN1D x1",
     "family": "ferrite bead",
     "n": 1,
     "range": "-55 to 125",
@@ -29464,7 +29464,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "BLM18PG\u200b181SN1D",
+    "line": "BLM18PG181SN1D x10",
     "family": "ferrite bead",
     "n": 10,
     "range": "-55 to 125",
@@ -29478,7 +29478,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CMI201209\u200bU2R2KT",
+    "line": "CMI201209U2R2KT x4",
     "family": "inductor",
     "n": 4,
     "range": "-40 to 85",
@@ -29492,7 +29492,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "KT-0603R",
+    "line": "KT-0603R x6",
     "family": "LED",
     "n": 6,
     "range": "-40 to 85",
@@ -29508,7 +29508,7 @@
   ],
   "bom_mag_a_why": [
    {
-    "line": "APS0650\u200bM330A",
+    "line": "APS0650M330A",
     "n": 3,
     "power_still": "L7: body 238.8 C incl. self-rise against 125 C",
     "power_vent": "L7: body 118.6 C incl. self-rise against 125 C",
@@ -29516,7 +29516,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "BLM18KG\u200b221SN1D",
+    "line": "BLM18KG221SN1D",
     "n": 1,
     "power_still": "FB4: 104.9 mW against 0.0 mW allowed at 270.2 C",
     "power_vent": "FB4: 34.7 mW against 123.7 mW allowed at 143.7 C",
@@ -29524,7 +29524,7 @@
     "why_vent": "fail: operating range upper FB4: 143.7 C against 125 C"
    },
    {
-    "line": "BLM18PG\u200b181SN1D",
+    "line": "BLM18PG181SN1D",
     "n": 10,
     "power_still": "FB13: 16.2 mW against 0.0 mW allowed at 243.4 C",
     "power_vent": "FB2: 0.0 mW against 63.9 mW allowed at 137.6 C",
@@ -29532,7 +29532,7 @@
     "why_vent": "fail: operating range upper FB2: 137.6 C against 125 C"
    },
    {
-    "line": "CMI201209\u200bU2R2KT",
+    "line": "CMI201209U2R2KT",
     "n": 4,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -29550,7 +29550,7 @@
   ],
   "bom_mag_b": [
    {
-    "line": "LQW15AN\u200b9N9J80D",
+    "line": "LQW15AN9N9J80D x2",
     "family": "inductor",
     "n": 2,
     "range": "-55 to 125",
@@ -29564,7 +29564,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "MLG1005\u200bS0N6BT\u200b000",
+    "line": "MLG1005S0N6BT000 x2",
     "family": "inductor",
     "n": 2,
     "range": "-55 to 125",
@@ -29578,7 +29578,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "MPZ2012\u200bS101AT\u200b000",
+    "line": "MPZ2012S101AT000 x1",
     "family": "ferrite bead",
     "n": 1,
     "range": "-55 to 125",
@@ -29594,7 +29594,7 @@
   ],
   "bom_mag_b_why": [
    {
-    "line": "LQW15AN\u200b9N9J80D",
+    "line": "LQW15AN9N9J80D",
     "n": 2,
     "power_still": "L1: 0.3 mW against 0.0 mW allowed at 233.2 C",
     "power_vent": "L3: 0.2 mW against 24.8 mW allowed at 133.4 C",
@@ -29602,7 +29602,7 @@
     "why_vent": "fail: operating range upper L3: 133.4 C against 125 C"
    },
    {
-    "line": "MLG1005\u200bS0N6BT\u200b000",
+    "line": "MLG1005S0N6BT000",
     "n": 2,
     "power_still": "L2: 0.0 mW against 100.0 mW allowed at 226.1 C",
     "power_vent": "L2: 0.0 mW against 100.0 mW allowed at 117.9 C",
@@ -29610,7 +29610,7 @@
     "why_vent": "fail: operating range upper L4: 126.5 C against 125 C"
    },
    {
-    "line": "MPZ2012\u200bS101AT\u200b000",
+    "line": "MPZ2012S101AT000",
     "n": 1,
     "power_still": "FB11: 30.4 mW against 0.0 mW allowed at 194.6 C",
     "power_vent": "FB11: 9.1 mW against 203.1 mW allowed at 95.8 C",
@@ -29620,7 +29620,7 @@
   ],
   "bom_misc_a": [
    {
-    "line": "15dB COUPLER",
+    "line": "15dB COUPLER x1",
     "family": "coupler (copper)",
     "n": 1,
     "range": "none on file",
@@ -29634,7 +29634,7 @@
     "verdict": "flagged / flagged"
    },
    {
-    "line": "2.54-\u200b2*8PPin",
+    "line": "2.54-\u200b2*8PPin x1",
     "family": "connector",
     "n": 1,
     "range": "none on file",
@@ -29648,7 +29648,7 @@
     "verdict": "flagged / flagged"
    },
    {
-    "line": "5400BL\u200b15B0050001E",
+    "line": "5400BL15B0050001E x3",
     "family": "balun",
     "n": 3,
     "range": "-40 to 85",
@@ -29662,7 +29662,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "B3U-1000P",
+    "line": "B3U-1000P x2",
     "family": "switch",
     "n": 2,
     "range": "-25 to 70",
@@ -29676,7 +29676,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "CONSMA\u200b003.062",
+    "line": "CONSMA003.062 x3",
     "family": "connector",
     "n": 3,
     "range": "-65 to 165",
@@ -29708,7 +29708,7 @@
     "why_vent": "flagged: the sheet states no operating temperature: nothing to test"
    },
    {
-    "line": "5400BL\u200b15B0050001E",
+    "line": "5400BL15B0050001E",
     "n": 3,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -29724,7 +29724,7 @@
     "why_vent": "fail: operating range upper SW1: 108.2 C against 70 C"
    },
    {
-    "line": "CONSMA\u200b003.062",
+    "line": "CONSMA003.062",
     "n": 3,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -29734,7 +29734,7 @@
   ],
   "bom_misc_b": [
    {
-    "line": "DM3BT-\u200bDSF-\u200bPEJS",
+    "line": "DM3BT-\u200bDSF-\u200bPEJS x1",
     "family": "connector",
     "n": 1,
     "range": "-25 to 85",
@@ -29748,7 +29748,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "PAT1220-\u200bC-6DB-\u200bT5",
+    "line": "PAT1220-\u200bC-6DB-\u200bT5 x1",
     "family": "attenuator",
     "n": 1,
     "range": "-55 to 125",
@@ -29762,7 +29762,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "PJ-102AH",
+    "line": "PJ-102AH x1",
     "family": "connector",
     "n": 1,
     "range": "-25 to 85",
@@ -29776,7 +29776,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "USB4105-\u200bGF-A",
+    "line": "USB4105-\u200bGF-A x1",
     "family": "connector",
     "n": 1,
     "range": "-40 to 85",
@@ -29790,7 +29790,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "YAT-3A+",
+    "line": "YAT-3A+ x1",
     "family": "attenuator",
     "n": 1,
     "range": "-40 to 85",
@@ -29848,7 +29848,7 @@
   ],
   "bom_ics_a": [
    {
-    "line": "LTC2292\u200bIUP#\u200bPBF",
+    "line": "LTC2292IUP#\u200bPBF x1",
     "family": "ADC",
     "n": 1,
     "range": "-40 to 85",
@@ -29862,7 +29862,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "93LC46\u200bBT-I/\u200bOT",
+    "line": "93LC46BT-\u200bI/OT x1",
     "family": "EEPROM",
     "n": 1,
     "range": "-40 to 85",
@@ -29876,7 +29876,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "XC7A100\u200bT-1FTG\u200b256I",
+    "line": "XC7A100T-\u200b1FTG256I x1",
     "family": "FPGA",
     "n": 1,
     "range": "-40 to 100 Tj",
@@ -29890,7 +29890,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "LD39200\u200bDPUR",
+    "line": "LD39200DPUR x3",
     "family": "LDO",
     "n": 3,
     "range": "-40 to 125 Tj",
@@ -29904,7 +29904,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "LD39200\u200bPU33R",
+    "line": "LD39200PU33R x1",
     "family": "LDO",
     "n": 1,
     "range": "-40 to 125 Tj",
@@ -29920,7 +29920,7 @@
   ],
   "bom_ics_a_why": [
    {
-    "line": "LTC2292\u200bIUP#\u200bPBF",
+    "line": "LTC2292IUP#\u200bPBF",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -29928,7 +29928,7 @@
     "why_vent": "fail: operating range upper U8: 113.9 C against 85 C"
    },
    {
-    "line": "93LC46\u200bBT-I/\u200bOT",
+    "line": "93LC46BT-\u200bI/OT",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -29936,7 +29936,7 @@
     "why_vent": "fail: operating range upper U32: 95.7 C against 85 C"
    },
    {
-    "line": "XC7A100\u200bT-1FTG\u200b256I",
+    "line": "XC7A100T-\u200b1FTG256I",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -29944,7 +29944,7 @@
     "why_vent": "fail: industrial (I) junction range upper U30: 111.9 C against 100 C; commercial (C) junction range upper U30: 111.9 C against 85 C"
    },
    {
-    "line": "LD39200\u200bDPUR",
+    "line": "LD39200DPUR",
     "n": 3,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -29952,7 +29952,7 @@
     "why_vent": "pass"
    },
    {
-    "line": "LD39200\u200bPU33R",
+    "line": "LD39200PU33R",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -29962,7 +29962,7 @@
   ],
   "bom_ics_b": [
    {
-    "line": "LP5907\u200bMFX-\u200b3.0/\u200bNOPB",
+    "line": "LP5907MFX-\u200b3.0/\u200bNOPB x2",
     "family": "LDO",
     "n": 2,
     "range": "-40 to 125 Tj",
@@ -29976,7 +29976,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "TPS7A4901\u200bDGNR",
+    "line": "TPS7A4901DGNR x1",
     "family": "LDO",
     "n": 1,
     "range": "-40 to 125 Tj",
@@ -29990,7 +29990,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "SKY65404-\u200b31",
+    "line": "SKY65404-\u200b31 x2",
     "family": "LNA",
     "n": 2,
     "range": "-40 to 85",
@@ -30004,7 +30004,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "TRF37A\u200b73IDSGR",
+    "line": "TRF37A73IDSGR x2",
     "family": "RF gain block",
     "n": 2,
     "range": "-40 to 125 Tj",
@@ -30018,7 +30018,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "FT2232\u200bHL-REEL",
+    "line": "FT2232HL-\u200bREEL x1",
     "family": "USB bridge",
     "n": 1,
     "range": "-40 to 85",
@@ -30034,7 +30034,7 @@
   ],
   "bom_ics_b_why": [
    {
-    "line": "LP5907\u200bMFX-\u200b3.0/\u200bNOPB",
+    "line": "LP5907MFX-\u200b3.0/\u200bNOPB",
     "n": 2,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30042,7 +30042,7 @@
     "why_vent": "fail: recommended junction range upper U20: 128.4 C against 125 C; recommended ambient range upper U20: 122.3 C against 85 C"
    },
    {
-    "line": "TPS7A4901\u200bDGNR",
+    "line": "TPS7A4901DGNR",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30058,7 +30058,7 @@
     "why_vent": "fail: operating range upper U16: 128.4 C against 85 C"
    },
    {
-    "line": "TRF37A\u200b73IDSGR",
+    "line": "TRF37A73IDSGR",
     "n": 2,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30066,7 +30066,7 @@
     "why_vent": "fail: recommended junction range upper U13: 134.9 C against 125 C; ordering range upper U13: 131.7 C against 85 C"
    },
    {
-    "line": "FT2232\u200bHL-REEL",
+    "line": "FT2232HL-\u200bREEL",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30076,7 +30076,7 @@
   ],
   "bom_ics_c": [
    {
-    "line": "HMC431LP4E",
+    "line": "HMC431LP4E x1",
     "family": "VCO",
     "n": 1,
     "range": "-40 to 85",
@@ -30090,7 +30090,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "LMR51420\u200bYFDDCR",
+    "line": "LMR51420YFDDCR x3",
     "family": "buck regulator",
     "n": 3,
     "range": "-40 to 150 Tj",
@@ -30104,7 +30104,7 @@
     "verdict": "fail / pass"
    },
    {
-    "line": "PL133-\u200b37TI-\u200bR",
+    "line": "PL133-\u200b37TI-\u200bR x1",
     "family": "clock buffer",
     "n": 1,
     "range": "-40 to 85",
@@ -30118,7 +30118,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "ABM10-\u200b167-\u200b12.000\u200bMHZ-\u200bT3",
+    "line": "ABM10-\u200b167-\u200b12.000MHZ-\u200bT3 x1",
     "family": "crystal",
     "n": 1,
     "range": "-10 to 60",
@@ -30132,7 +30132,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "W25Q128\u200bJVPIQ",
+    "line": "W25Q128JVPIQ x1",
     "family": "flash",
     "n": 1,
     "range": "-40 to 85",
@@ -30156,7 +30156,7 @@
     "why_vent": "fail: operating range upper U10: 130.8 C against 85 C"
    },
    {
-    "line": "LMR51420\u200bYFDDCR",
+    "line": "LMR51420YFDDCR",
     "n": 3,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30172,7 +30172,7 @@
     "why_vent": "fail: operating range upper U6: 111.2 C against 85 C"
    },
    {
-    "line": "ABM10-\u200b167-\u200b12.000\u200bMHZ-\u200bT3",
+    "line": "ABM10-\u200b167-\u200b12.000MHZ-\u200bT3",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30180,7 +30180,7 @@
     "why_vent": "fail: standard operating range (the option -167 is not decoded) upper Y1: 94.8 C against 60 C"
    },
    {
-    "line": "W25Q128\u200bJVPIQ",
+    "line": "W25Q128JVPIQ",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30190,7 +30190,7 @@
   ],
   "bom_ics_d": [
    {
-    "line": "ADL5802\u200bACPZ-\u200bR7",
+    "line": "ADL5802ACPZ-\u200bR7 x1",
     "family": "mixer",
     "n": 1,
     "range": "-40 to 85",
@@ -30204,7 +30204,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "LT6232\u200bCGN#\u200bPBF",
+    "line": "LT6232CGN#\u200bPBF x1",
     "family": "op amp",
     "n": 1,
     "range": "0 to 70",
@@ -30218,7 +30218,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "TLV172\u200bIDCKT",
+    "line": "TLV172IDCKT x1",
     "family": "op amp",
     "n": 1,
     "range": "-40 to 125",
@@ -30232,7 +30232,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "X1G0054210307",
+    "line": "X1G0054210307 x1",
     "family": "oscillator",
     "n": 1,
     "range": "-40 to 85",
@@ -30246,7 +30246,7 @@
     "verdict": "fail / fail"
    },
    {
-    "line": "QPA9501\u200bTR13",
+    "line": "QPA9501TR13 x1",
     "family": "power amplifier",
     "n": 1,
     "range": "-40 to 105",
@@ -30262,7 +30262,7 @@
   ],
   "bom_ics_d_why": [
    {
-    "line": "ADL5802\u200bACPZ-\u200bR7",
+    "line": "ADL5802ACPZ-\u200bR7",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30270,7 +30270,7 @@
     "why_vent": "fail: operating range upper U29: 129.6 C against 85 C"
    },
    {
-    "line": "LT6232\u200bCGN#\u200bPBF",
+    "line": "LT6232CGN#\u200bPBF",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30278,7 +30278,7 @@
     "why_vent": "fail: C-grade specified range upper U45: 114.2 C against 70 C; operating range upper U45: 114.2 C against 85 C"
    },
    {
-    "line": "TLV172\u200bIDCKT",
+    "line": "TLV172IDCKT",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30294,7 +30294,7 @@
     "why_vent": "fail: operating range upper Y2: 108.0 C against 85 C"
    },
    {
-    "line": "QPA9501\u200bTR13",
+    "line": "QPA9501TR13",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30304,7 +30304,7 @@
   ],
   "bom_ics_e": [
    {
-    "line": "TPS3808\u200bG09DBVR",
+    "line": "TPS3808G09DBVR x1",
     "family": "supervisor",
     "n": 1,
     "range": "-40 to 125 Tj",
@@ -30318,7 +30318,7 @@
     "verdict": "flagged / flagged"
    },
    {
-    "line": "TPS3808\u200bG18DBVR",
+    "line": "TPS3808G18DBVR x1",
     "family": "supervisor",
     "n": 1,
     "range": "-40 to 125 Tj",
@@ -30332,7 +30332,7 @@
     "verdict": "flagged / flagged"
    },
    {
-    "line": "ADF4158\u200bCCPZ-\u200bRL7",
+    "line": "ADF4158CCPZ-\u200bRL7 x1",
     "family": "synthesizer",
     "n": 1,
     "range": "-40 to 125",
@@ -30348,7 +30348,7 @@
   ],
   "bom_ics_e_why": [
    {
-    "line": "TPS3808\u200bG09DBVR",
+    "line": "TPS3808G09DBVR",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30356,7 +30356,7 @@
     "why_vent": "flagged: U50 not on the board file, tested at the hottest placed part, a bound"
    },
    {
-    "line": "TPS3808\u200bG18DBVR",
+    "line": "TPS3808G18DBVR",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",
@@ -30364,7 +30364,7 @@
     "why_vent": "flagged: U51 not on the board file, tested at the hottest placed part, a bound"
    },
    {
-    "line": "ADF4158\u200bCCPZ-\u200bRL7",
+    "line": "ADF4158CCPZ-\u200bRL7",
     "n": 1,
     "power_still": "no power or current rating on the sheet",
     "power_vent": "no power or current rating on the sheet",

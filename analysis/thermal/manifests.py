@@ -153,7 +153,7 @@ AMB_COLS = [("ref", "Part"), ("ambient", "Ambient"), ("still_typ", "Still air, t
             ("still_max", "Still air, worst case, emissivity 0, Tj or local, C"), ("vent_typ", "Vented, typical, emissivity 0, Tj or local, C"),
             ("vent_max", "Vented, worst case, emissivity 0, Tj or local, C"), ("local_still_typ", "Local temperature under the part, still air, typical, C"),
             ("local_vent_typ", "Local temperature under the part, vented, typical, C")]
-BOM_COLS = [("line", "BOM line"), ("family", "Family"), ("n", "Parts"), ("range", "Rated range, C"), ("still", "Still, typ / max, C"),
+BOM_COLS = [("line", "BOM line, parts"), ("family", "Family"), ("range", "Rated range, C"), ("still", "Still, typ / max, C"),
             ("vent", "Vented, typ / max, C"), ("vent_eps1", "Vented eps 1, typ / max"), ("m_still", "Margin still, K"),
             ("m_vent", "Margin vented, K"), ("hot", "Hottest (still max)"),
             ("cold", "Cold: still / vented"), ("verdict", "Verdict, S / V")]
@@ -260,7 +260,7 @@ def cards(w: dict, rows: dict) -> str:
                                                         "local temperature of each part's sheet limit, C)", **_table("ambient_key_parts", KEY_COLS)},
                    "visual2": {"type": "table", "title": "BOM lines outside their rated range at every ambient (of the rated lines), still air and vented, "
                                                          "typical and worst-case dissipation, emissivity 0 and the eps 1 bracket", **_table("ambient_line_counts", COUNT_COLS),
-                                "note": "Counts of the rated lines whose hottest instance is above the sheet's range (at -40 C: whose coldest instance is below it); typ and max "
+                                "note": "Counts of the rated lines failing any test of their sheet at that ambient (the hottest instance above the upper limit, the coldest below the lower limit, or a power or current derating); typ and max "
                                         "are the typical and worst-case dissipation of power.yaml; emissivity 0 unless the column says eps 1."},
                    "result": {"table": _table("ambient_hold", HOLD_COLS),
                               "note": "Pairs are typ / max dissipation, emissivity 0 (convection only), the ambients REQ-05 and its goal. The third table gives, for the "
@@ -309,7 +309,8 @@ def cards(w: dict, rows: dict) -> str:
         f"required 70 C ambient (emissivity 0), against 10 in open still air and 20 vented; at the 85 C goal {{data: {D}.tj_u30.h_need_85_typ:.1f}} and "
         f"{{data: {D}.tj_u30.h_need_85_max:.1f}} (T8). It holds 100 C at typical dissipation up to {{data: {D}.tj_u30.hold_amb_still_typ:.1f}} C ambient in still air "
         f"and {{data: {D}.tj_u30.hold_amb_vented_typ:.1f}} C vented. Supporting, junction at 70 C ambient, typical / worst case: still air "
-        f"{{data: {D}.tj_u30.val_still_typ_req_max:.1f}} / {{data: {D}.tj_u30.val_still_max_req_max:.1f}} C.",
+        f"{{data: {D}.tj_u30.val_still_typ_req_max:.1f}} / {{data: {D}.tj_u30.val_still_max_req_max:.1f}} C, vented "
+        f"{{data: {D}.tj_u30.val_vented_typ_req_max:.1f}} / {{data: {D}.tj_u30.val_vented_max_req_max:.1f}} C.",
         f"Power amplifier U14 needs {{data: {D}.tj_u14.h_need_typ:.1f}} W/m2K per face at typical and {{data: {D}.tj_u14.h_need_max:.1f}} at worst-case dissipation to hold "
         f"170 C at 70 C ambient; at the 85 C goal {{data: {D}.tj_u14.h_need_85_typ:.1f}} and {{data: {D}.tj_u14.h_need_85_max:.1f}}: only a heat path to the housing gives that "
         "(T9). The junction temperatures of both parts are above every rating on the board in still air, so they are bounds, not predictions.",

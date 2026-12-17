@@ -92,9 +92,8 @@ def slug(s: str) -> str:
 
 
 def breakable(text: str, n: int = 6) -> str:
-    """A long part number with a zero-width space at sensible points only, so a narrow column can wrap it without cutting a
-    token in two: after a separator (- / # _, once the piece is 4 characters) and between a run of digits and a run of letters once the piece is `n` characters
-    long. A short part number is left whole."""
+    """A long part number with a zero-width space after a separator only (- / # _, once the piece is 4 characters), so a narrow
+    column wraps it at a separator and never inside a token. A part number with no separator, or a short one, is left whole."""
     if not text or len(text) <= 10:
         return text
     out, piece = [], ""
@@ -103,8 +102,7 @@ def breakable(text: str, n: int = 6) -> str:
         nxt = text[i + 1] if i + 1 < len(text) else ""
         if not nxt:
             break
-        if (ch in "-/#_" and len(piece) >= 4) or (len(piece) >= n and ch.isdigit() != nxt.isdigit() and ch.isalnum() and nxt.isalnum()
-                                                  and len(text) - i - 1 >= 3):
+        if ch in "-/#_" and len(piece) >= 4:
             out.append(piece)
             piece = ""
     out.append(piece)
@@ -334,7 +332,7 @@ def bom_row(lk: str, row: dict, own_refs: set[str], bound: dict) -> dict:
     wref = out[f"ref_{WORST_CASE[0]}_{WORST_CASE[1]}_{HOT}"]
     tref = out[f"ref_{TYP_CASE[0]}_{TYP_CASE[1]}_{HOT}"]
     unit = "junction" if out["limit_basis"] == "junction" else "local temperature"
-    where = lambda ref: f"hottest instance {ref}" if ref else "no instance on the board file: the hottest placed part's temperature as a bound"
+    where = lambda ref: f"hottest instance {ref}" if ref and ref not in out["unplaced_refs"] else "no instance on the board file: the hottest placed part's temperature as a bound"
     lim = ("no temperature range on file" if out["limit_c"] is None
            else f"against {out['limit_c']:g} C ({out['limit_name']})")
     mg = lambda m: "" if m is None else f", margin {m:.1f} K"
@@ -426,7 +424,7 @@ def _amb_table(row: dict) -> list[dict]:
 
 
 def _bom_table_row(row: dict) -> dict:
-    return {"line": breakable(row["mpn"] or row["values"][0]), "family": row["family"], "n": row["n"],
+    return {"line": breakable(row["mpn"] or row["values"][0]) + f" x{row['n']}", "family": row["family"], "n": row["n"],
             "range": "none on file" if row["limit_c"] is None else (f"{row['limit_lo_c']:g} to {row['limit_c']:g}" + (" Tj" if row["limit_basis"] == "junction" else "")),
             "still": _pair(row["val_still_typ_req_max"], row["val_still_max_req_max"]),
             "vent": _pair(row["val_vented_typ_req_max"], row["val_vented_max_req_max"]),

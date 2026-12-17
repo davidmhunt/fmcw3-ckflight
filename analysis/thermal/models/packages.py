@@ -117,7 +117,7 @@ c("xc7a100t_ftg256_theta_ja_eff250_c_per_w", 14.1, UG475, 310, "Table 5-1 FT/FTG
 c("xc7a100t_tj_max_i_c", 100.0, DS181, 3, "Junction temperature operating range for industrial (I) temperature devices -40 to 100 C", symbol="industrial")
 c("xc7a100t_tj_max_c_grade_c", 85.0, DS181, 3, "Junction temperature operating range for commercial (C) temperature devices 0 to 85 C", symbol="commercial")
 # ---- 93lc46b U32 ---------------------------------------------------------------------------------------------------
-c("93lc46b_ta_max_c", 125.0, MCH93, 3, "Absolute Maximum Ratings: ambient temperature with power applied -40 to 125 C", symbol="Ambient temperature")
+c("93lc46b_ta_max_c", 85.0, MCH93, 3, "DC characteristics: industrial (I) TA -40 to +85 C, the operating range of the 93LC46BT-I/OT as bought (the absolute-maximum ambient with power applied is 125 C, same page)", symbol="Industrial")
 # ---- ft2232h U33 (FT2232HL LQFP-64) -------------------------------------------------------------------------------
 c("ft2232hl_theta_ja_c_per_w", 37.66, FTDI, 49, "5.4 Thermal Characteristics: theta JA (FT2232HL) 37.66 C/W", symbol="FT2232HL")
 c("ft2232hl_theta_jc_c_per_w", 8.39, FTDI, 49, "5.4 Thermal Characteristics: theta JC (FT2232HL) 8.39 C/W", symbol="FT2232HL")

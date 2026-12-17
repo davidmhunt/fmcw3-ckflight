@@ -55,20 +55,20 @@ def structure(w: dict) -> pathlib.Path:
     inp = w["inp"]
     from analysis.thermal.models import plate as PLm
     cells = PLm.footprint_cells(plate, geom.pads, inp["parts"])
-    fig, grid = plt.subplots(2, 2, figsize=(13, 8.4), dpi=DPI)
+    fig, grid = plt.subplots(2, 2, figsize=(10.0, 7.6), dpi=DPI)
     axes = [grid[0][0], grid[0][1], grid[1][0]]
     note = grid[1][1]
     ext = _extent(plate)
     g = np.where(plate.mask, plate.conductance(), np.nan)
     im = axes[0].imshow(g, extent=ext, cmap="viridis", interpolation="nearest")
-    axes[0].set_title("Copper conductance to the four neighbours, W/K per cell\n(zone fills of the six layers; FR-4 conducts nothing)", fontsize=9, color=NAVY)
+    axes[0].set_title("Copper conductance, W/K per cell\n(six-layer zone fills; FR-4 conducts nothing)", fontsize=11, color=NAVY)
     fig.colorbar(im, ax=axes[0], shrink=0.75)
     for ax, diss, lab in ((axes[1], "typ", "typical"), (axes[2], "max", "worst-case")):
         q, book = PLm.heat_map(plate, inp["parts"], cells, diss)
         qq = np.where(plate.mask & (q > 0), q * 1e3, np.nan)
         im = ax.imshow(qq, extent=ext, cmap="inferno", interpolation="nearest")
-        ax.set_title(f"Heat entering each cell, mW, {lab} dissipation of power.yaml\n"
-                     f"{book['placed_w']:.2f} W under the parts + {book['spread_w']:.2f} W spread (parts not on the board file)", fontsize=9, color=NAVY)
+        ax.set_title(f"Heat entering each cell, mW, {lab}\n"
+                     f"{book['placed_w']:.2f} W under parts + {book['spread_w']:.2f} W spread", fontsize=11, color=NAVY)
         fig.colorbar(im, ax=ax, shrink=0.75)
     for ax in axes:
         _outline(ax, geom)
@@ -78,12 +78,12 @@ def structure(w: dict) -> pathlib.Path:
         ax.set_xlabel("x, mm")
     axes[0].set_ylabel("y, mm")
     note.axis("off")
-    note.text(0.0, 0.95, "How to read the plate\n\n"
-              "- each 0.5 mm cell conducts to its four neighbours through\n  the copper of the six layers (top left); FR-4 conducts nothing\n"
-              "- the heat of a part enters under its pads (top right: typical,\n  bottom left: worst case), as power.yaml publishes it\n"
-              "- both faces lose heat by convection at h per face: still air\n  10 W/m2K, vented 20 W/m2K; edges and cables lose nothing\n"
-              "- emissivity 0 (convection only) is the headline, emissivity 1\n  the bracket", fontsize=10.5, va="top", color=NAVY)
-    fig.suptitle("The plate as simulated: board outline on a 0.5 mm grid, both faces cooled by film coefficient h per face", fontsize=10, color=NAVY)
+    note.text(0.0, 0.97, "How to read the plate\n\n"
+              "- each 0.5 mm cell conducts to its four\n  neighbours through the copper of the six\n  layers (top left); FR-4 conducts nothing\n"
+              "- the heat of a part enters under its pads\n  (top right: typical, bottom left: worst case)\n"
+              "- both faces lose heat by convection at h\n  per face: still air 10, vented 20 W/m2K;\n  edges and cables lose nothing\n"
+              "- emissivity 0 (convection only) is the\n  headline, emissivity 1 the bracket", fontsize=12, va="top", color=NAVY)
+    fig.suptitle("The plate as simulated: 0.5 mm grid, film coefficient h on both faces", fontsize=13, color=NAVY)
     fig.tight_layout()
     p = OUT / "thm_structure.png"
     fig.savefig(p)
@@ -113,11 +113,15 @@ def maps(w: dict, card: str, title: str, marks: list[tuple[str, float, float, st
         tot = next(x["q_in_w"] for x in res["cases"] if x["key"] == V.key(c, d))
         ax.set_title(f"{'Still air' if c == 'still' else 'Vented'}, {'typical' if d == 'typ' else 'worst case'}\n"
                      f"{h:g} W/m2K per face, {tot:.2f} W", fontsize=11.5, color=NAVY)
+        placed: list[tuple[float, float]] = []
         for ref, x, y, col in marks:
+            near = sum(1 for (px, py) in placed if abs(px - x) < 9 and abs(py - y) < 6)
+            off = ((3, 3), (3, -13), (-24, 3), (-24, -13), (3, 17))[min(near, 4)]
             ax.plot([x], [y], "o", mfc="none" if not label else col, mec="white" if label else col, ms=6 if label else 3.5, mew=0.9, zorder=6)
             if label:
-                ax.annotate(ref, (x, y), xytext=(3, 3), textcoords="offset points", fontsize=9.5, color="white",
+                ax.annotate(ref, (x, y), xytext=off, textcoords="offset points", fontsize=9.5, color="white",
                             bbox=dict(boxstyle="round,pad=0.1", fc="black", ec="none", alpha=0.6), zorder=7)
+            placed.append((x, y))
         ax.set_xlim(ext[0] - 1, ext[1] + 1)
         ax.set_ylim(ext[2] + 1, ext[3] - 1)
         ax.set_aspect("equal")
@@ -139,8 +143,8 @@ def bars(card: str, title: str, items: list[dict], note: str) -> pathlib.Path:
     """Horizontal grouped bars per item: the four headline cases, a tick at the limit. The axis starts below the lowest limit so
     a limit at or under the 70 C ambient is drawn inside the axes, not on its spine."""
     n = len(items)
-    fig_h = max(3.6, 0.6 * n + 2.1)
-    fig, ax = plt.subplots(figsize=(11.5, fig_h), dpi=DPI)
+    fig_h = max(3.9, 0.6 * n + 3.1)
+    fig, ax = plt.subplots(figsize=(10.0, fig_h), dpi=DPI)
     h = 0.2
     y0 = np.arange(n)
     lo = 70.0
@@ -157,15 +161,15 @@ def bars(card: str, title: str, items: list[dict], note: str) -> pathlib.Path:
     x_lo = min([lo] + lims) - 12.0
     ax.set_xlim(left=x_lo)
     ax.set_yticks(y0)
-    ax.set_yticklabels([it["label"] for it in items], fontsize=10)
-    ax.tick_params(axis="x", labelsize=10)
+    ax.set_yticklabels([it["label"] for it in items], fontsize=11.5)
+    ax.tick_params(axis="x", labelsize=11.5)
     ax.invert_yaxis()
-    ax.set_xlabel(f"temperature, C, at 70 C ambient, emissivity 0 ({note}); bars start at the 70 C ambient", fontsize=10)
-    ax.set_title(title, fontsize=11, color=NAVY, loc="left")
+    ax.set_xlabel(f"temperature, C, at 70 C ambient, emissivity 0\n({note});\nbars start at the 70 C ambient", fontsize=11)
+    ax.set_title(title, fontsize=11.5, color=NAVY, loc="left", wrap=True)
     handles, labels = ax.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=5, fontsize=10, frameon=False)   # below the axis label, never over it
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=11, frameon=False)   # below the axis label, never over it
     ax.grid(axis="x", alpha=0.3)
-    fig.tight_layout(rect=(0, 0.55 / fig_h, 1, 1))
+    fig.tight_layout(rect=(0, 1.1 / fig_h, 1, 1))
     p = OUT / f"{card}_bars.png"
     fig.savefig(p)
     plt.close(fig)
@@ -197,7 +201,7 @@ def draw_all(w: dict, rows: dict) -> int:
             items.append({"label": f"{row['mpn'] or row['values'][0]}  x{row['n']}", "limit": row["limit_c"],
                           "vals": {f"{c}_{d}": row[f"val_{c}_{d}_req_max"] for c in V.COOLING for d in V.DISS}})
         maps(w, cid, title, marks, False, valid_c)
-        bars(cid, f"{title}: hottest instance of each BOM line at 70 C ambient against the sheet's upper limit", items,
+        bars(cid, f"{title}: hottest instance of each BOM line against the sheet's upper limit", items,
              "hottest instance, junction for junction-rated lines")
         n += 2
     return n

@@ -848,8 +848,9 @@ cards:
       label: Still, typ, eps 1
     - key: vented_typ_eps1
       label: Vented, typ, eps 1
-    note: 'Counts of the rated lines whose hottest instance is above the sheet''s range (at -40 C: whose coldest instance is below it); typ and
-      max are the typical and worst-case dissipation of power.yaml; emissivity 0 unless the column says eps 1.'
+    note: Counts of the rated lines failing any test of their sheet at that ambient (the hottest instance above the upper limit, the coldest below
+      the lower limit, or a power or current derating); typ and max are the typical and worst-case dissipation of power.yaml; emissivity 0 unless
+      the column says eps 1.
   result:
     table:
       data: sim/survey.json#tables.ambient_hold
@@ -924,11 +925,9 @@ cards:
       data: sim/survey.json#tables.bom_caps_a
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1020,11 +1019,9 @@ cards:
       data: sim/survey.json#tables.bom_caps_b
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1116,11 +1113,9 @@ cards:
       data: sim/survey.json#tables.bom_caps_c
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1212,11 +1207,9 @@ cards:
       data: sim/survey.json#tables.bom_caps_d
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1304,11 +1297,9 @@ cards:
       data: sim/survey.json#tables.bom_caps_e
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1392,11 +1383,9 @@ cards:
       data: sim/survey.json#tables.bom_res_a
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1480,11 +1469,9 @@ cards:
       data: sim/survey.json#tables.bom_res_b
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1577,11 +1564,9 @@ cards:
       data: sim/survey.json#tables.bom_res_c
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1674,11 +1659,9 @@ cards:
       data: sim/survey.json#tables.bom_res_d
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1761,11 +1744,9 @@ cards:
       data: sim/survey.json#tables.bom_res_e
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1858,11 +1839,9 @@ cards:
       data: sim/survey.json#tables.bom_mag_a
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -1950,11 +1929,9 @@ cards:
       data: sim/survey.json#tables.bom_mag_b
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -2044,11 +2021,9 @@ cards:
       data: sim/survey.json#tables.bom_misc_a
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -2152,11 +2127,9 @@ cards:
       data: sim/survey.json#tables.bom_misc_b
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -2249,11 +2222,9 @@ cards:
       data: sim/survey.json#tables.bom_ics_a
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -2358,11 +2329,9 @@ cards:
       data: sim/survey.json#tables.bom_ics_b
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -2467,11 +2436,9 @@ cards:
       data: sim/survey.json#tables.bom_ics_c
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -2576,11 +2543,9 @@ cards:
       data: sim/survey.json#tables.bom_ics_d
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -2673,11 +2638,9 @@ cards:
       data: sim/survey.json#tables.bom_ics_e
       columns:
       - key: line
-        label: BOM line
+        label: BOM line, parts
       - key: family
         label: Family
-      - key: n
-        label: Parts
       - key: range
         label: Rated range, C
       - key: still
@@ -2756,7 +2719,8 @@ conclusions:
   goal {data: sim/survey.json#rows.tj_u30.h_need_85_typ:.1f} and {data: sim/survey.json#rows.tj_u30.h_need_85_max:.1f} (T8). It holds 100 C at
   typical dissipation up to {data: sim/survey.json#rows.tj_u30.hold_amb_still_typ:.1f} C ambient in still air and {data: sim/survey.json#rows.tj_u30.hold_amb_vented_typ:.1f}
   C vented. Supporting, junction at 70 C ambient, typical / worst case: still air {data: sim/survey.json#rows.tj_u30.val_still_typ_req_max:.1f}
-  / {data: sim/survey.json#rows.tj_u30.val_still_max_req_max:.1f} C.'
+  / {data: sim/survey.json#rows.tj_u30.val_still_max_req_max:.1f} C, vented {data: sim/survey.json#rows.tj_u30.val_vented_typ_req_max:.1f} / {data:
+  sim/survey.json#rows.tj_u30.val_vented_max_req_max:.1f} C.'
 - 'Power amplifier U14 needs {data: sim/survey.json#rows.tj_u14.h_need_typ:.1f} W/m2K per face at typical and {data: sim/survey.json#rows.tj_u14.h_need_max:.1f}
   at worst-case dissipation to hold 170 C at 70 C ambient; at the 85 C goal {data: sim/survey.json#rows.tj_u14.h_need_85_typ:.1f} and {data: sim/survey.json#rows.tj_u14.h_need_85_max:.1f}:
   only a heat path to the housing gives that (T9). The junction temperatures of both parts are above every rating on the board in still air, so

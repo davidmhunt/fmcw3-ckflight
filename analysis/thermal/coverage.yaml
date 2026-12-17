@@ -773,7 +773,7 @@ rows:
       data: sim/survey.json#rows.tj_u32.corner
   limit:
     type: max
-    value: 125.0
+    value: 85.0
     sheet: microchip-93lc46b-datasheet
     page: 3
     role: limit
@@ -783,8 +783,8 @@ rows:
   digits: 1
   finding: T10
   out_of_range: 'the still-air worst case, 193.4 C, is above 165 C, the highest temperature any sheet of this board rates, so it is a bound and
-    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 10.9 at typical and 20.0 at worst-case
-    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: 14.1 and 26.2)'
+    not a prediction; the quantity to use is the cooling needed (W/m2K per face, 70 C ambient, emissivity 0): 30.3 at typical and 59.7 at worst-case
+    dissipation, against 10 in open still air and 20 vented (at the 85 C goal: none (air cannot) and none (air cannot))'
   note: 'no thermal resistance in the sheet: junction temperature cannot be computed (Step 4 flags it) no junction limit in the sheet: the ambient
     or operating range is the limit (Step 5)'
 - id: tj_u40
@@ -1880,9 +1880,10 @@ rows:
   out_of_range: the hottest instance's still-air worst case, 286.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
     it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'no sheet of its own on file: the Uniroyal series sheet (manifest dk-0402wgf1001tce, the document behind every other 0402WGF line) covers
-    it by its part-number code (p2: 0402, WG 1/16 W, F 1 %); the row is flagged for the missing individual sheet and rated by the series R306
-    not on the board file (netlist part with no footprint): rated at the hottest local temperature of any placed part, a bound, until it is placed
-    1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
+    it by its part-number code (p2: 0402, WG 1/16 W, F 1 %); the part is not on the board file (T11), so the row is flagged and rated at the hottest
+    placed part''s temperature as a bound R306 not on the board file (netlist part with no footprint): rated at the hottest local temperature
+    of any placed part, a bound, until it is placed 1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature
+    range still tested)'
 - id: bom_0402wgf169jtce
   answers:
   - THM-01
@@ -2043,9 +2044,10 @@ rows:
   out_of_range: the hottest instance's still-air worst case, 286.4 C, is above 165 C, the highest temperature any sheet of this board rates, so
     it is a bound and not a prediction; what holds is the cooling that the heat-making parts need (the junction cards and the other-ambients card)
   note: 'no sheet of its own on file: the Uniroyal series sheet (manifest dk-0402wgf1001tce, the document behind every other 0402WGF line) covers
-    it by its part-number code (p2: 0402, WG 1/16 W, F 1 %); the row is flagged for the missing individual sheet and rated by the series R307
-    not on the board file (netlist part with no footprint): rated at the hottest local temperature of any placed part, a bound, until it is placed
-    1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature range still tested)'
+    it by its part-number code (p2: 0402, WG 1/16 W, F 1 %); the part is not on the board file (T11), so the row is flagged and rated at the hottest
+    placed part''s temperature as a bound R307 not on the board file (netlist part with no footprint): rated at the hottest local temperature
+    of any placed part, a bound, until it is placed 1 of 1 instances have no dissipation row in power.yaml: their power test is not assessed (temperature
+    range still tested)'
 - id: bom_0402wgf2201tce
   answers:
   - THM-01

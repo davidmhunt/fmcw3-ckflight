@@ -210,4 +210,4 @@ FB4_NOTE = ("FB4's MPN is BLM18KG221SN1D (value field BLM18PG181SN1D). Its own r
             "already on file (manifest murata-blm18pg181sn1d-datasheet, p2): the gap is closed by that sheet, not a new file. power.yaml's "
             "dissipation for FB4 was computed at the PG181 DCR (90 / 180 mohm), so the current it implies is inverted with that DCR")
 R306_NOTE = ("no sheet of its own on file: the Uniroyal series sheet (manifest dk-0402wgf1001tce, the document behind every other 0402WGF line) "
-             "covers it by its part-number code (p2: 0402, WG 1/16 W, F 1 %); the row is flagged for the missing individual sheet and rated by the series")
+             "covers it by its part-number code (p2: 0402, WG 1/16 W, F 1 %); the part is not on the board file (T11), so the row is flagged and rated at the hottest placed part's temperature as a bound")

@@ -170,6 +170,12 @@ def test_t2_t3_t4_t7_local_temperatures_are_the_rows_numbers():
     assert "adi-ltc2293-2292-2291-datasheet" in text("T7")
 
 
+def s_total(case: str) -> int:
+    b = Q["bom_rating_checks"]["value"]
+    i = b["case_order"].index(case)
+    return sum(1 for v in b["lines"].values() if not v["excluded"] and v["verdict"][i] == "f")
+
+
 def test_t1_family_counts_are_recomputed_from_the_handover_verdict_strings():
     """'N of M <family> lines' in T1, still air and vented (70 C, typical, emissivity 0), against the per-line verdict characters."""
     from collections import Counter
@@ -190,6 +196,21 @@ def test_t1_family_counts_are_recomputed_from_the_handover_verdict_strings():
         for n, of, fam in named:
             assert fam.strip() in tot, fam
             assert (int(n), int(of)) == (fail[fam.strip()], tot[fam.strip()]), (case, fam, n, of)
+        # every failing family is named, and the named families add up to the failing total of the handover
+        keyword = {"capacitor": "capacitor", "resistor": "resistor", "connector": "connector", "inductor": "inductor", "ferrite bead": "ferrite bead",
+                   "LDO": "LDO", "buck regulator": "buck regulator", "ADC": "ADC", "FPGA": "FPGA", "op amp": "op-amp", "attenuator": "attenuator",
+                   "power amplifier": "PA", "LNA": "LNA", "RF gain block": "RF gain block", "mixer": "mixer", "balun": "balun",
+                   "synthesizer": "synthesizer", "VCO": "VCO", "switch": "switch", "flash": "flash", "EEPROM": "EEPROM", "USB bridge": "USB bridge",
+                   "crystal": "crystal", "oscillator": "oscillator", "clock buffer": "clock buffer", "LED": "LED"}
+        counted = {fam.strip() for _, _, fam in named}
+        if case.startswith("still"):       # the vented sentence says "the same IC lines", so only the still-air list is checked by name
+            total = 0
+            for fam, n_fail in fail.items():
+                if n_fail:
+                    assert fam in counted or (fam in keyword and keyword[fam] in part), (case, fam)
+                    total += n_fail
+            assert total == s_total(case), case
+            assert str(total) in text("T1")
         # the lines of a family that fail all of it are named too, and the flagged families are not counted as failed
         assert fail["supervisor"] == 0 and fail["coupler (copper)"] == 0
     # the emissivity-1 counts of the same sentence
