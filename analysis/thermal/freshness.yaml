@@ -1,0 +1,92 @@
+# Freshness manifest for analysis/thermal/ (PLAN.md Rules 2 & 4).
+# `data:` lists every output this domain writes (its own hand-over thermal.yaml included); `inputs:` every file that feeds the
+# models: the board file (read-only), the shared board reader, board geometry, stackup and corners, power's hand-over (the
+# one cross-domain input, Rule 5), the targets, and the datasheets the models cite.
+data:
+  - sim/survey.json
+  - ../_shared/handover/thermal.yaml
+inputs:
+  - survey.py
+  - views.py
+  - diagrams.py
+  - run.py
+  - publish.py
+  - manifests.py
+  - coverage.yaml
+  - models/*.py
+  - ../_shared/netlist.py
+  - ../_shared/board.py
+  - ../_shared/board_geometry.py
+  - ../_shared/stackup.yaml
+  - ../_shared/corners.yaml
+  - ../_shared/handover/power.yaml
+  - ../../kicad/fmcw3.kicad_pcb
+  - ../../kicad/*.kicad_sch
+  - ../../spec/targets.yaml
+  - ../../tools/targets.py
+  - ../../tools/handover.py
+  - ../../tools/whatif.py
+  - ../../tools/analysis_kit.py
+  - ../../datasheets/manifest.yaml
+  - ../../datasheets/files/abracon/abm10.pdf
+  - ../../datasheets/files/adi/adf4158.pdf
+  - ../../datasheets/files/adi/adl5802.pdf
+  - ../../datasheets/files/adi/hmc431lp4.pdf
+  - ../../datasheets/files/adi/lt6232.pdf
+  - ../../datasheets/files/adi/ltc2292.pdf
+  - ../../datasheets/files/adi/ltc2293-2292-2291.pdf
+  - ../../datasheets/files/amd/ds181-artix7.pdf
+  - ../../datasheets/files/amd/ug475-pkg-pinout.pdf
+  - ../../datasheets/files/coilank/aps1040m330a.pdf
+  - ../../datasheets/files/cui/pj-102ah.pdf
+  - ../../datasheets/files/digikey/0402cg101j500nt.pdf
+  - ../../datasheets/files/digikey/0402cg150j500nt.pdf
+  - ../../datasheets/files/digikey/0402cg180j500nt.pdf
+  - ../../datasheets/files/digikey/0402cg5r0c500nt.pdf
+  - ../../datasheets/files/digikey/0402wgf1001tce.pdf
+  - ../../datasheets/files/digikey/b3u-1000p.pdf
+  - ../../datasheets/files/digikey/cl05a474kp5nnnc.pdf
+  - ../../datasheets/files/digikey/cl05b103kb5nnnc.pdf
+  - ../../datasheets/files/digikey/cl05b104ko5nnnc.pdf
+  - ../../datasheets/files/digikey/cl05c100jb5nnnc.pdf
+  - ../../datasheets/files/digikey/cl10a105kb8nnnc.pdf
+  - ../../datasheets/files/digikey/cl10a475ko8nnnc.pdf
+  - ../../datasheets/files/digikey/cl10b105ka8nnnc.pdf
+  - ../../datasheets/files/digikey/cl10b225kp8nnnc.pdf
+  - ../../datasheets/files/digikey/cl21a106kaynnne.pdf
+  - ../../datasheets/files/digikey/cl31a476mphnnne.pdf
+  - ../../datasheets/files/digikey/cl32a107mpvnnne.pdf
+  - ../../datasheets/files/digikey/cmi201209u2r2kt.pdf
+  - ../../datasheets/files/digikey/consma003.062.pdf
+  - ../../datasheets/files/digikey/dm3bt-dsf-pejs.pdf
+  - ../../datasheets/files/digikey/gjm1555c1hr50wb01d.pdf
+  - ../../datasheets/files/digikey/grm1555c1h103je01d.pdf
+  - ../../datasheets/files/digikey/grm1555c1h221ja01d.pdf
+  - ../../datasheets/files/digikey/grm1555c1h222ga01d.pdf
+  - ../../datasheets/files/digikey/lqw15an9n9j80d.pdf
+  - ../../datasheets/files/digikey/mlg1005s0n6bt000.pdf
+  - ../../datasheets/files/epson/tg2520smn-x1g0054210307.pdf
+  - ../../datasheets/files/ftdi/ds-ft2232h.pdf
+  - ../../datasheets/files/gct/usb4105-spec.pdf
+  - ../../datasheets/files/johanson/5400bl15b0050001e.pdf
+  - ../../datasheets/files/kento/kt-0603r.pdf
+  - ../../datasheets/files/microchip/93lc46b.pdf
+  - ../../datasheets/files/microchip/pl133-37.pdf
+  - ../../datasheets/files/minicircuits/yat-3a.pdf
+  - ../../datasheets/files/murata/blm18pg181sn1d.pdf
+  - ../../datasheets/files/susumu/pat1220.pdf
+  - ../../datasheets/files/qorvo/qpa9501.pdf
+  - ../../datasheets/files/qorvo/tqp5525.pdf
+  - ../../datasheets/files/skyworks/sky65404-31.pdf
+  - ../../datasheets/files/st/ld39200.pdf
+  - ../../datasheets/files/tdk/mpz2012s101at000.pdf
+  - ../../datasheets/files/ti/lmr51420.pdf
+  - ../../datasheets/files/ti/lp5907.pdf
+  - ../../datasheets/files/ti/tlv172.pdf
+  - ../../datasheets/files/ti/tps3808.pdf
+  - ../../datasheets/files/ti/tps7a49.pdf
+  - ../../datasheets/files/ti/trf37a73.pdf
+  - ../../datasheets/files/winbond/w25q128jv.pdf
+check: uv run python analysis/thermal/run.py --check
+rerun: uv run python analysis/thermal/run.py
+directive: brd-02

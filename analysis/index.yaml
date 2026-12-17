@@ -8,9 +8,12 @@ domains:
   flagged: 69
   placeholder: false
 - name: thermal
-  stage: empty
+  stage: breadth
   directive: brd-02
   handover: analysis/_shared/handover/thermal.yaml
+  rows: 111
+  flagged: 109
+  placeholder: false
 - name: sequencing
   stage: empty
   directive: brd-03

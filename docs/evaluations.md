@@ -41,7 +41,7 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 |---|---|---|---|---|---|---|
 | `power` | brd-01 | 10 | 0 | 0 | 10 | 0 |
 | `layout` | brd-07 | 9 | 0 | 5 | 4 | 0 |
-| `thermal` | brd-02 | 3 | 3 | 0 | 0 | 0 |
+| `thermal` | brd-02 | 3 | 0 | 0 | 3 | 0 |
 | `clocks` | brd-08 | 9 | 9 | 0 | 0 | 0 |
 | `digital_io` | brd-09 | 7 | 7 | 0 | 0 | 0 |
 | `rf_chain` | brd-04 | 12 | 12 | 0 | 0 | 0 |
@@ -51,7 +51,7 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 67 | 5 | 14 | 0 |
+| All | | 86 | 64 | 5 | 17 | 0 |
 
 ## power (brd-01)
 
@@ -101,15 +101,15 @@ Board-file checks: RF line impedance and loss, SMA launches, 12 V trace inductan
 Board heat balance, junction temperatures and temperature ratings of every part.
 
 - Directive: brd-02. Requirements: REQ-05.
-- Reads: `power`. Publishes: nothing.
+- Reads: `power`. Publishes: hand-over `analysis/_shared/handover/thermal.yaml`.
 - Report: `reports/cards/thermal/thermal_cards.pdf` (built, not committed).
 - Audit: not audited yet.
 
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
-| THM-01 | Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs | plate model, still air (10 W/m2K, pessimistic) and vented (20 W/m2K, the likely drone case) side by side | calculation | P9 (severity B) | planned |
-| THM-02 | Junction temperature of every heat-making part, FPGA at most 100 C | thermal resistance on local temperature | calculation | T2 (severity B), T7 (severity B) | planned |
-| THM-03 | Temperature rating of every BOM line | rating against local temperature | calculation | T1 (severity B), T3 (severity B), T4 (severity B) | planned |
+| THM-01 | Board heat balance and local temperature per part, 0 to 70 C and the -40 to 85 C goal, and the cooling each limit needs | plate model, still air (10 W/m2K, pessimistic) and vented (20 W/m2K, the likely drone case) side by side | calculation | P9 (severity B) | flagged |
+| THM-02 | Junction temperature of every heat-making part, FPGA at most 100 C | thermal resistance on local temperature | calculation | T2 (severity B), T7 (severity B) | flagged |
+| THM-03 | Temperature rating of every BOM line | rating against local temperature | calculation | T1 (severity B), T3 (severity B), T4 (severity B) | flagged |
 
 ## clocks (brd-08)
 
