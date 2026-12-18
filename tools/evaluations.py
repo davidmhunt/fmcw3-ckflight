@@ -70,6 +70,7 @@ MEETS = {
 NOT_EVALUATED = "not evaluated"
 STATUSES = ("planned", "done", "flagged", "not evaluated")
 AUDIT_KEYS = {"directive", "date", "auditor", "evaluations"}
+AUDIT_OPTIONAL = {"reviews", "gaps"}     # the two-review record of brd-14, checked by tools/audit.py
 AUDIT_RESULTS = ("pass", "fixed", "finding")
 NO_AUDIT = {"system"}       # brd-11 audits the convergence itself
 DAGGER = "†"
@@ -345,8 +346,8 @@ def audit_format_problems(root: Path, dom: str, reg: dict) -> list[str]:
     if not isinstance(a, dict):
         return [f"{w}: a mapping of {sorted(AUDIT_KEYS)}"]
     bad = []
-    if set(a) != AUDIT_KEYS:
-        bad.append(f"{w}: keys are exactly {sorted(AUDIT_KEYS)}, not {sorted(a)}")
+    if set(a) - AUDIT_OPTIONAL != AUDIT_KEYS:
+        bad.append(f"{w}: keys are exactly {sorted(AUDIT_KEYS)} (and optionally {sorted(AUDIT_OPTIONAL)}), not {sorted(a)}")
     want = (reg["domains"].get(dom) or {}).get("directive")
     if a.get("directive") != want:
         bad.append(f"{w}.directive: {a.get('directive')!r}, but {dom} is {want}")

@@ -463,3 +463,46 @@ def test_brd14_started_directives_have_a_commit_for_every_step():
         skip, missing = STEPS.check(ROOT, p.stem)
         violations += [f"{p.stem}: {x}" for x in missing]
     assert violations == [], "directives with a step that has no commit (tools/steps.py --check <id>):\n" + "\n".join(violations)
+
+
+# ---- brd-14 steps 5 and 8: guards on the tests and the audit record of every checked populated domain ----------------
+
+def _checked_domains() -> list[str]:
+    import gates as GATES
+
+    return [d for d in AN.populated_domains() if GATES.checked(d)]
+
+
+def _guard(rule) -> None:
+    import test_guards as TG
+
+    errs = [e for d in _checked_domains() for e in getattr(TG, rule)(d, ROOT)]
+    assert errs == [], f"tools/test_guards.py {rule}:\n" + "\n".join(errs)
+
+
+def test_brd14_every_model_is_imported_by_a_domain_test():
+    _guard("models_unimported")
+
+
+def test_brd14_every_evaluation_has_a_handcheck_test():
+    _guard("missing_handchecks")
+
+
+def test_brd14_handchecks_use_nothing_from_the_domain_models():
+    _guard("handcheck_uses_models")
+
+
+def test_brd14_domain_tests_do_not_assert_on_card_layout_or_finding_wording():
+    _guard("layout_or_wording")
+
+
+def test_brd14_audit_yaml_is_valid_and_present_once_the_directive_is_awaiting_review_or_done():
+    import audit as AUDIT
+
+    errs: list[str] = []
+    for d in _checked_domains():
+        p = ROOT / "docs" / "directives" / f"{AN.DIRECTIVE_MAP[d]}.md"
+        m = re.search(r"^Status:\s*(.+?)\s*$", p.read_text(), re.M) if p.is_file() else None
+        status = m.group(1).lower() if m else ""
+        errs += AUDIT.problems(d, ROOT, require_present=status in ("done", "awaiting review"))
+    assert errs == [], "audit.yaml problems (tools/audit.py --check <domain>):\n" + "\n".join(errs)
