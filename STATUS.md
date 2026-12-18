@@ -56,6 +56,10 @@ No layout work (`Update PCB`, `par-18`) runs before Step 6's first change pass. 
    - **Still needed before `brd-11` (`system`) / Step 5:** link-budget placeholders (TX-to-RX isolation, antenna gain/VSWR, target/range, chirp, spur limit), regulatory position (`spec/regulatory.md`), TX power shortfall (`R16`), final housing & PLL PFD rate, and Step 6 physical/test-point/filter/GPLv3 choices.
 4. **To fetch:** the ST `LD39200` SPICE model ([`docs/user-fetch.md`](docs/user-fetch.md)). Until then the stability of those regulators (`P36`) stays flagged; a bench step would also settle it.
 5. **LTspice installer copy (decide):** ADI replaced the LTspice installer at the same URL on 2026-12-01. `software/manifest.yaml` now pins the new sha256 (`33b68384...`). Another swap will fail the `fmcw3-sim` image build. Decide whether to keep a copy of the installer.
+6. **Simulation image not yet swapped (brd-15):**
+   - `fmcw3-sim:candidate` is the pinned build: Ubuntu snapshot, hashed pip and openEMS build dependencies, and the openEMS commit.
+   - `fmcw3-sim:latest` is still the unpinned 2026-11-20 image, because brd-15 compared only `fmcw3-tools`.
+   - Swapping it needs a sim comparison run, for example the sim-marked tests and one openEMS case on both images. Say if you want that run before the depth goal. Until then, `--sim` runs use the old image.
 
 ## History
 
