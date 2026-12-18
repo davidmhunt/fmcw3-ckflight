@@ -113,9 +113,9 @@ def test_openems_python_build_uses_hashed_build_dependencies():
     assert len(runs) == 1
     ln = runs[0]
     assert "--python" in ln
-    assert "PIP_NO_BUILD_ISOLATION=0 ./update_openEMS.sh" in ln, "openEMS python build without --no-build-isolation"
+    assert "PIP_NO_BUILD_ISOLATION=0 ./update_openEMS.sh" in ln, "the update script builds its python bindings without --no-build-isolation"
     install = ln.index("pip install --no-cache-dir --require-hashes -r /tmp/sim-requirements-openems.txt")
-    assert install < ln.index("update_openEMS.sh"), "build dependencies not installed (hashed) before the openEMS build"
+    assert install < ln.index("update_openEMS.sh"), "build dependencies not installed (hashed) before the update script runs"
     req = (DOCKER / "sim-requirements-openems.txt").read_text()
     names = set(re.findall(r"^([\w.\-]+)==", req, re.M))
     assert {"cython", "setuptools", "setuptools_scm", "numpy", "matplotlib"} <= names
