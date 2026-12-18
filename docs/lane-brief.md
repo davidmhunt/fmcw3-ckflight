@@ -23,6 +23,8 @@ directive's Status or Log, and never add, drop or reword an evaluation.
   test marked `@pytest.mark.handcheck("<EVAL-ID>")` that uses nothing from the domain's `models` (a hand calculation from
   datasheet and netlist values). No test asserts on card layout or on the wording of a finding. About 15 to 30 tests per
   domain is a guide, not a limit.
+  `analysis/<domain>/tests/` has an `__init__.py`, and a test imports its domain as `analysis.<domain>.<module>`, never
+  by a bare name such as `import survey`, so the whole suite runs in one process.
 - **Findings** (`spec/findings.yaml`). A finding carries `sources:`, a list of typed entries, each resolving to something that
   exists: `{netlist: "R12" | "U30.A5" | "<net>"}`, `{datasheet: "<manifest id>", page: N}`,
   `{firmware: "<path under spec/firmware/>", line: N | "N-M"}`, `{model: "analysis/<domain>/models/<file>.py", row: "<row id>"}`.

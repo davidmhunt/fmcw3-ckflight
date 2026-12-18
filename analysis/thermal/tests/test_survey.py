@@ -13,7 +13,7 @@ for p in (ROOT, ROOT / "tools", HERE):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import survey  # noqa: E402
+from analysis.thermal import survey  # noqa: E402
 
 from analysis.thermal import views as V  # noqa: E402
 

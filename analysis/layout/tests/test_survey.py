@@ -13,7 +13,7 @@ for p in (ROOT, ROOT / "tools", HERE):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-import survey  # noqa: E402
+from analysis.layout import survey  # noqa: E402
 
 DATA = json.loads((HERE / "sim" / "survey.json").read_text())
 COV = yaml.safe_load((HERE / "coverage.yaml").read_text())

@@ -506,3 +506,20 @@ def test_brd14_audit_yaml_is_valid_and_present_once_the_directive_is_awaiting_re
         status = m.group(1).lower() if m else ""
         errs += AUDIT.problems(d, ROOT, require_present=status in ("done", "awaiting review"))
     assert errs == [], "audit.yaml problems (tools/audit.py --check <domain>):\n" + "\n".join(errs)
+
+
+def test_brd14_domain_tests_are_packages_and_import_their_domain_by_name():
+    """brd-14 step 5: the whole suite runs in one pytest process, so two domains may hold a test file of the same name.
+    That works only when each `analysis/<domain>/tests/` is a package (`__init__.py`) and a test imports its domain's
+    modules as `analysis.<domain>.<module>`, never by a bare name another domain also has (`import survey`)."""
+    bare = re.compile(r"^(?:import|from)\s+(survey|run|publish|views|diagrams|manifests|models)\b", re.M)
+    bad: list[str] = []
+    for d in sorted((ROOT / "analysis").glob("*/tests")):
+        if not any(d.glob("test_*.py")):
+            continue
+        if not (d / "__init__.py").is_file():
+            bad.append(f"{d.relative_to(ROOT)}: no __init__.py")
+        for f in sorted(d.glob("*.py")):
+            bad += [f"{f.relative_to(ROOT)}: bare `{m.group(0)}`; import analysis.{d.parent.name}.{m.group(1)}"
+                    for m in bare.finditer(f.read_text())]
+    assert bad == [], "domain tests that collide when the whole suite runs:\n" + "\n".join(bad)
