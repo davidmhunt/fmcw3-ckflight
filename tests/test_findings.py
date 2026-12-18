@@ -282,13 +282,19 @@ def _fixture_tree(tmp_path):
     nl_mod = importlib.util.spec_from_file_location("nl", ROOT / "analysis/_shared/netlist.py")
     m = importlib.util.module_from_spec(nl_mod)
     nl_mod.loader.exec_module(m)
-    comps = {r: dict(value="", fp="", mpn="", lcsc="", sheet="/") for r in ("U30", "U1", "R70")}
-    nets = {"/ADF_CE": [("U30", "R3"), ("U1", "13")], "/GND": [("R70", "2")], "PUDC_B": [("U30", "L15"), ("R70", "1")]}
-    return tmp_path, m.Netlist(comps, nets)
+    comps = {r: dict(value="", fp="", mpn="", lcsc="", sheet="/") for r in ("U30", "U1", "R70", "R71", "U8")}
+    nets = {"/ADF_CE": [("U30", "R3"), ("U1", "13")], "/GND": [("R70", "2"), ("R71", "2"), ("U8", "1"), ("U30", "G1"), ("U30", "G2")],
+            "PUDC_B": [("U30", "L15"), ("R70", "1")], "/LED": [("R71", "1")], "3V8": [("U8", "2"), ("U30", "V1")],
+            "/CFG": [("U8", "3"), ("U30", "M1")], "/SIG": [("U8", "4")]}
+    nl = m.Netlist(comps, nets)
+    nl.pininfo = {("U30", "R3"): ("IO_L1P_T0_34", "bidirectional"), ("U30", "L15"): ("IO_L2N_T0_14", "bidirectional"),
+                  ("U30", "G1"): ("GND", "power_in"), ("U30", "G2"): ("GND", "power_in"), ("U30", "V1"): ("VCCINT", "power_in"),
+                  ("U30", "M1"): ("CCLK_0", "input"), ("U8", "2"): ("VIN", "power_in")}
+    return tmp_path, nl
 
 
 GOOD_SRC = [
-    {"netlist": "R70"},
+    {"netlist": "R71"},
     {"datasheet": "adi-adf4158-datasheet", "page": 8},
     {"firmware": "digital_io/top_module.vhd", "line": "390-395"},
     {"model": "analysis/digital_io/models/overstress.py", "row": "dio03_adf_ce_cfg"},
@@ -349,6 +355,55 @@ def test_render_shows_sources_and_as_built_only_when_present():
     base = dict(F[0])
     assert rf.render([base]) == rf.render([{k: v for k, v in base.items() if k not in ("sources", "as_built")}])
     out = rf.render([{**base, "sources": GOOD_SRC, "as_built": AB}])
-    assert "Sources: netlist R70; adi-adf4158-datasheet p.8;" in out and "As built: Drives /ADF_CE low" in out
+    assert "Sources: netlist R71; adi-adf4158-datasheet p.8;" in out and "As built: Drives /ADF_CE low" in out
     assert "Sources:" not in rf.render([base])
     assert rf.optional_problems([{**base, "sources": GOOD_SRC, "as_built": AB}]) == []
+
+
+def test_as_built_is_triggered_by_u30_io_pins_not_by_power_ground_or_configuration_pins(tmp_path):
+    root, nl = _fixture_tree(tmp_path)
+    for name in ("U30.G1", "U30.V1", "U30.M1", "/GND", "3V8", "/CFG"):
+        assert fs.problems({"id": "X1", "sources": [{"netlist": name}]}, root, nl) == [], name
+    for name in ("U30.R3", "U30.L15", "/ADF_CE", "PUDC_B"):
+        assert any("as_built" in e for e in fs.problems({"id": "X1", "sources": [{"netlist": name}]}, root, nl)), name
+
+
+def test_a_bare_ref_is_expanded_to_its_signal_nets(tmp_path):
+    root, nl = _fixture_tree(tmp_path)
+    ask = lambda ref: fs.problems({"id": "X1", "sources": [{"netlist": ref}]}, root, nl)  # noqa: E731
+    assert any("as_built" in e for e in ask("R70"))        # on PUDC_B, which U30 drives (its other net is GND)
+    assert any("as_built" in e for e in ask("U1"))         # on /ADF_CE
+    assert ask("R71") == []                                # /LED and ground only
+    assert ask("U8") == []                                 # GND, 3V8 (power pintype) and /CFG (a configuration pin) only
+    assert fs.is_rail("/GND") and fs.is_rail("3V8") and fs.is_rail("VCCINT") and fs.is_rail("+5V") and not fs.is_rail("/ADF_CE")
+
+
+def _pdf(path, pages):
+    from pypdf import PdfWriter
+    w = PdfWriter()
+    for _ in range(pages):
+        w.add_blank_page(72, 72)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as fh:
+        w.write(fh)
+
+
+def test_a_datasheet_page_beyond_the_pdf_fails_only_when_the_pdf_is_present(tmp_path):
+    root, nl = _fixture_tree(tmp_path)
+    (root / "datasheets/manifest.yaml").write_text(
+        "entries:\n- id: adi-adf4158-datasheet\n  file: datasheets/files/adi/adf4158.pdf\n")
+    f = lambda pg: {"id": "X1", "sources": [{"datasheet": "adi-adf4158-datasheet", "page": pg}]}  # noqa: E731
+    assert fs.problems(f(99), root, nl) == []              # no PDF here: the count is not checked
+    _pdf(root / "datasheets/files/adi/adf4158.pdf", 3)
+    assert fs.problems(f(3), root, nl) == []
+    errs = fs.problems(f(4), root, nl)
+    assert errs and "beyond the 3 pages" in errs[0]
+
+
+def test_the_directive_that_friday_start_is_running_is_checked_now(tmp_path):
+    root, _ = _fixture_tree(tmp_path)
+    assert not fs.is_checked({"answered_by": "brd-10"}, root)          # approved, not running
+    (root / ".git").mkdir()
+    (root / ".git" / "friday-active").write_text('{"id": "brd-10"}')
+    assert fs.is_checked({"answered_by": "brd-10"}, root) and fs.is_checked({"raised_by": "brd-10"}, root)
+    assert not fs.is_checked({"answered_by": "brd-12"}, root)

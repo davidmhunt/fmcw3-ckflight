@@ -6,11 +6,18 @@ A finding is *checked* when its `answered_by` (or `raised_by`) names a `brd-NN` 
 
   sources: a non-empty list of mappings with exactly one type each
     {netlist: "<ref>" | "<ref>.<pin>" | "<net name>"}   exists in the KiCad netlist of kicad/
-    {datasheet: "<manifest id>", page: N}                id in datasheets/manifest.yaml, N a positive integer
+    {datasheet: "<manifest id>", page: N}                id in datasheets/manifest.yaml, N a positive integer, and not
+                                                         beyond the page count of the PDF when it is under datasheets/files/
     {firmware: "<path under spec/firmware/>", line: N | "N-M"}   file exists and has that line
     {model: "analysis/<domain>/models/<file>.py", row: "<coverage row id>"}   file exists, row is in the domain's coverage.yaml
-  as_built: required when a `netlist` source is a U30 pin, or a net U30 drives. "Driven" here means "U30 has a pin on
-    that net" (no direction is read). A mapping {state: "<one sentence>", firmware: "<path>", line: N | "N-M"}
+  as_built: required when a `netlist` source is a U30 I/O pin, a net with a U30 I/O pin on it, or a bare ref whose
+    nets (power and ground nets left out) have one. A U30 pin is an I/O pin when its netlist `pinfunction` starts with `IO_`
+    (the Xilinx user-I/O names, which include the dual-purpose configuration-bank pins); power, ground and the dedicated
+    configuration pins (CCLK_0, DONE_0, ...) are not. The pin functions are read from the netlist export (the reader of
+    analysis/_shared/netlist.py keeps only ref, pin and net, so read_netlist attaches `pininfo` {(ref, pin): (function, type)});
+    a netlist without `pininfo` (a fixture) counts every U30 pin not on a rail net as I/O. A power or ground net is a net named
+    like GND/AGND/DGND, VCC*, VDD*, VSS*, VEE*, or `<N>V<M>` (3V8, 1V8, +5V), and a net on which the ref's pin has a power
+    pintype. "Driven" is not read: U30 has an I/O pin on the net. A mapping {state: "<one sentence>", firmware: "<path>", line: N | "N-M"}
     whose firmware reference resolves like a firmware source.
 
 `problems(finding, root, netlist)` is pure: it returns error strings and reads only `root` and the netlist given
@@ -29,6 +36,10 @@ TYPES = {"netlist": (), "datasheet": ("page",), "firmware": ("line",), "model": 
 OK_STATUS = re.compile(r"^(done|awaiting review|running@.*|blocked:.*)$")
 DIRECTIVE = re.compile(r"\b(?:brd|dep)-\d{2}\b")
 FPGA = "U30"
+POWER_TYPES = {"power_in", "power_out"}
+RAIL = re.compile(r"^[+-]?(?:[ADP]?GND[A-Z0-9_]*|VCC[A-Z0-9_]*|VDD[A-Z0-9_]*|VSS[A-Z0-9_]*|VEE[A-Z0-9_]*|\d+V\d*)$")
+NODE = re.compile(r'\(node\s+\(ref\s+"([^"]+)"\)\s+\(pin\s+"([^"]+)"\)(?:\s+\(pinfunction\s+"([^"]*)"\))?'
+                  r'(?:\s+\(pintype\s+"([^"]*)"\))?')
 
 
 def _directive_status(root: Path, d: str) -> str:
@@ -46,8 +57,9 @@ def is_checked(finding: dict, root: Path = ROOT) -> bool:
     gates = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gates)
     earlier = gates.earlier_directives(root)
+    active = gates.active_directive(root)       # `friday start` leaves Status at approved; the running directive is checked now
     text = f"{finding.get('answered_by', '')} {finding.get('raised_by', '')}"
-    return any(d not in earlier and OK_STATUS.match(_directive_status(root, d)) for d in DIRECTIVE.findall(text))
+    return any(d not in earlier and (d == active or OK_STATUS.match(_directive_status(root, d))) for d in DIRECTIVE.findall(text))
 
 
 def read_netlist(root: Path = ROOT):
@@ -55,7 +67,20 @@ def read_netlist(root: Path = ROOT):
     spec = importlib.util.spec_from_file_location("netlist_shared", ROOT / "analysis" / "_shared" / "netlist.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.read(root / "kicad" / "fmcw3.kicad_sch")
+    sch = root / "kicad" / "fmcw3.kicad_sch"
+    nl = mod.read(sch)
+    if not hasattr(nl, "pininfo"):
+        nl.pininfo = _pininfo_from_cache(mod, sch)
+    return nl
+
+
+def _pininfo_from_cache(mod, sch: Path) -> dict:
+    """{(ref, pin): (pinfunction, pintype)} from the netlist text the reader cached for this schematic ({} when none)."""
+    try:
+        text = (mod._cache_dir() / f"{mod.schematic_hash(sch)[:24]}.net").read_text()
+    except OSError:
+        return {}
+    return {(m[1], m[2]): (m[3] or "", m[4] or "") for m in NODE.finditer(text)}
 
 
 def _line_ok(line) -> str:
@@ -101,9 +126,46 @@ def _net_of_name(name: str, nl):
     return None
 
 
-def _manifest_ids(root: Path) -> set[str]:
+def _manifest(root: Path) -> dict[str, str]:
+    """manifest id -> its `file` (possibly empty)."""
     data = yaml.safe_load((root / "datasheets" / "manifest.yaml").read_text()) or {}
-    return {e["id"] for e in data.get("entries", []) if isinstance(e, dict) and "id" in e}
+    return {e["id"]: str(e.get("file") or "") for e in data.get("entries", []) if isinstance(e, dict) and "id" in e}
+
+
+def _page_count_problem(root: Path, rel: str, page: int) -> str:
+    """Empty when the PDF is absent here (the files are gitignored) or has the page."""
+    p = root / rel
+    if not rel or not p.is_file():
+        return ""
+    try:
+        from pypdf import PdfReader
+        n = len(PdfReader(str(p)).pages)
+    except Exception as e:  # noqa: BLE001  (a damaged PDF is a problem of the source)
+        return f"{rel} cannot be read as a PDF ({type(e).__name__})"
+    return f"page {page} is beyond the {n} pages of {rel}" if page > n else ""
+
+
+def is_rail(net: str) -> bool:
+    """A power or ground net by the repo's naming (`/GND`, `3V8`, `VCCINT`, `+5V`): the last path segment is matched."""
+    return bool(RAIL.match(net.rsplit("/", 1)[-1]))
+
+
+def _is_u30_io(nl, pin: str, net: str) -> bool:
+    info = getattr(nl, "pininfo", None)
+    if info and (FPGA, pin) in info:
+        return info[(FPGA, pin)][0].startswith("IO_")
+    return not is_rail(net)
+
+
+def _u30_io_on_net(nl, net: str) -> bool:
+    return any(ref == FPGA and _is_u30_io(nl, pin, net) for ref, pin in nl.nets[net])
+
+
+def _signal_nets_of(nl, ref: str) -> list[str]:
+    """The nets of a part without power and ground: not rail-named, and not a net where the part's pin is a power pintype."""
+    info = getattr(nl, "pininfo", None) or {}
+    return sorted({n for pin, n in nl.byref.get(ref, {}).items()
+                   if not is_rail(n) and info.get((ref, pin), ("", ""))[1] not in POWER_TYPES})
 
 
 def _model_problem(src: dict, root: Path) -> str:
@@ -128,7 +190,8 @@ def problems(finding: dict, root: Path = ROOT, netlist=None) -> list[str]:
     if not isinstance(src, list) or not src:
         return [f"{fid}.sources: a finding of a directive past the earlier list needs a non-empty list of typed sources"]
     nl = netlist if netlist is not None else read_netlist(root)
-    ids = _manifest_ids(root)
+    man = _manifest(root)
+    ids = set(man)
     needs_as_built = False
     for i, s in enumerate(src):
         tag = f"{fid}.sources[{i}]"
@@ -146,15 +209,19 @@ def problems(finding: dict, root: Path = ROOT, netlist=None) -> list[str]:
             if not hit:
                 out.append(f"{tag}: {s[k]!r} is not a part, pin or net of the netlist")
             elif hit[0] == "pin" and hit[1] == FPGA:
-                needs_as_built = True
-            elif hit[0] == "net" and any(ref == FPGA for ref, _ in nl.nets[hit[1]]):
-                needs_as_built = True
+                needs_as_built |= _is_u30_io(nl, hit[2], nl.byref[FPGA][hit[2]])
+            elif hit[0] == "net":
+                needs_as_built |= _u30_io_on_net(nl, hit[1])
+            elif hit[0] == "ref":
+                needs_as_built |= any(_u30_io_on_net(nl, n) for n in _signal_nets_of(nl, hit[1]))
         elif k == "datasheet":
             pg = s["page"]
             if s[k] not in ids:
                 out.append(f"{tag}: datasheet id {s[k]!r} is not in datasheets/manifest.yaml")
             if not (isinstance(pg, int) and not isinstance(pg, bool) and pg > 0):
                 out.append(f"{tag}: page {pg!r} must be a positive integer")
+            elif s[k] in ids and (bad := _page_count_problem(root, man[s[k]], pg)):
+                out.append(f"{tag}: {bad}")
         elif k == "firmware":
             bad = _firmware_problem(s, root)
             if bad:
@@ -166,7 +233,7 @@ def problems(finding: dict, root: Path = ROOT, netlist=None) -> list[str]:
     ab = finding.get("as_built")
     if ab is None:
         if needs_as_built:
-            out.append(f"{fid}.as_built: a source on a U30 pin or a net U30 drives needs as_built "
+            out.append(f"{fid}.as_built: a source on a U30 I/O pin or a net with one (or a part wired to one) needs as_built "
                        "{state, firmware, line}")
     elif not isinstance(ab, dict) or set(ab) != {"state", "firmware", "line"} or not str(ab.get("state", "")).strip():
         out.append(f"{fid}.as_built: keys must be exactly state, firmware, line (state not empty)")
