@@ -116,7 +116,7 @@ cross-domain contracts in `analysis/_shared/handover/<owner>.yaml`, and render e
   cell taller than its row).
 - **Step commits (`tools/steps.py`, brd-14):**
   `./run uv run python tools/steps.py --check <id> [--ref lane/<id>]`
-  Every step in the directive's `## Steps` has a commit whose subject starts `<id> step N` and whose message ends `Directive: <id>`
+  Every step in the directive's `## Steps` has a commit whose subject starts `<id> step N` and whose message carries the trailer line `Directive: <id>`
   (one or more per step; an empty commit counts for a step that changes no files; a lane-landing commit counts for the steps its
   `Lane-step:` lines name). Exit 1 lists each step with no commit. Skipped, with a line saying so, for a directive that is `done`
   and for one that is `approved` or `proposed` with no commits. `--ref` examines a lane branch. `tests/test_architecture.py` runs it

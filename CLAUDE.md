@@ -42,7 +42,7 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   `analysis/<domain>/audit.yaml` and checked by `tools/audit.py --check <domain>`, required before any Step 4 `brd-*` or
   Step 5 `dep-*` directive is marked `done`).
 - Directive checks (brd-14; the brief for any agent is `docs/lane-brief.md`): commit subjects of a directive's steps start
-  `<id> step N` and end with the `Directive: <id>` trailer; `tools/steps.py --check <id>` enforces it. `tools/usage.py <id>
+  `<id> step N` and carry the `Directive: <id>` trailer line; `tools/steps.py --check <id>` enforces it. `tools/usage.py <id>
   --record` records the cost. `spec/gates.yaml` lists the domains finished earlier (`power`, `layout`, `thermal`), which the
   test, finding and audit guards skip.
 - Root sheet is `kicad/fmcw3.kicad_sch`; sub-sheets are `adc clock fpga fpga_config mixer

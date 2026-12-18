@@ -15,6 +15,6 @@
     "Parallel lanes (`tools/lane.py`, PLAN.md section 5 Step 4 \"Lanes\"): a lane changes only its own domain folder, hand-over, findings, new files under `analysis/_shared/` and `spec/`, and new datasheet manifest entries; everything else changes in the main checkout after landing. Land only after `friday start <id>`, one lane at a time. Never push a `lane/*` branch, and use `drop --discard` only when the user asks for it. Run `lane.py clean` after `friday finish`.",
     "A directive that adds or changes a tool, a software download or a `./run` mode updates `MANUAL.md` in the same directive; the reviewer treats a stale manual as a gap.",
     "Bash may read and search files (`grep`, `cat`, `head`, `sed -n`, `wc`, `find`): prefer one search to opening files one by one (the user, 2026-12-09, for speed). Files are created and changed only with Edit and Write, never with redirects, heredocs, `sed -i`, `tee` or `cp` over a tracked file.",
-    "Commit subjects of a directive's steps start `<id> step N` (one or more commits per step, an empty commit for a step that changes no files) and the message ends with the trailer `Directive: <id>`; `tools/steps.py --check <id>` enforces it."
+    "Commit subjects of a directive's steps start `<id> step N` (one or more commits per step, an empty commit for a step that changes no files) and the message carries the trailer line `Directive: <id>`; `tools/steps.py --check <id>` enforces it."
   ]
 }

@@ -14,7 +14,7 @@ directive's Status or Log, and never add, drop or reword an evaluation.
 
 ## Checks that fail your work
 - **Step commits.** Each step of the directive has at least one commit whose subject starts `<id> step N` and whose message
-  ends with the line `Directive: <id>`. A step that changes no files gets an empty commit (`git commit --allow-empty`).
+  carries the trailer line `Directive: <id>`. A step that changes no files gets an empty commit (`git commit --allow-empty`).
   `tools/steps.py --check <id> [--ref lane/<id>]`. `lane.py land` refuses a lane that fails it.
 - **Lane gate.** `lane.py check <id>`: your files are your own, and in the lane the domain's `analyze.py --check
   --breadth-only --strict-numbers`, its tests and `evaluations.py --check <domain>` pass. The one failure it lets through is a
@@ -34,7 +34,7 @@ directive's Status or Log, and never add, drop or reword an evaluation.
   box, a font is below the minimum, or a table cell is cut (`tools/cardkit/report_checks.py`). Build the report and read the
   errors; they name the card.
 - **Audit.** `analysis/<domain>/audit.yaml` holds the record of two reviews (see Reviews). `tools/audit.py --check <domain>`.
-  Keys: `directive`, `date`, `auditor`, `evaluations`, `reviews` (each `reviewer`, `focus: numbers|steps`, `round: 1|2`,
+  Keys: `directive`, `date`, `auditor`, `evaluations` (every evaluation of the domain, each `{checked, result: pass|fixed|finding}`), `reviews` (each `reviewer`, `focus: numbers|steps`, `round: 1|2`,
   `sampled: [{row, claimed, rederived, source}]`; round 2 adds `rechecked`), `gaps` (each `id`, `class: number|rating|source|evidence|cosmetic`,
   `found_by`, `fixed_in`, `note`).
 
@@ -44,7 +44,9 @@ Domains finished before these checks (`spec/gates.yaml`) are skipped by the test
 - About 60 tool calls per agent. Split a step that is bigger, and give each part its own commit.
 - The cards step runs on the mid-tier model.
 - Never trim an analysis to save time. An analysis may take 10 minutes or more.
-- Commit as you finish each step, not at the end.
+- Commit as you finish each step, not at the end. Until every step has its commit, the whole suite (`pytest -q`) fails on
+  the step guard for the running directive; that is the guard working. Run the domain's own tests while you draft.
+- Before `friday finish`, run `tools/audit.py --check <domain>`: the audit record must exist and be valid.
 
 ## Reviews
 One round of two independent read-only reviewers with different focus: one traces numbers to their sources, the other checks
