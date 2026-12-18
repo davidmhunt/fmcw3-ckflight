@@ -75,6 +75,40 @@ def test_rule_b_a_plain_test_is_not_a_handcheck(tmp_path):
     assert len(TG.missing_handchecks(D, tree(tmp_path, tests={"test_x.py": src}))) == 2
 
 
+@pytest.mark.parametrize("head,reason", [
+    ('@pytest.mark.skip\n', "skip"),
+    ('@pytest.mark.skip(reason="x")\n', "skip"),
+    ('@pytest.mark.skipif(True, reason="x")\n', "skipif"),
+    ('@pytest.mark.xfail\n', "xfail"),
+])
+def test_rule_b_skipped_handcheck_does_not_count(tmp_path, head, reason):
+    src = f'import pytest\n\n{head}@pytest.mark.handcheck("DEM-01", "DEM-02")\ndef test_h():\n    assert 1\n'
+    errs = TG.missing_handchecks(D, tree(tmp_path, tests={"test_x.py": src}))
+    assert len(errs) == 3 and any(f"carries the `{reason}` mark" in e for e in errs)
+
+
+def test_rule_b_module_pytestmark_skip_does_not_count(tmp_path):
+    src = 'import pytest\npytestmark = [pytest.mark.skipif(True, reason="x")]\n\n@pytest.mark.handcheck("DEM-01", "DEM-02")\ndef test_h():\n    assert 1\n'
+    errs = TG.missing_handchecks(D, tree(tmp_path, tests={"test_x.py": src}))
+    assert any("pytestmark" in e and "skipif" in e for e in errs)
+
+
+def test_rule_b_no_assert_does_not_count(tmp_path):
+    src = 'import pytest\n\n@pytest.mark.handcheck("DEM-01", "DEM-02")\ndef test_h():\n    x = 1\n'
+    errs = TG.missing_handchecks(D, tree(tmp_path, tests={"test_x.py": src}))
+    assert any("no `assert`" in e for e in errs) and len(errs) == 3
+
+
+def test_rule_b_helper_not_named_test_or_file_not_test_does_not_count(tmp_path):
+    src = 'import pytest\n\n@pytest.mark.handcheck("DEM-01", "DEM-02")\ndef check_h():\n    assert 1\n'
+    errs = TG.missing_handchecks(D, tree(tmp_path, tests={"test_x.py": src}))
+    assert any("not named test_*" in e for e in errs)
+    other = tmp_path / "other"
+    other.mkdir()
+    errs = TG.missing_handchecks(D, tree(other, tests={"helpers.py": src.replace("check_h", "test_h")}))
+    assert any("not named test_*.py" in e for e in errs)
+
+
 # ---- rule c -----------------------------------------------------------------------------------------------------
 
 HEAD = "import pytest\nfrom analysis.demo.models import a as A\nfrom analysis.demo.models.b import f\n\n"
@@ -90,6 +124,22 @@ def test_rule_c_model_use_fails(tmp_path, body):
     src = HEAD + f'@pytest.mark.handcheck("DEM-01")\ndef test_h():\n    {body}\n'
     errs = TG.handcheck_uses_models(D, tree(tmp_path, tests={"test_x.py": src}))
     assert errs and "test_h" in errs[0]
+
+
+@pytest.mark.parametrize("body", [
+    "f = 3\n    assert f == 3",
+    "for A in range(2):\n        assert A >= 0",
+    "with open('x') as f:\n        assert f",
+    "assert [f for f in range(2)] == [0, 1]",
+])
+def test_rule_c_local_name_shadows_a_model_name(tmp_path, body):
+    src = HEAD + f'@pytest.mark.handcheck("DEM-01")\ndef test_h():\n    {body}\n'
+    assert TG.handcheck_uses_models(D, tree(tmp_path, tests={"test_x.py": src})) == []
+
+
+def test_rule_c_parameter_shadows_a_model_name(tmp_path):
+    src = HEAD + '@pytest.mark.handcheck("DEM-01")\ndef test_h(f):\n    assert f == 1\n'
+    assert TG.handcheck_uses_models(D, tree(tmp_path, tests={"test_x.py": src})) == []
 
 
 def test_rule_c_import_inside_the_body_fails(tmp_path):
@@ -139,7 +189,7 @@ def test_rule_d_cardkit_and_cards_yaml_fail(tmp_path, src):
     'assert "U14" in text("T8")',
 ])
 def test_rule_d_wording_assertion_fails(tmp_path, assertion):
-    src = FIND + 'def text(i):\n    return " ".join(str(v) for v in F[i].values())\n\ndef test_w():\n    ' + assertion + "\n"
+    src = FIND + 'def text(i):\n    return " ".join([F[i]["what"], F[i]["evidence"]])\n\ndef test_w():\n    ' + assertion + "\n"
     errs = TG.layout_or_wording(D, tree(tmp_path, tests={"test_x.py": src}))
     assert errs and "wording" in errs[0]
 
@@ -148,6 +198,30 @@ def test_rule_d_numbers_parsed_from_a_finding_are_allowed(tmp_path):
     src = FIND + ('import re\n\ndef test_n():\n    n = float(re.findall(r"[0-9.]+", F["T8"]["what"])[0])\n'
                   '    assert abs(n - 72.0) < 1\n    assert float(re.findall(r"[0-9.]+", F["T8"]["evidence"])[0]) > 0\n')
     assert TG.layout_or_wording(D, tree(tmp_path, tests={"test_x.py": src})) == []
+
+
+@pytest.mark.parametrize("assertion", [
+    'assert str(72) in F["T8"]["what"]',
+    'assert f"{t:.1f}" in F["T8"]["evidence"]',
+    'assert format(t, ".1f") in F["T8"]["what"]',
+    'assert str(round(t, 1)) in F["T8"]["evidence"]',
+    'assert any(str(v) in " ".join(F["T8"].values()) for v in (1, 2))',
+    'assert len(" ".join(F["T8"].values())) > 0',
+])
+def test_rule_d_number_ties_and_values_pass(tmp_path, assertion):
+    src = FIND + "def test_n():\n    t = 72.04\n    " + assertion + "\n"
+    assert TG.layout_or_wording(D, tree(tmp_path, tests={"test_x.py": src})) == []
+
+
+@pytest.mark.parametrize("assertion", [
+    'assert F["T8"]["what"] == "U14 dissipates"',
+    'assert "dissipates" in F["T8"]["evidence"]',
+    'assert any("x" in o for o in F["T8"]["options"])',
+    'assert F["T8"]["decision"].startswith("keep")',
+])
+def test_rule_d_literal_words_still_fail(tmp_path, assertion):
+    src = FIND + "def test_w():\n    " + assertion + "\n"
+    assert TG.layout_or_wording(D, tree(tmp_path, tests={"test_x.py": src}))
 
 
 def test_rule_d_other_finding_fields_are_allowed(tmp_path):
