@@ -66,7 +66,11 @@ uv venv point at `/tmp` so an arbitrary uid works.
 ## Versions recorded from inside the image
 
 - `kicad-cli version`: `10.0.5`
-- `uv --version`: `uv 0.13.9`
+- `uv --version`: `uv 0.13.9 (x86_64-unknown-linux-gnu)`
+- `python3 --version`: `Python 3.13.5`
+- `soffice --version`: `LibreOffice 26.8.3.1 680(Build:1)` (`libreoffice-impress 4:26.8.3.1-0+deb13u1`; the
+  image before the snapshot pin had 25.2.3)
+- apt snapshot date: `20261217T000000Z`
 - `pandoc --version`: `pandoc 3.1.11.1`
 - `git lfs version`: `git-lfs/3.6.1`
 - `pdflatex --version`: `pdfTeX 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian)`
