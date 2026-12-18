@@ -4,9 +4,11 @@
     ./run uv run python tools/steps.py --check brd-14            commits on HEAD
     ./run uv run python tools/steps.py --check brd-08 --ref lane/brd-08    commits of a lane branch not yet on HEAD
 
-A step N is satisfied by a commit whose subject starts `<id> step N` (followed by a non-digit or the end, so `step 1` does not
-match `step 10`) and whose message has the trailer line `Directive: <id>`; an empty commit counts. A lane-landing commit (written
-by tools/lane.py land) satisfies each step named by a `Lane-step: N <sha> <subject>` line of its message.
+The step list is read from the directive file as committed (HEAD, or the --ref), the working copy only when the file is not
+committed there. A step N is satisfied by a commit whose subject starts `<id> step N` (followed by a non-digit or the end, so `step 1` does not
+match `step 10`) and whose message has the trailer line `Directive: <id>`; an empty commit counts. A lane-landing commit (subject exactly
+`<id>: <domain> drafted in lane/<id>`, written by tools/lane.py land) satisfies step N by a `Lane-step: N <sha> <subject>` line
+whose recorded subject starts `<id> step N` (the sha need not still exist); the line counts in no other commit.
 
 Skipped, with a line saying so (exit 0): a directive whose Status is `done`, and one that is `approved` or `proposed` with no
 commits of its own (with --ref the second rule does not apply: a lane that has commits is being checked).
@@ -40,6 +42,21 @@ def directive_text(root: Path, did: str) -> str:
     if not p.is_file():
         raise StepsError(f"docs/directives/{did}.md does not exist")
     return p.read_text()
+
+
+def committed_directive_text(root: Path, did: str, ref: str | None = None) -> str | None:
+    """The directive file as committed at `ref` (HEAD when none), or None when it is not committed there."""
+    r = subprocess.run(["git", "-C", str(root), "show", f"{ref or 'HEAD'}:docs/directives/{did}.md"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def landing_subject(did: str, domain: str) -> str:
+    """The subject tools/lane.py land writes; the one subject whose `Lane-step:` lines count."""
+    return f"{did}: {domain} drafted in lane/{did}"
+
+
+def is_landing_subject(did: str, subject: str) -> bool:
+    return re.fullmatch(rf"{re.escape(did)}: [A-Za-z0-9_]+ drafted in lane/{re.escape(did)}", subject) is not None
 
 
 def status_of(text: str) -> str:
@@ -84,8 +101,11 @@ def satisfied(did: str, items: list[tuple[str, str, str]]) -> dict[int, tuple[st
             continue
         if m := named.match(subject):
             done.setdefault(int(m.group(1)), (sha, subject))
-        for n in re.finditer(r"^Lane-step: (\d+)\b", message, re.M):
-            done.setdefault(int(n.group(1)), (sha, subject))
+        if not is_landing_subject(did, subject):
+            continue
+        for n in re.finditer(r"^Lane-step: (\d+) \S+ (.*)$", message, re.M):
+            if re.match(rf"{re.escape(did)} step {n.group(1)}(?!\d)", n.group(2)):
+                done.setdefault(int(n.group(1)), (sha, subject))
     return done
 
 
@@ -99,7 +119,10 @@ def check(root: Path, did: str, ref: str | None = None) -> tuple[str | None, lis
     if not ref and not items and status.lower().split(":")[0].split("@")[0].strip() in ("approved", "proposed"):
         return f"{did}: Status is {status} with no commits, step check skipped", []
     done = satisfied(did, items)
-    return None, [f"step {n}: {line}" for n, line in parse_steps(text).items() if n not in done]
+    # The step list is read as committed (a working-copy edit cannot drop a step); the working copy only when uncommitted.
+    listed = committed_directive_text(root, did, ref)
+    steps = parse_steps(listed if listed is not None else text)
+    return None, [f"step {n}: {line}" for n, line in steps.items() if n not in done]
 
 
 def main(argv: list[str] | None = None, root: Path | None = None) -> int:
