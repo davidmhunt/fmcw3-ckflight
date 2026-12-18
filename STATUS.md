@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-15.** Current state across goals, analyses, purchases, and decisions waiting on you.
+**As of 2026-12-18.** Current state across goals, analyses, purchases, and decisions waiting on you.
 The plan of record (architecture, rules, waves, open engineering decisions, gates) is [`PLAN.md`](PLAN.md);
 live directive state comes from `friday status`; the change record is [`docs/board-changes.md`](docs/board-changes.md);
 part choices and the purchase list are [`docs/par-03-choices.md`](docs/par-03-choices.md).
@@ -18,7 +18,7 @@ part choices and the purchase list are [`docs/par-03-choices.md`](docs/par-03-ch
 
 | Goal | Status | Directives |
 |---|---|---|
-| [`analysis-breadth`](docs/goals/analysis-breadth.md) | running | 4/14 done |
+| [`analysis-breadth`](docs/goals/analysis-breadth.md) | running | 4/15 done |
 | [`build`](docs/goals/build.md) | blocked: par-19 | 0/3 done |
 
 Finished, superseded, and shelved goals live in [`docs/history/README.md`](docs/history/README.md).
@@ -55,6 +55,7 @@ No layout work (`Update PCB`, `par-18`) runs before Step 6's first change pass. 
    - **Locked for Step 4 on 2026-12-15:** stackup (`JLC06161H-3313`, [`docs/references/jlc-impedance-2026-12-15.md`](docs/references/jlc-impedance-2026-12-15.md)), cooling Breadth cases (still air `10 W/m²·K` + vented case `20 W/m²·K`), PLL PFD Breadth cases (as-built `40 MHz` main + `20 MHz` special case).
    - **Still needed before `brd-11` (`system`) / Step 5:** link-budget placeholders (TX-to-RX isolation, antenna gain/VSWR, target/range, chirp, spur limit), regulatory position (`spec/regulatory.md`), TX power shortfall (`R16`), final housing & PLL PFD rate, and Step 6 physical/test-point/filter/GPLv3 choices.
 4. **To fetch:** the ST `LD39200` SPICE model ([`docs/user-fetch.md`](docs/user-fetch.md)). Until then the stability of those regulators (`P36`) stays flagged; a bench step would also settle it.
+5. **LTspice installer copy (decide):** ADI replaced the LTspice installer at the same URL on 2026-12-01. `software/manifest.yaml` now pins the new sha256 (`33b68384...`). Another swap will fail the `fmcw3-sim` image build. Decide whether to keep a copy of the installer.
 
 ## History
 
