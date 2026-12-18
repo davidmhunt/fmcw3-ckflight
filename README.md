@@ -38,7 +38,7 @@ submodule of the Falcon parent repo under `hardware/`.
 ```sh
 # Environment, KiCad checks & test suite
 ./run checks/run_checks.sh                       # ERC + DRC against checks/baseline.json
-./run --native checks/run_checks.sh --record     # re-record baseline (use --native; Docker ERC adds warnings)
+./run checks/run_checks.sh --record              # re-record baseline (Docker and a native KiCad 10 install give the same counts)
 ./run uv run pytest -q                           # full suite (tests/ + analysis/*/tests/, excludes @pytest.mark.sim)
 
 # Pillar 3 — Engineering analyses ("Board Compiler")

@@ -14,7 +14,7 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   `./run uv run pytest -q`.
 - Checks: `./run checks/run_checks.sh` (ERC + DRC on `kicad/` against `checks/baseline.json`);
   `./run checks/run_checks.sh --record` re-records the baseline and reports (Docker and
-  native give the same counts, brd-15; see `checks/README.md`).
+  native give the same counts, brd-15, when the native install has the KiCad 10 libraries; see `checks/README.md`).
 - ERC by hand: `kicad-cli sch erc --format json -o OUT.json kicad/fmcw3.kicad_sch`
 - DRC by hand: `kicad-cli pcb drc --format json -o OUT.json kicad/fmcw3.kicad_pcb`
 - Engineering analyses (Pillar 3, `analysis/<domain>/`): single entry point

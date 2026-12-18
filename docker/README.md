@@ -1,7 +1,7 @@
 # docker/
 
 Pinned Docker image `fmcw3-tools` for running ERC/DRC and the repo tooling reproducibly.
-No KiCad GUI use, no simulation tools (fnd-05 decides those).
+No KiCad GUI use. The simulation tools are in the separate `fmcw3-sim` image (`docker/Dockerfile.sim`).
 
 Build: `docker build -t fmcw3-tools docker/` (the `./run` wrapper builds it on first use).
 
@@ -30,6 +30,13 @@ A rebuild on any machine installs the same versions:
   `e361932a5053df131db3bce1c26f37727e774a79` (master of 2026-11-20); the LTspice installer by sha256 (the
   `adi-ltspice-installer` entry of `software/manifest.yaml`: ADI replaced the file on 2026-12-01, so the hash moved
   to `33b68384...`); Freerouting by sha256 as below.
+- `fmcw3-sim` openEMS: its python build (`update_openEMS.sh --python`) runs pip with `PIP_NO_BUILD_ISOLATION=0`
+  (pip reads the 0 as "disable isolation") against `docker/sim-requirements-openems.txt`, hashed build and runtime
+  dependencies installed first (cython 3.3.2, setuptools 84.2.1, setuptools_scm 10.3.4, numpy 2.5.5, matplotlib
+  3.11.2, ...), so pip's isolated build environments cannot fetch newer ones. Hashes are not given to pip as a
+  constraints file because pip then refuses the local CSXCAD/openEMS directories. **`fmcw3-sim:candidate` is the
+  pinned build; `fmcw3-sim:latest` is still the 2026-11-20 image until the two are compared** (a comparison run that
+  is not part of brd-15), and only then is `latest` retagged.
 - `tests/test_docker_pins.py` fails on an apt source that is not the snapshot, a `pip install` without
   `--require-hashes -r`, a download without `sha256sum -c`, a `git clone`, or a base image without a digest.
 

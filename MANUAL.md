@@ -46,7 +46,7 @@ Notes:
 - **ERC and DRC gate:** `./run checks/run_checks.sh`. Passes when error counts do not exceed
   `checks/baseline.json`, with 0 unconnected items and 0 schematic-parity issues (DRC warning count
   `solder_mask_bridge` jitters by ±1 and is printed, not gated). Re-record with
-  `./run checks/run_checks.sh --record` (the pinned Docker image and native KiCad give the same ERC/DRC counts, so either records).
+  `./run checks/run_checks.sh --record` (the pinned Docker image and a native KiCad whose libraries are KiCad 10's, checked with 10.0.9, give the same ERC/DRC counts, so either records; a native install on the 7.0.11 libraries gave 1118 ERC violations).
   Details: [`checks/README.md`](checks/README.md).
 - **Projects (`--project DIR`):** `kicad/` is the active **2-RX** design. `kicad-1rx/` is the
   shelved, frozen **1-RX** variant (shelved 2026-12-08; excluded from default tests). `checks/run_checks.sh`,
@@ -343,7 +343,7 @@ Work is planned and executed with `friday`:
 **Parallel lanes (`tools/lane.py`, run natively):** `friday` runs one directive at a time in the
 main checkout, so parallel Step 4 breadth waves are drafted in temporary git worktrees under
 gitignored `.lanes/<id>` on local branches `lane/<id>`. Run `./run --native uv run python tools/lane.py <command>`
-(inside a lane, `./run` works normally including Docker). Because the gate runs through `./run`, lanes work on a machine without native KiCad. The domain gate that `check` and `land` run in the lane goes through the lane's own `./run` (Docker when available, the host otherwise), while lane.py itself runs `--native`.
+(inside a lane, `./run` works normally including Docker). The domain gate that `check` and `land` run in the lane goes through the lane's own `./run` (Docker when available, the host otherwise), so lanes work on a machine without native KiCad, while lane.py itself runs `--native`.
 
 | Command | What it does |
 |---|---|

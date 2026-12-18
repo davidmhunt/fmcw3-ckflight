@@ -54,7 +54,7 @@ if mode == "--record":
 try:
     base = json.load(open(f"{chk}/baseline{suf}.json"))
 except FileNotFoundError:
-    sys.exit(f"error: no baseline checks/baseline{suf}.json; record one with --native --record")
+    sys.exit(f"error: no baseline checks/baseline{suf}.json; record one with ./run checks/run_checks.sh --record")
 bad = []
 if cur["erc"]["errors"] > base["erc"]["errors"]: bad.append(f'ERC errors {cur["erc"]["errors"]} > {base["erc"]["errors"]}')
 if cur["drc"]["errors"] > base["drc"]["errors"]: bad.append(f'DRC errors {cur["drc"]["errors"]} > {base["drc"]["errors"]}')
