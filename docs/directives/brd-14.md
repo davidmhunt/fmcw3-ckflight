@@ -1,5 +1,5 @@
 # brd-14: Checks that hold every later directive to its steps, tests, evidence and reviews
-Status: approved
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -98,3 +98,37 @@ under the new checks. Agreed with the user on 2026-12-18 after comparing the cos
 - `ls *`
 
 ## Log
+
+### 2026-12-18
+Commits:
+- 68b847f brd-14: plan the step, test, evidence and review checks ahead of brd-08
+- c2ac4c9 brd-14 step 4: spec/gates.yaml and tools/gates.py name the domains and directives finished before the checks
+- 67f11ca brd-14 step 9: tools/usage.py reports tokens and wall clock per directive from session transcripts
+- afde3dd brd-14 step 7: typed sources and the as-built line on findings, checked for directives after the earlier three
+- fe17c5f brd-14 step 1: tools/steps.py checks that every step of a directive has its own commit
+- 6cd886a brd-14 step 2: lane.py land refuses a lane with a step uncommitted and records Lane-step lines; check runs the domain gate in the lane
+- 8f5b758 brd-14 step 3: guard that a started or active directive has a commit for every step
+- 5ccb516 brd-14 step 5: guards that every model is tested, every evaluation has a hand check that does not call the models, and domain tests leave layout and wording alone
+- bf9c4b5 brd-14 step 8: tools/audit.py checks the two-review audit record; evaluations.py accepts its reviews and gaps keys
+- c878458 brd-14 step 10: the lane brief, rubric section E and the two-review record, PLAN.md, MANUAL.md, CLAUDE.md and the step-commit rule
+- ec0e2a1 brd-14 step 6: cardkit fails a build on a missing card, text that does not fit, a font under 9 pt or a cut table cell; open cardkit items of the thermal review; thermal layout tests removed
+- 65e2cef brd-14 step 10: the friday verification rule and two PLAN.md lines name the two-review audit
+- 899b97a brd-14 step 6: thermal verdict lines and gaps table show still air and vented side by side, led by the cooling needed
+- c918be4 brd-14 step 5: domain test folders are packages and import their domain by name, so the whole suite runs in one process; guard
+- dae1cae brd-14 step 10: review fixes to the documents (audit record covers every evaluation, what the test guards enforce, the trailer wording, the pre-finish audit check)
+- 1c7c768 brd-14 step 1: review fixes, Lane-step lines count only in a lane-landing commit and the step list is read as committed
+- 746f98b brd-14 step 2: review fix, lane.py land runs the domain gate before it squashes
+- a0fedb7 brd-14 step 8: review fixes, one reviewer under two spellings is one, a fix commit must exist, an open number gap names its finding
+- f643ddb brd-14 step 7: review fixes, the running directive's findings are checked, as_built is asked for U30 I/O pins only, a bare ref expands to its signal nets, a page beyond the PDF fails
+- 02c6244 brd-14 step 3: review fixes, the guards use the active directive, spec/gates.yaml is pinned, indented bare imports are caught
+- 7f1c3e2 brd-14 step 5: review fixes, a hand check is a real test with an assert and no skip, local names do not count as models, number ties pass the wording rule
+- 5282cdb brd-14 step 6: review fixes, the 9 pt check runs on every figure cardkit saves; thermal's verdict lead reads the two film coefficients from corners.yaml
+Notes:
+- brd-14 reviews 2026-12-18: two independent read-only verifier reviews (steps, scope and documents; whether each check can be defeated or trips falsely). Gaps fixed in commits dae1cae, 1c7c768, 746f98b, a0fedb7, f643ddb, 02c6244, 7f1c3e2 and 5282cdb. No number, verdict or severity of power, layout or thermal changed.
+- differs from the step text: the step guard (step 3) also checks the directive named in .git/friday-active, because friday start leaves Status at approved; Lane-step lines count only in a lane-landing commit; the cardkit minimum font is 9 pt (the 12 pt of the deck standard is for the parts decks); only five thermal layout or wording tests were removed, thermal being in spec/gates.yaml.
+- open: tools/coverage.py still words the status of a temperature row as a percent of its limit on the verdict "Rule" line; changing it bears on how status is judged, so it was left for the user.
+- open: known limits of the guards, documented in their docstrings: a hand check that reaches a model through importlib, a conftest fixture or a second helper level is not caught; text fit and font checks are estimates and do not cover HTML, Markdown or PDF output.
+- open: docs/directives/brd-08.md and brd-09.md still say "independent audit" in the singular; the tools require two reviews.
+- found on the way: the whole suite (`pytest -q`) could not be collected, since two domains held test files of the same name; domain test folders are now packages, with a guard.
+Verify: pass: every step has a commit; analyze --check --breadth-only power layout thermal PASSED (270 s, tree untouched); pytest 1314 passed, 22 skipped
+Independent review: two independent read-only verifier reviews, gaps fixed and re-verified; see runs/brd-14/notes.md
