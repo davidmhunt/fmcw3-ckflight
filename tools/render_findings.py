@@ -40,6 +40,8 @@ RANKING_AND_DISPOSITION_FIELDS = (
     "disposition",
     "disposition_rationale",
     "next_step",
+    "sources",
+    "as_built",
 )
 # Severity is the consequence if the condition occurs, worst first (A), not the size of the margin. An A names what breaks in
 # `severity_reason`. `fails_at` is the second ranking key of the Depth Backlog: where the limit is missed.
@@ -186,6 +188,28 @@ def legacy_template_paths(findings: list[dict]) -> list[tuple[str, str, str]]:
     return hits
 
 
+def _source_text(s: dict) -> str:
+    k = next(iter(s))
+    if k == "netlist":
+        return f"netlist {s[k]}"
+    if k == "datasheet":
+        return f"{s[k]} p.{s.get('page')}"
+    if k == "firmware":
+        return f"{s[k]}:{s.get('line')}"
+    return f"{s.get('model')} row {s.get('row')}"
+
+
+def evidence_cell(f: dict) -> str:
+    """The evidence text, plus the typed `sources` and `as_built` when the finding has them (nothing added when absent)."""
+    text = str(f["evidence"])
+    if isinstance(f.get("sources"), list) and f["sources"]:
+        text += " Sources: " + "; ".join(_source_text(s) for s in f["sources"] if isinstance(s, dict)) + "."
+    ab = f.get("as_built")
+    if isinstance(ab, dict):
+        text += f" As built: {ab.get('state')} ({ab.get('firmware')}:{ab.get('line')})."
+    return text
+
+
 def _cell(s) -> str:
     return str(s).replace("|", "\\|").replace("\n", " ").strip()
 
@@ -194,6 +218,7 @@ def render(findings: list[dict]) -> str:
     lines = ["| " + " | ".join(HEADS) + " |", "|" + "---|" * len(HEADS)]
     for f in findings:
         cells = {k: f[k] for k in FIELDS}
+        cells["evidence"] = evidence_cell(f)
         if f.get("severity_reason"):
             cells["severity"] = f"{f['severity']}: {f['severity_reason']}"
         lines.append("| " + " | ".join(_cell(cells[k]) for k in FIELDS) + " |")

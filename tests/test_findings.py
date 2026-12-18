@@ -244,3 +244,111 @@ def test_old_reference_check_on_made_up_findings():
     # a finding not answered by a done brd directive is not checked
     assert check({**base, "answered_by": "brd-02", "evidence": "ana-01"}) == {}
     assert check({**base, "answered_by": "ana-01", "evidence": "ana-01"}) == {}
+
+
+# ---- typed sources and as_built (brd-14 step 7; tools/finding_sources.py) ----
+import shutil  # noqa: E402
+
+import yaml  # noqa: E402
+
+import finding_sources as fs  # noqa: E402
+
+
+def test_register_findings_of_run_directives_carry_resolving_sources():
+    """Every checked finding (answered by a directive past spec/gates.yaml that has run) has sources that resolve."""
+    checked = [f for f in F if fs.is_checked(f)]
+    if not checked:
+        return
+    nl = fs.read_netlist()
+    errs = [e for f in checked for e in fs.problems(f, ROOT, nl)]
+    assert errs == []
+
+
+def _fixture_tree(tmp_path):
+    for rel, text in {
+        "spec/gates.yaml": "earlier_directives: [brd-01]\nearlier_domains: []\n",
+        "docs/directives/brd-01.md": "Status: done\n",
+        "docs/directives/brd-09.md": "Status: awaiting review\n",
+        "docs/directives/brd-10.md": "Status: approved\n",
+        "docs/directives/brd-11.md": "Status: running@lane\n",
+        "datasheets/manifest.yaml": "entries:\n- id: adi-adf4158-datasheet\n",
+        "spec/firmware/digital_io/top_module.vhd": "\n".join(f"-- {i}" for i in range(500)) + "\n",
+        "analysis/digital_io/models/overstress.py": "",
+        "analysis/digital_io/coverage.yaml": "rows:\n  - id: dio03_adf_ce_cfg\n",
+    }.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    nl_mod = importlib.util.spec_from_file_location("nl", ROOT / "analysis/_shared/netlist.py")
+    m = importlib.util.module_from_spec(nl_mod)
+    nl_mod.loader.exec_module(m)
+    comps = {r: dict(value="", fp="", mpn="", lcsc="", sheet="/") for r in ("U30", "U1", "R70")}
+    nets = {"/ADF_CE": [("U30", "R3"), ("U1", "13")], "/GND": [("R70", "2")], "PUDC_B": [("U30", "L15"), ("R70", "1")]}
+    return tmp_path, m.Netlist(comps, nets)
+
+
+GOOD_SRC = [
+    {"netlist": "R70"},
+    {"datasheet": "adi-adf4158-datasheet", "page": 8},
+    {"firmware": "digital_io/top_module.vhd", "line": "390-395"},
+    {"model": "analysis/digital_io/models/overstress.py", "row": "dio03_adf_ce_cfg"},
+]
+AB = {"state": "Drives /ADF_CE low until SPI init.", "firmware": "spec/firmware/digital_io/top_module.vhd", "line": 393}
+
+
+def test_checked_findings_are_those_of_a_run_directive_past_the_earlier_list():
+    root, _ = _fixture_tree(__import__("pathlib").Path(__import__("tempfile").mkdtemp()))
+    chk = lambda a: fs.is_checked({"answered_by": a}, root)  # noqa: E731
+    assert chk("brd-09 (DIO-03)") and chk("brd-11") and not chk("brd-10") and not chk("brd-01") and not chk("ana-07")
+    assert fs.is_checked({"answered_by": "ana-01", "raised_by": "brd-09"}, root)
+
+
+def test_sources_resolve_or_say_what_is_wrong(tmp_path):
+    root, nl = _fixture_tree(tmp_path)
+    f = {"id": "X1", "sources": GOOD_SRC}
+    assert fs.problems(f, root, nl) == []
+    bad = [
+        ({"id": "X1"}, "sources"),
+        ({"id": "X1", "sources": []}, "sources"),
+        ({"id": "X1", "sources": [{"netlist": "R999"}]}, "R999"),
+        ({"id": "X1", "sources": [{"netlist": "U1.99"}]}, "U1.99"),
+        ({"id": "X1", "sources": [{"datasheet": "nope", "page": 1}]}, "nope"),
+        ({"id": "X1", "sources": [{"datasheet": "adi-adf4158-datasheet", "page": 0}]}, "page"),
+        ({"id": "X1", "sources": [{"datasheet": "adi-adf4158-datasheet"}]}, "keys"),
+        ({"id": "X1", "sources": [{"firmware": "digital_io/missing.vhd", "line": 1}]}, "does not exist"),
+        ({"id": "X1", "sources": [{"firmware": "digital_io/top_module.vhd", "line": 9999}]}, "lines"),
+        ({"id": "X1", "sources": [{"firmware": "digital_io/top_module.vhd", "line": "5-2"}]}, "line"),
+        ({"id": "X1", "sources": [{"model": "analysis/digital_io/models/overstress.py", "row": "zzz"}]}, "zzz"),
+        ({"id": "X1", "sources": [{"model": "analysis/digital_io/models/nope.py", "row": "zzz"}]}, "does not exist"),
+        ({"id": "X1", "sources": [{"netlist": "R70", "page": 1}]}, "keys"),
+        ({"id": "X1", "sources": [{"netlist": "R70", "datasheet": "adi-adf4158-datasheet", "page": 1}]}, "exactly one"),
+    ]
+    for finding, word in bad:
+        errs = fs.problems(finding, root, nl)
+        assert errs and word in " ".join(errs), (finding, errs)
+
+
+def test_as_built_is_required_on_u30_pins_and_nets_u30_drives(tmp_path):
+    root, nl = _fixture_tree(tmp_path)
+    for name in ("U30.R3", "/ADF_CE", "PUDC_B"):
+        f = {"id": "X1", "sources": [{"netlist": name}]}
+        assert any("as_built" in e for e in fs.problems(f, root, nl)), name
+        assert fs.problems({**f, "as_built": AB}, root, nl) == [], name
+    assert fs.problems({"id": "X1", "sources": [{"netlist": "/GND"}]}, root, nl) == []  # no U30 pin on it
+    f = {"id": "X1", "sources": [{"netlist": "U30.R3"}]}
+    for ab in (
+        {**AB, "state": " "},
+        {**AB, "line": 9999},
+        {**AB, "firmware": "spec/firmware/nope.vhd"},
+        {"state": "x", "firmware": AB["firmware"]},
+    ):
+        assert fs.problems({**f, "as_built": ab}, root, nl), ab
+
+
+def test_render_shows_sources_and_as_built_only_when_present():
+    base = dict(F[0])
+    assert rf.render([base]) == rf.render([{k: v for k, v in base.items() if k not in ("sources", "as_built")}])
+    out = rf.render([{**base, "sources": GOOD_SRC, "as_built": AB}])
+    assert "Sources: netlist R70; adi-adf4158-datasheet p.8;" in out and "As built: Drives /ADF_CE low" in out
+    assert "Sources:" not in rf.render([base])
+    assert rf.optional_problems([{**base, "sources": GOOD_SRC, "as_built": AB}]) == []

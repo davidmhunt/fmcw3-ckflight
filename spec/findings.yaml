@@ -19,6 +19,11 @@
 #   fails_at (typical | worst_case | unscreened),
 #   reversible_after_order (bool), blocked_by (list[str]), fix_cost (str),
 #   disposition (accept_risk | verify_on_bringup | deferred_post_rev1), disposition_rationale (str).
+# sources / as_built (brd-14 step 7; tools/finding_sources.py, checked by tests/test_findings.py): a finding answered by a
+#   brd-*/dep-* directive that is not in spec/gates.yaml and has run carries `sources:`, a non-empty list of one-type
+#   mappings: {netlist: ref | ref.pin | net}, {datasheet: manifest id, page: N}, {firmware: path under spec/firmware/,
+#   line: N | "N-M"}, {model: analysis/<domain>/models/<file>.py, row: coverage row id}. A source on a U30 pin or a net
+#   with a U30 pin also needs `as_built: {state: one sentence, firmware: path, line: N | "N-M"}`.
 # Note: Legacy `{data: analysis/NN_...}` template paths in pre-reset decision/proposed_change blocks
 # are flagged by `tools/render_findings.py --list-legacy-paths` for cleanup as each brd-* domain lands in Step 4.
 findings:
