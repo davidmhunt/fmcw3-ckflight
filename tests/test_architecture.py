@@ -451,8 +451,7 @@ def test_brd14_started_directives_have_a_commit_for_every_step():
     earlier = GATES.earlier_directives()
     # `friday start` leaves Status at `approved` and records the running directive in .git/friday-active, so the
     # active directive is checked whatever its Status line says.
-    marker = ROOT / ".git" / "friday-active"
-    active = json.loads(marker.read_text()).get("id") if marker.is_file() else None
+    active = GATES.active_directive(ROOT)
     violations: list[str] = []
     for p in sorted((ROOT / "docs" / "directives").glob("*.md")):
         m = re.search(r"^Status:\s*(.+?)\s*$", p.read_text(), re.M)
@@ -466,6 +465,33 @@ def test_brd14_started_directives_have_a_commit_for_every_step():
 
 
 # ---- brd-14 steps 5 and 8: guards on the tests and the audit record of every checked populated domain ----------------
+
+def test_brd14_active_directive_reads_the_friday_marker(tmp_path):
+    import gates as GATES
+
+    assert GATES.active_directive(tmp_path) is None                       # no .git
+    (tmp_path / ".git").mkdir()
+    assert GATES.active_directive(tmp_path) is None                       # no marker
+    (tmp_path / ".git" / "friday-active").write_text('{"id": "brd-09"}')
+    assert GATES.active_directive(tmp_path) == "brd-09"
+    for bad in ("not json", "[]", '{"id": 9}', "{}"):
+        (tmp_path / ".git" / "friday-active").write_text(bad)
+        assert GATES.active_directive(tmp_path) is None, bad
+    wt = tmp_path / "wt"
+    wt.mkdir()
+    (wt / ".git").write_text("gitdir: ../elsewhere\n")                    # a worktree: `.git` is a file
+    assert GATES.active_directive(wt) is None
+
+
+def test_brd14_the_earlier_lists_are_pinned():
+    """spec/gates.yaml names what the brd-14 checks skip. Only the user extends these lists; the user changes this test in
+    the same commit."""
+    import gates as GATES
+
+    data = GATES._load(ROOT)
+    assert data.get("earlier_domains") == ["power", "layout", "thermal"], "only the user extends earlier_domains (and this test with it)"
+    assert data.get("earlier_directives") == ["brd-01", "brd-07", "brd-02"], "only the user extends earlier_directives (and this test with it)"
+
 
 def _checked_domains() -> list[str]:
     import gates as GATES
@@ -508,11 +534,33 @@ def test_brd14_audit_yaml_is_valid_and_present_once_the_directive_is_awaiting_re
     assert errs == [], "audit.yaml problems (tools/audit.py --check <domain>):\n" + "\n".join(errs)
 
 
+BARE_DOMAIN_MODULES = "survey|run|publish|views|diagrams|manifests|models"
+
+
+def bare_domain_imports(text: str) -> list[re.Match]:
+    """`import survey` / `from models import x` at any indentation (inside a function too), but not `from analysis.<d> import
+    survey`, `import survey_helpers` or `import models.x as y` of a longer name."""
+    return list(re.finditer(rf"^[ \t]*(?:import|from)[ \t]+({BARE_DOMAIN_MODULES})\b(?![_.\w])", text, re.M)) + \
+        list(re.finditer(rf"^[ \t]*(?:import|from)[ \t]+({BARE_DOMAIN_MODULES})\.\w+", text, re.M))
+
+
+def test_brd14_bare_import_guard_catches_indented_imports_only_of_the_bare_names():
+    hit = lambda t: [m.group(1) for m in bare_domain_imports(t)]  # noqa: E731
+    assert hit("import manifests\n") == ["manifests"]
+    assert hit("def f():\n    import manifests\n") == ["manifests"]
+    assert hit("def f():\n\tfrom models import x\n") == ["models"]
+    assert hit("    import survey as s\n") == ["survey"]
+    assert hit("from analysis.thermal import survey\n") == []
+    assert hit("    from analysis.thermal.models import x\n") == []
+    assert hit("import survey_helpers\n") == []
+    assert hit("    import runner, models_x\n") == []
+    assert hit("# import survey\nx = 'import survey'\n") == []
+
+
 def test_brd14_domain_tests_are_packages_and_import_their_domain_by_name():
     """brd-14 step 5: the whole suite runs in one pytest process, so two domains may hold a test file of the same name.
     That works only when each `analysis/<domain>/tests/` is a package (`__init__.py`) and a test imports its domain's
     modules as `analysis.<domain>.<module>`, never by a bare name another domain also has (`import survey`)."""
-    bare = re.compile(r"^(?:import|from)\s+(survey|run|publish|views|diagrams|manifests|models)\b", re.M)
     bad: list[str] = []
     for d in sorted((ROOT / "analysis").glob("*/tests")):
         if not any(d.glob("test_*.py")):
@@ -521,5 +569,5 @@ def test_brd14_domain_tests_are_packages_and_import_their_domain_by_name():
             bad.append(f"{d.relative_to(ROOT)}: no __init__.py")
         for f in sorted(d.glob("*.py")):
             bad += [f"{f.relative_to(ROOT)}: bare `{m.group(0)}`; import analysis.{d.parent.name}.{m.group(1)}"
-                    for m in bare.finditer(f.read_text())]
+                    for m in bare_domain_imports(f.read_text())]
     assert bad == [], "domain tests that collide when the whole suite runs:\n" + "\n".join(bad)
