@@ -473,6 +473,12 @@ def cmd_land(root: Path, a) -> int:
         items = [] if skip else steps.commits(root, a.id, ln.branch)
     except steps.StepsError as e:
         raise LaneError(str(e))
+    failed, todo = gate_problems(ln)     # the gate `check` runs, with the same allowance (a new unlinked own finding)
+    if todo:
+        print("to link after landing (a finding no evaluation names yet; the user links it in spec/evaluations.yaml):\n  "
+              + "\n  ".join(todo))
+    if failed:
+        raise LaneError(f"lane {a.id} fails its {ln.domain} gate; nothing was landed:\n  " + "\n  ".join(failed))
     if missing:
         raise LaneError(f"lane {a.id} lacks a commit `{a.id} step N` (ending `Directive: {a.id}`) for:\n  " + "\n  ".join(missing))
     lane_steps = [f"Lane-step: {n} {s[:7]} {subj}" for n, (s, subj) in sorted(steps.satisfied(a.id, items).items())]
@@ -494,7 +500,7 @@ def cmd_land(root: Path, a) -> int:
                 git(root, "checkout", "HEAD", "--", p)
         regenerate(root)
         git(root, "add", "--", *[p for p in GENERATED if (root / p).is_file()] or ["."])
-        msg = ["-m", f"{a.id}: {ln.domain} drafted in lane/{a.id}"]
+        msg = ["-m", steps.landing_subject(a.id, ln.domain)]
         if lane_steps:
             msg += ["-m", "\n".join(lane_steps)]
         git(root, "commit", *msg, "-m", f"Directive: {a.id}")

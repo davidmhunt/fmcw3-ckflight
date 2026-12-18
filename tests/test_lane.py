@@ -415,6 +415,18 @@ def test_the_landing_commit_names_the_steps_it_carries(repo):
     assert ST.check(repo, "brd-08") == (None, [])                                 # the landing commit now satisfies the steps
 
 
+def test_land_runs_the_domain_gate_and_refuses_when_it_fails(repo, monkeypatch, capsys, gates_pass):
+    draft(repo)
+    start(repo, "brd-08")
+    head = g(repo, "rev-parse", "HEAD")
+    monkeypatch.setattr(LN, "run_gate", lambda argv, cwd: subprocess.CompletedProcess(argv, 1, "", "error: boom\n"))
+    assert run(repo, "land", "brd-08") == 1
+    assert "gate" in capsys.readouterr().err
+    assert g(repo, "rev-parse", "HEAD") == head and g(repo, "status", "--porcelain") == ""
+    monkeypatch.setattr(LN, "run_gate", lambda argv, cwd: subprocess.CompletedProcess(argv, 0, "", ""))
+    assert run(repo, "land", "brd-08") == 0
+
+
 def test_check_runs_the_domain_gate_in_the_lane(repo, gates_pass):
     d = draft(repo)
     assert run(repo, "check", "brd-08") == 0
