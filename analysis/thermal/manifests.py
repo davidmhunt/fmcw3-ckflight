@@ -50,6 +50,19 @@ NEXT = {
 }
 
 
+CASE_LABELS = {"worst": "Still air worst", "typical": "vented typical"}
+
+
+def _row_lead(rids: list[str], rows: dict) -> dict:
+    """Per row, the cooling needed (W/m2K per face, 70 C ambient) where the survey already holds it; read from the survey, never computed."""
+    lead = {}
+    for rid in rids:
+        if rows[rid].get("h_need_typ") is not None and rows[rid].get("h_need_max") is not None:
+            lead[rid] = (f"Needs {{data: {SURVEY}#rows.{rid}.h_need_typ:.1f}} / {{data: {SURVEY}#rows.{rid}.h_need_max:.1f}} W/m2K per face "
+                         "(typ / max); still air gives 10, vented 20.")
+    return lead
+
+
 def _refs_rx(refs: list[str]) -> str:
     return "^(" + "|".join(sorted(refs, key=V.natural)) + ")$"
 
@@ -226,6 +239,7 @@ def cards(w: dict, rows: dict) -> str:
         xref = "; ".join(f"{x}: {where[x][0]}" for x in refs if x in where)
         base = (NEXT[fids[0]] if len(fids) == 1 else "See the next step of each row: the cooling decision of P9 sets every one.")
         c = {"id": f"tj_{cid}", "short": title, "kind": "survey", "title": f"Junction Limit: {title}", "rows": rids,
+             "case_labels": CASE_LABELS, "row_lead": _row_lead(rids, rows),
              "question": "What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and "
                          "vented, at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part "
                          "whose sheet gives no thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.",
@@ -274,6 +288,7 @@ def cards(w: dict, rows: dict) -> str:
         rs = [rows[i] for i in rids]
         fids = sorted({r_["finding"] for r_ in rs})
         c = {"id": cid, "short": title, "kind": "survey", "title": f"BOM Rating Audit: {title}", "rows": rids,
+             "case_labels": CASE_LABELS, "row_lead": _row_lead(rids, rows),
              "question": "Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented, "
                          "and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature "
                          "against what the part dissipates, and why does each failing or flagged line fail?",

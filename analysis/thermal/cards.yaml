@@ -160,6 +160,14 @@ cards:
   rows:
   - tj_u30
   - tj_u14
+  case_labels: &id001
+    worst: Still air worst
+    typical: vented typical
+  row_lead:
+    tj_u30: 'Needs {data: sim/survey.json#rows.tj_u30.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u30.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u14: 'Needs {data: sim/survey.json#rows.tj_u14.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u14.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
   question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
     at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
     thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
@@ -168,7 +176,7 @@ cards:
     file: build/fig/tj_fpga_pa_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
-  equations: &id001
+  equations: &id002
   - \bar{\Delta T} = \frac{P_{\mathrm{board}}}{2\,h\,A}
   - T_{\mathrm{local}} = T_a + \Delta T_{\mathrm{plate}}(x, y;\ h,\ P_i)
   - T_j = T_{\mathrm{local}} + P\,\theta_{\mathrm{pkg}} \le T_{j,\max}
@@ -289,6 +297,22 @@ cards:
   - tj_u29
   - tj_u11
   - tj_u16
+  case_labels: *id001
+  row_lead:
+    tj_u1: 'Needs {data: sim/survey.json#rows.tj_u1.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u1.h_need_max:.1f} W/m2K per face (typ /
+      max); still air gives 10, vented 20.'
+    tj_u10: 'Needs {data: sim/survey.json#rows.tj_u10.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u10.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u13: 'Needs {data: sim/survey.json#rows.tj_u13.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u13.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u9: 'Needs {data: sim/survey.json#rows.tj_u9.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u9.h_need_max:.1f} W/m2K per face (typ /
+      max); still air gives 10, vented 20.'
+    tj_u29: 'Needs {data: sim/survey.json#rows.tj_u29.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u29.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u11: 'Needs {data: sim/survey.json#rows.tj_u11.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u11.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u16: 'Needs {data: sim/survey.json#rows.tj_u16.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u16.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
   question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
     at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
     thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
@@ -297,7 +321,7 @@ cards:
     file: build/fig/tj_rf_ics_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
-  equations: *id001
+  equations: *id002
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
     to the local temperature under the part. A part with only a junction-to-ambient resistance is bracketed and its upper bound is the verdict;
@@ -404,6 +428,18 @@ cards:
   - tj_u19
   - tj_u20
   - tj_u21
+  case_labels: *id001
+  row_lead:
+    tj_u17: 'Needs {data: sim/survey.json#rows.tj_u17.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u17.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u18: 'Needs {data: sim/survey.json#rows.tj_u18.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u18.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u19: 'Needs {data: sim/survey.json#rows.tj_u19.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u19.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u20: 'Needs {data: sim/survey.json#rows.tj_u20.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u20.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u21: 'Needs {data: sim/survey.json#rows.tj_u21.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u21.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
   question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
     at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
     thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
@@ -412,7 +448,7 @@ cards:
     file: build/fig/tj_buck_ldo_a_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
-  equations: *id001
+  equations: *id002
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
     to the local temperature under the part. A part with only a junction-to-ambient resistance is bracketed and its upper bound is the verdict;
@@ -503,6 +539,18 @@ cards:
   - tj_u24
   - tj_u25
   - tj_u39
+  case_labels: *id001
+  row_lead:
+    tj_u22: 'Needs {data: sim/survey.json#rows.tj_u22.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u22.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u23: 'Needs {data: sim/survey.json#rows.tj_u23.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u23.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u24: 'Needs {data: sim/survey.json#rows.tj_u24.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u24.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u25: 'Needs {data: sim/survey.json#rows.tj_u25.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u25.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u39: 'Needs {data: sim/survey.json#rows.tj_u39.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u39.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
   question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
     at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
     thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
@@ -511,7 +559,7 @@ cards:
     file: build/fig/tj_buck_ldo_b_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
-  equations: *id001
+  equations: *id002
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
     to the local temperature under the part. A part with only a junction-to-ambient resistance is bracketed and its upper bound is the verdict;
@@ -603,6 +651,16 @@ cards:
   - tj_u45
   - tj_u7
   - tj_u33
+  case_labels: *id001
+  row_lead:
+    tj_u8: 'Needs {data: sim/survey.json#rows.tj_u8.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u8.h_need_max:.1f} W/m2K per face (typ /
+      max); still air gives 10, vented 20.'
+    tj_u45: 'Needs {data: sim/survey.json#rows.tj_u45.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u45.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u7: 'Needs {data: sim/survey.json#rows.tj_u7.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u7.h_need_max:.1f} W/m2K per face (typ /
+      max); still air gives 10, vented 20.'
+    tj_u33: 'Needs {data: sim/survey.json#rows.tj_u33.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u33.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
   question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
     at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
     thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
@@ -611,7 +669,7 @@ cards:
     file: build/fig/tj_digital_a_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
-  equations: *id001
+  equations: *id002
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
     to the local temperature under the part. A part with only a junction-to-ambient resistance is bracketed and its upper bound is the verdict;
@@ -709,6 +767,16 @@ cards:
   - tj_u40
   - tj_u6
   - tj_y2
+  case_labels: *id001
+  row_lead:
+    tj_u32: 'Needs {data: sim/survey.json#rows.tj_u32.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u32.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u40: 'Needs {data: sim/survey.json#rows.tj_u40.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u40.h_need_max:.1f} W/m2K per face (typ
+      / max); still air gives 10, vented 20.'
+    tj_u6: 'Needs {data: sim/survey.json#rows.tj_u6.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_u6.h_need_max:.1f} W/m2K per face (typ /
+      max); still air gives 10, vented 20.'
+    tj_y2: 'Needs {data: sim/survey.json#rows.tj_y2.h_need_typ:.1f} / {data: sim/survey.json#rows.tj_y2.h_need_max:.1f} W/m2K per face (typ /
+      max); still air gives 10, vented 20.'
   question: What film coefficient does each part's sheet limit need at the required 70 C ambient, and does the limit hold in still air and vented,
     at typical and worst-case dissipation? The verdict here is the junction limit (the local-temperature limit for a part whose sheet gives no
     thermal resistance); a part's operating-range verdict is on its BOM Rating Audit card.
@@ -717,7 +785,7 @@ cards:
     file: build/fig/tj_digital_b_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). This card''s parts are marked; red is past the limit in the worst case.'
-  equations: *id001
+  equations: *id002
   model: models/plate.py solves the copper plate (zone fills spread heat, both faces cool by the film coefficient, emissivity 0 headline, emissivity
     1 bracket); models/packages.py gives each part's thermal resistance with its page and test board; models/junction.py adds the package term
     to the local temperature under the part. A part with only a junction-to-ambient resistance is bracketed and its upper bound is the verdict;
@@ -886,6 +954,8 @@ cards:
   - bom_0402cg150j500nt
   - bom_0402cg180j500nt
   - bom_0402cg5r0c500nt
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -894,7 +964,7 @@ cards:
     file: build/fig/bom_caps_a_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: &id002
+  equations: &id003
   - T_{\mathrm{part}} = \max_i T_{\mathrm{local},i}
   - T_{\min} \le T_{\mathrm{part}} \le T_{\max}
   - P_{\mathrm{allowed}}(T) = P_{70}\,\frac{T_0 - T}{T_0 - T_{70}}\ \ (T > T_{70})
@@ -983,6 +1053,8 @@ cards:
   - bom_cl05b103kb5nnnc
   - bom_cl05b104ko5nnnc
   - bom_cl05c100jb5nnnc
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -991,7 +1063,7 @@ cards:
     file: build/fig/bom_caps_b_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1077,6 +1149,8 @@ cards:
   - bom_cl10a475ko8nnnc
   - bom_cl10b105ka8nnnc
   - bom_cl10b225kp8nnnc
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1085,7 +1159,7 @@ cards:
     file: build/fig/bom_caps_c_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1171,6 +1245,8 @@ cards:
   - bom_cl31a476mphnnne
   - bom_cl32a107mpvnnne
   - bom_gjm1555c1hr50wb01d
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1179,7 +1255,7 @@ cards:
     file: build/fig/bom_caps_d_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1264,6 +1340,8 @@ cards:
   - bom_grm1555c1h103je01d
   - bom_grm1555c1h221ja01d
   - bom_grm1555c1h222ga01d
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1272,7 +1350,7 @@ cards:
     file: build/fig/bom_caps_e_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1356,6 +1434,8 @@ cards:
   - bom_0402wgf1001tce
   - bom_0402wgf1002tce
   - bom_0402wgf1003tce
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1364,7 +1444,7 @@ cards:
     file: build/fig/bom_res_a_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1442,6 +1522,8 @@ cards:
   - bom_0402wgf169jtce
   - bom_0402wgf1802tce
   - bom_0402wgf1872tce
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1450,7 +1532,7 @@ cards:
     file: build/fig/bom_res_b_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1537,6 +1619,8 @@ cards:
   - bom_0402wgf2201tce
   - bom_0402wgf270jtce
   - bom_0402wgf2742tce
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1545,7 +1629,7 @@ cards:
     file: build/fig/bom_res_c_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1632,6 +1716,8 @@ cards:
   - bom_0402wgf4701tce
   - bom_0402wgf4992tce
   - bom_0402wgf499jtce
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1640,7 +1726,7 @@ cards:
     file: build/fig/bom_res_d_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1717,6 +1803,8 @@ cards:
   - bom_0402wgf5491tce
   - bom_0402wgf6802tce
   - bom_0603waf200kt5e
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1725,7 +1813,7 @@ cards:
     file: build/fig/bom_res_e_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1803,6 +1891,8 @@ cards:
   - bom_blm18pg181sn1d
   - bom_cmi201209u2r2kt
   - bom_kt_0603r
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1811,7 +1901,7 @@ cards:
     file: build/fig/bom_mag_a_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1896,6 +1986,8 @@ cards:
   - bom_lqw15an9n9j80d
   - bom_mlg1005s0n6bt000
   - bom_mpz2012s101at000
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1904,7 +1996,7 @@ cards:
     file: build/fig/bom_mag_b_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -1988,6 +2080,8 @@ cards:
   - bom_5400bl15b0050001e
   - bom_b3u_1000p
   - bom_consma003_062
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -1996,7 +2090,7 @@ cards:
     file: build/fig/bom_misc_a_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -2088,6 +2182,8 @@ cards:
   - bom_pj_102ah
   - bom_usb4105_gf_a
   - bom_yat_3a
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -2096,7 +2192,7 @@ cards:
     file: build/fig/bom_misc_b_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -2186,6 +2282,8 @@ cards:
   - bom_xc7a100t_1ftg256i
   - bom_ld39200dpur
   - bom_ld39200pu33r
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -2194,7 +2292,7 @@ cards:
     file: build/fig/bom_ics_a_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -2290,6 +2388,8 @@ cards:
   - bom_sky65404_31
   - bom_trf37a73idsgr
   - bom_ft2232hl_reel
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -2298,7 +2398,7 @@ cards:
     file: build/fig/bom_ics_b_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -2397,6 +2497,8 @@ cards:
   - bom_pl133_37ti_r
   - bom_abm10_167_12_000mhz_t3
   - bom_w25q128jvpiq
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -2405,7 +2507,7 @@ cards:
     file: build/fig/bom_ics_c_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -2504,6 +2606,8 @@ cards:
   - bom_tlv172idckt
   - bom_x1g0054210307
   - bom_qpa9501tr13
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -2512,7 +2616,7 @@ cards:
     file: build/fig/bom_ics_d_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
@@ -2608,6 +2712,8 @@ cards:
   - bom_tps3808g09dbvr
   - bom_tps3808g18dbvr
   - bom_adf4158ccpz_rl7
+  case_labels: *id001
+  row_lead: {}
   question: Is the hottest instance of each BOM line inside its sheet's rated operating range at the required 70 C ambient, in still air and vented,
     and inside it at the cold goal ambient? Where the sheet derates a power or current rating, what is allowed at that temperature against what
     the part dissipates, and why does each failing or flagged line fail?
@@ -2616,7 +2722,7 @@ cards:
     file: build/fig/bom_ics_e_maps.png
   visual_note: 'Plate model at 70 C ambient: still air then vented, typical then worst-case dissipation, one scale capped at the highest rating
     on the board (above it one colour, a bound). Every placed instance of this card''s lines is marked.'
-  equations: *id002
+  equations: *id003
   model: models/ratings.py takes each BOM line's rated range from its own sheet (page in the inputs), tests the hottest placed instance's local
     temperature (the junction for lines rated on junction temperature) in every case, derates resistors and beads with power.yaml's dissipation,
     and flags a line whose sheet is missing or whose parts are not on the board file.
