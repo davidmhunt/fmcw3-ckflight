@@ -1,0 +1,95 @@
+directive: brd-08
+date: 2026-12-18
+auditor: verifier
+evaluations:
+  CLK-01:
+    checked: "Loop parts from the exported netlist (C14 220p, C10 2.2n, R4 1k, R2 3.3k, R1 5.49k, R5 = R6 4.7k so U7 gain 2, R7 0 ohm, C29 DNP). Phase and gain margin re-derived with an independent third-order model (U7 pole at GBW/G, 4 pF port, half-PFD delay) at 40 and 20 MHz, band and as-built span: band 40 MHz 25.5/18.7 deg vs 24.7/17.6, band 20 MHz 38.5/31.6 vs 38.0/31.0, span 40 MHz -0.5..-2.6/-4.7 vs -2.2/-6.7 (unstable), span 20 MHz 10.9/5.9 vs 9.8/4.6; Kv against HMC431 p2. The hand check used the 40 MHz delay at 20 MHz (fixed); after the fix the methods agree within 0.6 deg. R2 fails_at corrected to typical; tested against A (band stable, fix is chirp or PFD), stays B."
+    result: finding
+  CLK-02:
+    checked: "R0 and R2 decoded by hand at both PFDs: R = 1, CP code 14, CSR 1, prescaler 8/9; INT 130 at 40 MHz and 260 at 20 MHz (R0 0xF8820000; N2 text corrected). ICP = 15/16 x 25.5/5.49k = 4.3545 mA (ADF4158 p4). PFD 40 MHz above the 32 MHz limit (p4). CSR condition (p17) supports CK4."
+    result: finding
+  CLK-03:
+    checked: "VTUNE = 2 x Vcp chain and HMC431 p2 curve at 5.2 GHz (-40 C shift); repetition 1/110 us = 9090.9 Hz vs 1150.8 Hz (prf_min_any_beam_hz); TLV172 0.095 V swing labelled typical (p9). Lock rows made Information: the phase-only window can assert while slipping (ADF4158 p19), CK2 carried by the flyback Gap rows. Linearity rows added (Information, no limit)."
+    result: finding
+  CLK-04:
+    checked: "In-band floor -216 + 10log(fPFD) + 20log(N) and the 1/f term by hand: -96.2 / -93.5 dBc/Hz vs -95.6 / -92.3 (model adds closed-loop peaking). 40 MHz is above the 32 MHz floor validity (p5), Gap tied to N2. Card states the model uses the footnote formula at 10 kHz (the table's 100 kHz would move the 1/f term 10 dB)."
+    result: finding
+  CLK-05:
+    checked: "Levels from power.yaml and the sheets: ADC clock 3.366 V vs VDD min 2.94 + 0.3 = 3.24 V (LTC2292 p2), Gap; REFIN swing 3.366 V vs AVDD min 3.14 V (ADF4158 p4, 0.4 Vpp to AVDD), new row clk05_refin_swing_max Gap under N4; FPGA DS181 VCCO + 0.55; Y2 0.8 Vpp vs U6 FIN 0.1 Vpp (PL133 p3); C308 against the TG2520 Cc 0.01 uF minimum. N4 no longer cites LTC2292 Note 3. Edge rows added against the 12.5 ns reference."
+    result: finding
+  CLK-06:
+    checked: "Jitter-limited SNR -20log(2 pi f 218.3 fs) = 111.2 and 107.7 dB at 2 and 3 MHz vs ADC SNR 71.4 dB (p3); aperture 0.2 ps kept separate."
+    result: pass
+  CLK-07:
+    checked: "Spur positions at both PFDs and the ripple sideband per uA by order of magnitude (about -102 and -84 dBc/uA vs -105.1 and -85.3). No spur limit exists: spur_limit_dbm (REQ-11) is status open in spec/limits.yaml; the card says so and the rows are Decision needed. Spur levels are brd-10's."
+    result: pass
+  CLK-08:
+    checked: "TG2520 p1 budget 1.5 + 0.5 + 0.1 + 0.1 + 3.5 = 5.7 ppm; x 1500 m = 8.55 mm vs c/(2 x 300 MHz) = 499.65 mm; Y2 up to 228 Hz above the LTC2292 fs max of 40 MHz (p5): CK3, rated B (outside a datasheet limit)."
+    result: finding
+  CLK-09:
+    checked: "ABM10 p1: +-20 ppm at 25 C plus +-30 ppm referred to 25 C plus +-5 ppm ageing = 55 ppm vs FT2232H +-30 ppm (p54 Table 6.1), additive reading correct; 15p series 15p = 7.5 pF (-5 % 7.12), stray stated as unsourced assumption A-STRAY 3 pF (2-5) so typ 10.5 pF, worst still Gap; drive 1.40 Vpp and start-up gm 1.643 mS from ESR 250 ohm, C0 7 pF, CL 10 pF (Information, FT2232H gives neither). Y1 circuit picture added."
+    result: finding
+reviews:
+  - reviewer: verifier-numbers
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: clk01_pm_band_40, claimed: "24.7 / 17.6 deg", rederived: "25.5 / 18.7 deg", source: "own third-order loop model; netlist loop parts; HMC431 p2 Kv"}
+      - {row: clk01_pm_band_20, claimed: "38.0 / 31.0 deg", rederived: "38.5 / 31.6 deg", source: "own loop model"}
+      - {row: clk01_pm_span_40, claimed: "-2.2 / -6.7 deg", rederived: "-0.5..-2.6 / -4.7 deg", source: "own loop model, Kv 378-414 MHz/V"}
+      - {row: clk01_pm_span_20, claimed: "9.8 / 4.6 deg", rederived: "10.9 / 5.9 deg (25 ns delay)", source: "own loop model"}
+      - {row: clk02_icp_40, claimed: "4.3545 mA", rederived: "4.3545 mA", source: "R2 = 0x1E40800A decoded; ADF4158 p4 pin 23 formula"}
+      - {row: clk05_adc_abs, claimed: "3.366 V vs 3.24 V", rederived: "3.366 V vs 3.24 V", source: "power.yaml; LTC2292 p2"}
+      - {row: clk09_tolerance, claimed: "55 ppm vs 30 ppm", rederived: "55 ppm", source: "ABM10 p1; FT2232H p54 Table 6.1"}
+      - {row: clk09_load_cap, claimed: "7.5 / 7.12 pF", rederived: "7.5 pF, -5 % 7.125 pF", source: "netlist C208/C209 15p J"}
+      - {row: clk06_snr_2mhz, claimed: "111.2 dB", rederived: "111.2 dB", source: "-20log(2 pi 2 MHz 218.3 fs)"}
+      - {row: clk08_range_scale, claimed: "8.55 mm vs 499.65 mm", rederived: "8.55 mm, 499.65 mm", source: "TG2520 p1"}
+      - {row: clk03_repetition_40, claimed: "9090.9 Hz vs 1150.8 Hz", rederived: "9090.9 Hz, 1150.8 Hz", source: "1/110 us; 4 x 15 / (c / 5.75 GHz)"}
+      - {row: clk05_refin_swing, claimed: "3.229 Vpp vs >= 0.4 Vpp, Meets", rederived: "maximum side 3.366 V vs AVDD min 3.14 V exceeded", source: "ADF4158 p4"}
+      - {row: clk04_pn100k_40, claimed: "-95.6 dBc/Hz", rederived: "-96.2 dBc/Hz", source: "ADF4158 p5 normalised floor and 1/f formula"}
+      - {row: clk07_ripple_40, claimed: "-105.1 dBc/uA", rederived: "about -102 dBc/uA", source: "Z(C14) x U7 gain x Kv 140 MHz/V"}
+  - reviewer: verifier-steps
+    focus: steps
+    round: 1
+    sampled:
+      - {row: clk02_icp_40, claimed: "4.3545 mA", rederived: "code 14 at RSET 5.49 k = 4.354 mA", source: "ADF4158 p4"}
+      - {row: clk06_snr_2mhz, claimed: "111.2 dB", rederived: "111.2 dB", source: "-20log(2 pi 2 MHz 218 fs)"}
+      - {row: clk08_range_scale, claimed: "8.55 mm", rederived: "5.7 ppm x 1500 m = 8.55 mm", source: "TG2520 p1"}
+      - {row: clk09_tolerance, claimed: "55 ppm", rederived: "20 + 30 + 5 = 55 ppm", source: "ABM10 p1"}
+      - {row: clk09_load_cap, claimed: "7.5 pF", rederived: "15 || 15 pF = 7.5 pF", source: "netlist"}
+      - {row: clk03_lock_40, claimed: "2.10 / 6.28 us Meets", rederived: "contradicts flyback 65/127 MHz off at 10 us; phase wrap lets slipping pass", source: "chirp.py _lock_detect; survey clk03_flyback_40"}
+  - reviewer: verifier-round2
+    focus: numbers
+    round: 2
+    rechecked: [N1-n2-int, N2-refin-max, R1-r2-fails-at, R2-ck3, R3-r2-vs-a, R4-lock, R5-load-cap, S1-n4-note3, S2-vtune-typ, S3-prf-id]
+    sampled:
+      - {row: clk01_pm_span_20, claimed: "9.8 / 4.6 deg", rederived: "10.3 / 5.2 deg (closed form, half-PFD delay)", source: "own closed-form calculation"}
+      - {row: clk01_pm_span_40, claimed: "-2.2 / -6.7 deg", rederived: "-1.6 / -5.9 deg", source: "own closed-form calculation"}
+      - {row: clk01_pm_band_40, claimed: "24.7 / 17.6 deg", rederived: "25.2 / 18.3 deg", source: "own closed-form calculation"}
+      - {row: clk05_refin_swing_max, claimed: "3.366 V vs 3.14 V, -0.226 V Gap", rederived: "-0.226 V", source: "ADF4158 p4; power.yaml 3V3A min"}
+      - {row: clk09_drive, claimed: "1.40 Vpp", rederived: "sqrt(100 uW / 250 ohm) / (w (C0 + CL)) = 1.40 Vpp", source: "ABM10 p1"}
+      - {row: clk09_startup, claimed: "1.64 mS", rederived: "4 ESR w^2 (C0 + CL)^2 = 1.643 mS", source: "ABM10 p1"}
+      - {row: clk08_y2_vs_adc_fs, claimed: "Y2 228 Hz above 40 MHz", rederived: "LTC2292 fs 1-40 MHz", source: "LTC2293/2292/2291 sheet p5"}
+gaps:
+  - {id: N1-n2-int, class: number, found_by: verifier-numbers, fixed_in: 77c217d, note: "N2 evidence INT 260 at 20 MHz"}
+  - {id: N2-refin-max, class: number, found_by: verifier-numbers, fixed_in: 3a3cdc7, note: "REFIN swing judged against AVDD max too (clk05_refin_swing_max)"}
+  - {id: R1-r2-fails-at, class: rating, found_by: verifier-numbers, fixed_in: 77c217d, note: "R2 fails_at typical"}
+  - {id: R2-ck3, class: rating, found_by: verifier-numbers, fixed_in: 77c217d, note: "CK3 C to B (outside two datasheet limits); found by both reviews"}
+  - {id: R3-r2-vs-a, class: rating, found_by: verifier-steps, fixed_in: 77c217d, note: "R2 tested against A"}
+  - {id: R4-lock, class: rating, found_by: verifier-steps, fixed_in: bb2603c, note: "lock rows Information; detector can assert while slipping"}
+  - {id: R5-load-cap, class: rating, found_by: verifier-steps, fixed_in: d861b30, note: "stray capacitance stated as assumption A-STRAY"}
+  - {id: S1-n4-note3, class: source, found_by: verifier-numbers, fixed_in: 77c217d, note: "LTC2292 Note 3 not applied to the CLK pin"}
+  - {id: S2-vtune-typ, class: source, found_by: verifier-numbers, fixed_in: c42c69d, note: "TLV172 swing labelled typical"}
+  - {id: S3-prf-id, class: source, found_by: verifier-numbers, fixed_in: c42c69d, note: "prf_min_any_beam_hz"}
+  - {id: E1-handcheck-delay, class: evidence, found_by: verifier-numbers, fixed_in: 37e29aa, note: "hand check uses each case's half PFD period, tolerances 2 deg"}
+  - {id: E2-test-diagrams, class: evidence, found_by: verifier-steps, fixed_in: c42c69d, note: "test_diagrams no longer reads cards.yaml"}
+  - {id: E3-register, class: evidence, found_by: verifier-steps, fixed_in: open, note: "CK1-CK4 linked to their evaluations in spec/evaluations.yaml at landing (as brd-02 and brd-07)"}
+  - {id: E4-clk07-limit, class: evidence, found_by: verifier-steps, fixed_in: open, note: "CLK-07 has no spur limit: REQ-11 spur_limit_dbm is open and the user's; listed in STATUS.md Waiting on you"}
+  - {id: E5-coverage, class: evidence, found_by: verifier-steps, fixed_in: c42c69d, note: "coverage selects the clock sheet and named loads from the netlist; C1, C12, C17, FB1 excluded with reasons"}
+  - {id: E6-report, class: evidence, found_by: verifier-steps, fixed_in: c42c69d, note: "Y1 circuit picture; drive, start-up, edge and linearity rows"}
+  - {id: E7-y1-figure, class: evidence, found_by: verifier-round2, fixed_in: 332c480, note: "CLK-09 circuit redrawn without the wire crossing"}
+  - {id: C1-corners, class: cosmetic, found_by: verifier-steps, fixed_in: c42c69d, note: "CLK-01 card says 1098 gain points"}
+  - {id: C2-flyback-pct, class: cosmetic, found_by: verifier-steps, fixed_in: c42c69d, note: "flyback percentages explained in the CLK-03 card changes text"}
+  - {id: C3-refin-label, class: cosmetic, found_by: verifier-numbers, fixed_in: 3a3cdc7, note: "corner label from the rail's rated minimum"}
+  - {id: C4-pn-offset, class: cosmetic, found_by: verifier-numbers, fixed_in: c42c69d, note: "CLK-04 card names the 10 kHz footnote reading"}
+  - {id: C5-pptx-layout, class: cosmetic, found_by: verifier-steps, fixed_in: open, note: "runs/brd-08/notes.md cardkit limits: PPTX scope figure margin, small stacked pictures, half-empty PDF pages, overview tiles over 7 rows"}

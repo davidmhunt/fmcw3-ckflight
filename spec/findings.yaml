@@ -464,11 +464,23 @@ findings:
   - id: R2
     board: 2-RX
     severity: B
-    what: The PLL loop is very wide and lightly damped today; the decided 20 MHz PFD improves it without a filter change
-    evidence: As fitted C14 220 pF, C10 2.2 nF + R4 1 k, gain 2, RSET 5.49 k (4.36 mA at code 14); crossover about 690 kHz and 32 degrees at 40 MHz, about 410 kHz and 44 degrees at 20 MHz; checked
-    answered_by: "brd-08 (CLK-01); earlier: ana-06"
-    options: Values chosen on phase noise and chirp settling
+    what: "The PLL loop is lightly damped in the band and unstable at the as-built chirp start; the 20 MHz PFD helps but is not the board as built"
+    evidence: "brd-08 step 3 (CLK-01; analysis/clocks/models/loop.py, rows by case then id, 1098 gains searched over the HMC431LP4 curves at -40, 25 and 85 C, the charge-pump tolerance and the part tolerances; second method: the closed-form third-order loop with hand-added lags in test_handcheck_loop.py). As fitted (C14 220 pF, C10 2.2 nF with R4 1 k, U7 gain 2, RSET 5.49 k, code 14 = 4.35 mA, SW1 open), 40 MHz PFD as built over the required 5.60 to 5.90 GHz band (band@main): crossover 823 kHz and phase margin 24.7 deg typical, 17.6 deg at the worst corner (5.600 GHz, VCO -40 C), gain margin 6.5 dB. Over the as-built 5.20 to 6.00 GHz span (asbuilt@main) the margin is -2.2 deg typical and -6.7 deg worst at 5.200 GHz (gain margin -0.8 and -2.4 dB), crossover up to 1.75 MHz: the linear model is unstable at the start of the host chirp, where the charge pump also leaves its 0.5 V range (N1). 20 MHz special, not the board as built (band@special): 508 kHz, 38.0 deg typical and 31.0 deg worst; over the as-built span (asbuilt@special) 9.8 deg typical and 4.6 deg worst. Closing SW1 (R2 across R4) adds 9 to 10 deg (band_sw1@main 34.1 deg typical, 26.7 worst), the firmware does not say what SW1 does in the delay. The earlier figures of about 690 kHz and 32 deg (40 MHz) and 410 kHz and 44 deg (20 MHz) are replaced by these rows. There is no phase-margin requirement (neither the ADF4158 sheet nor a requirement sets one), so 45 deg is a convention, not a limit. Against rating A (damages the board or will not work without rework): the required 5.60 to 5.90 GHz band is stable (17.6 deg worst, 6.5 dB gain margin), the instability is at the 5.20 GHz start of the host chirp only (clk01_gm_span_40 is a Gap at typical, so the finding fails at typical), and the fix is the host chirp script or the PFD, not board rework, so it stays B. The loop is a linear model: the flyback and the cycle slips it causes are outside it (CK2)."
+    answered_by: "brd-08 (CLK-01); mandatory depth (PLAN.md)"
+    options: "Charge-pump code, C14, C10 and R4 chosen on phase noise and chirp settling (a depth directive sizes them); the 20 MHz PFD of N2; SW1 closed in the ramp"
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    next_step: "A depth directive simulates the loop in time at 40 MHz as built and at 20 MHz over the planning chirp (the 40 MHz rows are expected to fail), with the flyback and the cycle slips; a bench Bode plot or a step in the VTUNE line settles the fitted model; the user sets the margin limit."
+    sources:
+      - {netlist: "C14"}
+      - {netlist: "C10"}
+      - {netlist: "R4"}
+      - {datasheet: "adi-adf4158-datasheet", page: 4}
+      - {datasheet: "adi-hmc431lp4-datasheet", page: 2}
+      - {firmware: "firmware_chirp_registers.csv", line: "2-4"}
+      - {model: "analysis/clocks/models/loop.py", row: "clk01_pm_band_40"}
   - id: R3
     board: 2-RX
     severity: B
@@ -1037,19 +1049,39 @@ findings:
   - id: N1
     board: 2-RX
     severity: B
-    what: The host script's chirp starts at 5.20 GHz, below the HMC431LP4's band, and spans 800 MHz outside the required 5.60 to 5.90 GHz
-    evidence: docs/firmware-asbuilt.md section 2 (FMCW3_record.py lines 35, 36); stages.csv gives the VCO band as 5.5 to 6.1 GHz; the real swept bandwidth on the bench is unknown
-    answered_by: "brd-08 (CLK-03); earlier: ana-06 (VCO tuning against the REQ-01 band, chirp linearity); the host script is the user's to change"
-    options: A 5.60 to 5.90 GHz chirp (the user designs it)
-    status: open
+    what: "The host script's chirp starts at 5.20 GHz, 300 MHz below the HMC431LP4's band and 400 MHz below the required 5.60 to 5.90 GHz band, and sweeps 800 MHz"
+    evidence: "brd-08 step 4 (CLK-03; analysis/clocks/models/chirp.py, rows asbuilt@main and asbuilt@special, ids vco_band, req_band, vtune, vcp, flyback, undershoot, linearity). docs/firmware-asbuilt.md section 2 (FMCW3_record.py lines 35, 36) and firmware_chirp_registers.csv give 5.20 GHz start and 800.018 MHz (4000 steps of 200 kHz, 100 us ramp, 10 us delay). The sweep ends at 6.00 GHz, 100 MHz above the required band, and the sheet's tuning curve reaches 5.20 GHz only typically (vco_band fail, req_band fail). VTUNE runs 0.20 V (5.20 GHz, -40 C) to 6.61 V (6.00 GHz, 85 C), inside U7's 10 V output (vtune pass), but the charge pump is below its specified 0.5 V from 5.200 to 5.453 GHz at -40, 25 and 85 C (vcp flag), where the loop gain of R2 does not hold. At 40 MHz as built the 800 MHz flyback overshoots 152.6 MHz below the start (5.047 GHz, worst; 104.6 MHz typical) and is still 65 MHz off at the next ramp start typically (not settled in the 10 us delay), so the ramp is nonlinear by 111 MHz typical and 140 MHz worst (linearity flag); 144 of 144 corner parts leave the linear region (linear_region). The 20 MHz special case (not the board as built) settles typically in 9.7 us but not at the worst corner (-35.6 MHz at the ramp start), linearity 2.8 MHz typical, 39.6 MHz worst. The host 250 us chirp gives the same band result (it runs in TEST_MUX = 1, where the ADF4158 is not programmed; the rows are the words as the code would compute). The planning chirp 5.60 to 5.90 GHz is inside both bands (vtune 1.82 to 5.41 V, vcp 0.91 to 2.71 V, worst tracking 0.66 kHz at 40 MHz), but its 1 ms ramp and 10 us delay are placeholders and its flyback is not settled at the ramp start (-190 kHz typical, -233 kHz worst). The swept bandwidth on the bench is unknown."
+    answered_by: "brd-08 (CLK-03); the host script is the user's to change"
+    options: "A 5.60 to 5.90 GHz chirp (the user designs it); a longer ramp delay or a smaller sweep if 5.20 GHz is wanted"
+    status: confirmed
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+      - {datasheet: "adi-hmc431lp4-datasheet", page: 2}
+      - {datasheet: "adi-adf4158-datasheet", page: 4}
+      - {firmware: "firmware_chirp_registers.csv", line: "2-4"}
+      - {netlist: "U10"}
+      - {model: "analysis/clocks/models/chirp.py", row: "clk03_vco_band_40"}
   - id: N2
     board: 2-RX
     severity: B
-    what: The PFD is 40 MHz, over the ADF4158's 32 MHz limit; the 20 MHz decision of 2026-12-03 is not in the firmware as built
-    evidence: helloworld.c lines 107, 108, 603 (commit cb7f097; a 20 MHz version was committed and reverted within two days); the decision is recorded in STATUS.md ("for now", 20 MHz by R = 1 with RDIV2)
-    answered_by: "brd-08 (CLK-01); earlier: ana-06 (the loop at 20 MHz), ana-09 (the firmware requirement)"
-    options: The 20 MHz PFD with the loop values and charge-pump code of ana-06
+    what: "The PFD is 40 MHz, 8 MHz over the ADF4158's 32 MHz limit; the 20 MHz decision of 2026-12-03 is not in the firmware as built"
+    evidence: "brd-08 step 2 (CLK-02; analysis/clocks/models/registers.py, rows asbuilt@main, host250@main and planning@main, id pfd; hand check test_handcheck_registers.py). The code writes R counter 1, RDIV2 0 and D 0 (R2 = 0x1E40800A), so the PFD is REFIN 40 MHz, 125 % of the 32 MHz limit (Table 1, p4; p25: the PFD cannot be operated above 32 MHz). The 20 MHz case (R = 2, commit fa60e8b, committed in helloworld.c and reverted within two days; the decision is recorded in STATUS.md) gives words the model decodes (asbuilt@special: R2 = 0x1E41000A, R0 = 0xF8820000 (INT 260), 20 MHz, pfd pass at 62 % of the limit), but it is not in the CSV and not what the board runs. The words are what the code computes; no board was read back. The same code enables cycle slip reduction with charge-pump code 14 (CK4) and starts every chirp on an integer multiple of the PFD (integer-boundary spur, CLK-07). At 40 MHz the loop margins of R2 are 17.6 deg worst in band and negative at the as-built start; at 20 MHz 31.0 deg worst in band."
+    answered_by: "brd-08 (CLK-01, CLK-02); mandatory depth (PLAN.md)"
+    options: "The 20 MHz PFD (R = 2) with loop values and charge-pump code re-sized for it (a depth directive); a 32 MHz or lower reference"
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    next_step: "The user decides the PFD and a depth directive simulates the loop in time at both PFDs (the 40 MHz rows are expected to fail); the firmware change is the user's. A bench readback of R2 would settle that the board runs 40 MHz."
+    sources:
+      - {datasheet: "adi-adf4158-datasheet", page: 4}
+      - {datasheet: "adi-adf4158-datasheet", page: 25}
+      - {firmware: "firmware_chirp_registers.csv", line: "2-4"}
+      - {netlist: "U1"}
+      - {model: "analysis/clocks/models/registers.py", row: "clk02_pfd_40"}
+    as_built: {state: "The firmware writes R2 = 0x1E40800A (R counter 1, RDIV2 0): the PFD is 40 MHz, as the code computes it; the 20 MHz version was committed and reverted, and no board was read back.", firmware: "firmware_chirp_registers.csv", line: 2}
   - id: N3
     board: 2-RX
     severity: B
@@ -1061,11 +1093,22 @@ findings:
   - id: N4
     board: 2-RX
     severity: B
-    what: F3a, the ADC clock divider (R15 68 ohm and a shunt to ground at the pins), is on the 1-RX only; par-20 removes the AD9238 version from the 2-RX
-    evidence: "The user's intent, 2026-12-08: port the 1-RX sequencing fixes to the 2-RX; docs/board-changes.md rows R15, R997 and par16-005, par16-006; the LTC2292 clock pins must stay inside AVDD + 0.3 V. Sized and simulated in ana-02 steps 6 and 7 (not applied): R15 68 ohm (C25131) and a new R309 680 ohm (C25130); CLK high 2.76 to 3.08 V, margin 0.246 V at +-2 % supplies and 0.068 V at +-5 % (as built 0.000, -0.126 and -0.298 V; numbers of the ana-02 audit rerun); shortest pulse 12.3 ns against 5 ns; it does not help at 12 V removal (-0.44 V alone)"
-    answered_by: "brd-08 (CLK-05); earlier: ana-02 (step 6, sized for the LTC2292 and simulated), then the first change list of ana-09"
-    options: Port as on the 1-RX; leave out
+    what: "U6's CLK2 drives the LTC2292's clock pins to 3.30 V typical and 3.366 V at most, with the ADC on 3V0 (2.940 V minimum): 0 mV margin typical and 126 mV over the VDD + 0.3 V absolute maximum at the worst corner"
+    evidence: "brd-08 step 6 (CLK-05; analysis/clocks/models/tree.py, rows tree@adc level_abs, level_vih, edge, pulse_width). U6 (VDD on 3V3D through FB1, 3.234 to 3.366 V, power.yaml) drives CLK2 through R15 to the LTC2292 clock pins with R21 33 ohm to MUX; the LTC2292's clock pins have absolute maximum VDD + 0.3 V (p2) and VDD is 3.000 V typical, 2.940 V minimum from the 3V0 regulator: +0.4 mV typical, -126 mV at the worst corner (level_abs fail). The input is still valid (high 3.232 V at U6's minimum rail, 1.23 V over VIH; edge 2.45 ns max, 20 % of the half period; pulse width 11.25 ns against 5 ns, with the duty cycle stabiliser on by the 2/3 VDD setting of R91 and R92, mode_dcs). The sheet gives no clamp or input structure for the clock pins, so how the part takes the excess is not known: a few tens of millivolts outside the sheet's absolute maximum is outside a datasheet limit, hence B. The 1-RX has a divider at these pins; the 2-RX does not. Other loads of U6 pass: CLK0 to the FPGA +418 mV worst, CLK1 to REFIN +74 mV worst on the absolute maximum, but U6's worst-corner swing of 3.366 V is over the top of the ADF4158's REFIN sensitivity range (0.4 Vpp min to AVDD, p4) at AVDD's rated minimum 3.14 V, by 0.226 V (row tree@refin level_swing_max, coverage clk05_refin_swing_max; the 0.4 Vpp minimum passes) (3V3A above the sheet's recommended 3.3 V is recorded by the power domain)."
+    answered_by: "brd-08 (CLK-05)"
+    options: "Port the 1-RX divider at R15 and the pins (a new shunt resistor, a schematic change); a smaller drive from U6 (CLK2 series resistance); leave out"
     status: open
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    sources:
+      - {netlist: "R15"}
+      - {netlist: "R21"}
+      - {netlist: "U8.8"}
+      - {netlist: "U8.9"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 2}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 5}
+      - {model: "analysis/clocks/models/tree.py", row: "clk05_adc_abs"}
   - id: N5
     board: 2-RX
     severity: B
@@ -1393,3 +1436,74 @@ findings:
     answered_by: "brd-01 (PWR-09); the user decides whether a short on these rails needs protection (a fuse or current limit) or is accepted"
     options: "Accept (the sources protect themselves by current limit and hiccup, the rails recover when the short is removed, and the beads are the weakest link); a bench short test of one LD39200 output with a current-limited supply (a measurement, not a part change); or protection on the 5V and 3V3D branches (the user's decision, not compared here)"
     status: confirmed
+  # CK1 to CK4: brd-08 clocks survey (CLK-01 to CLK-09)
+  - id: CK1
+    board: 2-RX
+    severity: B
+    what: "Y1 (ABM10-167-12.000MHZ, standard option) can be 55 ppm off 12 MHz against the FT2232H's 30 ppm input limit, and the board has to supply 2.5 pF of stray capacitance"
+    evidence: "brd-08 step 7 (CLK-09; analysis/clocks/models/reference.py, rows ref@y1 tolerance, load_cap, pull, temp_range, drive, startup). The ABM10 sheet (p1) gives +-20 ppm at 25 C, +-30 ppm over the operating temperature referred to 25 C, and +-5 ppm ageing in the first year. The 30 ppm is referred to the 25 C frequency, which itself can be 20 ppm off, so the two add: 20 + 30 + 5 = 55 ppm (root sum of squares 36 ppm), 1.8 times the FT2232H's 12 MHz +-30 ppm (Table 6.1, p54), before the load-capacitance pull. The sheet's own temperature column stops at +60 C, 10 K under the 70 C required ambient. C208 and C209 are 15 pF (+-5 %), a series 7.50 pF against the crystal's 10 pF, so 2.5 pF of stray from pads, traces and the FT2232H pins has to make up the difference; the pull is 5.07 ppm per fF of motional capacitance with no stray. Drive level reaches the 100 uW maximum at 1.40 Vpp across the crystal; the start-up check needs gm of 1.64 mS at 250 ohm ESR, and the sheet gives neither the FT2232H oscillator's gm nor a factor for it. The '-167' in the part number is not decoded by the ABM10 options table (tolerance codes 1, 7, 3 and 4), so the 55 ppm is for the standard column; a tighter option would pass. Whether the part works outside the 30 ppm is not given by the sheet; nothing here shows a failure, so this is an outside-the-datasheet limit."
+    answered_by: "brd-08 (CLK-09)"
+    options: "Read the '-167' option from the supplier or the reel label; a tighter ABM10 option (+-10 or +-15 ppm); measure the 12 MHz at OSCO at bring-up; accept"
+    status: open
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    sources:
+      - {netlist: "Y1"}
+      - {netlist: "C208"}
+      - {netlist: "C209"}
+      - {datasheet: "abracon-abm10-datasheet", page: 1}
+      - {datasheet: "ftdi-ft2232h-datasheet", page: 54}
+      - {model: "analysis/clocks/models/reference.py", row: "clk09_tolerance"}
+  - id: CK2
+    board: 2-RX
+    severity: C
+    what: "The 10 us ramp delay is too short for the 800 MHz flyback of the as-built chirp: the loop is still tens of MHz off when the next ramp starts"
+    evidence: "brd-08 step 4 (CLK-03; analysis/clocks/models/chirp.py, rows asbuilt@main flyback, ramp_settle, linearity, linear_region, repetition; asbuilt@special for 20 MHz, not the board as built). At 40 MHz as built the typical flyback is 65 MHz off at the ramp start and the worst corner is 127 MHz off (not settled); the ramp then needs 20.6 us typical and 30.0 us worst (20.6 and 30 % of the 100 us ramp) to settle, and the charge pump is out of range for 24.4 us of it. At 20 MHz the typical flyback settles in 9.7 us and the worst corner does not (-35.6 MHz at the ramp start); ramp settling is 3.25 us typical, 6.7 us worst. The repetition rate is 9091 Hz (110 us). The 800 MHz sweep is the cause (N1); the planning chirp's 300 MHz step is still -190 kHz off typical, -233 kHz worst at the ramp start (placeholders). Performance of the first part of every ramp, not damage, hence C."
+    answered_by: "brd-08 (CLK-03)"
+    options: "A longer ramp delay, a smaller sweep or a 20 MHz PFD (the user designs it); discard the first part of each ramp in the processing"
+    status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+      - {datasheet: "adi-adf4158-datasheet", page: 4}
+      - {firmware: "firmware_chirp_registers.csv", line: 2}
+      - {netlist: "U1"}
+      - {model: "analysis/clocks/models/chirp.py", row: "clk03_flyback_40"}
+  - id: CK3
+    board: 2-RX
+    severity: B
+    what: "Y2 at 40 MHz sits on the LTC2292's maximum sample rate and can be up to 228 Hz above it; C308 (10 nF) can fall 24 % under the TCXO sheet's minimum DC-cut value"
+    evidence: "brd-08 steps 6 and 7 (CLK-05, CLK-08; analysis/clocks/models/tree.py rows tree@y2_u6 c308_dc_cut and y2_ftol_vs_adc_fs; models/reference.py rows ref@y2 y2_ppm_start, y2_ppm_year10, y2_vs_adc_fs). The TG2520SMN is +-1.5 ppm after reflow, +-0.5 ppm over -40 to +85 C, 0.1 ppm each for load and supply: up to 2.2 ppm (88 Hz) above 40 MHz at the start and 5.7 ppm (228 Hz) after ten years, and the LTC2292's maximum sample rate is 40 MHz (p5) with no stated margin; half the cases sit below. C308 is 10 nF X7R, +-10 % and a further -15 % over temperature: 7.65 nF at the worst corner, 24 % under the TCXO sheet's minimum, while the reactance at 40 MHz stays under 1 ohm either way and Y2's 0.8 Vpp output is 8 times what U6 needs, so no level effect is expected (the sheet gives no reason for the minimum; DC bias is not on the capacitor sheet). Both are outside a datasheet limit, the same ground as CK1: Y2 can sit 228 Hz above the LTC2292's fs max (p5) and C308 can fall under the TG2520SMN's Cc minimum of 0.01 uF (p1); neither is shown to fail in use, hence B and not A. Range-scale error from the 5.7 ppm is 8.55 mm at 1500 m (1.7 % of a 0.5 m cell)."
+    answered_by: "brd-08 (CLK-05, CLK-08)"
+    options: "Accept (hundreds of Hz over a limit with no stated margin); a 100 nF C308 or a 40 MHz minus TCXO tolerance"
+    status: open
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    sources:
+      - {netlist: "Y2"}
+      - {netlist: "C308"}
+      - {datasheet: "epson-tg2520smn-datasheet", page: 1}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 5}
+      - {model: "analysis/clocks/models/tree.py", row: "clk05_c308"}
+      - {model: "analysis/clocks/models/reference.py", row: "clk08_y2_vs_adc_fs"}
+  - id: CK4
+    board: 2-RX
+    severity: C
+    what: "The firmware enables cycle slip reduction with charge-pump code 14 where the sheet asks for the smallest code, and writes MUXOUT and fast-lock codes the sheet does not list"
+    evidence: "brd-08 step 2 (CLK-02; analysis/clocks/models/registers.py, rows asbuilt@main csr_icp, muxout, rdf, csr_duty; words as the code computes, no board read back). Code 14 is 4.35 mA at RSET 5.49 k, against 0.29 mA at code 0 (csr_icp, p17, fail as the sheet words it; how much current still lets cycle slip reduction work the sheet does not say). The R4 readback field is written 3 (both bits set), a combination the sheet's table does not list (p21); R7 sets the ramp-delay fast lock while R4 selects the ramp divider, so what SW1 and R2 do in the delay is not stated (p24); the reference duty cycle into REFIN is not known (CLK-05), and at 20 MHz with R = 2 and RDIV2 = 0 the sheet's route to a 50 % duty is not used (p26). The effect on slips cannot be shown here (time-domain simulation is out of scope); it shows in the first part of each ramp (CK2)."
+    answered_by: "brd-08 (CLK-02)"
+    options: "A bench check of MUXOUT and the ramp start; a smaller charge-pump code with the loop re-sized (a depth directive); RDIV2 at 20 MHz"
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+      - {datasheet: "adi-adf4158-datasheet", page: 17}
+      - {datasheet: "adi-adf4158-datasheet", page: 21}
+      - {datasheet: "adi-adf4158-datasheet", page: 24}
+      - {firmware: "firmware_chirp_registers.csv", line: 2}
+      - {netlist: "U1"}
+      - {model: "analysis/clocks/models/registers.py", row: "clk02_icp_40"}

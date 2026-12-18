@@ -38,9 +38,12 @@ domains:
   flagged: 22
   placeholder: false
 - name: clocks
-  stage: empty
+  stage: breadth
   directive: brd-08
   handover: analysis/_shared/handover/clocks.yaml
+  rows: 63
+  flagged: 22
+  placeholder: false
 - name: digital_io
   stage: empty
   directive: brd-09

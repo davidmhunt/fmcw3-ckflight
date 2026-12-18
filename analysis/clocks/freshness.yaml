@@ -1,0 +1,23 @@
+# Freshness manifest for analysis/clocks/ (PLAN.md Rules 2 & 4).
+# Lists every output under `data:` and every exact shared/spec/firmware input under `inputs:` (no wildcards on _shared/ or spec/).
+data:
+  - sim/survey.json
+  - ../_shared/handover/clocks.yaml
+inputs:
+  - survey.py
+  - views.py
+  - publish.py
+  - diagrams.py
+  - run.py
+  - models/*.py
+  - ../_shared/netlist.py
+  - ../_shared/parts/passives.py
+  - ../_shared/handover/power.yaml
+  - ../../spec/chirp.yaml
+  - ../../spec/targets.yaml
+  - ../../spec/limits.yaml
+  - ../../spec/firmware/firmware_chirp_registers.csv
+  - ../../kicad/*.kicad_sch
+  - ../../tools/handover.py
+check: uv run python analysis/clocks/run.py --check
+rerun: uv run python analysis/clocks/run.py

@@ -1,0 +1,429 @@
+# Clocks domain cards (brd-08): CLK-01 to CLK-09. Rendered exclusively through tools/cardkit/ (PLAN.md Rule 10).
+# 40 MHz PFD (as built) is the main case, shown first; the 20 MHz PFD is the special case beside it and is never the board as built.
+analysis: analysis/clocks
+title: "2-RX Clocks: Clock Tree, ADF4158 PLL Loop, Chirp and Phase Noise"
+subtitle: "Prepared by: David Hunt"
+slice_only: false
+board: kicad
+names:
+  - U1
+  - U6
+  - U7
+  - U8
+  - U10
+  - Y1
+  - Y2
+  - ADF4158
+  - HMC431LP4
+  - LTC2292
+  - TG2520SMN
+  - PL133-37
+  - ABM10
+  - FT2232H
+  - 3V3D
+  - 3V3A
+  - 3V0
+  - 10V
+  - 40 MHz
+  - 20 MHz
+  - 26 MHz
+  - 12 MHz
+  - 32 MHz
+literal:
+  - 100 kHz
+  - 2 MHz
+  - 3 MHz
+  - 5.20 to 6.00 GHz
+summary: >-
+  Breadth screen of the 2-RX clock tree (Y2, U6, FPGA, ADC, ADF4158 REFIN), the ADF4158 PLL loop with U7 and the HMC431LP4,
+  its register words, the chirp, the intrinsic phase noise and the USB crystal Y1. The 40 MHz PFD the firmware sets is the main
+  case; 20 MHz is a special case, not the board as built. Of {data: sim/survey.json#summary.total_rows} coverage rows,
+  {data: sim/survey.json#summary.flagged_rows} are flagged across the findings R2, N1, N2, N4 and CK1 to CK3 (zero Severity A).
+context:
+  in_scope: >-
+    Y2 and U6 and their three outputs, the loop of U1, C14, C10, R4, R2, U7 with R5 and R6, R7 and U10, the register words of the
+    firmware chirp, the chirp over 5.20 to 6.00 GHz, phase noise at the VCO output, PLL spur positions, Y2 accuracy and the USB crystal Y1.
+  out_of_scope: >-
+    Choosing the PFD, loop-filter values or the ADC clock divider; firmware or host-script changes (findings only); supply ripple as
+    jitter and reference spurs (brd-06); the receive floor from phase noise (brd-06); spur levels (brd-10); time-domain loop simulation (Step 5).
+  conditions:
+    - "Supply rails consumed from analysis/_shared/handover/power.yaml (ambient case)."
+    - "Register words from spec/firmware/firmware_chirp_registers.csv; no board was read back."
+    - "The 40 MHz PFD is the main case; every PLL row has a 20 MHz row beside it marked as the special case."
+  system_figure: build/fig/clk00_clock_tree.png
+  system_caption: "Clock tree of the 2-RX board: Y2 through C308 to U6, and CLK0 to the FPGA, CLK1 to U1 REFIN, CLK2 to U8 as fitted."
+
+short_labels:
+  clk01_gm_band_40: "Gain margin, band 40"
+  clk01_pm_band_40: "Phase margin, band 40"
+  clk01_gm_span_40: "Gain margin, sweep 40"
+  clk01_pm_span_40: "Phase margin, sweep 40"
+  clk01_gm_band_20: "Gain margin, band 20"
+  clk01_pm_band_20: "Phase margin, band 20"
+  clk01_gm_span_20: "Gain margin, sweep 20"
+  clk01_pm_span_20: "Phase margin, sweep 20"
+  clk01_fc_band_40: "Crossover, band 40"
+  clk01_fc_band_20: "Crossover, band 20"
+  clk02_pfd_40: "PFD frequency 40"
+  clk02_icp_40: "Charge pump current 40"
+  clk02_pfd_20: "PFD frequency 20"
+  clk02_icp_20: "Charge pump current 20"
+  clk03_vco_band_40: "Sweep start vs VCO band 40"
+  clk03_vcp_40: "VCP minimum 40"
+  clk03_vtune_40: "VTUNE minimum 40"
+  clk03_flyback_40: "Flyback error 40"
+  clk03_lock_40: "Lock detect 40"
+  clk03_repetition_40: "Repetition rate 40"
+  clk03_ramp_settle_40: "Ramp settling 40"
+  clk03_linearity_40: "Chirp linearity 40"
+  clk03_vco_band_20: "Sweep start vs VCO band 20"
+  clk03_vcp_20: "VCP minimum 20"
+  clk03_vtune_20: "VTUNE minimum 20"
+  clk03_flyback_20: "Flyback error 20"
+  clk03_lock_20: "Lock detect 20"
+  clk03_repetition_20: "Repetition rate 20"
+  clk03_ramp_settle_20: "Ramp settling 20"
+  clk03_linearity_20: "Chirp linearity 20"
+  clk04_floor_40: "ADF4158 floor range 40"
+  clk04_pn100k_40: "Phase noise 100 kHz 40"
+  clk04_jitter_40: "Integrated jitter 40"
+  clk04_floor_20: "ADF4158 floor range 20"
+  clk04_pn100k_20: "Phase noise 100 kHz 20"
+  clk04_jitter_20: "Integrated jitter 20"
+  clk05_fpga_abs: "FPGA clock abs max"
+  clk05_adc_abs: "ADC clock abs max"
+  clk05_refin_abs: "REFIN abs max"
+  clk05_adc_vih: "ADC clock VIH"
+  clk05_refin_swing: "REFIN swing"
+  clk05_refin_swing_max: "REFIN swing vs AVDD"
+  clk05_edge_fpga: "FPGA clock edge"
+  clk05_edge_adc: "ADC clock edge"
+  clk05_edge_refin: "REFIN clock edge"
+  clk05_y2_fin: "Y2 into U6 FIN"
+  clk05_c308: "C308 DC cut"
+  clk06_snr_2mhz: "Jitter SNR 2 MHz"
+  clk06_snr_3mhz: "Jitter SNR 3 MHz"
+  clk06_jitter: "Clock jitter"
+  clk07_pfd_spur_40: "PFD spur offset 40"
+  clk07_ib_share_40: "Integer boundary share 40"
+  clk07_ripple_40: "Ripple sideband 40"
+  clk07_pfd_spur_20: "PFD spur offset 20"
+  clk07_ib_share_20: "Integer boundary share 20"
+  clk07_ripple_20: "Ripple sideband 20"
+  clk08_range_scale: "Range scale error"
+  clk08_y2_vs_adc_fs: "Y2 vs ADC fs max"
+  clk09_tolerance: "Y1 tolerance"
+  clk09_load_cap: "Y1 load capacitance"
+  clk09_temp_range: "Y1 temperature"
+  clk09_drive: "Y1 drive level"
+  clk09_startup: "Y1 start-up gm"
+
+groups:
+  - name: "CLK-01 40 MHz"
+    rows: [clk01_gm_band_40, clk01_pm_band_40, clk01_gm_span_40, clk01_pm_span_40, clk01_fc_band_40]
+  - name: "CLK-01 20 MHz"
+    rows: [clk01_gm_band_20, clk01_pm_band_20, clk01_gm_span_20, clk01_pm_span_20, clk01_fc_band_20]
+  - name: "CLK-02: PLL Words"
+    rows: [clk02_pfd_40, clk02_icp_40, clk02_pfd_20, clk02_icp_20]
+  - name: "CLK-03a: Tuning"
+    rows: [clk03_vco_band_40, clk03_vcp_40, clk03_vtune_40, clk03_vco_band_20, clk03_vcp_20, clk03_vtune_20]
+  - name: "CLK-03b 40 MHz"
+    rows: [clk03_flyback_40, clk03_lock_40, clk03_repetition_40, clk03_ramp_settle_40, clk03_linearity_40]
+  - name: "CLK-03b 20 MHz"
+    rows: [clk03_flyback_20, clk03_lock_20, clk03_repetition_20, clk03_ramp_settle_20, clk03_linearity_20]
+  - name: "CLK-04: Phase Noise"
+    rows: [clk04_floor_40, clk04_pn100k_40, clk04_jitter_40, clk04_floor_20, clk04_pn100k_20, clk04_jitter_20]
+  - name: "CLK-05: Tree Levels"
+    rows: [clk05_fpga_abs, clk05_adc_abs, clk05_refin_abs, clk05_adc_vih, clk05_refin_swing, clk05_refin_swing_max, clk05_y2_fin, clk05_c308]
+  - name: "CLK-05: Tree Edges"
+    rows: [clk05_edge_fpga, clk05_edge_adc, clk05_edge_refin]
+  - name: "CLK-06: Jitter SNR"
+    rows: [clk06_snr_2mhz, clk06_snr_3mhz, clk06_jitter]
+  - name: "CLK-07: Spurs"
+    rows: [clk07_pfd_spur_40, clk07_ib_share_40, clk07_ripple_40, clk07_pfd_spur_20, clk07_ib_share_20, clk07_ripple_20]
+  - name: "CLK-08: Y2 Accuracy"
+    rows: [clk08_range_scale, clk08_y2_vs_adc_fs]
+  - name: "CLK-09: Crystal Y1"
+    rows: [clk09_tolerance, clk09_load_cap, clk09_temp_range, clk09_drive, clk09_startup]
+
+cards:
+  - id: clk01_loop
+    kind: survey
+    short: "CLK-01: PLL Loop Stability"
+    title: "CLK-01: PLL Loop Stability as Fitted (40 MHz PFD as Built, 20 MHz Special Case)"
+    question: "Is the loop of U1, C14, C10, R4, U7 and U10 stable over the tuning-gain range at the 40 MHz PFD the firmware sets, and what does a 20 MHz PFD do?"
+    model: "models/loop.py: charge pump, C14, C10 with R4, R2 fast lock, U7 with R5 and R6, R7 into VTUNE, and the HMC431LP4 gain from its curves, searched over 1098 gain points (the three VCO curves at -40, 25 and 85 C, the charge-pump tolerance and the part tolerances; the same count finding R2 quotes). The 72 corners belong to the time-domain run of CLK-03, not to this loop search."
+    rows: [clk01_gm_band_40, clk01_pm_band_40, clk01_gm_span_40, clk01_pm_span_40, clk01_fc_band_40, clk01_gm_band_20, clk01_pm_band_20, clk01_gm_span_20, clk01_pm_span_20, clk01_fc_band_20]
+    literal: ["180\u00b0"]
+    visual:
+      type: image
+      file: build/fig/clk01_pll_circuit.png
+    visual2:
+      type: image
+      file: build/fig/clk01_bode.png
+    visual_note: "Circuit of the loop as fitted, with the component values read from the netlist. The second picture is the open loop at three carrier frequencies, 40 MHz solid and 20 MHz dashed."
+    equations:
+      - 'T(s) = \frac{I_{\mathrm{CP}}}{2\pi N}\, Z_F(s)\, G_{\mathrm{U7}}(s)\, \frac{2\pi K_V}{s}'
+      - '\mathrm{PM} = 180^\circ + \arg T(j 2\pi f_c),\quad |T(j 2\pi f_c)| = 1'
+    row_lead:
+      clk01_gm_band_40: "{data: sim/survey.json#rows.clk01_gm_band_40.note}"
+      clk01_pm_band_40: "{data: sim/survey.json#rows.clk01_pm_band_40.note}"
+      clk01_gm_span_40: "{data: sim/survey.json#rows.clk01_gm_span_40.note}"
+      clk01_pm_span_40: "{data: sim/survey.json#rows.clk01_pm_span_40.note}"
+      clk01_fc_band_40: "{data: sim/survey.json#rows.clk01_fc_band_40.note}"
+      clk01_gm_band_20: "{data: sim/survey.json#rows.clk01_gm_band_20.note}"
+      clk01_pm_band_20: "{data: sim/survey.json#rows.clk01_pm_band_20.note}"
+      clk01_gm_span_20: "{data: sim/survey.json#rows.clk01_gm_span_20.note}"
+      clk01_pm_span_20: "{data: sim/survey.json#rows.clk01_pm_span_20.note}"
+      clk01_fc_band_20: "{data: sim/survey.json#rows.clk01_fc_band_20.note}"
+    changes: "The flags move with the PFD, the charge-pump code, C14, C10, R4 and the U7 gain, which are the user's to choose and are not changed here. The 40 MHz main rows over the as-built sweep fail (R2, N2) and go to the depth backlog; the 45 degree phase margin is a convention the user sets, not a sheet limit. The 20 MHz rows are the special case and are never the board as built."
+    next_step: "A depth directive simulates the loop in time at both PFDs; a bench Bode plot settles the fitted model (R2)."
+    row_next_steps:
+      clk01_pm_band_40: "Depth directive: time-domain loop at both PFDs; the user sets the margin limit (R2)."
+      clk01_gm_span_40: "Depth directive: time-domain loop at both PFDs; the user sets the margin limit (R2)."
+      clk01_pm_span_40: "Depth directive: time-domain loop at both PFDs; the user sets the margin limit (R2)."
+      clk01_pm_band_20: "Depth directive: time-domain loop at both PFDs; the user sets the margin limit (R2)."
+      clk01_gm_span_20: "Depth directive: time-domain loop at both PFDs; the user sets the margin limit (R2)."
+      clk01_pm_span_20: "Depth directive: time-domain loop at both PFDs; the user sets the margin limit (R2)."
+  - id: clk02_registers
+    kind: survey
+    short: "CLK-02: PLL Programming"
+    title: "CLK-02: ADF4158 Programming as the Firmware Writes It (PFD, Charge Pump)"
+    question: "Do the register words of the as-built chirp respect the ADF4158 PFD limit, the cycle-slip conditions and the charge-pump range?"
+    model: "models/registers.py decodes R0 to R7 of the firmware chirp words (no board was read back) at both PFDs."
+    rows: [clk02_pfd_40, clk02_icp_40, clk02_pfd_20, clk02_icp_20]
+    visual:
+      type: image
+      file: build/fig/clk02_registers.png
+    visual_note: "PFD of each case against the sheet limit, and the charge-pump current of code 14."
+    equations:
+      - 'f_{\mathrm{PFD}} = \frac{f_{\mathrm{REF}}(1+D)}{R\,(1+\mathrm{RDIV2})}\le f_{\mathrm{PFD,max}}'
+      - 'I_{\mathrm{CP}} = \frac{I_{\mathrm{CP,ref}}}{R_{\mathrm{SET}}}\cdot\frac{1+\mathrm{code}}{16}'
+    row_lead:
+      clk02_pfd_40: "{data: sim/survey.json#rows.clk02_pfd_40.note}"
+      clk02_icp_40: "{data: sim/survey.json#rows.clk02_icp_40.note}"
+      clk02_pfd_20: "{data: sim/survey.json#rows.clk02_pfd_20.note}"
+      clk02_icp_20: "{data: sim/survey.json#rows.clk02_icp_20.note}"
+    changes: "The 40 MHz PFD clears only if the firmware sets a lower PFD, which is the user's decision (N2). The charge-pump row passes, but the cycle-slip bit with code 14 differs from the sheet's smallest-code condition (CK4, not rated here as a flag)."
+    next_step: "The user decides the PFD; a depth directive simulates both (N2)."
+    row_next_steps:
+      clk02_pfd_40: "The user decides the PFD; the firmware change is the user's (N2)."
+  - id: clk03_tuning
+    kind: survey
+    short: "CLK-03 (a): Tuning Range"
+    title: "CLK-03 (a): VCO Tuning Voltage Over the Band and the As-Built Sweep"
+    question: "Does the tuning voltage stay inside the HMC431LP4's band and inside U7's and the charge pump's ranges over the sweep?"
+    model: "models/chirp.py: tuning voltage from the HMC431LP4 curves at -40, 25 and 85 C against the U7 output range and the charge-pump range."
+    rows: [clk03_vco_band_40, clk03_vcp_40, clk03_vtune_40, clk03_vco_band_20, clk03_vcp_20, clk03_vtune_20]
+    literal: ["5.60 to 5.90 GHz"]
+    visual:
+      type: image
+      file: build/fig/clk03_tuning.png
+    visual_note: "Tuning voltage at the VCO and at the charge pump over the as-built sweep at three VCO temperatures; the grey band is the required 5.60 to 5.90 GHz."
+    equations:
+      - 'V_{\mathrm{tune}} = \left(1+\frac{R_6}{R_5}\right) V_{\mathrm{CP}}'
+      - 'V_{\mathrm{CP,min}} \le V_{\mathrm{CP}}(f) \le V_{\mathrm{CP,max}}'
+    row_lead:
+      clk03_vco_band_40: "{data: sim/survey.json#rows.clk03_vco_band_40.note}"
+      clk03_vcp_40: "{data: sim/survey.json#rows.clk03_vcp_40.note}"
+      clk03_vtune_40: "{data: sim/survey.json#rows.clk03_vtune_40.note}"
+      clk03_vco_band_20: "{data: sim/survey.json#rows.clk03_vco_band_20.note}"
+      clk03_vcp_20: "{data: sim/survey.json#rows.clk03_vcp_20.note}"
+      clk03_vtune_20: "{data: sim/survey.json#rows.clk03_vtune_20.note}"
+    changes: "The host script's sweep start sits below the VCO's sheet band, and the charge pump voltage at that start sits under its lower range (N1); a start inside the band would clear both, a choice for the host script, not made here. The tuning-voltage row passes. 20 MHz rows match because the tuning is static and does not depend on the PFD."
+    next_step: "N1: start the sweep inside the band in the host script (user)."
+    row_next_steps:
+      clk03_vco_band_40: "Start the sweep inside 5.60 to 5.90 GHz in the host script (N1)."
+      clk03_vcp_40: "Same change as the band row (N1)."
+      clk03_vco_band_20: "Same as the 40 MHz row (N1)."
+      clk03_vcp_20: "Same as the 40 MHz row (N1)."
+  - id: clk03_chirp
+    kind: survey
+    short: "CLK-03 (b): Chirp & Flyback"
+    title: "CLK-03 (b): Chirp Settling and Flyback Against the Ramp Delay and the Repetition Rate"
+    question: "Does the loop settle during the ramp delay before the next ramp starts, at each PFD?"
+    model: "models/chirp.py: sampled-PFD simulation of the loop over 72 corners for each chirp of spec/chirp.yaml."
+    rows: [clk03_flyback_40, clk03_lock_40, clk03_repetition_40, clk03_ramp_settle_40, clk03_linearity_40, clk03_flyback_20, clk03_lock_20, clk03_repetition_20, clk03_ramp_settle_20, clk03_linearity_20]
+    visual:
+      type: image
+      file: build/fig/clk03_chirp.png
+    visual_note: "The as-built chirp in time (top) and the frequency error left at the end of the ramp delay, typical corner and worst corner, at 40 MHz and 20 MHz (bottom)."
+    equations:
+      - 'e_{\mathrm{fb}} = \left| f_{\mathrm{VCO}}(t_d) - f_{\mathrm{start}} \right|'
+      - 'f_{\mathrm{rep}} = \frac{1}{t_{\mathrm{ramp}} + t_d}'
+    row_lead:
+      clk03_flyback_40: "{data: sim/survey.json#rows.clk03_flyback_40.note}"
+      clk03_lock_40: "{data: sim/survey.json#rows.clk03_lock_40.note}"
+      clk03_repetition_40: "{data: sim/survey.json#rows.clk03_repetition_40.note}"
+      clk03_ramp_settle_40: "{data: sim/survey.json#rows.clk03_ramp_settle_40.note}"
+      clk03_linearity_40: "{data: sim/survey.json#rows.clk03_linearity_40.note}"
+      clk03_flyback_20: "{data: sim/survey.json#rows.clk03_flyback_20.note}"
+      clk03_lock_20: "{data: sim/survey.json#rows.clk03_lock_20.note}"
+      clk03_repetition_20: "{data: sim/survey.json#rows.clk03_repetition_20.note}"
+      clk03_ramp_settle_20: "{data: sim/survey.json#rows.clk03_ramp_settle_20.note}"
+      clk03_linearity_20: "{data: sim/survey.json#rows.clk03_linearity_20.note}"
+    changes: "The margin percentages of the flyback rows are very large negative numbers because they are taken against one ramp step; read the frequency error in kHz, not the percentage. The on-chip lock detect looks at phase only and can assert while the loop is still slipping, so it is information and the flyback row decides (CK2). The flyback does not settle inside the ramp delay at 40 MHz, and only the typical corner does at 20 MHz (CK2). A longer ramp delay would change that, a choice for the host script, not made here. The 20 MHz rows are the special case, not the board as built."
+    next_step: "CK2: lengthen the ramp delay or slow the flyback (user)."
+    row_next_steps:
+      clk03_flyback_40: "Longer ramp delay or a slower flyback (CK2)."
+      clk03_flyback_20: "Longer ramp delay (CK2)."
+      clk03_lock_20: "Information: the detector can assert while slipping; the flyback row decides (CK2)."
+  - id: clk04_phase_noise
+    kind: survey
+    short: "CLK-04: Phase Noise"
+    title: "CLK-04: Intrinsic Phase Noise at the VCO Output"
+    question: "What phase noise does the VCO output carry from Y2, U6, the ADF4158, R4, U7 and the VCO itself, at each PFD?"
+    model: "models/phase_noise.py: each source through its own transfer function, summed in power; jitter integrated over a stated band."
+    rows: [clk04_floor_40, clk04_pn100k_40, clk04_jitter_40, clk04_floor_20, clk04_pn100k_20, clk04_jitter_20]
+    literal: ["5.75 GHz", "100 kHz", "-110 dBc/Hz", "10 kHz", "1 GHz", "10 dB"]
+    visual:
+      type: image
+      file: build/fig/clk04_pn_40.png
+    visual2:
+      type: image
+      file: build/fig/clk04_pn_20.png
+    visual_note: "Phase noise by source at 5.75 GHz, 40 MHz PFD as built (top), and 20 MHz PFD special case (second picture). The 26 MHz TCXO sheet figure stands in for the 40 MHz Y2 (an assumption)."
+    equations:
+      - 'L_{\mathrm{tot}}(f) = \sum_k L_k(f)\,|H_k(f)|^2'
+      - '\sigma_\phi = \sqrt{2\int L(f)\,df}'
+    row_lead:
+      clk04_floor_40: "{data: sim/survey.json#rows.clk04_floor_40.note}"
+      clk04_pn100k_40: "{data: sim/survey.json#rows.clk04_pn100k_40.note}"
+      clk04_jitter_40: "{data: sim/survey.json#rows.clk04_jitter_40.note}"
+      clk04_floor_20: "{data: sim/survey.json#rows.clk04_floor_20.note}"
+      clk04_pn100k_20: "{data: sim/survey.json#rows.clk04_pn100k_20.note}"
+      clk04_jitter_20: "{data: sim/survey.json#rows.clk04_jitter_20.note}"
+    changes: "The 40 MHz floor row is an extrapolation past the ADF4158 sheet's PFD range (N2); the 100 kHz level and the jitter are information, with no requirement or sheet limit. Receive-floor effects belong to brd-06. The ADF4158 sheet states its 1/f noise as -110 dBc/Hz at a 100 kHz offset in the p5 table, but the footnote formula PN = PN1_f + 10 log(10 kHz / f) + 20 log(fRF / 1 GHz) is referenced to 10 kHz; the model uses the footnote formula as written (reference offset 10 kHz, PN1_f = -110), and the table reading would move the 1/f term by 10 dB."
+    next_step: "The 40 MHz PFD floor stays open until the PFD is decided (N2)."
+    row_next_steps:
+      clk04_floor_40: "The PFD decision removes the extrapolation (N2)."
+  - id: clk05_tree
+    kind: survey
+    short: "CLK-05: Clock Tree Levels"
+    title: "CLK-05: Clock Tree Y2, U6, FPGA, ADC and REFIN as Fitted"
+    question: "Does each clock load see a level and an edge inside its input range and absolute maximum?"
+    model: "models/tree.py: U6 as a linear driver into 33 ohm and the pin capacitance; levels against each load's own rail."
+    rows: [clk05_fpga_abs, clk05_adc_abs, clk05_refin_abs, clk05_adc_vih, clk05_refin_swing, clk05_refin_swing_max, clk05_edge_fpga, clk05_edge_adc, clk05_edge_refin, clk05_y2_fin, clk05_c308]
+    literal: ["33 ohm", "0.3 V"]
+    visual:
+      type: image
+      file: build/fig/clk05_waveforms.png
+    visual2:
+      type: image
+      file: build/fig/clk05_levels.png
+    visual_note: "Clock at each load over one period (top), and the worst-case high level against each pin's absolute maximum (second picture); the tree itself is the system figure above."
+    equations:
+      - '\Delta V_{\mathrm{abs}} = V_{\mathrm{DD,load,min}} + \Delta V_{\mathrm{abs,sheet}} - V_{\mathrm{U6,max}}'
+    row_lead:
+      clk05_fpga_abs: "{data: sim/survey.json#rows.clk05_fpga_abs.note}"
+      clk05_adc_abs: "{data: sim/survey.json#rows.clk05_adc_abs.note}"
+      clk05_refin_abs: "{data: sim/survey.json#rows.clk05_refin_abs.note}"
+      clk05_adc_vih: "{data: sim/survey.json#rows.clk05_adc_vih.note}"
+      clk05_refin_swing: "{data: sim/survey.json#rows.clk05_refin_swing.note}"
+      clk05_refin_swing_max: "{data: sim/survey.json#rows.clk05_refin_swing_max.note}"
+      clk05_edge_fpga: "{data: sim/survey.json#rows.clk05_edge_fpga.note}"
+      clk05_edge_adc: "{data: sim/survey.json#rows.clk05_edge_adc.note}"
+      clk05_edge_refin: "{data: sim/survey.json#rows.clk05_edge_refin.note}"
+      clk05_y2_fin: "{data: sim/survey.json#rows.clk05_y2_fin.note}"
+      clk05_c308: "{data: sim/survey.json#rows.clk05_c308.note}"
+    changes: "The ADC clock pins exceed VDD plus the sheet's 0.3 V at the worst corner because U6 runs from 3V3D and the ADC from 3V0 (N4); a series resistor value, a divider or running U6 from a lower rail would change that, the user's design choice. C308 below the TCXO sheet minimum is CK3."
+    next_step: "N4: limit the ADC clock level (user's choice). CK3: C308 value."
+    row_next_steps:
+      clk05_adc_abs: "Limit the ADC clock level or its supply pairing (N4)."
+      clk05_refin_abs: "Marginal at the worst corner (N4)."
+      clk05_refin_swing_max: "U6 swings above AVDD at the worst corner: limit the swing or pair the rails (N4)."
+      clk05_c308: "C308 is under the TCXO sheet's minimum DC-cut value (CK3)."
+  - id: clk06_jitter
+    kind: survey
+    short: "CLK-06: Clock Jitter vs SNR"
+    title: "CLK-06: Clock Jitter Against the ADC SNR at 2 and 3 MHz"
+    question: "Does the clock jitter of Y2 and U6 limit the LTC2292 SNR at the 2 and 3 MHz signal frequencies?"
+    model: "models/tree.py: Y2 jitter from its phase-noise chart added in power to U6's additive jitter; SNR from the aperture formula."
+    rows: [clk06_snr_2mhz, clk06_snr_3mhz, clk06_jitter]
+    literal: ["2 MHz", "3 MHz", "5 MHz"]
+    visual:
+      type: image
+      file: build/fig/clk06_snr.png
+    visual_note: "Jitter-limited SNR against signal frequency; the red line is the ADC's own SNR from its sheet at 5 MHz."
+    equations:
+      - '\mathrm{SNR}_j = -20\log_{10}(2\pi f_{\mathrm{in}}\, t_j)'
+      - 't_j = \sqrt{t_{\mathrm{Y2}}^2 + t_{\mathrm{U6}}^2}'
+    row_lead:
+      clk06_snr_2mhz: "{data: sim/survey.json#rows.clk06_snr_2mhz.note}"
+      clk06_snr_3mhz: "{data: sim/survey.json#rows.clk06_snr_3mhz.note}"
+      clk06_jitter: "{data: sim/survey.json#rows.clk06_jitter.note}"
+    changes: "A faster signal or a worse oscillator would change it; at 2 and 3 MHz the jitter limit is far above the ADC's own SNR, so the clock does not limit the receive."
+  - id: clk07_spurs
+    kind: survey
+    short: "CLK-07: PLL Spur Positions"
+    title: "CLK-07: PLL Spur Positions Over the Chirp"
+    question: "Where do the PFD and reference spurs fall over the sweep, and how long does the sweep spend near an integer multiple of the PFD?"
+    model: "models/pll_spurs.py: sideband offsets and integer-boundary crossings; the ripple transfer per microampere."
+    rows: [clk07_pfd_spur_40, clk07_ib_share_40, clk07_ripple_40, clk07_pfd_spur_20, clk07_ib_share_20, clk07_ripple_20]
+    visual:
+      type: image
+      file: build/fig/clk07_spurs.png
+    visual_note: "PFD sidebands at plus and minus 1 to 3 times the PFD over the sweep, and the integer multiples crossed. There is no spur limit: spur_limit_dbm is open (Decision needed), so no row is rated. Positions only: the ADF4158 sheet gives no level."
+    equations:
+      - 'f_{\mathrm{spur}} = f_c \pm k\, f_{\mathrm{PFD}}'
+      - '\delta = \left| f_c - m f_{\mathrm{PFD}} \right|'
+    row_lead:
+      clk07_pfd_spur_40: "{data: sim/survey.json#rows.clk07_pfd_spur_40.note}"
+      clk07_ib_share_40: "{data: sim/survey.json#rows.clk07_ib_share_40.note}"
+      clk07_ripple_40: "{data: sim/survey.json#rows.clk07_ripple_40.note}"
+      clk07_pfd_spur_20: "{data: sim/survey.json#rows.clk07_pfd_spur_20.note}"
+      clk07_ib_share_20: "{data: sim/survey.json#rows.clk07_ib_share_20.note}"
+      clk07_ripple_20: "{data: sim/survey.json#rows.clk07_ripple_20.note}"
+    changes: "CLK-07 has no spur limit: the limit spur_limit_dbm is open, so every row has the status Decision needed and none is rated. The user sets the spur criterion; spur levels are brd-10's."
+    next_step: "The user sets spur_limit_dbm; levels come from brd-10 and the bring-up measurement."
+  - id: clk08_reference
+    kind: survey
+    short: "CLK-08: Y2 Accuracy"
+    title: "CLK-08: TCXO Y2 Accuracy, Drift and Ageing as a Range-Scale Error"
+    question: "How far can Y2's tolerance shift the measured range, and does it keep the 40 MHz ADC clock inside the ADC's maximum rate?"
+    model: "models/reference.py: Y2's reflow, temperature, load, supply and ageing terms from its sheet, summed linearly."
+    rows: [clk08_range_scale, clk08_y2_vs_adc_fs]
+    visual:
+      type: image
+      file: build/fig/clk08_y2.png
+    visual_note: "Y2 error budget at start of life, after 1 year and after 10 years, and the clock it gives against the ADC's 40 MHz maximum."
+    equations:
+      - '\varepsilon_{\mathrm{Y2}} = \sum_k \varepsilon_k,\quad \Delta R = R\,\varepsilon_{\mathrm{Y2}}'
+      - 'f_s = 40\,\mathrm{MHz}\,(1+\varepsilon_{\mathrm{Y2}})'
+    row_lead:
+      clk08_range_scale: "{data: sim/survey.json#rows.clk08_range_scale.note}"
+      clk08_y2_vs_adc_fs: "{data: sim/survey.json#rows.clk08_y2_vs_adc_fs.note}"
+    changes: "The range error is negligible; the flag is Y2 on the ADC's maximum rate, which a lower Y2 frequency or a slower ADC rate would change (CK3). The ADC clock divider is the user's choice, not made here."
+    next_step: "CK3: a Y2 frequency or ADC clock with margin under the ADC maximum (user)."
+    row_next_steps:
+      clk08_y2_vs_adc_fs: "Y2 sits on the ADC maximum rate (CK3)."
+  - id: clk09_y1
+    kind: survey
+    short: "CLK-09: Y1 Crystal"
+    title: "CLK-09: USB Crystal Y1 at the FT2232H: Load, Start-Up, Drive and Tolerance"
+    question: "Do C208 and C209 give Y1 its load capacitance, and is its tolerance and temperature range inside what the FT2232H and the board need?"
+    model: "models/reference.py: load capacitance of C208 and C209 in series, tolerance and drive from the ABM10 and FT2232H sheets."
+    rows: [clk09_tolerance, clk09_load_cap, clk09_temp_range, clk09_drive, clk09_startup]
+    literal: ["10 pF", "3 pF", "2 to 5 pF"]
+    visual:
+      type: image
+      file: build/fig/clk09_y1_circuit.png
+    visual2:
+      type: image
+      file: build/fig/clk09_y1.png
+    visual_note: "The oscillator circuit (Y1 with C208 and C209 at the FT2232H OSCI and OSCO pins, values from the netlist), the load capacitance against stray capacitance, and the sheet tolerance against the FT2232H limit. The ABM10 minus 167 option is not decoded, so the standard option is used."
+    equations:
+      - 'C_L = \frac{C_{208}\, C_{209}}{C_{208} + C_{209}} + C_{\mathrm{stray}}'
+      - '\varepsilon_{Y1} = \sum_k \varepsilon_k \le \varepsilon_{\mathrm{FT2232H}}'
+    row_lead:
+      clk09_tolerance: "{data: sim/survey.json#rows.clk09_tolerance.note}"
+      clk09_load_cap: "{data: sim/survey.json#rows.clk09_load_cap.note}"
+      clk09_temp_range: "{data: sim/survey.json#rows.clk09_temp_range.note}"
+      clk09_drive: "{data: sim/survey.json#rows.clk09_drive.note}"
+      clk09_startup: "{data: sim/survey.json#rows.clk09_startup.note}"
+    changes: "A tighter-tolerance crystal option, larger load capacitors or a wider-temperature option would change these (CK1); the part choice is the user's. The oscillator transconductance and swing are not on the sheet, so start-up and drive level are information. The typical load capacitance assumes 3 pF of stray (2 to 5 pF, unsourced, A-STRAY); the worst-corner Gap rating takes none and does not depend on it."
+    next_step: "CK1: choose the crystal option and load capacitors (user)."
+    row_next_steps:
+      clk09_tolerance: "Tighter crystal option (CK1)."
+      clk09_load_cap: "Load capacitors for 10 pF with the real stray (CK1)."
+      clk09_temp_range: "A wider-temperature crystal option (CK1)."

@@ -1,0 +1,921 @@
+# Netlist-driven coverage of the clocks domain (brd-08): evaluations CLK-01 to CLK-09.
+# The subject is the clock and PLL parts of the 2-RX board: the TCXO Y2, the clock buffer U6 and its three series resistors, the
+# ADF4158 U1 with its RSET, the loop filter (C14, C10, R4, R2), U7 and its gain resistors, the VCO U10, and the USB crystal Y1
+# with C208 and C209. Every PLL row is a pair: `_40` is the board as built (40 MHz PFD) and `_20` is the 20 MHz special case,
+# never the board as built. Numbers come from sim/survey.json, written by survey.py from the models in models/.
+survey: normal
+kicad: kicad
+subject:
+  title: "The clock tree (Y2, U6), the ADF4158 PLL with its loop filter, U7 and the HMC431LP4 VCO, and the USB crystal Y1 of the 2-RX board"
+  parts:
+    # selected from the netlist: everything on the clock sheet, the USB crystal and its two capacitors, and the active loads the rows judge
+    - {sheet: "/clock/"}
+    - {sheet: "/tx/", ref: "(U1|U7|U10|C14|C10|R4|R2|R1|R5|R6|R7)"}
+    - {sheet: "/fpga/usb/", ref: "(Y1|C208|C209|U33)"}
+    - {sheet: "/fpga/adc/", ref: "(U8|R21)"}
+    - {sheet: "/fpga/", ref: "U30"}
+
+excluded:
+  - parts: [{ref: "(C1|C12|C17)"}]
+    reason: "Y2 and U6 decoupling capacitors: no clock-path quantity to judge; the supply level at their pins is in power.yaml and the ripple they leave is brd-06's"
+  - parts: [{ref: "FB1"}]
+    reason: "The bead from 3V3D to U6 and Y2: its drop is already in power.yaml rail_voltage_at_pin, which the tree rows use as the supply; supply ripple is brd-06's"
+rows:
+  # ---- CLK-01: PLL loop stability as fitted ----
+  - id: clk01_gm_band_40
+    answers: [CLK-01]
+    what: "Loop gain margin, SW1 open, over the required 5.60 to 5.90 GHz band; 40 MHz PFD as built"
+    kind: part
+    parts: [C14, C10, R4, R2, R5, R6, R7, R1, U7]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_gm_band_40.typ}
+      worst: {data: sim/survey.json#rows.clk01_gm_band_40.worst}
+      corner: {data: sim/survey.json#rows.clk01_gm_band_40.corner}
+    limit: {data: sim/survey.json#rows.clk01_gm_band_40.limit, type: min, kind: "stability: gain margin above 0 dB (Nyquist); neither the ADF4158 sheet nor a requirement sets more"}
+    unit: "dB"
+    digits: 1
+  - id: clk01_pm_band_40
+    answers: [CLK-01]
+    what: "Loop phase margin, SW1 open, over the required 5.60 to 5.90 GHz band; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [C14, C10, R4]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_pm_band_40.typ}
+      worst: {data: sim/survey.json#rows.clk01_pm_band_40.worst}
+      corner: {data: sim/survey.json#rows.clk01_pm_band_40.corner}
+    limit: {data: sim/survey.json#rows.clk01_pm_band_40.limit, type: min, role: reference, kind: "45 deg is a design convention: neither the ADF4158 sheet nor a requirement sets a phase margin"}
+    unit: "deg"
+    digits: 1
+    finding: R2
+  - id: clk01_gm_span_40
+    answers: [CLK-01]
+    what: "Loop gain margin, SW1 open, over the as-built 5.20 to 6.00 GHz sweep; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [C14, C10, R4, R2, R5, R6, R7, R1, U7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_gm_span_40.typ}
+      worst: {data: sim/survey.json#rows.clk01_gm_span_40.worst}
+      corner: {data: sim/survey.json#rows.clk01_gm_span_40.corner}
+    limit: {data: sim/survey.json#rows.clk01_gm_span_40.limit, type: min, kind: "stability: gain margin above 0 dB (Nyquist); neither the ADF4158 sheet nor a requirement sets more"}
+    unit: "dB"
+    digits: 1
+    finding: R2
+  - id: clk01_pm_span_40
+    answers: [CLK-01]
+    what: "Loop phase margin, SW1 open, over the as-built 5.20 to 6.00 GHz sweep; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [C14, C10, R4]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_pm_span_40.typ}
+      worst: {data: sim/survey.json#rows.clk01_pm_span_40.worst}
+      corner: {data: sim/survey.json#rows.clk01_pm_span_40.corner}
+    limit: {data: sim/survey.json#rows.clk01_pm_span_40.limit, type: min, role: reference, kind: "45 deg is a design convention: neither the ADF4158 sheet nor a requirement sets a phase margin"}
+    unit: "deg"
+    digits: 1
+    finding: R2
+  - id: clk01_gm_band_20
+    answers: [CLK-01]
+    what: "Loop gain margin, SW1 open, over the required 5.60 to 5.90 GHz band; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [C14, C10, R4, R2, R5, R6, R7, R1, U7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_gm_band_20.typ}
+      worst: {data: sim/survey.json#rows.clk01_gm_band_20.worst}
+      corner: {data: sim/survey.json#rows.clk01_gm_band_20.corner}
+    limit: {data: sim/survey.json#rows.clk01_gm_band_20.limit, type: min, kind: "stability: gain margin above 0 dB (Nyquist); neither the ADF4158 sheet nor a requirement sets more"}
+    unit: "dB"
+    digits: 1
+  - id: clk01_pm_band_20
+    answers: [CLK-01]
+    what: "Loop phase margin, SW1 open, over the required 5.60 to 5.90 GHz band; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [C14, C10, R4]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_pm_band_20.typ}
+      worst: {data: sim/survey.json#rows.clk01_pm_band_20.worst}
+      corner: {data: sim/survey.json#rows.clk01_pm_band_20.corner}
+    limit: {data: sim/survey.json#rows.clk01_pm_band_20.limit, type: min, role: reference, kind: "45 deg is a design convention: neither the ADF4158 sheet nor a requirement sets a phase margin"}
+    unit: "deg"
+    digits: 1
+    finding: R2
+  - id: clk01_gm_span_20
+    answers: [CLK-01]
+    what: "Loop gain margin, SW1 open, over the as-built 5.20 to 6.00 GHz sweep; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [C14, C10, R4, R2, R5, R6, R7, R1, U7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_gm_span_20.typ}
+      worst: {data: sim/survey.json#rows.clk01_gm_span_20.worst}
+      corner: {data: sim/survey.json#rows.clk01_gm_span_20.corner}
+    limit: {data: sim/survey.json#rows.clk01_gm_span_20.limit, type: min, kind: "stability: gain margin above 0 dB (Nyquist); neither the ADF4158 sheet nor a requirement sets more"}
+    unit: "dB"
+    digits: 1
+    finding: R2
+  - id: clk01_pm_span_20
+    answers: [CLK-01]
+    what: "Loop phase margin, SW1 open, over the as-built 5.20 to 6.00 GHz sweep; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [C14, C10, R4]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_pm_span_20.typ}
+      worst: {data: sim/survey.json#rows.clk01_pm_span_20.worst}
+      corner: {data: sim/survey.json#rows.clk01_pm_span_20.corner}
+    limit: {data: sim/survey.json#rows.clk01_pm_span_20.limit, type: min, role: reference, kind: "45 deg is a design convention: neither the ADF4158 sheet nor a requirement sets a phase margin"}
+    unit: "deg"
+    digits: 1
+    finding: R2
+  - id: clk01_fc_band_40
+    answers: [CLK-01]
+    what: "Loop crossover over the required band; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [C14, C10, R4]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_fc_band_40.typ}
+      worst: {data: sim/survey.json#rows.clk01_fc_band_40.worst}
+      corner: {data: sim/survey.json#rows.clk01_fc_band_40.corner}
+    unit: "kHz"
+    digits: 0
+  - id: clk01_fc_band_20
+    answers: [CLK-01]
+    what: "Loop crossover over the required band; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [C14, C10, R4]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk01_fc_band_20.typ}
+      worst: {data: sim/survey.json#rows.clk01_fc_band_20.worst}
+      corner: {data: sim/survey.json#rows.clk01_fc_band_20.corner}
+    unit: "kHz"
+    digits: 0
+  # ---- CLK-02: PLL programming against the datasheet ----
+  - id: clk02_pfd_40
+    answers: [CLK-02]
+    what: "PFD frequency the firmware's words give (R counter 1); 40 MHz PFD as built"
+    kind: part
+    parts: [U1]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk02_pfd_40.typ}
+      worst: {data: sim/survey.json#rows.clk02_pfd_40.worst}
+      corner: {data: sim/survey.json#rows.clk02_pfd_40.corner}
+    limit: {data: sim/survey.json#rows.clk02_pfd_40.limit, type: max, kind: "ADF4158 Table 1, Phase Detector Frequency max 32 MHz (adi-adf4158-datasheet p.4; p.25 'cannot be operated above 32 MHz')"}
+    unit: "MHz"
+    digits: 1
+    finding: N2
+  - id: clk02_icp_40
+    answers: [CLK-02]
+    what: "Charge-pump current of code 14 with RSET R1 5.49 k; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [R1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk02_icp_40.typ}
+      worst: {data: sim/survey.json#rows.clk02_icp_40.worst}
+      corner: {data: sim/survey.json#rows.clk02_icp_40.corner}
+    limit: {data: sim/survey.json#rows.clk02_icp_40.limit, type: max, kind: "ADF4158 ICP high value 5 mA at RSET 5.1 k (adi-adf4158-datasheet p.4)"}
+    unit: "mA"
+    digits: 2
+  - id: clk02_pfd_20
+    answers: [CLK-02]
+    what: "PFD frequency the firmware's words give (R counter 2); 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk02_pfd_20.typ}
+      worst: {data: sim/survey.json#rows.clk02_pfd_20.worst}
+      corner: {data: sim/survey.json#rows.clk02_pfd_20.corner}
+    limit: {data: sim/survey.json#rows.clk02_pfd_20.limit, type: max, kind: "ADF4158 Table 1, Phase Detector Frequency max 32 MHz (adi-adf4158-datasheet p.4; p.25 'cannot be operated above 32 MHz')"}
+    unit: "MHz"
+    digits: 1
+  - id: clk02_icp_20
+    answers: [CLK-02]
+    what: "Charge-pump current of code 14 with RSET R1 5.49 k; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [R1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk02_icp_20.typ}
+      worst: {data: sim/survey.json#rows.clk02_icp_20.worst}
+      corner: {data: sim/survey.json#rows.clk02_icp_20.corner}
+    limit: {data: sim/survey.json#rows.clk02_icp_20.limit, type: max, kind: "ADF4158 ICP high value 5 mA at RSET 5.1 k (adi-adf4158-datasheet p.4)"}
+    unit: "mA"
+    digits: 2
+  # ---- CLK-03: VCO tuning, chirp linearity, settling and flyback ----
+  - id: clk03_vco_band_40
+    answers: [CLK-03]
+    what: "Start of the as-built sweep against the HMC431LP4 band; 40 MHz PFD as built"
+    kind: part
+    parts: [U10]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_vco_band_40.typ}
+      worst: {data: sim/survey.json#rows.clk03_vco_band_40.worst}
+      corner: {data: sim/survey.json#rows.clk03_vco_band_40.corner}
+    limit: {data: sim/survey.json#rows.clk03_vco_band_40.limit, type: min, kind: "HMC431LP4 Frequency Range 5.5 to 6.1 GHz (hittite-hmc431lp4-datasheet p.1)"}
+    unit: "GHz"
+    digits: 3
+    finding: N1
+  - id: clk03_vcp_40
+    answers: [CLK-03]
+    what: "Charge-pump voltage over the as-built sweep, -40 to 85 C; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [R7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_vcp_40.typ}
+      worst: {data: sim/survey.json#rows.clk03_vcp_40.worst}
+      corner: {data: sim/survey.json#rows.clk03_vcp_40.corner}
+    limit: {data: sim/survey.json#rows.clk03_vcp_40.limit, type: min, kind: "ADF4158 charge pump specified from 0.5 V (adi-adf4158-datasheet p.4)"}
+    unit: "V"
+    digits: 3
+    finding: N1
+  - id: clk03_vtune_40
+    answers: [CLK-03]
+    what: "U7 output (VTUNE) over the as-built sweep, -40 to 85 C; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_vtune_40.typ}
+      worst: {data: sim/survey.json#rows.clk03_vtune_40.worst}
+      corner: {data: sim/survey.json#rows.clk03_vtune_40.corner}
+    limit: {data: sim/survey.json#rows.clk03_vtune_40.limit, type: min, kind: "TLV172 output swing from the rail at its lowest 10V rail, 0.095 V, a typical value not a guarantee (ti-tlv172-datasheet p.9)"}
+    unit: "V"
+    digits: 3
+  - id: clk03_flyback_40
+    answers: [CLK-03]
+    what: "Frequency error left at the next ramp start after the flyback; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_flyback_40.typ}
+      worst: {data: sim/survey.json#rows.clk03_flyback_40.worst}
+      corner: {data: sim/survey.json#rows.clk03_flyback_40.corner}
+    limit: {data: sim/survey.json#rows.clk03_flyback_40.limit, type: max, kind: "settled to one ramp step within the 10 us ramp delay (ADF4158 p.29 'delay between ramps'; one ramp step, 200 kHz at 40 MHz and 400 kHz at 20 MHz, model tolerance A-TOL)"}
+    unit: "kHz"
+    digits: 0
+    finding: CK2
+  - id: clk03_lock_40
+    answers: [CLK-03]
+    what: "Digital lock detect after the flyback (information); 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_lock_40.typ}
+      worst: {data: sim/survey.json#rows.clk03_lock_40.worst}
+      corner: {data: sim/survey.json#rows.clk03_lock_40.corner}
+    unit: "us"
+    digits: 2
+  - id: clk03_linearity_40
+    answers: [CLK-03]
+    what: "Chirp linearity, peak deviation from a straight line over the whole ramp (information); 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_linearity_40.typ}
+      worst: {data: sim/survey.json#rows.clk03_linearity_40.worst}
+      corner: {data: sim/survey.json#rows.clk03_linearity_40.corner}
+    unit: "kHz"
+    digits: 1
+  - id: clk03_repetition_40
+    answers: [CLK-03]
+    what: "Repetition rate of the as-built chirp against the requirement; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_repetition_40.typ}
+      worst: {data: sim/survey.json#rows.clk03_repetition_40.worst}
+      corner: {data: sim/survey.json#rows.clk03_repetition_40.corner}
+    limit: {data: sim/survey.json#rows.clk03_repetition_40.limit, type: min, kind: "REQ-08 minimum repetition rate (spec/limits.yaml prf_min_any_hz)"}
+    unit: "Hz"
+    digits: 1
+  - id: clk03_ramp_settle_40
+    answers: [CLK-03]
+    what: "Settling after the ramp start (information); 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_ramp_settle_40.typ}
+      worst: {data: sim/survey.json#rows.clk03_ramp_settle_40.worst}
+      corner: {data: sim/survey.json#rows.clk03_ramp_settle_40.corner}
+    unit: "us"
+    digits: 2
+  - id: clk03_vco_band_20
+    answers: [CLK-03]
+    what: "Start of the as-built sweep against the HMC431LP4 band; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_vco_band_20.typ}
+      worst: {data: sim/survey.json#rows.clk03_vco_band_20.worst}
+      corner: {data: sim/survey.json#rows.clk03_vco_band_20.corner}
+    limit: {data: sim/survey.json#rows.clk03_vco_band_20.limit, type: min, kind: "HMC431LP4 Frequency Range 5.5 to 6.1 GHz (hittite-hmc431lp4-datasheet p.1)"}
+    unit: "GHz"
+    digits: 3
+    finding: N1
+  - id: clk03_vcp_20
+    answers: [CLK-03]
+    what: "Charge-pump voltage over the as-built sweep, -40 to 85 C; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [R7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_vcp_20.typ}
+      worst: {data: sim/survey.json#rows.clk03_vcp_20.worst}
+      corner: {data: sim/survey.json#rows.clk03_vcp_20.corner}
+    limit: {data: sim/survey.json#rows.clk03_vcp_20.limit, type: min, kind: "ADF4158 charge pump specified from 0.5 V (adi-adf4158-datasheet p.4)"}
+    unit: "V"
+    digits: 3
+    finding: N1
+  - id: clk03_vtune_20
+    answers: [CLK-03]
+    what: "U7 output (VTUNE) over the as-built sweep, -40 to 85 C; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_vtune_20.typ}
+      worst: {data: sim/survey.json#rows.clk03_vtune_20.worst}
+      corner: {data: sim/survey.json#rows.clk03_vtune_20.corner}
+    limit: {data: sim/survey.json#rows.clk03_vtune_20.limit, type: min, kind: "TLV172 output swing from the rail at its lowest 10V rail, 0.095 V, a typical value not a guarantee (ti-tlv172-datasheet p.9)"}
+    unit: "V"
+    digits: 3
+  - id: clk03_flyback_20
+    answers: [CLK-03]
+    what: "Frequency error left at the next ramp start after the flyback; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_flyback_20.typ}
+      worst: {data: sim/survey.json#rows.clk03_flyback_20.worst}
+      corner: {data: sim/survey.json#rows.clk03_flyback_20.corner}
+    limit: {data: sim/survey.json#rows.clk03_flyback_20.limit, type: max, kind: "settled to one ramp step within the 10 us ramp delay (ADF4158 p.29 'delay between ramps'; one ramp step, 200 kHz at 40 MHz and 400 kHz at 20 MHz, model tolerance A-TOL)"}
+    unit: "kHz"
+    digits: 0
+    finding: CK2
+  - id: clk03_lock_20
+    answers: [CLK-03]
+    what: "Digital lock detect after the flyback (information); 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_lock_20.typ}
+      worst: {data: sim/survey.json#rows.clk03_lock_20.worst}
+      corner: {data: sim/survey.json#rows.clk03_lock_20.corner}
+    unit: "us"
+    digits: 2
+  - id: clk03_linearity_20
+    answers: [CLK-03]
+    what: "Chirp linearity, peak deviation from a straight line over the whole ramp (information); 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_linearity_20.typ}
+      worst: {data: sim/survey.json#rows.clk03_linearity_20.worst}
+      corner: {data: sim/survey.json#rows.clk03_linearity_20.corner}
+    unit: "kHz"
+    digits: 1
+  - id: clk03_repetition_20
+    answers: [CLK-03]
+    what: "Repetition rate of the as-built chirp against the requirement; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_repetition_20.typ}
+      worst: {data: sim/survey.json#rows.clk03_repetition_20.worst}
+      corner: {data: sim/survey.json#rows.clk03_repetition_20.corner}
+    limit: {data: sim/survey.json#rows.clk03_repetition_20.limit, type: min, kind: "REQ-08 minimum repetition rate (spec/limits.yaml prf_min_any_hz)"}
+    unit: "Hz"
+    digits: 1
+  - id: clk03_ramp_settle_20
+    answers: [CLK-03]
+    what: "Settling after the ramp start (information); 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk03_ramp_settle_20.typ}
+      worst: {data: sim/survey.json#rows.clk03_ramp_settle_20.worst}
+      corner: {data: sim/survey.json#rows.clk03_ramp_settle_20.corner}
+    unit: "us"
+    digits: 2
+  # ---- CLK-04: intrinsic phase noise ----
+  - id: clk04_floor_40
+    answers: [CLK-04]
+    what: "PFD rate at which the ADF4158 noise floor is used, against the PFD the floor is quoted to; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk04_floor_40.typ}
+      worst: {data: sim/survey.json#rows.clk04_floor_40.worst}
+      corner: {data: sim/survey.json#rows.clk04_floor_40.corner}
+    limit: {data: sim/survey.json#rows.clk04_floor_40.limit, type: max, kind: "ADF4158 normalised floor -216 dBc/Hz is quoted up to the 32 MHz PFD (adi-adf4158-datasheet p.5)"}
+    unit: "MHz"
+    digits: 1
+    finding: N2
+  - id: clk04_pn100k_40
+    answers: [CLK-04]
+    what: "Phase noise at 100 kHz offset, 5.75 GHz carrier (information); 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk04_pn100k_40.typ}
+      worst: {data: sim/survey.json#rows.clk04_pn100k_40.worst}
+      corner: {data: sim/survey.json#rows.clk04_pn100k_40.corner}
+    unit: "dBc/Hz"
+    digits: 1
+  - id: clk04_jitter_40
+    answers: [CLK-04]
+    what: "Integrated phase jitter, 5.75 GHz carrier (information); 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk04_jitter_40.typ}
+      worst: {data: sim/survey.json#rows.clk04_jitter_40.worst}
+      corner: {data: sim/survey.json#rows.clk04_jitter_40.corner}
+    unit: "deg rms"
+    digits: 2
+  - id: clk04_floor_20
+    answers: [CLK-04]
+    what: "PFD rate at which the ADF4158 noise floor is used, against the PFD the floor is quoted to; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk04_floor_20.typ}
+      worst: {data: sim/survey.json#rows.clk04_floor_20.worst}
+      corner: {data: sim/survey.json#rows.clk04_floor_20.corner}
+    limit: {data: sim/survey.json#rows.clk04_floor_20.limit, type: max, kind: "ADF4158 normalised floor -216 dBc/Hz is quoted up to the 32 MHz PFD (adi-adf4158-datasheet p.5)"}
+    unit: "MHz"
+    digits: 1
+  - id: clk04_pn100k_20
+    answers: [CLK-04]
+    what: "Phase noise at 100 kHz offset, 5.75 GHz carrier (information); 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk04_pn100k_20.typ}
+      worst: {data: sim/survey.json#rows.clk04_pn100k_20.worst}
+      corner: {data: sim/survey.json#rows.clk04_pn100k_20.corner}
+    unit: "dBc/Hz"
+    digits: 1
+  - id: clk04_jitter_20
+    answers: [CLK-04]
+    what: "Integrated phase jitter, 5.75 GHz carrier (information); 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk04_jitter_20.typ}
+      worst: {data: sim/survey.json#rows.clk04_jitter_20.worst}
+      corner: {data: sim/survey.json#rows.clk04_jitter_20.corner}
+    unit: "deg rms"
+    digits: 2
+  # ---- CLK-05: clock tree levels and edges ----
+  - id: clk05_fpga_abs
+    answers: [CLK-05]
+    what: "CLK0 at the FPGA's N11 pin against its absolute maximum, through R13"
+    kind: part
+    parts: [R13, U30]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_fpga_abs.typ}
+      worst: {data: sim/survey.json#rows.clk05_fpga_abs.worst}
+      corner: {data: sim/survey.json#rows.clk05_fpga_abs.corner}
+    limit: {data: sim/survey.json#rows.clk05_fpga_abs.limit, type: max, kind: "XC7A100T VIN max VCCO + 0.55 V (amd-ds181-artix7-datasheet p.1)"}
+    unit: "V"
+    digits: 3
+  - id: clk05_adc_abs
+    answers: [CLK-05]
+    what: "CLK2 at the LTC2292's clock pins against VDD + 0.3 V, through R15 with R21 to MUX"
+    kind: part
+    parts: [R15, R21, U8]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_adc_abs.typ}
+      worst: {data: sim/survey.json#rows.clk05_adc_abs.worst}
+      corner: {data: sim/survey.json#rows.clk05_adc_abs.corner}
+    limit: {data: sim/survey.json#rows.clk05_adc_abs.limit, type: max, kind: "LTC2292 digital input absolute maximum VDD + 0.3 V (adi-ltc2293-2292-2291-datasheet p.2)"}
+    unit: "V"
+    digits: 3
+    finding: N4
+  - id: clk05_refin_abs
+    answers: [CLK-05]
+    what: "CLK1 at the ADF4158's REFIN against VDD + 0.3 V, through R16"
+    kind: part
+    parts: [R16]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_refin_abs.typ}
+      worst: {data: sim/survey.json#rows.clk05_refin_abs.worst}
+      corner: {data: sim/survey.json#rows.clk05_refin_abs.corner}
+    limit: {data: sim/survey.json#rows.clk05_refin_abs.limit, type: max, kind: "ADF4158 REFIN absolute maximum VDD + 0.3 V (adi-adf4158-datasheet p.7)"}
+    unit: "V"
+    digits: 3
+    finding: N4
+  - id: clk05_edge_fpga
+    answers: [CLK-05]
+    what: "CLK edge at the FPGA N11: 10 to 90 % rise time through R13"
+    kind: part
+    also: {parts: [R13]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_edge_fpga.typ}
+      worst: {data: sim/survey.json#rows.clk05_edge_fpga.worst}
+      corner: {data: sim/survey.json#rows.clk05_edge_fpga.corner}
+    limit: {data: sim/survey.json#rows.clk05_edge_fpga.limit, type: max, role: reference, kind: "a clock edge has to reach 90 % within the 12.5 ns half period of 40 MHz; derived, no sheet limit on the edge (A-LINE)"}
+    unit: "ns"
+    digits: 2
+  - id: clk05_edge_adc
+    answers: [CLK-05]
+    what: "CLK edge at the LTC2292 clock pins: 10 to 90 % rise time through R15"
+    kind: part
+    also: {parts: [R15]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_edge_adc.typ}
+      worst: {data: sim/survey.json#rows.clk05_edge_adc.worst}
+      corner: {data: sim/survey.json#rows.clk05_edge_adc.corner}
+    limit: {data: sim/survey.json#rows.clk05_edge_adc.limit, type: max, role: reference, kind: "a clock edge has to reach 90 % within the 12.5 ns half period of 40 MHz; derived, no sheet limit on the edge (A-LINE)"}
+    unit: "ns"
+    digits: 2
+  - id: clk05_edge_refin
+    answers: [CLK-05]
+    what: "CLK edge at the ADF4158 REFIN: 10 to 90 % rise time through R16"
+    kind: part
+    also: {parts: [R16]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_edge_refin.typ}
+      worst: {data: sim/survey.json#rows.clk05_edge_refin.worst}
+      corner: {data: sim/survey.json#rows.clk05_edge_refin.corner}
+    limit: {data: sim/survey.json#rows.clk05_edge_refin.limit, type: max, role: reference, kind: "a clock edge has to reach 90 % within the 12.5 ns half period of 40 MHz; derived, no sheet limit on the edge (A-LINE)"}
+    unit: "ns"
+    digits: 2
+  - id: clk05_adc_vih
+    answers: [CLK-05]
+    what: "CLK2 high level at the LTC2292 against its input threshold"
+    kind: part
+    also: {parts: [R15]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_adc_vih.typ}
+      worst: {data: sim/survey.json#rows.clk05_adc_vih.worst}
+      corner: {data: sim/survey.json#rows.clk05_adc_vih.corner}
+    limit: {data: sim/survey.json#rows.clk05_adc_vih.limit, type: min, kind: "LTC2292 logic input VIH 2 V min at VDD = 3 V (adi-ltc2293-2292-2291-datasheet p.4)"}
+    unit: "V"
+    digits: 3
+  - id: clk05_refin_swing
+    answers: [CLK-05]
+    what: "CLK1 swing at REFIN against the ADF4158's input sensitivity"
+    kind: part
+    also: {parts: [R16]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_refin_swing.typ}
+      worst: {data: sim/survey.json#rows.clk05_refin_swing.worst}
+      corner: {data: sim/survey.json#rows.clk05_refin_swing.corner}
+    limit: {data: sim/survey.json#rows.clk05_refin_swing.limit, type: min, kind: "ADF4158 REFIN input sensitivity 0.4 Vpp min (adi-adf4158-datasheet p.4)"}
+    unit: "Vpp"
+    digits: 2
+  - id: clk05_refin_swing_max
+    answers: [CLK-05]
+    what: "CLK1 swing at REFIN against the top of the ADF4158's input sensitivity range (AVDD), through R16"
+    kind: part
+    also: {parts: [R16]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_refin_swing_max.typ}
+      worst: {data: sim/survey.json#rows.clk05_refin_swing_max.worst}
+      corner: {data: sim/survey.json#rows.clk05_refin_swing_max.corner}
+    limit: {data: sim/survey.json#rows.clk05_refin_swing_max.limit, type: max, kind: "ADF4158 REFIN input sensitivity 0.4 Vpp min to AVDD max, AVDD at its rated minimum (adi-adf4158-datasheet p.4; power.yaml rail_voltage_at_pin)"}
+    unit: "Vpp"
+    digits: 3
+    finding: N4
+  - id: clk05_y2_fin
+    answers: [CLK-05]
+    what: "Y2's output amplitude against U6's FIN minimum"
+    kind: part
+    parts: [U6]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_y2_fin.typ}
+      worst: {data: sim/survey.json#rows.clk05_y2_fin.worst}
+      corner: {data: sim/survey.json#rows.clk05_y2_fin.corner}
+    limit: {data: sim/survey.json#rows.clk05_y2_fin.limit, type: min, kind: "PL133-37 FIN amplitude 0.1 Vpp min below 50 MHz at 3.3 V (microchip-pl133-37-datasheet p.3)"}
+    unit: "Vpp"
+    digits: 2
+  - id: clk05_c308
+    answers: [CLK-05]
+    what: "C308 DC-cut capacitor against the TCXO sheet's minimum Cc"
+    kind: part
+    parts: [C308]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk05_c308.typ}
+      worst: {data: sim/survey.json#rows.clk05_c308.worst}
+      corner: {data: sim/survey.json#rows.clk05_c308.corner}
+    limit: {data: sim/survey.json#rows.clk05_c308.limit, type: min, kind: "TG2520SMN output load Cc 0.01 uF min (epson-tg2520smn-datasheet p.1)"}
+    unit: "nF"
+    digits: 2
+    finding: CK3
+  # ---- CLK-06: clock jitter against ADC SNR ----
+  - id: clk06_snr_2mhz
+    answers: [CLK-06]
+    what: "Clock-jitter-limited SNR at 2 MHz input against the ADC's own SNR"
+    kind: part
+    also: {parts: [R15]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk06_snr_2mhz.typ}
+      worst: {data: sim/survey.json#rows.clk06_snr_2mhz.worst}
+      corner: {data: sim/survey.json#rows.clk06_snr_2mhz.corner}
+    limit: {data: sim/survey.json#rows.clk06_snr_2mhz.limit, type: min, kind: "the ADC's own SNR 71.4 dB typ at 5 MHz (adi-ltc2293-2292-2291-datasheet p.3); the clock must not be the limit"}
+    unit: "dB"
+    digits: 1
+  - id: clk06_snr_3mhz
+    answers: [CLK-06]
+    what: "Clock-jitter-limited SNR at 3 MHz input against the ADC's own SNR"
+    kind: part
+    also: {parts: [R15]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk06_snr_3mhz.typ}
+      worst: {data: sim/survey.json#rows.clk06_snr_3mhz.worst}
+      corner: {data: sim/survey.json#rows.clk06_snr_3mhz.corner}
+    limit: {data: sim/survey.json#rows.clk06_snr_3mhz.limit, type: min, kind: "the ADC's own SNR 71.4 dB typ at 5 MHz (adi-ltc2293-2292-2291-datasheet p.3); the clock must not be the limit"}
+    unit: "dB"
+    digits: 1
+  - id: clk06_jitter
+    answers: [CLK-06]
+    what: "Y2 and U6 clock jitter at the ADC (information)"
+    kind: part
+    also: {parts: [R15]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk06_jitter.typ}
+      worst: {data: sim/survey.json#rows.clk06_jitter.worst}
+      corner: {data: sim/survey.json#rows.clk06_jitter.corner}
+    unit: "fs rms"
+    digits: 0
+  # ---- CLK-07: PLL spur positions ----
+  - id: clk07_pfd_spur_40
+    answers: [CLK-07]
+    what: "PFD spur offset from the carrier over the as-built sweep; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk07_pfd_spur_40.typ}
+      worst: {data: sim/survey.json#rows.clk07_pfd_spur_40.worst}
+      corner: {data: sim/survey.json#rows.clk07_pfd_spur_40.corner}
+    unit: "MHz"
+    digits: 1
+    status: Decision needed
+  - id: clk07_ib_share_40
+    answers: [CLK-07]
+    what: "Share of the ramp inside an integer-boundary spur's loop bandwidth; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk07_ib_share_40.typ}
+      worst: {data: sim/survey.json#rows.clk07_ib_share_40.worst}
+      corner: {data: sim/survey.json#rows.clk07_ib_share_40.corner}
+    unit: "%"
+    digits: 1
+    status: Decision needed
+  - id: clk07_ripple_40
+    answers: [CLK-07]
+    what: "Sideband per microamp of charge-pump ripple at the PFD rate; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk07_ripple_40.typ}
+      worst: {data: sim/survey.json#rows.clk07_ripple_40.worst}
+      corner: {data: sim/survey.json#rows.clk07_ripple_40.corner}
+    unit: "dBc/uA"
+    digits: 1
+    status: Decision needed
+  - id: clk07_pfd_spur_20
+    answers: [CLK-07]
+    what: "PFD spur offset from the carrier over the as-built sweep; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk07_pfd_spur_20.typ}
+      worst: {data: sim/survey.json#rows.clk07_pfd_spur_20.worst}
+      corner: {data: sim/survey.json#rows.clk07_pfd_spur_20.corner}
+    unit: "MHz"
+    digits: 1
+    status: Decision needed
+  - id: clk07_ib_share_20
+    answers: [CLK-07]
+    what: "Share of the ramp inside an integer-boundary spur's loop bandwidth; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk07_ib_share_20.typ}
+      worst: {data: sim/survey.json#rows.clk07_ib_share_20.worst}
+      corner: {data: sim/survey.json#rows.clk07_ib_share_20.corner}
+    unit: "%"
+    digits: 1
+    status: Decision needed
+  - id: clk07_ripple_20
+    answers: [CLK-07]
+    what: "Sideband per microamp of charge-pump ripple at the PFD rate; 20 MHz PFD, special case (not the board as built)"
+    kind: part
+    also: {parts: [U1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk07_ripple_20.typ}
+      worst: {data: sim/survey.json#rows.clk07_ripple_20.worst}
+      corner: {data: sim/survey.json#rows.clk07_ripple_20.corner}
+    unit: "dBc/uA"
+    digits: 1
+    status: Decision needed
+  # ---- CLK-08: TCXO accuracy, drift and ageing ----
+  - id: clk08_range_scale
+    answers: [CLK-08]
+    what: "Y2's 10-year frequency error as a range-scale error at 1500 m"
+    kind: part
+    parts: [Y2]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk08_range_scale.typ}
+      worst: {data: sim/survey.json#rows.clk08_range_scale.worst}
+      corner: {data: sim/survey.json#rows.clk08_range_scale.corner}
+    limit: {data: sim/survey.json#rows.clk08_range_scale.limit, type: max, kind: "one range resolution cell c / 2B at REQ-01's bandwidth (spec/targets.yaml)"}
+    unit: "mm"
+    digits: 2
+  - id: clk08_y2_vs_adc_fs
+    answers: [CLK-08]
+    what: "Y2's highest frequency after ten years against the ADC's 40 MHz maximum sample rate"
+    kind: part
+    also: {parts: [Y2]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk08_y2_vs_adc_fs.typ}
+      worst: {data: sim/survey.json#rows.clk08_y2_vs_adc_fs.worst}
+      corner: {data: sim/survey.json#rows.clk08_y2_vs_adc_fs.corner}
+    limit: {data: sim/survey.json#rows.clk08_y2_vs_adc_fs.limit, type: max, kind: "LTC2292 fs max 40 MHz (adi-ltc2293-2292-2291-datasheet p.5), no stated margin"}
+    unit: "MHz"
+    digits: 6
+    finding: CK3
+  # ---- CLK-09: USB crystal Y1 ----
+  - id: clk09_tolerance
+    answers: [CLK-09]
+    what: "Y1's frequency tolerance (20 + 30 + 5 ppm) against the FT2232H's input limit"
+    kind: part
+    parts: [Y1]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk09_tolerance.typ}
+      worst: {data: sim/survey.json#rows.clk09_tolerance.worst}
+      corner: {data: sim/survey.json#rows.clk09_tolerance.corner}
+    limit: {data: sim/survey.json#rows.clk09_tolerance.limit, type: max, kind: "FT2232H OSCI input FIn 12 MHz +-30 ppm (ftdi-ft2232h-datasheet p.54, Table 6.1)"}
+    unit: "ppm"
+    digits: 0
+    finding: CK1
+  - id: clk09_load_cap
+    answers: [CLK-09]
+    what: "Series load of C208 and C209 against the crystal's CL"
+    kind: part
+    parts: [C208, C209, U33]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk09_load_cap.typ}
+      worst: {data: sim/survey.json#rows.clk09_load_cap.worst}
+      corner: {data: sim/survey.json#rows.clk09_load_cap.corner}
+    limit: {data: sim/survey.json#rows.clk09_load_cap.limit, type: min, kind: "ABM10 load capacitance CL 10 pF standard (abracon-abm10-datasheet p.1)"}
+    unit: "pF"
+    digits: 2
+    finding: CK1
+  - id: clk09_drive
+    answers: [CLK-09]
+    what: "Y1 drive level: the swing across the crystal at which it reaches its 100 uW maximum (information)"
+    kind: part
+    also: {parts: [Y1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk09_drive.typ}
+      worst: {data: sim/survey.json#rows.clk09_drive.worst}
+      corner: {data: sim/survey.json#rows.clk09_drive.corner}
+    unit: "Vpp"
+    digits: 2
+  - id: clk09_startup
+    answers: [CLK-09]
+    what: "Y1 start-up: the oscillator transconductance the crystal needs (information)"
+    kind: part
+    also: {parts: [Y1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk09_startup.typ}
+      worst: {data: sim/survey.json#rows.clk09_startup.worst}
+      corner: {data: sim/survey.json#rows.clk09_startup.corner}
+    unit: "mS"
+    digits: 2
+  - id: clk09_temp_range
+    answers: [CLK-09]
+    what: "The 70 C ambient maximum against the ABM10 standard option's operating range"
+    kind: part
+    also: {parts: [Y1]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.clk09_temp_range.typ}
+      worst: {data: sim/survey.json#rows.clk09_temp_range.worst}
+      corner: {data: sim/survey.json#rows.clk09_temp_range.corner}
+    limit: {data: sim/survey.json#rows.clk09_temp_range.limit, type: max, kind: "ABM10 operating temperature -10 to +60 C, standard option (abracon-abm10-datasheet p.1)"}
+    unit: "C"
+    digits: 0
+    finding: CK1

@@ -42,7 +42,7 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `power` | brd-01 | 10 | 0 | 0 | 10 | 0 |
 | `layout` | brd-07 | 9 | 0 | 5 | 4 | 0 |
 | `thermal` | brd-02 | 3 | 0 | 0 | 3 | 0 |
-| `clocks` | brd-08 | 9 | 9 | 0 | 0 | 0 |
+| `clocks` | brd-08 | 9 | 0 | 2 | 7 | 0 |
 | `digital_io` | brd-09 | 7 | 7 | 0 | 0 | 0 |
 | `rf_chain` | brd-04 | 12 | 12 | 0 | 0 | 0 |
 | `if_adc` | brd-05 | 9 | 9 | 0 | 0 | 0 |
@@ -51,7 +51,7 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 64 | 5 | 17 | 0 |
+| All | | 86 | 55 | 7 | 24 | 0 |
 
 ## power (brd-01)
 
@@ -116,21 +116,21 @@ Board heat balance, junction temperatures and temperature ratings of every part.
 PLL stability and programming, VCO chirp, clock tree and jitter, TCXO and USB crystal margins.
 
 - Directive: brd-08. Requirements: REQ-01, REQ-08.
-- Reads: `power`. Publishes: `spec/chirp.yaml`.
+- Reads: `power`. Publishes: hand-over `analysis/_shared/handover/clocks.yaml`, `spec/chirp.yaml`.
 - Report: `reports/cards/clocks/clocks_cards.pdf` (built, not committed).
-- Audit: not audited yet.
+- Audit: brd-08, 2026-12-18, verifier.
 
-| Id | Evaluation | How | Method | Findings | Status |
-|---|---|---|---|---|---|
-| CLK-01 | PLL loop stability as fitted, over the tuning-gain range, at the as-built 40 MHz PFD, with 20 MHz as a special case | linear loop model | calculation | R2† (severity B), N2† (severity B) | planned |
-| CLK-02 | PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words | register decode | datasheet | - | planned |
-| CLK-03 | VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate | loop model | calculation | N1 (severity B) | planned |
-| CLK-04 | Intrinsic phase noise at the VCO output | noise budget | calculation | - | planned |
-| CLK-05 | Clock tree Y2, U6, FPGA, ADC, REFIN as fitted: level and edge at each load | datasheet levels, RC | calculation | N4 (severity B) | planned |
-| CLK-06 | Clock jitter against ADC signal-to-noise at 2 and 3 MHz | arithmetic | calculation | - | planned |
-| CLK-07 | PLL spur positions over the chirp | arithmetic | calculation | - | planned |
-| CLK-08 | TCXO accuracy, drift and ageing as a range-scale error | arithmetic | calculation | - | planned |
-| CLK-09 | USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H | datasheet arithmetic | calculation | - | planned |
+| Id | Evaluation | How | Method | Findings | Status | Audit |
+|---|---|---|---|---|---|---|
+| CLK-01 | PLL loop stability as fitted, over the tuning-gain range, at the as-built 40 MHz PFD, with 20 MHz as a special case | linear loop model | calculation | R2† (severity B), N2† (severity B) | flagged | finding |
+| CLK-02 | PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words | register decode | datasheet | - | flagged | finding |
+| CLK-03 | VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate | loop model | calculation | N1 (severity B) | flagged | finding |
+| CLK-04 | Intrinsic phase noise at the VCO output | noise budget | calculation | - | flagged | finding |
+| CLK-05 | Clock tree Y2, U6, FPGA, ADC, REFIN as fitted: level and edge at each load | datasheet levels, RC | calculation | N4 (severity B) | flagged | finding |
+| CLK-06 | Clock jitter against ADC signal-to-noise at 2 and 3 MHz | arithmetic | calculation | - | done | pass |
+| CLK-07 | PLL spur positions over the chirp | arithmetic | calculation | - | done | pass |
+| CLK-08 | TCXO accuracy, drift and ageing as a range-scale error | arithmetic | calculation | - | flagged | finding |
+| CLK-09 | USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H | datasheet arithmetic | calculation | - | flagged | finding |
 
 ## digital_io (brd-09)
 

@@ -1,0 +1,115 @@
+# Chirp inputs shared by the analyses (created by brd-08, `clocks`; read by `if_adc`, `rf_chain`, `spurs`, `supply_noise`).
+# INPUTS ONLY: no derived result (slope, stop frequency, repetition rate, steps, words, margins) goes in this file;
+# those are computed in `analysis/clocks/` and published in `analysis/_shared/handover/clocks.yaml`.
+#
+# Every value carries `source`, the file and line it was read from:
+#   CSV  = spec/firmware/firmware_chirp_registers.csv (header is line 1; asbuilt line 2, host250 line 3, target line 4)
+#   FWD  = docs/firmware-asbuilt.md (section 2 "Chirp as configured by the host script", section 4 "ADF4158 as programmed")
+#   TGT  = spec/targets.yaml
+#   PLAN = PLAN.md section 7 (decisions table)
+# `status` is `as_built` (what the host script and firmware program at commit cb7f097), `set` (a requirement the user set in
+# spec/targets.yaml), or `placeholder` (a value spec/targets.yaml calls a placeholder, or one no requirement fixes; it stays a
+# placeholder here and is a planning assumption until the user's link budget settles it).
+# Units are in each key's name. No board was read back: the as-built values are what the host script sends and the code computes.
+name: chirp
+description: As-built host chirp, the host's 250 us test chirp and the planning chirp, with the two PFD cases of the ADF4158.
+
+chirps:
+  asbuilt:
+    description: The host script's default chirp with the ADF4158 programmed (TEST_MUX = 0), the main case of the Breadth analyses.
+    csv_row: asbuilt
+    status: as_built
+    start_ghz:
+      value: 5.20
+      source: "FWD section 2 'Start frequency' (FMCW3_record.py line 35); CSV line 2 start_ghz"
+    bandwidth_mhz:
+      value: 800.0
+      source: "FWD section 2 'Bandwidth' (FMCW3_record.py line 36); CSV line 2 bandwidth_mhz"
+    ramp_us:
+      value: 100.0
+      source: "FWD section 2 'Ramp (sweep) time, TEST_MUX = 0' (FMCW3_record.py line 20); CSV line 2 ramp_us"
+    delay_us:
+      value: 10.0
+      source: "FWD section 2 'Ramp delay (sweep gap)' (FMCW3_record.py lines 21, 24); CSV line 2 delay_us"
+    waveform:
+      value: sawtooth
+      source: "FWD section 2 'Waveform' (SWEEP_TYPE = 0, FMCW3_record.py line 39); FWD section 4 'Ramp mode' (helloworld.c lines 578-588)"
+
+  host250:
+    description: >-
+      The host script's 250 us ramp. The script uses it only in TEST_MUX = 1, a test mode in which the FPGA makes its own
+      ramp-status signal and the ADF4158 is not programmed (FWD section 1, helloworld.c line 301). The register words in the CSV
+      are what the code would compute for it; they were never written to the part by this mode.
+    csv_row: host250
+    status: as_built
+    start_ghz:
+      value: 5.20
+      source: "FWD section 2 'Start frequency' (FMCW3_record.py line 35); CSV line 3 start_ghz"
+    bandwidth_mhz:
+      value: 800.0
+      source: "FWD section 2 'Bandwidth' (FMCW3_record.py line 36); CSV line 3 bandwidth_mhz"
+    ramp_us:
+      value: 250.0
+      source: "FWD section 2 'Ramp time, TEST_MUX = 1' (FMCW3_record.py line 23); CSV line 3 ramp_us"
+    delay_us:
+      value: 10.0
+      source: "FWD section 2 'Ramp delay (sweep gap)' (FMCW3_record.py lines 21, 24); CSV line 3 delay_us"
+    waveform:
+      value: sawtooth
+      source: "FWD section 2 'Waveform' (SWEEP_TYPE = 0, FMCW3_record.py line 39)"
+
+  planning:
+    description: >-
+      The planning chirp: the whole 5.60 to 5.90 GHz span of REQ-01 in 1 ms. Start and bandwidth are set requirements; the
+      ramp time is the placeholder of spec/targets.yaml (the user designs the chirp), and the 10 us delay and the sawtooth are
+      the host script's own values reused, not requirements. It stays a planning assumption until the user's link budget settles it.
+    csv_row: target
+    status: placeholder
+    start_ghz:
+      value: 5.60
+      status: set
+      source: "TGT design.freq_min_ghz (lines 17-19); CSV line 4 start_ghz"
+    bandwidth_mhz:
+      value: 300.0
+      status: set
+      source: "TGT design.chirp_bandwidth_hz = 300000000 Hz (lines 31-32); CSV line 4 bandwidth_mhz"
+    ramp_us:
+      value: 1000.0
+      status: placeholder
+      source: "TGT performance.chirp_duration_s = 0.001 s, status open, 'placeholder' (lines 174-180); CSV line 4 ramp_us"
+    delay_us:
+      value: 10.0
+      status: placeholder
+      source: "CSV line 4 delay_us (the same 10 us as the host script, FWD section 2 'Ramp delay'); no requirement sets it"
+    waveform:
+      value: sawtooth
+      status: placeholder
+      source: "FWD section 2 'Waveform' (the host script's default); no requirement sets it"
+
+pfd_cases:
+  main:
+    description: The PFD rate as built; 8 MHz above the ADF4158 limit of 32 MHz (judged against the sheet in CLK-02, not here).
+    pfd_mhz:
+      value: 40.0
+      source: "FWD section 4 'PFD' (FREQ_PFD = FREQ_REF / 1, helloworld.c line 108); CSV lines 2-4 pfd_mhz"
+    reference_mhz:
+      value: 40.0
+      source: "FWD section 4 'Reference' (FREQ_REF, helloworld.c line 107)"
+    r_counter:
+      value: 1
+      source: "FWD section 4 'PFD' (R counter field 1, helloworld.c line 603)"
+    status: as_built
+  special:
+    description: >-
+      A special case of the Breadth analyses, not the board as built. It is the rate commit fa60e8b (2026-08-02) had and 1b354b5
+      (2026-08-04) reverted; the final rate is a Step 5 choice (PLAN section 7).
+    pfd_mhz:
+      value: 20.0
+      source: "FWD section 4 'History' (FREQ_PFD = FREQ_REF / 2 in fa60e8b, helloworld.c lines 107-108); PLAN section 7 'PLL PFD frequency'"
+    reference_mhz:
+      value: 40.0
+      source: "FWD section 4 'Reference' (FREQ_REF, helloworld.c line 107)"
+    r_counter:
+      value: 2
+      source: "FWD section 4 'History' (R counter 2 in fa60e8b)"
+    status: special
