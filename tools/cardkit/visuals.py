@@ -25,6 +25,7 @@ if str(REPO_ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import asc_draw as A  # noqa: E402
+from . import report_checks as RC  # noqa: E402
 
 BOARD_C, ASSUME_C, MODEL_C, WIRE_C = "#0b3d91", "#c05a00", "#6b6b6b", "#1a5fb4"
 UNIT = {"L": "H", "C": "F", "R": "Ω"}
@@ -315,6 +316,7 @@ def draw_asc(
         if title:
             ax.set_title(title, fontsize=font + 1)
 
+        RC.check_figure(fig, "asc picture")
         out_png = Path(out_png)
         out_png.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
@@ -418,6 +420,7 @@ def draw_formula(out_png: Path, title: str, equations: list[str], notes: list[st
         for wnote, n_ln in zip(wrapped_notes, note_line_counts):
             ax.text(0.03, y, wnote, fontsize=9.2, va="top", color="#333333", linespacing=1.28)
             y -= (0.24 * n_ln + 0.08) / H
+        RC.check_figure(fig, "formula picture")
         out_png = Path(out_png)
         out_png.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_png, dpi=180, bbox_inches="tight", pad_inches=0.10, facecolor="white")
@@ -486,6 +489,7 @@ def draw_equation_panel(out_png: Path, equations: list[str], width_in: float, he
                 fits = ok
                 break
             size = max(min_pt, size - 0.5)
+        RC.check_figure(fig, "equations picture")
         out_png = Path(out_png)
         out_png.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_png, dpi=200, facecolor="white")

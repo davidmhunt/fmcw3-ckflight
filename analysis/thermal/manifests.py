@@ -53,13 +53,22 @@ NEXT = {
 CASE_LABELS = {"worst": "Still air worst", "typical": "vented typical"}
 
 
+def _film() -> tuple[float, float]:
+    """The still-air and vented film coefficients, read from analysis/_shared/corners.yaml when the manifest is generated.
+    The survey JSON does not hold them, so a `{data: ...}` reference cannot reach them; reading the one source here (a traced
+    input of the domain, listed in `publish.py`) keeps the card text from drifting when the corners change."""
+    th = yaml.safe_load((ROOT / "analysis" / "_shared" / "corners.yaml").read_text())["thermal"]
+    return float(th["h_still_w_m2k"]), float(th["h_vented_w_m2k"])
+
+
 def _row_lead(rids: list[str], rows: dict) -> dict:
     """Per row, the cooling needed (W/m2K per face, 70 C ambient) where the survey already holds it; read from the survey, never computed."""
     lead = {}
+    h_still, h_vent = _film()
     for rid in rids:
         if rows[rid].get("h_need_typ") is not None and rows[rid].get("h_need_max") is not None:
             lead[rid] = (f"Needs {{data: {SURVEY}#rows.{rid}.h_need_typ:.1f}} / {{data: {SURVEY}#rows.{rid}.h_need_max:.1f}} W/m2K per face "
-                         "(typ / max); still air gives 10, vented 20.")
+                         f"(typ / max); still air gives {h_still:g}, vented {h_vent:g}.")
     return lead
 
 

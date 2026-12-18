@@ -8,10 +8,12 @@ the card, slide or table. (Stale data is `checks.py`; this module is about the r
      the cells of the tables that `python-pptx` draws as real tables (`pptx_problems`). LIMIT: an estimate (Arial at 0.5 em for
      lower case, 0.68 em for upper case, 0.56 em for digits); LibreOffice or PowerPoint may wrap a line earlier or later.
   3. No font below `MIN_FONT_PT` (9 pt) in the deck (every run with an explicit size, every table cell) and in the text of every chart
-     drawn by cardkit (`small_chart_text`). `docs/design-review-decks.md` asks 12 pt for the main slides of a `deckkit` deck
+     drawn by cardkit (`small_chart_text`, run by `check_figure` before every `savefig` of `charts.py`, `emfig.py` and `visuals.py`). `docs/design-review-decks.md` asks 12 pt for the main slides of a `deckkit` deck
      (`tests/test_deck_standard.py` holds those); an evidence-card deck is dense by design, and its smallest body text was 9 pt
      before this check, so 9 pt is the floor here. LIMIT: a run without an explicit size inherits the template's and is not
      seen; a chart image is judged at its drawn size, and a slide that scales the picture down shrinks it further.
+     STILL UNCHECKED: text fit in the HTML, Markdown and PDF outputs (only the PPTX/LibreOffice-PDF estimate in 2 and 4 exists),
+     fonts of images cardkit only copies in (a pre-rendered `image` card, KiCad crops), and fonts set by CSS.
   4. No table cell cut: a single word (a part number) wider than its column is broken across lines by the renderer and reads as
      cut (`cut_words`), and a cell that needs more height than its row is cut (`pptx_problems`). Same estimate as 2.
 """
@@ -183,3 +185,10 @@ def small_chart_text(fig, min_pt: float = MIN_FONT_PT) -> list[str]:
         if s and t.get_visible() and t.get_fontsize() < min_pt - 1e-6:
             seen.setdefault(round(t.get_fontsize(), 2), s)
     return [f"chart text {sz:g} pt is below the {min_pt:g} pt minimum: {txt[:40]!r}" for sz, txt in sorted(seen.items())]
+
+
+def check_figure(fig, what: str, min_pt: float = MIN_FONT_PT) -> None:
+    """Raise `ValueError` naming `what` when a matplotlib figure about to be saved has text under `min_pt` (see `small_chart_text`)."""
+    small = small_chart_text(fig, min_pt)
+    if small:
+        raise ValueError(f"{what}: " + "; ".join(small))

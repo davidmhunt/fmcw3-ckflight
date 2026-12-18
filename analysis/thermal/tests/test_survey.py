@@ -124,7 +124,7 @@ def test_every_row_is_on_one_card_and_every_card_picture_exists():
 
 
 def test_manifests_equal_the_models_output():
-    import manifests
+    from analysis.thermal import manifests
     cov, cds = manifests.build()
     assert (HERE / "coverage.yaml").read_text() == cov
     assert (HERE / "cards.yaml").read_text() == cds

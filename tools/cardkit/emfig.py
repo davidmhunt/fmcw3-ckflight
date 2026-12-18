@@ -43,6 +43,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 NAVY, ORANGE, GOLD, GREY, RED, GREEN = "#0b3d91", "#c05a00", "#d9a21b", "#6b7280", "#b42318", "#2e7d32"
 LAYER_COL = ["#d9a21b", "#2b6cb0", "#2f855a", "#805ad5", "#c05621", "#718096"]
+from . import report_checks as RC  # noqa: E402
+
 RASTER = 0.05
 
 
@@ -192,7 +194,7 @@ def _section(ax, s: dict, ext: tuple) -> None:
     u0, u1 = ext[0], ext[1]
     for sl in s.get("slabs", []):
         ax.add_patch(Rectangle((u0, sl["z_bot"]), u1 - u0, sl["z_top"] - sl["z_bot"], fc="#cfe3f7", ec="none", alpha=0.7, zorder=1))
-        ax.text(u1, 0.5 * (sl["z_top"] + sl["z_bot"]), f"  er {sl['er']:g}", va="center", ha="left", fontsize=8.5, color=GREY)
+        ax.text(u1, 0.5 * (sl["z_top"] + sl["z_bot"]), f"  er {sl['er']:g}", va="center", ha="left", fontsize=9, color=GREY)
     for n, ly in enumerate(s["layers"]):
         col = LAYER_COL[n % len(LAYER_COL)]
         zz = ly["z"]
@@ -278,6 +280,7 @@ def draw_structure(s: dict, out_png: Path, mesh: bool = False) -> dict:
         if cap:
             import textwrap
             fig.text(0.01, 0.005, "\n".join(textwrap.wrap(cap, 165)), fontsize=9.5, color="#1f2937", va="bottom")
+        RC.check_figure(fig, "EM structure figure")
         out_png = Path(out_png)
         out_png.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_png, dpi=170, facecolor="white")
@@ -313,23 +316,24 @@ def draw_response(r: dict, out_png: Path) -> dict:
                 ax.axhline(lim["value"], color=RED, lw=1.3, zorder=3)
                 kind = "max" if lim.get("kind", "max") == "max" else "min"
                 ax.text(0.995, lim["value"], f" limit {kind} {lim['value']:g} dB: {lim.get('source', lim.get('label', ''))} ", transform=ax.get_yaxis_transform(),
-                        ha="right", va="bottom", fontsize=8, color=RED, bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
+                        ha="right", va="bottom", fontsize=9, color=RED, bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
                 meta["limit_lines"] += 1
                 meta["limits"].append(dict(panel=key, value=lim["value"], source=lim.get("source", "")))
             else:
-                ax.text(0.01, 0.02, "no limit set for this row", transform=ax.transAxes, fontsize=8, color=GREY, va="bottom")
+                ax.text(0.01, 0.02, "no limit set for this row", transform=ax.transAxes, fontsize=9, color=GREY, va="bottom")
             ax.set_xlim(f.min(), f.max())
             ax.set_xlabel("frequency (GHz)", fontsize=9)
             ax.set_ylabel(ylabel, fontsize=9)
             ax.grid(alpha=0.3)
-            ax.tick_params(labelsize=8)
-            ax.legend(fontsize=7.5, loc="best", framealpha=0.9)
+            ax.tick_params(labelsize=9)
+            ax.legend(fontsize=9, loc="best", framealpha=0.9)
         if r.get("title"):
             fig.suptitle(r["title"], fontsize=11, x=0.01, ha="left", color=NAVY)
         if r.get("view_label"):
             import textwrap
-            fig.text(0.01, 0.005, "\n".join(textwrap.wrap(r["view_label"], 200)), fontsize=8, color="#1f2937", va="bottom")
+            fig.text(0.01, 0.005, "\n".join(textwrap.wrap(r["view_label"], 200)), fontsize=9, color="#1f2937", va="bottom")
         fig.tight_layout(rect=(0, 0.07, 1, 0.94))
+        RC.check_figure(fig, "EM response figure")
         out_png = Path(out_png)
         out_png.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_png, dpi=170, facecolor="white")
