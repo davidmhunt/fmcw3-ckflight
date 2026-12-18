@@ -99,6 +99,26 @@ def test_ltspice_and_freerouting_pins_equal_the_manifest():
     e = ents["adi-ltspice-installer"]
     assert _arg(sim, "LTSPICE_URL") == e["url"]
     assert _arg(sim, "LTSPICE_SHA256") == e["sha256"]
+    tools = _logical(FILES["Dockerfile"])
+    for ent_id in ("freerouting-2.5.0-jar", "freerouting-cli-2.5.0-linux-x64"):
+        ent = ents[ent_id]
+        assert ent["sha256"] in tools and ent["url"] in tools, (ent_id, "Dockerfile does not carry the manifest url and sha256")
+
+
+def test_openems_python_build_uses_hashed_build_dependencies():
+    """update_openEMS.sh --python runs pip, whose isolated build environments would download the latest cython, setuptools,
+    numpy, ...; the build runs with isolation off against a hashed requirements file installed first."""
+    sim = _logical(FILES["Dockerfile.sim"])
+    runs = [ln for ln in sim.splitlines() if "update_openEMS.sh" in ln]
+    assert len(runs) == 1
+    ln = runs[0]
+    assert "--python" in ln
+    assert "PIP_NO_BUILD_ISOLATION=0 ./update_openEMS.sh" in ln, "openEMS python build without --no-build-isolation"
+    install = ln.index("pip install --no-cache-dir --require-hashes -r /tmp/sim-requirements-openems.txt")
+    assert install < ln.index("update_openEMS.sh"), "build dependencies not installed (hashed) before the openEMS build"
+    req = (DOCKER / "sim-requirements-openems.txt").read_text()
+    names = set(re.findall(r"^([\w.\-]+)==", req, re.M))
+    assert {"cython", "setuptools", "setuptools_scm", "numpy", "matplotlib"} <= names
 
 
 def test_openems_is_a_pinned_commit():

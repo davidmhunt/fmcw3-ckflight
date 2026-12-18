@@ -21,13 +21,15 @@ RUN apt-get update \
 
 # scikit-rf from PyPI into a venv that sees the apt numpy/scipy. Every pip install here is a requirements file of exact
 # versions with sha256 hashes (--require-hashes); tests/test_docker_pins.py checks it.
-COPY sim-requirements-skrf.txt sim-requirements-h5py.txt sim-requirements-spicelib.txt /tmp/
+COPY sim-requirements-skrf.txt sim-requirements-h5py.txt sim-requirements-spicelib.txt sim-requirements-openems.txt /tmp/
 RUN python3 -m venv --system-site-packages /opt/simvenv \
  && /opt/simvenv/bin/pip install --no-cache-dir --require-hashes -r /tmp/sim-requirements-skrf.txt
 ENV PATH=/opt/simvenv/bin:$PATH
 
 # openEMS (FDTD) built from source at one commit of openEMS-Project (its submodules are fixed by that commit);
-# not packaged for Ubuntu 24.04.
+# not packaged for Ubuntu 24.04. Its python build runs pip without build isolation (PIP_NO_BUILD_ISOLATION=0; pip reads
+# the 0 as "disable"), against build dependencies installed first from a hashed requirements file; otherwise pip's
+# isolated build environments download the latest cython, setuptools, numpy, ... unpinned.
 ARG OPENEMS_PROJECT_COMMIT=e361932a5053df131db3bce1c26f37727e774a79
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -41,7 +43,8 @@ RUN git init /opt/openEMS-Project \
  && git fetch --depth 1 origin "$OPENEMS_PROJECT_COMMIT" \
  && git checkout --detach FETCH_HEAD \
  && git submodule update --init --recursive --depth 1 \
- && ./update_openEMS.sh /opt/openEMS --python --disable-GUI \
+ && /opt/simvenv/bin/pip install --no-cache-dir --require-hashes -r /tmp/sim-requirements-openems.txt \
+ && PIP_NO_BUILD_ISOLATION=0 ./update_openEMS.sh /opt/openEMS --python --disable-GUI \
  && rm -rf /opt/openEMS-Project/.git
 ENV LD_LIBRARY_PATH=/opt/openEMS/lib PATH=/opt/openEMS/bin:$PATH
 
