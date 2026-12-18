@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import re
 import sys
 import tomllib
@@ -439,3 +440,26 @@ def test_rule9_survey_flagging_and_findings_valid():
     for dom in AN.populated_domains():
         errs.extend(AN.check_survey_rule9(dom))
     assert errs == [], "Survey flagging errors (Rule 9):\n" + "\n".join(errs)
+
+
+def test_brd14_started_directives_have_a_commit_for_every_step():
+    """brd-14 step 3: a directive that is running, awaiting review or blocked has a `<id> step N` commit for each of its steps
+    (tools/steps.py). Directives finished before the checks (spec/gates.yaml) are skipped."""
+    import gates as GATES
+    import steps as STEPS
+
+    earlier = GATES.earlier_directives()
+    # `friday start` leaves Status at `approved` and records the running directive in .git/friday-active, so the
+    # active directive is checked whatever its Status line says.
+    marker = ROOT / ".git" / "friday-active"
+    active = json.loads(marker.read_text()).get("id") if marker.is_file() else None
+    violations: list[str] = []
+    for p in sorted((ROOT / "docs" / "directives").glob("*.md")):
+        m = re.search(r"^Status:\s*(.+?)\s*$", p.read_text(), re.M)
+        status = m.group(1).lower() if m else ""
+        started = status.startswith(("running@", "blocked:")) or status == "awaiting review" or p.stem == active
+        if p.stem in earlier or status == "done" or not started:
+            continue
+        skip, missing = STEPS.check(ROOT, p.stem)
+        violations += [f"{p.stem}: {x}" for x in missing]
+    assert violations == [], "directives with a step that has no commit (tools/steps.py --check <id>):\n" + "\n".join(violations)
