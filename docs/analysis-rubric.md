@@ -1,8 +1,8 @@
 # Engineering Analysis Review Rubric (`docs/analysis-rubric.md`)
 
 **Locked at Step 2 (`analysis/power/` prototype) and hardened at Step 3.** Every breadth domain (`brd-01`..`brd-12`, covering all 11 standalone domains plus `system`) and every
-deep dive (`dep-01`..`dep-N`) is audited **per directive** (before being marked `done`) by an independent
-read-only `verifier` running two passes:
+deep dive (`dep-01`..`dep-N`) is audited **per directive** (before being marked `done`) by two independent
+read-only reviews (different focus; a second round only after a number, rating or source gap, recorded in `audit.yaml`, `tools/audit.py`), each running two passes:
 1. **Rubric checklist pass** (Sections 1–3 below), and
 2. **Adversarial physics spot-check** — before trusting the author's prose, select **3–4 highest-risk/flagged rows or circuits PLUS 2–3 randomly sampled `Meets` rows (all `Meets` rows if `< 3`)** and independently verify them directly against the live `kicad/` netlist (pin connectivity & fitted MPN/footprint), raw local PDF datasheet pages (`datasheets/files/`), and characteristic time/frequency scales (`τ`, `f_sw`, active signal bands, including verifying declared `max_tau_s` against `.cir` RC time constants).
 
@@ -91,7 +91,7 @@ Every item below comes from real defects caught in prior board audits (`docs/his
 
 ### D. Coverage, Consistency & Freshness
 - [ ] **Every planned evaluation really answered (`spec/evaluations.yaml`):** `tools/evaluations.py` proves that each planned evaluation has a linked row; the audit checks that the linked row answers the question asked (all of it, not one part), by the planned method, and that any `method_changes` reason holds.
-- [ ] **Audit recorded per evaluation:** the main session writes the read-only `verifier`'s result to `analysis/<domain>/audit.yaml`: for each evaluation checked, what was recomputed or read, and `pass`, `fixed` or `finding`. Every evaluation that owns a severity A or mandatory-depth finding is among them.
+- [ ] **Audit recorded (two reviews):** `analysis/<domain>/audit.yaml` records, per evaluation checked, what was recomputed or read and `pass`, `fixed` or `finding`, and two independent read-only reviews with different focus (`numbers`: numbers traced to sources; `steps`: steps, acceptance and report). Each review lists the rows it sampled with its own re-derived values. Every gap has a class (`number`, `rating`, `source`, `evidence`, `cosmetic`); a `number`, `rating` or `source` gap needs a recorded second round, and a `cosmetic` gap names the cardkit note it went to. `tools/audit.py --check <domain>` validates the file. Every evaluation that owns a severity A or mandatory-depth finding is among those checked.
 - [ ] **No borrowed numbers:** each sampled number is traced to the netlist, the board file, a datasheet page or a model in this domain. A number that can only be traced to an earlier analysis is a defect, even where it is right.
 - [ ] **100 % netlist-driven subject coverage:** `coverage.yaml` selects rails/parts/nets from the live `kicad/` netlist with explicit `excluded:` justifications — no hand-picked omission of active parts.
 - [ ] **Single truth across Breadth and Depth:** Baseline ("As-Built") numbers in `deep/<topic>/` match `sim/survey.json` within rounding tolerance (zero "two different numbers for one quantity").
@@ -99,8 +99,10 @@ Every item below comes from real defects caught in prior board audits (`docs/his
 - [ ] **No cross-board / archive leakage:** Zero imports or path references to `archive/` or `kicad-1rx/` anywhere in `analysis/` or `tools/` (Rule 7).
 
 ### E. Tests (Rule 11)
-- [ ] **Independent first-principles hand calculation:** Domain tests compute critical check formulas from scratch rather than calling the model's own helper function to test itself.
-- [ ] **Pure model unit tests:** Each `models/*.py` module is exercised independently without touching disk.
+Guards in `tests/test_architecture.py` (via `tools/test_guards.py`) enforce the first three items for every domain not listed in `spec/gates.yaml`.
+- [ ] **Independent first-principles hand calculation:** every evaluation of the domain has one test marked `@pytest.mark.handcheck("<EVAL-ID>")` that computes the check from datasheet and netlist values and uses nothing from the domain's `models`.
+- [ ] **Every model tested:** each `models/*.py` module is imported by a test of the domain and exercised independently without touching disk.
+- [ ] **Test scope:** domain tests never assert on card layout or on the wording of a finding (the cardkit report checks and the findings guards own those). About 15 to 30 tests per domain is a guide, not a limit.
 - [ ] **No tracked-file mutation & `@pytest.mark.sim`:** Fast `pytest` never writes tracked files and skips live simulator invocations; live simulator tests carry `@pytest.mark.sim` and pass under `pytest -m sim`.
 
 ### F. Presentation & Auditability

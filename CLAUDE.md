@@ -38,8 +38,13 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   work with no result; `--write` regenerates the directive tables and `docs/evaluations.md` (never edit those by hand).
 - Finding severity (`spec/findings.yaml`): A = damages the board or it will not work without rework (needs
   `severity_reason`), B = marginal or outside a datasheet limit, C = robustness. Judged by consequence, not margin.
-- Rubric & per-directive audit: `docs/analysis-rubric.md` (two-part read-only `verifier` audit required before
-  any Step 4 `brd-*` or Step 5 `dep-*` directive is marked `done`).
+- Rubric & per-directive audit: `docs/analysis-rubric.md` (two independent read-only reviews, recorded in
+  `analysis/<domain>/audit.yaml` and checked by `tools/audit.py --check <domain>`, required before any Step 4 `brd-*` or
+  Step 5 `dep-*` directive is marked `done`).
+- Directive checks (brd-14; the brief for any agent is `docs/lane-brief.md`): commit subjects of a directive's steps start
+  `<id> step N` and end with the `Directive: <id>` trailer; `tools/steps.py --check <id>` enforces it. `tools/usage.py <id>
+  --record` records the cost. `spec/gates.yaml` lists the domains finished earlier (`power`, `layout`, `thermal`), which the
+  test, finding and audit guards skip.
 - Root sheet is `kicad/fmcw3.kicad_sch`; sub-sheets are `adc clock fpga fpga_config mixer
   opamp_amp power rx tx usb` (`.kicad_sch`).
 

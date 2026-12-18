@@ -110,6 +110,34 @@ cross-domain contracts in `analysis/_shared/handover/<owner>.yaml`, and render e
   running the solver (`tools/cardkit/emfig.py`; the layout providers are `analysis/layout/sim/em_view.py`).
   Tested by `tests/test_cardkit.py`, `tests/test_cardkit_em.py`, `tests/test_cardkit_fixes.py`, `tests/test_cardkit_agy2.py`, and
   `tests/test_cardkit_and_pdf_guards.py`.
+  Every build and every `--check` also runs the report checks of `tools/cardkit/report_checks.py` (`tests/test_cardkit_checks.py`),
+  so a failure names the card, slide or table: every evaluation of the domain has a card, text fits its box (an estimate), no
+  font is below the 9 pt minimum (deck text and chart text), and no table cell is cut (a part number wider than its column, or a
+  cell taller than its row).
+- **Step commits (`tools/steps.py`, brd-14):**
+  `./run uv run python tools/steps.py --check <id> [--ref lane/<id>]`
+  Every step in the directive's `## Steps` has a commit whose subject starts `<id> step N` and whose message ends `Directive: <id>`
+  (one or more per step; an empty commit counts for a step that changes no files; a lane-landing commit counts for the steps its
+  `Lane-step:` lines name). Exit 1 lists each step with no commit. Skipped, with a line saying so, for a directive that is `done`
+  and for one that is `approved` or `proposed` with no commits. `--ref` examines a lane branch. `tests/test_architecture.py` runs it
+  for every started, awaiting-review or blocked directive. Tested by `tests/test_steps.py`.
+- **Earlier domains (`tools/gates.py`, `spec/gates.yaml`):** names the domains (`power`, `layout`, `thermal`) and directives
+  finished before the brd-14 checks. The guards on tests, finding sources and audit records skip them. Only the user adds to it.
+  `tools/test_guards.py` (every model imported by a test, one `@pytest.mark.handcheck("<EVAL-ID>")` per evaluation that uses nothing
+  from the models, no tests on card layout or finding wording) and `tools/finding_sources.py` (typed `sources:` and `as_built:` of a
+  finding, checked by `tests/test_findings.py`) are libraries called by those guards, not commands.
+- **Audit record (`tools/audit.py`):**
+  `./run uv run python tools/audit.py --check <domain>`
+  Checks `analysis/<domain>/audit.yaml`: two reviews with different focus (`numbers`, `steps`), each with the rows it sampled and its
+  own re-derived values; every gap has a class (`number`, `rating`, `source`, `evidence`, `cosmetic`); a `number`, `rating` or
+  `source` gap needs a recorded second round; a `cosmetic` gap names its cardkit note. The file must be valid when present and
+  present once the directive is `done` or awaiting review. Schema and procedure: [`docs/analysis-rubric.md`](docs/analysis-rubric.md).
+- **Cost per directive (`tools/usage.py`):**
+  `./run uv run python tools/usage.py <id> [--record] [--json] [--since ISO] [--until ISO] [--antigravity CONV_ID]`
+  Input, cached and output tokens per model and wall clock for a directive, from the Claude Code session transcripts of the machine
+  it runs on (it says so when there are none). `--record` writes them with `friday result write <id> --metric`. Antigravity figures
+  are best effort and labelled so.
+- **The brief for an agent that carries out a directive:** [`docs/lane-brief.md`](docs/lane-brief.md).
 - **Whole-board survey (`tools/coverage.py`):**
   `./run uv run python tools/coverage.py analysis/power [--check] [--show [--flagged] [--method M] [--status S]] [--missing] [--build]`
   Validates a domain's `coverage.yaml` against the live `kicad/` netlist (`analysis/_shared/netlist.py`):
@@ -321,9 +349,9 @@ gitignored `.lanes/<id>` on local branches `lane/<id>`. Run `./run --native uv r
 |---|---|
 | `new brd-08` | opens `.lanes/brd-08` on `lane/brd-08` with its own copy of datasheets (~210 MB); `--early` skips waiting on earlier waves and their open lanes |
 | `status` | lists active lanes; `--strict` exits 1 while any lane exists (run at wave end) |
-| `check brd-08` | verifies the lane changed only files it owns (`analysis/<domain>/`, its hand-over, `spec/findings.yaml`, `datasheets/manifest.yaml`, and generated files) |
+| `check brd-08` | verifies the lane changed only files it owns (`analysis/<domain>/`, its hand-over, `spec/findings.yaml`, `datasheets/manifest.yaml`, and generated files), then runs the domain's gate in the lane (`analyze.py --check --breadth-only --strict-numbers`, the domain tests, `evaluations.py --check <domain>`); the only failure it lets through is a new finding of the lane's prefix that no evaluation names yet, printed as the landing to-do |
 | `sync brd-08` | merges the main checkout's branch into the lane (resolving conflicts there) and refreshes generated files |
-| `land brd-08` | after `friday start brd-08`: squashes the lane onto the main checkout as one commit, regenerates shared outputs, and copies new datasheets/run notes back |
+| `land brd-08` | after `friday start brd-08`: refuses a lane whose branch fails `tools/steps.py --check`, squashes the lane onto the main checkout as one commit with a `Lane-step: N <sha> <subject>` line per step, regenerates shared outputs, and copies new datasheets/run notes back |
 | `clean` | removes landed lanes whose directive is `done` |
 | `drop brd-08` | removes a lane (refuses while unsaved work exists unless `--discard` is passed) |
 
