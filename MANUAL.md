@@ -39,7 +39,7 @@ Notes:
 - `--sim-batch` wraps the command in `sh -c 'xvfb-run -a "$@"'` (running `xvfb-run` directly as PID 1 hangs).
 - `--sim-gui` grants X11 access only to your user (revoked on exit), passes `--ipc=host` for Wine, supports `SIM_GUI_DPI` (default `144` = 150 %, e.g. `SIM_GUI_DPI=192 ./run --sim-gui ltspice`), and `--print` shows the Docker command without running it.
 - Docker modes cache uv/venv in named volumes `fmcw3-tools-uv` and `fmcw3-sim-uv` mounted at `/uvenv`; reset with `docker volume rm fmcw3-tools-uv`.
-- Dockerfiles: `docker/Dockerfile` (`fmcw3-tools`) and `docker/Dockerfile.sim` (`fmcw3-sim`, ~25 min first build). Built automatically on first use; details in [`docker/README.md`](docker/README.md).
+- Dockerfiles: `docker/Dockerfile` (`fmcw3-tools`) and `docker/Dockerfile.sim` (`fmcw3-sim`, ~25 min first build). Built automatically on first use; details in [`docker/README.md`](docker/README.md). Both images are pinned: apt reads a dated Debian/Ubuntu snapshot (`SNAPSHOT_DATE` in each Dockerfile), `uv`, pip packages and downloads are exact versions with hashes, and `fmcw3-tools` carries KiCad's global library tables (`KICAD_CONFIG_HOME`); `tests/test_docker_pins.py` guards it, and `docker/README.md` says how to move the pin date.
 
 ## 3. KiCad: checks, exports and the open project
 

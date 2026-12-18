@@ -14,6 +14,39 @@ matching the native KiCad is used. It is pinned by index digest as well:
 
 Added on top: Python 3.13, `uv`, `pandoc`, TeX Live (pdflatex, the PDF engine), `git`, `git-lfs`.
 
+## Pinned versions (brd-15)
+
+A rebuild on any machine installs the same versions:
+
+- apt reads `snapshot.debian.org` (`fmcw3-tools`, Debian trixie) and `snapshot.ubuntu.com` (`fmcw3-sim`, Ubuntu noble;
+  snapshot.debian.org holds Debian only) at one date, `ARG SNAPSHOT_DATE=20261217T000000Z` in both Dockerfiles.
+  The base image's own apt sources are replaced and `Check-Valid-Until` is off (a snapshot's Release files expire).
+  The Ubuntu snapshot is fetched without TLS peer verification (the base has no CA certificates yet); packages
+  are still verified by the archive keyring.
+- `uv` 0.13.9 (`UV_VERSION`, `UV_SHA256`: the PyPI wheel hash), installed with `pip --require-hashes`.
+- `fmcw3-sim`: base `ubuntu:24.04@sha256:b70dd3c4...` (published 2026-12-14); pip packages in
+  `docker/sim-requirements-{skrf,h5py,spicelib}.txt` (exact version plus every PyPI file hash: scikit-rf 2.2.0,
+  numpy 2.5.5, scipy 1.18.1, pandas 3.1.1, h5py 3.16.0, spicelib 1.6.4, ...); openEMS-Project at commit
+  `e361932a5053df131db3bce1c26f37727e774a79` (master of 2026-11-20); the LTspice installer by sha256 (the
+  `adi-ltspice-installer` entry of `software/manifest.yaml`: ADI replaced the file on 2026-12-01, so the hash moved
+  to `33b68384...`); Freerouting by sha256 as below.
+- `tests/test_docker_pins.py` fails on an apt source that is not the snapshot, a `pip install` without
+  `--require-hashes -r`, a download without `sha256sum -c`, a `git clone`, or a base image without a digest.
+
+Moving the pin: choose a date at least as late as the base image(s), check
+`curl -sIL http://snapshot.debian.org/archive/debian/<DATE>/dists/trixie/InRelease` answers 200 (and
+`https://snapshot.ubuntu.com/ubuntu/<DATE>/dists/noble/InRelease`), set `SNAPSHOT_DATE` in both Dockerfiles to it,
+rebuild under a candidate tag (`docker build -t fmcw3-tools:candidate -f docker/Dockerfile docker/`), compare
+`checks/run_checks.sh` and the analysis checks with the candidate, then tag it `fmcw3-tools`.
+
+## KiCad configuration
+
+`KICAD_CONFIG_HOME=/opt/kicad-config` holds the global `sym-lib-table` and `fp-lib-table` under `10.0/`: one `KiCad`
+Table entry each, pointing at the image's own `/usr/share/kicad/template/{sym,fp}-lib-table`, as a native install
+sets them up. The directory is fixed and `a+rwX`, so any uid `./run` passes finds it (`HOME` is `/tmp` and empty).
+Without it ERC reported stock libraries (`Package_DFN_QFN`, `Jumper`, `Device`, ...) as "not in the current
+configuration".
+
 Freerouting v2.5.0 (GPLv3, the par-15 routing study router), under `/opt/freerouting` and on
 PATH:
 - `freerouting-2.5.0.jar` (manifest id `freerouting-2.5.0-jar`) on OpenJDK 25

@@ -10,7 +10,7 @@ entries:
   url: https://ltspice.analog.com/software/LTspice64.msi
   access: direct
   file: software/files/adi/LTspice64.msi
-  sha256: f22163f15420e43a2d5c66440e038ef031a9f019a181f396b95edcef5eebc357
+  sha256: 33b68384da4b8133c31867097374a1dab3e7b86040544a0d2f2e5ca7385e2e20
   licence: ADI freeware, not open source; not redistributed here
   commit: 'no'
 - id: ti-pspice-for-ti-installer

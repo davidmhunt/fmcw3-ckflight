@@ -3,6 +3,15 @@
 FROM kicad/kicad:10.0.5@sha256:182c8005cb775a2c448a4c18681d489f1ff472a761885eba3e08b07e3c0564de
 
 USER root
+
+# apt reads the Debian snapshot of one fixed day, so a rebuild installs the same package versions whenever it
+# runs (brd-15). To move the pin, change SNAPSHOT_DATE here and in docker/Dockerfile.sim, then rebuild (docker/README.md).
+# The base image's own deb822 file is replaced; Valid-Until is off because a snapshot's Release files expire.
+ARG SNAPSHOT_DATE=20261217T000000Z
+RUN printf 'Types: deb\nURIs: http://snapshot.debian.org/archive/debian/%s\nSuites: trixie trixie-updates\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n\nTypes: deb\nURIs: http://snapshot.debian.org/archive/debian-security/%s\nSuites: trixie-security\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n' "$SNAPSHOT_DATE" "$SNAPSHOT_DATE" \
+      > /etc/apt/sources.list.d/debian.sources \
+ && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99snapshot
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       python3 python3-venv python3-pip pandoc git git-lfs ca-certificates curl \
@@ -10,8 +19,13 @@ RUN apt-get update \
       libreoffice-impress fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
-# uv, installed from PyPI into a system location.
-RUN python3 -m pip install --no-cache-dir --break-system-packages uv
+# uv, installed from PyPI into a system location at one version, checked against the wheel's sha256 (uv has no
+# dependencies). tests/test_docker_pins.py fails on a pip install without == and a hash.
+ARG UV_VERSION=0.13.9
+ARG UV_SHA256=d7f459fe4fd247d830351c75686d3996ace3c6f3f728eb0e85a30b7ada0cef19
+RUN echo "uv==$UV_VERSION --hash=sha256:$UV_SHA256" > /tmp/uv-requirements.txt \
+ && python3 -m pip install --no-cache-dir --break-system-packages --require-hashes -r /tmp/uv-requirements.txt \
+ && rm /tmp/uv-requirements.txt
 
 # Freerouting (GPLv3) v2.5.0, the par-15 routing study router. Each file is downloaded at build
 # from the URL of its software/manifest.yaml entry and checked against its sha256: the build fails

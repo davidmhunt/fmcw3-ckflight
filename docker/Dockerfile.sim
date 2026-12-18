@@ -1,28 +1,46 @@
 # fmcw3-sim: simulation and RF-analysis tools (ngspice, scikit-rf, openEMS, Wine). Separate
 # from fmcw3-tools; no KiCad. Build: docker build -t fmcw3-sim -f docker/Dockerfile.sim docker/
-FROM ubuntu:24.04
+# The base is pinned by digest (ubuntu:24.04 as published 2026-12-14).
+FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
 
 ENV DEBIAN_FRONTEND=noninteractive
+# apt reads Canonical's snapshot of the Ubuntu archive at one fixed time, so a rebuild installs the same package
+# versions whenever it runs (brd-15; snapshot.debian.org holds Debian only, Ubuntu's own service is snapshot.ubuntu.com).
+# The service redirects to https and the base image has no CA certificates yet, so TLS peer verification is off for that
+# one host; the packages are still checked against the Ubuntu archive keyring (Signed-By).
+# Keep SNAPSHOT_DATE equal to docker/Dockerfile's and later than the base image; see docker/README.md to move it.
+ARG SNAPSHOT_DATE=20261217T000000Z
+RUN printf 'Types: deb\nURIs: http://snapshot.ubuntu.com/ubuntu/%s\nSuites: noble noble-updates noble-backports noble-security\nComponents: main universe restricted multiverse\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' "$SNAPSHOT_DATE" \
+      > /etc/apt/sources.list.d/ubuntu.sources \
+ && printf 'Acquire::Check-Valid-Until "false";\nAcquire::https::snapshot.ubuntu.com::Verify-Peer "false";\n' > /etc/apt/apt.conf.d/99snapshot
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl git python3 python3-venv python3-pip python3-numpy python3-scipy \
       python3-matplotlib python3-pytest ngspice \
  && rm -rf /var/lib/apt/lists/*
 
-# scikit-rf from PyPI into a venv that sees the apt numpy/scipy.
+# scikit-rf from PyPI into a venv that sees the apt numpy/scipy. Every pip install here is a requirements file of exact
+# versions with sha256 hashes (--require-hashes); tests/test_docker_pins.py checks it.
+COPY sim-requirements-skrf.txt sim-requirements-h5py.txt sim-requirements-spicelib.txt /tmp/
 RUN python3 -m venv --system-site-packages /opt/simvenv \
- && /opt/simvenv/bin/pip install --no-cache-dir scikit-rf
+ && /opt/simvenv/bin/pip install --no-cache-dir --require-hashes -r /tmp/sim-requirements-skrf.txt
 ENV PATH=/opt/simvenv/bin:$PATH
 
-# openEMS (FDTD) built from source; not packaged for Ubuntu 24.04.
+# openEMS (FDTD) built from source at one commit of openEMS-Project (its submodules are fixed by that commit);
+# not packaged for Ubuntu 24.04.
+ARG OPENEMS_PROJECT_COMMIT=e361932a5053df131db3bce1c26f37727e774a79
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       build-essential cmake libhdf5-dev libtinyxml-dev libcgal-dev libvtk9-dev \
       libboost-all-dev libopenmpi-dev gengetopt help2man groff \
       libqt5opengl5-dev cython3 python3-dev python3-h5py \
  && rm -rf /var/lib/apt/lists/*
-RUN git clone --depth 1 --recursive https://github.com/thliebig/openEMS-Project.git /opt/openEMS-Project \
+RUN git init /opt/openEMS-Project \
  && cd /opt/openEMS-Project \
+ && git config remote.origin.url https://github.com/thliebig/openEMS-Project.git \
+ && git fetch --depth 1 origin "$OPENEMS_PROJECT_COMMIT" \
+ && git checkout --detach FETCH_HEAD \
+ && git submodule update --init --recursive --depth 1 \
  && ./update_openEMS.sh /opt/openEMS --python --disable-GUI \
  && rm -rf /opt/openEMS-Project/.git
 ENV LD_LIBRARY_PATH=/opt/openEMS/lib PATH=/opt/openEMS/bin:$PATH
@@ -33,7 +51,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # pip's numpy 2 (pulled in by scikit-rf) shadows the apt numpy; apt's h5py is built against 1.x.
-RUN /opt/simvenv/bin/pip install --no-cache-dir --ignore-installed h5py
+RUN /opt/simvenv/bin/pip install --no-cache-dir --ignore-installed --require-hashes -r /tmp/sim-requirements-h5py.txt
 
 # Ubuntu's wine needs the 32-bit half for msiexec/wineboot (LTspice's .msi installer).
 RUN dpkg --add-architecture i386 \
@@ -42,7 +60,7 @@ RUN dpkg --add-architecture i386 \
  && rm -rf /var/lib/apt/lists/*
 
 # spicelib drives LTspice (and ngspice) from Python.
-RUN /opt/simvenv/bin/pip install --no-cache-dir spicelib
+RUN /opt/simvenv/bin/pip install --no-cache-dir --require-hashes -r /tmp/sim-requirements-spicelib.txt
 
 # LTspice under Wine, installed unattended at build time. The installer is downloaded here
 # (ADI's public link, no registration) and deleted again; it is never committed.
@@ -51,7 +69,12 @@ RUN /opt/simvenv/bin/pip install --no-cache-dir spicelib
 # - LTspice's first run shows a "share usage data" dialog that blocks batch mode; the ini key
 #   CaptureAnalytics=false answers it. That run also unpacks lib.zip (the ADI model library).
 ENV WINEPREFIX=/opt/wineprefix WINEDEBUG=-all
-RUN curl -fsSL -o /tmp/LTspice64.msi https://ltspice.analog.com/software/LTspice64.msi \
+# The installer is a moving "latest" link: the build fails on a sha256 mismatch (ADI replaced it on 2026-12-01), and
+# the value then moves with software/manifest.yaml (`adi-ltspice-installer`); tests/test_docker_pins.py keeps them equal.
+ARG LTSPICE_URL=https://ltspice.analog.com/software/LTspice64.msi
+ARG LTSPICE_SHA256=33b68384da4b8133c31867097374a1dab3e7b86040544a0d2f2e5ca7385e2e20
+RUN curl -fsSL -o /tmp/LTspice64.msi "$LTSPICE_URL" \
+ && echo "$LTSPICE_SHA256  /tmp/LTspice64.msi" | sha256sum -c - \
  && xvfb-run -a wine msiexec /i Z:\\tmp\\LTspice64.msi /qn \
  && wineserver -w \
  && rm /tmp/LTspice64.msi \
@@ -62,7 +85,7 @@ RUN curl -fsSL -o /tmp/LTspice64.msi https://ltspice.analog.com/software/LTspice
  && xvfb-run -a wine 'C:\Program Files\ADI\LTspice\LTspice.exe' -b 'Z:\tmp\warm.net' \
  && wineserver -w \
  && test -f /opt/wineprefix/drive_c/users/root/AppData/Local/LTspice/lib/sub/LTC2.lib \
- && rm -f /tmp/warm.* \
+ && rm -f /tmp/warm.* /tmp/sim-requirements-*.txt \
  && chmod -R a+rwX /opt/wineprefix
 ENV LTSPICE_PREFIX=/opt/wineprefix
 
