@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import render_html, render_md, render_pptx, schema as SC
+from . import render_html, render_md, render_pptx, report_checks as RC, schema as SC
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -279,6 +279,7 @@ def _main_run(args, fig_dir: Path | None) -> int:
         print(f"[cardkit] {len(bundle['warnings'])} warning(s):", file=sys.stderr)
         for w in bundle["warnings"]:
             print(f"  - {w}", file=sys.stderr)
+    errs += [f"cards: {m}" for m in RC.evaluation_problems(bundle)]     # every evaluation of the domain has a card (build and --check)
     svg_errs = SC.svg_problems(bundle)
     if args.check:
         errs += svg_errs

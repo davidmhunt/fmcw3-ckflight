@@ -424,3 +424,71 @@ def draw_formula(out_png: Path, title: str, equations: list[str], notes: list[st
     finally:
         plt.close(fig)
     return dict(type="formula", png=out_png, svg=None, board=[], assumed=[], model=[], stepped=False)
+
+
+def split_equations(equations: list[str]) -> list[str]:
+    """One equation per line: an equation written as several joined by `\\qquad` or `\\quad` is shown as separate lines (the panel is
+    only 4 in wide beside a diagram)."""
+    out = []
+    for e in equations:
+        for part in re.split(r"\\q?quad", str(e)):
+            part = part.strip().rstrip(",;").strip()
+            if part:
+                out.append(part)
+    return out
+
+
+def equation_panel_height(n: int, cols: int, width_in: float) -> float:
+    """Height in inches a Governing Equations panel needs for `n` equations in `cols` columns at a readable size."""
+    rows = -(-n // cols)
+    return round(0.34 + rows * 0.52, 2)
+
+
+def draw_equation_panel(out_png: Path, equations: list[str], width_in: float, height_in: float, cols: int = 1,
+                        title: str = "Governing equations", pt: float = 12.0, min_pt: float = 9.0) -> dict:
+    """The Governing Equations panel at the size it is placed (`width_in` x `height_in`, no scaling on the slide), so the type is
+    `pt` on the slide, not a scaled-down 13 pt. Equations fill `cols` columns row by row; the type shrinks (never under `min_pt`)
+    until every equation fits its cell, measured on the rendered text. Returns {png, pt, fits}."""
+    from matplotlib.mathtext import MathTextParser
+
+    parser = MathTextParser("agg")
+
+    def safe(raw: str) -> str:
+        cand = _to_mathtext(raw)
+        if "$" in cand:
+            try:
+                parser.parse(cand)
+            except Exception:
+                return str(raw)
+        return cand
+
+    eqs = [safe(e) for e in equations]
+    rows = -(-len(eqs) // cols) if eqs else 1
+    head = 0.3
+    cell_w, cell_h = (width_in - 0.1) / cols, (height_in - head) / rows
+    fig = plt.figure(figsize=(width_in, height_in), dpi=200)
+    try:
+        r = fig.canvas.get_renderer()
+        size, fits = pt, True
+        while True:
+            for t in list(fig.texts):
+                t.remove()
+            fig.text(0.01, 1 - 0.04 / height_in, title, fontsize=10, fontweight="bold", color="#0b2a5b", va="top")
+            texts = []
+            for i, eq in enumerate(eqs):
+                cx, cy = i % cols, i // cols
+                x = (0.05 + cx * cell_w) / width_in
+                y = 1 - (head + cy * cell_h + cell_h / 2) / height_in
+                texts.append(fig.text(x, y, eq, fontsize=size, va="center", color="#111111"))
+            boxes = [t.get_window_extent(r) for t in texts]
+            ok = all(b.width <= (cell_w - 0.1) * 200 and b.height <= cell_h * 200 for b in boxes)
+            if ok or size <= min_pt:
+                fits = ok
+                break
+            size = max(min_pt, size - 0.5)
+        out_png = Path(out_png)
+        out_png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(out_png, dpi=200, facecolor="white")
+    finally:
+        plt.close(fig)
+    return dict(png=out_png, pt=size, fits=fits)

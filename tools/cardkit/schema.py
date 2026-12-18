@@ -214,7 +214,7 @@ class Resolver:
                 text = None if n is None else (CH.limit_num(n) if field in ("limit_val", "lo", "hi") else n.text)
             elif field == "margin":
                 val = r.margin
-                text = None if val is None else COV.margin_text(r)
+                text = None if val is None else margin_text(r)
             elif field == "margin_rel":
                 val = r.margin_rel
                 text = None if val is None else f"{val:.0f}"
@@ -458,6 +458,23 @@ def _tx(r: Any, n: Any) -> str:
     return fmt_num(n.value, d + 1) if float(t) == 0 and n.value != 0 else n.text
 
 
+def is_temperature(u: str) -> bool:
+    """A temperature unit (`C`, `°C`, `degC`, `K`, optionally followed by a qualifier such as `C Tj` or `C local`). A margin to a
+    temperature limit is an absolute difference in that unit: a percent of a Celsius limit depends on where zero was put, so it
+    is not shown."""
+    w = str(u).strip().split(" ")[0]
+    return w in ("C", "°C", "℃", "degC", "K")
+
+
+def margin_text(r: Any) -> str:
+    """The margin of a row for the tables and the verdict lines: `tools/coverage.py`'s text, without the percent of the limit when
+    the unit is a temperature (the margin is then the absolute difference, with its unit)."""
+    t = COV.margin_text(r)
+    if is_temperature(row_unit(r)):
+        t = re.sub(r"\s*\(-?\d+(\.\d+)? ?%\)\s*$", "", t)
+    return t
+
+
 def margin_unit(u: str) -> str:
     """The unit of a difference of two values of unit `u`: dB for any level in dB (dBm, dBc, dBFS, dBV, dBi, dBm/Hz, dBc/Hz),
     else the unit itself (a difference of two temperatures in °C stays °C)."""
@@ -479,7 +496,13 @@ def judge_inputs(r: Any) -> tuple[str, float | None, float, float | None]:
     return "abs", r.margin, 0.0, unc
 
 
-def verdict(r: Any, datasheets: dict[str, dict]) -> dict:
+def _case_words(labels: dict | None) -> tuple[str, str]:
+    """(typical, worst) words of a result line: a card's `case_labels`, else the plain words."""
+    labels = labels or {}
+    return str(labels.get("typical") or "typical"), str(labels.get("worst") or "worst")
+
+
+def verdict(r: Any, datasheets: dict[str, dict], labels: dict | None = None, lead: str = "") -> dict:
     """Generic verdict arithmetic derived strictly from tools/coverage.py Row. The `rule` entry of the result holds the inputs
     of the status rule ({basis, m, tight, unc, kind}) so that a test can recompute the status with `coverage._judge`."""
     u = row_unit(r)
@@ -501,10 +524,13 @@ def verdict(r: Any, datasheets: dict[str, dict]) -> dict:
     if r.worst:
         corner = (r.spec.get("result") or {}).get("corner", "")
         wtxt = f"{_tx(r, r.worst)} {u}".strip() + (f" (worst corner: {corner})" if corner else "")
-        lines.append(f"Result: typical {typ}; worst {wtxt}.")
+        tl, wl = _case_words(labels)
+        lines.append(f"Result: {tl} {typ}; {wl} {wtxt}." if labels else f"Result: typical {typ}; worst {wtxt}.")
     else:
         lines.append(f"Result: typical {typ}; no bounded worst-case number recorded (see note / plot).")
 
+    if lead:
+        lines.insert(0, lead)
     if r.spec.get("out_of_range"):
         lines.append(f"Out of model validity range: {r.spec['out_of_range']}.")
     if r.spec.get("runnable") is False:
@@ -562,17 +588,17 @@ def verdict(r: Any, datasheets: dict[str, dict]) -> dict:
         lines.append(
             f"Margin = nearer band edge = min({v.text} - {CH.limit_num(r.lo)}, {CH.limit_num(r.hi)} - {v.text}) = "
             f"{fmt_num(m, max(nd, 2))} {mu}"
-            + (f" ({fmt_num(r.margin_rel, 0)} % of band width)." if r.margin_rel is not None and not is_db else ".")
+            + (f" ({fmt_num(r.margin_rel, 0)} % of band width)." if r.margin_rel is not None and not is_db and not is_temperature(u) else ".")
         )
     elif lim["type"] == "min":
         lines.append(
             f"Margin = {which} - limit = {v.text} - {CH.limit_num(r.limit)} = {fmt_num(m, nd)} {mu}"
-            + (f" ({fmt_num(r.margin_rel, 0)} % of limit)." if not is_db and r.margin_rel is not None else ".")
+            + (f" ({fmt_num(r.margin_rel, 0)} % of limit)." if not is_db and not is_temperature(u) and r.margin_rel is not None else ".")
         )
     else:
         lines.append(
             f"Margin = limit - {which} = {CH.limit_num(r.limit)} - {v.text} = {fmt_num(m, nd)} {mu}"
-            + (f" ({fmt_num(r.margin_rel, 0)} % of limit)." if not is_db and r.margin_rel is not None else ".")
+            + (f" ({fmt_num(r.margin_rel, 0)} % of limit)." if not is_db and not is_temperature(u) and r.margin_rel is not None else ".")
         )
 
     if basis == "db":
@@ -595,8 +621,14 @@ def verdict(r: Any, datasheets: dict[str, dict]) -> dict:
     return dict(status=r.status, lines=lines, sheet=sheet_ref, rule=rule)
 
 
-def verdict_short(r: Any) -> str:
-    """Compact one-line verdict string for slides."""
+def verdict_short(r: Any, labels: dict | None = None, lead: str = "") -> str:
+    """Compact one-line verdict string for slides. With `labels` (a card's `case_labels`) and both a typical and a worst number, the
+    line shows the two cases side by side; `lead` (the card's `row_lead` for the row) starts it."""
+    text = _verdict_short(r, labels)
+    return f"{lead} {text}".strip() if lead else text
+
+
+def _verdict_short(r: Any, labels: dict | None) -> str:
     u = row_unit(r)
     mu = margin_unit(u)
     lim = r.spec.get("limit") or {}
@@ -621,10 +653,14 @@ def verdict_short(r: Any) -> str:
         unc_s = f" (unc. {fmt_num(unc, nd)} {mu})" if unc is not None else ""
         return f"{which} {fmt_num(v.value, nd)} {u} vs {CH.limit_num(r.limit)} {u} ref: {fmt_num(r.margin, nd)} {mu}{unc_s}."
     if lim["type"] == "band":
-        pct = f" ({fmt_num(r.margin_rel, 0)}%)" if (r.margin_rel is not None and not is_db) else ""
+        pct = f" ({fmt_num(r.margin_rel, 0)}%)" if (r.margin_rel is not None and not is_db and not is_temperature(u)) else ""
         return f"{which} {v.text} {u} in [{CH.limit_num(r.lo)}, {CH.limit_num(r.hi)}] {u}: margin {fmt_num(r.margin, max(nd, 2))} {mu}{pct}."
     word = "min" if lim["type"] == "min" else "max"
-    pct = f" ({fmt_num(r.margin_rel, 0)}%)" if (not is_db and r.margin_rel is not None) else ""
+    if labels and r.worst and r.typ and lim["type"] in ("min", "max"):
+        tl, wl = _case_words(labels)
+        return (f"{wl} {fmt_num(r.worst.value, nd)} {u}, {tl} {fmt_num(r.typ.value, nd)} {u} vs {CH.limit_num(r.limit)} {u} {word}: "
+                f"margin {fmt_num(r.margin, nd)} {mu} ({wl}).")
+    pct = f" ({fmt_num(r.margin_rel, 0)}%)" if (not is_db and not is_temperature(u) and r.margin_rel is not None) else ""
     return f"{which} {fmt_num(v.value, nd)} {u} vs {CH.limit_num(r.limit)} {u} {word}: margin {fmt_num(r.margin, nd)} {mu}{pct}."
 
 
@@ -979,7 +1015,8 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                         rp = resolver.resolve_path(ref.split("#", 1)[0])
                         if rp.is_file():
                             resolver.note_read(rp)
-                row_verdicts[rid] = verdict(rows[rid], datasheets)
+                row_verdicts[rid] = verdict(rows[rid], datasheets, c.get("case_labels"),
+                                            resolver.expand(str((c.get("row_lead") or {}).get(rid, "")), where))
             else:
                 resolver.errors.append(f"{where}: unknown coverage row '{rid}'")
 
@@ -1023,6 +1060,8 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                 dd_verdict=resolver.expand(c.get("dd_verdict", ""), where),
                 changes=resolver.expand(c.get("changes", ""), where),
                 next_step=resolver.expand(c.get("next_step", ""), where),
+                case_labels={k: resolver.expand(str(v), where) for k, v in (c.get("case_labels") or {}).items()},
+                row_lead={k: resolver.expand(str(v), where) for k, v in (c.get("row_lead") or {}).items()},
                 row_next_steps={
                     str(k): resolver.expand(v, f"{where}.row_next_steps.{k}")
                     for k, v in (c.get("row_next_steps") or {}).items()
@@ -1135,7 +1174,11 @@ def load_bundle(cards_yaml: Path, fig_dir: Path | None = None, strict_numbers: b
                     status=r.status,
                     worst=worst_txt,
                     limit=CH.limit_text(r),
-                    margin=COV.margin_text(r),
+                    margin=margin_text(r),
+                    cases=(" / ".join(f"{w_} {n_.text} {u}".strip() for w_, n_ in
+                                      ((_case_words(c.get("case_labels"))[1], r.worst), (_case_words(c.get("case_labels"))[0], r.typ)) if n_)
+                           if c.get("case_labels") and r.worst and r.typ else ""),
+                    lead=str((c.get("row_lead") or {}).get(rid, "")),
                     finding=f_str,
                     severity_a=sev_a,
                     deep_dive_id=traced_dd["card_id"] if traced_dd else "",

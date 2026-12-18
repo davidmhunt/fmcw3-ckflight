@@ -542,7 +542,7 @@ def render_html(bundle: dict, out_path: Path) -> Path:
             f"<td>{_esc(typ_s)}</td>"
             f"<td>{_esc(worst_s)}</td>"
             f"<td>{_esc(SC.CH.limit_text(r))}</td>"
-            f"<td>{_esc(SC.COV.margin_text(r))}</td>"
+            f"<td>{_esc(SC.margin_text(r))}</td>"
             f"<td>{_chip(r.status)}</td>"
             f"<td><a href='#{_esc(cid)}'>{_esc(cname)}</a></td></tr>"
         )

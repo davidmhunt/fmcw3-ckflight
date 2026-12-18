@@ -31,6 +31,7 @@ from matplotlib.transforms import Bbox  # noqa: E402
 
 from . import expr as EX  # noqa: E402
 from . import ltraw  # noqa: E402
+from . import report_checks as RC  # noqa: E402
 
 TYP_C, WORST_C, GREY_C, LIM_C, REF_C, ALT_C = "#1a5fb4", "#c01c28", "#b8bec7", "#333333", "#7a4b00", "#26a269"
 ROLE_COLOUR = {"typical": TYP_C, "worst": WORST_C, "neutral": GREY_C, "other": ALT_C, "reference": REF_C}
@@ -452,14 +453,14 @@ def _draw_limits(ax, lims: list[dict], axis: str = "y") -> None:
         if axis == "y":
             ax.axhline(lim["value"], color=lim["colour"], ls=lim["ls"], lw=1.2, zorder=2)
             ax.text(0.995, lim["value"], " " + lim["label"] + " ", transform=ax.get_yaxis_transform(), ha="right",
-                    va="top" if crowded else "bottom", fontsize=8, color=lim["colour"], zorder=6,
+                    va="top" if crowded else "bottom", fontsize=FS, color=lim["colour"], zorder=6,
                     bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.0))
         else:
             ax.axvline(lim["value"], color=lim["colour"], ls=lim["ls"], lw=1.2, zorder=2)
             frac = (to_s(lim["value"]) - lo_s) / span
             ha = "right" if frac > 0.55 else "left"
             ax.text(lim["value"], 0.99 if not crowded else 0.01, " " + lim["label"] + " ", transform=ax.get_xaxis_transform(),
-                    ha=ha, va="top" if not crowded else "bottom", fontsize=8, color=lim["colour"], zorder=6,
+                    ha=ha, va="top" if not crowded else "bottom", fontsize=FS, color=lim["colour"], zorder=6,
                     bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1.0))
 
 
@@ -480,11 +481,11 @@ def _legend(ax, handles, ncol: int = 1, where: str = "below") -> None:
     if where == "below":
         for h in handles:
             h.set_label(_wrap(h.get_label(), 44 if ncol == 1 else 60))
-        ax.legend(handles=handles, fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.24), frameon=False, ncol=ncol)
+        ax.legend(handles=handles, fontsize=FS, loc="upper center", bbox_to_anchor=(0.5, -0.24), frameon=False, ncol=ncol)
     else:
         for h in handles:
             h.set_label(_wrap(h.get_label(), 48))
-        ax.legend(handles=handles, fontsize=7.5, loc=where if where != "inside" else "best", framealpha=0.9, edgecolor="#cccccc")
+        ax.legend(handles=handles, fontsize=FS, loc=where if where != "inside" else "best", framealpha=0.9, edgecolor="#cccccc")
 
 
 def _line_handle(colour, label, lw=1.8, marker=None, ls="-"):
@@ -643,7 +644,7 @@ def draw_waveform(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
         role_handle[role] = h
         if role == "worst" and p.get("annotate", True):
             ax.annotate(f"worst {val:.4g}" + (f" {unit}" if unit else ""), (x[j], val), xytext=(8, -16),
-                        textcoords="offset points", fontsize=8.5, color=col)
+                        textcoords="offset points", fontsize=FS, color=col)
         marked[role] = dict(step=i + 1, value=shown, trace_value=val, x=float(x[j]), label=lab, **({'settled': False} if marked_unsettled else {}))
     if p.get("check"):
         ck = p["check"]
@@ -1004,7 +1005,7 @@ def draw_bars(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
     def put_bar(i, off, val, **kw):
         (ax.barh if horiz else ax.bar)(pos[i] + off, val, w, **kw)
 
-    def put_pt(i, off, val, marker, col, size=7, z=5):
+    def put_pt(i, off, val, marker, col, size=9, z=5):
         xs, ys = (val, pos[i] + off), (pos[i] + off, val)
         ax.plot(*(xs if horiz else ys), marker, color=col, ms=size, zorder=z, mec="white")
 
@@ -1018,7 +1019,7 @@ def draw_bars(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
                               "below": (0, -9, "center", "top")}.get(where, (0, 5 if val >= 0 else -9, "center",
                                                                         "bottom" if val >= 0 else "top"))
         ax.annotate(txt, (val, pos[i] + off) if horiz else (pos[i] + off, val), xytext=(dx, dy), textcoords="offset points",
-                    fontsize=8, ha=ha, va=va, color=col)
+                    fontsize=FS, ha=ha, va=va, color=col)
 
     handles, allv = [], []
     kb = 0
@@ -1087,9 +1088,9 @@ def draw_bars(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
                 (ax.plot([v, v], span, color=LIM_C, lw=2.2, zorder=6) if horiz else ax.plot(span, [v, v], color=LIM_C, lw=2.2, zorder=6))
                 lab = f"limit {d['catlim_text'][i]} {unit}".rstrip()
                 if horiz:
-                    ax.annotate(lab, (v, pos[i] - 0.3), xytext=(3, 0), textcoords="offset points", fontsize=7, va="center", color=LIM_C)
+                    ax.annotate(lab, (v, pos[i] - 0.3), xytext=(3, 0), textcoords="offset points", fontsize=FS, va="center", color=LIM_C)
                 else:
-                    ax.annotate(lab, (pos[i], v), xytext=(0, -9 if len(series) == 1 else 12), textcoords="offset points", fontsize=7,
+                    ax.annotate(lab, (pos[i], v), xytext=(0, -9 if len(series) == 1 else 12), textcoords="offset points", fontsize=FS,
                                 ha="center", color=LIM_C)
                 allv.append(v)
                 meta_limits.append(dict(value=v, label=lab, source=(d.get("catlim_src") or [""] * nc)[i], row=(d["row_ids"] or [None] * nc)[i]))
@@ -1108,13 +1109,13 @@ def draw_bars(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
     # axes
     if horiz:
         ax.set_yticks(pos)
-        ax.set_yticklabels([_wrap(c, 30) for c in cats], fontsize=8.5)
+        ax.set_yticklabels([_wrap(c, 30) for c in cats], fontsize=FS)
         ax.invert_yaxis()
         ax.set_ylim(nc - 0.4, -0.6)
         ax.grid(False, axis="y")
     else:
         ax.set_xticks(pos)
-        ax.set_xticklabels([_wrap(c, 16) for c in cats], fontsize=8.5)
+        ax.set_xticklabels([_wrap(c, 16) for c in cats], fontsize=FS)
         ax.set_xlim(-0.6, nc - 0.4)
         ax.grid(False, axis="x")
     va = _axis(p.get("value_axis", p.get("y")))
@@ -1237,7 +1238,7 @@ def draw_xy(fig, slot, p: dict, ctx: Ctx, meta: dict) -> None:
             my = ctx.number(mk_["y"], "mark y") * ya["scale"]
         ax.plot([mx], [my], "o", color=c, ms=8, zorder=6, mec="white")
         lab = ctx.label(mk_["label"], x=mx, y=my) if mk_.get("label") else f"{role}: {mx:.3g}, {my:.3g}"
-        ax.annotate(lab, (mx, my), xytext=tuple(mk_.get("offset", (-20, -30))), textcoords="offset points", fontsize=8.5, color=c,
+        ax.annotate(lab, (mx, my), xytext=tuple(mk_.get("offset", (-20, -30))), textcoords="offset points", fontsize=FS, color=c,
                     arrowprops=dict(arrowstyle="-", color=c))
         marked[role if role not in marked else f"{role}{len(marked)}"] = dict(x=mx, y=my, label=lab)
         allx.append(mx)
@@ -1315,6 +1316,9 @@ def build_chart(spec: dict, ctx: Ctx, out_png: Path) -> dict:
             fig.suptitle(ctx.text(spec["title"]), fontsize=10.5)
         elif spec.get("title") and not panels[0].get("title"):
             fig.axes[0].set_title(ctx.text(spec["title"]), fontsize=10)
+        small = RC.small_chart_text(fig)
+        if small:
+            raise ChartError("; ".join(small))
         out_png = Path(out_png)
         out_png.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")

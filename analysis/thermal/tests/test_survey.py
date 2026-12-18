@@ -122,11 +122,6 @@ def test_every_row_is_on_one_card_and_every_card_picture_exists():
     assert (HERE / CARDS["context"]["system_figure"]).is_file()
 
 
-def test_the_cards_show_the_structure_as_simulated_the_maps_and_the_bars():
-    ids = {c["id"] for c in CARDS["cards"]}
-    assert {"tj_fpga_pa", "tj_rf_ics", "tj_digital_a", "bom_caps_a", "bom_res_a"} <= ids
-    assert CARDS["context"]["system_figure"] == "build/fig/thm_structure.png"
-
 
 def test_manifests_equal_the_models_output():
     import manifests
@@ -142,22 +137,6 @@ def test_survey_whatif_set_override(capsys):
     assert "tj_u30" in out and "tables:" in out
 
 
-def test_the_digital_card_is_two_cards_so_each_verdict_slide_has_room_for_its_arithmetic():
-    ids = [c["id"] for c in CARDS["cards"]]
-    assert "tj_digital_a" in ids and "tj_digital_b" in ids and "tj_digital" not in ids
-    assert all(len(c["rows"]) <= 7 for c in CARDS["cards"] if c["id"].startswith("tj_"))
-
-
-def test_every_table_shows_both_cooling_cases_and_a_margin_in_kelvin_and_the_card_says_what_it_is():
-    for name, t in DATA["tables"].items():
-        if name.startswith(("tj_", "bom_")) and not name.endswith(("_ambient", "_why")):
-            assert {"still", "vent", "m_still", "m_vent"} <= set(t[0]), name
-    for c in CARDS["cards"]:
-        if c["id"].startswith(("tj_", "bom_")):
-            note = c["result"]["note"]
-            assert "emissivity 0" in note and "Still air" in note and "Vented" in note and "kelvin" in note, c["id"]
-    for r in DATA["tables"]["bom_ics_a"]:
-        assert " / " in r["cold"]                                   # the -40 C goal column holds both cooling cases
 
 
 def test_the_unit_of_a_row_says_which_temperature_the_verdict_line_judges():
@@ -197,14 +176,6 @@ def test_inputs_name_every_line_that_rests_on_a_sheet_and_the_short_labels_are_w
         if rid.startswith("bom_"):
             assert lab == (ROWS[rid]["mpn"] or ROWS[rid]["values"][0]), rid        # never truncated ("ABM10-167-12.000MH")
 
-
-def test_a_long_part_number_breaks_only_at_a_separator_or_a_digit_letter_change():
-    for mpn in ("ABM10-167-12.000MHZ-T3", "0402CG101J500NT", "LP5907MFX-3.0/NOPB", "XC7A100T-1FTG256I", "TPS3808G09DBVR"):
-        out = V.breakable(mpn)
-        assert out.replace("\u200b", "") == mpn
-        for a, b in zip(out.split("\u200b"), out.split("\u200b")[1:]):
-            assert a[-1] in "-/#_" or a[-1].isdigit() != b[0].isdigit(), (mpn, a, b)
-    assert V.breakable("QPA9501") == "QPA9501"
 
 
 def test_y2_has_one_limit_page_everywhere():

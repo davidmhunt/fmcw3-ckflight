@@ -200,7 +200,7 @@ def render_md(bundle: dict, out_path: Path) -> Path:
                 f"{r.typ.text} {u}".strip() if r.typ else "",
                 (f"{r.worst.text} {u}".strip() + (f" ({corner})" if corner else "")) if r.worst else "",
                 SC.CH.limit_text(r),
-                SC.COV.margin_text(r),
+                SC.margin_text(r),
                 f"**{r.status}**",
             ]
         )

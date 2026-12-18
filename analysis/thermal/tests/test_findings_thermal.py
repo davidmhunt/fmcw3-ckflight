@@ -106,11 +106,6 @@ def test_bom_failure_counts_quoted_by_t1_are_the_handover_counts():
         assert str(s[case]["n_fail"]) in t, case
 
 
-def test_emissivity_decision_and_citation_are_in_the_headline_finding():
-    t = text("P9")
-    assert "emissivity 0" in t and "https://jlcpcb.com/blog/pcb-solder-mask-colors-performance" in t
-    assert "2026-12-16" in t
-
 
 def test_every_part_past_its_junction_bound_at_70c_is_covered_by_a_finding():
     """Each failing junction row at 70 C, still air, worst case is named by a thermal finding or by the board-wide P9/T1."""

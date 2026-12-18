@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 from PIL import Image
@@ -14,6 +15,7 @@ if str(REPO_ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import deck_template as DT  # noqa: E402
+from . import report_checks as RC  # noqa: E402
 from . import schema as SC  # noqa: E402
 from . import visuals as VIS  # noqa: E402
 
@@ -174,7 +176,7 @@ def _draw_mini_verdict_table(deck: DT.TemplateDeck, slide, x: float, y: float, w
             p = cell.text_frame.paragraphs[0]
             p.text = txt
             p.font.name = "Arial"
-            p.font.size = Pt(pt - 0.5)
+            p.font.size = Pt(pt)
             p.font.bold = (ci == 3)
             p.font.color.rgb = _rgb(SC.STATUS_EDGE.get(r.status, "#333333")) if ci == 3 else DT.T_INK
     return y + sum(hs) + 0.14
@@ -191,6 +193,14 @@ def _draw_table_slide(deck: DT.TemplateDeck, title: str, tbl: dict, note: str, s
         spec["note"] = note
     num = slide_num_fn()
     deck.where = f"slide {num}"
+    # column widths follow the content (a part number is never broken across lines); a word that fits no column is a problem
+    body = [[str(c) for c in r] for r in rows]
+    widths = RC.column_widths([str(h) for h in headers], body, 12.6, 11.0)
+    if widths:
+        spec["widths"] = [round(w_, 3) for w_ in widths]
+        for r in body[:200]:
+            for m in RC.cut_words(r + [""] * (len(widths) - len(r)), widths, 11.0, 0.12, True):
+                deck.problem(f"table cell cut: {m}")
     deck.title_subs = (full or title, short) if short else None
     deck.render(spec, num)
     deck.title_subs = None
@@ -328,7 +338,8 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
         by_key: dict[tuple[str, str], dict] = {}
         for it in att:
             key = (it["card_id"], it["finding"])
-            item_txt = f"{it['label']} ({it['margin']})" if it["margin"] else it["label"]
+            item_txt = (f"{it['lead']} " if it.get("lead") else "") + (f"{it['label']} ({it['cases']}; margin {it['margin']})" if it.get("cases") and it["margin"]
+                                                                       else f"{it['label']} ({it['margin']})" if it["margin"] else it["label"])
             if key not in by_key:
                 rec = dict(
                     card=it["card_short"],
@@ -469,16 +480,27 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
             roles = VIS.roles_note(vis1, c["visual2"], max_names=10)
             legend = roles or (c["visual_note"] or "See diagram.")
 
-            eq_png = c.get("equations_png")
+            eq_png = None
+            if c.get("equations"):
+                eq_dir = Path(tempfile.mkdtemp(prefix="cardkit_eq_"))
+                wide = aspect > 1.45
+                ew = 12.6 if wide else 4.2
+                ecols = 2 if wide else 1
+                eqs = VIS.split_equations(c["equations"])
+                eh = VIS.equation_panel_height(len(eqs), ecols, ew)
+                panel = VIS.draw_equation_panel(eq_dir / f"eq_{c['id']}.png", eqs, ew, eh, ecols)
+                eq_png = panel["png"]
+                if not panel["fits"]:
+                    deck.problem(f"Governing Equations panel of card '{c['id']}' does not fit at {panel['pt']:g} pt")
             if aspect > 1.45:
                 y = 1.42
-                hmax = (3.55 if eq_png else 4.0) / len(pics)
+                hmax = ((4.45 - eh) if eq_png else 4.0) / len(pics)
                 for pp in pics:
                     got = deck.picture(s, str(pp), 0.35, y, 12.6, max_h=hmax, centre=True)
                     if got:
                         y += got[3] + 0.05
                 if eq_png:
-                    got_eq = deck.picture(s, str(eq_png), 0.35, y, 12.6, max_h=0.85, centre=True)
+                    got_eq = deck.picture(s, str(eq_png), 0.35, y, 12.6, max_h=eh + 0.05, centre=True)
                     if got_eq:
                         y += got_eq[3] + 0.04
                 ytxt = min(max(y + 0.05, 5.0), 5.65)
@@ -496,14 +518,14 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                     if got:
                         y += got[3] + 0.08
                 bw = 4.2
-                bh = 3.85 if eq_png else 5.4   # card badge owns top-right (y 1.04..1.34); reserve bottom for equations if present
+                bh = (6.95 - eh - 0.1 - 1.45) if eq_png else 5.4   # card badge owns top-right (y 1.04..1.34); reserve bottom for equations if present
                 pt_r = 10.5 if eq_png else 11.5
                 paras = [[("Question. ", True, DT.T_NAVY, pt_r), (_fit_sentences(c["question"], bw, bh / 3, pt_r, "Question. "), False, DT.T_INK, pt_r)],
                          [("What was run. ", True, DT.T_NAVY, pt_r), (_fit_sentences(c["model"], bw, bh / 3.5, pt_r, "What was run. "), False, DT.T_INK, pt_r)],
                          [("Diagram notes. ", True, DT.T_NAVY, pt_r), (legend if roles else _fit_sentences(legend, bw, bh / 3.5, pt_r, "Diagram notes. "), False, DT.T_INK, pt_r)]]
                 deck.text(s, 8.85, 1.45, bw, bh, paras, pt_r)
                 if eq_png:
-                    deck.picture(s, str(eq_png), 8.85, 5.38, bw, max_h=1.52)
+                    deck.picture(s, str(eq_png), 8.85, 6.95 - eh, bw, max_h=eh + 0.05)
             deck.sources(s, c["open_tool"] or (c["commands"][-1] if c["commands"] else ""))
 
         # A result table of a card that is not a table card has its own slide before the verdict
@@ -550,7 +572,7 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
                         continue
                     r = rows[rid]
                     paras.append([(f"{short_labels.get(rid, rid)}: {r.status}. ", True, _rgb(SC.STATUS_EDGE.get(r.status, "#333333")), 11.5),
-                                  (SC.verdict_short(r), False, DT.T_INK, 11.5)])
+                                  (SC.verdict_short(r, c.get("case_labels"), (c.get("row_lead") or {}).get(rid, "")), False, DT.T_INK, 11.5)])
                 paras.append([("Leads to. ", True, DT.T_NAVY, 11.5), (f"Findings: {lead}.{nxt}", False, DT.T_INK, 11.5)])
                 size = 11.5
                 avail = bottom - top
@@ -696,4 +718,5 @@ def render_pptx(bundle: dict, out_path: Path, template_path: Path | None = None)
         deck.sources(s, f"analysis/{bundle['analysis_name']} · spec/findings.yaml")
 
     deck.prs.save(str(out_path))
+    deck.problems += RC.pptx_problems(out_path)          # fonts under the minimum, cut table cells (report_checks.py)
     return out_path, deck.problems
