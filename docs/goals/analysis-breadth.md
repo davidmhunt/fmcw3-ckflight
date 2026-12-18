@@ -31,16 +31,17 @@ close. A flagged row carries a short `next_step:` and no more.
 2. brd-07: `layout`, RF lines, ERC/DRC triage and the datasheet layout screen
 3. brd-02: `thermal`, local and junction temperatures and the BOM rating audit
 4. brd-14: Checks that hold every later directive to its steps, tests, evidence and reviews
-5. brd-08: `clocks`, clock tree, PLL loop, phase noise and chirp
-6. brd-09: `digital_io`, FPGA pins, configuration, USB, SD and the ADC bus
-7. brd-04: `rf_chain`, TX, LO and both receive chains to the mixer output
-8. brd-05: `if_adc`, mixer output to the decimated samples
-9. brd-06: `supply_noise`, ripple and noise at every sensitive pin
-10. brd-03: `sequencing`, power-up, power-down and cross-rail pins
-11. brd-10: `spurs`, frequency plan and spur levels
-12. brd-12: `bringup`, test access and the first power-up procedure
-13. brd-11: `system`, convergence sweep, compliance and the ranked Depth Backlog
-14. brd-13: Close-out, `archive/` and the legacy report tools removed once brd-11 is accepted
+5. brd-15: Docker as a full, pinned equal of native KiCad, and lanes whose gate runs in it
+6. brd-08: `clocks`, clock tree, PLL loop, phase noise and chirp
+7. brd-09: `digital_io`, FPGA pins, configuration, USB, SD and the ADC bus
+8. brd-04: `rf_chain`, TX, LO and both receive chains to the mixer output
+9. brd-05: `if_adc`, mixer output to the decimated samples
+10. brd-06: `supply_noise`, ripple and noise at every sensitive pin
+11. brd-03: `sequencing`, power-up, power-down and cross-rail pins
+12. brd-10: `spurs`, frequency plan and spur levels
+13. brd-12: `bringup`, test access and the first power-up procedure
+14. brd-11: `system`, convergence sweep, compliance and the ranked Depth Backlog
+15. brd-13: Close-out, `archive/` and the legacy report tools removed once brd-11 is accepted
 
 ## Waves
 
@@ -54,6 +55,7 @@ the order of the list above.
 | 1b | brd-07 | `layout` | - |
 | 2a | brd-02 | `thermal` | - |
 | 2b | brd-14 | none: the step, test, evidence and review checks | - |
+| 2b+ | brd-15 | none: Docker equal to native KiCad, pinned; the lane gate runs in it | the laptop on the KiCad 10 libraries (step 5) |
 | 2c | brd-08, brd-09 | `clocks`, `digital_io` | - |
 | 3 | brd-04 | `rf_chain`, with the second verifier calibration | - |
 | 4a | brd-05 | `if_adc` | - |
