@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-19T15:49:25",
+    "date": "2026-12-18T20:48:27",
     "ignored_checks": [
         {
             "description": "Global label only appears once in the schematic",
@@ -210,7 +210,7 @@
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
-                            "description": "Symbol R19 [Resistor]",
+                            "description": "Symbol C308 [C]",
                             "pos": {
                                 "x": 1.4097,
                                 "y": 1.143
@@ -222,10 +222,10 @@
                     "type": "footprint_link_issues"
                 },
                 {
-                    "description": "The current configuration does not include the symbol library 'Resistor'",
+                    "description": "Symbol 'C' doesn't match copy in library 'Device'",
                     "items": [
                         {
-                            "description": "Symbol R19 [Resistor]",
+                            "description": "Symbol C308 [C]",
                             "pos": {
                                 "x": 1.4097,
                                 "y": 1.143
@@ -234,7 +234,7 @@
                         }
                     ],
                     "severity": "warning",
-                    "type": "lib_symbol_issues"
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "The current configuration does not include the symbol library 'GND'",
@@ -2622,10 +2622,10 @@
                     "type": "lib_symbol_issues"
                 },
                 {
-                    "description": "Symbol 'LP2985' doesn't match copy in library 'fmcw3'",
+                    "description": "Symbol 'TPS7A4901' doesn't match copy in library 'fmcw3'",
                     "items": [
                         {
-                            "description": "Symbol U21 [LP2985]",
+                            "description": "Symbol U21 [TPS7A4901]",
                             "pos": {
                                 "x": 1.3589,
                                 "y": 1.7272
@@ -3402,6 +3402,51 @@
                     "type": "lib_symbol_issues"
                 },
                 {
+                    "description": "The current configuration does not include the symbol library 'fmcw3-rescue'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0253 [GND]",
+                            "pos": {
+                                "x": 1.5367,
+                                "y": 1.5494
+                            },
+                            "uuid": "9f0087b4-daa0-4ce2-8b15-172ba89b866b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Footprints'",
+                    "items": [
+                        {
+                            "description": "Symbol R307 [R]",
+                            "pos": {
+                                "x": 1.5367,
+                                "y": 1.5875
+                            },
+                            "uuid": "659f0e39-0567-457b-8882-fe41b848ad68"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'fmcw3-rescue'",
+                    "items": [
+                        {
+                            "description": "Symbol R307 [R]",
+                            "pos": {
+                                "x": 1.5367,
+                                "y": 1.5875
+                            },
+                            "uuid": "659f0e39-0567-457b-8882-fe41b848ad68"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
@@ -3441,6 +3486,36 @@
                                 "y": 1.8288
                             },
                             "uuid": "00000000-0000-0000-0000-0000596cb606"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Footprints'",
+                    "items": [
+                        {
+                            "description": "Symbol R306 [R]",
+                            "pos": {
+                                "x": 1.5621,
+                                "y": 1.6637
+                            },
+                            "uuid": "a7e90fa9-09d3-45ce-b446-695df786f422"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'fmcw3-rescue'",
+                    "items": [
+                        {
+                            "description": "Symbol R306 [R]",
+                            "pos": {
+                                "x": 1.5621,
+                                "y": 1.6637
+                            },
+                            "uuid": "a7e90fa9-09d3-45ce-b446-695df786f422"
                         }
                     ],
                     "severity": "warning",
@@ -3531,6 +3606,36 @@
                                 "y": 0.67056
                             },
                             "uuid": "00000000-0000-0000-0000-00005973b2cb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Footprints'",
+                    "items": [
+                        {
+                            "description": "Symbol C309 [C]",
+                            "pos": {
+                                "x": 1.6256,
+                                "y": 1.6637
+                            },
+                            "uuid": "0d9ec34d-bd44-4b2f-86e1-f63a80dc288f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'fmcw3-rescue'",
+                    "items": [
+                        {
+                            "description": "Symbol C309 [C]",
+                            "pos": {
+                                "x": 1.6256,
+                                "y": 1.6637
+                            },
+                            "uuid": "0d9ec34d-bd44-4b2f-86e1-f63a80dc288f"
                         }
                     ],
                     "severity": "warning",
@@ -3726,6 +3831,66 @@
                                 "y": 0.8255
                             },
                             "uuid": "5f7ba37c-50d1-4ac5-8d08-548eaf6568c9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol 'TPS3808' doesn't match copy in library 'fmcw3'",
+                    "items": [
+                        {
+                            "description": "Symbol U50 [TPS3808]",
+                            "pos": {
+                                "x": 1.8542,
+                                "y": 1.0033
+                            },
+                            "uuid": "5fbe061b-5e53-4f6c-801e-54b572849efa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'fmcw3-rescue'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0254 [GND]",
+                            "pos": {
+                                "x": 1.8542,
+                                "y": 1.0795
+                            },
+                            "uuid": "308d0fd8-ea57-4437-a1c2-f2118c68e117"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol 'TPS3808' doesn't match copy in library 'fmcw3'",
+                    "items": [
+                        {
+                            "description": "Symbol U51 [TPS3808]",
+                            "pos": {
+                                "x": 1.9177,
+                                "y": 1.3335
+                            },
+                            "uuid": "b2550957-52c8-4080-8f64-3fde1a57b071"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'fmcw3-rescue'",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0255 [GND]",
+                            "pos": {
+                                "x": 1.9177,
+                                "y": 1.4097
+                            },
+                            "uuid": "17f38fd1-af98-4e2a-af22-a8c8a7411bbc"
                         }
                     ],
                     "severity": "warning",
@@ -3990,6 +4155,66 @@
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
+                            "description": "Symbol R308 [R]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.9017
+                            },
+                            "uuid": "172a0323-560f-4264-8d05-d8aa712ed9b3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The current configuration does not include the symbol library 'fmcw3-rescue'",
+                    "items": [
+                        {
+                            "description": "Symbol R308 [R]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.9017
+                            },
+                            "uuid": "172a0323-560f-4264-8d05-d8aa712ed9b3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Vertical Wire, length 0.0063 mm",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.9398
+                            },
+                            "uuid": "58ff26f8-30bf-437c-b4c3-5b01dba211f8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Vertical Wire, length 0.0318 mm",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.94615
+                            },
+                            "uuid": "cf568b11-6092-4197-8192-c6c23060a76e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Footprints'",
+                    "items": [
+                        {
                             "description": "Symbol C94 [C]",
                             "pos": {
                                 "x": 2.0828,
@@ -4050,12 +4275,12 @@
                     "description": "Symbol pin or wire end off connection grid",
                     "items": [
                         {
-                            "description": "Vertical Wire, length 0.0508 mm",
+                            "description": "Horizontal Wire, length 0.0381 mm",
                             "pos": {
                                 "x": 2.0955,
                                 "y": 0.94615
                             },
-                            "uuid": "fa513196-e72d-44cc-a7ef-06280657978d"
+                            "uuid": "dcd7a193-17cb-4120-9636-2dcad0d21b9b"
                         }
                     ],
                     "severity": "warning",
@@ -6447,6 +6672,21 @@
                     "type": "footprint_link_issues"
                 },
                 {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP4 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 2.1717,
+                                "y": 2.1209
+                            },
+                            "uuid": "3842f96d-61c2-494e-afeb-9b6147972998"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
@@ -6460,6 +6700,21 @@
                     ],
                     "severity": "warning",
                     "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP3 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 2.1717,
+                                "y": 2.159
+                            },
+                            "uuid": "6b260df2-856e-4787-95d7-9729901672ce"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
@@ -6477,6 +6732,21 @@
                     "type": "footprint_link_issues"
                 },
                 {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP2 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 2.1717,
+                                "y": 2.1971
+                            },
+                            "uuid": "25e84bc1-fa13-430b-a106-e4283b24b9ce"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
@@ -6490,6 +6760,21 @@
                     ],
                     "severity": "warning",
                     "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP1 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 2.1717,
+                                "y": 2.2352
+                            },
+                            "uuid": "b60097cb-5195-4241-b0d2-110048b8a480"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
@@ -6535,6 +6820,21 @@
                     ],
                     "severity": "warning",
                     "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'LED' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D2 [LED]",
+                            "pos": {
+                                "x": 2.2479,
+                                "y": 1.905
+                            },
+                            "uuid": "99388e03-a4b3-4568-acd6-01b02c000fa1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "Symbol 'XC7A15T-1FTG256C' doesn't match copy in library 'fmcw3'",
@@ -12702,6 +13002,21 @@
                     "type": "footprint_link_issues"
                 },
                 {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP10 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 0.7366,
+                                "y": 0.3937
+                            },
+                            "uuid": "019a4010-2409-4429-8df5-982d788659d7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
@@ -12715,6 +13030,21 @@
                     ],
                     "severity": "warning",
                     "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP9 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 0.7366,
+                                "y": 0.8509
+                            },
+                            "uuid": "67023f3b-01da-4da6-8ccf-31ccce3d8132"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
@@ -12792,6 +13122,21 @@
                     "type": "footprint_link_issues"
                 },
                 {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP11 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 0.7493,
+                                "y": 1.2192
+                            },
+                            "uuid": "980a2e83-a5c6-49ed-8cd4-a91af5174b0b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
@@ -12805,6 +13150,21 @@
                     ],
                     "severity": "warning",
                     "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP12 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 0.7493,
+                                "y": 1.5875
+                            },
+                            "uuid": "817f5777-792b-4c13-bb0c-a91c16df7663"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
@@ -14082,6 +14442,21 @@
                     "type": "footprint_link_issues"
                 },
                 {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP6 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 1.8669,
+                                "y": 0.5334
+                            },
+                            "uuid": "c65bd0d0-7079-421a-8365-0356375fcd91"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
@@ -14095,6 +14470,21 @@
                     ],
                     "severity": "warning",
                     "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP5 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 1.8669,
+                                "y": 0.7239
+                            },
+                            "uuid": "d8d85cff-099b-4507-9522-80d519c56a97"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
@@ -14172,6 +14562,21 @@
                     "type": "footprint_link_issues"
                 },
                 {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP7 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 1.8669,
+                                "y": 1.3208
+                            },
+                            "uuid": "c71c8c5c-0c6c-4902-872a-3444b6234407"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
                     "items": [
                         {
@@ -14185,6 +14590,21 @@
                     ],
                     "severity": "warning",
                     "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'SolderJumper_2_Bridged' doesn't match copy in library 'Jumper'",
+                    "items": [
+                        {
+                            "description": "Symbol JP8 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 1.8669,
+                                "y": 1.4986
+                            },
+                            "uuid": "90a73afb-e304-4a8f-90ca-6eb44e3a796f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "The current configuration does not include the footprint library 'Footprints'",
@@ -15342,10 +15762,10 @@
                     "type": "lib_symbol_issues"
                 },
                 {
-                    "description": "Symbol 'PAT1220' doesn't match copy in library 'fmcw3'",
+                    "description": "Symbol 'YAT-3A+' doesn't match copy in library 'fmcw3'",
                     "items": [
                         {
-                            "description": "Symbol U12 [PAT1220]",
+                            "description": "Symbol U12 [YAT-3A+]",
                             "pos": {
                                 "x": 2.6035,
                                 "y": 1.2065
@@ -15430,6 +15850,21 @@
                     ],
                     "severity": "warning",
                     "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol 'LED' doesn't match copy in library 'Device'",
+                    "items": [
+                        {
+                            "description": "Symbol D5 [LED]",
+                            "pos": {
+                                "x": 2.7559,
+                                "y": 1.016
+                            },
+                            "uuid": "14c5093e-381d-4120-bfa1-17e7e25660f9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
                 },
                 {
                     "description": "The current configuration does not include the symbol library 'GND'",

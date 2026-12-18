@@ -12,7 +12,7 @@ when it falls behind.
 ## 1. Setup
 
 You need Linux, Docker, git, and [uv](https://docs.astral.sh/uv/), plus native KiCad **10.0.5** for
-the GUI, the IPC API, and native baseline recording. Step by step (KiCad PPA pin and DigiKey keys):
+the GUI and the IPC API (not needed for checks, lanes or recording). The `fmcw3-tools` and `fmcw3-sim` images are pinned: apt reads a dated snapshot (`SNAPSHOT_DATE`), and pip packages, downloads and git sources are exact versions with hashes; to move the pin date see [`docker/README.md`](docker/README.md). Step by step (KiCad PPA pin and DigiKey keys):
 [`docs/setup.md`](docs/setup.md).
 
 ```sh
@@ -30,7 +30,7 @@ Run commands through `./run` so they execute consistently across machines.
 |---|---|---|---|
 | `./run <cmd>` | `fmcw3-tools` image if Docker works, else host | everyday commands | `./run checks/run_checks.sh` |
 | `./run --docker <cmd>` | `fmcw3-tools` (KiCad 10.0.5, Python, uv, pandoc, XeLaTeX, LibreOffice, OpenJDK 25, Freerouting 2.5.0) | forcing the container; autorouter | `./run --docker kicad-cli version` |
-| `./run --native <cmd>` | the host | native KiCad, IPC client, baseline recording, parallel lanes | `./run --native tools/kicad_ipc.py status` |
+| `./run --native <cmd>` | the host | native KiCad, IPC client, parallel lane.py | `./run --native tools/kicad_ipc.py status` |
 | `./run --sim <cmd>` | `fmcw3-sim` (ngspice, LTspice under Wine + `spicelib`, openEMS, scikit-rf) | simulations and `@pytest.mark.sim` tests | `./run --sim python3 -m pytest tests/test_sim_smoke.py -q` |
 | `./run --sim-batch <cmd>` | `fmcw3-sim` under virtual display (`xvfb-run -a`) | headless Wine/LTspice batch runs | `./run --sim-batch python3 tests/sim/ltspice_smoke.py` |
 | `./run --sim-gui <cmd>` | `fmcw3-sim`, shown on your X11 desktop | GUI tools in the container | `./run --sim-gui ltspice analysis/power/sim/power_tree.asc` |
@@ -46,7 +46,7 @@ Notes:
 - **ERC and DRC gate:** `./run checks/run_checks.sh`. Passes when error counts do not exceed
   `checks/baseline.json`, with 0 unconnected items and 0 schematic-parity issues (DRC warning count
   `solder_mask_bridge` jitters by ±1 and is printed, not gated). Re-record with
-  `./run --native checks/run_checks.sh --record` (Docker ERC emits extra library-config warnings).
+  `./run checks/run_checks.sh --record` (the pinned Docker image and native KiCad give the same ERC/DRC counts, so either records).
   Details: [`checks/README.md`](checks/README.md).
 - **Projects (`--project DIR`):** `kicad/` is the active **2-RX** design. `kicad-1rx/` is the
   shelved, frozen **1-RX** variant (shelved 2026-12-08; excluded from default tests). `checks/run_checks.sh`,
@@ -343,7 +343,7 @@ Work is planned and executed with `friday`:
 **Parallel lanes (`tools/lane.py`, run natively):** `friday` runs one directive at a time in the
 main checkout, so parallel Step 4 breadth waves are drafted in temporary git worktrees under
 gitignored `.lanes/<id>` on local branches `lane/<id>`. Run `./run --native uv run python tools/lane.py <command>`
-(inside a lane, `./run` works normally including Docker). The domain gate that `check` and `land` run in the lane goes through the lane's own `./run` (Docker when available, the host otherwise), while lane.py itself runs `--native`.
+(inside a lane, `./run` works normally including Docker). Because the gate runs through `./run`, lanes work on a machine without native KiCad. The domain gate that `check` and `land` run in the lane goes through the lane's own `./run` (Docker when available, the host otherwise), while lane.py itself runs `--native`.
 
 | Command | What it does |
 |---|---|

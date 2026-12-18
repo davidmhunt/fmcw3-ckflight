@@ -3,10 +3,10 @@
     "errors": 1,
     "by_type": {
       "error:power_pin_not_driven": 1,
-      "warning:endpoint_off_grid": 222,
-      "warning:footprint_link_issues": 335,
-      "warning:lib_symbol_issues": 526,
-      "warning:lib_symbol_mismatch": 32,
+      "warning:endpoint_off_grid": 224,
+      "warning:footprint_link_issues": 339,
+      "warning:lib_symbol_issues": 532,
+      "warning:lib_symbol_mismatch": 49,
       "warning:pin_to_pin": 2
     }
   },

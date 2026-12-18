@@ -13,8 +13,8 @@ Firmware lives in a separate repo (`davidmhunt/fmcw3-ckflight-fw`). Licence: GPL
   else native); `./run --docker ...` / `./run --native ...` force one. Tests:
   `./run uv run pytest -q`.
 - Checks: `./run checks/run_checks.sh` (ERC + DRC on `kicad/` against `checks/baseline.json`);
-  `./run checks/run_checks.sh --record` re-records the baseline and reports (use `--native`;
-  Docker ERC has extra library-config warnings, see `checks/README.md`).
+  `./run checks/run_checks.sh --record` re-records the baseline and reports (Docker and
+  native give the same counts, brd-15; see `checks/README.md`).
 - ERC by hand: `kicad-cli sch erc --format json -o OUT.json kicad/fmcw3.kicad_sch`
 - DRC by hand: `kicad-cli pcb drc --format json -o OUT.json kicad/fmcw3.kicad_pcb`
 - Engineering analyses (Pillar 3, `analysis/<domain>/`): single entry point
