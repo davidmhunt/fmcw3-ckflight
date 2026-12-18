@@ -30,16 +30,17 @@ close. A flagged row carries a short `next_step:` and no more.
 1. brd-01: `power`, extended from the prototype to the whole power tree
 2. brd-07: `layout`, RF lines, ERC/DRC triage and the datasheet layout screen
 3. brd-02: `thermal`, local and junction temperatures and the BOM rating audit
-4. brd-08: `clocks`, clock tree, PLL loop, phase noise and chirp
-5. brd-09: `digital_io`, FPGA pins, configuration, USB, SD and the ADC bus
-6. brd-04: `rf_chain`, TX, LO and both receive chains to the mixer output
-7. brd-05: `if_adc`, mixer output to the decimated samples
-8. brd-06: `supply_noise`, ripple and noise at every sensitive pin
-9. brd-03: `sequencing`, power-up, power-down and cross-rail pins
-10. brd-10: `spurs`, frequency plan and spur levels
-11. brd-12: `bringup`, test access and the first power-up procedure
-12. brd-11: `system`, convergence sweep, compliance and the ranked Depth Backlog
-13. brd-13: Close-out, `archive/` and the legacy report tools removed once brd-11 is accepted
+4. brd-14: Checks that hold every later directive to its steps, tests, evidence and reviews
+5. brd-08: `clocks`, clock tree, PLL loop, phase noise and chirp
+6. brd-09: `digital_io`, FPGA pins, configuration, USB, SD and the ADC bus
+7. brd-04: `rf_chain`, TX, LO and both receive chains to the mixer output
+8. brd-05: `if_adc`, mixer output to the decimated samples
+9. brd-06: `supply_noise`, ripple and noise at every sensitive pin
+10. brd-03: `sequencing`, power-up, power-down and cross-rail pins
+11. brd-10: `spurs`, frequency plan and spur levels
+12. brd-12: `bringup`, test access and the first power-up procedure
+13. brd-11: `system`, convergence sweep, compliance and the ranked Depth Backlog
+14. brd-13: Close-out, `archive/` and the legacy report tools removed once brd-11 is accepted
 
 ## Waves
 
@@ -51,7 +52,9 @@ the order of the list above.
 |---|---|---|---|
 | 1a | brd-01 | `power` | - |
 | 1b | brd-07 | `layout` | - |
-| 2 | brd-02, brd-08, brd-09 | `thermal`, `clocks`, `digital_io` | - |
+| 2a | brd-02 | `thermal` | - |
+| 2b | brd-14 | none: the step, test, evidence and review checks | - |
+| 2c | brd-08, brd-09 | `clocks`, `digital_io` | - |
 | 3 | brd-04 | `rf_chain`, with the second verifier calibration | - |
 | 4a | brd-05 | `if_adc` | - |
 | 4b | brd-06 | `supply_noise` | - |

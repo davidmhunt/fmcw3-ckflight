@@ -18,7 +18,7 @@ part choices and the purchase list are [`docs/par-03-choices.md`](docs/par-03-ch
 
 | Goal | Status | Directives |
 |---|---|---|
-| [`analysis-breadth`](docs/goals/analysis-breadth.md) | running | 2/13 done |
+| [`analysis-breadth`](docs/goals/analysis-breadth.md) | running | 3/14 done |
 | [`build`](docs/goals/build.md) | blocked: par-19 | 0/3 done |
 
 Finished, superseded, and shelved goals live in [`docs/history/README.md`](docs/history/README.md).
