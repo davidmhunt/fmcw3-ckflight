@@ -431,9 +431,9 @@ def test_check_runs_the_domain_gate_in_the_lane(repo, gates_pass):
     d = draft(repo)
     assert run(repo, "check", "brd-08") == 0
     assert [a for a, _ in gates_pass] == [
-        ["uv", "run", "python", "tools/analyze.py", "--check", "--breadth-only", "--strict-numbers", "clocks"],
-        ["uv", "run", "pytest", "analysis/clocks/tests", "-q"],
-        ["uv", "run", "python", "tools/evaluations.py", "--check", "clocks"]]
+        ["./run", "uv", "run", "python", "tools/analyze.py", "--check", "--breadth-only", "--strict-numbers", "clocks"],
+        ["./run", "uv", "run", "pytest", "analysis/clocks/tests", "-q"],
+        ["./run", "uv", "run", "python", "tools/evaluations.py", "--check", "clocks"]]
     assert all(cwd == d for _, cwd in gates_pass)
 
 

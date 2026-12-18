@@ -373,14 +373,15 @@ def cmd_status(root: Path, a) -> int:
 
 
 def run_gate(argv: list[str], cwd: Path) -> subprocess.CompletedProcess:
-    """One command of the domain gate, run in the lane. Tests replace this."""
+    """One command of the domain gate, run in the lane. Tests replace this. The argv starts with the lane's own `./run`,
+    so it uses Docker when available and the host otherwise (lane.py itself runs --native)."""
     return subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
 
 
 def gates(domain: str) -> list[tuple[str, list[str]]]:
-    return [("analyze --check", ["uv", "run", "python", "tools/analyze.py", "--check", "--breadth-only", "--strict-numbers", domain]),
-            ("domain tests", ["uv", "run", "pytest", f"analysis/{domain}/tests", "-q"]),
-            ("evaluations --check", ["uv", "run", "python", "tools/evaluations.py", "--check", domain])]
+    return [("analyze --check", ["./run", "uv", "run", "python", "tools/analyze.py", "--check", "--breadth-only", "--strict-numbers", domain]),
+            ("domain tests", ["./run", "uv", "run", "pytest", f"analysis/{domain}/tests", "-q"]),
+            ("evaluations --check", ["./run", "uv", "run", "python", "tools/evaluations.py", "--check", domain])]
 
 
 def gate_problems(ln: Lane) -> tuple[list[str], list[str]]:

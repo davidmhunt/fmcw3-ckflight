@@ -343,7 +343,7 @@ Work is planned and executed with `friday`:
 **Parallel lanes (`tools/lane.py`, run natively):** `friday` runs one directive at a time in the
 main checkout, so parallel Step 4 breadth waves are drafted in temporary git worktrees under
 gitignored `.lanes/<id>` on local branches `lane/<id>`. Run `./run --native uv run python tools/lane.py <command>`
-(inside a lane, `./run` works normally including Docker).
+(inside a lane, `./run` works normally including Docker). The domain gate that `check` and `land` run in the lane goes through the lane's own `./run` (Docker when available, the host otherwise), while lane.py itself runs `--native`.
 
 | Command | What it does |
 |---|---|
