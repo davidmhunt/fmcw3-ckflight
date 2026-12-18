@@ -47,6 +47,18 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends texlive-xetex \
  && rm -rf /var/lib/apt/lists/*
 
+# KiCad's global library tables, as a native install has them: one `KiCad` entry that points at the image's own
+# KiCad 10 libraries (/usr/share/kicad/{symbols,footprints}, listed by the template tables). Without them kicad-cli
+# reports "library not in the current configuration" warnings (checks/README.md). KICAD_CONFIG_HOME is a fixed,
+# world-readable and writable directory (KiCad creates 10.0/colors there; a --rm container discards it), so it is found whatever uid ./run starts the container with (HOME is /tmp and empty).
+ENV KICAD_CONFIG_HOME=/opt/kicad-config
+RUN mkdir -p /opt/kicad-config/10.0 \
+ && for t in sym fp; do \
+      printf '(%s_lib_table\n\t(version 7)\n\t(lib (name "KiCad") (type "Table") (uri "/usr/share/kicad/template/%s-lib-table") (options "") (descr "KiCad stock libraries"))\n)\n' "$t" "$t" \
+        > /opt/kicad-config/10.0/$t-lib-table; \
+    done \
+ && chmod -R a+rwX /opt/kicad-config
+
 # ./run starts the container with the caller's uid, which has no passwd entry.
 ENV HOME=/tmp \
     UV_CACHE_DIR=/tmp/uv-cache \
