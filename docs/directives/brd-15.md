@@ -1,5 +1,5 @@
 # brd-15: Docker as a full, pinned equal of native KiCad, and lanes whose gate runs in it
-Status: approved
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -64,3 +64,74 @@ version the image installs is fixed in the repo and checked by a test. Agreed wi
 ## Log
 - 2026-12-18: step 5 amended at the user's request: re-record the checks baseline after the native/Docker
   comparison (the native ERC moved by 14 `lib_symbol_mismatch` warnings when the laptop left the 7.0.11 libraries).
+
+### 2026-12-18
+Commits:
+- b865c8e brd-15 step 3: pin test messages no longer read as a simulator call (rule 11 guard)
+- 75b3bf6 brd-15 step 6: STATUS lists the unswapped simulation image
+- e11a9ad brd-15 step 3: review fixes, openEMS python build deps pinned by hash; LTspice installer re-fetched
+- 37b62fb brd-15 step 6: review fixes, stale native-recording advice removed
+- 4693d9a brd-15 step 6: manual, docker README, PLAN and STATUS for the pinned image and the lane gate
+- 885fc29 brd-15 step 5: native and Docker KiCad match; checks baseline re-recorded with the pinned image
+- 8bf2344 brd-15 step 4: candidate image compared with the current one; versions recorded
+- 7d987b5 brd-15 step 3: pinned apt snapshot, uv, pip packages, openEMS commit and LTspice hash
+- 47af8bf brd-15: plan amended at the user's request (step 5 re-records the checks baseline); PLAN.md §7 gains the project-library clean-up as an open decision
+- 44505ac brd-15 step 2: KiCad global library tables in the fmcw3-tools image
+- 83f6d31 brd-15 step 1: lane gate commands run through the lane's own ./run
+- 8252f6d brd-15: plan, Docker as a full pinned equal of native KiCad and the lane gate run in it (approved by the user 2026-12-18)
+Notes:
+- Step 2/3 candidate `fmcw3-tools:candidate` (apt snapshot 20261217T000000Z, uv 0.13.9 with hash, KICAD_CONFIG_HOME=/opt/kicad-config). `fmcw3-tools` (latest) untouched.
+- ERC by type on kicad/fmcw3.kicad_sch, run as uid 1000, repo mounted read-only. OLD (fmcw3-tools latest) vs CANDIDATE:
+  endpoint_off_grid 224 / 224; footprint_link_issues 351 / 339; lib_symbol_issues 547 / 531 (+1 "Symbol not found in library Connector", as native); lib_symbol_mismatch 34 / 49 (+12 Jumper, +3 Device: those symbols are now found and differ from the schematic copy, previously "library not configured"); pin_to_pin 2 / 2; error power_pin_not_driven 1 / 1. Totals 1159 / 1147. Errors identical.
+- Remaining "does not include the symbol/footprint library" warnings (531 + 339 -> 870 incl. in both) are the project's own library names, unchanged by the config; the 7 footprint + 14 symbol stock-library ones listed in checks/README.md are gone. Native (laptop, older libraries) was 1118: footprint_link 335, lib_symbol_issues 526, mismatch 34; step 5 compares after the laptop upgrade.
+- Versions in candidate vs old: libreoffice-impress 26.8.3.1-0+deb13u1 vs 25.2.3-2+deb13u12 (the old image's apt layer was older than its build date said); pandoc 3.1.11.1, git-lfs 3.6.1, pdfTeX 2026-era 1.40.26, openjdk 25.0.5.1, python 3.13.5, uv 0.13.9 all unchanged. LibreOffice differs: step 4 must compare the _ppt.pdf.
+- Dockerfile.sim: snapshot.ubuntu.com serves https and the ubuntu base has no CA certs, so TLS peer verification is off for that host only (signed by archive keyring). LTspice64.msi at ADI changed on 2026-12-01: sha256 now 33b68384..., manifest updated (was f22163f1...).
+
+#### Step 5 native side, captured early (2026-12-18, laptop window)
+- The laptop (ssh Jason) runs kicad-cli 10.0.5 with kicad-symbols and kicad-footprints 10.0.9~ubuntu24.04.1. Its global sym-lib-table is `KiCad` (Table → /usr/share/kicad/template/sym-lib-table) plus `getting-started`.
+- The input was Alfred's `kicad/` at 47af8bf, tarred and unpacked in a laptop temp dir (since deleted). The laptop repo was not touched.
+- Raw reports are in runs/brd-15/native-laptop/{erc,drc}.json.
+- ERC total is 1147:
+  - power_pin_not_driven: 1 error;
+  - endpoint_off_grid: 224;
+  - footprint_link_issues: 339;
+  - lib_symbol_issues: 532;
+  - lib_symbol_mismatch: 49;
+  - pin_to_pin: 2.
+- DRC total is 409:
+  - clearance: 4 errors;
+  - isolated_copper: 6;
+  - lib_footprint_issues: 199;
+  - nonmirrored_text_on_back_layer: 1;
+  - solder_mask_bridge: 199 (this count jitters).
+- Step 5 compares these with the candidate image. It doesn't need the laptop again unless that comparison shows a difference the image can't explain.
+- fmcw3-sim:candidate was built in full (exit 0) from Dockerfile.sim with snapshot.ubuntu.com 20261217, hashed pip requirement files, openEMS-Project at e361932a (master of 2026-11-20), LTspice sha256 check. fmcw3-sim (latest) untouched.
+
+#### Step 4 (2026-12-18): candidate fmcw3-tools:candidate vs fmcw3-tools (latest)
+- Both run with `docker run` using the same arguments as ./run (uid 1000, repo at /work, own uv volume; the candidate used a new volume fmcw3-tools-candidate-uv). Reports in runs/brd-15/s4/{old,cand}/.
+- checks/run_checks.sh: both PASS (ERC errors 1/1, DRC errors 4/4, unconnected 0, parity 0). By type, old vs candidate:
+  ERC: endpoint_off_grid 224/224; footprint_link_issues 351/339; lib_symbol_issues 547/532; lib_symbol_mismatch 34/49; pin_to_pin 2/2; error power_pin_not_driven 1/1. Only the step 2 library differences.
+  DRC: clearance 4/4; isolated_copper 6/6; lib_footprint_issues 199/199; nonmirrored_text_on_back_layer 1/1; solder_mask_bridge 199/200 (jitter); unconnected 0/0; parity 0/0.
+- tools/analyze.py --check --breadth-only --strict-numbers power layout thermal: PASSED with both images, git tree untouched. Candidate 518 s (power 39, layout 259, thermal 219), old 272 s (32, 28, 212). Candidate layout was slow only because its uv volume was cold on the first run.
+- Power cards (render_cards.py analysis/power/cards.yaml --pptx --md, strict numbers, --out scratch): PDF 141/141 pages; PPTX 117/117 slides; _ppt.pdf 117/117 pages. PPTX file sizes identical (5383371 bytes). Pages 3, 40, 100 of each _ppt.pdf rendered: pixel difference only in the Duke logo box top right (anti-aliasing, 446 pixels over threshold per page); text, diagram and layout identical. The overlap of the equation block and the "Question" text on page 40 is in both (pre-existing). No LibreOffice 25.2 vs 26.8 layout difference seen.
+- Parts deck (build_report.py parts/reports/decisions): PDF 94/94 pages, _ppt.pdf 35/35, `--check` "check ok: decisions (30 slides)" with both. Output went to the gitignored reports/parts/; the previous copy is in runs/brd-15/s4/parts-before.
+- git status after: clean. Nothing under kicad/ or checks/ touched.
+- Verdict: candidate is fit to become fmcw3-tools.
+
+#### Step 5 comparison (candidate vs laptop native, captured 2026-12-18)
+- ERC by (severity, type), candidate / laptop: power_pin_not_driven (error) 1/1; endpoint_off_grid 224/224; footprint_link_issues 339/339; lib_symbol_issues 532/532; lib_symbol_mismatch 49/49; pin_to_pin 2/2. Identical.
+- DRC: clearance (error) 4/4; isolated_copper 6/6; lib_footprint_issues 199/199; nonmirrored_text_on_back_layer 1/1; unconnected_items 0/0; schematic_parity 0/0; solder_mask_bridge 200/199 (jitter). Identical apart from the jitter.
+
+#### Step 1 demonstration (recorded by the orchestrator, 2026-12-18)
+- On Alfred (no native kicad-cli), after 83f6d31: `./run --native uv run python tools/lane.py check brd-09` printed
+  "lane brd-09: every change is its own, and the digital_io gate passes". The only findings it let through were the unlinked IO findings, listed under "to link at landing".
+- Later the same day, on the pre-brd15 image: `lane.py check brd-08` printed "lane brd-08: every change is its own, and the clocks gate passes", and listed only CK1-CK4 as unlinked.
+- The review run of `lane.py check brd-09` that failed ran while a fix agent was editing the lane, which is why the lane had uncommitted files. The failure was in the lane's content, not in the gate's tooling. The check is re-run before landing.
+
+#### Review fixes
+- openEMS python build deps: docker/sim-requirements-openems.txt holds 15 packages (cython 3.3.2, setuptools 84.2.1, setuptools_scm 10.3.4, vcs-versioning 2.6.0, packaging 26.4, numpy 2.5.5, matplotlib 3.11.2, contourpy, cycler, fonttools, kiwisolver, pillow, pyparsing, python-dateutil, tzdata) with every PyPI hash; the openEMS RUN installs it with --require-hashes and runs update_openEMS.sh with PIP_NO_BUILD_ISOLATION=0. A hashed PIP_CONSTRAINT was tried first and fails: pip enters hash mode and refuses the local CSXCAD/openEMS directories.
+- fmcw3-sim:candidate rebuilt (about 25 min); its build log shows only "Successfully installed CSXCAD" and "openEMS" (no build-environment downloads); the venv has cython 3.3.2, setuptools 84.2.1, setuptools-scm 10.3.4, numpy 2.5.5, matplotlib 3.11.2. fmcw3-sim:latest not retagged (still 2026-11-20).
+- LTspice installer re-fetched (old file moved aside, tools/fetch_sources.py refetch): sha256 33b68384da4b8133c31867097374a1dab3e7b86040544a0d2f2e5ca7385e2e20; fetch_sources.py --check: ok. The fetch run rewrote fetch_error dates in datasheets/manifest.yaml and docs/user-fetch.md; reverted.
+- Docs: README, CLAUDE.md, MANUAL.md, checks/run_checks.sh, docker/README.md corrected (commit 37b62fb).
+Verify: pass: every step has a commit; pytest 1328 passed, 22 skipped; run_checks PASS (ERC errors 1/1, DRC errors 4/4)
+Independent review: two independent read-only verifier reviews (steps 1-4 code and image; steps 5-6 baseline and docs); gaps fixed (openEMS build deps hashed, LTspice re-fetched, stale native-recording advice, rule-11 test wording) and re-verified; see runs/brd-15/notes.md
