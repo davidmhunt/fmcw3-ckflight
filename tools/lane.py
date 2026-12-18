@@ -8,7 +8,8 @@ in what order, is read from the `## Waves` table of the goal file: to change the
 
     ./run --native uv run python tools/lane.py new brd-08      open a lane from the main checkout's current commit
     ./run --native uv run python tools/lane.py status          list the lanes (--strict: exit 1 when there is any; end of a wave)
-    ./run --native uv run python tools/lane.py check brd-08    is everything the lane changed its own?
+    ./run --native uv run python tools/lane.py check brd-08    is everything the lane changed its own, and does the domain's
+                                                               gate (analyze, domain tests, evaluations) pass in the lane?
     ./run --native uv run python tools/lane.py sync brd-08     merge the main checkout's branch into the lane
     ./run --native uv run python tools/lane.py land brd-08     after `friday start brd-08`: one commit in the main checkout
     ./run --native uv run python tools/lane.py clean           remove landed lanes whose directive is done
@@ -38,6 +39,7 @@ TOOLS = Path(__file__).resolve().parent
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
+import steps  # noqa: E402
 from analyze import DIRECTIVE_MAP  # noqa: E402
 
 DOMAIN_OF = {did: dom for dom, did in DIRECTIVE_MAP.items()}
@@ -370,13 +372,52 @@ def cmd_status(root: Path, a) -> int:
     return 1 if a.strict and left else 0
 
 
+def run_gate(argv: list[str], cwd: Path) -> subprocess.CompletedProcess:
+    """One command of the domain gate, run in the lane. Tests replace this."""
+    return subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
+
+
+def gates(domain: str) -> list[tuple[str, list[str]]]:
+    return [("analyze --check", ["uv", "run", "python", "tools/analyze.py", "--check", "--breadth-only", "--strict-numbers", domain]),
+            ("domain tests", ["uv", "run", "pytest", f"analysis/{domain}/tests", "-q"]),
+            ("evaluations --check", ["uv", "run", "python", "tools/evaluations.py", "--check", domain])]
+
+
+def gate_problems(ln: Lane) -> tuple[list[str], list[str]]:
+    """Run the domain's gate in the lane: (failures, findings to link at landing). The one failure let through is a new
+    finding with the lane's own prefix that no evaluation names yet."""
+    bad: list[str] = []
+    old, new = _records(ln, REGISTER, "findings", [])
+    own = {x for x in new if x not in old and re.fullmatch(rf"{FINDING_PREFIX[ln.domain]}[1-9]\d*", x)}
+    todo: list[str] = []
+    for name, argv in gates(ln.domain):
+        r = run_gate(argv, ln.path)
+        if r.returncode == 0:
+            continue
+        text = (r.stdout or "") + (r.stderr or "")
+        if name.startswith("evaluations"):
+            errs = [x[len("error: "):] for x in text.splitlines() if x.startswith("error: ")]
+            unlinked = [e for e in errs if (m := re.match(r"finding (\S+) \([^)]*\): owned by no evaluation", e)) and m.group(1) in own]
+            if errs and len(unlinked) == len(errs):
+                todo += unlinked
+                continue
+        tail = "\n    ".join(text.strip().splitlines()[-12:])
+        bad.append(f"gate `{name}` failed in the lane (exit {r.returncode}):\n    {tail}")
+    return bad, todo
+
+
 def cmd_check(root: Path, a) -> int:
     ln = Lane(root, a.id)
     ln.require()
     bad = violations(ln)
     if d := dirty(ln.path):
         bad.append(f"{len(d)} uncommitted file(s) in the lane are not checked; commit them")
-    print("\n".join(bad) if bad else f"lane {a.id}: every change is its own")
+    failed, todo = gate_problems(ln)
+    bad += failed
+    if todo:
+        print("to link at landing (a finding no evaluation names yet; the user links it in spec/evaluations.yaml):\n  "
+              + "\n  ".join(todo))
+    print("\n".join(bad) if bad else f"lane {a.id}: every change is its own, and the {ln.domain} gate passes")
     return 1 if bad else 0
 
 
@@ -427,6 +468,14 @@ def cmd_land(root: Path, a) -> int:
         raise LaneError(f"lane {a.id} has no commits to land")
     if bad := violations(ln):
         raise LaneError(f"lane {a.id} changed files it does not own:\n  " + "\n  ".join(bad))
+    try:
+        skip, missing = steps.check(root, a.id, ln.branch)
+        items = [] if skip else steps.commits(root, a.id, ln.branch)
+    except steps.StepsError as e:
+        raise LaneError(str(e))
+    if missing:
+        raise LaneError(f"lane {a.id} lacks a commit `{a.id} step N` (ending `Directive: {a.id}`) for:\n  " + "\n  ".join(missing))
+    lane_steps = [f"Lane-step: {n} {s[:7]} {subj}" for n, (s, subj) in sorted(steps.satisfied(a.id, items).items())]
     new, differ = ln.new_files()
     if clash := [str(p) for p in differ if any(p.is_relative_to(c) for c in CARRIED)]:
         raise LaneError("these files differ from the main checkout's; keep one version of each first:\n  " + "\n  ".join(clash))
@@ -445,7 +494,10 @@ def cmd_land(root: Path, a) -> int:
                 git(root, "checkout", "HEAD", "--", p)
         regenerate(root)
         git(root, "add", "--", *[p for p in GENERATED if (root / p).is_file()] or ["."])
-        git(root, "commit", "-m", f"{a.id}: {ln.domain} drafted in lane/{a.id}", "-m", f"Directive: {a.id}")
+        msg = ["-m", f"{a.id}: {ln.domain} drafted in lane/{a.id}"]
+        if lane_steps:
+            msg += ["-m", "\n".join(lane_steps)]
+        git(root, "commit", *msg, "-m", f"Directive: {a.id}")
     except BaseException:
         git(root, "reset", "--hard", head)      # the checkout was clean, so this only undoes the lines above
         raise

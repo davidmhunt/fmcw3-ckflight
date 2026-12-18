@@ -34,7 +34,7 @@ def commit(root: Path, msg: str = "work") -> str:
 
 
 def status(root: Path, did: str, value: str) -> None:
-    put(root, f"docs/directives/{did}.md", f"# {did}: x\nStatus: {value}\nGoal: breadth\n")
+    put(root, f"docs/directives/{did}.md", f"# {did}: x\nStatus: {value}\nGoal: breadth\n\n## Steps\n1. Draft it.\n")
 
 
 # A schedule of the tests' own, so that a change of the real plan does not break them.
@@ -53,6 +53,18 @@ def register(*rows: dict) -> str:
 
 
 P1 = {"id": "P1", "what": "x", "answered_by": "ana-01"}
+
+
+@pytest.fixture(autouse=True)
+def gates_pass(monkeypatch):
+    """The domain gate runs analyses and pytest in the lane; these tests only look at how lane.py acts on its result."""
+    calls: list[tuple[list[str], Path]] = []
+
+    def fake(argv, cwd):
+        calls.append((argv, cwd))
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    monkeypatch.setattr(LN, "run_gate", fake)
+    return calls
 
 
 @pytest.fixture
@@ -94,7 +106,7 @@ def draft(repo: Path, did: str = "brd-08") -> Path:
     assert run(repo, "new", did) == 0
     d = lane_dir(repo, did)
     put(d, f"analysis/{LN.DOMAIN_OF[did]}/survey.py", "print(1)\n")
-    commit(d)
+    commit(d, f"{did} step 1: draft\n\nDirective: {did}")
     return d
 
 
@@ -367,3 +379,83 @@ def test_a_lane_whose_folder_was_deleted_can_be_dropped(repo):
     assert run(repo, "drop", "brd-08") == 1                                  # its commit has not landed
     assert run(repo, "drop", "brd-08", "--discard") == 0
     assert run(repo, "status", "--strict") == 0
+
+
+def test_land_refuses_a_lane_with_a_step_that_has_no_commit(repo, capsys):
+    put(repo, "docs/directives/brd-08.md", "# brd-08: x\nStatus: approved\nGoal: breadth\n\n## Steps\n1. Draft it.\n2. Verify it.\n")
+    commit(repo, "two steps")
+    d = draft(repo)
+    start(repo, "brd-08")
+    head = g(repo, "rev-parse", "HEAD")
+    assert run(repo, "land", "brd-08") == 1
+    err = capsys.readouterr().err
+    assert "step 2: Verify it." in err and "step 1:" not in err
+    assert g(repo, "rev-parse", "HEAD") == head and g(repo, "status", "--porcelain") == ""
+    put(d, "analysis/clocks/more.py", "x\n")
+    commit(d, "brd-08 step 2\n\nDirective: brd-08")
+    assert run(repo, "land", "brd-08") == 0
+
+
+def test_the_landing_commit_names_the_steps_it_carries(repo):
+    put(repo, "docs/directives/brd-08.md", "# brd-08: x\nStatus: approved\nGoal: breadth\n\n## Steps\n1. Draft it.\n2. Verify it.\n")
+    commit(repo, "two steps")
+    d = draft(repo)
+    put(d, "analysis/clocks/more.py", "x\n")
+    commit(d, "brd-08 step 2: first\n\nDirective: brd-08")
+    put(d, "analysis/clocks/more.py", "y\n")
+    last = commit(d, "brd-08 step 2: second\n\nDirective: brd-08")
+    first = g(d, "rev-parse", "HEAD~2")
+    start(repo, "brd-08")
+    assert run(repo, "land", "brd-08") == 0
+    msg = g(repo, "log", "-1", "--format=%B")
+    assert f"Lane-step: 1 {first[:7]} brd-08 step 1: draft" in msg
+    assert f"Lane-step: 2 {last[:7]} brd-08 step 2: second" in msg and "first" not in msg
+    assert msg.rstrip().endswith("Directive: brd-08")
+    import steps as ST
+    assert ST.check(repo, "brd-08") == (None, [])                                 # the landing commit now satisfies the steps
+
+
+def test_check_runs_the_domain_gate_in_the_lane(repo, gates_pass):
+    d = draft(repo)
+    assert run(repo, "check", "brd-08") == 0
+    assert [a for a, _ in gates_pass] == [
+        ["uv", "run", "python", "tools/analyze.py", "--check", "--breadth-only", "--strict-numbers", "clocks"],
+        ["uv", "run", "pytest", "analysis/clocks/tests", "-q"],
+        ["uv", "run", "python", "tools/evaluations.py", "--check", "clocks"]]
+    assert all(cwd == d for _, cwd in gates_pass)
+
+
+@pytest.mark.parametrize("which", [0, 1, 2])
+def test_check_fails_when_a_gate_command_fails(repo, monkeypatch, capsys, which):
+    draft(repo)
+    n = []
+
+    def fake(argv, cwd):
+        n.append(argv)
+        return subprocess.CompletedProcess(argv, 1 if len(n) == which + 1 else 0, "", "error: something broke\n")
+    monkeypatch.setattr(LN, "run_gate", fake)
+    assert run(repo, "check", "brd-08") == 1
+    assert "failed in the lane" in capsys.readouterr().out
+
+
+def test_check_lets_through_only_a_new_own_finding_that_no_evaluation_names(repo, monkeypatch, capsys):
+    d = draft(repo)
+    put(d, "spec/findings.yaml", register(P1, {"id": "CK1", "what": "x"}))
+    commit(d, "brd-08 step 1: finding\n\nDirective: brd-08")
+
+    def evals(*errs):
+        def fake(argv, cwd):
+            if "evaluations.py" in " ".join(argv):
+                return subprocess.CompletedProcess(argv, 1, "", "".join(f"error: {e}\n" for e in errs))
+            return subprocess.CompletedProcess(argv, 0, "", "")
+        return fake
+    monkeypatch.setattr(LN, "run_gate", evals("finding CK1 (open): owned by no evaluation of spec/evaluations.yaml"))
+    assert run(repo, "check", "brd-08") == 0
+    assert "to link at landing" in capsys.readouterr().out
+    monkeypatch.setattr(LN, "run_gate", evals("finding CK1 (open): owned by no evaluation of spec/evaluations.yaml",
+                                              "CK-03: planned evaluation not answered"))
+    assert run(repo, "check", "brd-08") == 1                                       # another problem alongside
+    monkeypatch.setattr(LN, "run_gate", evals("finding P1 (open): owned by no evaluation of spec/evaluations.yaml"))
+    assert run(repo, "check", "brd-08") == 1                                       # an old finding is not new
+    monkeypatch.setattr(LN, "run_gate", evals("finding IO9 (open): owned by no evaluation of spec/evaluations.yaml"))
+    assert run(repo, "check", "brd-08") == 1                                       # not the lane's prefix
