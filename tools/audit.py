@@ -11,13 +11,18 @@ Schema (see docs/analysis-rubric.md; the first four keys are the earlier format)
             round 1 covers both focus values with different reviewers; `row` is a row id of the domain's coverage.yaml.
   gaps:     list (may be empty) of {id, class: number|rating|source|evidence|cosmetic, found_by: <reviewer>,
             fixed_in: <commit sha or "open">, note: str (non-empty for cosmetic: the cardkit note it went to)}
-            a gap of class number, rating or source needs a round-2 review that lists its id under `rechecked`.
+            a gap of class number, rating or source needs a round-2 review that lists its id under `rechecked`;
+            `fixed_in` is "open" or a commit that exists (git cat-file); an open number/rating/source gap also has
+            `finding: <id of spec/findings.yaml>` (the gap became a finding).
+  Reviewer names compare case-insensitively without punctuation or spaces (`verifier-1` is `Verifier 1`).
+  Run `./run --native uv run python tools/audit.py --check <domain>` before `friday finish`: it needs the file present.
 """
 from __future__ import annotations
 
 import argparse
 import datetime
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -36,6 +41,23 @@ RESULTS = ("pass", "fixed", "finding")
 KEYS = {"directive", "date", "auditor", "evaluations", "reviews", "gaps"}
 
 
+def _name(v) -> str:
+    """Reviewer names compare case-insensitively with everything but letters and digits removed."""
+    return re.sub(r"[^a-z0-9]", "", _s(v).lower())
+
+
+def commit_exists(root: Path, sha: str) -> bool:
+    r = subprocess.run(["git", "-C", str(root), "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True)
+    return r.returncode == 0
+
+
+def _finding_ids(root: Path) -> set[str]:
+    p = Path(root) / "spec" / "findings.yaml"
+    data = yaml.safe_load(p.read_text()) if p.is_file() else None
+    rows = data.get("findings", data) if isinstance(data, dict) else data
+    return {str(f.get("id")) for f in rows or [] if isinstance(f, dict)}
+
+
 def path(domain: str, root: Path = ROOT) -> Path:
     return Path(root) / "analysis" / domain / "audit.yaml"
 
@@ -44,8 +66,10 @@ def _s(v) -> str:
     return str(v).strip() if v is not None else ""
 
 
-def problems(domain: str, root: Path = ROOT, require_present: bool = True) -> list[str]:
+def problems(domain: str, root: Path = ROOT, require_present: bool = True, resolver=None) -> list[str]:
+    """`resolver(sha) -> bool` says whether a commit exists (default: `git cat-file` in `root`)."""
     root = Path(root)
+    resolver = resolver or (lambda sha: commit_exists(root, sha))
     p = path(domain, root)
     w = f"analysis/{domain}/audit.yaml"
     if not p.is_file():
@@ -107,14 +131,14 @@ def problems(domain: str, root: Path = ROOT, require_present: bool = True) -> li
         name = _s(r.get("reviewer"))
         if not name:
             bad.append(f"{x}.reviewer: missing")
-        reviewers.add(name)
+        reviewers.add(_name(name))
         if r.get("focus") not in FOCUS:
             bad.append(f"{x}.focus: {r.get('focus')!r} is one of {FOCUS}")
         if r.get("round") not in (1, 2) or isinstance(r.get("round"), bool):
             bad.append(f"{x}.round: 1 or 2, not {r.get('round')!r}")
         elif r["round"] == 1:
             r1_focus.add(r.get("focus"))
-            r1_names.add(name)
+            r1_names.add(_name(name))
         s = r.get("sampled")
         if not isinstance(s, list) or not s:
             bad.append(f"{x}.sampled: a non-empty list of {{row, claimed, rederived, source}}")
@@ -122,11 +146,11 @@ def problems(domain: str, root: Path = ROOT, require_present: bool = True) -> li
             for j, e in enumerate(s):
                 y = f"{x}.sampled[{j}]"
                 if not isinstance(e, dict) or not {"row", "claimed", "rederived", "source"} <= set(e):
-                    bad.append(f"{y}: a mapping with row, claimed, rederived, source")
+                    bad.append(f"{y}: a mapping with row, claimed, rederived, source (rederived present, source not empty)")
                     continue
                 if str(e["row"]) not in rows:
                     bad.append(f"{y}.row: {e['row']!r} is not a row id of analysis/{domain}/coverage.yaml")
-                if e["claimed"] is None or e["rederived"] is None:
+                if any(e[k] is None or (isinstance(e[k], str) and not e[k].strip()) for k in ("claimed", "rederived")):
                     bad.append(f"{y}: claimed and rederived are both recorded")
                 if not _s(e["source"]):
                     bad.append(f"{y}.source: where the re-derived value came from")
@@ -160,11 +184,16 @@ def problems(domain: str, root: Path = ROOT, require_present: bool = True) -> li
         cls = g.get("class")
         if cls not in GAP_CLASSES:
             bad.append(f"{x}.class: {cls!r} is one of {GAP_CLASSES}")
-        if _s(g.get("found_by")) not in reviewers:
+        if _name(g.get("found_by")) not in reviewers:
             bad.append(f"{x}.found_by: {g.get('found_by')!r} is not a reviewer in `reviews`")
         fx = _s(g.get("fixed_in"))
-        if not (fx == "open" or re.fullmatch(r"[0-9a-f]{7,40}", fx)):
-            bad.append(f"{x}.fixed_in: a commit sha or \"open\", not {g.get('fixed_in')!r}")
+        if fx != "open" and not (re.fullmatch(r"[0-9a-f]{7,40}", fx) and resolver(fx)):
+            bad.append(f"{x}.fixed_in: \"open\" or a commit that exists, not {g.get('fixed_in')!r}")
+        if cls in SECOND_ROUND and fx == "open":
+            fid = _s(g.get("finding"))
+            if not fid or fid not in _finding_ids(root):
+                bad.append(f"{x}: an open {cls} gap is allowed only as a finding; `finding:` names an id of spec/findings.yaml, "
+                           f"not {g.get('finding')!r}")
         if cls == "cosmetic" and not _s(g.get("note")):
             bad.append(f"{x}.note: a cosmetic gap names the cardkit note it went to (runs/<id>/notes.md line or issue)")
         if cls in SECOND_ROUND and gid and gid not in rechecked:
