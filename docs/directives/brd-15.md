@@ -41,7 +41,10 @@ version the image installs is fixed in the repo and checked by a test. Agreed wi
    written, and only while KiCad has the project closed there) and compare them by type with the new image.
    Rewrite the "Native vs Docker" section of `checks/README.md` with the result. If they match, the checks
    baseline may be recorded with either; say so in `checks/README.md`, `MANUAL.md` and the tool lines of
-   `CLAUDE.md`. If they do not, name the difference and keep `--native` for recording.
+   `CLAUDE.md`. If they do not, name the difference and keep `--native` for recording. Then re-record
+   `checks/baseline.json`, `checks/erc.json` and `checks/drc.json` (with the new image if they match, else
+   natively) and update the counts in `checks/README.md`, so the recorded baseline reflects the KiCad 10
+   libraries rather than the laptop's old 7.0.11 ones (the laptop moved to the 10.0.9 libraries on 2026-12-18).
 6. Documents: `MANUAL.md` (§1 setup: the pinned image and how to move the pin date; §10 lanes: the gate runs
    through `./run`), `docker/README.md`, `PLAN.md` (this directive in Step 4), and `STATUS.md` regenerated.
 
@@ -59,3 +62,5 @@ version the image installs is fixed in the repo and checked by a test. Agreed wi
   in the repo there changed.
 
 ## Log
+- 2026-12-18: step 5 amended at the user's request: re-record the checks baseline after the native/Docker
+  comparison (the native ERC moved by 14 `lib_symbol_mismatch` warnings when the laptop left the 7.0.11 libraries).
