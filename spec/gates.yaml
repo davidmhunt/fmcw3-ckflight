@@ -1,0 +1,6 @@
+# Domains and directives finished before the brd-14 checks existed (step commits, hand-check tests,
+# typed finding sources, the two-review audit record). Those checks skip what is listed here and apply to
+# every other populated domain, also after its directive is done. Only the user adds to this list.
+since: brd-14
+earlier_domains: [power, layout, thermal]
+earlier_directives: [brd-01, brd-07, brd-02]
