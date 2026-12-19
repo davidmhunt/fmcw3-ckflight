@@ -11,13 +11,14 @@
     "if_adc"
   ],
   "summary": {
-    "total_rows": 67,
-    "flagged_rows": 12,
+    "total_rows": 70,
+    "flagged_rows": 13,
     "by_status": {
-      "Above reference floor": 5,
+      "Above reference floor": 6,
       "Below reference floor": 10,
       "Decision needed": 1,
-      "Information": 51
+      "Information": 52,
+      "Meets": 1
     }
   },
   "rows": {
@@ -1682,6 +1683,80 @@
         "clocks",
         "rf_chain",
         "if_adc"
+      ],
+      "placeholder": true
+    },
+    "sns04_v5": {
+      "id": "sns04_v5",
+      "typ": 4.977457,
+      "worst": 4.965558,
+      "corner": "worst: dip 34.4 mV in the deck, 35.9 mV published (the deck's 0.4 us edge rounds the peak); recovery to 20 % in 9.2 us, 7.8 us published; typ: settling shown: before the step every node within 0e+00 V of nominal (limit 1 uV); end of the on hold within 0e+00 V and of the off hold within 0e+00 V (limit 1 % of the peak); periodic: the last period differs from the one before by 1.2e-07 V (2.0e-04 % of the 59 mV peak to peak); settled: yes; worst: settling shown: before the step every node within 0e+00 V of nominal (limit 1 uV); end of the on hold within 0e+00 V and of the off hold within 0e+00 V (limit 1 % of the peak); periodic: the last period differs from the one before by 1.6e-07 V (2.0e-04 % of the 81 mV peak to peak); settled: yes",
+      "unit": "V",
+      "limit": 3.15,
+      "limit_hi": null,
+      "limit_type": "min",
+      "limit_role": "limit",
+      "limit_kind": "QPA9501 VCC1 to VCC3 recommended minimum 3.15 V (qorvo-qpa9501-datasheet p1), at the 5V node (FB4 and the PA's own decoupling are not in the deck)",
+      "margin": 1.815558,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "",
+      "note": "U22's closed-loop impedance is the parallel R and L of the published step response (37.5 mohm, 6.0 us typical); the FB13 and 5VF capacitor branch makes the deck's recovery slower than the published 9.7 us (without that branch the deck gives the published recovery); U22's own model is not on file (P36)",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "power"
+      ],
+      "placeholder": false
+    },
+    "sns04_v56": {
+      "id": "sns04_v56",
+      "typ": 5.395423,
+      "worst": 5.285062,
+      "corner": "worst: dip 315 mV in the deck, 318 mV published; recovery to 20 % in 31.4 us, 31.4 us published; typ: settling shown: before the step every node within 0e+00 V of nominal (limit 1 uV); end of the on hold within 0e+00 V and of the off hold within 0e+00 V (limit 1 % of the peak); periodic: the last period differs from the one before by 1.2e-07 V (2.0e-04 % of the 59 mV peak to peak); settled: yes; worst: settling shown: before the step every node within 0e+00 V of nominal (limit 1 uV); end of the on hold within 0e+00 V and of the off hold within 0e+00 V (limit 1 % of the peak); periodic: the last period differs from the one before by 1.6e-07 V (2.0e-04 % of the 81 mV peak to peak); settled: yes",
+      "unit": "V",
+      "limit": null,
+      "limit_hi": null,
+      "limit_type": "",
+      "limit_role": "limit",
+      "limit_kind": "",
+      "margin": null,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": "",
+      "note": "U19's closed-loop impedance from the published step response (332 mohm, 25.6 us typical); 0.063 % of the dip reaches 5V through U22's supply rejection at 6.2 kHz",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "power"
+      ],
+      "placeholder": false
+    },
+    "sns04_if": {
+      "id": "sns04_if",
+      "typ": -108.181881,
+      "worst": -93.8438839,
+      "corner": "typ: line k=6 at 54.5 kHz (IF gain 15.6 dB), margin 12.3 dB; worst: k=7 at 63.6 kHz, 10.8 mV on 5VF, 54 uV differential at the IF pins (pull-up mismatch 2 %, Rp = R), IF gain 17.0 dB to make and 13.0 dB to refer; 7 of the lines fold below 20 kHz and are not judged; typ: settling shown: before the step every node within 0e+00 V of nominal (limit 1 uV); end of the on hold within 0e+00 V and of the off hold within 0e+00 V (limit 1 % of the peak); periodic: the last period differs from the one before by 1.2e-07 V (2.0e-04 % of the 59 mV peak to peak); settled: yes; worst: settling shown: before the step every node within 0e+00 V of nominal (limit 1 uV); end of the on hold within 0e+00 V and of the off hold within 0e+00 V (limit 1 % of the peak); periodic: the last period differs from the one before by 1.6e-07 V (2.0e-04 % of the 81 mV peak to peak); settled: yes",
+      "unit": "dBm",
+      "limit": -96.3800077,
+      "limit_hi": null,
+      "limit_type": "max",
+      "limit_role": "reference",
+      "limit_kind": "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)",
+      "margin": -2.5361238,
+      "status": "Above reference floor",
+      "needs_depth": true,
+      "finding": "P35",
+      "note": "typical: one pull-up 1 % off (0402WGF499JTCE, F = +-1 %) and Rp = half the mixer's 240 ohm differential output impedance (2.07 mV per V); worst: 2 % and the Rp that makes the divider's slope largest, 1 / 4R (5.00 mV per V); no credit is taken for the IF network's high-pass; the converter sees the line through the gain of if_adc, whose reference is the mixer's differential output into 200 ohm (A-IFG)",
+      "out_of_range": "the mixer's IF common-mode behaviour is not on file: the conversion rests on the pull-up mismatch (A-CM)",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "power",
+        "if_adc",
+        "rf_chain"
       ],
       "placeholder": true
     }

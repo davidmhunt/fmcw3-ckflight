@@ -959,3 +959,46 @@ rows:
     digits: 1
     finding: P5
     out_of_range: "the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file"
+  - id: sns04_v5
+    answers: [SNS-04]
+    what: "5V rail minimum at the PA enable step (U22 output node, after its 0 to 0.62 A load step; typical, and the worst corner with the larger step)"
+    kind: part
+    also: {parts: [U22, U14]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns04_v5.typ}
+      worst: {data: sim/survey.json#rows.sns04_v5.worst}
+      corner: {data: sim/survey.json#rows.sns04_v5.corner}
+    limit: {data: sim/survey.json#rows.sns04_v5.limit, type: min, kind: "QPA9501 VCC1 to VCC3 recommended minimum 3.15 V (qorvo-qpa9501-datasheet p1), at the 5V node (FB4 and the PA's own decoupling are not in the deck)"}
+    unit: "V"
+    digits: 4
+  - id: sns04_v56
+    answers: [SNS-04]
+    what: "5V6 rail minimum at the PA enable step (U19 output node)"
+    kind: part
+    also: {parts: [U19]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns04_v56.typ}
+      worst: {data: sim/survey.json#rows.sns04_v56.worst}
+      corner: {data: sim/survey.json#rows.sns04_v56.corner}
+    unit: "V"
+    digits: 4
+  - id: sns04_if
+    answers: [SNS-04]
+    what: "PA keying ripple in the IF band: the lines of the chirp-rate keying on the mixer's 5VF, through the IF pull-up mismatch and the IF gain to the antenna port"
+    kind: part
+    also: {parts: [U29, FB13, R51, R52]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns04_if.typ}
+      worst: {data: sim/survey.json#rows.sns04_if.worst}
+      corner: {data: sim/survey.json#rows.sns04_if.corner}
+    limit: {data: sim/survey.json#rows.sns04_if.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P35
+    out_of_range: "the mixer's IF common-mode behaviour is not on file: the conversion rests on the pull-up mismatch (A-CM)"

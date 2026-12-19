@@ -52,6 +52,11 @@ def analyses() -> dict[str, Any]:
         raise RuntimeError("; ".join(t["missing"]))
     out["tune"] = t
     out["mod"] = modulation_analysis(out)
+    from analysis.supply_noise.models import keying
+    k = keying.analyse(out["pins"]["groups"])
+    if k["missing"]:
+        raise RuntimeError("; ".join(k["missing"]))
+    out["keying"] = k
     return out
 
 

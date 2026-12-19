@@ -261,6 +261,7 @@ def converter_level(tone_v: float, f_tone: float, *, path: str, corner: str) -> 
 
     path 'u45': the tone on U45's V+ referred to its input by the LT6232 supply rejection of the corner (MODE of the corner), then through the IF gain at the tone's frequency
                 (the signal gain stands for the noise gain of the op amp stage: A-NG, flagged). path 'u8': no supply rejection is published for the LTC2292 (0 dB credit, bound).
+    path 'mixer': the tone is a differential voltage at the mixer's IF pins, through the IF gain of if_adc (its reference: the mixer's differential output into the sheet load).
     The antenna-referred level is the input power at the folded frequency that gives the same output: the converter level through the decimator at the tone's frequency, less the
     decimator, IF and front-end gain at the folded frequency. typ: typical IF and vented front end; worst: highest IF gain for the creation, lowest for the referral, hot front end."""
     dec = IN.decimator()
@@ -275,6 +276,9 @@ def converter_level(tone_v: float, f_tone: float, *, path: str, corner: str) -> 
         rej = RG.rejection_db("u45_lt6232", f_tone, mode=CORNERS[corner]["mode"])
         v_eq = tone_v * 10 ** (-rej / 20)
         v_conv = v_eq * 10 ** (g_make / 20)
+    elif path == "mixer":
+        rej, v_eq = 0.0, tone_v
+        v_conv = tone_v * 10 ** (g_make / 20)
     else:
         rej, v_eq, v_conv = 0.0, tone_v, tone_v
     d_tone, d_out = _interp_db(dec["frequency_hz"], dec["gain_db"], f_tone)[0], _interp_db(dec["frequency_hz"], dec["gain_db"], f_fold)[0]

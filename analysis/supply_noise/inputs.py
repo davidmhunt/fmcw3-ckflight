@@ -118,7 +118,7 @@ def v12_inductance() -> dict:
 
 def step(ref: str) -> dict:
     r = _ho("power")["regulator_step_response"]["value"][ref]
-    return {"rail": r["rail"], "kind": r["kind"], "step_a": r["step_typ_a"], "peak_typ_v": r["peak_dev_typ_v"], "peak_worst_v": r["peak_dev_worst_v"],
+    return {"rail": r["rail"], "kind": r["kind"], "step_a": r["step_typ_a"], "step_max_a": r["step_max_a"], "peak_typ_v": r["peak_dev_typ_v"], "peak_worst_v": r["peak_dev_worst_v"],
             "t20_typ_us": r["t20_typ_us"], "t20_worst_us": r["t20_worst_us"], "edge_s": r["edge_s"]}
 
 

@@ -18,6 +18,9 @@ inputs:
   - sim/ripple_ac.cir
   - sim/tune_line.cir
   - sim/ac
+  - sim/tran.py
+  - sim/pa_keying.cir
+  - sim/tran
   - ../_shared/sim/cache.py
   - ../_shared/sim/spice/runner.py
   - ../_shared/sim/spice/regulators_ripple.lib

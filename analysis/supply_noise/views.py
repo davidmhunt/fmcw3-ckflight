@@ -100,6 +100,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _tune(R, a["tune"], a["pins"])
     if "mod" in a:
         _modulation(R, a["mod"])
+    if "keying" in a:
+        _keying(R, a["keying"])
     return R.rows, R.meta
 
 
@@ -301,6 +303,38 @@ def _modulation(R: Rows, m: dict[str, Any]) -> None:
               ood="the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file",
               note=f"{_txs(et[key], ew[key])}; step {lt['step_a']:.3f} A, edge {lt['edge_s'] * 1e6:.1f} us, repetition {lt['prf_hz']:.1f} Hz, duty {lt['duty']:.3f}; U25 output impedance {lt['rpk_ohm'] * 1e3:.1f} mohm typical ({lw['rpk_ohm'] * 1e3:.1f} mohm worst) above its {1 / (2 * math.pi * lt['tau_s']) / 1e3:.1f} kHz corner",
               uses=("power", "clocks", "rf_chain", "if_adc"))
+
+# ----------------------------------------------------------------------------------------------------------------------- SNS-04, step 6
+def _keying(R: Rows, k: dict[str, Any]) -> None:
+    """SNS-04: the PA enable step on 5V6 and 5V from the published step response (compact transient), and its lines in the IF band through the if_adc gain."""
+    ct, cw = k["cases"]["typ"], k["cases"]["worst"]
+    et, ew = ct["event"], cw["event"]
+
+    def settle(c):
+        e, p = c["event"], c["periodic"]
+        return (f"settling shown: before the step every node within {max(e['n6']['pre_dev_v'], e['n5']['pre_dev_v']):.0e} V of nominal (limit 1 uV); end of the on hold within {max(e['n6']['tail_on_v'], e['n5']['tail_on_v']):.0e} V "
+                f"and of the off hold within {max(e['n6']['tail_off_v'], e['n5']['tail_off_v']):.0e} V (limit 1 % of the peak); periodic: the last period differs from the one before by {p['period_diff_v']:.1e} V "
+                f"({100 * p['period_diff_v'] / p['pp_v']:.1e} % of the {p['pp_v'] * 1e3:.0f} mV peak to peak); settled: {'yes' if e['settled'] and p['settled'] else 'NO'}")
+    both = f"typ: {settle(ct)}; worst: {settle(cw)}"
+    R.add("sns04_v5", "SNS-04", "5V rail minimum at the PA enable step (U22 output node, after its 0 to 0.62 A load step; typical, and the worst corner with the larger step)", "V", et["n5"]["v_min"], ew["n5"]["v_min"],
+          f"worst: dip {-ew['n5']['peak_v'] * 1e3:.1f} mV in the deck, {ew['n5']['published_peak_v'] * -1e3:.1f} mV published (the deck's 0.4 us edge rounds the peak); recovery to 20 % in {ew['n5']['t20_s'] * 1e6:.1f} us, "
+          f"{ew['n5']['published_t20_s'] * 1e6:.1f} us published; {both}", parts=[], also={"parts": ["U22", "U14"]}, limit=3.15, ltype="min", kind="QPA9501 VCC1 to VCC3 recommended minimum 3.15 V (qorvo-qpa9501-datasheet p1), at the 5V node (FB4 and the PA's own decoupling are not in the deck)",
+          method="simulated", digits=4, uses=["power"],
+          note=f"U22's closed-loop impedance is the parallel R and L of the published step response ({ct['z5']['rpk_ohm'] * 1e3:.1f} mohm, {ct['z5']['tau_s'] * 1e6:.1f} us typical); the FB13 and 5VF capacitor branch makes the deck's recovery "
+               f"slower than the published 9.7 us (without that branch the deck gives the published recovery); U22's own model is not on file (P36)")
+    R.add("sns04_v56", "SNS-04", "5V6 rail minimum at the PA enable step (U19 output node)", "V", et["n6"]["v_min"], ew["n6"]["v_min"],
+          f"worst: dip {-ew['n6']['peak_v'] * 1e3:.0f} mV in the deck, {-ew['n6']['published_peak_v'] * 1e3:.0f} mV published; recovery to 20 % in {ew['n6']['t20_s'] * 1e6:.1f} us, {ew['n6']['published_t20_s'] * 1e6:.1f} us published; {both}",
+          parts=[], also={"parts": ["U19"]}, info="Information", method="simulated", digits=4, uses=["power"],
+          note=f"U19's closed-loop impedance from the published step response ({ct['z6']['rpk_ohm'] * 1e3:.0f} mohm, {ct['z6']['tau_s'] * 1e6:.1f} us typical); {100 * ct['svr_gain']:.3f} % of the dip reaches 5V through U22's supply rejection at {ct['svr_corner_hz'] / 1e3:.1f} kHz")
+    t, w = ct["level"]["top"], cw["level"]["top"]
+    conv = cw["level"]["conv"]
+    R.add("sns04_if", "SNS-04", "PA keying ripple in the IF band: the lines of the chirp-rate keying on the mixer's 5VF, through the IF pull-up mismatch and the IF gain to the antenna port", "dBm", t["p_ant_dbm"], w["p_ant_dbm"],
+          f"typ: line k={t['k']} at {t['f_tone_hz'] / 1e3:.1f} kHz (IF gain {t['if_make_db']:.1f} dB), margin {t['margin_db']:.1f} dB; worst: k={w['k']} at {w['f_tone_hz'] / 1e3:.1f} kHz, {w['v_5vf_v'] * 1e3:.1f} mV on 5VF, "
+          f"{w['v_diff_v'] * 1e6:.0f} uV differential at the IF pins (pull-up mismatch 2 %, Rp = R), IF gain {w['if_make_db']:.1f} dB to make and {w['if_ref_db']:.1f} dB to refer; {cw['level']['n_out_of_band']} of the lines "
+          f"fold below 20 kHz and are not judged; {both}", parts=[], also={"parts": ["U29", "FB13", "R51", "R52"]}, limit=w["floor_dbm"], ltype="max", role="reference", kind=FLOOR_KIND, finding="P35",
+          ood="the mixer's IF common-mode behaviour is not on file: the conversion rests on the pull-up mismatch (A-CM)", method="simulated", digits=1, uses=["power", "if_adc", "rf_chain"], placeholder=True,
+          note=f"typical: one pull-up 1 % off (0402WGF499JTCE, F = +-1 %) and Rp = half the mixer's 240 ohm differential output impedance ({ct['level']['conv']['ratio'] * 1e3:.2f} mV per V); worst: 2 % and the Rp that makes the divider's slope "
+               f"largest, 1 / 4R ({conv['ratio'] * 1e3:.2f} mV per V); no credit is taken for the IF network's high-pass; the converter sees the line through the gain of if_adc, whose reference is the mixer's differential output into 200 ohm (A-IFG)")
 
 
 # ----------------------------------------------------------------------------------------------------------------------- coverage.yaml
