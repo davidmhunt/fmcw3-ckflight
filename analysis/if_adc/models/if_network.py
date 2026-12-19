@@ -38,15 +38,19 @@ for _p in (ROOT, ROOT / "tools"):
 from analysis._shared import netlist as NL  # noqa: E402
 from analysis._shared.parts import if_passives as PAS  # noqa: E402
 from analysis._shared.parts import lt6232 as OPA  # noqa: E402
+from analysis._shared.parts import ltc2292 as PAS_ADC  # noqa: E402
+from analysis.if_adc import inputs as IN  # noqa: E402
 from analysis._shared.parts import passives as RES  # noqa: E402
 
 SPICE_DIR = HERE.parent / "sim" / "ltspice"
 Z_REF = 200.0                      # ohm, the differential load of the mixer's sheet conversion gain (adi-adl5802-datasheet p4 footnote 4)
-R_OUT_SHEET = 240.0                # ohm, differential output impedance at 200 MHz (adi-adl5802-datasheet p3); no value at the IF
-R_OUT_STATES = (120.0, 240.0, 1e9)  # ohm: half the sheet figure, the sheet figure, an open collector (pull-ups only)
+R_OUT_SHEET = IN.mixer_r_out_ohm()  # ohm, differential output impedance at 200 MHz (rf_chain.yaml mixer_if_source; adi-adl5802-datasheet p3); no value at the IF
+R_OUT_STATES = (R_OUT_SHEET / 2, R_OUT_SHEET, 1e9)  # ohm: half the sheet figure, the sheet figure, an open collector (pull-ups only)
 GBW_LOW_SCALE = OPA.AVOL_3V3_10K_MIN / OPA.AVOL_3V3_10K_TYP     # 0.514: open-loop gain and bandwidth scaled by the sheet's minimum over its typical
 BAND_LO_HZ, BAND_HI_HZ, BAND_GOAL_HZ = 20e3, 2e6, 3e6
-V3V3A, V_VCM, V_5VF = 3.333, 1.5, 5.0       # DC levels of the supply, the converter's VCM output and the mixer's 5VF rail for the LTspice operating point
+V3V3A = IN.rail_v("U45", "3V3A")["typ"]                     # V, U45 supply (power.yaml rail_voltage_at_pin), the LTspice operating point
+V_VCM = PAS_ADC.VCM_OUT_TYP_V                                # V, the converter's VCM output (ltc2292 p4)
+V_5VF = 5.0       # V, the mixer's 5VF rail in the LTspice deck only: it sits behind the 10 nF coupling capacitors, so it sets no signal-path number (power.yaml gives 4.98 V at U29 VPOS)
 
 # nets at an AC ground: the decoupled supplies and the converter's VCM outputs (4 ohm behind 2.2 uF and 100 nF)
 AC_GROUND = ("GND", "/mixer/5VF", "/3V3A", "/ADC_VCMA", "/ADC_VCMB")
@@ -66,8 +70,8 @@ CHANNELS: dict[str, dict[str, Any]] = {
 AMP_PINS = {"U45A": ("1", "2", "3"), "U45B": ("7", "6", "5"), "U45C": ("10", "11", "12"), "U45D": ("16", "15", "14")}
 CLASSES = ("Rpu", "Rin", "Rfb", "L", "Cd", "Cac", "Cfb", "Radc", "Cadc")
 CLASS_TOL = {   # relative tolerance, or ("abs", F) for an absolute one; each from its sheet (parts/if_passives.py, passives.py)
-    "Rpu": PAS.R0402_J_TOL, "Rin": RES.R0402_TOL, "Rfb": RES.R0402_TOL, "L": PAS.L2R2_TOL, "Cd": PAS.C2N2_TOL, "Cac": PAS.C10N_TOL,
-    "Cfb": ("abs", PAS.C5P_TOL_PF * 1e-12), "Radc": PAS.R0402_J_TOL, "Cadc": PAS.C100P_TOL}
+    "Rpu": PAS.R0402_499_TOL, "Rin": RES.R0402_TOL, "Rfb": RES.R0402_TOL, "L": PAS.L2R2_TOL, "Cd": PAS.C2N2_TOL, "Cac": PAS.C10N_TOL,
+    "Cfb": ("abs", PAS.C5P_TOL_PF * 1e-12), "Radc": PAS.R0402_499_TOL, "Cadc": PAS.C100P_TOL}
 L_DCR_OHM = PAS.L2R2_RDC_MAX_OHM                                                       # series loss of each inductor (sheet maximum; no typical)
 L_CPAR_F = 1.0 / ((2 * math.pi * PAS.L2R2_SRF_MIN_MHZ * 1e6) ** 2 * PAS.L2R2_VALUE_UH * 1e-6)     # parallel capacitance that puts the SRF at its sheet minimum
 A0_TYP = OPA.AVOL_3V3_10K_TYP * 1e3           # V/V, VS = 3.3 V, RL = 10 k
@@ -343,7 +347,7 @@ def analyse(nl=None) -> dict[str, Any]:
     """Per channel: the typical response, the extremes and the corners the LTspice runs repeat."""
     nl = nl or NL.read()
     f = grid()
-    out: dict[str, Any] = {"freq_hz": [float(x) for x in f], "channels": {}}
+    out: dict[str, Any] = {"freq_hz": [float(x) for x in f], "channels": {}, "probe_stubs": probe_stubs(nl)}
     for ch in CHANNELS:
         circ = build(ch, nl)
         typ = metrics(circ, typical_params(), f)
@@ -472,3 +476,39 @@ def cached_typical(channel: str) -> dict[str, Any] | None:
     j = jobs(channel, search(build(channel))["extremes"])[0]
     res = cached_result(j["key"])
     return None if res is None else {**res, "_idx": 0}
+
+
+# ------------------------------------------------------------------------------------------------------ probe stubs on the IF nets
+def probe_stubs(nl=None) -> dict[str, Any]:
+    """The bridged solder jumpers that tie a probe pad to the mixer IF nets and to the converter's input nets, and what they add.
+
+    The netlist gives each `SolderJumper_2_Bridged` with one pin on a net of `CHANNELS` (mixer side or converter side) and the other on a private net with one
+    `SolderPad_1_Circle`. The stub is the pad plus the jumper's pads; its capacitance is a parallel plate to the first inner plane (the L1-L2 prepreg of
+    `analysis/_shared/stackup.yaml`), taken over the bounding boxes of the copper pads of the board file (an upper bound: the 1 mm circle fills 79 % of its box) and
+    without the track between pad and jumper (its length is a layout fact not read here). A bridged jumper connects the pad at DC, so the stub is shunt capacitance only."""
+    import yaml
+    from analysis._shared import board_geometry as BG
+    nl = nl or NL.read()
+    pads = BG.read().pads
+    st = yaml.safe_load((ROOT / "analysis" / "_shared" / "stackup.yaml").read_text())
+    pre = next(lay for lay in st["layers"] if lay["kind"] == "dielectric")
+    h_m, er = float(pre["thickness_mm"]) * 1e-3, float(pre["er"])
+    if_nets = {n for spec in CHANNELS.values() for n in spec["mixer"]} | {"/ADC1+", "/ADC1-", "/ADC2+", "/ADC2-"}    # the mixer pins and the nets the converter's pins reach through R97 to R100
+    rows = []
+    for ref, comp in sorted(nl.comps.items()):
+        if not ref.startswith("JP") or "SolderJumper_2" not in comp["value"]:
+            continue
+        nets = nl.byref[ref]
+        hit = [n for n in nets.values() if n in if_nets]
+        if not hit:
+            continue
+        stub = next(n for n in nets.values() if n not in hit)
+        pad_refs = [r for r, _ in nl.nets[stub] if r != ref]
+        if len(pad_refs) != 1 or "SolderPad" not in nl.comps[pad_refs[0]]["value"]:
+            continue
+        bb = lambda r: (pads[r][2] - pads[r][0]) * (pads[r][3] - pads[r][1])      # noqa: E731  mm^2
+        area_mm2 = bb(pad_refs[0]) + bb(ref)
+        rows.append({"jumper": ref, "pad": pad_refs[0], "net": hit[0], "stub_net": stub, "area_mm2": area_mm2,
+                     "c_pf": 8.8541878128e-12 * er * area_mm2 * 1e-6 / h_m * 1e12})
+    return {"stubs": rows, "h_mm": h_m * 1e3, "er": er, "c_max_pf": max(r["c_pf"] for r in rows), "c_total_pf": sum(r["c_pf"] for r in rows),
+            "ref_c_pf": PAS.C100P_TOL * 100.0, "ref_what": "the +-5 % tolerance of one 100 pF converter-pin capacitor (C163 to C168)"}

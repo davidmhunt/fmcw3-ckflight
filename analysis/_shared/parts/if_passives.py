@@ -2,7 +2,8 @@
 
 Verified against the local sheets under `datasheets/files/digikey/` (1-indexed PDF pages):
   - CMI201209U2R2KT (L12 to L15, multilayer ferrite chip inductor 2.2 uH): approval sheet p5 electrical table
-  - 0402WGF499JTCE (R51 to R54 pull-ups, R97 to R100): code J = +-5 % (the 0402WGF1001/1002 parts, F = +-1 %, are in `passives.py`)
+  - 0402WGF499JTCE (R51 to R54 pull-ups, R97 to R100): 7th code F = +-1 % (Sec. 2.3, p2); the J is the 11th code, the power of ten (J = 10^-1, Sec. 2.4.3), so 499J = 49.9 ohm.
+    The 0402WGF1001/1002/4701 parts (also F) are in `passives.py`
   - GRM1555C1H222GA01D (C13, C36, 2.2 nF C0G, +-2 %), GRM1555C1H103JE01D (C9, C16, C37, C38, 10 nF C0G, +-5 %)
   - 0402CG5R0C500NT (C33, C34, C39, C40, 5 pF C0G, +-0.25 pF), 0402CG101J500NT (C163 to C168, 100 pF C0G, +-5 %)
 """
@@ -27,7 +28,7 @@ C103 = "dk-grm1555c1h103je01d"
 C5R0 = "dk-0402cg5r0c500nt"
 C101 = "dk-0402cg101j500nt"
 
-R0402_J_TOL = c("r0402wgf_j_tol", 0.05, R499, 2, "Sec. 2.3 Tolerance code: J = +-5 % (0402WGF499JTCE, 49.9 ohm)")
+R0402_499_TOL = c("r0402wgf499_tol", 0.01, R499, 2, "Sec. 2.3 7th code F = +-1 % (0402WGF499JTCE: 0402 WG F 499 J T C E; the J is the 11th code 10^-1, Sec. 2.4.3, giving 49.9 ohm)")
 L2R2_VALUE_UH = c("cmi201209u2r2kt_value_uh", 2.2, L_SHEET, 5, "Electrical Characteristics List: CMI201209U2R2KT inductance 2.2 uH")
 L2R2_TOL = c("cmi201209u2r2kt_tol", 0.10, L_SHEET, 5, "Electrical Characteristics List: CMI201209U2R2KT tolerance +-10 % (code K)")
 L2R2_Q_MIN = c("cmi201209u2r2kt_q_min", 35.0, L_SHEET, 5, "Electrical Characteristics List: CMI201209U2R2KT Q min 35 (test frequency 10 MHz)")

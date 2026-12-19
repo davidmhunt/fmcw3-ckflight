@@ -80,3 +80,15 @@ def test_flatness_is_the_half_spread_and_the_corner_search_is_exhaustive():
     typ = N.metrics(c, N.typical_params())
     assert s["extremes"]["span_2m_db"]["max"][0] >= typ["span_2m_db"] >= s["extremes"]["span_2m_db"]["min"][0]
     assert _row("ifa01_rx1_flat_2m")["typ"] == pytest.approx(typ["span_2m_db"] / 2, abs=1e-6)
+
+
+def test_probe_stub_capacitance_is_the_parallel_plate_of_the_pads():
+    # eight bridged jumpers (JP5 to JP12) tie a 1.0 mm circular probe pad to the IF nets; pad box 1.0 mm^2 plus the jumper's box 0.95 x 0.6 mm = 1.57 mm^2,
+    # over the 0.0994 mm L1-L2 prepreg of er 4.1 (analysis/_shared/stackup.yaml)
+    from analysis.if_adc.models import if_network as N
+    r = N.probe_stubs()
+    c_hand_pf = 8.854e-12 * 4.1 * (1.0 + 0.95 * 0.6) * 1e-6 / 0.0994e-3 * 1e12
+    assert c_hand_pf == pytest.approx(0.573, abs=0.002)
+    assert sorted(s["jumper"] for s in r["stubs"]) == ["JP10", "JP11", "JP12", "JP5", "JP6", "JP7", "JP8", "JP9"]
+    assert all(s["c_pf"] == pytest.approx(c_hand_pf, rel=0.01) for s in r["stubs"])
+    assert r["c_max_pf"] < r["ref_c_pf"] == pytest.approx(5.0)
