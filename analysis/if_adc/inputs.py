@@ -104,6 +104,13 @@ def mixer_if_source() -> dict:
     return {**q["value"], "placeholder": bool(q["placeholder"])}
 
 
+def tx_power() -> dict:
+    """TX power at the SMA from rf_chain: typical and low (hot corner, sheet-minimum gains), dBm; the status is the hand-over's."""
+    q = _ho("rf_chain")["tx_power"]
+    v = q["value"]["at_sma"]
+    return {"typ_dbm": float(v["typ_dbm"]), "low_dbm": float(v["low_dbm"]), "high_dbm": float(v["high_dbm"]), "placeholder": bool(q["placeholder"])}
+
+
 def leakage() -> dict:
     q = _ho("rf_chain")["tx_rx_leakage"]
     return {**q["value"], "placeholder": bool(q["placeholder"])}

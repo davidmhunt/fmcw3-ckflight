@@ -28,3 +28,7 @@ and `sim/adc_settle.py` (IFA-05 track-phase settling, `sim/adc_settle/`); `sim/_
 ./run uv run python analysis/if_adc/inputs.py                                        # what the hand-overs give
 ./run uv run pytest -q analysis/if_adc/tests
 ```
+
+Steps 7 and 8 of `brd-05` add pure models (no simulation): `models/adc_pins.py` (IFA-06, U8's pins and straps from the netlist), `models/matching.py` (IFA-09, RX1-RX2 match by a
+per-part tolerance search), `models/range.py` (IFA-07, radar equation and the thermal-noise range from IFA-02's floor curves) and `models/harmonics.py` (IFA-08, harmonics of the
+leakage beat from the sheets' distortion figures). The target size and detection SNR of IFA-07 are placeholders (not in `spec/targets.yaml`) and flagged on the rows.

@@ -50,9 +50,68 @@ def analyses() -> dict[str, Any]:
     u = u45_adc.analyse()
     if not u["missing"]:
         out["u45_adc"] = {"loop": u45_adc.loop_summary(u), "settle": u45_adc.settle_summary(u), "cm": u["cm"]}
+    from analysis.if_adc.models import range as RG
+    from analysis.if_adc.models import harmonics as HM
+    out["range"] = range_analysis(RG, out["noise"])
+    out["harmonics"] = harmonics_analysis(HM, RG, out["noise"])
     from analysis.if_adc.models import adc_pins, matching
     out["adc_pins"] = adc_pins_analysis(adc_pins)
     out["matching"] = matching_analysis(matching, if_network)
+    return out
+
+
+CASE_OF = {"typ": "vented", "worst": "worst_hot"}            # the noise cases that stand for the typical and the worst column
+
+
+def range_analysis(RG, N) -> dict[str, Any]:
+    """IFA-07: the planning chirp of spec/targets.yaml, TX power from rf_chain, the floor curves of IFA-02, both cases and both channels."""
+    bw, dur = IN.target("chirp_bandwidth_hz"), IN.target("chirp_duration_s")
+    f0 = (IN.target("freq_min_ghz") + IN.target("freq_max_ghz")) / 2 * 1e9
+    g = IN.target("antenna_gain_dbi")
+    tx = IN.tx_power()
+    win = RG.window_losses_db()
+    loss = win["enbw_db"] + win["scallop_db"]
+    slope = bw / dur
+    out: dict[str, Any] = {"slope_hz_s": slope, "ramp_s": dur, "bandwidth_hz": bw, "f_carrier_hz": f0, "gain_dbi": g, "max_range_m": IN.target("max_range_m"), "tx": tx, "window": win, "loss_db": loss,
+                           "rcs_m2": RG.TARGET_RCS_M2, "snr_db": RG.DETECT_SNR_DB, "f_hz": N["f_eval_hz"], "f_lo_hz": N["f_lo_hz"], "cases": {}}
+    for col, case in CASE_OF.items():
+        pt = tx["typ_dbm"] if col == "typ" else tx["low_dbm"]
+        res = {"pt_dbm": pt, "channels": {}}
+        for ch in IN.CHANNELS:
+            cs = N["channels"][ch]["cases"][case]
+            res["channels"][ch] = {k: RG.thermal_range(N["f_eval_hz"], cs[key], slope_hz_s=slope, ramp_s=dur, pt_dbm=pt, g_dbi=g, f_carrier_hz=f0, loss_db=loss)
+                                   for k, key in (("as_built", "floor_curve_dbm_hz"), ("ideal", "floor_curve_ideal_dbm_hz"))}
+        out["cases"][col] = res
+    f_max = IN.target("max_range_m")
+    out["allowed_floor_dbm_hz"] = {col: RG.floor_allowed_dbm_hz(c["pt_dbm"], g, f0, RG.TARGET_RCS_M2, f_max, dur, loss, RG.DETECT_SNR_DB) for col, c in out["cases"].items()}
+    out["beat_at_max_range_hz"] = float(RG.beat_hz(f_max, slope))
+    out["alias_range_m"] = {"as_built_nyquist": float(RG.range_of_beat(N["nyquist_hz"], slope)), "5msps": float(RG.range_of_beat(2.5e6, slope)), "if_max": float(RG.range_of_beat(IN.target("if_max_hz"), slope))}
+    return out
+
+
+def harmonics_analysis(HM, RG, N) -> dict[str, Any]:
+    """IFA-08: the beat of the leakage over the as-built chirp (rf_chain hand-over), its 2nd and 3rd harmonic from U45 and from the converter against the noise in the bin."""
+    from analysis._shared.parts import ltc2292 as ADC
+    lk = IN.leakage()
+    ch = IN.chirp()["main"]
+    slope, ramp = ch["slope_hz_per_s"], ch["ramp_s"]
+    lo = N["f_lo_hz"]
+    out: dict[str, Any] = {"slope_hz_s": slope, "ramp_s": ramp, "f_lo_hz": lo, "enbw_db": RG.window_losses_db()["enbw_db"], "carrier_dbfs": 0.0, "cases": {}}
+    for col, case in CASE_OF.items():
+        fb = lk["beat_hz"][col]
+        sfdr = ADC.SFDR_5MHZ_DB if col == "typ" else ADC.SFDR_20MHZ_MIN_DB
+        ents = {}
+        for k in (2, 3):
+            f = k * fb
+            floor = min(HM.interp_curve(N["f_eval_hz"], N["channels"][c]["cases"][case]["dbfs_hz_curve"], f) for c in IN.CHANNELS)
+            nb = HM.bin_floor_dbfs(floor, ramp)
+            u45 = HM.u45_harmonic_dbfs(0.0, k, col)
+            u8 = HM.u8_harmonic_dbfs(0.0, sfdr)
+            ents[str(k)] = {"f_hz": f, "in_band": f >= lo, "floor_dbfs_hz": floor, "bin_floor_dbfs": nb, "u45_dbfs": u45, "u8_dbfs": u8, "u45_snr_db": u45 - nb, "u8_snr_db": u8 - nb,
+                            "range_m": HM.false_target(fb, k, slope)["range_m"], "leak_range_m": HM.false_target(fb, k, slope)["leak_range_m"],
+                            "u45_carrier_for_detect_dbfs": HM.u45_carrier_for(RG.DETECT_SNR_DB, nb, k, col), "u8_carrier_for_detect_dbfs": HM.u8_carrier_for(RG.DETECT_SNR_DB, nb, sfdr)}
+        slope_plan = IN.target("chirp_bandwidth_hz") / IN.target("chirp_duration_s")
+        out["cases"][col] = {"f_b_hz": fb, "sfdr_db": sfdr, "planning_beat_hz": slope_plan * lk["delay_s"][col], "detect_snr_db": RG.DETECT_SNR_DB, "harmonics": ents, "hd_ref_dbc": HM.HD_REF_DBC[col]}
     return out
 
 
@@ -95,7 +154,7 @@ def noise_analysis(Z, D, N) -> dict[str, Any]:
     lo, nyq = IN.target("if_min_hz"), fs_out / 2
     temps_c = {ref: IN.local_temp(ref) for ref in ("U29", "U45", "U8")}
     jit = IN.jitter()
-    out: dict[str, Any] = {"fs_out_hz": fs_out, "f_lo_hz": lo, "nyquist_hz": nyq, "band_ideal5_hz": 2.5e6, "words": words, "images_included": Z.IMAGES_MAX,
+    out: dict[str, Any] = {"f_eval_hz": [float(x) for x in f_eval], "fs_out_hz": fs_out, "f_lo_hz": lo, "nyquist_hz": nyq, "band_ideal5_hz": 2.5e6, "words": words, "images_included": Z.IMAGES_MAX,
                            "adc_noise_lsb_typ": Z.adc_noise_lsb_rms(ADC.SNR_5MHZ_DB), "adc_noise_lsb_worst": Z.adc_noise_lsb_rms(ADC.SNR_20MHZ_MIN_DB),
                            "adc_transition_lsb": ADC.TRANSITION_NOISE_LSB, "jitter": {"clock_s_rms": jit["clock_s_rms"], "total_s_rms": jit["total_s_rms"],
                            "snr_clock_1mhz_db": Z.jitter_snr_db(1e6, jit["clock_s_rms"]), "snr_clock_2mhz_db": Z.jitter_snr_db(2e6, jit["clock_s_rms"]),
@@ -132,7 +191,8 @@ def noise_analysis(Z, D, N) -> dict[str, Any]:
                 "floor_band_ideal_5msps_dbm": Z.band_floor_dbm(f_ideal5, id5["total_w_hz"], lo, 2.5e6),
                 "dbfs_hz_100k_as_built": float(10 * np.log10(ab[i100] * gp100 / Z.FS_SINE_POWER_V2)), "dbfs_hz_100k_ideal": float(10 * np.log10(idl[i100] * gp100 / Z.FS_SINE_POWER_V2)),
                 "share_100k_as_built": bd, "share_100k_ideal": bdi, "gain_signal_100k_db": float(r["gain_signal_db"][i100]), "h_signal_100k_db": float(r["h_signal_db"][i100]),
-                "front_end_only_nf_db": fe["nf_db"]}
+                "front_end_only_nf_db": fe["nf_db"], "floor_curve_dbm_hz": [float(x) for x in Z.dbm_hz(ab)], "floor_curve_ideal_dbm_hz": [float(x) for x in Z.dbm_hz(idl)],
+                "dbfs_hz_curve": [float(10 * np.log10(ab[i] * 10 ** (r["gain_signal_db"][i] / 10) / Z.FS_SINE_POWER_V2)) for i in range(len(f_eval))]}
         res["first_image_share"] = {k: float(x) for k, x in smp["typ"]["first_image_share"].items()}
         out["channels"][ch] = res
     return out

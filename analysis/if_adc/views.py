@@ -83,6 +83,10 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _headroom(R, a["headroom"])
     if "u45_adc" in a:
         _u45_adc(R, a["u45_adc"])
+    if "range" in a:
+        _range(R, a["range"])
+    if "harmonics" in a:
+        _harmonics(R, a["harmonics"])
     if "adc_pins" in a:
         _adc_pins(R, a["adc_pins"])
     if "matching" in a:
@@ -381,6 +385,57 @@ def _matching(R: Rows, m: dict[str, Any]) -> None:
     R.add("ifa09_u45_xtalk", "IFA-09", "U45 channel separation (crosstalk between its amplifiers) at 1 MHz, read from the sheet's curve", "dB", sep[1e6], sep[1e5], f"typical at 1 MHz; {sep[1e5]:.0f} dB at 100 kHz, {sep[2e6]:.0f} dB at 2 MHz (adi-lt6232-datasheet p12 G24, AV = 1, VS = +-5 V, 25 C, read from the curve to +-3 dB)",
           parts=[], limit=ADC.CROSSTALK_DB, ltype="max", role="reference", kind="ltc2292 p3 converter crosstalk -110 dB typical (the scale the amplifier's is compared with)", finding="I11", method="calculated", digits=1,
           note="Measured at a gain of 1 and +-5 V supplies, not the board's gain of 10 on 3.3 V: a curve reading, conditions differ, no minimum or maximum is on the sheet. The crosstalk of 85 dB below the aggressor is 56 uV per volt of the neighbouring amplifier's output swing.")
+
+
+def _range(R: Rows, g: dict[str, Any]) -> None:
+    """IFA-07: the thermal-noise range of the planning chirp (spec/targets.yaml) from IFA-02's floor and the radar equation."""
+    c, ct, cw = g, g["cases"]["typ"]["channels"], g["cases"]["worst"]["channels"]
+    pick = lambda d, k: min(d[ch][k]["range_m"] for ch in d)   # noqa: E731
+    snr_nq = lambda d, k: min(d[ch][k]["snr_at_nyq_db"] for ch in d)   # noqa: E731
+    ood = ("the target's cross-section and the detection SNR are not in spec/targets.yaml (the register's I10 states 1 m^2 and 13 dB), the antenna gain and the 1500 m range are open placeholders, "
+           "and rf_chain's TX power is the typical and the hot-corner low figure; each is the user's link budget")
+    base = (f"Planning chirp of spec/targets.yaml: {c['bandwidth_hz'] / 1e6:g} MHz in {c['ramp_s'] * 1e3:g} ms (slope {c['slope_hz_s']:.3g} Hz/s), carrier {c['f_carrier_hz'] / 1e9:g} GHz, antennas {c['gain_dbi']:g} dBi, "
+            f"target {c['rcs_m2']:g} m^2, detection SNR {c['snr_db']:g} dB, losses {c['loss_db']:.2f} dB (Hann noise bandwidth {c['window']['enbw_db']:.2f} dB, worst scalloping {c['window']['scallop_db']:.2f} dB, computed from the window), "
+            f"TX {c['tx']['typ_dbm']:.1f} dBm typical, {c['tx']['low_dbm']:.1f} dBm low (rf_chain, at the SMA, no cable loss); the floor of IFA-02 at the beat frequency over one {1 / c['ramp_s']:.0f} Hz bin. ")
+    cap = lambda d, k: " (capped by the alias limit)" if all(d[ch][k]["capped_by_alias"] for ch in d) else ""   # noqa: E731
+    R.add("ifa07_range_thermal", "IFA-07", "Thermal-noise range of the planning chirp, as-built decimator and floor: the range at which the echo falls to the detection SNR (worse channel)", "m",
+          pick(ct, "as_built"), pick(cw, "as_built"), "typical: vented, typical TX power / worst: hot, tolerance corner, local temperatures, low TX power" + cap(ct, "as_built"),
+          parts=["U45", "U8"], limit=c["max_range_m"], ltype="min", role="reference", kind="spec/targets.yaml performance.max_range_m 1500 m (open, placeholder)", finding="I10", method="calculated", digits=0,
+          uses=["rf_chain", "clocks", "thermal"], placeholder=True, ood=ood, note=base + f"The range is searched out from the lowest IF edge ({c['f_lo_hz'] / 1e3:g} kHz), over the as-built output band up to its Nyquist frequency; beyond it the as-built decimator aliases.")
+    R.add("ifa07_range_ideal", "IFA-07", "Same, with the floor of an ideal brick-wall decimator at the as-built 2 MSPS", "m", pick(ct, "ideal"), pick(cw, "ideal"),
+          "typical / worst as above" + cap(ct, "ideal"), limit=c["max_range_m"], ltype="min", role="reference", kind="spec/targets.yaml performance.max_range_m 1500 m (open, placeholder)", finding="I10", method="calculated", digits=0,
+          uses=["rf_chain", "clocks", "thermal"], placeholder=True, ood=ood, note=base + "The difference from the row above is the firmware's share (finding I3).")
+    al = c["alias_range_m"]
+    R.add("ifa07_alias_range", "IFA-07", "Alias limit of the range: the beat frequency equal to the as-built output Nyquist frequency (1 MHz at 2 MSPS)", "m", al["as_built_nyquist"], al["as_built_nyquist"],
+          f"at 5 MSPS (2.5 MHz) {al['5msps']:.0f} m; at the 2 MHz IF maximum {al['if_max']:.0f} m", limit=c["max_range_m"], ltype="min", role="reference", kind="spec/targets.yaml performance.max_range_m 1500 m (open, placeholder)",
+          finding="I10", method="calculated", digits=0, uses=["clocks"], placeholder=True, ood=ood,
+          note=f"c f / (2 S) with the planning slope; the placeholder 1500 m beats at {c['beat_at_max_range_hz'] / 1e6:.2f} MHz, over the 2 MHz IF maximum and the 2.5 MHz of 5 MSPS.")
+    R.add("ifa07_snr_at_alias", "IFA-07", "Echo SNR at the alias-limit range, as-built floor (worse channel), against the detection SNR", "dB", snr_nq(ct, "as_built"), snr_nq(cw, "as_built"),
+          "typical / worst as above", limit=c["snr_db"], ltype="min", role="reference", kind="detection SNR placeholder (the register's I10 states 13 dB; spec/targets.yaml has none)", finding="I10", method="calculated", digits=1,
+          uses=["rf_chain", "clocks", "thermal"], placeholder=True, ood=ood, note=base)
+
+
+def _harmonics(R: Rows, h: dict[str, Any]) -> None:
+    """IFA-08: harmonics of the leakage beat in U45 and the converter against the noise in their bin."""
+    ct, cw = h["cases"]["typ"], h["cases"]["worst"]
+    mx = lambda c, key: max(e[key] for e in c["harmonics"].values())   # noqa: E731
+    mn = lambda c, key: min(e[key] for e in c["harmonics"].values())   # noqa: E731
+    ood = ("the leakage level, delay and isolation are rf_chain placeholders; the distortion of U45 is read from a curve at +-2.5 V, a gain of 2 and 1 k, not at the board's 3.3 V and gain of 10; the detection SNR is a placeholder")
+    base = (f"As-built chirp ({h['slope_hz_s']:.4g} Hz/s, {h['ramp_s'] * 1e6:g} us ramp); beat {ct['f_b_hz'] / 1e3:.2f} kHz typical, {cw['f_b_hz'] / 1e3:.2f} kHz worst; carrier at full scale (0 dBFS), the largest it can be without clipping U45 (IFA-04: it needs "
+            f"52 dB isolation typical, 71 dB worst; at the placeholder 40 dB U45 clips and no distortion figure applies). Bin floor: IFA-02's density at the harmonic frequency (ADC-referred, dBFS per hertz) plus the {1 / h['ramp_s'] / 1e3:g} kHz bin and the Hann noise bandwidth {h['enbw_db']:.2f} dB. "
+            f"On the planning chirp the beat is {ct['planning_beat_hz']:.0f} Hz typical and {cw['planning_beat_hz'] / 1e3:.1f} kHz worst, under the {h['f_lo_hz'] / 1e3:g} kHz lower IF edge, so its low harmonics are outside the band. ")
+    for key, lab, per in (("u45", "U45", "U45 distortion (lt6232 p13, dBc against the carrier, scaled with level)"), ("u8", "the converter", "converter SFDR (ltc2292 p3: 90 dB typical, 74 dB minimum, as dBc)")):
+        R.add(f"ifa08_harm_{key}_snr", "IFA-08", f"Largest of the 2nd and 3rd harmonic of the leakage beat made in {lab}, over the noise in its bin, for a carrier at full scale", "dB",
+              mx(ct, f"{key}_snr_db"), mx(cw, f"{key}_snr_db"), f"typical: {ct['f_b_hz'] / 1e3:.2f} kHz beat / worst: {cw['f_b_hz'] / 1e3:.1f} kHz beat; harmonics at " + ", ".join(f"{e['f_hz'] / 1e3:.1f} kHz" for e in cw["harmonics"].values()) + " (worst)",
+              parts=["U45", "U8"] if key == "u45" else [], limit=h["cases"]["typ"]["detect_snr_db"], ltype="max", role="reference", kind="detection SNR placeholder (the register's I10 states 13 dB)", finding="I9", method="calculated", digits=1,
+              uses=["rf_chain", "clocks"], placeholder=True, ood=ood, note=base + "Source of the harmonic level: " + per + ".")
+        R.add(f"ifa08_harm_{key}_carrier", "IFA-08", f"Carrier level at which the larger of {lab}'s 2nd and 3rd harmonic reaches the detection SNR over its bin floor (the converter clips above 0 dBFS)", "dBFS",
+              mn(ct, f"{key}_carrier_for_detect_dbfs"), mn(cw, f"{key}_carrier_for_detect_dbfs"), "typical / worst as above", limit=0.0, ltype="min", kind="ltc2292 p3 Analog Input Range +-1 V (full scale, 0 dBFS)",
+              finding="I9", method="calculated", digits=1, uses=["rf_chain", "clocks"], placeholder=True, ood=ood, note=base)
+    e2t, e2w = ct["harmonics"]["2"], cw["harmonics"]["2"]
+    R.add("ifa08_false_range", "IFA-08", "Range of the false target the 2nd harmonic of the leakage makes (twice the leakage's range) on the as-built chirp", "m", e2t["range_m"], e2w["range_m"],
+          f"typical: leakage at {e2t['leak_range_m']:.2f} m / worst: {e2w['leak_range_m']:.2f} m; 3rd harmonic at {ct['harmonics']['3']['range_m']:.2f} and {cw['harmonics']['3']['range_m']:.2f} m", finding="I9", method="calculated", info="Information",
+          digits=2, uses=["rf_chain", "clocks"], placeholder=True, note="k times c f_b / (2 S). A false target near the antennas, not in the far range; the leakage itself is the stronger return there.")
 
 
 IN_PHASE_REF = None            # set from spec/limits.yaml by `build_rows`
