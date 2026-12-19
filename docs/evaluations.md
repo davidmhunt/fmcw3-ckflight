@@ -203,18 +203,18 @@ How regulator and clock-supply ripple and noise reach the VCO, PA, RF stages, IF
 - Directive: brd-06. Requirements: REQ-11.
 - Reads: `power`, `layout`, `clocks`, `rf_chain`, `if_adc`. Publishes: hand-over `analysis/_shared/handover/supply_noise.yaml`.
 - Report: `reports/cards/supply_noise/supply_noise_cards.pdf` (built, not committed).
-- Audit: not audited yet.
+- Audit: brd-06, 2026-12-19, verifier.
 
-| Id | Evaluation | How | Method | Findings | Status |
-|---|---|---|---|---|---|
-| SNS-01 | Buck ripple through each regulator to every sensitive pin | SPICE AC, rejection curves | simulation | P34 (severity C), SN1 (severity C), SN4 (severity C) | flagged |
-| SNS-02 | 12 V tones on the 10 V tune line as a VCO spur | transfer chain | calculation | P33 (severity B) | flagged |
-| SNS-03 | Ripple as AM and FM on the VCO, PA, gain blocks, LNAs and mixer | sensitivity times ripple | calculation | P42 (severity C), SN2 (severity C), SN3 (severity C) | flagged |
-| SNS-04 | PA keying step on 5V6, 5 V and in the IF band | compact SPICE transient | simulation | P35 (severity C) | flagged |
-| SNS-05 | Buck tone level at the converter | SPICE AC | simulation | I8 (severity C) | flagged |
-| SNS-06 | Clock supply ripple as jitter and reference spurs; digital load noise on 3V3D | sensitivity times ripple | calculation | P5 (severity C), SN5 (severity C) | flagged |
-| SNS-07 | Receive floor set by phase noise on the TX leakage | range correlation on the `clocks` phase noise | calculation | R3 (severity B) | flagged |
-| SNS-08 | Regulator output noise at the VCO, tune line and gain blocks | datasheet noise density | calculation | - | flagged |
+| Id | Evaluation | How | Method | Findings | Status | Audit |
+|---|---|---|---|---|---|---|
+| SNS-01 | Buck ripple through each regulator to every sensitive pin | SPICE AC, rejection curves | simulation | P34 (severity C), SN1 (severity C), SN4 (severity C) | flagged | finding |
+| SNS-02 | 12 V tones on the 10 V tune line as a VCO spur | transfer chain | calculation | P33 (severity B) | flagged | finding |
+| SNS-03 | Ripple as AM and FM on the VCO, PA, gain blocks, LNAs and mixer | sensitivity times ripple | calculation | P42 (severity C), SN2 (severity C), SN3 (severity C) | flagged | finding |
+| SNS-04 | PA keying step on 5V6, 5 V and in the IF band | compact SPICE transient | simulation | P35 (severity C) | flagged | finding |
+| SNS-05 | Buck tone level at the converter | SPICE AC | simulation | I8 (severity C) | flagged | finding |
+| SNS-06 | Clock supply ripple as jitter and reference spurs; digital load noise on 3V3D | sensitivity times ripple | calculation | P5 (severity C), SN5 (severity C) | flagged | finding |
+| SNS-07 | Receive floor set by phase noise on the TX leakage | range correlation on the `clocks` phase noise | calculation | R3 (severity B) | flagged | finding |
+| SNS-08 | Regulator output noise at the VCO, tune line and gain blocks | datasheet noise density | calculation | - | flagged | finding |
 
 ## sequencing (brd-03)
 

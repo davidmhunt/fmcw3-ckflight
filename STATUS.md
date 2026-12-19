@@ -27,7 +27,7 @@ Finished, superseded, and shelved goals live in [`docs/history/README.md`](docs/
 
 | Register | Snapshot | Details |
 |---|---|---|
-| Domains (`analysis/index.yaml`) | 12 domains (8 breadth, 4 empty); 693 survey rows (357 flagged); 7/11 audited | [`analysis/INDEX.md`](analysis/INDEX.md) |
+| Domains (`analysis/index.yaml`) | 12 domains (8 breadth, 4 empty); 693 survey rows (357 flagged); 8/11 audited | [`analysis/INDEX.md`](analysis/INDEX.md) |
 | Evaluations (`spec/evaluations.yaml`) | 86 planned evaluations: 8 done, 59 flagged, 0 not evaluated, 19 planned | [`docs/evaluations.md`](docs/evaluations.md) |
 | Findings (`spec/findings.yaml`) | 117 findings (63 open, 34 confirmed, 16 corrected, 4 closed) — severity A: 4, B: 57, C: 56 — 113 non-closed without Step 5 disposition | [`docs/findings.md`](docs/findings.md) |
 <!-- status:end -->
@@ -95,6 +95,13 @@ No layout work (`Update PCB`, `par-18`) runs before Step 6's first change pass. 
      - **Placeholders used (yours to set):** target cross-section 1 m², detection SNR 13 dB, antenna gain 18 dBi (the working values of I10's text; `spec/targets.yaml` has none).
      - **Stand-ins:** mixer IF output resistance (unpublished, swept 120 ohm to open), U45 GBW at 3 V read from a curve, U45 noise current typical only, distortion and crosstalk curves at other supplies/gains, which 16 of the 32 FIR accumulator bits are output (A-OUTPUT-BITS), LTC2292 sampling switch from p16 Fig 2 (typical, swept), the Fig 56 roll-off assumption carried from rf_chain.
      - **Found after brd-04 closed (yours to decide):** the rf_chain receive cascade uses the mixer's SSB noise figure in a plain Friis cascade; with a real-IF homodyne the LNA's noise at the image sideband also converts, so the front-end NF (2.01 dB) is likely about 3 dB optimistic (about +1.4 dB on the ideal-decimator board NF, under 0.2 dB as built). brd-05 states it as a caveat; fixing rf_chain means reopening brd-04.
+   - **Wave 4, brd-06 supply_noise** (every limit here is a reference floor resting on the 40 dB isolation and NF placeholders; REQ-11 and its `spec/limits.yaml` entries are still open):
+     - **P33 B:** 12 V buck tones through U21 and U7 put a VCO sideband of -46 dBc typical on the TX; on the leakage it is 6.2 dB over the floor at typical (worst is a stacked bound past the IF table end, an overestimate).
+     - **R3 B:** phase noise on the leakage is 0.7 dB under the floor typical, 33 dB over worst; the floor needs 39 dB isolation typical, 73 dB worst.
+     - **Severity rule applied (for your review):** a spur over the placeholder floor at typical is B; one over it only at a worst bound resting on assumptions is C. P5 went C to B and back to C by this rule; I8 lowered B to C (tones at the ADC at least 7.4 dB under).
+     - **C:** P5 (FPGA load edge on 3V3D, an assumption, 35 dB over at worst), P34, P35 (PA keying: 5V worst 4.81 V with U22 in dropout; IF line 1.2 dB over at worst), P42 (LNA AM 0.8 dB over at worst), I8, SN1 (rejection curves end below the buck harmonics), SN2 (PLL supply sensitivity unpublished), SN3 (mixer and gain-block sheets do not cover the rails), SN4 (FB4 value BLM18PG181SN1D vs MPN BLM18KG221SN1D), SN5 (bead models used below their 1 MHz range at the FB1/FB6/FB13 resonances).
+     - **P14 (brd-01's finding):** one evidence sentence appended: the 5VF node at the mixer reaches 4.753 V at the worst keying corner, 2.6 mV over the ADL5802 4.75 V minimum (static minimum 4.646 V already out of range). Severity unchanged.
+     - **Stand-ins:** FPGA current edge (A-FPGA), MLCC ESR 50 mohm and 0.5 nH mounting loop, DC-bias curve of one 10 µF part for every class II capacitor, PA/LNA gain proportional to supply (no sheet curve), HMC431 pushing at Vtune 5 V only, TCXO and U6 supply sensitivity estimated (bench reading needed), LD39200 from plots (P36), IF gain held past 3 MHz.
 
 ## History
 
