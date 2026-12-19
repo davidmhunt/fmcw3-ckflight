@@ -27,6 +27,7 @@ inputs:
   - ../_shared/sim/spice/runner.py
   - ../_shared/sim/spice/regulators_ripple.lib
   - ../_shared/parts/lmr51420.py
+  - ../_shared/parts/ld39200.py
   - ../_shared/handover/power.yaml
   - ../_shared/handover/layout.yaml
   - ../_shared/handover/clocks.yaml

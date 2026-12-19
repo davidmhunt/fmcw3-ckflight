@@ -7,6 +7,7 @@ import pathlib
 import shutil
 import sys
 
+import numpy as np
 import pytest
 import yaml
 
@@ -105,7 +106,34 @@ def test_every_deck_has_a_stored_result_and_the_committed_deck_is_the_generated_
     from analysis.supply_noise.sim import ripple_ac as RA
     groups = PN.analyse(NL.read(), IN.rail_nets(), IN.rail_at_pin, 0.0066)["groups"]
     js = PA.jobs(groups)
-    assert len(js) == 21 and all(RA.cached(j["deck"]) is not None for j in js)
+    assert len(js) == 24 and all(RA.cached(j["deck"]) is not None for j in js)
     typ = next(j for j in js if j["name"] == "3V8/typ")
     assert (ROOT / "analysis/supply_noise/sim/ripple_ac.cir").read_text() == typ["deck"] + "\n"
     assert "PSRR_LD39200" in typ["deck"] and ".ac dec" in typ["deck"] and "XFB3" in typ["deck"]
+
+
+def test_one_if_gain_makes_and_refers_a_spur():
+    from analysis.supply_noise.models import paths as PA
+    """N1: a spur at f_spur that folds to f_fold gains (IF gain at f_spur - IF gain at f_fold) of ONE gain table of one channel, never the highest at one end and the lowest at the other. Hand arithmetic from the if_adc
+    hand-over: the worst corner takes the largest such difference over the two channels and the lowest and highest tables."""
+    import yaml
+    g = yaml.safe_load((ROOT / "analysis/_shared/handover/if_adc.yaml").read_text())["quantities"]["if_gain_vs_frequency"]["value"]
+
+    def at(vals, f):
+        return float(np.interp(math.log(f), np.log(g["frequency_hz"]), vals))
+    f_spur, f_fold = 9.92e6, 80e3                                       # a tone past the end of the table (held at 3 MHz) folding to 80 kHz
+    cases = [at(g["channels"][c][k], f_spur) - at(g["channels"][c][k], f_fold) for c in ("RX1", "RX2") for k in ("lowest_db", "highest_db")]
+    dec = yaml.safe_load((ROOT / "analysis/_shared/handover/if_adc.yaml").read_text())["quantities"]["decimator_response"]["value"]["response"]
+    d = float(np.interp(math.log(f_spur), np.log(dec["frequency_hz"]), dec["gain_db"])) - float(np.interp(math.log(f_fold), np.log(dec["frequency_hz"]), dec["gain_db"]))
+    assert PA.gain_shift_db(f_spur, f_fold, "worst") == pytest.approx(max(cases) + d, abs=1e-6)
+    old_double_count = max(at(g["channels"][c]["highest_db"], f_spur) for c in ("RX1", "RX2")) - min(at(g["channels"][c]["lowest_db"], f_fold) for c in ("RX1", "RX2")) + d
+    assert PA.gain_shift_db(f_spur, f_fold, "worst") < old_double_count - 3.0                 # the double count was worth 4 dB here
+
+
+def test_the_worst_corner_is_searched_over_the_damping():
+    from analysis.supply_noise.models import paths as PA
+    """N3: the worst corner is the larger transfer of the damped (ESR 50 mohm) and the low-damping (no ESR) decks at each frequency."""
+    a = {"f_hz": [1e5, 1e6], "mag": {"p": [1.0, 2.0]}}
+    b = {"f_hz": [1e5, 1e6], "mag": {"p": [3.0, 1.0]}}
+    assert PA.zt_at([a, b], "p", 1e5) == pytest.approx(3.0) and PA.zt_at([a, b], "p", 1e6) == pytest.approx(2.0)
+    assert PA.CORNERS["worst_lo"]["esr"] == "lossless" and PA.ESR_LOSSLESS < PA.ESR_WORST and PA.SEARCHED["worst"] == ("worst", "worst_lo")
