@@ -87,6 +87,14 @@ No layout work (`Update PCB`, `par-18`) runs before Step 6's first change pass. 
      - **R5 B, R10 B, R11 B:** splitter arm into the ADF4158 unterminated, its RFIN impedance unpublished; mixer VSET voltage not given by the sheet.
      - **C:** R9, R12, R15, R17, R19 (the Z1 EM is not settled over three meshes: coupling -17.4 dB, envelope -18.6 to -16.8 dB, against -15 dB nominal), R21, R22 (the detector reaches 0.98 V against the 1 V XADC range), R23, R24.
      - **Stand-in models (rows that rest on an assumption, not a vendor model):** A-STAGE1, A-IF (45 mA is the choke rating, an upper bound), A-DELAY, A-TARGET, the 40 dB TX-to-RX isolation placeholder, the PA held at P1dB as an estimate (Psat unpublished), the LO reference plane at the U26 input, the S22 file phase assumed at the PA pins, the Fig 56 IP3 roll-off assumed equal at VSET 2 V, and every stage without a vendor S-parameter file (R24).
+   - **Wave 4, brd-05 if_adc:**
+     - **B:** N3 (IF flatness 3.96 dB typical, 5.76 worst, against ±1 dB), I1 (the as-built FIR is a high-pass: 2 MSPS against 5, alias rejection 0 dB against 17.6 dB).
+     - **I7 B, I9 B (I7 raised from C):** at the 40 dB isolation placeholder U45 clips on every ramp (ramp-start step 3.4 V against 1 V); full scale needs 52 dB typical, 71 dB worst. Kept B because the isolation is a placeholder and nothing is damaged; if you take 40 dB as the expected isolation they read A.
+     - **I12 B:** ADC pins up to 0.29 V over VDD + 0.3 V at the placeholder isolation; clamp current ≤ 11.9 mA against the sheet's 100 mA latch-up figure, no continuous rating on the sheet.
+     - **C:** I3 (NF 35.9 dB as built against 6.4 dB ideal at 100 kHz; floor 2.5 dB under the reference at worst), I6 (ADC track settling 5.2 LSB at 2 MHz), I10 (range 474 m typical, 62 m worst), I11 (RX1-RX2 0.53 dB / 2.1° at 100 kHz, 20.6° at 2 MHz; no IF phase-match requirement exists: yours to state), I14.
+     - **Placeholders used (yours to set):** target cross-section 1 m², detection SNR 13 dB, antenna gain 18 dBi (the working values of I10's text; `spec/targets.yaml` has none).
+     - **Stand-ins:** mixer IF output resistance (unpublished, swept 120 ohm to open), U45 GBW at 3 V read from a curve, U45 noise current typical only, distortion and crosstalk curves at other supplies/gains, which 16 of the 32 FIR accumulator bits are output (A-OUTPUT-BITS), LTC2292 sampling switch from p16 Fig 2 (typical, swept), the Fig 56 roll-off assumption carried from rf_chain.
+     - **Found after brd-04 closed (yours to decide):** the rf_chain receive cascade uses the mixer's SSB noise figure in a plain Friis cascade; with a real-IF homodyne the LNA's noise at the image sideband also converts, so the front-end NF (2.01 dB) is likely about 3 dB optimistic (about +1.4 dB on the ideal-decimator board NF, under 0.2 dB as built). brd-05 states it as a caveat; fixing rf_chain means reopening brd-04.
 
 ## History
 
