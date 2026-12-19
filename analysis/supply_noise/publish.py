@@ -107,10 +107,18 @@ def tone_spurs(a: dict, rows: dict) -> dict:
     # buck tone on the tune line: VCO spur on the TX and the leakage beat in the receiver (SNS-02)
     ct, cw = a["tune"]["cases"]["typ"]["main"], a["tune"]["cases"]["worst"]["main"]
     t = lambda c: {"f_tone_hz": _r(c["f_hz"], 0), "f_fold_hz": _r(c["f_fold_hz"], 0), "p_decimated_dbm": _r(c["p_ant_dbm"], 2), "tx_dbc": _r(c["sideband_tx_dbc"], 2), "tx_f_hz": _r(c["f_hz"], 0), "n_not_judged": None}  # noqa: E731
-    tl = lambda c: [_tone(e["n"], e["f_hz"], e["f_fold_hz"], e["sideband_tx_dbc"], e["p_ant_dbm"], judged=True, band_ghz=e["band_ghz"], v12_mv=_r(e["v"] * 1e3, 4)) for e in a["tune"]["cases"][c]["main_by_n"]]  # noqa: E731
+    tl = lambda c: [_tone(e["n"], e["f_hz"], e["f_fold_hz"], e["sideband_tx_dbc"], e["p_ant_dbm"], judged=True, band_ghz=e["band_ghz"], v12_mv=_r(e["v"] * 1e3, 4), if_gain_held=bool(e["if_table_exceeded"])) for e in a["tune"]["cases"][c]["main_by_n"]]  # noqa: E731
     out["tune_line_buck"] = _entry(rows, "sns02_leak_spur", t(ct), t(cw), "buck tone through U21, U7 and the tune line as a VCO spur", "12 V ladder (/power/12V) through U21 to the 10 V tune rail (/10V) and U7's output", True,
                                    {"typ": tl("typ"), "worst": tl("worst")})
     out["tune_line_buck"]["worst_is_a_bound"] = "the worst tone is on U7's curve extrapolated falling 20 dB per decade past its end at 961 kHz; the verdict rests on the typical"
+    # the 20 MHz PFD special case (not the board as built; brd-10 step 1 takes the 40 MHz PFD with the 20 MHz case as the special case): the same tones per tone, from the special-case loop transfer
+    cts, cws = a["tune"]["cases"]["typ"]["special"], a["tune"]["cases"]["worst"]["special"]
+    tls = lambda c: [_tone(e["n"], e["f_hz"], e["f_fold_hz"], e["sideband_tx_dbc"], e["p_ant_dbm"], judged=True, band_ghz=e["band_ghz"], v12_mv=_r(e["v"] * 1e3, 4), if_gain_held=bool(e["if_table_exceeded"]))  # noqa: E731
+                     for e in a["tune"]["cases"][c]["special_by_n"]]
+    out["tune_line_buck_20mhz"] = _entry(rows, "sns02_leak_spur_20mhz", t(cts), t(cws), "buck tone through U21, U7 and the tune line as a VCO spur, 20 MHz PFD special case (not the board as built)",
+                                         "12 V ladder (/power/12V) through U21 to the 10 V tune rail (/10V) and U7's output", True, {"typ": tls("typ"), "worst": tls("worst")})
+    out["tune_line_buck_20mhz"]["worst_is_a_bound"] = "the worst tone is on U7's curve extrapolated falling 20 dB per decade past its end at 961 kHz, and holds the if_adc IF gain at its 3 MHz table end for a spur at 10 MHz"
+    out["tune_line_buck"]["worst_if_gain_held"] = "the worst spur (10 MHz, folds to 80 kHz) holds the if_adc IF gain at its 3 MHz table end (validity 1 kHz to 3 MHz): an overestimate, the chain's gain falls there"
     for key, rid, mech, gk in (("vco_pushing", "sns03_vco_fm", "VCO pushing (HMC431)", "U10:20"), ):
         out[key] = _entry(rows, rid, _eff(mod["vco"]["typ"]), _eff(mod["vco"]["worst"]), mech, _rail(a, gk), True, {"typ": _eval_tones(mod["vco"]["typ"]), "worst": _eval_tones(mod["vco"]["worst"])})
     for key, rid, part, mech, gk, tx in (("pa_am", "sns03_pa_am", "U14", "PA gain against VCC", "U14:18,19", True), ("mixer_am", "sns03_mixer_am", "U29", "mixer gain against VCC", "U29:6,13,24", False),
@@ -155,7 +163,8 @@ def receive_floor(a: dict, rows: dict) -> dict:
 
 def valid_spurs() -> str:
     return ("tones of the three bucks (1.1 MHz class, harmonics to 10 MHz), the 12 V chain, the clock supplies and the chirp-rate keying; levels at the antenna port at the placeholder TX-RX isolation (the user's antennas) and the "
-            f"typical vented board noise figure of if_adc (placeholder); IF band 20 kHz to 1 MHz; {_band_text()}; the 20 MHz PFD special case")
+            f"typical vented board noise figure of if_adc (placeholder); IF band 20 kHz to 1 MHz; {_band_text()}; the 20 MHz PFD special case is published per tone as tune_line_buck_20mhz (the other mechanisms are "
+            "evaluated at the 40 MHz PFD as built only); spurs above 3 MHz hold the if_adc IF gain at its table end (tune_line_buck, tune_line_buck_20mhz: an overestimate)")
 
 
 def valid_floor() -> str:
