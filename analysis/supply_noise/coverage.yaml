@@ -1002,3 +1002,95 @@ rows:
     digits: 1
     finding: P35
     out_of_range: "the mixer's IF common-mode behaviour is not on file: the conversion rests on the pull-up mismatch (A-CM)"
+  - id: sns07_leak_noise
+    answers: [SNS-07]
+    what: "Noise density the phase noise adds at the antenna port through the TX leakage: S = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau)), worst over the IF band, 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U1, U10, Y2]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns07_leak_noise.typ}
+      worst: {data: sim/survey.json#rows.sns07_leak_noise.worst}
+      corner: {data: sim/survey.json#rows.sns07_leak_noise.corner}
+    limit: {data: sim/survey.json#rows.sns07_leak_noise.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same beat frequency"}
+    unit: "dBm/Hz"
+    digits: 1
+    finding: R3
+  - id: sns07_leak_noise_20mhz
+    answers: [SNS-07]
+    what: "Noise density the phase noise adds at the antenna port through the TX leakage: S = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau)), worst over the IF band, 20 MHz PFD special case (not the board as built)"
+    kind: part
+    also: {parts: [U1, U10, Y2]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.typ}
+      worst: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.worst}
+      corner: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.corner}
+    limit: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same beat frequency"}
+    unit: "dBm/Hz"
+    digits: 1
+    finding: R3
+  - id: sns08_vco
+    answers: [SNS-08]
+    what: "Regulator noise at the VCO: U20's output noise (LP5907 Figure 5-17) through FB3 and the pin's decoupling, as FM through the pushing figure and the PLL tune-line transfer, worst over the IF band"
+    kind: part
+    also: {parts: [U10, U20]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns08_vco.typ}
+      worst: {data: sim/survey.json#rows.sns08_vco.worst}
+      corner: {data: sim/survey.json#rows.sns08_vco.corner}
+    limit: {data: sim/survey.json#rows.sns08_vco.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency"}
+    unit: "dBm/Hz"
+    digits: 1
+    finding: P42
+    out_of_range: "HMC431 pushing is a typical value at Vtune = 5 V only; the bound takes it proportional to the tuning gain"
+  - id: sns08_tune
+    answers: [SNS-08]
+    what: "Regulator noise on the tune line: U21's output noise (TPS7A4901 Figure 27) through U7's supply rejection and the stage's noise gain, as FM through the PLL tune-line transfer, worst over the IF band"
+    kind: part
+    also: {parts: [U21, U7]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns08_tune.typ}
+      worst: {data: sim/survey.json#rows.sns08_tune.worst}
+      corner: {data: sim/survey.json#rows.sns08_tune.corner}
+    limit: {data: sim/survey.json#rows.sns08_tune.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency"}
+    unit: "dBm/Hz"
+    digits: 1
+    finding: P33
+    out_of_range: "TPS7A4901 Figure 27 ends at 100 kHz: 66 of the 75 grid points of the worst corner lie past it (typical holds the last value, worst the 20 kHz hump); the board runs 10 V out of 12 V, the plot is at 5 V and 1.2 V"
+  - id: sns08_gain_blocks
+    answers: [SNS-08]
+    what: "Regulator noise at the gain blocks U9 and U13: U20's output noise through FB5 and FB7 and the pin's decoupling, as AM through the TRF37A73 gain against VCC, worst over the IF band"
+    kind: part
+    also: {parts: [U9, U13]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns08_gain_blocks.typ}
+      worst: {data: sim/survey.json#rows.sns08_gain_blocks.worst}
+      corner: {data: sim/survey.json#rows.sns08_gain_blocks.corner}
+    limit: {data: sim/survey.json#rows.sns08_gain_blocks.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency"}
+    unit: "dBm/Hz"
+    digits: 1
+  - id: sns08_lnas
+    answers: [SNS-08]
+    what: "Regulator noise at the LNAs U11 and U16: U20's output noise through FB6 and FB8 and L2, L4, as AM through the gain-proportional-to-supply bound (the SKY65404-31 sheet gives no gain against VCC)"
+    kind: part
+    also: {parts: [U11, U16]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns08_lnas.typ}
+      worst: {data: sim/survey.json#rows.sns08_lnas.worst}
+      corner: {data: sim/survey.json#rows.sns08_lnas.corner}
+    limit: {data: sim/survey.json#rows.sns08_lnas.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency"}
+    unit: "dBm/Hz"
+    digits: 1
+    finding: P42
+    out_of_range: "SKY65404-31: no gain against VCC in the sheet; the bound is gain proportional to VCC, and it is the typical too"

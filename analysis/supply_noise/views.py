@@ -102,6 +102,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _modulation(R, a["mod"])
     if "keying" in a:
         _keying(R, a["keying"])
+    if "floors" in a:
+        _floors(R, a["floors"])
     return R.rows, R.meta
 
 
@@ -336,6 +338,37 @@ def _keying(R: Rows, k: dict[str, Any]) -> None:
           note=f"typical: one pull-up 1 % off (0402WGF499JTCE, F = +-1 %) and Rp = half the mixer's 240 ohm differential output impedance ({ct['level']['conv']['ratio'] * 1e3:.2f} mV per V); worst: 2 % and the Rp that makes the divider's slope "
                f"largest, 1 / 4R ({conv['ratio'] * 1e3:.2f} mV per V); no credit is taken for the IF network's high-pass; the converter sees the line through the gain of if_adc, whose reference is the mixer's differential output into 200 ohm (A-IFG)")
 
+# ----------------------------------------------------------------------------------------------------------------------- SNS-07 and SNS-08, step 7
+def _floors(R: Rows, f: dict[str, Any]) -> None:
+    """SNS-07: the receive floor from the phase noise on the TX leakage (the formula of leakage_phase_noise_dbm_hz) against the board's thermal floor. SNS-08: the regulators' own noise."""
+    for case, rid, label in (("main", "sns07_leak_noise", "40 MHz PFD as built"), ("special", "sns07_leak_noise_20mhz", "20 MHz PFD special case (not the board as built)")):
+        t, w = f["leak"][f"{case}/typ"]["top"], f["leak"][f"{case}/worst"]["top"]
+        R.add(rid, "SNS-07", f"Noise density the phase noise adds at the antenna port through the TX leakage: S = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau)), worst over the IF band, {label}", "dBm/Hz",
+              t["s_dbm_hz"], w["s_dbm_hz"],
+              f"typ: {t['band_ghz']:.2f} GHz, f = {t['f_hz'] / 1e3:.0f} kHz, L = {t['l_dbc_hz']:.1f} dBc/Hz, 4 sin^2 term {t['rc_db']:.1f} dB, tau {t['tau_s'] * 1e9:.1f} ns, P_tx {t['p_tx_dbm']:.1f} dBm: margin {t['margin_db']:.1f} dB, "
+              f"isolation at which it equals the floor {t['iso_for_floor_db']:.1f} dB; worst: {w['band_ghz']:.2f} GHz, f = {w['f_hz'] / 1e3:.0f} kHz, L = {w['l_dbc_hz']:.1f} dBc/Hz, term {w['rc_db']:.1f} dB, tau {w['tau_s'] * 1e9:.0f} ns, "
+              f"P_tx {w['p_tx_dbm']:.1f} dBm: isolation needed {w['iso_for_floor_db']:.1f} dB",
+              parts=[], also={"parts": ["U1", "U10", "Y2"]}, limit=w["floor_dbm_hz"], ltype="max", role="reference", kind="thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same beat frequency",
+              finding="R3", method="calculated", digits=1, uses=["clocks", "rf_chain", "if_adc"], placeholder=True,
+              note="formula of spec/limits.yaml leakage_phase_noise_dbm_hz (status open), applied over beat frequencies in the IF band grid of the board noise figure; the isolation is the placeholder of rf_chain (the user's antennas); "
+                   "the worst corner takes the 3 m path, the high TX power and every stable band point of the case; both corners are judged against the typical floor (conservative: the worst-hot floor is higher)")
+    sn = f["supply"]
+    for key, rid, what, parts, finding, ood in (
+            ("vco", "sns08_vco", "Regulator noise at the VCO: U20's output noise (LP5907 Figure 5-17) through FB3 and the pin's decoupling, as FM through the pushing figure and the PLL tune-line transfer, worst over the IF band", ["U10", "U20"], "P42",
+             "HMC431 pushing is a typical value at Vtune = 5 V only; the bound takes it proportional to the tuning gain"),
+            ("tune", "sns08_tune", "Regulator noise on the tune line: U21's output noise (TPS7A4901 Figure 27) through U7's supply rejection and the stage's noise gain, as FM through the PLL tune-line transfer, worst over the IF band", ["U21", "U7"], "P33",
+             f"TPS7A4901 Figure 27 ends at 100 kHz: {sn['worst']['tune']['n_past']} of the {sn['worst']['tune']['n']} grid points of the worst corner lie past it (typical holds the last value, worst the 20 kHz hump); the board runs 10 V out of 12 V, the plot is at 5 V and 1.2 V"),
+            ("gain_blocks", "sns08_gain_blocks", "Regulator noise at the gain blocks U9 and U13: U20's output noise through FB5 and FB7 and the pin's decoupling, as AM through the TRF37A73 gain against VCC, worst over the IF band", ["U9", "U13"], "", ""),
+            ("lnas", "sns08_lnas", "Regulator noise at the LNAs U11 and U16: U20's output noise through FB6 and FB8 and L2, L4, as AM through the gain-proportional-to-supply bound (the SKY65404-31 sheet gives no gain against VCC)", ["U11", "U16"], "P42",
+             "SKY65404-31: no gain against VCC in the sheet; the bound is gain proportional to VCC, and it is the typical too")):
+        t, w = sn["typ"][key]["top"], sn["worst"][key]["top"]
+        extra = f"; v_n at the pin {w['v_pin_v'] * 1e9:.2f} nV/rtHz worst" if "v_pin_v" in w else ""
+        R.add(rid, "SNS-08", what, "dBm/Hz", t["s_dbm_hz"], w["s_dbm_hz"],
+              f"typ: {t['band_ghz']:.2f} GHz, f = {t['f_hz'] / 1e3:.0f} kHz, margin {t['margin_db']:.1f} dB; worst: {w['band_ghz']:.2f} GHz, f = {w['f_hz'] / 1e3:.0f} kHz{extra}", parts=[], also={"parts": parts}, limit=w["floor_dbm_hz"], ltype="max",
+              role="reference", kind="thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency", finding=finding, ood=ood, method="calculated", digits=1,
+              uses=["clocks", "rf_chain", "if_adc"], placeholder=True,
+              note=("noise densities are read from the sheets' plots (+-10 %): LP5907 0.020 uV/rtHz typical and 0.030 bound from 10 kHz to 1 MHz (Figure 5-17 p9), TPS7A4901 the Figure 27 curve (p11); "
+                    "the voltage transfer from the rail to the pin is the stored deck of the pin's path (no regulator output impedance credit: the rail is an ideal source); the leakage is the placeholder isolation"))
 
 # ----------------------------------------------------------------------------------------------------------------------- coverage.yaml
 EXCLUDED: dict = {"parts": "Every part of the subject is the primary subject of a row.", "nets": []}

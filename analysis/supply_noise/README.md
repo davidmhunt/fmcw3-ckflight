@@ -16,6 +16,7 @@ a noise floor (`SNS-01` to `SNS-08`). Built in steps; this file lists what each 
 `models/tune.py` carries the 12 V tones (the three bucks' input pulses through the 12 V ladder, `sim/tune_line.cir`) through U21, U7 and the PLL tune-line transfer to the VCO sideband and the leakage spur (SNS-02);
 `models/sheets.py` holds the sheets' supply sensitivities and regulator noise densities (`sim/digitise_sens.py` reads the gain-against-supply plots into `sim/sens.json`); `models/modulation.py` carries the pin tones as AM and FM, the clock-supply tones as reference spurs and jitter, and the 3V3D load noise (SNS-03, SNS-06; its voltage-transfer decks `noise/3V8/*` are stored with the others);
 `models/keying.py` and `sim/tran.py` (ngspice transient, `sim/tran/<hash>.json`, `sim/pa_keying.cir` the typical single-event deck) carry the PA enable step on 5V6 and 5 V from the published step response to the 5VF ripple and the IF band (SNS-04);
+`models/floors.py` is the receive floor from the phase noise on the TX leakage (the formula of `leakage_phase_noise_dbm_hz`) and the regulators' own noise at the VCO, tune line and gain stages (SNS-07, SNS-08);
 `sim/ripple_ac.py` runs a deck in ngspice and stores `sim/ac/<hash>.json` (the build only reads those; `--plan` lists the decks, `--run` runs those without a result); `views.py` turns model output into coverage rows; `survey.py`
 assembles `sim/survey.json`; `run.py` is the driver `tools/analyze.py` calls.
 

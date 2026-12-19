@@ -57,6 +57,11 @@ def analyses() -> dict[str, Any]:
     if k["missing"]:
         raise RuntimeError("; ".join(k["missing"]))
     out["keying"] = k
+    from analysis.supply_noise.models import floors
+    fl = floors.analyse(out["pins"]["groups"], t["gain"])
+    if fl["missing"]:
+        raise RuntimeError("; ".join(fl["missing"]))
+    out["floors"] = fl
     return out
 
 

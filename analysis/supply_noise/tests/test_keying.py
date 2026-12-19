@@ -110,9 +110,8 @@ def test_model_functions():
     assert KY.cm_to_dm("worst")["ratio"] == pytest.approx(1 / (4 * 49.9) * 0.998) and KY.cm_to_dm("typ")["ratio"] < KY.cm_to_dm("worst")["ratio"]
     g, fc = KY.svr_gain("typ")
     assert 0 < g < 0.01 and fc == pytest.approx(1 / (2 * math.pi * KY.z_pair("U19", "typ")["tau_s"]))
-    t = np.array([0.0, 1.0, 2.0])
-    r = KY.event_settling.__doc__
-    assert "settling" in r and t.size == 3
+    lines = KY.periodic_lines({"t_s": list(np.linspace(0, 1e-3, 4001)), "v": {"n5vf": [0.01 * math.sin(2 * math.pi * 2 * 9090.91 * x) for x in np.linspace(0, 1e-3, 4001)]}}, "typ")
+    assert lines["lines"][1]["v_v"] == pytest.approx(0.01, rel=0.02) and lines["settled"]            # a pure line at twice the repetition rate comes out at its amplitude
 
 
 @pytest.mark.skipif(shutil.which("kicad-cli") is None, reason="needs the netlist (kicad-cli) and the stored transient results")
