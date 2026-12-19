@@ -25,7 +25,7 @@ Steps 2 and 3 add `analysis/_shared/sim/spice/regulators_seq.lib`, `models/power
 
 ## Steps 4 and 5 (SEQ-03, SEQ-04)
 
-- `models/removal.py`, `sim/removal.py`, `sim/removal.cir`, `sim/removal/*.json`: 12 V removal from the running state (22 corners: adapter unplugged or switched off at the wall with 100 to 2200 uF, loads `r`, `ci`, `hd`, `ha`, assumed OUT-to-IN diodes and ADJ clamps `lo` and `hi`).
+- `models/removal.py`, `sim/removal.py`, `sim/removal.cir`, `sim/removal/*.json`: 12 V removal from the running state (44 runs: 22 corners, each with the PA on and with the PA off; 28 sheets-only runs and 16 with assumed paths; adapter unplugged or switched off at the wall with 100 to 2200 uF, loads `r`, `ci`, `hd`, `ha`, assumed OUT-to-IN diodes and ADJ clamps `lo` and `hi`; the counts are `cross_rail.corner_counts()`).
   `sim/tran.py` is the one runner for both decks (thinned waveform, statistics of the full run).
 - `models/cross_rail.py`: the level difference over time of every checked cross-rail net, from the stored runs of SEQ-01 and SEQ-03; every other cross-rail group of the netlist is classified (same rail, single part, USB, RF, detector) and tested.
 
