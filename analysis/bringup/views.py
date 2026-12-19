@@ -163,7 +163,15 @@ def option_text(o: dict[str, Any]) -> str:
     parts.append("Regulators touched: " + (", ".join(o["regulators_touched"]) or "none"))
     parts.append(f"Parts on the nets of the breaks: {len(o['parts_touched'])} ({', '.join(o['parts_touched']) or 'none'})")
     parts.append("Stages allowed: " + "; ".join(o["stages"]))
-    parts.append(f"Powered states created: {len(o['states'])} ({'; '.join(s['id'] + ' ' + s['label'] for s in o['states'])})")
+    def verdict(st: dict[str, Any]) -> str:
+        if "seq_verdict" not in st:
+            return ""
+        k = st["seq_key"]
+        return (f" -> sequencing state {k}: {st['seq_verdict']}" if k else f" -> {st['seq_verdict']} (nearest sequencing state {st['seq_nearest']}, {st['seq_nearest_verdict']}"
+                f"{', differing in rails ' + ', '.join(st['seq_diff']) if st['seq_diff'] else ''}); {st['seq_why']}")
+    parts.append(f"Powered states created: {len(o['states'])} ({'; '.join(s['id'] + ' ' + s['label'] + verdict(s) for s in o['states'])})")
+    if "counts" in o:
+        parts.append("Judged by sequencing (safe_powered_states): " + ", ".join(f"{n} {v}" for v, n in o["counts"].items()))
     if o["forbidden_by_rule"]:
         parts.append("Not allowed: " + "; ".join(f"{f['label']} ({f['combinations']} combinations): {f['reason']}" for f in o["forbidden_by_rule"]))
     parts.append("Not in any hand-over or the netlist: " + "; ".join(o["gaps"]))
@@ -172,16 +180,21 @@ def option_text(o: dict[str, Any]) -> str:
     return ". ".join(parts)
 
 
-def bru02(r: Rows, iso: dict[str, Any], verdicts: dict[str, Any] | None = None) -> None:
+OPTION_FINDING = {"a": "BU5", "b": "BU6", "c": "BU4"}
+
+
+def bru02(r: Rows, iso: dict[str, Any]) -> None:
     for oid in ("a", "b", "c"):
         o = iso["options"][oid]
-        v = (verdicts or {}).get(oid)
-        r.add(f"bru02_option_{oid}", "BRU-02", f"Option ({oid}): {o['plan_text']}", "states", float(len(o["states"])), float(len(o["states"])),
-              f"{len(o['states'])} powered states created; {o['n_breaks']} breaks; stages {', '.join(o['stages'])}", kind="interface", parts=OPTION_MEMBERS[oid],
-              also=OPTION_ALSO[oid], method="datasheet", digits=0, note=option_text(o), info="Information",
-              uses=["power.rail_load_current", "sequencing.safe_powered_states"],
+        c = o["counts"]
+        unsafe, not_safe = float(c["unsafe"]), float(o["n_not_safe"])
+        ct = o["close_together_violations"]
+        r.add(f"bru02_option_{oid}", "BRU-02", f"Option ({oid}): {o['plan_text']}", "states", unsafe, not_safe,
+              f"typ: states created that sequencing judged unsafe; worst: states created that it did not judge safe ({c['not screened']} not screened, {c['unsafe']} unsafe, {c['not judged']} not judged) of {len(o['states'])}",
+              kind="interface", parts=OPTION_MEMBERS[oid], also=OPTION_ALSO[oid], limit=0.0, lkind="no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)",
+              method="datasheet", digits=0, finding=OPTION_FINDING[oid], note=option_text(o), uses=["power.rail_load_current", "sequencing.safe_powered_states"],
               extra={"option": oid, "n_breaks": o["n_breaks"], "regulators_touched": o["regulators_touched"], "parts_touched": o["parts_touched"], "stages": o["stages"],
-                     "states": o["states"], "gaps": o["gaps"], "forbidden_by_rule": o["forbidden_by_rule"]})
+                     "states": o["states"], "counts": c, "gaps": o["gaps"], "forbidden_by_rule": o["forbidden_by_rule"], "close_together_violations": ct})
 
 
 def counts(acc: dict[str, dict[str, Any]], gaps: dict[str, Any], rows: dict[str, dict[str, Any]], excluded: list[dict[str, str]], reach: float) -> dict[str, Any]:

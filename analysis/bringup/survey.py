@@ -31,6 +31,7 @@ from analysis.bringup import inputs as IN  # noqa: E402
 from analysis.bringup import views  # noqa: E402
 from analysis.bringup.models import access as AC  # noqa: E402
 from analysis.bringup.models import isolation as ISO  # noqa: E402
+from analysis.bringup.models import states as ST  # noqa: E402
 
 SURVEY_JSON = HERE / "sim" / "survey.json"
 COVERAGE_YAML = HERE / "coverage.yaml"
@@ -53,6 +54,7 @@ def analyses() -> dict[str, Any]:
     rs = IN.rail_setpoints()
     iso = ISO.analyse(nl, rails={k: v["net"] for k, v in rs.items()}, sources={k: v["source"] for k, v in rs.items()}, regs=IN.regulator_inputs(),
                       rail_loads=IN.rail_loads(), load_items=IN.load_items(), seq=IN.safe_powered_states(), fpga_ref=FPGA_REF)
+    iso = ST.judge_options(iso, IN.safe_powered_states())
     return {"selected": selected, "excluded": excluded, "forbidden": forbidden, "access": access, "gaps": gaps, "reach": reach, "isolation": iso}
 
 

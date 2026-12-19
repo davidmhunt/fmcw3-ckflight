@@ -2864,3 +2864,79 @@ findings:
     - netlist: C308
     - netlist: U21
     - netlist: R306
+  - id: BU4
+    board: 2-RX
+    severity: B
+    what: The 12 V ramp of the as-built board passes through three powered states that sequencing has not screened (D1ARP, D2ARP, D3ARP), so the first power-up of option (c), and of every
+      option once its breaks are closed, is not a judged state
+    evidence: 'brd-12 step 3 (BRU-02; models/states.py, rows bru02_option_a, bru02_option_b, bru02_option_c). sequencing.yaml safe_powered_states marks exactly three of its 33 states built_by_12v_alone:
+      D1ARP (1V0, the analogue, RF and PA rails up, 1V8 and 3V3D held off by the U23 EN net), D2ARP (1V8 up) and D3ARP (every rail up, the settled as-built state); all three are `not screened`,
+      none is `safe`. The unscreened checks are adf_muxout, adc_analog and tune_abs for D1ARP and D2ARP and adc_dig, adc_ovdd, adc_analog and tune_abs for D3ARP: cross-rail checks of sequencing for which the rating of the receiving pin or the series resistance that would bound the current is not on file (SQ5 lists the same kind of open rating). Option (c) (no breaks) reaches exactly these 3 states, option
+      (a) and option (b) reach them when their breaks are closed. 0 of the 3 states are judged safe; the whole rail set of D3ARP (11 rails) is the settled state of the board as built.
+      Severity B, as SQ5 whose unscreened ratings these are: no state of the three is judged unsafe and no damage path is shown, but the worst credible consequence of an unscreened pin
+      drive on the first power-up is damage to the ADC (U8 VDD, OVDD and inputs) or the VCO tune pin (U10), so the procedure carries a bench scope on those rails at the first power-up.'
+    answered_by: brd-12 (BRU-02)
+    options: A bench supply with a low current limit and a scope on 3V3D, ADC_3V0, 10V and the U10 tune pin through the first ramp (the staged procedure of BRU-03); the sequencing questions
+      of SQ5 settle the ratings. Not chosen here.
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/bringup/models/states.py
+      row: bru02_option_c
+    - model: analysis/bringup/models/states.py
+      row: bru02_option_a
+    - model: analysis/bringup/models/states.py
+      row: bru02_option_b
+    - netlist: U23
+    - netlist: U25
+  - id: BU5
+    board: 2-RX
+    severity: B
+    what: 'Option (a) creates a powered state that sequencing has not judged: all regulators running with the FPGA pins of 1V0, 1V8 and 3V3D cut off by the three breaks'
+    evidence: 'brd-12 step 3 (BRU-02; models/states.py, row bru02_option_a). With the three FPGA rail breaks open and 12 V on, every one of the 11 rails is up on the regulator side and
+      the FPGA''s supply pins of 1V0, 1V8 and 3V3D are at 0 V. sequencing judges sets of powered rails, not the pins of one part: the nearest state, D3ARP, has the same 11 rails on and
+      is `not screened`, and it has no part left unpowered inside a powered rail, so this state is `not judged`. What that leaves unscreened: the other 3V3D parts that stay powered (the
+      ADC U8 output supply, the USB bridge U33, the flash U40, the clock buffer U6 behind FB1 and the header J2) drive pins of the unpowered FPGA, and the current into its unpowered I/O
+      pins is not on file. The 3 other states of the option (the ramp D1ARP, D2ARP and D3ARP with the breaks closed together) are `not screened` (BU4). The rule of PLAN.md section 5 holds
+      by construction: the model creates only the all-open and the all-closed states, and the 6 mixed combinations (3 with one break closed, 3 with two) are not created. Severity B: no
+      current into the FPGA pins is shown (so not A by the rule of SQ5), but the worst credible consequence is damage to the FPGA I/O from injection while the breaks are open.'
+    answered_by: brd-12 (BRU-02)
+    options: Place the breaks so that every 3V3D part that drives the FPGA is on the FPGA side, or add the open-breaks state to sequencing's table with the injection currents; the choice
+      of option and the break positions are the user's (PLAN.md section 7).
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/bringup/models/states.py
+      row: bru02_option_a
+    - netlist: U17
+    - netlist: U23
+    - netlist: U25
+  - id: BU6
+    board: 2-RX
+    severity: B
+    what: 'Option (b) creates two powered states that sequencing has not judged: the digital side alone and the RF/PA side alone; a single break at the 12 V node leaves the 3V0 RF rail
+      on the digital side'
+    evidence: 'brd-12 step 3 (BRU-02; models/states.py, row bru02_option_b). One break on the 12 V node splits U19 and U21 (5V6, 5V and 10V) from U17 and U18 and everything fed from 3V8.
+      Digital side only: 8 rails on (12V, 1V0, 3V8, 1V8, 3V3A, 3V3D, 3V0, ADC_3V0); the nearest sequencing state is D3A, judged `unsafe`, which differs by the 3V0 rail, and no sequencing
+      state has this rail set. RF/PA side only: 4 rails on (12V, 5V6, 5V, 10V); the nearest state is D0P, `not screened`, which differs by 10V. Both are `not judged`. The three states
+      with both sides joined are the ramp D1ARP, D2ARP and D3ARP, `not screened` (BU4). The 3V0 rail (U20 from 3V8, the supply of the VCO, the LNAs and the gain blocks) stays on the digital
+      side because it is made from 3V8: isolating it takes a second break on U20''s input, which is not one of the options as written. Severity B: nothing is shown over a limit, but the
+      state next to the digital-side state is `unsafe` in sequencing, so an unscreened difference of one rail is not safe by neighbourhood, and the worst credible consequence of the unscreened
+      pin drives (U29 ENBL driven from the FPGA into the unpowered mixer, SQ5) is damage.'
+    answered_by: brd-12 (BRU-02)
+    options: Ask sequencing to judge the two single-side states (digital side with 3V0 on, RF/PA side with 10V) or choose another option; a second break on U20's input would make the RF
+      side a whole group. The choice is the user's (PLAN.md section 7).
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/bringup/models/states.py
+      row: bru02_option_b
+    - netlist: U19
+    - netlist: U21
+    - netlist: U20

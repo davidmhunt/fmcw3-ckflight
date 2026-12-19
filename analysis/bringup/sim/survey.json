@@ -468,6 +468,13 @@
             "which_side_each_part_sits": "set by the layout pass; the netlist holds one net per rail"
           }
         ],
+        "close_together_violations": [],
+        "counts": {
+          "not judged": 1,
+          "not screened": 3,
+          "safe": 0,
+          "unsafe": 0
+        },
         "forbidden_by_rule": [
           {
             "combinations": 3,
@@ -486,6 +493,7 @@
         ],
         "id": "a",
         "n_breaks": 3,
+        "n_not_safe": 4,
         "parts_touched": [
           "CON1",
           "FB1",
@@ -548,6 +556,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": null,
+            "seq_nearest": "D3ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not judged",
+            "seq_why": "a part of a powered rail is left unpowered by the break: sequencing judges rails, not the pins of one part",
             "stage": "a1 regulators on, FPGA isolated",
             "transient": false
           },
@@ -566,6 +580,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D1ARP",
+            "seq_nearest": "D1ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
             "stage": "a2 breaks closed together",
             "transient": true
           },
@@ -585,6 +605,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D2ARP",
+            "seq_nearest": "D2ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
             "stage": "a2 breaks closed together",
             "transient": true
           },
@@ -605,6 +631,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D3ARP",
+            "seq_nearest": "D3ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs",
             "stage": "a2 breaks closed together",
             "transient": false
           }
@@ -659,6 +691,13 @@
             "which_side_each_part_sits": "set by the layout pass; the netlist holds one 12 V net"
           }
         ],
+        "close_together_violations": [],
+        "counts": {
+          "not judged": 2,
+          "not screened": 3,
+          "safe": 0,
+          "unsafe": 0
+        },
         "digital_regulators": [
           "U17",
           "U18"
@@ -679,6 +718,7 @@
         ],
         "id": "b",
         "n_breaks": 1,
+        "n_not_safe": 5,
         "note": "a single break at the 12 V net splits the regulators fed from it; the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side takes a second break on U20's input",
         "parts_touched": [
           "FB11",
@@ -727,6 +767,14 @@
               "3V8",
               "ADC_3V0"
             ],
+            "seq_diff": [
+              "3V0"
+            ],
+            "seq_key": null,
+            "seq_nearest": "D3A",
+            "seq_nearest_verdict": "unsafe",
+            "seq_verdict": "not judged",
+            "seq_why": "no state of sequencing powers this set of rails",
             "stage": "b1 digital side",
             "transient": false
           },
@@ -740,6 +788,14 @@
               "5V",
               "5V6"
             ],
+            "seq_diff": [
+              "10V"
+            ],
+            "seq_key": null,
+            "seq_nearest": "D0P",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not judged",
+            "seq_why": "no state of sequencing powers this set of rails",
             "stage": "b2 RF/PA side",
             "transient": false
           },
@@ -758,6 +814,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D1ARP",
+            "seq_nearest": "D1ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
             "stage": "b3 both sides",
             "transient": true
           },
@@ -777,6 +839,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D2ARP",
+            "seq_nearest": "D2ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
             "stage": "b3 both sides",
             "transient": true
           },
@@ -797,6 +865,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D3ARP",
+            "seq_nearest": "D3ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs",
             "stage": "b3 both sides",
             "transient": false
           }
@@ -804,12 +878,20 @@
       },
       "c": {
         "breaks": [],
+        "close_together_violations": [],
+        "counts": {
+          "not judged": 0,
+          "not screened": 3,
+          "safe": 0,
+          "unsafe": 0
+        },
         "forbidden_by_rule": [],
         "gaps": [
           "bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part"
         ],
         "id": "c",
         "n_breaks": 0,
+        "n_not_safe": 3,
         "parts_touched": [],
         "plan_text": "no breaks, current-limited bench supply only",
         "regulators_touched": [],
@@ -832,6 +914,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D1ARP",
+            "seq_nearest": "D1ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
             "stage": "c1 whole board on 12 V",
             "transient": true
           },
@@ -851,6 +939,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D2ARP",
+            "seq_nearest": "D2ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
             "stage": "c1 whole board on 12 V",
             "transient": true
           },
@@ -871,6 +965,12 @@
               "5V6",
               "ADC_3V0"
             ],
+            "seq_diff": [],
+            "seq_key": "D3ARP",
+            "seq_nearest": "D3ARP",
+            "seq_nearest_verdict": "not screened",
+            "seq_verdict": "not screened",
+            "seq_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs",
             "stage": "c1 whole board on 12 V",
             "transient": false
           }
@@ -4379,8 +4479,15 @@
       "worst": 1.17
     },
     "bru02_option_a": {
-      "corner": "4 powered states created; 3 breaks; stages a1 regulators on, FPGA isolated, a2 breaks closed together",
-      "finding": "",
+      "close_together_violations": [],
+      "corner": "typ: states created that sequencing judged unsafe; worst: states created that it did not judge safe (3 not screened, 0 unsafe, 1 not judged) of 4",
+      "counts": {
+        "not judged": 1,
+        "not screened": 3,
+        "safe": 0,
+        "unsafe": 0
+      },
+      "finding": "BU5",
       "forbidden_by_rule": [
         {
           "combinations": 3,
@@ -4398,16 +4505,16 @@
         "position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)"
       ],
       "id": "bru02_option_a",
-      "limit": null,
+      "limit": 0.0,
       "limit_hi": null,
-      "limit_kind": "",
-      "limit_role": "",
-      "limit_type": "",
-      "margin": null,
+      "limit_kind": "no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -4.0,
       "method": "datasheet",
       "n_breaks": 3,
-      "needs_depth": false,
-      "note": "Breaks: 3. a-1V0 on /1V0 (regulator U17; sense point R32.1 on Net-(U17-FB); element a 0 ohm resistor; rail 0.397 A typical and 0.634 A maximum (power.yaml rail_load_current), of which the FPGA 0.397 and 0.634 A; 9 FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors on the net; set by the layout pass; the netlist holds one net per rail). a-1V8 on /1V8 (regulator U23; sense point R45.1 on Net-(U23-ADJ); element a 0 ohm resistor; rail 0.150 A typical and 0.324 A maximum (power.yaml rail_load_current), of which the FPGA 0.150 and 0.324 A; 5 FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors on the net; set by the layout pass; the netlist holds one net per rail). a-3V3D on /3V3D (regulator U25; sense point internal to U25 (fixed output, no external divider in the netlist); element a 0 ohm resistor; the existing beads on this net (FB1, FB12, FB14) feed other parts, not the FPGA pins; rail 0.133 A typical and 0.618 A maximum (power.yaml rail_load_current), of which the FPGA 0.009 and 0.020 A; 23 FPGA pins, 0 supervisor sense pins, 24 other pins and 25 capacitors on the net; set by the layout pass; the netlist holds one net per rail). Regulators touched: U17, U23, U25. Parts on the nets of the breaks: 28 (CON1, FB1, FB12, FB14, J2, L5, R10, R110, R111, R112, R117, R118, R14, R32, R45, R69, R72, R73, U17, U23, U25, U30, U32, U33, U40, U50, U51, U8). Stages allowed: a1 regulators on, FPGA isolated; a2 breaks closed together. Powered states created: 4 (a-s1 12 V on, all FPGA rail breaks open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered; a-s2 all breaks closed together (power off first); the ramp passes D1ARP; a-s3 all breaks closed together (power off first); the ramp passes D2ARP; a-s4 all breaks closed together, settled: D3ARP). Not allowed: 1 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time; 2 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)",
+      "needs_depth": true,
+      "note": "Breaks: 3. a-1V0 on /1V0 (regulator U17; sense point R32.1 on Net-(U17-FB); element a 0 ohm resistor; rail 0.397 A typical and 0.634 A maximum (power.yaml rail_load_current), of which the FPGA 0.397 and 0.634 A; 9 FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors on the net; set by the layout pass; the netlist holds one net per rail). a-1V8 on /1V8 (regulator U23; sense point R45.1 on Net-(U23-ADJ); element a 0 ohm resistor; rail 0.150 A typical and 0.324 A maximum (power.yaml rail_load_current), of which the FPGA 0.150 and 0.324 A; 5 FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors on the net; set by the layout pass; the netlist holds one net per rail). a-3V3D on /3V3D (regulator U25; sense point internal to U25 (fixed output, no external divider in the netlist); element a 0 ohm resistor; the existing beads on this net (FB1, FB12, FB14) feed other parts, not the FPGA pins; rail 0.133 A typical and 0.618 A maximum (power.yaml rail_load_current), of which the FPGA 0.009 and 0.020 A; 23 FPGA pins, 0 supervisor sense pins, 24 other pins and 25 capacitors on the net; set by the layout pass; the netlist holds one net per rail). Regulators touched: U17, U23, U25. Parts on the nets of the breaks: 28 (CON1, FB1, FB12, FB14, J2, L5, R10, R110, R111, R112, R117, R118, R14, R32, R45, R69, R72, R73, U17, U23, U25, U30, U32, U33, U40, U50, U51, U8). Stages allowed: a1 regulators on, FPGA isolated; a2 breaks closed together. Powered states created: 4 (a-s1 12 V on, all FPGA rail breaks open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered -> not judged (nearest sequencing state D3ARP, not screened); a part of a powered rail is left unpowered by the break: sequencing judges rails, not the pins of one part; a-s2 all breaks closed together (power off first); the ramp passes D1ARP -> sequencing state D1ARP: not screened; a-s3 all breaks closed together (power off first); the ramp passes D2ARP -> sequencing state D2ARP: not screened; a-s4 all breaks closed together, settled: D3ARP -> sequencing state D3ARP: not screened). Judged by sequencing (safe_powered_states): 0 safe, 0 unsafe, 3 not screened, 1 not judged. Not allowed: 1 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time; 2 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)",
       "option": "a",
       "out_of_range": "",
       "parts_touched": [
@@ -4473,6 +4580,12 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": null,
+          "seq_nearest": "D3ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not judged",
+          "seq_why": "a part of a powered rail is left unpowered by the break: sequencing judges rails, not the pins of one part",
           "stage": "a1 regulators on, FPGA isolated",
           "transient": false
         },
@@ -4491,6 +4604,12 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D1ARP",
+          "seq_nearest": "D1ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
           "stage": "a2 breaks closed together",
           "transient": true
         },
@@ -4510,6 +4629,12 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D2ARP",
+          "seq_nearest": "D2ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
           "stage": "a2 breaks closed together",
           "transient": true
         },
@@ -4530,12 +4655,18 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D3ARP",
+          "seq_nearest": "D3ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs",
           "stage": "a2 breaks closed together",
           "transient": false
         }
       ],
-      "status": "Information",
-      "typ": 4.0,
+      "status": "Gap",
+      "typ": 0.0,
       "unit": "states",
       "uses_handover": [
         "power.rail_load_current",
@@ -4544,24 +4675,31 @@
       "worst": 4.0
     },
     "bru02_option_b": {
-      "corner": "5 powered states created; 1 breaks; stages b1 digital side, b2 RF/PA side, b3 both sides",
-      "finding": "",
+      "close_together_violations": [],
+      "corner": "typ: states created that sequencing judged unsafe; worst: states created that it did not judge safe (3 not screened, 0 unsafe, 2 not judged) of 5",
+      "counts": {
+        "not judged": 2,
+        "not screened": 3,
+        "safe": 0,
+        "unsafe": 0
+      },
+      "finding": "BU6",
       "forbidden_by_rule": [],
       "gaps": [
         "rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7)",
         "position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)"
       ],
       "id": "bru02_option_b",
-      "limit": null,
+      "limit": 0.0,
       "limit_hi": null,
-      "limit_kind": "",
-      "limit_role": "",
-      "limit_type": "",
-      "margin": null,
+      "limit_kind": "no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -5.0,
       "method": "datasheet",
       "n_breaks": 1,
-      "needs_depth": false,
-      "note": "Breaks: 1. b-12V on /power/12V (regulator U19, U21 (RF/PA side)  |  U17, U18 (digital side); sense point not applicable: the break is on the 12 V input net, ahead of every regulator's feedback network; element a 0 ohm resistor or a bead rated for the 12 V input current (power.yaml input_12v); rail 0.673 A typical and 1.232 A maximum (power.yaml rail_load_current), of which the FPGA 0.000 and 0.000 A; 0 FPGA pins, 0 supervisor sense pins, 6 other pins and 6 capacitors on the net; set by the layout pass; the netlist holds one 12 V net). Regulators touched: U17, U18, U19, U21. Parts on the nets of the breaks: 6 (FB11, R25, U17, U18, U19, U21). Stages allowed: b1 digital side; b2 RF/PA side; b3 both sides. Powered states created: 5 (b-s1 digital side only: 12 V on the digital branch, RF/PA branch not supplied; b-s2 RF/PA side only: 12 V on the RF/PA branch, digital branch not supplied; b-s3 both sides joined (break closed); the ramp passes D1ARP; b-s4 both sides joined (break closed); the ramp passes D2ARP; b-s5 both sides joined, settled: D3ARP). Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail). a single break at the 12 V net splits the regulators fed from it; the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side takes a second break on U20's input",
+      "needs_depth": true,
+      "note": "Breaks: 1. b-12V on /power/12V (regulator U19, U21 (RF/PA side)  |  U17, U18 (digital side); sense point not applicable: the break is on the 12 V input net, ahead of every regulator's feedback network; element a 0 ohm resistor or a bead rated for the 12 V input current (power.yaml input_12v); rail 0.673 A typical and 1.232 A maximum (power.yaml rail_load_current), of which the FPGA 0.000 and 0.000 A; 0 FPGA pins, 0 supervisor sense pins, 6 other pins and 6 capacitors on the net; set by the layout pass; the netlist holds one 12 V net). Regulators touched: U17, U18, U19, U21. Parts on the nets of the breaks: 6 (FB11, R25, U17, U18, U19, U21). Stages allowed: b1 digital side; b2 RF/PA side; b3 both sides. Powered states created: 5 (b-s1 digital side only: 12 V on the digital branch, RF/PA branch not supplied -> not judged (nearest sequencing state D3A, unsafe, differing in rails 3V0); no state of sequencing powers this set of rails; b-s2 RF/PA side only: 12 V on the RF/PA branch, digital branch not supplied -> not judged (nearest sequencing state D0P, not screened, differing in rails 10V); no state of sequencing powers this set of rails; b-s3 both sides joined (break closed); the ramp passes D1ARP -> sequencing state D1ARP: not screened; b-s4 both sides joined (break closed); the ramp passes D2ARP -> sequencing state D2ARP: not screened; b-s5 both sides joined, settled: D3ARP -> sequencing state D3ARP: not screened). Judged by sequencing (safe_powered_states): 0 safe, 0 unsafe, 3 not screened, 2 not judged. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail). a single break at the 12 V net splits the regulators fed from it; the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side takes a second break on U20's input",
       "option": "b",
       "out_of_range": "",
       "parts_touched": [
@@ -4600,6 +4738,14 @@
             "3V8",
             "ADC_3V0"
           ],
+          "seq_diff": [
+            "3V0"
+          ],
+          "seq_key": null,
+          "seq_nearest": "D3A",
+          "seq_nearest_verdict": "unsafe",
+          "seq_verdict": "not judged",
+          "seq_why": "no state of sequencing powers this set of rails",
           "stage": "b1 digital side",
           "transient": false
         },
@@ -4613,6 +4759,14 @@
             "5V",
             "5V6"
           ],
+          "seq_diff": [
+            "10V"
+          ],
+          "seq_key": null,
+          "seq_nearest": "D0P",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not judged",
+          "seq_why": "no state of sequencing powers this set of rails",
           "stage": "b2 RF/PA side",
           "transient": false
         },
@@ -4631,6 +4785,12 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D1ARP",
+          "seq_nearest": "D1ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
           "stage": "b3 both sides",
           "transient": true
         },
@@ -4650,6 +4810,12 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D2ARP",
+          "seq_nearest": "D2ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
           "stage": "b3 both sides",
           "transient": true
         },
@@ -4670,12 +4836,18 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D3ARP",
+          "seq_nearest": "D3ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs",
           "stage": "b3 both sides",
           "transient": false
         }
       ],
-      "status": "Information",
-      "typ": 5.0,
+      "status": "Gap",
+      "typ": 0.0,
       "unit": "states",
       "uses_handover": [
         "power.rail_load_current",
@@ -4684,23 +4856,30 @@
       "worst": 5.0
     },
     "bru02_option_c": {
-      "corner": "3 powered states created; 0 breaks; stages c1 whole board on 12 V",
-      "finding": "",
+      "close_together_violations": [],
+      "corner": "typ: states created that sequencing judged unsafe; worst: states created that it did not judge safe (3 not screened, 0 unsafe, 0 not judged) of 3",
+      "counts": {
+        "not judged": 0,
+        "not screened": 3,
+        "safe": 0,
+        "unsafe": 0
+      },
+      "finding": "BU4",
       "forbidden_by_rule": [],
       "gaps": [
         "bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part"
       ],
       "id": "bru02_option_c",
-      "limit": null,
+      "limit": 0.0,
       "limit_hi": null,
-      "limit_kind": "",
-      "limit_role": "",
-      "limit_type": "",
-      "margin": null,
+      "limit_kind": "no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -3.0,
       "method": "datasheet",
       "n_breaks": 0,
-      "needs_depth": false,
-      "note": "Breaks: 0. Regulators touched: none. Parts on the nets of the breaks: 0 (none). Stages allowed: c1 whole board on 12 V. Powered states created: 3 (c-s1 12 V from the bench supply, no breaks; the ramp passes D1ARP; c-s2 12 V from the bench supply, no breaks; the ramp passes D2ARP; c-s3 12 V from the bench supply, settled: D3ARP). Not in any hand-over or the netlist: bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part",
+      "needs_depth": true,
+      "note": "Breaks: 0. Regulators touched: none. Parts on the nets of the breaks: 0 (none). Stages allowed: c1 whole board on 12 V. Powered states created: 3 (c-s1 12 V from the bench supply, no breaks; the ramp passes D1ARP -> sequencing state D1ARP: not screened; c-s2 12 V from the bench supply, no breaks; the ramp passes D2ARP -> sequencing state D2ARP: not screened; c-s3 12 V from the bench supply, settled: D3ARP -> sequencing state D3ARP: not screened). Judged by sequencing (safe_powered_states): 0 safe, 0 unsafe, 3 not screened, 0 not judged. Not in any hand-over or the netlist: bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part",
       "option": "c",
       "out_of_range": "",
       "parts_touched": [],
@@ -4726,6 +4905,12 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D1ARP",
+          "seq_nearest": "D1ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
           "stage": "c1 whole board on 12 V",
           "transient": true
         },
@@ -4745,6 +4930,12 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D2ARP",
+          "seq_nearest": "D2ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
           "stage": "c1 whole board on 12 V",
           "transient": true
         },
@@ -4765,12 +4956,18 @@
             "5V6",
             "ADC_3V0"
           ],
+          "seq_diff": [],
+          "seq_key": "D3ARP",
+          "seq_nearest": "D3ARP",
+          "seq_nearest_verdict": "not screened",
+          "seq_verdict": "not screened",
+          "seq_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs",
           "stage": "c1 whole board on 12 V",
           "transient": false
         }
       ],
-      "status": "Information",
-      "typ": 3.0,
+      "status": "Gap",
+      "typ": 0.0,
       "unit": "states",
       "uses_handover": [
         "power.rail_load_current",

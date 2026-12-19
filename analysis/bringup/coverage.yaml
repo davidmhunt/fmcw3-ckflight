@@ -2034,8 +2034,13 @@ rows:
       data: sim/survey.json#rows.bru02_option_a.worst
     corner:
       data: sim/survey.json#rows.bru02_option_a.corner
+  limit:
+    data: sim/survey.json#rows.bru02_option_a.limit
+    type: max
+    kind: no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)
   unit: states
   digits: 0
+  finding: BU5
   note: 'Breaks: 3. a-1V0 on /1V0 (regulator U17; sense point R32.1 on Net-(U17-FB); element a 0 ohm resistor; rail 0.397 A typical and 0.634
     A maximum (power.yaml rail_load_current), of which the FPGA 0.397 and 0.634 A; 9 FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors
     on the net; set by the layout pass; the netlist holds one net per rail). a-1V8 on /1V8 (regulator U23; sense point R45.1 on Net-(U23-ADJ);
@@ -2047,13 +2052,16 @@ rows:
     set by the layout pass; the netlist holds one net per rail). Regulators touched: U17, U23, U25. Parts on the nets of the breaks: 28 (CON1,
     FB1, FB12, FB14, J2, L5, R10, R110, R111, R112, R117, R118, R14, R32, R45, R69, R72, R73, U17, U23, U25, U30, U32, U33, U40, U50, U51, U8).
     Stages allowed: a1 regulators on, FPGA isolated; a2 breaks closed together. Powered states created: 4 (a-s1 12 V on, all FPGA rail breaks
-    open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered; a-s2 all breaks closed together (power off first);
-    the ramp passes D1ARP; a-s3 all breaks closed together (power off first); the ramp passes D2ARP; a-s4 all breaks closed together, settled:
-    D3ARP). Not allowed: 1 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together
-    with power off, never one at a time; 2 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks
-    are closed together with power off, never one at a time. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor
-    or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and
-    which side each load sits on: layout decision, not in the netlist (one net per rail)'
+    open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered -> not judged (nearest sequencing state D3ARP, not screened);
+    a part of a powered rail is left unpowered by the break: sequencing judges rails, not the pins of one part; a-s2 all breaks closed together
+    (power off first); the ramp passes D1ARP -> sequencing state D1ARP: not screened; a-s3 all breaks closed together (power off first); the ramp
+    passes D2ARP -> sequencing state D2ARP: not screened; a-s4 all breaks closed together, settled: D3ARP -> sequencing state D3ARP: not screened).
+    Judged by sequencing (safe_powered_states): 0 safe, 0 unsafe, 3 not screened, 1 not judged. Not allowed: 1 of 3 FPGA rail breaks closed, the
+    others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time; 2 of 3 FPGA rail
+    breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time.
+    Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a
+    resistance; the user picks the part (PLAN.md section 7); position of each break and which side each load sits on: layout decision, not in
+    the netlist (one net per rail)'
 - id: bru02_option_b
   answers:
   - BRU-02
@@ -2077,20 +2085,28 @@ rows:
       data: sim/survey.json#rows.bru02_option_b.worst
     corner:
       data: sim/survey.json#rows.bru02_option_b.corner
+  limit:
+    data: sim/survey.json#rows.bru02_option_b.limit
+    type: max
+    kind: no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)
   unit: states
   digits: 0
+  finding: BU6
   note: 'Breaks: 1. b-12V on /power/12V (regulator U19, U21 (RF/PA side)  |  U17, U18 (digital side); sense point not applicable: the break is
     on the 12 V input net, ahead of every regulator''s feedback network; element a 0 ohm resistor or a bead rated for the 12 V input current (power.yaml
     input_12v); rail 0.673 A typical and 1.232 A maximum (power.yaml rail_load_current), of which the FPGA 0.000 and 0.000 A; 0 FPGA pins, 0 supervisor
     sense pins, 6 other pins and 6 capacitors on the net; set by the layout pass; the netlist holds one 12 V net). Regulators touched: U17, U18,
     U19, U21. Parts on the nets of the breaks: 6 (FB11, R25, U17, U18, U19, U21). Stages allowed: b1 digital side; b2 RF/PA side; b3 both sides.
-    Powered states created: 5 (b-s1 digital side only: 12 V on the digital branch, RF/PA branch not supplied; b-s2 RF/PA side only: 12 V on the
-    RF/PA branch, digital branch not supplied; b-s3 both sides joined (break closed); the ramp passes D1ARP; b-s4 both sides joined (break closed);
-    the ramp passes D2ARP; b-s5 both sides joined, settled: D3ARP). Not in any hand-over or the netlist: rating of the break element (a 0 ohm
-    resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each
-    break and which side each load sits on: layout decision, not in the netlist (one net per rail). a single break at the 12 V net splits the
-    regulators fed from it; the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side
-    takes a second break on U20''s input'
+    Powered states created: 5 (b-s1 digital side only: 12 V on the digital branch, RF/PA branch not supplied -> not judged (nearest sequencing
+    state D3A, unsafe, differing in rails 3V0); no state of sequencing powers this set of rails; b-s2 RF/PA side only: 12 V on the RF/PA branch,
+    digital branch not supplied -> not judged (nearest sequencing state D0P, not screened, differing in rails 10V); no state of sequencing powers
+    this set of rails; b-s3 both sides joined (break closed); the ramp passes D1ARP -> sequencing state D1ARP: not screened; b-s4 both sides joined
+    (break closed); the ramp passes D2ARP -> sequencing state D2ARP: not screened; b-s5 both sides joined, settled: D3ARP -> sequencing state
+    D3ARP: not screened). Judged by sequencing (safe_powered_states): 0 safe, 0 unsafe, 3 not screened, 2 not judged. Not in any hand-over or
+    the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks
+    the part (PLAN.md section 7); position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail).
+    a single break at the 12 V net splits the regulators fed from it; the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the
+    digital side; putting it on the RF/PA side takes a second break on U20''s input'
 - id: bru02_option_c
   answers:
   - BRU-02
@@ -2110,9 +2126,15 @@ rows:
       data: sim/survey.json#rows.bru02_option_c.worst
     corner:
       data: sim/survey.json#rows.bru02_option_c.corner
+  limit:
+    data: sim/survey.json#rows.bru02_option_c.limit
+    type: max
+    kind: no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)
   unit: states
   digits: 0
+  finding: BU4
   note: 'Breaks: 0. Regulators touched: none. Parts on the nets of the breaks: 0 (none). Stages allowed: c1 whole board on 12 V. Powered states
-    created: 3 (c-s1 12 V from the bench supply, no breaks; the ramp passes D1ARP; c-s2 12 V from the bench supply, no breaks; the ramp passes
-    D2ARP; c-s3 12 V from the bench supply, settled: D3ARP). Not in any hand-over or the netlist: bench supply current limit per stage: set in
-    BRU-03 from power.yaml; this option adds no part'
+    created: 3 (c-s1 12 V from the bench supply, no breaks; the ramp passes D1ARP -> sequencing state D1ARP: not screened; c-s2 12 V from the
+    bench supply, no breaks; the ramp passes D2ARP -> sequencing state D2ARP: not screened; c-s3 12 V from the bench supply, settled: D3ARP ->
+    sequencing state D3ARP: not screened). Judged by sequencing (safe_powered_states): 0 safe, 0 unsafe, 3 not screened, 0 not judged. Not in
+    any hand-over or the netlist: bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part'
