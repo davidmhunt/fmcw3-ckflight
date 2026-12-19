@@ -11,7 +11,7 @@ and renders through `tools/cardkit/`.
 | `sequencing` | empty | `brd-03` | — | `sequencing.yaml` (not yet published) |
 | `rf_chain` | breadth | `brd-04` | 52 (39 flagged) | `rf_chain.yaml` (placeholder) |
 | `if_adc` | breadth | `brd-05` | 101 (35 flagged) | `if_adc.yaml` (placeholder) |
-| `supply_noise` | empty | `brd-06` | — | `supply_noise.yaml` (not yet published) |
+| `supply_noise` | breadth | `brd-06` | 76 (41 flagged) | `supply_noise.yaml` (placeholder) |
 | `layout` | breadth | `brd-07` | 71 (22 flagged) | `layout.yaml` |
 | `clocks` | breadth | `brd-08` | 63 (22 flagged) | `clocks.yaml` (placeholder) |
 | `digital_io` | breadth | `brd-09` | 43 (15 flagged) | `digital_io.yaml` |

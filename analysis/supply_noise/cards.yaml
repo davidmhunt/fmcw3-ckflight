@@ -1,0 +1,655 @@
+# Supply-noise cards (brd-06): SNS-01 to SNS-08. Rendered exclusively through tools/cardkit/ (PLAN.md Rule 10).
+# Numbers come from sim/survey.json through templates; the figures come from diagrams.py (build/fig, gitignored).
+analysis: analysis/supply_noise
+title: '2-RX Supply Noise: Buck Tones, the PA Keying Step and Regulator Noise at Every Sensitive Pin'
+subtitle: 'Prepared by: David Hunt'
+slice_only: false
+board: kicad
+names:
+- U1
+- U6
+- U7
+- U8
+- U9
+- U10
+- U11
+- U13
+- U14
+- U16
+- U17
+- U18
+- U19
+- U20
+- U21
+- U22
+- U23
+- U24
+- U25
+- U29
+- U39
+- U45
+- Y2
+- FB1
+- FB2
+- FB3
+- FB4
+- FB5
+- FB6
+- FB7
+- FB8
+- FB11
+- FB12
+- FB13
+- FB14
+- L2
+- L4
+- C93
+- C100
+- C98
+- C21
+- C26
+- C28
+- C49
+- C58
+- R5
+- R6
+- R302
+- 3V0
+- 3V3A
+- 3V3D
+- 3V8
+- 5V
+- 5V6
+- 5VF
+- 1V8
+- 10V
+- 12V
+- ADC 3V0
+- VDD
+- OVDD
+- VCC
+- VPOS
+- VP
+- AVDD
+- DVDD
+- SDVDD
+- V+
+- LD39200
+- LP5907
+- TPS7A4901
+- TLV172
+- LT6232
+- LTC2292
+- TRF37A73
+- ADL5802
+- QPA9501
+- HMC431
+- SKY65404-31
+- PL133-37
+- ADF4158
+- TCXO
+- REQ-11
+- SNS-01
+- SNS-02
+- SNS-03
+- SNS-04
+- SNS-05
+- SNS-06
+- SNS-07
+- SNS-08
+- P33
+- P34
+- P35
+- P36
+- P42
+- P5
+- I8
+- R3
+- T3
+- SN1
+- SN2
+- SN3
+- P14
+- P17
+- R13
+- A-ESR
+- A-MOUNT
+- A-CM
+- A-FPGA
+- A-EDGE
+- A-NG
+- A-IFG
+- A-SRC
+- A-BIAS-BEAD
+- BLM18PG181SN1D
+- BLM18KG221SN1D
+- MPZ2012S101AT000
+literal:
+- 40 MHz
+- 20 MHz
+- 10 V
+- 12 V
+- 1 MHz
+summary: 'Breadth screen of the supply tree of the 2-RX board: the buck ripple through each regulator to every sensitive pin (SNS-01), the 12 V tones on the tune line (SNS-02), the ripple as AM and FM (SNS-03), the PA keying step (SNS-04), the tone at the converter (SNS-05), clock supply ripple and digital load noise (SNS-06), phase noise on the TX leakage (SNS-07) and the regulators'' own noise (SNS-08). Of {data: sim/survey.json#summary.total_rows} coverage rows, {data: sim/survey.json#summary.flagged_rows} are flagged. The antenna isolation and the board floor are placeholders and say so.'
+context:
+  in_scope: The supply tree from the 12 V input and the bucks to every sensitive supply pin and the tune line, and what each tone or noise becomes as a spur or a floor.
+  out_of_scope: The loop stability and step response of the bucks and regulators (power), the spur table (spurs), the power-up sequence (sequencing); a change of any filter, bead, layout or regulator (findings only).
+  conditions:
+  - Typical, a worst corner (capacitor tolerance, DC bias, ESR, switching frequency, curve extrapolation) and the sheet limits are kept apart.
+  - The antenna isolation, the board floor and the FPGA current edge are placeholders or assumptions and the rows that rest on them say so.
+  - TI parts are modelled from their datasheets; no TI PSpice model is used.
+  system_figure: build/fig/sn00_tree.png
+  system_caption: Supply tree of the 2-RX board with the largest typical tone at each pin group and, in brackets, at the worst corner.
+short_labels:
+  sns01_c_u10: C at VCO U10
+  sns01_c_u1_avdd: C at PLL AVDD
+  sns01_c_u1_vp: C at PLL VP
+  sns01_c_u7: C at tune amp U7
+  sns01_c_u14_vcc2: C at PA VCC2
+  sns01_c_u14_vcc1: C at PA VCC1
+  sns01_c_u9: C at gain U9
+  sns01_c_u13: C at gain U13
+  sns01_c_u11: C at LNA U11
+  sns01_c_u16: C at LNA U16
+  sns01_c_u29: C at mixer U29
+  sns01_c_u45: C at U45
+  sns01_c_u8_vdd: C at converter VDD
+  sns01_c_u8_ovdd: C at converter OVDD
+  sns01_c_y2: C at TCXO Y2
+  sns01_c_u6: C at buffer U6
+  sns01_psrr_u21: U21 rejection
+  sns01_psrr_u20: U20 rejection
+  sns01_psrr_u22: U22 rejection
+  sns01_psrr_u7: U7 rejection
+  sns01_psrr_u45: U45 rejection
+  sns01_zout_u21: U21 output Z
+  sns01_zout_u20: U20 output Z
+  sns01_zout_u39: U39 output Z
+  sns01_zout_u22: U22 output Z
+  sns01_zout_u23: U23 output Z
+  sns01_zout_u24: U24 output Z
+  sns01_zout_u25: U25 output Z
+  sns01_bead_blm18pg181sn1d: Bead PG181
+  sns01_bead_blm18kg221sn1d: Bead KG221 (FB4)
+  sns01_bead_mpz2012s101at000: Bead MPZ (FB11)
+  sns01_v_u10: Tone at VCO
+  sns01_v_u1_avdd: Tone at PLL AVDD
+  sns01_v_u1_vp: Tone at PLL VP
+  sns01_v_u14_vcc2: Tone at PA VCC2
+  sns01_v_u14_vcc1: Tone at PA VCC1
+  sns01_v_u9: Tone at gain U9
+  sns01_v_u13: Tone at gain U13
+  sns01_v_u11: Tone at LNA U11
+  sns01_v_u16: Tone at LNA U16
+  sns01_v_u29: Tone at mixer
+  sns01_v_u45: Tone at U45
+  sns01_v_u8_vdd: Tone at conv. VDD
+  sns01_v_u8_ovdd: Tone at conv. OVDD
+  sns01_v_y2: Tone at Y2
+  sns01_v_u6: Tone at U6
+  sns05_u45: Tone at U45, antenna
+  sns05_u8_vdd: Tone at VDD, antenna
+  sns05_u8_ovdd: Tone at OVDD, antenna
+  sns01_v_u7: Tone at U7 10 V pin
+  sns02_v12_u21: 12 V tone at U21
+  sns02_v12_l_sweep: Spread over L
+  sns02_v_tune: Tone on tune line
+  sns02_tx_sideband: TX sideband
+  sns02_leak_spur: Leakage spur, 40 MHz
+  sns02_leak_spur_20mhz: Leakage spur, 20 MHz
+  sns03_vco_fm: VCO FM
+  sns03_pa_am: PA AM
+  sns03_mixer_am: Mixer AM
+  sns03_gain_am: Gain blocks AM
+  sns03_lna_am: LNAs AM
+  sns03_u1_not_evaluated: PLL supply (not evaluated)
+  sns06_y2_ref: Y2 reference spur
+  sns06_u6_ref: U6 reference spur
+  sns06_u6_adc: U6 clock jitter
+  sns06_load_y2: 3V3D load at Y2
+  sns06_load_u6: 3V3D load at U6
+  sns04_v5: 5V minimum
+  sns04_v56: 5V6 minimum
+  sns04_if: Keying line, IF band
+  sns07_leak_noise: Phase noise, 40 MHz
+  sns07_leak_noise_20mhz: Phase noise, 20 MHz
+  sns08_vco: Noise at VCO
+  sns08_tune: Noise on tune line
+  sns08_gain_blocks: Noise at gain blocks
+  sns08_lnas: Noise at LNAs
+groups:
+- name: 'SNS-01: Decoupling (1)'
+  rows: &id001
+  - sns01_c_u10
+  - sns01_c_u1_avdd
+  - sns01_c_u1_vp
+  - sns01_c_u7
+  - sns01_c_u14_vcc2
+- name: 'SNS-01: Decoupling (2)'
+  rows: &id002
+  - sns01_c_u14_vcc1
+  - sns01_c_u9
+  - sns01_c_u13
+  - sns01_c_u11
+  - sns01_c_u16
+- name: 'SNS-01: Decoupling (3)'
+  rows: &id003
+  - sns01_c_u29
+  - sns01_c_u45
+  - sns01_c_u8_vdd
+  - sns01_c_u8_ovdd
+- name: 'SNS-01: Beads'
+  rows: &id004
+  - sns01_c_y2
+  - sns01_c_u6
+  - sns01_bead_blm18pg181sn1d
+  - sns01_bead_blm18kg221sn1d
+  - sns01_bead_mpz2012s101at000
+- name: 'SNS-01: Regulators'
+  rows: &id005
+  - sns01_psrr_u21
+  - sns01_psrr_u20
+  - sns01_psrr_u22
+  - sns01_psrr_u7
+  - sns01_psrr_u45
+  - sns01_zout_u21
+  - sns01_zout_u20
+- name: 'SNS-01: Output impedance'
+  rows: &id006
+  - sns01_zout_u39
+  - sns01_zout_u22
+  - sns01_zout_u23
+  - sns01_zout_u24
+  - sns01_zout_u25
+- name: 'SNS-01: Tones (1)'
+  rows: &id007
+  - sns01_v_u10
+  - sns01_v_u1_avdd
+  - sns01_v_u1_vp
+  - sns01_v_u14_vcc2
+  - sns01_v_u14_vcc1
+  - sns01_v_u9
+  - sns01_v_u13
+- name: 'SNS-01: Tones (2)'
+  rows: &id008
+  - sns01_v_u11
+  - sns01_v_u16
+  - sns01_v_u29
+  - sns01_v_u45
+  - sns01_v_u8_vdd
+  - sns01_v_u8_ovdd
+  - sns01_v_y2
+- name: 'SNS-01: Tones (3)'
+  rows: &id009
+  - sns01_v_u6
+  - sns01_v_u7
+- name: 'SNS-02: Tune line'
+  rows: &id010
+  - sns02_v12_u21
+  - sns02_v12_l_sweep
+  - sns02_v_tune
+  - sns02_tx_sideband
+  - sns02_leak_spur
+  - sns02_leak_spur_20mhz
+- name: 'SNS-03: AM and FM'
+  rows: &id011
+  - sns03_vco_fm
+  - sns03_pa_am
+  - sns03_mixer_am
+  - sns03_gain_am
+  - sns03_lna_am
+  - sns03_u1_not_evaluated
+- name: 'SNS-04: PA keying'
+  rows: &id012
+  - sns04_v5
+  - sns04_v56
+  - sns04_if
+- name: 'SNS-05: Converter'
+  rows: &id013
+  - sns05_u45
+  - sns05_u8_vdd
+  - sns05_u8_ovdd
+- name: 'SNS-06: Clock supply'
+  rows: &id014
+  - sns06_y2_ref
+  - sns06_u6_ref
+  - sns06_u6_adc
+  - sns06_load_y2
+  - sns06_load_u6
+- name: 'SNS-07: Phase noise'
+  rows: &id015
+  - sns07_leak_noise
+  - sns07_leak_noise_20mhz
+- name: 'SNS-08: Regulator noise'
+  rows: &id016
+  - sns08_vco
+  - sns08_tune
+  - sns08_gain_blocks
+  - sns08_lnas
+cards:
+- id: sns01_caps1
+  kind: survey
+  short: 'SNS-01: Decoupling (1)'
+  title: 'SNS-01: Decoupling Capacitance at the VCO, PLL, Tune Amplifier and PA Pins'
+  question: How much capacitance does each sensitive supply pin group really have on its own net, once the DC bias of its rail, the tolerance and the temperature are applied?
+  model: 'models/caps.py and models/pins.py: the netlist walked from each sensitive pin to its capacitors and series beads; each ceramic derated for DC bias, tolerance and 70 C from its sheet.'
+  rows: *id001
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_vco_pll.png
+  visual2:
+    type: image
+    file: build/fig/sn01_tones.png
+  visual_note: 'Schematic: the VCO U10 and the PLL U1 supply pins with their beads and capacitors, boxed in red. Chart: the largest buck tone at each pin group (typical and worst corner).'
+  equations:
+  - C_{\mathrm{eff}} = C_{0}(1-\mathrm{tol})(1-d)
+  changes: The inventory the ripple rows rest on. The derated capacitance is well under the marked value at the 5V and 10V rails (the ceramics lose most of it to DC bias), and the PLL charge-pump supply and the PA stage 1 pin have almost no capacitance of their own.
+  next_step: 'SNS-01 continues on the next cards: the capacitors of the other pins, the regulators'' rejection and the tone at each pin.'
+- id: sns01_caps2
+  kind: survey
+  short: 'SNS-01: Decoupling (2)'
+  title: 'SNS-01: Decoupling Capacitance at the Gain Blocks, LNAs, Mixer, U45 and the Converter'
+  question: How much capacitance does each of the remaining sensitive pin groups have on its own net?
+  model: models/caps.py and models/pins.py, as on the previous card.
+  rows: *id002
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_lna.png
+  visual2:
+    type: image
+    file: build/fig/sch_sn_gain.png
+  visual_note: 'Schematic: LNA U11 with its bead FB6, choke L2 and capacitor C49 (left) and the gain block supply (right), boxed in red.'
+  equations:
+  - C_{\mathrm{eff}} = C_{0}(1-\mathrm{tol})(1-d)
+  changes: The gain blocks have only a small capacitance behind FB5 and FB7, the LNAs a little more behind their chokes, and the converter's OVDD pins the most; the worst case is the minimum column.
+  next_step: No finding rests on the inventory alone; the tone at each pin is on the later cards.
+- id: sns01_caps2b
+  kind: survey
+  short: 'SNS-01: Decoupling (3)'
+  title: 'SNS-01: Decoupling Capacitance at U45, the Converter and the Mixer'
+  question: How much capacitance do the remaining sensitive pin groups have on their own nets?
+  model: models/caps.py and models/pins.py, as on the previous cards.
+  rows: *id003
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_conv.png
+  visual_note: 'Schematic: converter U8, boxed in red.'
+  equations:
+  - C_{\mathrm{eff}} = C_{0}(1-\mathrm{tol})(1-d)
+  changes: The converter's OVDD pins have the most capacitance and the mixer and U45 pins a little less; the worst case is the minimum column.
+  next_step: No finding rests on the inventory alone.
+- id: sns01_caps3
+  kind: survey
+  short: 'SNS-01: Beads'
+  title: 'SNS-01: Decoupling at the Clock Pins and the Beads'' Impedance'
+  question: What capacitance do the TCXO Y2 and the clock buffer U6 have behind FB1, and what impedance do the three bead types give at the switching tone?
+  model: 'models/caps.py; models/regulators.py: the vendor SPICE files of the beads (valid 1 MHz to 3 GHz at 0 A and 25 C), read at the switching tone.'
+  rows: *id004
+  literal:
+  - 3 GHz
+  - 0 A
+  - 25 C
+  visual:
+    type: image
+    file: build/fig/sch_sn_clk.png
+  visual_note: 'Schematic: Y2, U6 and the bead FB1 on 3V3D, boxed in red.'
+  equations:
+  - Z_{\mathrm{FB}}(f) = | Z_{\mathrm{vendor}}(f)|
+  changes: FB4's value and part number disagree (BLM18PG181SN1D and BLM18KG221SN1D); both are screened and the row carries T3. The bias loss of a bead under its DC current is not applied (A-BIAS-BEAD), so the impedance is at its highest.
+  next_step: T3 stays with the thermal domain; the netlist value or part number of FB4 is for the user to settle.
+- id: sns01_regs
+  kind: survey
+  short: 'SNS-01: Regulators'
+  title: 'SNS-01: Supply Rejection and Output Impedance of the Regulators'
+  question: How much of a buck's switching tone does each regulator reject at the tone and at its harmonics, and where does the datasheet curve end?
+  model: 'models/regulators.py with sim/curves.json (curves read from the datasheet PDFs) and the shared library regulators_ripple.lib: each curve held flat past its last point (typical) or falling on the bound slope (worst).'
+  rows: *id005
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_regs.png
+  visual_note: 'Schematic: U21, U20 and U22 with their output capacitors, boxed in red.'
+  equations:
+  - \mathrm{PSRR}(f) = 20\log_{10}\frac{V_{\mathrm{in}}}{V_{\mathrm{out}}}
+  - \mathrm{PSRR}_{\mathrm{typ}}(f > f_{\mathrm{last}}) = \mathrm{PSRR}(f_{\mathrm{last}})
+  changes: The curves of U21, U20, U22 and U7 all end below the highest tone (SN1); the typical corner holds the last point and the worst corner is a bound, not a sheet figure. The U22 curve ends near 1 MHz, right at the buck tone.
+  next_step: SN1 (the curves) and P36 (the ST model for the LD39200) are open; ask the vendors for the curves beyond the last point.
+  row_next_steps:
+    sns01_psrr_u21: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
+    sns01_psrr_u20: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
+    sns01_psrr_u22: 'P36: ask ST for the LD39200 model or bench a load step on U22 to U25.'
+    sns01_psrr_u7: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
+    sns01_psrr_u45: 'P34: ask Analog Devices for the converter''s supply rejection; bench the ripple at the 3V0 ADC pin and U45''s supply.'
+- id: sns01_zout
+  kind: survey
+  short: 'SNS-01: Output impedance'
+  title: 'SNS-01: Output Impedance of the Regulators from their Step Response'
+  question: What output impedance does each regulator present to a load step, as a bound for the pin tones?
+  model: 'models/regulators.py: RPK parallel L from the power hand-over''s step response (no sheet plots an output impedance).'
+  rows: *id006
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_regs.png
+  visual_note: 'Schematic: the regulators and their output capacitors, boxed in red.'
+  equations:
+  - R_{\mathrm{pk}} = \frac{\Delta V_{\mathrm{peak}}}{\Delta I_{\mathrm{step}}},\qquad f_{c} = \frac{1}{2\pi\tau}
+  changes: The output impedance bounds are information for the later cards; U22 to U25 (LD39200) are unresolved because ST's model is not on file (P36).
+  next_step: No separate action; P36 is the open item.
+- id: sns01_v1
+  kind: survey
+  short: 'SNS-01: Tones (1)'
+  title: 'SNS-01: Largest Buck Tone at the VCO, PLL, PA, Gain Block Pins'
+  question: What is the largest buck switching tone at each sensitive pin, through the regulator, bead and capacitors, typical and at the worst corner?
+  model: 'models/paths.py and sim/ripple_ac.cir: ngspice AC decks per source rail and corner (rejection curve of the regulator, bead models, derated capacitors with ESR and ESL), tone amplitudes from the buck operating points of the power hand-over.'
+  rows: *id007
+  literal:
+  - 1.25 MHz
+  visual:
+    type: image
+    file: build/fig/sn01_tones.png
+  visual_note: 'Chart: the largest tone at each pin group, typical and worst corner, on a log scale.'
+  equations:
+  - V_{\mathrm{pin}}(f_n) = V_{\mathrm{sw}}(f_n)\,H(f_n),\quad f_n = n f_{\mathrm{sw}},\ n = 1\ldots 8
+  changes: Every tone is small (microvolts at the pins); the rows on the LD39200 rails (5V, 3V3A, 3V3D) rest on a curve that ends below the tone (SN1). The tone through U18 or U19 at 0.95 to 1.25 MHz decides at the worst corner.
+  next_step: SN1 is open; the spur levels these tones make are on the SNS-03, SNS-05 and SNS-06 cards.
+- id: sns01_v2
+  kind: survey
+  short: 'SNS-01: Tones (2)'
+  title: 'SNS-01: Largest Buck Tone at the LNAs, Mixer, U45, Converter and Clock Pins'
+  question: What is the largest buck tone at the remaining sensitive pins?
+  model: models/paths.py and sim/ripple_ac.cir, as on the previous card.
+  rows: *id008
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_conv.png
+  visual_note: 'Schematic: converter U8 supply and input network, boxed in red.'
+  equations:
+  - V_{\mathrm{pin}}(f_n) = V_{\mathrm{sw}}(f_n)\,H(f_n)
+  changes: The LNA pins (behind a bead and a choke) see the largest worst-corner tone of the 3V0 rail; the converter's VDD tone at the third harmonic is the largest of the converter pins (P34).
+  next_step: P34 (converter and U45 supply) and SN1 are the findings.
+  row_next_steps:
+    sns01_v_u29: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
+    sns01_v_u45: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
+    sns01_v_u8_vdd: 'P34: ask Analog Devices for the converter''s supply rejection; bench the ripple at the 3V0 ADC pin and U45''s supply.'
+    sns01_v_u8_ovdd: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
+    sns01_v_y2: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
+- id: sns01_v3
+  kind: survey
+  short: 'SNS-01: Tones (3)'
+  title: 'SNS-01: Largest Buck Tone at the Clock Buffer and on the 10 V Rail of U7'
+  question: What tone reaches U6 and U7's supply pin?
+  model: models/paths.py (the clock pins) and models/tune.py (the 12 V ladder through U21 to U7's 10 V pin).
+  rows: *id009
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_tune.png
+  visual_note: 'Schematic: tune-line amplifier U7 and its supply, boxed in red.'
+  equations:
+  - V_{10}(f_n) = V_{12}(f_n)\,10^{-\mathrm{PSRR}_{U21}(f_n)/20}
+  changes: The tone on U7's 10 V pin is far larger than at any other pin; it is the start of the tune-line chain of SNS-02 (P33).
+  next_step: 'P33: see the SNS-02 card.'
+  row_next_steps:
+    sns01_v_u6: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
+    sns01_v_u7: 'P33 (severity B): the 10 V pin filter and the tune-line ripple are the user''s to decide; bench the ripple at U21''s input and U7''s output.'
+- id: sns02
+  kind: survey
+  short: 'SNS-02: Tune line'
+  title: 'SNS-02: 12 V Tones on the Tune Line as a VCO Spur'
+  question: How large is the 12 V tone at U21, what does it become on the 10 V rail and the tune line, and what spur does it make on the TX and on the TX leakage in the receive band?
+  model: 'models/tune.py with sim/tune_line.cir: the three bucks'' input pulses through the 12 V ladder (pour inductance swept over the range of the layout), through U21 and U7''s supply rejection and the stage''s noise gain, shaped by the PLL tune-line transfer of clocks; the sideband is small-angle FM.'
+  rows: *id010
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_tune.png
+  visual2:
+    type: image
+    file: build/fig/sn02_margin.png
+  visual_note: 'Schematic: the tune-line amplifier U7 with its gain resistors, boxed in red (the 12 V ladder is on the power sheet). Chart: margin of the leakage spur and of the tune-line regulator noise to the reference floor.'
+  equations:
+  - \beta = K_v V_{\mathrm{tune}}| S| / f
+  - P_{\mathrm{spur}} = P_{\mathrm{leak}} + 20\log_{10}(\beta/2) + 20\log_{10}|\sin\pi f\tau|
+  changes: 'At the typical corner the spur on the leakage is over the reference floor, and at the worst corner by {row: sns02_leak_spur.margin:.1f} dB (negative is over the floor); the worst corner takes the bound slope past the end of U7''s curve. The 20 MHz case is not the board as built.'
+  next_step: 'P33 (confirmed, severity B): a filter on U7''s 10 V pin is the user''s option; bench the ripple at U21''s input and the tune line.'
+- id: sns03
+  kind: survey
+  short: 'SNS-03: AM and FM'
+  title: 'SNS-03: Ripple as AM and FM on the VCO, PA, Gain Blocks, LNAs and Mixer'
+  question: What sidebands do the pin tones put on the TX leakage through each part's sensitivity to its supply, and are they above the reference floor?
+  model: 'models/modulation.py with models/sheets.py: VCO pushing and tuning gain, gain against supply read from the datasheet plots (sim/sens.json), a bound of gain proportional to supply where the sheet has no curve.'
+  rows: *id011
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_pa.png
+  visual2:
+    type: image
+    file: build/fig/sn03_margin.png
+  visual_note: 'Schematic: the power amplifier U14 with FB4 and R302, boxed in red. Chart: margin of each spur to the reference floor at the worst corner.'
+  equations:
+  - \Delta G_{\mathrm{dB}} = S\,v_{\mathrm{pin}},\qquad m = \frac{\Delta G_{\mathrm{dB}}}{8.686},\qquad P_{\mathrm{sb}} = P_{\mathrm{leak}} + 20\log_{10}\frac{m}{2}
+  - \beta_{\mathrm{VCO}} = K_{\mathrm{push}}\,v / f
+  changes: Only the LNA row is over the floor, and only on the bound of gain proportional to supply (no curve in the sheet). The mixer and gain block slopes are read at rails the curves do not fully cover (SN3), and the PLL's own sensitivity is not on file (SN2).
+  next_step: 'P42 (LNAs), SN2 and SN3: ask the vendors for the LNA''s gain against VCC and the PLL''s supply sensitivity, or measure at bring-up.'
+  row_next_steps:
+    sns03_vco_fm: 'P42: ask the vendors for the LNA''s gain against VCC, or measure it at bring-up.'
+    sns03_pa_am: 'P42: ask the vendors for the LNA''s gain against VCC, or measure it at bring-up.'
+    sns03_mixer_am: 'SN3: ask the vendors for the gain against supply at the rail extremes.'
+    sns03_gain_am: 'SN3: ask the vendors for the gain against supply at the rail extremes.'
+    sns03_lna_am: 'P42: ask the vendors for the LNA''s gain against VCC, or measure it at bring-up.'
+    sns03_u1_not_evaluated: 'SN2: ask Analog Devices for the PLL''s supply sensitivity.'
+- id: sns04
+  kind: survey
+  short: 'SNS-04: PA keying'
+  title: 'SNS-04: PA Enable Step on 5V6 and 5 V and in the IF Band'
+  question: How far do 5V and 5V6 dip when the PA is enabled, and how large are the keying lines that reach the IF band through the mixer's supply?
+  model: 'models/keying.py and sim/pa_keying.cir (ngspice transient from a valid operating point with its settling shown): U19 and U22 as RPK parallel L from the published step response; the lines on 5VF through the IF pull-up mismatch and the if_adc IF gain.'
+  rows: *id012
+  literal:
+  - 5 V
+  visual:
+    type: image
+    file: build/fig/sch_sn_mixer.png
+  visual2:
+    type: image
+    file: build/fig/sn04_margin.png
+  visual_note: 'Schematic: the mixer U29 supply through FB13, boxed in red. Chart: margins at the PA enable step.'
+  equations:
+  - V_{\min} = V_{\mathrm{nom}} - \Delta I\,R_{\mathrm{pk}}
+  - v_{\mathrm{diff}} = \delta\,v_{\mathrm{5VF}},\qquad P_{\mathrm{ant}} = 20\log_{10}\frac{v_{\mathrm{diff}} G_{\mathrm{IF}}}{\ldots}
+  changes: '5V stays far above the PA minimum. The IF-band line is over the floor by {row: sns04_if.margin:.1f} dB at the worst corner, and it rests on an assumed pull-up conversion (A-CM) and on the ST LD39200 model not being on file (P36).'
+  next_step: 'P35 (corrected, severity C) and P36: bench the rails at the PA enable and the IF spectrum with keying on.'
+  row_next_steps:
+    sns04_v5: 'P36: ask ST for the LD39200 model or bench a load step on U22 to U25.'
+    sns04_if: 'P35: bench the rails at the PA enable and the IF spectrum with keying on; get the mixer''s IF common-mode rejection.'
+- id: sns05
+  kind: survey
+  short: 'SNS-05: Converter'
+  title: 'SNS-05: Buck Tone Level at the Converter'
+  question: How large is the buck tone at the converter and at U45, referred to the antenna port, against the board floor?
+  model: 'models/paths.py (converter_analysis): the tones at U45''s supply and the converter''s VDD and OVDD through the if_adc IF gain at the folded frequency.'
+  rows: *id013
+  literal:
+  - 0 dB
+  visual:
+    type: image
+    file: build/fig/sch_sn_conv.png
+  visual2:
+    type: image
+    file: build/fig/sn05_margin.png
+  visual_note: 'Schematic: converter U8, boxed in red. Chart: margin to the board floor at the worst corner.'
+  equations:
+  - P_{\mathrm{ant}} = P(v_{\mathrm{tone}}) - G_{\mathrm{IF}}(f_{\mathrm{fold}}) - G_{\mathrm{RX}}
+  - f_{\mathrm{fold}} = | f_n - k f_s |
+  changes: 'All three are under the floor at the bound; the converter VDD margin is the smallest at {row: sns05_u8_vdd.margin:.1f} dB. The converter''s sheet gives no supply rejection (0 dB credit) and the IF gain table ends below the tone.'
+  next_step: 'I8 (corrected, severity C) and P34: ask Analog Devices for the converter''s supply rejection.'
+- id: sns06
+  kind: survey
+  short: 'SNS-06: Clock supply'
+  title: 'SNS-06: Clock Supply Ripple as Jitter and Reference Spurs; Digital Load Noise on 3V3D'
+  question: What do the supply tones at Y2 and U6 make as reference spurs and converter-clock jitter, and what does the FPGA's load noise on 3V3D add?
+  model: 'models/modulation.py: the static frequency-voltage coefficient of the TCXO and an edge-timing estimate for U6 through the PLL reference-to-output transfer; the 3V3D pulse train of an assumed FPGA current edge through U25 and FB1.'
+  rows: *id014
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_clk.png
+  visual2:
+    type: image
+    file: build/fig/sn06_margin.png
+  visual_note: 'Schematic: Y2, U6 and FB1, boxed in red. Chart: margin to the reference floor at the worst corner.'
+  equations:
+  - \Delta t = S_t\,v,\qquad P_{\mathrm{spur}} = P_{\mathrm{leak}} + 20\log_{10}\frac{\pi f_{\mathrm{ref}}\,\Delta t}{1}\ +\ \text{(transfer)}
+  - v_{\mathrm{load}}(f_k) = \Delta I(f_k)\,Z_{U25}(f_k)\,H_{FB1}(f_k)
+  changes: The supply-ripple spurs are far under the floor, but the load-noise rows are over it at the worst corner on an assumed FPGA current edge (A-FPGA); the clock's own dynamic supply sensitivity is not on file.
+  next_step: 'P5 (corrected, severity B for review): bench the reference spurs with the 3V3D load stepped, and get the FPGA''s current activity.'
+- id: sns07
+  kind: survey
+  short: 'SNS-07: Phase noise'
+  title: 'SNS-07: Receive Floor Set by Phase Noise on the TX Leakage'
+  question: Does the PLL's phase noise on the TX leakage raise the receive noise floor above the thermal floor of the board?
+  model: 'models/floors.py: the formula of leakage_phase_noise_dbm_hz on the phase noise of clocks (40 MHz PFD as built, 20 MHz as the special case), over the IF band.'
+  rows: *id015
+  literal: []
+  visual:
+    type: image
+    file: build/fig/sch_sn_floor.png
+  visual2:
+    type: image
+    file: build/fig/sn07_margin.png
+  visual_note: 'Schematic: the PLL U1, boxed in red. Chart: margin to the thermal floor.'
+  equations:
+  - S = P_{\mathrm{tx}} - I_{\mathrm{iso}} + L(f) + 10\log_{10}(4\sin^{2}\pi f\tau)
+  changes: The typical corner is within a few dB of the thermal floor and the worst corner is far over it, at the placeholder isolation of the antennas; the 20 MHz special case is a few dB better.
+  next_step: 'R3 (confirmed, severity B): more isolation or a narrower loop; bench the floor with the TX on.'
+- id: sns08
+  kind: survey
+  short: 'SNS-08: Regulator noise'
+  title: 'SNS-08: Regulator Output Noise at the VCO, Tune Line and Gain Blocks'
+  question: Does the regulators' own output noise, carried to the VCO, the tune line, the gain blocks and the LNAs, exceed the thermal floor?
+  model: 'models/floors.py: output noise density read from the datasheet plots (LP5907, TPS7A4901) through the stored voltage-transfer decks and each part''s sensitivity.'
+  rows: *id016
+  literal:
+  - 100 kHz
+  visual:
+    type: image
+    file: build/fig/sch_sn_ldo.png
+  visual2:
+    type: image
+    file: build/fig/sn08_margin.png
+  visual_note: 'Schematic: the regulators, boxed in red. Chart: margin to the thermal floor at the worst corner.'
+  equations:
+  - v_n = e_n(f)\,| H(f)|,\qquad S = P_{\mathrm{leak}} + 10\log_{10}\frac{(S_g\,v_n/8.686)^{2}}{4}
+  changes: The VCO and gain blocks are under the floor; the tune line and the LNAs are over it at the worst corner, on a curve that ends at 100 kHz (the tune line) and on the bound of gain proportional to supply (the LNAs).
+  next_step: 'P33 and P42: the same follow-up as SNS-02 and SNS-03.'
+  row_next_steps:
+    sns08_vco: 'P42: ask the vendors for the LNA''s gain against VCC, or measure it at bring-up.'
+    sns08_tune: 'P33 (severity B): the 10 V pin filter and the tune-line ripple are the user''s to decide; bench the ripple at U21''s input and U7''s output.'
+    sns08_gain_blocks: 'SN3: ask the vendors for the gain against supply at the rail extremes.'
+    sns08_lnas: 'P42: ask the vendors for the LNA''s gain against VCC, or measure it at bring-up.'

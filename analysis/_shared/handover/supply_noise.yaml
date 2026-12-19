@@ -3,7 +3,7 @@
 owner: supply_noise
 schema_version: 1
 producer: analysis/supply_noise/publish.py
-producer_hash: 6168c156daa8c33a25111ac7d4605cb26d674e605cafafa5b3667c58178017f5
+producer_hash: fd5862b1843c5f70f5c821668f7fee84eae4bda206c5cdb6aed00db097981285
 placeholder: true
 consumes:
 - clocks
@@ -219,9 +219,9 @@ quantities:
           row_worst_dbm: -188.35
           bin_floor_dbm: -115.07
           status: Below reference floor
-          finding: P42
+          finding: SN3
           placeholder: true
-          flagged: false
+          flagged: true
         gain_blocks_am:
           mechanism: TRF37A73 gain against VCC (U9; U13 is the same part and rail)
           rail: 3V8 at U9, U13
@@ -245,9 +245,9 @@ quantities:
           row_worst_dbm: -127.1
           bin_floor_dbm: -115.35
           status: Below reference floor
-          finding: P42
+          finding: SN3
           placeholder: true
-          flagged: false
+          flagged: true
         lna_am:
           mechanism: LNA gain against VCC (U11; U16 is the same part and rail)
           rail: 3V8 at U11, U16
@@ -429,7 +429,7 @@ quantities:
           status: Below reference floor
           finding: I8
           placeholder: true
-          flagged: false
+          flagged: true
         u8_vdd:
           mechanism: buck tone at the converter or its IF amplifier, through the decimator's fold
           rail: U8 VDD
@@ -455,7 +455,7 @@ quantities:
           status: Below reference floor
           finding: I8
           placeholder: true
-          flagged: false
+          flagged: true
         u8_ovdd:
           mechanism: buck tone at the converter or its IF amplifier, through the decimator's fold
           rail: U8 OVDD
@@ -481,7 +481,7 @@ quantities:
           status: Below reference floor
           finding: I8
           placeholder: true
-          flagged: false
+          flagged: true
         pa_keying:
           mechanism: chirp-rate PA enable keying on 5V6 and 5 V into the mixer's 5VF, through the IF pull-up mismatch
             (A-CM)
@@ -568,7 +568,7 @@ quantities:
           worst_dbm_hz: -176.4
           thermal_floor_dbm_hz: -155.04
           status: Below reference floor
-          finding: null
+          finding: SN3
           description: 'typ: 5.75 GHz, f = 980 kHz, margin 36.8 dB; worst: 5.60 GHz, f = 980 kHz; v_n at the pin
             48.42 nV/rtHz worst'
         8_lnas:
