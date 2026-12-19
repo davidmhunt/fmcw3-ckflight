@@ -193,9 +193,9 @@ def _decimator(R: Rows, d: dict[str, Any]) -> None:
           "white input noise, 20 images", finding="I1", method="calculated", info="Information", digits=1,
           note=f"Noise gain {pen['folded_gain_db']:.1f} dB, signal gain {pen['signal_gain_db']:.1f} dB at 100 kHz; at 300 kHz the penalty is {d['f_300k']['penalty_db']:.1f} dB, at 900 kHz {d['f_900k']['penalty_db']:.1f} dB.")
     w = d["words"]
-    R.add("ifa03_output_step", "IFA-03", "As-built decimator: output step in accumulator units (the top 16 of 32 accumulator bits are kept, assumption A-OUTPUT-BITS; one unit is 2^-11 of the filter's input code)", "acc. units", w["step_input_codes"], w["step_input_codes"],
-          f"Output_Width 16, accumulator 32, 11 coefficient fraction bits: 2^16 units of 2^-11 = {w['step_input_codes']:g} units, {1 / w['output_codes_per_input_code']:.2f} converter LSB at the filter's passband gain", finding="I14", method="calculated", info="Information", digits=0,
-          note="The .xci gives the two widths and the rounding mode, not which bits are kept; the FIR Compiler product guide is not on file. Passband gain 16 (24.1 dB): 32 accumulator units are 2 converter LSB, one output code per two converter codes.")
+    R.add("ifa03_output_step", "IFA-03", "As-built decimator: output step (the top 16 of 32 accumulator bits are kept, assumption A-OUTPUT-BITS), in converter codes at unity coefficient gain", "conv. codes", w["step_input_codes"], w["step_input_codes"],
+          f"Output_Width 16, accumulator 32, 11 coefficient fraction bits: the output step is 2^16 accumulator LSBs of 2^-11 converter code each = {w['step_input_codes']:g} converter codes at unity coefficient gain, which is {1 / w['output_codes_per_input_code']:.2f} converter LSB at the passband gain of 16", finding="I14", method="calculated", info="Information", digits=0,
+          note="The .xci gives the two widths and the rounding mode, not which bits are kept; the FIR Compiler product guide is not on file. Passband gain 16 (24.1 dB): the 32-code step at unity gain is 2 converter LSB of input at gain 16, one output code per two converter codes.")
     R.add("ifa03_rounding_noise", "IFA-03", "As-built decimator: rounding noise referred to the converter input (convergent rounding of the dropped bits)", "LSB rms", w["rounding_rms_input_referred_codes"],
           w["rounding_rms_input_referred_codes"], "step / (passband gain x sqrt 12)", finding="I14", method="calculated", info="Information", digits=2)
     R.add("ifa03_output_headroom", "IFA-03", "As-built decimator: output word headroom for a full-scale converter sine at the passband gain", "dB", w["output_headroom_db"], w["output_headroom_db"],
@@ -216,13 +216,14 @@ def _noise(R: Rows, z: dict[str, Any], g: dict[str, Any] | None = None) -> None:
     ood = ("U45, U8 and U29 local temperatures of 69 C vented, 115 C still and 221 C hot against ratings of 85 C (U45, U8) and the mixer's; thermal noise is read at the local "
            "temperature, the amplifier's noise at its 25 C sheet values")
     no_limit = ("rx_noise_floor_max_dbm (spec/limits.yaml, REQ-11) is open: the user's link budget sets it. The reference limit of the floor rows is the register's formula at the "
-                "placeholders of IFA-07 (the range, the target size, the detection SNR, the antenna gain; TX power at its low figure), not a requirement. " + RF_NF_CAVEAT)
-    allowed = None if g is None else min(g["allowed_floor_dbm_hz"].values())
+                "placeholders of IFA-07 (the target size 1 m^2, the detection SNR 13 dB, the antenna gain 18 dBi; TX power at its low figure), evaluated at the range of the beat frequency of the row, "
+                "R(f) = c f / (2 S): 100 kHz is 50 m on the planning chirp. It is not a requirement. " + RF_NF_CAVEAT)
+    allowed = None if g is None else min(g["allowed_floor_at_ref_dbm_hz"].values())     # the register's formula at the range of 100 kHz (50 m on the planning chirp), low TX power
     band_hz = z["nyquist_hz"] - z["f_lo_hz"]
-    lim_kind = ("spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, "
-                "not a requirement)")
+    lim_kind = ("spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the register's formula at 50 m, the range of the 100 kHz beat on the "
+                "planning chirp, for the IFA-07 placeholders (1 m^2, 13 dB, 18 dBi), not a requirement)")
     lim_d = {"limit": allowed, "ltype": "max", "role": "reference", "kind": lim_kind} if allowed is not None else {}
-    lim_b = {"limit": allowed + 10 * math.log10(band_hz), "ltype": "max", "role": "reference", "kind": lim_kind} if allowed is not None else {}
+    lim_b = {}     # no limit on the band rows: the allowed density rises 40 dB per decade with the beat frequency (R^-4 at R = c f / 2S), so one density does not bound a band integral
     for ch, c in z["channels"].items():
         lc = ch.lower()
         cs = c["cases"]
@@ -259,7 +260,7 @@ def _noise(R: Rows, z: dict[str, Any], g: dict[str, Any] | None = None) -> None:
         b_ab, b_ab_w = pair("floor_band_as_built_dbm")
         b_id, b_id_w = pair("floor_band_ideal_dbm")
         R.add(f"ifa02_{lc}_floor_band_as_built", "IFA-02", f"{ch}: integrated noise floor at the antenna port over {lo:g} kHz to {nyq:g} MHz, as-built decimator", "dBm", b_ab, b_ab_w, cornertxt,
-              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_b, note=no_limit + f" The density limit is taken over the {band_hz / 1e6:.2f} MHz band.")
+              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_b, note=no_limit + f" The band rows carry no limit: the density the radar equation allows rises 40 dB per decade with the beat frequency, so no single density bounds a band integral; the 100 kHz density rows carry it.")
         R.add(f"ifa02_{lc}_floor_band_ideal", "IFA-02", f"{ch}: integrated noise floor at the antenna port over {lo:g} kHz to {nyq:g} MHz, ideal decimator at 2 MSPS", "dBm", b_id, b_id_w, cornertxt,
               finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_b, note=RF_NF_CAVEAT)
         n5, n5w = pair("nf_band_ideal_5msps_db")

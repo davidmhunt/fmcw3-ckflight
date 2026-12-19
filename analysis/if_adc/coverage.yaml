@@ -427,7 +427,7 @@ rows:
     finding: I1
   - id: ifa03_output_step
     answers: [IFA-03]
-    what: "As-built decimator: output step in accumulator units (the top 16 of 32 accumulator bits are kept, assumption A-OUTPUT-BITS; one unit is 2^-11 of the filter's input code)"
+    what: "As-built decimator: output step (the top 16 of 32 accumulator bits are kept, assumption A-OUTPUT-BITS), in converter codes at unity coefficient gain"
     kind: part
     also: {parts: [U30]}
     method: calculated
@@ -436,7 +436,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa03_output_step.typ}
       worst: {data: sim/survey.json#rows.ifa03_output_step.worst}
       corner: {data: sim/survey.json#rows.ifa03_output_step.corner}
-    unit: "acc. units"
+    unit: "conv. codes"
     digits: 0
     finding: I14
   - id: ifa03_rounding_noise
@@ -564,7 +564,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.corner}
-    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
+    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the register's formula at 50 m, the range of the 100 kHz beat on the planning chirp, for the IFA-07 placeholders (1 m^2, 13 dB, 18 dBi), not a requirement)"}
     unit: "dBm/Hz"
     digits: 1
     finding: I3
@@ -579,7 +579,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.corner}
-    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
+    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the register's formula at 50 m, the range of the 100 kHz beat on the planning chirp, for the IFA-07 placeholders (1 m^2, 13 dB, 18 dBi), not a requirement)"}
     unit: "dBm/Hz"
     digits: 1
     finding: I3
@@ -594,7 +594,6 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.corner}
-    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm"
     digits: 1
     finding: I3
@@ -609,7 +608,6 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx1_floor_band_ideal.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx1_floor_band_ideal.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx1_floor_band_ideal.corner}
-    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_band_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm"
     digits: 1
     finding: I3
@@ -723,7 +721,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.corner}
-    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
+    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the register's formula at 50 m, the range of the 100 kHz beat on the planning chirp, for the IFA-07 placeholders (1 m^2, 13 dB, 18 dBi), not a requirement)"}
     unit: "dBm/Hz"
     digits: 1
     finding: I3
@@ -738,7 +736,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.corner}
-    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
+    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the register's formula at 50 m, the range of the 100 kHz beat on the planning chirp, for the IFA-07 placeholders (1 m^2, 13 dB, 18 dBi), not a requirement)"}
     unit: "dBm/Hz"
     digits: 1
     finding: I3
@@ -753,7 +751,6 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.corner}
-    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm"
     digits: 1
     finding: I3
@@ -768,7 +765,6 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx2_floor_band_ideal.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx2_floor_band_ideal.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx2_floor_band_ideal.corner}
-    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_band_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm"
     digits: 1
     finding: I3

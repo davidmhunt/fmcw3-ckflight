@@ -30,7 +30,7 @@ domains:
   directive: brd-05
   handover: analysis/_shared/handover/if_adc.yaml
   rows: 101
-  flagged: 43
+  flagged: 35
   placeholder: true
 - name: supply_noise
   stage: empty

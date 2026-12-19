@@ -201,7 +201,7 @@ def fig_decimator_block(ho) -> None:
     _block(ax, 0.0, y, w, h, "U8 samples", f"{dec['rate']['input_hz'] / 1e6:g} MSPS\n{wd['data_bits']} bit words", ec=BLUE)
     _block(ax, 2.9, y, w, h, "FIR filter", f"{dec['filter']['taps']} taps, {wd['coefficient_bits']} bit coefficients\n({wd['coefficient_fraction_bits']} fraction bits)\naccumulator {wd['accumulator_bits']} bit", ec=ORANGE, fc="#fffbeb")
     _block(ax, 5.8, y, w, h, f"keep 1 of {dec['filter']['decimation']}", f"{dec['rate']['output_hz'] / 1e6:g} MSPS\nNyquist {dec['rate']['nyquist_hz'] / 1e6:g} MHz", ec=ORANGE, fc="#fffbeb")
-    _block(ax, 8.7, y, w, h, "Round to 16 bit", f"{wd['rounding'].replace('_', ' ')}\nstep {wd['output_step_accumulator_units']:g} accumulator units", ec=ORANGE, fc="#fffbeb")
+    _block(ax, 8.7, y, w, h, "Round to 16 bit", f"{wd['rounding'].replace('_', ' ')}\nstep {wd['output_step_accumulator_units']:g} converter codes at unity gain", ec=ORANGE, fc="#fffbeb")
     for i in range(3):
         _arrow(ax, (i * 2.9 + w, y + h / 2), ((i + 1) * 2.9, y + h / 2))
     _save(fig, "ifa03_block.png")

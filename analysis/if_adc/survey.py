@@ -84,6 +84,11 @@ def range_analysis(RG, N) -> dict[str, Any]:
         out["cases"][col] = res
     f_max = IN.target("max_range_m")
     out["allowed_floor_dbm_hz"] = {col: RG.floor_allowed_dbm_hz(c["pt_dbm"], g, f0, RG.TARGET_RCS_M2, f_max, dur, loss, RG.DETECT_SNR_DB) for col, c in out["cases"].items()}
+    # the register's formula applies at the range of the beat frequency considered: R(f) = c f / (2 S); the 100 kHz rows are judged at that range, not at R_max
+    f_ref = 1e5
+    r_ref = float(RG.range_of_beat(f_ref, slope))
+    out["ref_beat_hz"], out["ref_range_m"] = f_ref, r_ref
+    out["allowed_floor_at_ref_dbm_hz"] = {col: RG.floor_allowed_dbm_hz(c["pt_dbm"], g, f0, RG.TARGET_RCS_M2, r_ref, dur, loss, RG.DETECT_SNR_DB) for col, c in out["cases"].items()}
     out["beat_at_max_range_hz"] = float(RG.beat_hz(f_max, slope))
     out["alias_range_m"] = {"as_built_nyquist": float(RG.range_of_beat(N["nyquist_hz"], slope)), "5msps": float(RG.range_of_beat(2.5e6, slope)), "if_max": float(RG.range_of_beat(IN.target("if_max_hz"), slope))}
     return out
