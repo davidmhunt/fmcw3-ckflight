@@ -89,6 +89,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     R = Rows()
     if "pins" in a:
         _pins(R, a["pins"])
+    if "regs" in a:
+        _regs(R, a["regs"])
     return R.rows, R.meta
 
 
@@ -104,6 +106,32 @@ def _pins(R: Rows, p: dict[str, Any]) -> None:
                 f"({', '.join(r['ref'] + ' ' + r['value'] for r in g['caps_own'])}) derated for the DC bias of the rail")
         R.add(g["row"], "SNS-01", what, "uF", c["typ"], c["min"], g["corner"], parts=sorted({g["part"], *g["series"], *[r["ref"] for r in g["caps_own"]]}), nets=[g["net"]],
               info="Information", method="calculated", digits=3, uses=["power"], note=g["note"])
+
+
+# ----------------------------------------------------------------------------------------------------------------------- SNS-01, step 2
+def _regs(R: Rows, g: dict[str, Any]) -> None:
+    """The regulators' supply rejection at the buck tone (typical: flat past the last point; worst: the 5th harmonic at the highest switching frequency, falling at the bound
+    slope) and the beads' impedance. The tone at each pin is the row of the same pin after step 3."""
+    names = {"U21": "TPS7A4901 U21 (12 V to 10 V)", "U20": "LP5907 U20 and U39 (3V0 and ADC 3V0)", "U22": "LD39200 U22 to U25 (5V, 1V8, 3V3A, 3V3D)", "U7": "TLV172 U7 (supply to tune line)", "U45": "LT6232 U45 (supply, referred to the input)"}
+    for ref, d in g["rejection"].items():
+        fl = d["last_hz"]
+        note = (f"{d['sheet']} p{d['page']} {d['figure']}; last point {fl / 1e6:.3g} MHz at {d['last_db']:.1f} dB, then held flat (typical) or falling {max(20.0, d['slope_db_dec']):.1f} dB/decade (worst, a bound); "
+                f"typical-only curve, no sheet minimum (the sheet gives no spread)")
+        fnd = "P36" if ref == "U22" else ""
+        R.add(f"sns01_psrr_{ref.lower()}", "SNS-01", f"Supply rejection of the {names[ref]} at the switching tone 1.1 MHz (typical) and at the 5th harmonic of 1.25 MHz (worst)", "dB",
+              d["fsw_typ_db"], d["h5_bound_db"], f"worst: 6.25 MHz on the bound slope (flat extrapolation would give {d['h5_flat_db']:.1f} dB)", parts=[ref], info="Information",
+              method="calculated", digits=1, finding=fnd, uses=["power"], note=note + ("; the ST LD39200 model is not on file (P36); the sheet's table SVR (50 dB at 500 kHz) is above its Figure 17, the lower is used" if ref == "U22" else ""))
+    for ref, d in g["zout"].items():
+        R.add(f"sns01_zout_{ref.lower()}", "SNS-01", f"Output impedance bound of {ref} ({d['rail']}): peak deviation over load step, with the recovery time constant", "ohm", d["typ"]["rpk_ohm"], d["worst"]["rpk_ohm"],
+              f"worst: the step response of the worst corner; corner frequency {d['typ']['corner_hz'] / 1e3:.1f} kHz typical", parts=[], also={"parts": [ref]}, info="Information", method="calculated", digits=3,
+              uses=["power"], note="no sheet plots an output impedance; RPK parallel L from the power hand-over step response")
+    z = g["beads"]
+    for m, d in z.items():
+        fb = {"BLM18PG181SN1D": "FB1-FB3, FB5-FB8, FB12-FB14 (netlist value of FB4)", "BLM18KG221SN1D": "FB4 (its MPN: the netlist value and the MPN disagree)", "MPZ2012S101AT000": "FB11 (12 V input)"}[m]
+        ood = "FB4's value (BLM18PG181SN1D) and MPN (BLM18KG221SN1D) disagree; both screened" if m == "BLM18KG221SN1D" else ""
+        R.add(f"sns01_bead_{m.lower()}", "SNS-01", f"{m} impedance at 1.1 MHz, from the vendor model ({fb})", "ohm", d["z_1p1mhz"], d["z_1mhz"], "worst: 1 MHz (the low end of the vendor model's validity)",
+              parts=[], also={"parts": ["FB4"] if m == "BLM18KG221SN1D" else (["FB11"] if m.startswith("MPZ") else ["FB3"])}, info="Information", method="calculated", digits=3, ood=ood,
+              finding="T3" if ood else "", note="vendor .mod valid 1 MHz to 3 GHz at 0 A and 25 C; the bias loss under the load current is not applied (A-BIAS-BEAD)")
 
 
 # ----------------------------------------------------------------------------------------------------------------------- coverage.yaml

@@ -34,7 +34,27 @@ def analyses() -> dict[str, Any]:
     from analysis.supply_noise.models import pins
     out: dict[str, Any] = {}
     out["pins"] = pins.analyse(NL.read(), IN.rail_nets(), IN.rail_at_pin, IN.v12_input_caps()["jack"]["esr_ohm"])
+    out["regs"] = regs_analysis()
     return out
+
+
+def regs_analysis() -> dict[str, Any]:
+    """SNS-01 inventory: the rejection of each regulator curve at the buck's switching tone and its harmonics, the output impedance pair and the beads."""
+    from analysis.supply_noise.models import regulators as RG
+    f = IN.fsw_hz()
+    fig = RG.curves()
+    rej = {}
+    for ref, key in RG.CURVE_OF.items():
+        if key in {v["key"] for v in rej.values()}:
+            continue
+        pts = fig[key]["points"]
+        rej[ref] = {"key": key, "refs": [r for r, k in RG.CURVE_OF.items() if k == key], "sheet": fig[key]["sheet"], "page": fig[key]["page"], "figure": fig[key]["figure"],
+                    "last_hz": pts[-1][0], "last_db": pts[-1][1], "slope_db_dec": RG.last_slope(pts),
+                    "fsw_typ_db": RG.rejection_db(key, f["typ"]), "h2_db": RG.rejection_db(key, 2 * f["typ"]), "h5_flat_db": RG.rejection_db(key, 5 * f["max"], 0),
+                    "h5_bound_db": RG.rejection_db(key, 5 * f["max"], 2), "fsw_min_db": RG.rejection_db(key, f["min"])}
+    zout = {r: {"typ": RG.zout_pair(IN.step(r), "typ"), "worst": RG.zout_pair(IN.step(r), "worst"), "rail": IN.step(r)["rail"]} for r in ("U21", "U20", "U39", "U22", "U23", "U24", "U25")}
+    beads = {m: {"z_1mhz": abs(RG.bead_z(m, 1e6)), "z_1p1mhz": abs(RG.bead_z(m, f["typ"])), "z_5mhz": abs(RG.bead_z(m, 5e6)), "z_100mhz": abs(RG.bead_z(m, 100e6))} for m in RG.BEAD_FILES}
+    return {"rejection": rej, "zout": zout, "beads": beads}
 
 
 def subject() -> tuple[list[str], list[str]]:
