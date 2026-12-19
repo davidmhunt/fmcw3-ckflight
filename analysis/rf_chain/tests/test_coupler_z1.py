@@ -107,8 +107,8 @@ def test_cached_result_if_present_is_judged_over_three_meshes_and_flagged_when_n
 
 
 def test_cached_port_lines_read_about_50_ohm_not_80():
-    """The modelled cross-section is a 0.169 mm strip on 0.107 mm of er 4.1 under a 3.8 mask: Hammerstad without mask gives about 58 ohm (the
-    strip thickness lowers it), the mask lowers it again, layout.yaml has 49.7 to 52.3 ohm. A port impedance of 80 ohm (the round-2 reading) is the
+    """The modelled cross-section is a 0.169 mm strip on 0.107 mm of er 4.1 under a 3.8 mask: Hammerstad without mask gives about 58 ohm for a zero-thickness strip
+    (about 53 ohm with the 0.035 mm copper), the mask lowers it again, layout.yaml has 49.7 to 52.3 ohm. A port impedance of 80 ohm (the round-2 reading) is the
     probe loop missing the strip's top surface, not the line; every port of every cached mesh must read within 45 to 58 ohm."""
     r = Z.results()
     if not r:

@@ -176,7 +176,9 @@ def network(f_ghz: float, lv: dict, z1: dict | None):
         inc_w = abs(s_out[1, 0] * ajn) ** 2 * min(1.0, C.watts(p1) / p_pa)
         # the same wave WITHOUT the 1/(1 - S22 Gload) re-reflection loop (the source wave into a reflectionless load, same P1dB scaling): `lo_cases` applies its own
         # loop with the four-port Z1 and the TX load, so feeding it `pa_inc` would count the PA's S22 twice (brd-04 review round 3)
-        src_w = abs(s_out[1, 0] * a_pre[1, 0] * x[1]) ** 2 * min(1.0, C.watts(p1) / p_pa)
+        # Cap rule (round 4): the source wave is the power the PA delivers into a reflectionless load, so it cannot exceed the typical P1dB less the PA-output line,
+        # whatever the searched S22 phase (scaling by P1/p_pa instead let the search pick the phase where the loop is weakest and the cap barely applies)
+        src_w = min(abs(s_out[1, 0] * a_pre[1, 0] * x[1]) ** 2, C.watts(p1) * abs(s_out[1, 0]) ** 2)
         return {"vco_split": C.dbm(p_split), "pll_pin": C.dbm(abs(a_pin) ** 2), "pa_out": C.dbm(min(p_pa, C.watts(p1))), "sma": sma, "pa_out_uncapped": C.dbm(p_pa), "pa_in": C.dbm(p_in),
                 "pa_inc": C.dbm(inc_w), "pa_src": C.dbm(src_w)}
     return g
