@@ -2,11 +2,13 @@
 # Lists every output under `data:` and every exact shared/spec/firmware input under `inputs:` (no wildcards on _shared/ or spec/).
 data:
   - sim/survey.json
+  - ../_shared/handover/if_adc.yaml
 inputs:
   - survey.py
   - views.py
   - inputs.py
   - run.py
+  - publish.py
   - models/*.py
   - ../_shared/netlist.py
   - ../_shared/parts/lt6232.py
