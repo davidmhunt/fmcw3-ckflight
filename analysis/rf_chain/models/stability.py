@@ -2,8 +2,8 @@
 
 Rollett K and the single-parameter mu (mu > 1 and K > 1 together: unconditionally stable at the frequencies of the file). Only U14's file
 (`datasheets/files/qorvo/qpa9501.s2p`, 10 MHz to 8.5 GHz, a 25 C measurement) exists; U11, U16 (SKY65404-31), U9, U13 (TRF37A73) have the datasheet's
-S-parameter graphs only, whose phase is not printed, so a factor cannot be formed: those rows are flagged, never estimated. The file's own band
-points (5.6 to 5.9 GHz) are reported beside its minimum over the whole file, because a PA unstable out of band oscillates there.
+S-parameter graphs only, whose phase is not printed, so a factor cannot be formed: those rows are flagged, never estimated. Every file point inside the band (5.6 to 5.9 GHz, 31 points) is evaluated. The points outside it below 1 (30 to 120 MHz, |S22| above 0 dB at the file's DC-blocked low-frequency calibration
+edge) are reported as a file artefact beside the sheet's own stability guarantee (QPA9501 p2: stable at VSWR 6:1, all phases).
 """
 from __future__ import annotations
 
@@ -28,14 +28,23 @@ def k_mu(S: np.ndarray) -> tuple[float, float, float]:
     return float(k), float(mu), float(mu2)
 
 
+QPA = "qorvo-qpa9501-datasheet"
+STAB_SHEET = C.Ds(-50.0, QPA, 2, "Electrical Specifications, Stability: Pout = +28 dBm, VSWR = 6:1, all phases: all non-harmonically related outputs < -50 dBc/100 kHz")
+BAND = (5.6e9, 5.9e9)                                  # REQ-01 band, every file point inside it is evaluated (31 points at 10 MHz)
+
+
 def analyse() -> dict[str, Any]:
     f, S = K.pa_s2p()
     km = [k_mu(S[i]) for i in range(len(f))]
     k = np.array([x[0] for x in km])
     mu = np.array([min(x[1], x[2]) for x in km])
-    i_k, i_mu = int(np.argmin(k)), int(np.argmin(mu))
-    band = [k_mu(C.at(f, S, g)) for g in C.BAND_GHZ]
-    return {"U14": {"file": K.PA_FILE, "f_ghz": (float(f[0] / 1e9), float(f[-1] / 1e9)), "points": len(f), "k_min": float(k[i_k]), "k_min_f_ghz": float(f[i_k] / 1e9),
-                    "mu_min": float(mu[i_mu]), "mu_min_f_ghz": float(f[i_mu] / 1e9), "k_band_min": min(x[0] for x in band), "mu_band_min": min(min(x[1], x[2]) for x in band),
-                    "unstable_points": int(np.sum((k < 1) | (mu < 1)))},
+    ib = [i for i in range(len(f)) if BAND[0] <= f[i] <= BAND[1]]
+    f58 = k_mu(C.at(f, S, 5.8))
+    bad = [i for i in range(len(f)) if k[i] < 1 or mu[i] < 1]
+    i_k, i_mu = min(ib, key=lambda i: k[i]), min(ib, key=lambda i: mu[i])
+    return {"U14": {"file": K.PA_FILE, "f_ghz": (float(f[0] / 1e9), float(f[-1] / 1e9)), "points": len(f), "band_points": len(ib),
+                    "k_band_min": float(k[i_k]), "k_band_min_f_ghz": float(f[i_k] / 1e9), "mu_band_min": float(mu[i_mu]), "mu_band_min_f_ghz": float(f[i_mu] / 1e9),
+                    "k_5p8": f58[0], "mu_5p8": min(f58[1], f58[2]), "unstable_points": len(bad), "unstable_f_ghz": (float(f[bad[0]] / 1e9), float(f[bad[-1]] / 1e9)) if bad else None,
+                    "unstable_in_band": sum(1 for i in bad if i in ib), "s22_max_unstable": float(max(abs(S[i][1, 1]) for i in bad)) if bad else 0.0,
+                    "k_min": float(k.min()), "mu_min": float(mu.min()), "sheet": STAB_SHEET.src},
             "no_file": {r: p for r, p in NO_FILE.items()}}
