@@ -89,11 +89,11 @@ def test_cached_result_if_present_is_judged_over_three_meshes_and_flagged_when_n
     if set(r) != {"fine", "coarse", "finest"}:
         pytest.skip("the three EM runs of Z1 are not all cached (runs/brd-04/notes.md has the log names)")
     s = Z.settled(r)
-    # measured (0.07 / 0.047 / 0.035 mm): through loss steps 0.07 then 0.12 dB (inside 0.3 dB, trend not monotone); coupling at 5.75 GHz
-    # -18.64, -17.84, -18.20 dB (0.8 then 0.38 dB, alternating: not settled); return loss steps 0.9 then 1.4 dB (not settled);
-    # directivity 8.8, 11.7, 10.6 dB (a range, not settled). The honest verdict is asserted, not a pass.
+    # measured (0.07 / 0.047 / 0.035 mm), round 3 (port current probes span the strip): through loss steps 0.04 then 0.02 dB (inside 0.3 dB,
+    # trend not monotone); coupling at 5.75 GHz -18.43, -16.90, -17.44 dB (1.5 then 0.55 dB, alternating: not settled); return loss -32.9, -25.7,
+    # -34.4 dB (not settled); directivity 25, 11, 13 dB (a range, not settled). The honest verdict is asserted, not a pass.
     assert s["through_loss_db"]["fine_to_finest_db"] < 0.3, s
-    assert not s["coupling_db"]["settled"] and 0.3 < s["coupling_db"]["fine_to_finest_db"] < 0.5, s
+    assert not s["coupling_db"]["settled"] and 0.3 < s["coupling_db"]["fine_to_finest_db"] < 0.7, s
     assert not s["match_s11_db"]["settled"] and not s["directivity_db"]["settled"], s
     assert s["coupling_db"]["richardson_estimate_db"] is None            # alternating steps: nothing to extrapolate
     lo, hi = s["directivity_db"]["range_db"]
@@ -104,3 +104,15 @@ def test_cached_result_if_present_is_judged_over_three_meshes_and_flagged_when_n
     ib = [i for i, b in enumerate(m["in_band"]) if b]
     assert all(-20.0 < m["coupling_db"][i] < -16.0 for i in ib) and all(m["through_loss_db"][i] < 0.6 for i in ib), m
     assert all(m["match_s11_db"][i] < -9.0 for i in ib)
+
+
+def test_cached_port_lines_read_about_50_ohm_not_80():
+    """The modelled cross-section is a 0.169 mm strip on 0.107 mm of er 4.1 under a 3.8 mask: Hammerstad without mask gives about 58 ohm (the
+    strip thickness lowers it), the mask lowers it again, layout.yaml has 49.7 to 52.3 ohm. A port impedance of 80 ohm (the round-2 reading) is the
+    probe loop missing the strip's top surface, not the line; every port of every cached mesh must read within 45 to 58 ohm."""
+    r = Z.results()
+    if not r:
+        pytest.skip("EM result not cached")
+    for w, res in r.items():
+        for k, z in enumerate(res["z_line_ohm"], start=1):
+            assert 45.0 < float(np.mean(z)) < 58.0, (w, k, float(np.mean(z)))
