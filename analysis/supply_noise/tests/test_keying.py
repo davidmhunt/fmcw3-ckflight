@@ -66,11 +66,19 @@ def test_hand_arithmetic_of_the_keying_step_and_its_if_line():
     v5 = i_k * rw * w / math.sqrt(1 + w * w)
     assert v5 == pytest.approx(2.64e-3, rel=0.02)
     # the 5V minimum with U22 in dropout (N2): the worst corner starts 5V6 at its rated-bound minimum 5.2897 V (power.yaml rail_setpoints), the 315 mV dip of U19 takes it to 4.975 V, and U22's dropout at the
-    # larger step is the sheet's 0.25 V maximum at 2 A scaled to 0.763 A (95 mV): 4.975 - 0.095 = 4.879 V is under the 5.000 V set point, so U22 follows its input; the deck adds its own 35 mV spike
+    # total current of the step is the sheet's 0.25 V maximum at 2 A scaled to U22's maximum input current of power.yaml regulator_inputs, 1.0745 A with the PA on (round 2 G1; the step alone, 0.763 A, gave
+    # 95 mV): 134 mV, 4.975 - 0.134 = 4.841 V is under the 5.000 V set point, so U22 follows its input; the deck adds its own 34 mV spike
     v6min = _q("power")["rail_setpoints"]["value"]["5V6"]["cases"]["rated_bound"]["min_v"]
     assert v6min == pytest.approx(5.2897, abs=1e-3)
-    v5_dropout = v6min - 0.315 - 0.25 / 2.0 * 0.7635
-    assert v5_dropout < 5.0 and _row("sns04_v5")["worst"] == pytest.approx(v5_dropout - 0.035, abs=0.01)
+    u22_total = next(r for r in _q("power")["rail_load_current"]["value"]["regulator_inputs"] if r["ref"] == "U22")["max_a"]
+    assert u22_total == pytest.approx(1.0745, abs=1e-3)
+    v5_dropout = v6min - 0.315 - 0.25 / 2.0 * u22_total
+    assert v5_dropout < 5.0 and _row("sns04_v5")["worst"] == pytest.approx(v5_dropout - 0.034, abs=0.005) and _row("sns04_v5")["worst"] == pytest.approx(4.806, abs=0.003)
+    # round 2 G2: the same node behind FB13 (0.18 ohm after testing, murata BLM18PG p1, times the mixer's 0.30 A of power.yaml, adl5802 p3) against the mixer's 4.75 V minimum
+    vpos = _row("sns04_v5f")
+    assert vpos["worst"] == pytest.approx(_row("sns04_v5")["worst"] - 0.18 * 0.30, abs=1e-4) and vpos["limit"] == 4.75
+    assert vpos["margin"] == pytest.approx(vpos["worst"] - 4.75, abs=1e-6) and 0.0 < vpos["margin"] < 0.1 * 4.75 and vpos["finding"] == "P14" and vpos["needs_depth"]
+    assert vpos["typ"] == pytest.approx(_row("sns04_v5")["typ"] - 0.09 * 0.22, abs=1e-4)
     assert _row("sns04_v56")["worst"] == pytest.approx(v6min - 0.315, abs=0.002)
     # the periodic deck's stored waveform, transformed here (not through the model): the 5VF line at 63.6 kHz is the 5V line times the FB13 and capacitor resonance (about 59 kHz with 5.2 uF), so
     # between 1 and 11 times; the worst corner is the larger of the 50 mohm ESR deck (peak to peak 0.0812 V before the dropout) and the lossless deck (0.0878 V), the latter is read here
@@ -142,4 +150,11 @@ def test_dropout_follows_the_input_without_rejection():
     assert KY.vdo_ohm() == pytest.approx(0.125)
     assert KY.start_v("5V6", "typ") == pytest.approx(5.60008) and KY.start_v("5V6", "worst") == pytest.approx(5.289686, abs=1e-5)
     deck = KY.deck("worst", "event", {"net": "n", "caps": {"n": []}, "volts": {"typ": 5.0, "max": 5.3}})
-    assert "min(5.0 + " in deck and "v(n6) - 0.125 * v(cur)" in deck and "DC 5.289686" in deck
+    assert "min(5.0 + " in deck and "v(n6) - 0.125 * (0.31097" in deck and "+ v(cur))" in deck and "DC 5.289686" in deck       # the base load of U22 (1.0745 - 0.7635 A) plus the step
+
+
+def test_base_and_total_current_of_u22_come_from_the_power_handover():
+    """Round 2 G1: the dropout is scaled by the total current at the step, U22's regulator_inputs total of power.yaml (0.842374 A typical, 1.074476 A maximum), of which the step is part."""
+    from analysis.supply_noise.models import keying as KY
+    assert KY.total_a("U22", "typ") == pytest.approx(0.842374) and KY.total_a("U22", "worst") == pytest.approx(1.074476)
+    assert KY.base_a("U22", "typ") == pytest.approx(0.842374 - 0.6211) and KY.base_a("U22", "worst") == pytest.approx(1.074476 - 0.7635)

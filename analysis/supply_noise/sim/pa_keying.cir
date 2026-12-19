@@ -8,8 +8,8 @@ Lz6 s6 n6 8.50319e-06
 * the PA current as a voltage (1 V = 1 A) so that U22's dropout follows it
 Vcur cur 0 PWL(0 0 0.0001 0 0.0001004 0.6211 0.0007 0.6211 0.0007004 0 0.0013 0)
 Bpa6 n6 0 I = v(cur)
-* U22 supply rejection at U19's recovery corner 6.2 kHz: a gain of 0.0006314 on the 5V6 deviation; in dropout (5V6 less 0.125 ohm times the load current is below the set point) the output follows its input, no rejection
-Bsvr s5 0 V = min(5.0 + 0.000631415 * (v(n6) - 5.60008), v(n6) - 0.125 * v(cur))
+* U22 supply rejection at U19's recovery corner 6.2 kHz: a gain of 0.0006314 on the 5V6 deviation; in dropout (5V6 less 0.125 ohm times the total load current, base 0.2213 A plus the step, is below the set point) the output follows its input, no rejection
+Bsvr s5 0 V = min(5.0 + 0.000631415 * (v(n6) - 5.60008), v(n6) - 0.125 * (0.221274 + v(cur)))
 Rz5 s5 n5 0.0375076
 Lz5 s5 n5 2.26057e-07
 Bpa5 n5 0 I = v(cur)
