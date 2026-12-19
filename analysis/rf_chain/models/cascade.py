@@ -79,7 +79,7 @@ def gam_from_vswr(v: float) -> float:
 
 # ---------------------------------------------------------------------------------------------------- the EM coupler
 def z1_cache() -> dict | None:
-    """{'S': {f_ghz: 4x4}, 'mesh': 'fine'|'coarse', 'settled': ...} from the EM cache, or None (the row then says 'EM run not cached')."""
+    """{'S': {f_ghz: 4x4}, 'mesh': 'finest'|'fine'|'coarse', 'settled': ...} from the EM cache, or None (the row then says 'EM run not cached')."""
     try:
         from analysis.rf_chain.sim import coupler_z1 as Z
         res = Z.results()
@@ -87,12 +87,11 @@ def z1_cache() -> dict | None:
         return None
     if not res:
         return None
-    mesh = "fine" if "fine" in res else "coarse"
-    r = res[mesh]
+    mesh, r = Z.best(res)
     S = Z.s_matrix(r)
     f = np.array(r["f_hz"]) / 1e9
     out = {g: np.array([[np.interp(g, f, S[:, i, j].real) + 1j * np.interp(g, f, S[:, i, j].imag) for j in range(4)] for i in range(4)]) for g in C.BAND_GHZ}
-    return {"S": out, "mesh": mesh, "settled": Z.settled(res["fine"], res["coarse"]) if len(res) == 2 else None, "module": Z}
+    return {"S": out, "mesh": mesh, "settled": Z.settled(res) if len(res) >= 2 else None, "module": Z}
 
 
 _PA = {}

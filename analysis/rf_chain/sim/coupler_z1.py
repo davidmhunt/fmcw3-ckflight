@@ -20,7 +20,8 @@ Geometry is read from the board file (read-only) and `analysis/_shared/stackup.y
   - dielectrics lossless (loss tangent not set: the line loss is `layout`'s), copper a perfect conductor, absorbing boundaries (PML_8, the port lines run on into them).
 Ports 1 to 4 are the footprint's pads: 1 input (PA), 2 through (SMA U15), 3 coupled (to U3, the LO path), 4 isolated (R17 49.9 ohm).
 
-Two meshes (fine and coarse) show the result has settled. The domain build only reads `sim/em/coupler_z1_{fine,coarse}.json`.
+Three meshes (coarse 0.07, fine 0.047, finest 0.035 mm) show whether the result has settled (`settled()`). The domain build reads
+`sim/em/coupler_z1_{coarse,fine,finest}.json` and uses the finest cached (`best()`).
 """
 from __future__ import annotations
 
@@ -54,6 +55,7 @@ STEP = 0.05                                    # mm, copper raster
 WIN = (-5.4, 5.2, -1.4, 1.6)                    # x0, x1, y0, y1 in the footprint's frame (mm, y down as in the board file)
 PORT_LEN, PORT_GAP, FEED_SHIFT, MEAS_SHIFT = 5.0, 1.0, 0.3, 3.5
 MESH = {"fine": {"detail_mm": 0.047, "prepreg_cells": 4, "core_cells": 6, "axis_cap_mm": 0.27, "cells_per_wavelength": 15},
+        "finest": {"detail_mm": 0.035, "prepreg_cells": 6, "core_cells": 8, "axis_cap_mm": 0.2, "cells_per_wavelength": 20},
         "coarse": {"detail_mm": 0.07, "prepreg_cells": 3, "core_cells": 4, "axis_cap_mm": 0.4, "cells_per_wavelength": 10}}
 KEEPOUT_MM = 0.3                                # pour clearance round the idealised port lines
 COPPER = ["F.Cu", "In1.Cu", "In2.Cu", "In3.Cu", "In4.Cu", "B.Cu"]
@@ -203,9 +205,7 @@ def geometry():
 def params_for(g, st, which):
     m = dict(MESH[which])
     lam = 299792458.0 / 6.5e9 / math.sqrt(st["er_max"]) * 1e3
-    pair = EM.mesh_pair(lam, fine_div=MESH["fine"]["cells_per_wavelength"], coarse_div=MESH["coarse"]["cells_per_wavelength"])
-    m["cap_mm"] = _r(min(pair[which]["max_cell_mm"], 1.5 * m["axis_cap_mm"]))
-    fine_cap = _r(pair["fine"]["max_cell_mm"])          # one domain for both meshes, sized from the fine cap
+    m["cap_mm"] = _r(min(lam / m["cells_per_wavelength"], 1.5 * m["axis_cap_mm"]))
     m["air_mm"] = _r(2.0 + 8 * m["axis_cap_mm"])
     m["name"] = which
     x0, x1, y0, y1 = g["window"]
@@ -220,7 +220,7 @@ def params_for(g, st, which):
 
 def plan():
     g, st = geometry(), _stack()
-    jobs = [{"name": f"{KIND}_{w}", "mesh": w, "params": params_for(g, st, w)} for w in ("coarse", "fine")]
+    jobs = [{"name": f"{KIND}_{w}", "mesh": w, "params": params_for(g, st, w)} for w in ("coarse", "fine", "finest")]
     JOBS.mkdir(parents=True, exist_ok=True)
     (JOBS / f"{KIND}.json").write_text(json.dumps(jobs))
     for j in jobs:
@@ -441,7 +441,7 @@ def results(allow_missing=True):
     except Exception:       # the build image without the board in reach
         return {}
     out = {}
-    for w in ("fine", "coarse"):
+    for w in ("finest", "fine", "coarse"):
         p = params_for(g, st, w)
         rec = EM.read_cached(RESULTS, f"{KIND}_{w}", p)
         if rec is not None:
@@ -449,16 +449,65 @@ def results(allow_missing=True):
     return out
 
 
-def settled(res_fine, res_coarse, tol_db=0.5):
-    """Coarse against fine in the band (5.6 to 5.9 GHz). Through loss within `tol_db`; coupling within 2x that (the 0.14 mm gap is two
-    coarse cells, measured 0.8 dB apart); directivity (coupling minus isolation, two small numbers) is reported with its tolerance of
-    3x `tol_db` and is NOT settled between these two meshes (measured 3.5 dB apart): read it as a range, not a value."""
-    a, b = metrics(res_fine), metrics(res_coarse)
-    d = {}
-    for k, tol in (("coupling_db", 2 * tol_db), ("through_loss_db", tol_db), ("directivity_db", 3 * tol_db)):
-        diff = [abs(x - y) for x, y, ib in zip(a[k], b[k], a["in_band"]) if ib]
-        d[k] = {"max_diff_db": max(diff), "tol_db": tol, "settled": max(diff) <= tol}
-    return d
+ORDER = ("coarse", "fine", "finest")
+TOL_DB = {"through_loss_db": 0.3, "coupling_db": 0.3, "match_s11_db": 0.3}      # fine-to-finest, in band, the honest tolerance
+DIR_TOL_DB = 1.0
+
+
+def best(res):
+    """(mesh name, result) of the finest cached mesh."""
+    for w in reversed(ORDER):
+        if w in res:
+            return w, res[w]
+    raise KeyError("no mesh cached")
+
+
+def settled(res):
+    """Convergence over the cached meshes `res` ({mesh: result}, coarse < fine < finest), in the band (5.6 to 5.9 GHz).
+
+    Per metric: the worst in-band difference of each step (coarse-to-fine, fine-to-finest, dB) and the per-frequency trend. Through loss,
+    coupling and return loss (S11) are settled if the fine-to-finest step is within 0.3 dB AND the steps are monotone-or-shrinking at every
+    in-band frequency (the second step no larger than the first, and the same sign). Directivity (coupling minus isolation, two small
+    numbers) is reported as a range over the meshes and is settled only if the fine-to-finest step meets 1 dB. When not settled a
+    Richardson-style estimate is given (stated as such): with steps d1 (coarse to fine) and d2 (fine to finest),
+    the limit is finest + d2 / (q - 1) with q = d1 / d2 the observed step ratio
+    (a geometric series: each refinement moves it 1/q of the last one), per-frequency, and only where the steps are monotone and
+    shrinking; where they alternate in sign (an oscillation, not a convergence) there is no estimate and the envelope over the meshes is the range.
+    A band-limited estimate only; the true order of convergence is not known."""
+    names = [w for w in ORDER if w in res]
+    if len(names) < 2:
+        return {}
+    ms = {w: metrics(res[w]) for w in names}
+    ib = ms[names[0]]["in_band"]
+    idx = [i for i, b in enumerate(ib) if b]
+    out = {}
+    for k, tol in (("through_loss_db", 0.3), ("coupling_db", 0.3), ("match_s11_db", 0.3), ("directivity_db", DIR_TOL_DB)):
+        rng = [[min(ms[w][k][i] for w in names), max(ms[w][k][i] for w in names)] for i in idx]
+        e = {"tol_db": tol, "meshes": names, "range_db": [min(r[0] for r in rng), max(r[1] for r in rng)],
+             "max_range_db": max(r[1] - r[0] for r in rng)}
+        if len(names) >= 3:
+            c, f, z = (np.array(ms[w][k])[idx] for w in ORDER)
+            d1, d2 = f - c, z - f
+            e["coarse_to_fine_db"], e["fine_to_finest_db"] = float(np.abs(d1).max()), float(np.abs(d2).max())
+            monotone = bool(np.all(d1 * d2 >= 0) and np.all(np.abs(d2) <= np.abs(d1) + 1e-9))
+            e["trend"] = "monotone and shrinking" if monotone else "not monotone or not shrinking"
+            e["settled"] = bool(e["fine_to_finest_db"] <= tol and (monotone or k == "directivity_db"))
+            if k == "directivity_db":
+                e["settled"] = bool(e["fine_to_finest_db"] <= tol)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                q = np.where(np.abs(d2) > 1e-9, np.abs(d1) / np.abs(d2), np.inf)
+                extra = np.where((q > 1.0) & (d1 * d2 > 0), d2 / (q - 1.0), np.nan)       # only when monotone and shrinking; an oscillating series has no limit to extrapolate
+            if np.all(np.isfinite(extra)):
+                w_ = int(np.argmax(np.abs(extra)))
+                e["richardson_extra_db"] = float(extra[w_])
+                e["richardson_estimate_db"] = [float(z[i] + extra[i]) for i in range(len(idx))]
+            else:
+                e["richardson_estimate_db"] = None
+        else:
+            e["settled"] = False
+            e["trend"] = "only two meshes"
+        out[k] = e
+    return out
 
 
 # ============================================================================ LO level at U29 (R18)
@@ -501,8 +550,9 @@ def main(argv=None):
     g.add_argument("--plan", action="store_true")
     g.add_argument("--run", action="store_true")
     g.add_argument("--show", action="store_true")
-    g.add_argument("--sanity", choices=["coarse", "fine"], help="drive one port of one mesh, print S, store nothing")
+    g.add_argument("--sanity", choices=["coarse", "fine", "finest"], help="drive one port of one mesh, print S, store nothing")
     ap.add_argument("--port", type=int, default=1)
+    ap.add_argument("--mesh", choices=list(MESH), help="with --run: only this mesh (default: whatever is not cached)")
     a = ap.parse_args(argv)
     if a.plan:
         return plan()
@@ -515,7 +565,7 @@ def main(argv=None):
         print("cells", res["cells"], "wall_s", res["wall_s"])
         return 0
     if a.run:
-        return run_jobs()
+        return run_jobs([f"{KIND}_{a.mesh}"] if a.mesh else None)
     r = results()
     if not r:
         print("EM run not cached")
@@ -523,9 +573,8 @@ def main(argv=None):
     for w, res in r.items():
         m = metrics(res)
         print(w, "coupling", [round(x, 2) for x, b in zip(m["coupling_db"], m["in_band"]) if b])
-    if len(r) == 2:
-        print(settled(r["fine"], r["coarse"]))
-    print(lo_cases(r.get("fine") or r["coarse"], 33.0))
+    print(json.dumps(settled(r), indent=1, default=float))
+    print(lo_cases(best(r)[1], 33.0))
     return 0
 
 

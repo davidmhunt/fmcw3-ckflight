@@ -70,16 +70,37 @@ def test_renormalising_a_matched_line_changes_nothing_and_metrics_read_the_four_
     assert m["match_s11_db"][1] < -100 and m["directivity_db"][1] > 100
 
 
-def test_cached_result_if_present_is_settled_between_meshes():
+def test_settled_judges_the_fine_to_finest_step_and_the_trend_by_hand():
+    # coupling 15.0 / 15.4 / 15.5 dB: steps 0.4 then 0.1, same sign, shrinking: settled (0.1 <= 0.3) and extrapolated by 0.1/(4-1)
+    r = {w: _res(_ideal(c)) for w, c in (("coarse", 15.0), ("fine", 15.4), ("finest", 15.5))}
+    s = Z.settled(r)["coupling_db"]
+    assert s["settled"] and s["fine_to_finest_db"] == pytest.approx(0.1, abs=1e-6) and s["coarse_to_fine_db"] == pytest.approx(0.4, abs=1e-6)
+    assert s["trend"] == "monotone and shrinking"
+    assert s["richardson_estimate_db"][1] == pytest.approx(-15.5 - 0.1 / 3, abs=2e-3)
+    # an oscillation 15.0 / 15.8 / 15.4 (not monotone), fine-to-finest 0.4 dB: not settled, no extrapolation
+    r = {w: _res(_ideal(c)) for w, c in (("coarse", 15.0), ("fine", 15.8), ("finest", 15.4))}
+    s = Z.settled(r)["coupling_db"]
+    assert not s["settled"] and s["richardson_estimate_db"] is None and s["trend"] != "monotone and shrinking"
+    assert Z.best(r)[0] == "finest" and Z.best({"coarse": r["coarse"]})[0] == "coarse"
+
+
+def test_cached_result_if_present_is_judged_over_three_meshes_and_flagged_when_not_settled():
     r = Z.results()
-    if set(r) != {"fine", "coarse"}:
-        pytest.skip("the EM run of Z1 is not cached yet (runs/brd-04/notes.md has its PID and log)")
-    s = Z.settled(r["fine"], r["coarse"])
-    # measured (detail 0.07 vs 0.047 mm): through loss 0.07 dB apart, coupling 0.81 dB apart, directivity 3.5 dB apart
-    assert s["through_loss_db"]["settled"] and s["through_loss_db"]["max_diff_db"] < 0.15, s
-    assert s["coupling_db"]["settled"] and s["coupling_db"]["max_diff_db"] < 1.0, s
-    assert s["directivity_db"]["max_diff_db"] < 5.0, s       # not settled at 1.5 dB: stated, not asserted away (see settled())
-    m = Z.metrics(r["fine"])
+    if set(r) != {"fine", "coarse", "finest"}:
+        pytest.skip("the three EM runs of Z1 are not all cached (runs/brd-04/notes.md has the log names)")
+    s = Z.settled(r)
+    # measured (0.07 / 0.047 / 0.035 mm): through loss steps 0.07 then 0.12 dB (inside 0.3 dB, trend not monotone); coupling at 5.75 GHz
+    # -18.64, -17.84, -18.20 dB (0.8 then 0.38 dB, alternating: not settled); return loss steps 0.9 then 1.4 dB (not settled);
+    # directivity 8.8, 11.7, 10.6 dB (a range, not settled). The honest verdict is asserted, not a pass.
+    assert s["through_loss_db"]["fine_to_finest_db"] < 0.3, s
+    assert not s["coupling_db"]["settled"] and 0.3 < s["coupling_db"]["fine_to_finest_db"] < 0.5, s
+    assert not s["match_s11_db"]["settled"] and not s["directivity_db"]["settled"], s
+    assert s["coupling_db"]["richardson_estimate_db"] is None            # alternating steps: nothing to extrapolate
+    lo, hi = s["directivity_db"]["range_db"]
+    assert hi - lo > 3.0, s
+    name, fin = Z.best(r)
+    assert name == "finest"
+    m = Z.metrics(fin)
     ib = [i for i, b in enumerate(m["in_band"]) if b]
     assert all(-20.0 < m["coupling_db"][i] < -16.0 for i in ib) and all(m["through_loss_db"][i] < 0.6 for i in ib), m
     assert all(m["match_s11_db"][i] < -9.0 for i in ib)
