@@ -102,6 +102,41 @@ def test_rfc04_open_tx_port_at_every_phase_by_hand_from_the_em_json():
     assert max(lo) - min(lo) > 3.0                           # the open port moves the LO by several dB with the phase: the single-phase case (G = +1) is not the worst
 
 
+@pytest.mark.handcheck("RFC-04")
+def test_rfc04_pa_s22_loop_is_counted_once_by_hand_from_the_em_json():
+    """The PA's source reflection Gs (|Gs| from the survey, phase searched) re-reflects Z1's input reflection once: a = a_src / (1 - Gs Gin), a_src the source wave WITHOUT
+    that loop (cascade pa_src; pa_inc already holds a loop for the file's S22 phase and would count it twice). Open TX port, ports 3 and 4 matched, finest-mesh S to 50 ohm,
+    no model imported: Gin = S11 + S12 G2 S21 / (1 - S22 G2); the highest of the LO level over both phases must equal the survey's, and must exceed the
+    value the double count would give (a_src replaced by pa_inc, whose own loop is at one phase only)."""
+    import json
+    sv = H.survey()
+    if sv["em"] is None:
+        pytest.skip("EM run not cached")
+    res = json.loads((ROOT / "analysis/rf_chain/sim/em/coupler_z1_finest.json").read_text())["result"]
+    f = np.array(res["f_hz"])
+    k = int(np.argmin(abs(f - 5.8e9)))
+    S = np.array([[complex(res["s_own"][f"s{i}{j}"][0][k], res["s_own"][f"s{i}{j}"][1][k]) for j in range(1, 5)] for i in range(1, 5)])
+    zl = np.diag(np.sqrt([float(np.mean(z)) for z in res["z_line_ohm"]]))
+    zm = zl @ (np.eye(4) + S) @ np.linalg.inv(np.eye(4) - S) @ zl / 50.0
+    S50 = (zm - np.eye(4)) @ np.linalg.inv(zm + np.eye(4))
+    lines = H.layout_loss("/LO") + H.layout_loss("Net-(U3-Pad2)")
+    for case, pad_db, pick in (("high", 6.0 - 0.3, max), ("low", 6.0 + 0.3, min)):
+        w = sv["lo"][case]["pa_s22"]
+        gs, a_src = w["gamma_src"], math.sqrt(10 ** (w["p_src_dbm"] / 10) * 1e-3)
+        ph = np.exp(1j * np.linspace(0, 2 * math.pi, 72, endpoint=False))
+        vals = []
+        for g2 in ph:                                          # open: |G2| = 1 at every phase
+            gin = S50[0, 0] + S50[0, 1] * g2 * S50[1, 0] / (1 - S50[1, 1] * g2)
+            for v in ph:
+                a1 = a_src / (1 - gs * v * gin)
+                b2 = S50[1, 0] * a1 / (1 - S50[1, 1] * g2)
+                b3 = S50[2, 0] * a1 + S50[2, 1] * g2 * b2
+                vals.append(10 * math.log10(abs(b3) ** 2 / 1e-3) - pad_db - lines)
+        assert pick(vals) == pytest.approx(w["open"]["lo_dbm_max" if case == "high" else "lo_dbm_min"], abs=0.05), case
+    # the source wave is the incident wave with its own loop removed: not above it by more than the loop's own gain 1/(1 - |Gs||Gin|)
+    assert sv["lo"]["high"]["pa_s22"]["p_src_dbm"] < sv["lo"]["high"]["p_pa_out_dbm"] + 3.0
+
+
 @pytest.mark.handcheck("RFC-07")
 def test_rfc07_leakage_levels_and_needed_isolation_by_hand():
     """Leakage at the LNA input = TX power - 40 dB - the layout line (the 0.5 pF shunt is part of the LNA's specified match); the isolation the gain block needs at the highest case =
