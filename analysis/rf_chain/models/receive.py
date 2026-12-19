@@ -4,10 +4,14 @@
     RX2: P2 -> C57 (0.5 pF shunt) -> U16            -> C55 -> U13             (L3)      -> C52 -> balun U28 -> legs -> C113/C114 -> U29 RF1+/RF1-
     (the netlist crosses the channels: RX1 enters the mixer's channel 2, RX2 its channel 1; the IF pair of RX2 is IF1.)
 
-Gain and noise figure are a Friis cascade of the stage figures (gain, NF) with the loss stages computed from the files: the balun's three-port
-Johanson file terminated in the mixer's 25 ohm a leg through each leg's layout line (R23), the 0.5 pF shunt by its admittance, the DC blocks
-assumed (no file). Input match at the SMA: the shunt C, the layout line and the LNA's own return loss (10 dB typ, 6 dB max, sheet p3) at an
-unknown phase, found by searching the phase on the final quantity (return loss at the SMA).
+Gain and noise figure are a Friis cascade of the stage figures (gain, NF) with the loss stages computed from the files and the layout. Two sheet figures
+already contain parts that this board fits, so they are NOT charged again (brd-04 review round 1):
+  * SKY65404-31 p2 "requires only a shunt capacitor match at the RF input" and p5 Figure 10 puts C3 = 0.5 pF at RF_IN: Table 4 gain, NF and return loss include that
+    shunt, so C48 and C57 (0.5 pF) are part of the LNA's specified match, not a mismatch stage (A2).
+  * ADL5802 p4 footnote 16: the 5500 MHz conversion gain includes "RF and LO port transformers (5400BL15B050), and PCB loss" (and p18's header says the input and
+    output baluns' insertion loss is in the gain): the balun U27/U28 loss is not subtracted on top of the -3 dB (A4a). What this board adds is the leg mismatch
+    (layout lines about 29 ohm into a 25 ohm a leg, R23: the file's loss with the layout legs less its loss with ideal legs) and the leg lines' own loss.
+The DC blocks are assumed (no file). Input match at the SMA: the layout line and the LNA's own return loss with its shunt (10 dB typ, 6 dB max, sheet p3 Table 4).
 Stages without a vendor S-parameter file (SKY65404-31, TRF37A73 beyond its S2P, ADL5802, the DC blocks, the SMA) are behavioural from their
 sheets and flagged (R24). Temperatures: tables are read at the local temperature clamped to the sheet's range (`common.eval_t`); a part beyond
 it is read at the edge and flagged (T9, P9).
@@ -45,6 +49,9 @@ MIX_GAIN_DS = {"worst": C.Ds(-3.3, ADL, 18, "Figure 55 gain vs VSET, value at VS
                "best": C.Ds(-1.35, ADL, 18, "Figure 54 gain vs RF frequency, -40 C curve at 5.8 GHz (highest over temperature), +-0.1 dB", "curve")}
 MIX_NF_DS = {"worst": C.Ds(19.2, ADL, 18, "Figure 57 NF vs VSET, right axis, value at VSET 5 V (highest of the span), +-0.3 dB", "curve"),
              "best": C.Ds(11.6, ADL, 19, "Figure 61 NF vs RF frequency, VSET 2 V, -40 C curve (lowest over temperature), +-0.3 dB", "curve")}
+# ADL5802 Table 1 (p4) SSB NF 14 dB (5500 MHz column, VSET 4.8 V) and p18 Figure 57 at the same VSET read about 18.7 dB: the sheet conflicts with itself. The typical takes the
+# printed table; the worst takes the curve (19.2 dB at VSET 5 V, the top of the span). source_kind: curve, page rendered at 130 dpi, right axis, +-0.4 dB.
+MIX_NF_FIG57_4P8 = C.Ds(18.7, ADL, 18, "Figure 57 NF vs VSET, right axis, at VSET 4.8 V (the Table 1 condition), +-0.4 dB", "curve")
 MIX = {"gain": (C.Ds(-3.0, ADL, 4, "Table 1 Power Conversion Gain -3 dB, fRF = 5500 MHz column, VSET 4.8 V, LO 0 dBm"), MIX_GAIN_DS["worst"].value, MIX_GAIN_DS["best"].value),
        "nf": (C.Ds(14.0, ADL, 4, "Table 1 SSB Noise Figure 14 dB, same column"), MIX_NF_DS["best"].value, MIX_NF_DS["worst"].value),
        "chan_iso": C.Ds(33.0, ADL, 4, "Table 1 RFI1 to RFI2 Channel Isolation 33 dBc typ, fRF = 5500 MHz column (no minimum)"),
@@ -88,10 +95,9 @@ def balun_transfer(f_ghz: float, legs: tuple[str, str], with_legs: bool = True) 
 
 
 def input_match(ch: dict, f_ghz: float, rl_lna_db: float) -> dict:
-    """Return loss at the SMA: shunt C, layout line, LNA return loss at an unknown phase (power-averaged = typical; searched = worst)."""
-    y = 1j * 2 * math.pi * f_ghz * 1e9 * ch["cshunt_f"] * 50.0
-    shunt = np.array([[-y / (2 + y), 2 / (2 + y)], [2 / (2 + y), -y / (2 + y)]])
-    pre = C.cascade(shunt, C.seg_2port(ch["n_lna_in"]))
+    """Return loss at the SMA: the layout line and the LNA's own return loss with its 0.5 pF shunt (Table 4 includes the shunt, so C48/C57 are not a stage).
+    A single reflection behind a line of known loss has no phase dependence at the SMA; the phase is still searched on the final quantity for the 'worst'."""
+    pre = C.seg_2port(ch["n_lna_in"])
     gl = 10 ** (-rl_lna_db / 20)
 
     def gin(g):
@@ -99,7 +105,7 @@ def input_match(ch: dict, f_ghz: float, rl_lna_db: float) -> dict:
 
     worst, ph = C.gen_phase_search(lambda g: abs(gin(g)), [gl], n_grid=24, want="max")
     typ = math.sqrt(abs(pre[0, 0]) ** 2 + abs(pre[0, 1] * pre[1, 0] * gl) ** 2)
-    return {"typ_rl_db": -C.db(typ), "worst_rl_db": -C.db(worst), "worst_phase_deg": ph[0], "shunt_loss_db": -10 * math.log10(abs(pre[1, 0]) ** 2 / max(1e-9, 1))}
+    return {"typ_rl_db": -C.db(typ), "worst_rl_db": -C.db(worst), "worst_phase_deg": ph[0]}
 
 
 def friis(stages: list[tuple[str, float, float]]) -> tuple[float, float]:
@@ -122,15 +128,15 @@ def channel(name: str, level: str, case: str, f_ghz: float = 5.8, legs: bool = T
     mx_g, mx_nf = (MIX["gain"][1], MIX["nf"][2]) if w else (MIX["gain"][0].value, MIX["nf"][0].value)
     dcb = DCB["worst" if w else "typ"]
     s_shunt = input_match(ch, f_ghz, LNA["rl"][1] if w else LNA["rl"][0].value)
-    y = 2 * math.pi * f_ghz * 1e9 * ch["cshunt_f"] * 50.0
-    shunt_loss = 10 * math.log10(1 + (y / 2) ** 2)                                    # mismatch loss of a shunt susceptance in 50 ohm
     lines = {k: C.seg(ch[k])["loss_db"] for k in ("n_lna_in", "n_lna_out", "n_gb_in", "n_gb_out", "n_bal_in")}
     bt = balun_transfer(f_ghz, ch["legs"], with_legs=legs)
     leg_lines = sum(C.seg(n)["loss_db"] for n in ch["legs"]) / 2
-    stages = [("shunt+line", -(shunt_loss + lines["n_lna_in"]), shunt_loss + lines["n_lna_in"]), ("LNA", lna_g, lna_nf),
+    # the sheet's gain already has the balun's loss with the eval board's legs: this board's cost is the extra from its legs (R23) and the leg lines
+    bal_extra = max(0.0, bt["il_db"] - balun_transfer(f_ghz, ch["legs"], with_legs=False)["il_db"]) + (leg_lines if legs else 0.0)
+    stages = [("line", -lines["n_lna_in"], lines["n_lna_in"]), ("LNA incl. 0.5 pF shunt", lna_g, lna_nf),
               ("line+DCB", -(lines["n_lna_out"] + lines["n_gb_in"] + dcb), lines["n_lna_out"] + lines["n_gb_in"] + dcb), ("gain block", gb_g, gb_nf),
               ("line+DCB", -(lines["n_gb_out"] + lines["n_bal_in"] + dcb), lines["n_gb_out"] + lines["n_bal_in"] + dcb),
-              ("balun+legs", -(bt["il_db"] + (leg_lines if legs else 0.0)), bt["il_db"] + (leg_lines if legs else 0.0)),
+              ("balun legs (balun loss in the mixer gain)", -bal_extra, bal_extra),
               ("DCB", -dcb, dcb), ("mixer", mx_g, mx_nf)]
     g, nf = friis(stages)
     return {"channel": name, "level": level, "case": case, "f_ghz": f_ghz, "gain_db": g, "nf_db": nf, "stages": stages, "balun": bt, "match": s_shunt,
