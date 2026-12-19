@@ -4974,6 +4974,1730 @@
         "sequencing.safe_powered_states"
       ],
       "worst": 3.0
+    },
+    "bru03_clock_u6_clk0": {
+      "corner": "U6 output through R13, supplied from 3V3D (U6 pin 5 is on Net-(U6-VDD), behind ferrite bead FB1 from /3V3D)",
+      "finding": "",
+      "id": "bru03_clock_u6_clk0",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "Frequency from clocks.clock_frequencies.value.u6_clk0.hz; level from clocks.probe_levels.value.clock_outputs.u6_clk0_at_fpga_n11: high 3.232 / 3.300 / 3.366 V (min / typ / max), low 0.0 V into U30 N11 (FPGA_CLK); first present when 3V3D is on (stage S3); the load rail 3V3D is on in that stage",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 40.0,
+      "unit": "MHz",
+      "uses_handover": [
+        "clocks.clock_frequencies",
+        "clocks.probe_levels"
+      ],
+      "worst": 40.0
+    },
+    "bru03_clock_u6_clk1": {
+      "corner": "U6 output through R16, supplied from 3V3D (U6 pin 5 is on Net-(U6-VDD), behind ferrite bead FB1 from /3V3D)",
+      "finding": "",
+      "id": "bru03_clock_u6_clk1",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "Frequency from clocks.clock_frequencies.value.u6_clk1.hz; level from clocks.probe_levels.value.clock_outputs.u6_clk1_at_u1_refin: high 3.232 / 3.300 / 3.366 V (min / typ / max), low 0.0 V into U1 REFIN (ADF_CLK_REF); first present when 3V3D is on (stage S3); the load rail 3V3A is off in that stage",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 40.0,
+      "unit": "MHz",
+      "uses_handover": [
+        "clocks.clock_frequencies",
+        "clocks.probe_levels"
+      ],
+      "worst": 40.0
+    },
+    "bru03_clock_u6_clk2": {
+      "corner": "U6 output through R15, supplied from 3V3D (U6 pin 5 is on Net-(U6-VDD), behind ferrite bead FB1 from /3V3D)",
+      "finding": "",
+      "id": "bru03_clock_u6_clk2",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "Frequency from clocks.clock_frequencies.value.u6_clk2.hz; level from clocks.probe_levels.value.clock_outputs.u6_clk2_at_adc_u8: high 3.232 / 3.300 / 3.366 V (min / typ / max), low 0.0 V into U8 CLKA, CLKB and MUX (ADC_CLK); first present when 3V3D is on (stage S3); the load rail ADC_3V0 is off in that stage",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 40.0,
+      "unit": "MHz",
+      "uses_handover": [
+        "clocks.clock_frequencies",
+        "clocks.probe_levels"
+      ],
+      "worst": 40.0
+    },
+    "bru03_clock_y2": {
+      "corner": "Y2 output, supplied from 3V3D (Y2 pin 4 is on Net-(U6-VDD), behind ferrite bead FB1 from /3V3D)",
+      "finding": "",
+      "id": "bru03_clock_y2",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "Frequency from clocks.clock_frequencies.value.y2.hz; level from clocks.probe_levels.value.y2_output_vpp: 0.8 V peak to peak minimum (TG2520SMN p1 (minimum, into 10 kohm // 10 pF)); first present when 3V3D is on (stage S3)",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 40.0,
+      "unit": "MHz",
+      "uses_handover": [
+        "clocks.clock_frequencies",
+        "clocks.probe_levels"
+      ],
+      "worst": 40.0
+    },
+    "bru03_gaps": {
+      "corner": "per-stage 12 V supply current; polarity of the regulator and amplifier enable and power-good nets; expected level of a rail that must stay off in a stage",
+      "finding": "BU8",
+      "gaps": [
+        {
+          "id": "stage_current",
+          "what": "per-stage 12 V supply current",
+          "why": "power.yaml rail_load_current publishes each regulator's input current at its whole output load and the board total, not the current of a partly powered board; the limit of a stage is the sum of the published maxima, an upper bound that a fault below it does not trip"
+        },
+        {
+          "id": "enable_polarity",
+          "what": "polarity of the regulator and amplifier enable and power-good nets",
+          "why": "digital_io enable_reset_pg_polarity lists the FPGA-driven signals only; the nets Net-(U11-V_ENABLE), Net-(U16-V_ENABLE), Net-(U23-EN), Net-(U23-PG) have no published polarity or level (the held-low state of the U23 EN net and the U25 EN from U23 power-good are named only in sequencing's reached_by text)"
+        },
+        {
+          "id": "off_rail_level",
+          "what": "expected level of a rail that must stay off in a stage",
+          "why": "sequencing publishes which rails are off (rails_off) and the charge left after a removal, not a leakage level or limit for a probe on an off rail"
+        }
+      ],
+      "id": "bru03_gaps",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a value no hand-over publishes is a gap in the procedure (brd-12 step 4), not a number computed here",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -3.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "note": "per-stage 12 V supply current: power.yaml rail_load_current publishes each regulator's input current at its whole output load and the board total, not the current of a partly powered board; the limit of a stage is the sum of the published maxima, an upper bound that a fault below it does not trip; polarity of the regulator and amplifier enable and power-good nets: digital_io enable_reset_pg_polarity lists the FPGA-driven signals only; the nets Net-(U11-V_ENABLE), Net-(U16-V_ENABLE), Net-(U23-EN), Net-(U23-PG) have no published polarity or level (the held-low state of the U23 EN net and the U25 EN from U23 power-good are named only in sequencing's reached_by text); expected level of a rail that must stay off in a stage: sequencing publishes which rails are off (rails_off) and the charge left after a removal, not a leakage level or limit for a probe on an off rail",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 3.0,
+      "unit": "values",
+      "uses_handover": [],
+      "worst": 3.0
+    },
+    "bru03_signals": {
+      "corner": "level while the FPGA is unconfigured (digital_io state_during_config), from the first stage with every FPGA rail on",
+      "finding": "",
+      "id": "bru03_signals",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "/PA_EN active_high: OFF (safely LOW); /MIX_ENBL active_low: Bias DISABLED (pulled HIGH; LO stage still draws 170 mA typ); /ADF_CE active_high: ENABLED early (23..32 mA, registers uninitialized until SPI init); /fpga/ADC_OE1 active_low: Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V); /fpga/ADC_OE2 active_low: Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V); /fpga/ADC_SHDN1 active_high: Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V); /fpga/ADC_SHDN2 active_high: Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V); /fpga/RESET active_low: high_released (4700 ohm external pull-up to /3V3D); /fpga/PROG_B active_low: high_released (4700 ohm external pull-up to /3V3D); /fpga/INIT_B active_low_open_drain: low_during_init_then_high (UG470); DONE_0 active_high_open_drain: low_configuring_d2_lit_then_high (UG470); U33_RESET# active_low: high_released (not driven by U30)",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Information",
+      "typ": 12.0,
+      "unit": "signals",
+      "uses_handover": [
+        "digital_io.enable_reset_pg_polarity"
+      ],
+      "worst": 12.0
+    },
+    "bru03_stage_s0": {
+      "corner": "typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state off: safe",
+      "finding": "",
+      "id": "bru03_stage_s0",
+      "limit": 3.0,
+      "limit_hi": null,
+      "limit_kind": "power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 3.0,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "State off (off: 12 V off, USB unplugged), reached by: nothing connected. New rails and test points: no rail. 12 V supply 12.0 V; current limit 0.000 A (typical 0.000 A, goal 3.0 A; 0 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (no rail is powered and no pin has a level; after a removal some rails stay charged to the end of the run (2 s): 10V 2.13 to 3.71 V in 18 corner(s): shared with the 12 V node (adapter capacitance or held loads, SQ4); 1V0 0.47 to 0.47 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing else discharges it); 1V8 0.50 to 0.51 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing else discharges it); 3V3D 1.50 to 1.50 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing else discharges it); that residue is judged in the `leave` column)",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "seq_verdict": "safe",
+      "stage": "S0",
+      "state": "off",
+      "status": "Meets",
+      "typ": 0.0,
+      "unit": "A",
+      "uses_handover": [
+        "power.rail_setpoints",
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 0.0
+    },
+    "bru03_stage_s1": {
+      "corner": "typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state D1: safe",
+      "finding": "",
+      "id": "bru03_stage_s1",
+      "limit": 3.0,
+      "limit_hi": null,
+      "limit_kind": "power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 2.91,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "State D1 (digital side to 1V0), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 12V at C89.1 (F.Cu), ground pad U21.3 at 1.42 mm: 12.000 V typical, 11.378 to 12.600 V; 1V0 at C187.1 (B.Cu), ground pad C187.2 at 0.9 mm: 1.008 V typical, 0.978 to 1.039 V. 12 V supply 12.0 V; current limit 0.095 A (typical 0.056 A, goal 3.0 A; 2 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (every static cross-rail check safe at the typical and at the worst rails)",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "seq_verdict": "safe",
+      "stage": "S1",
+      "state": "D1",
+      "status": "Meets",
+      "typ": 0.056,
+      "unit": "A",
+      "uses_handover": [
+        "power.rail_setpoints",
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 0.095
+    },
+    "bru03_stage_s2": {
+      "corner": "typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state D2: safe",
+      "finding": "",
+      "id": "bru03_stage_s2",
+      "limit": 3.0,
+      "limit_hi": null,
+      "limit_kind": "power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 2.39,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "State D2 (digital side to 1V8), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 3V8 at R34.1 (F.Cu), ground pad R35.2 at 1.5 mm: 3.809 V typical, 3.656 to 3.967 V; 1V8 at C190.1 (B.Cu), ground pad C190.2 at 0.9 mm: 1.834 V typical, 1.755 to 1.916 V. 12 V supply 12.0 V; current limit 0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (every static cross-rail check safe at the typical and at the worst rails)",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "seq_verdict": "safe",
+      "stage": "S2",
+      "state": "D2",
+      "status": "Meets",
+      "typ": 0.251,
+      "unit": "A",
+      "uses_handover": [
+        "power.rail_setpoints",
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 0.614
+    },
+    "bru03_stage_s3": {
+      "corner": "typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state D3: unsafe",
+      "finding": "BU7",
+      "id": "bru03_stage_s3",
+      "limit": 3.0,
+      "limit_hi": null,
+      "limit_kind": "power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 2.39,
+      "method": "datasheet",
+      "needs_depth": true,
+      "note": "State D3 (digital side complete), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 3V3D at J2.13 (both sides), ground pad J2.14 at 2.54 mm: 3.300 V typical, 3.234 to 3.366 V. 12 V supply 12.0 V; current limit 0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: y2 40 MHz on Net-(Y2-OUT); u6_clk0 40 MHz on /FPGA_CLK; u6_clk1 40 MHz on /ADF_CLK_REF; u6_clk2 40 MHz on /ADC_CLK. Sequencing verdict: unsafe (unsafe (typical rails unsafe, worst rails unsafe): adf_in, adf_refin, adc_dig)",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "sequencing judged this powered state unsafe, not safe",
+      "seq_verdict": "unsafe",
+      "stage": "S3",
+      "state": "D3",
+      "status": "Marginal",
+      "typ": 0.251,
+      "unit": "A",
+      "uses_handover": [
+        "power.rail_setpoints",
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 0.614
+    },
+    "bru03_stage_s4": {
+      "corner": "typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state D3A: unsafe",
+      "finding": "BU7",
+      "id": "bru03_stage_s4",
+      "limit": 3.0,
+      "limit_hi": null,
+      "limit_kind": "power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 2.39,
+      "method": "datasheet",
+      "needs_depth": true,
+      "note": "State D3A (digital side complete; analogue side), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 3V3A at C15.1 (B.Cu), ground pad C15.2 at 0.9 mm: 3.333 V typical, 3.185 to 3.487 V; ADC_3V0 at C223.1 (F.Cu), ground pad C223.2 at 0.9 mm: 3.000 V typical, 2.940 to 3.060 V. 12 V supply 12.0 V; current limit 0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: none new. Sequencing verdict: unsafe (unsafe (typical rails unsafe, worst rails unsafe): adf_vp)",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "sequencing judged this powered state unsafe, not safe",
+      "seq_verdict": "unsafe",
+      "stage": "S4",
+      "state": "D3A",
+      "status": "Marginal",
+      "typ": 0.251,
+      "unit": "A",
+      "uses_handover": [
+        "power.rail_setpoints",
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 0.614
+    },
+    "bru03_stage_s5": {
+      "corner": "typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state D3AR: unsafe",
+      "finding": "BU7",
+      "id": "bru03_stage_s5",
+      "limit": 3.0,
+      "limit_hi": null,
+      "limit_kind": "power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 2.38,
+      "method": "datasheet",
+      "needs_depth": true,
+      "note": "State D3AR (digital side complete; analogue side, RF side), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 10V at C21.1 (B.Cu), ground pad C21.2 at 0.9 mm: 10.073 V typical, 9.558 to 10.608 V; 3V0 at C93.1 (F.Cu), ground pad C93.2 at 1.7 mm: 3.000 V typical, 2.940 to 3.060 V. 12 V supply 12.0 V; current limit 0.617 A (typical 0.252 A, goal 3.0 A; 4 terms summed). Clocks new in this stage: none new. Sequencing verdict: unsafe (unsafe (typical rails unsafe, worst rails unsafe): adf_vp)",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "sequencing judged this powered state unsafe, not safe",
+      "seq_verdict": "unsafe",
+      "stage": "S5",
+      "state": "D3AR",
+      "status": "Marginal",
+      "typ": 0.252,
+      "unit": "A",
+      "uses_handover": [
+        "power.rail_setpoints",
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 0.617
+    },
+    "bru03_stage_s6": {
+      "corner": "typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state D3ARP: not screened",
+      "finding": "BU4",
+      "id": "bru03_stage_s6",
+      "limit": 3.0,
+      "limit_hi": null,
+      "limit_kind": "power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 1.77,
+      "method": "datasheet",
+      "needs_depth": true,
+      "note": "State D3ARP (digital side complete; analogue side, RF side, PA and mixer supplies), reached by: as built: 12 V on, nothing held (the normal state). New rails and test points: 5V6 at R36.1 (F.Cu), ground pad R37.2 at 1.17 mm: 5.600 V typical, 5.370 to 5.838 V; 5V at FB2.1 (F.Cu), ground pad R4.2 at 1.51 mm: 5.000 V typical, 4.772 to 5.237 V. 12 V supply 12.0 V; current limit 1.232 A (typical 0.673 A, goal 3.0 A; 5 terms summed). Clocks new in this stage: none new. Sequencing verdict: not screened (not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs)",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "sequencing judged this powered state not screened, not safe",
+      "seq_verdict": "not screened",
+      "stage": "S6",
+      "state": "D3ARP",
+      "status": "Marginal",
+      "typ": 0.673,
+      "unit": "A",
+      "uses_handover": [
+        "power.rail_setpoints",
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 1.232
     }
+  },
+  "stages": {
+    "gaps": [
+      {
+        "id": "stage_current",
+        "what": "per-stage 12 V supply current",
+        "why": "power.yaml rail_load_current publishes each regulator's input current at its whole output load and the board total, not the current of a partly powered board; the limit of a stage is the sum of the published maxima, an upper bound that a fault below it does not trip"
+      },
+      {
+        "id": "enable_polarity",
+        "what": "polarity of the regulator and amplifier enable and power-good nets",
+        "why": "digital_io enable_reset_pg_polarity lists the FPGA-driven signals only; the nets Net-(U11-V_ENABLE), Net-(U16-V_ENABLE), Net-(U23-EN), Net-(U23-PG) have no published polarity or level (the held-low state of the U23 EN net and the U25 EN from U23 power-good are named only in sequencing's reached_by text)"
+      },
+      {
+        "id": "off_rail_level",
+        "what": "expected level of a rail that must stay off in a stage",
+        "why": "sequencing publishes which rails are off (rails_off) and the charge left after a removal, not a leakage level or limit for a probe on an off rail"
+      }
+    ],
+    "ladder_rule": "the `off` state, then the digital-side group (the first group the hand-over lists) by depth, then the settled depth with the other groups added one at a time in the order sequencing lists them; each stage is the sequencing state with that depth and set of groups",
+    "n_stages": 7,
+    "not_staged": [
+      {
+        "what": "FT2232H CLKOUT (60 MHz) and the USB state",
+        "why": "needs the USB cable and the FIFO mode; sequencing's `usb` state (12 V off, USB plugged) is not screened, so it is not a stage"
+      }
+    ],
+    "regulator_nets": [
+      "/ADF_CE",
+      "/MIX_ENBL",
+      "/PA_EN",
+      "/fpga/ADC_OE1",
+      "/fpga/ADC_OE2",
+      "/fpga/ADC_SHDN1",
+      "/fpga/ADC_SHDN2",
+      "Net-(U11-V_ENABLE)",
+      "Net-(U16-V_ENABLE)",
+      "Net-(U23-EN)",
+      "Net-(U23-PG)"
+    ],
+    "stages": [
+      {
+        "built_by_12v_alone": false,
+        "clocks": [],
+        "current": {
+          "goal_a": 3.0,
+          "goal_field": "power.rail_load_current.value.input_12v.goal_a",
+          "limit_a": 0.0,
+          "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected",
+          "terms": [],
+          "typ_a": 0.0
+        },
+        "id": "S0",
+        "name": "off: 12 V off, USB unplugged",
+        "new_rails": [],
+        "rails_field": "sequencing.safe_powered_states.value.states.off.rails_on",
+        "rails_off": [
+          "1V0",
+          "3V8",
+          "5V6",
+          "10V",
+          "5V",
+          "1V8",
+          "3V3A",
+          "3V3D",
+          "3V0",
+          "ADC_3V0"
+        ],
+        "rails_on": [],
+        "reachable_by_options": [],
+        "reached_by": "nothing connected",
+        "reached_field": "sequencing.safe_powered_states.value.states.off.reached_by",
+        "seq_key": "off",
+        "seq_verdict": "safe",
+        "seq_why": "no rail is powered and no pin has a level; after a removal some rails stay charged to the end of the run (2 s): 10V 2.13 to 3.71 V in 18 corner(s): shared with the 12 V node (adapter capacitance or held loads, SQ4); 1V0 0.47 to 0.47 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing else discharges it); 1V8 0.50 to 0.51 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing else discharges it); 3V3D 1.50 to 1.50 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing else discharges it); that residue is judged in the `leave` column",
+        "signals": [],
+        "state": "off",
+        "supply": {
+          "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
+          "rail": "12V",
+          "typ_v": 12.0
+        },
+        "test_points": [],
+        "verdict_field": "sequencing.safe_powered_states.value.states.off.verdict"
+      },
+      {
+        "built_by_12v_alone": false,
+        "clocks": [],
+        "current": {
+          "goal_a": 3.0,
+          "goal_field": "power.rail_load_current.value.input_12v.goal_a",
+          "limit_a": 0.09452,
+          "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected",
+          "terms": [
+            {
+              "max_a": 0.010909,
+              "max_field": "power.rail_load_current.value.loads[id=led_d3].max_a",
+              "typ_a": 0.0099,
+              "typ_field": "power.rail_load_current.value.loads[id=led_d3].typ_a",
+              "what": "load D3/R25 on 12V"
+            },
+            {
+              "max_a": 0.083611,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U17].max_a",
+              "typ_a": 0.04566,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U17].typ_a",
+              "what": "regulator U17 input (1V0 output)"
+            }
+          ],
+          "typ_a": 0.05556
+        },
+        "id": "S1",
+        "name": "digital side to 1V0",
+        "new_rails": [
+          "12V",
+          "1V0"
+        ],
+        "rails_field": "sequencing.safe_powered_states.value.states.D1.rails_on",
+        "rails_off": [
+          "3V8",
+          "5V6",
+          "10V",
+          "5V",
+          "1V8",
+          "3V3A",
+          "3V3D",
+          "3V0",
+          "ADC_3V0"
+        ],
+        "rails_on": [
+          "12V",
+          "1V0"
+        ],
+        "reachable_by_options": [],
+        "reached_by": "bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone)",
+        "reached_field": "sequencing.safe_powered_states.value.states.D1.reached_by",
+        "seq_key": "D1",
+        "seq_verdict": "safe",
+        "seq_why": "every static cross-rail check safe at the typical and at the worst rails",
+        "signals": [],
+        "state": "D1",
+        "supply": {
+          "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
+          "rail": "12V",
+          "typ_v": 12.0
+        },
+        "test_points": [
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.12V.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.12V.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.12V.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.12V.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.12V.cases.typ.nom_v"
+            },
+            "max_v": 12.6,
+            "min_v": 11.37762,
+            "net": "/power/12V",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU3",
+              "ground": "U21.3",
+              "ground_mm": 1.42,
+              "net": "/power/12V",
+              "pad": "1",
+              "ref": "C89",
+              "row": "bru01_power_12v",
+              "side": "F",
+              "x": 156.5502,
+              "y": 74.1818
+            },
+            "rail": "12V",
+            "rb_max_v": 12.6,
+            "rb_min_v": 11.37762,
+            "source": "FB11",
+            "typ_v": 12.0
+          },
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.1V0.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.1V0.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.1V0.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.1V0.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.1V0.cases.typ.nom_v"
+            },
+            "max_v": 1.038755,
+            "min_v": 0.978042,
+            "net": "/1V0",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU1",
+              "ground": "C187.2",
+              "ground_mm": 0.9,
+              "net": "/1V0",
+              "pad": "1",
+              "ref": "C187",
+              "row": "bru01_1v0",
+              "side": "B",
+              "x": 134.9988,
+              "y": 91.694
+            },
+            "rail": "1V0",
+            "rb_max_v": 1.046094,
+            "rb_min_v": 0.971489,
+            "source": "U17",
+            "typ_v": 1.008054
+          }
+        ],
+        "verdict_field": "sequencing.safe_powered_states.value.states.D1.verdict"
+      },
+      {
+        "built_by_12v_alone": false,
+        "clocks": [],
+        "current": {
+          "goal_a": 3.0,
+          "goal_field": "power.rail_load_current.value.input_12v.goal_a",
+          "limit_a": 0.613583,
+          "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected",
+          "terms": [
+            {
+              "max_a": 0.010909,
+              "max_field": "power.rail_load_current.value.loads[id=led_d3].max_a",
+              "typ_a": 0.0099,
+              "typ_field": "power.rail_load_current.value.loads[id=led_d3].typ_a",
+              "what": "load D3/R25 on 12V"
+            },
+            {
+              "max_a": 0.519063,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U18].max_a",
+              "typ_a": 0.195224,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U18].typ_a",
+              "what": "regulator U18 input (3V8 output)"
+            },
+            {
+              "max_a": 0.083611,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U17].max_a",
+              "typ_a": 0.04566,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U17].typ_a",
+              "what": "regulator U17 input (1V0 output)"
+            }
+          ],
+          "typ_a": 0.250784
+        },
+        "id": "S2",
+        "name": "digital side to 1V8",
+        "new_rails": [
+          "3V8",
+          "1V8"
+        ],
+        "rails_field": "sequencing.safe_powered_states.value.states.D2.rails_on",
+        "rails_off": [
+          "5V6",
+          "10V",
+          "5V",
+          "3V3A",
+          "3V3D",
+          "3V0",
+          "ADC_3V0"
+        ],
+        "rails_on": [
+          "12V",
+          "1V0",
+          "3V8",
+          "1V8"
+        ],
+        "reachable_by_options": [],
+        "reached_by": "bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone)",
+        "reached_field": "sequencing.safe_powered_states.value.states.D2.reached_by",
+        "seq_key": "D2",
+        "seq_verdict": "safe",
+        "seq_why": "every static cross-rail check safe at the typical and at the worst rails",
+        "signals": [],
+        "state": "D2",
+        "supply": {
+          "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
+          "rail": "12V",
+          "typ_v": 12.0
+        },
+        "test_points": [
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.3V8.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.3V8.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.3V8.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.3V8.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.3V8.cases.typ.nom_v"
+            },
+            "max_v": 3.966586,
+            "min_v": 3.656162,
+            "net": "/3V8",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU3",
+              "ground": "R35.2",
+              "ground_mm": 1.5,
+              "net": "/3V8",
+              "pad": "1",
+              "ref": "R34",
+              "row": "bru01_3v8",
+              "side": "F",
+              "x": 135.2,
+              "y": 74.6
+            },
+            "rail": "3V8",
+            "rb_max_v": 4.024114,
+            "rb_min_v": 3.604449,
+            "source": "U18",
+            "typ_v": 3.808636
+          },
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.1V8.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.1V8.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.1V8.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.1V8.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.1V8.cases.typ.nom_v"
+            },
+            "max_v": 1.916017,
+            "min_v": 1.755247,
+            "net": "/1V8",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU1",
+              "ground": "C190.2",
+              "ground_mm": 0.9,
+              "net": "/1V8",
+              "pad": "1",
+              "ref": "C190",
+              "row": "bru01_1v8",
+              "side": "B",
+              "x": 131.7588,
+              "y": 93.194
+            },
+            "rail": "1V8",
+            "rb_max_v": 1.940082,
+            "rb_min_v": 1.733877,
+            "source": "U23",
+            "typ_v": 1.834225
+          }
+        ],
+        "verdict_field": "sequencing.safe_powered_states.value.states.D2.verdict"
+      },
+      {
+        "built_by_12v_alone": false,
+        "clocks": [
+          {
+            "hz": 40000000.0,
+            "hz_field": "clocks.clock_frequencies.value.y2.hz",
+            "key": "y2",
+            "level_field": "clocks.probe_levels.value.y2_output_vpp",
+            "level_key": "y2_output_vpp",
+            "levels": {
+              "min": 0.8,
+              "source": "TG2520SMN p1 (minimum, into 10 kohm // 10 pF)"
+            },
+            "load_rail": null,
+            "load_rail_on": null,
+            "net": "Net-(Y2-OUT)",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU3",
+              "ground": "Y2.2",
+              "ground_mm": 1.45,
+              "net": "Net-(Y2-OUT)",
+              "pad": "3",
+              "ref": "Y2",
+              "row": "bru01_net_y2_out",
+              "side": "F",
+              "x": 135.675,
+              "y": 79.575
+            },
+            "source": "Y2 output",
+            "supply_how": "Y2 pin 4 is on Net-(U6-VDD), behind ferrite bead FB1 from /3V3D",
+            "supply_rail": "3V3D"
+          },
+          {
+            "hz": 40000000.0,
+            "hz_field": "clocks.clock_frequencies.value.u6_clk0.hz",
+            "key": "u6_clk0",
+            "level_field": "clocks.probe_levels.value.clock_outputs.u6_clk0_at_fpga_n11",
+            "level_key": "u6_clk0_at_fpga_n11",
+            "levels": {
+              "edge": {
+                "c": 8e-12,
+                "rs": 33.0,
+                "tau_max_ns": 0.991273,
+                "tau_typ_ns": 0.748848,
+                "tr_max_ns": 2.1808,
+                "tr_typ_ns": 1.64747
+              },
+              "high_v": {
+                "max": 3.366,
+                "min": 3.2322,
+                "typ": 3.2996
+              },
+              "limit_min_v": 3.784,
+              "limit_typ_v": 3.85,
+              "load": "U30 N11 (FPGA_CLK)",
+              "low_v": 0.0,
+              "margin_v": {
+                "typ": 0.5504,
+                "worst": 0.418
+              },
+              "rail": "3V3D"
+            },
+            "load_rail": "3V3D",
+            "load_rail_on": true,
+            "net": "/FPGA_CLK",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "",
+              "ground": "U6.2",
+              "ground_mm": 4.26,
+              "net": "/FPGA_CLK",
+              "pad": "1",
+              "ref": "R13",
+              "row": "bru01_fpga_clk",
+              "side": "F",
+              "x": 141.4102,
+              "y": 84.9718
+            },
+            "source": "U6 output through R13",
+            "supply_how": "U6 pin 5 is on Net-(U6-VDD), behind ferrite bead FB1 from /3V3D",
+            "supply_rail": "3V3D"
+          },
+          {
+            "hz": 40000000.0,
+            "hz_field": "clocks.clock_frequencies.value.u6_clk1.hz",
+            "key": "u6_clk1",
+            "level_field": "clocks.probe_levels.value.clock_outputs.u6_clk1_at_u1_refin",
+            "level_key": "u6_clk1_at_u1_refin",
+            "levels": {
+              "edge": {
+                "c": 1e-11,
+                "rs": 33.0,
+                "tau_max_ns": 1.23909,
+                "tau_typ_ns": 0.936061,
+                "tr_max_ns": 2.726,
+                "tr_typ_ns": 2.05933
+              },
+              "high_v": {
+                "max": 3.366,
+                "min": 3.2322,
+                "typ": 3.2996
+              },
+              "limit_min_v": 3.44,
+              "limit_typ_v": 3.6333,
+              "load": "U1 REFIN (ADF_CLK_REF)",
+              "low_v": 0.0,
+              "margin_v": {
+                "typ": 0.3337,
+                "worst": 0.074
+              },
+              "rail": "3V3A"
+            },
+            "load_rail": "3V3A",
+            "load_rail_on": false,
+            "net": "/ADF_CLK_REF",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "",
+              "ground": "C86.2",
+              "ground_mm": 3.91,
+              "net": "/ADF_CLK_REF",
+              "pad": "1",
+              "ref": "R16",
+              "row": "bru01_adf_clk_ref",
+              "side": "F",
+              "x": 146.2902,
+              "y": 82.5918
+            },
+            "source": "U6 output through R16",
+            "supply_how": "U6 pin 5 is on Net-(U6-VDD), behind ferrite bead FB1 from /3V3D",
+            "supply_rail": "3V3D"
+          },
+          {
+            "hz": 40000000.0,
+            "hz_field": "clocks.clock_frequencies.value.u6_clk2.hz",
+            "key": "u6_clk2",
+            "level_field": "clocks.probe_levels.value.clock_outputs.u6_clk2_at_adc_u8",
+            "level_key": "u6_clk2_at_adc_u8",
+            "levels": {
+              "edge": {
+                "c": 9e-12,
+                "rs": 33.0,
+                "tau_max_ns": 1.11518,
+                "tau_typ_ns": 0.842455,
+                "tr_max_ns": 2.4534,
+                "tr_typ_ns": 1.8534
+              },
+              "high_v": {
+                "max": 3.366,
+                "min": 3.2322,
+                "typ": 3.2996
+              },
+              "limit_min_v": 3.24,
+              "limit_typ_v": 3.3,
+              "load": "U8 CLKA, CLKB and MUX (ADC_CLK)",
+              "low_v": 0.0,
+              "margin_v": {
+                "typ": 0.0004,
+                "worst": -0.126
+              },
+              "rail": "ADC_3V0"
+            },
+            "load_rail": "ADC_3V0",
+            "load_rail_on": false,
+            "net": "/ADC_CLK",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU2",
+              "ground": "R50.2",
+              "ground_mm": 4.85,
+              "net": "/ADC_CLK",
+              "pad": "2",
+              "ref": "R21",
+              "row": "bru01_adc_clk",
+              "side": "B",
+              "x": 162.6302,
+              "y": 95.6418
+            },
+            "source": "U6 output through R15",
+            "supply_how": "U6 pin 5 is on Net-(U6-VDD), behind ferrite bead FB1 from /3V3D",
+            "supply_rail": "3V3D"
+          }
+        ],
+        "current": {
+          "goal_a": 3.0,
+          "goal_field": "power.rail_load_current.value.input_12v.goal_a",
+          "limit_a": 0.613583,
+          "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected",
+          "terms": [
+            {
+              "max_a": 0.010909,
+              "max_field": "power.rail_load_current.value.loads[id=led_d3].max_a",
+              "typ_a": 0.0099,
+              "typ_field": "power.rail_load_current.value.loads[id=led_d3].typ_a",
+              "what": "load D3/R25 on 12V"
+            },
+            {
+              "max_a": 0.519063,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U18].max_a",
+              "typ_a": 0.195224,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U18].typ_a",
+              "what": "regulator U18 input (3V8 output)"
+            },
+            {
+              "max_a": 0.083611,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U17].max_a",
+              "typ_a": 0.04566,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U17].typ_a",
+              "what": "regulator U17 input (1V0 output)"
+            }
+          ],
+          "typ_a": 0.250784
+        },
+        "id": "S3",
+        "name": "digital side complete",
+        "new_rails": [
+          "3V3D"
+        ],
+        "rails_field": "sequencing.safe_powered_states.value.states.D3.rails_on",
+        "rails_off": [
+          "5V6",
+          "10V",
+          "5V",
+          "3V3A",
+          "3V0",
+          "ADC_3V0"
+        ],
+        "rails_on": [
+          "12V",
+          "1V0",
+          "3V8",
+          "1V8",
+          "3V3D"
+        ],
+        "reachable_by_options": [],
+        "reached_by": "bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone)",
+        "reached_field": "sequencing.safe_powered_states.value.states.D3.reached_by",
+        "seq_key": "D3",
+        "seq_verdict": "unsafe",
+        "seq_why": "unsafe (typical rails unsafe, worst rails unsafe): adf_in, adf_refin, adc_dig",
+        "signals": [
+          {
+            "config_voltage_v": 0.33,
+            "far_end": "U14.5 (QPA9501)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/PA_EN].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/PA_EN].polarity"
+            },
+            "net": "/PA_EN",
+            "polarity": "active_high",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "",
+              "ground": "R300.1",
+              "ground_mm": 0.9,
+              "net": "/PA_EN",
+              "pad": "2",
+              "ref": "R300",
+              "row": "bru01_pa_en",
+              "side": "F",
+              "x": 177.6612,
+              "y": 78.2036
+            },
+            "signal": "/PA_EN",
+            "state_during_config": "OFF (safely LOW)",
+            "u30_pin": "T2"
+          },
+          {
+            "config_voltage_v": 3.366,
+            "far_end": "U29.7 (ADL5802)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/MIX_ENBL].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/MIX_ENBL].polarity"
+            },
+            "net": "/MIX_ENBL",
+            "polarity": "active_low",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU2",
+              "ground": "U29.8",
+              "ground_mm": 0.5,
+              "net": "/MIX_ENBL",
+              "pad": "7",
+              "ref": "U29",
+              "row": "bru01_mix_enbl",
+              "side": "F",
+              "x": 170.7652,
+              "y": 91.0968
+            },
+            "signal": "/MIX_ENBL",
+            "state_during_config": "Bias DISABLED (pulled HIGH; LO stage still draws 170 mA typ)",
+            "u30_pin": "J4"
+          },
+          {
+            "config_voltage_v": 3.366,
+            "far_end": "U1.13 (ADF4158)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/ADF_CE].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/ADF_CE].polarity"
+            },
+            "net": "/ADF_CE",
+            "polarity": "active_high",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU2",
+              "ground": "U1.11",
+              "ground_mm": 1.19,
+              "net": "/ADF_CE",
+              "pad": "13",
+              "ref": "U1",
+              "row": "bru01_adf_ce",
+              "side": "F",
+              "x": 170.5402,
+              "y": 82.6218
+            },
+            "signal": "/ADF_CE",
+            "state_during_config": "ENABLED early (23..32 mA, registers uninitialized until SPI init)",
+            "u30_pin": "R3"
+          },
+          {
+            "config_voltage_v": 3.366,
+            "far_end": "U8.58 (LTC2292)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/ADC_OE1].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/ADC_OE1].polarity"
+            },
+            "net": "/fpga/ADC_OE1",
+            "polarity": "active_low",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU2",
+              "ground": "C219.2",
+              "ground_mm": 2.82,
+              "net": "/fpga/ADC_OE1",
+              "pad": "58",
+              "ref": "U8",
+              "row": "bru01_fpga_adc_oe1",
+              "side": "F",
+              "x": 149.7058,
+              "y": 95.3375
+            },
+            "signal": "/fpga/ADC_OE1",
+            "state_during_config": "Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V)",
+            "u30_pin": "B2"
+          },
+          {
+            "config_voltage_v": 3.366,
+            "far_end": "U8.23 (LTC2292)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/ADC_OE2].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/ADC_OE2].polarity"
+            },
+            "net": "/fpga/ADC_OE2",
+            "polarity": "active_low",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU2",
+              "ground": "C30.2",
+              "ground_mm": 2.6,
+              "net": "/fpga/ADC_OE2",
+              "pad": "23",
+              "ref": "U8",
+              "row": "bru01_fpga_adc_oe2",
+              "side": "F",
+              "x": 158.6058,
+              "y": 95.3375
+            },
+            "signal": "/fpga/ADC_OE2",
+            "state_during_config": "Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V)",
+            "u30_pin": "P1"
+          },
+          {
+            "config_voltage_v": 3.366,
+            "far_end": "U8.59 (LTC2292)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/ADC_SHDN1].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/ADC_SHDN1].polarity"
+            },
+            "net": "/fpga/ADC_SHDN1",
+            "polarity": "active_high",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU2",
+              "ground": "U8.64",
+              "ground_mm": 2.5,
+              "net": "/fpga/ADC_SHDN1",
+              "pad": "59",
+              "ref": "U8",
+              "row": "bru01_fpga_adc_shdn1",
+              "side": "F",
+              "x": 149.7058,
+              "y": 95.8375
+            },
+            "signal": "/fpga/ADC_SHDN1",
+            "state_during_config": "Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V)",
+            "u30_pin": "B1"
+          },
+          {
+            "config_voltage_v": 3.366,
+            "far_end": "U8.22 (LTC2292)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/ADC_SHDN2].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/ADC_SHDN2].polarity"
+            },
+            "net": "/fpga/ADC_SHDN2",
+            "polarity": "active_high",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU2",
+              "ground": "C30.2",
+              "ground_mm": 2.39,
+              "net": "/fpga/ADC_SHDN2",
+              "pad": "22",
+              "ref": "U8",
+              "row": "bru01_fpga_adc_shdn2",
+              "side": "F",
+              "x": 158.6058,
+              "y": 95.8375
+            },
+            "signal": "/fpga/ADC_SHDN2",
+            "state_during_config": "Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V)",
+            "u30_pin": "N2"
+          },
+          {
+            "config_voltage_v": null,
+            "far_end": "SW1 + R14 (4700 ohm to /3V3D)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/RESET].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/RESET].polarity"
+            },
+            "net": "/fpga/RESET",
+            "polarity": "active_low",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "",
+              "ground": "SW2.2",
+              "ground_mm": 2.45,
+              "net": "/fpga/RESET",
+              "pad": "2",
+              "ref": "R14",
+              "row": "bru01_fpga_reset",
+              "side": "F",
+              "x": 153.0,
+              "y": 111.6
+            },
+            "signal": "/fpga/RESET",
+            "state_during_config": "high_released (4700 ohm external pull-up to /3V3D)",
+            "u30_pin": "B4"
+          },
+          {
+            "config_voltage_v": null,
+            "far_end": "SW2 + R112 (4700 ohm to /3V3D)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/PROG_B].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/PROG_B].polarity"
+            },
+            "net": "/fpga/PROG_B",
+            "polarity": "active_low",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "",
+              "ground": "U40.4",
+              "ground_mm": 3.27,
+              "net": "/fpga/PROG_B",
+              "pad": "2",
+              "ref": "R112",
+              "row": "bru01_fpga_prog_b",
+              "side": "F",
+              "x": 146.1,
+              "y": 111.6
+            },
+            "signal": "/fpga/PROG_B",
+            "state_during_config": "high_released (4700 ohm external pull-up to /3V3D)",
+            "u30_pin": "L9"
+          },
+          {
+            "config_voltage_v": null,
+            "far_end": "R117 (4700 ohm to /3V3D)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/INIT_B].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=/fpga/INIT_B].polarity"
+            },
+            "net": "/fpga/INIT_B",
+            "polarity": "active_low_open_drain",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "",
+              "ground": "C195.2",
+              "ground_mm": 1.92,
+              "net": "/fpga/INIT_B",
+              "pad": "2",
+              "ref": "R117",
+              "row": "bru01_fpga_init_b",
+              "side": "F",
+              "x": 135.65,
+              "y": 84.85
+            },
+            "signal": "/fpga/INIT_B",
+            "state_during_config": "low_during_init_then_high (UG470)",
+            "u30_pin": "K10"
+          },
+          {
+            "config_voltage_v": null,
+            "far_end": "D2 + R111 (1000 ohm to /3V3D)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=DONE_0].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=DONE_0].polarity"
+            },
+            "net": "Net-(D2-K)",
+            "polarity": "active_high_open_drain",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "",
+              "ground": "C183.2",
+              "ground_mm": 2.13,
+              "net": "Net-(D2-K)",
+              "pad": "1",
+              "ref": "D2",
+              "row": "bru01_net_d2_k",
+              "side": "F",
+              "x": 120.6,
+              "y": 97.075
+            },
+            "signal": "DONE_0",
+            "state_during_config": "low_configuring_d2_lit_then_high (UG470)",
+            "u30_pin": "H10"
+          },
+          {
+            "config_voltage_v": null,
+            "far_end": "U33.14 + R72 (1000 ohm to /3V3D)",
+            "fields": {
+              "level": "digital_io.enable_reset_pg_polarity.value[signal=U33_RESET#].state_during_config",
+              "polarity": "digital_io.enable_reset_pg_polarity.value[signal=U33_RESET#].polarity"
+            },
+            "net": "Net-(U33-RESET#)",
+            "polarity": "active_low",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "",
+              "ground": "U33.15",
+              "ground_mm": 1.67,
+              "net": "Net-(U33-RESET#)",
+              "pad": "1",
+              "ref": "R72",
+              "row": "bru01_net_u33_reset",
+              "side": "F",
+              "x": 103.0902,
+              "y": 109.7318
+            },
+            "signal": "U33_RESET#",
+            "state_during_config": "high_released (not driven by U30)",
+            "u30_pin": "none"
+          }
+        ],
+        "state": "D3",
+        "supply": {
+          "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
+          "rail": "12V",
+          "typ_v": 12.0
+        },
+        "test_points": [
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.3V3D.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.3V3D.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.3V3D.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.3V3D.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.3V3D.cases.typ.nom_v"
+            },
+            "max_v": 3.366,
+            "min_v": 3.234,
+            "net": "/3V3D",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU1",
+              "ground": "J2.14",
+              "ground_mm": 2.54,
+              "net": "/3V3D",
+              "pad": "13",
+              "ref": "J2",
+              "row": "bru01_3v3d",
+              "side": "F+B",
+              "x": 126.84,
+              "y": 109.36
+            },
+            "rail": "3V3D",
+            "rb_max_v": 3.366,
+            "rb_min_v": 3.234,
+            "source": "U25",
+            "typ_v": 3.3
+          }
+        ],
+        "verdict_field": "sequencing.safe_powered_states.value.states.D3.verdict"
+      },
+      {
+        "built_by_12v_alone": false,
+        "clocks": [],
+        "current": {
+          "goal_a": 3.0,
+          "goal_field": "power.rail_load_current.value.input_12v.goal_a",
+          "limit_a": 0.613583,
+          "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected",
+          "terms": [
+            {
+              "max_a": 0.010909,
+              "max_field": "power.rail_load_current.value.loads[id=led_d3].max_a",
+              "typ_a": 0.0099,
+              "typ_field": "power.rail_load_current.value.loads[id=led_d3].typ_a",
+              "what": "load D3/R25 on 12V"
+            },
+            {
+              "max_a": 0.519063,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U18].max_a",
+              "typ_a": 0.195224,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U18].typ_a",
+              "what": "regulator U18 input (3V8 output)"
+            },
+            {
+              "max_a": 0.083611,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U17].max_a",
+              "typ_a": 0.04566,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U17].typ_a",
+              "what": "regulator U17 input (1V0 output)"
+            }
+          ],
+          "typ_a": 0.250784
+        },
+        "id": "S4",
+        "name": "digital side complete; analogue side",
+        "new_rails": [
+          "3V3A",
+          "ADC_3V0"
+        ],
+        "rails_field": "sequencing.safe_powered_states.value.states.D3A.rails_on",
+        "rails_off": [
+          "5V6",
+          "10V",
+          "5V",
+          "3V0"
+        ],
+        "rails_on": [
+          "12V",
+          "1V0",
+          "3V8",
+          "1V8",
+          "3V3A",
+          "3V3D",
+          "ADC_3V0"
+        ],
+        "reachable_by_options": [],
+        "reached_by": "bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone)",
+        "reached_field": "sequencing.safe_powered_states.value.states.D3A.reached_by",
+        "seq_key": "D3A",
+        "seq_verdict": "unsafe",
+        "seq_why": "unsafe (typical rails unsafe, worst rails unsafe): adf_vp",
+        "signals": [],
+        "state": "D3A",
+        "supply": {
+          "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
+          "rail": "12V",
+          "typ_v": 12.0
+        },
+        "test_points": [
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.3V3A.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.3V3A.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.3V3A.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.3V3A.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.3V3A.cases.typ.nom_v"
+            },
+            "max_v": 3.486936,
+            "min_v": 3.185455,
+            "net": "/3V3A",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU1",
+              "ground": "C15.2",
+              "ground_mm": 0.9,
+              "net": "/3V3A",
+              "pad": "1",
+              "ref": "C15",
+              "row": "bru01_3v3a",
+              "side": "B",
+              "x": 171.375,
+              "y": 108.225
+            },
+            "rail": "3V3A",
+            "rb_max_v": 3.537965,
+            "rb_min_v": 3.14,
+            "source": "U24",
+            "typ_v": 3.333333
+          },
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.ADC_3V0.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.ADC_3V0.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.ADC_3V0.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.ADC_3V0.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.ADC_3V0.cases.typ.nom_v"
+            },
+            "max_v": 3.06,
+            "min_v": 2.94,
+            "net": "/fpga/adc/3V0",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU1",
+              "ground": "C223.2",
+              "ground_mm": 0.9,
+              "net": "/fpga/adc/3V0",
+              "pad": "1",
+              "ref": "C223",
+              "row": "bru01_fpga_adc_3v0",
+              "side": "F",
+              "x": 147.5858,
+              "y": 98.4175
+            },
+            "rail": "ADC_3V0",
+            "rb_max_v": 3.06,
+            "rb_min_v": 2.94,
+            "source": "U39",
+            "typ_v": 3.0
+          }
+        ],
+        "verdict_field": "sequencing.safe_powered_states.value.states.D3A.verdict"
+      },
+      {
+        "built_by_12v_alone": false,
+        "clocks": [],
+        "current": {
+          "goal_a": 3.0,
+          "goal_field": "power.rail_load_current.value.input_12v.goal_a",
+          "limit_a": 0.616747,
+          "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected",
+          "terms": [
+            {
+              "max_a": 0.010909,
+              "max_field": "power.rail_load_current.value.loads[id=led_d3].max_a",
+              "typ_a": 0.0099,
+              "typ_field": "power.rail_load_current.value.loads[id=led_d3].typ_a",
+              "what": "load D3/R25 on 12V"
+            },
+            {
+              "max_a": 0.003164,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U21].max_a",
+              "typ_a": 0.001708,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U21].typ_a",
+              "what": "regulator U21 input (10V output)"
+            },
+            {
+              "max_a": 0.519063,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U18].max_a",
+              "typ_a": 0.195224,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U18].typ_a",
+              "what": "regulator U18 input (3V8 output)"
+            },
+            {
+              "max_a": 0.083611,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U17].max_a",
+              "typ_a": 0.04566,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U17].typ_a",
+              "what": "regulator U17 input (1V0 output)"
+            }
+          ],
+          "typ_a": 0.252492
+        },
+        "id": "S5",
+        "name": "digital side complete; analogue side, RF side",
+        "new_rails": [
+          "10V",
+          "3V0"
+        ],
+        "rails_field": "sequencing.safe_powered_states.value.states.D3AR.rails_on",
+        "rails_off": [
+          "5V6",
+          "5V"
+        ],
+        "rails_on": [
+          "12V",
+          "1V0",
+          "3V8",
+          "10V",
+          "1V8",
+          "3V3A",
+          "3V3D",
+          "3V0",
+          "ADC_3V0"
+        ],
+        "reachable_by_options": [],
+        "reached_by": "bench supply on the rails of the group(s) with the other regulators absent or unfitted (a bring-up option, not reachable by 12 V alone)",
+        "reached_field": "sequencing.safe_powered_states.value.states.D3AR.reached_by",
+        "seq_key": "D3AR",
+        "seq_verdict": "unsafe",
+        "seq_why": "unsafe (typical rails unsafe, worst rails unsafe): adf_vp",
+        "signals": [],
+        "state": "D3AR",
+        "supply": {
+          "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
+          "rail": "12V",
+          "typ_v": 12.0
+        },
+        "test_points": [
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.10V.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.10V.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.10V.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.10V.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.10V.cases.typ.nom_v"
+            },
+            "max_v": 10.607586,
+            "min_v": 9.558213,
+            "net": "/10V",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU3",
+              "ground": "C21.2",
+              "ground_mm": 0.9,
+              "net": "/10V",
+              "pad": "1",
+              "ref": "C21",
+              "row": "bru01_10v",
+              "side": "B",
+              "x": 163.7802,
+              "y": 78.2418
+            },
+            "rail": "10V",
+            "rb_max_v": 10.768513,
+            "rb_min_v": 9.416437,
+            "source": "U21",
+            "typ_v": 10.07295
+          },
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.3V0.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.3V0.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.3V0.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.3V0.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.3V0.cases.typ.nom_v"
+            },
+            "max_v": 3.06,
+            "min_v": 2.94,
+            "net": "/3V0",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU1",
+              "ground": "C93.2",
+              "ground_mm": 1.7,
+              "net": "/3V0",
+              "pad": "1",
+              "ref": "C93",
+              "row": "bru01_3v0",
+              "side": "F",
+              "x": 161.7,
+              "y": 83.1418
+            },
+            "rail": "3V0",
+            "rb_max_v": 3.06,
+            "rb_min_v": 2.94,
+            "source": "U20",
+            "typ_v": 3.0
+          }
+        ],
+        "verdict_field": "sequencing.safe_powered_states.value.states.D3AR.verdict"
+      },
+      {
+        "built_by_12v_alone": true,
+        "clocks": [],
+        "current": {
+          "goal_a": 3.0,
+          "goal_field": "power.rail_load_current.value.input_12v.goal_a",
+          "limit_a": 1.232163,
+          "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected",
+          "terms": [
+            {
+              "max_a": 0.010909,
+              "max_field": "power.rail_load_current.value.loads[id=led_d3].max_a",
+              "typ_a": 0.0099,
+              "typ_field": "power.rail_load_current.value.loads[id=led_d3].typ_a",
+              "what": "load D3/R25 on 12V"
+            },
+            {
+              "max_a": 0.003164,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U21].max_a",
+              "typ_a": 0.001708,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U21].typ_a",
+              "what": "regulator U21 input (10V output)"
+            },
+            {
+              "max_a": 0.519063,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U18].max_a",
+              "typ_a": 0.195224,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U18].typ_a",
+              "what": "regulator U18 input (3V8 output)"
+            },
+            {
+              "max_a": 0.615416,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U19].max_a",
+              "typ_a": 0.420809,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U19].typ_a",
+              "what": "regulator U19 input (5V6 output)"
+            },
+            {
+              "max_a": 0.083611,
+              "max_field": "power.rail_load_current.value.regulator_inputs[ref=U17].max_a",
+              "typ_a": 0.04566,
+              "typ_field": "power.rail_load_current.value.regulator_inputs[ref=U17].typ_a",
+              "what": "regulator U17 input (1V0 output)"
+            }
+          ],
+          "typ_a": 0.673301
+        },
+        "id": "S6",
+        "name": "digital side complete; analogue side, RF side, PA and mixer supplies",
+        "new_rails": [
+          "5V6",
+          "5V"
+        ],
+        "rails_field": "sequencing.safe_powered_states.value.states.D3ARP.rails_on",
+        "rails_off": [],
+        "rails_on": [
+          "12V",
+          "1V0",
+          "3V8",
+          "5V6",
+          "10V",
+          "5V",
+          "1V8",
+          "3V3A",
+          "3V3D",
+          "3V0",
+          "ADC_3V0"
+        ],
+        "reachable_by_options": [
+          "a",
+          "b",
+          "c"
+        ],
+        "reached_by": "as built: 12 V on, nothing held (the normal state)",
+        "reached_field": "sequencing.safe_powered_states.value.states.D3ARP.reached_by",
+        "seq_key": "D3ARP",
+        "seq_verdict": "not screened",
+        "seq_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs",
+        "signals": [],
+        "state": "D3ARP",
+        "supply": {
+          "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
+          "rail": "12V",
+          "typ_v": 12.0
+        },
+        "test_points": [
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.5V6.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.5V6.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.5V6.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.5V6.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.5V6.cases.typ.nom_v"
+            },
+            "max_v": 5.838406,
+            "min_v": 5.370295,
+            "net": "/power/5V6",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU1",
+              "ground": "R37.2",
+              "ground_mm": 1.17,
+              "net": "/power/5V6",
+              "pad": "1",
+              "ref": "R36",
+              "row": "bru01_power_5v6",
+              "side": "F",
+              "x": 150.0,
+              "y": 74.4372
+            },
+            "rail": "5V6",
+            "rb_max_v": 5.92803,
+            "rb_min_v": 5.289686,
+            "source": "U19",
+            "typ_v": 5.60008
+          },
+          {
+            "fields": {
+              "max": "power.rail_setpoints.value.5V.cases.ambient.max_v",
+              "min": "power.rail_setpoints.value.5V.cases.ambient.min_v",
+              "rb_max": "power.rail_setpoints.value.5V.cases.rated_bound.max_v",
+              "rb_min": "power.rail_setpoints.value.5V.cases.rated_bound.min_v",
+              "typ": "power.rail_setpoints.value.5V.cases.typ.nom_v"
+            },
+            "max_v": 5.236889,
+            "min_v": 4.77217,
+            "net": "/5V",
+            "probe": {
+              "dedicated_tp": false,
+              "finding": "BU1",
+              "ground": "R4.2",
+              "ground_mm": 1.51,
+              "net": "/5V",
+              "pad": "1",
+              "ref": "FB2",
+              "row": "bru01_5v",
+              "side": "F",
+              "x": 178.5,
+              "y": 81.575
+            },
+            "rail": "5V",
+            "rb_max_v": 5.317923,
+            "rb_min_v": 4.699967,
+            "source": "U22",
+            "typ_v": 5.0
+          }
+        ],
+        "verdict_field": "sequencing.safe_powered_states.value.states.D3ARP.verdict"
+      }
+    ]
   }
 }

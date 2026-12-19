@@ -2889,6 +2889,8 @@ findings:
       row: bru02_option_a
     - model: analysis/bringup/models/states.py
       row: bru02_option_b
+    - model: analysis/bringup/models/stages.py
+      row: bru03_stage_s6
     - netlist: U23
     - netlist: U25
   - id: BU5
@@ -2940,3 +2942,57 @@ findings:
     - netlist: U19
     - netlist: U21
     - netlist: U20
+  - id: BU7
+    board: 2-RX
+    severity: B
+    what: 'The staged first power-up ladder reaches only two stages that sequencing judged safe (S1 digital side to 1V0, S2 to 1V8): S3 (3V3D up), S4 (analogue rails) and S5 (RF rails) are judged unsafe
+      and none of the five partial stages is reached by any of the three isolation options'
+    evidence: 'brd-12 step 4 (BRU-03; models/stages.py, rows bru03_stage_s3, bru03_stage_s4, bru03_stage_s5). The ladder is read from sequencing.yaml safe_powered_states: the off state, the
+      digital group by depth (D1, D2, D3), then the analogue, RF and PA groups added one at a time in the order the hand-over lists them (D3A, D3AR, D3ARP). Verdicts: S0 off safe, S1 D1 safe, S2 D2
+      safe, S3 D3 unsafe (adf_in, adf_refin, adc_dig), S4 D3A unsafe (adf_vp), S5 D3AR unsafe, S6 D3ARP not screened (BU4, the settled as-built state). In S3 the clock buffer U6 and the TCXO Y2
+      start from 3V3D while the load rails 3V3A (the ADF4158 REFIN, /ADF_CLK_REF) and ADC_3V0 (the ADC clock, /ADC_CLK) are still off, which is the condition sequencing judges unsafe. S1 to
+      S5 are the states sequencing gives as reached by a bench supply with the other regulators absent or unfitted (reached_by); no option of PLAN.md section 5 creates them (the rail sets of
+      the options are the three as-built states D1ARP, D2ARP and D3ARP only), so they need regulators left unfitted or their enable nets held, a change to the board the user decides. Severity
+      B: the procedure only lists these stages with their verdict (the user decides whether to run them) and no damage is shown by running S1 and S2, but the worst credible consequence of S3
+      to S5 is damage to U1 (clock into an unpowered REFIN) or the ADC (clock and data into an unpowered supply).'
+    answered_by: brd-12 (BRU-03)
+    options: 'Stop the staged ladder after S2 and take the rest in the as-built ramp (S6) with a scope on 3V3A, ADC_3V0 and the U10 tune pin (BU4); or hold the 3V3A and ADC_3V0 regulators
+      on before 3V3D (a different order, to be judged by sequencing) and have sequencing judge it. The choice is the user''s (PLAN.md section 7). Not decided here.'
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/bringup/models/stages.py
+      row: bru03_stage_s3
+    - model: analysis/bringup/models/stages.py
+      row: bru03_stage_s4
+    - model: analysis/bringup/models/stages.py
+      row: bru03_stage_s5
+    - netlist: U25
+    - netlist: U23
+  - id: BU8
+    board: 2-RX
+    severity: C
+    what: 'Three values the first power-up procedure needs are in no hand-over: the current of a partly powered board, the polarity of four regulator and amplifier enable and power-good nets,
+      and the level of a rail that must stay off'
+    evidence: 'brd-12 step 4 (BRU-03; models/stages.py, row bru03_gaps). (1) power.yaml rail_load_current gives each regulator''s input current at its whole output load and the board total, not a
+      per-stage figure: the bench current limit of a stage is the sum of the published maxima and is an upper bound (S3 to S5 have the same limit as S2 because the 3V8 regulator input already
+      carries every load on 3V8), so a fault that draws less than the upper bound does not trip the limit. (2) digital_io enable_reset_pg_polarity lists the FPGA-driven signals; Net-(U11-V_ENABLE),
+      Net-(U16-V_ENABLE), Net-(U23-EN) and Net-(U23-PG) have no published polarity or level (sequencing names the held-low U23 EN state and the U25 EN from the U23 power-good only in its reached_by
+      text). (3) sequencing publishes which rails are off and the charge left after a removal, not a leakage level or a limit for a probe on an off rail. Severity C: each is a robustness gap of
+      the procedure (a limit looser than a per-stage figure, a level to read off the datasheet at the bench); none of them shows a damage path.'
+    answered_by: brd-12 (BRU-03)
+    options: 'power asks for a per-stage current (the board partly populated) and digital_io for the polarity of the regulator enable and power-good nets; or the user reads them from the datasheets
+      when the procedure is written (Step 6 build). Not computed here.'
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/bringup/models/stages.py
+      row: bru03_gaps
+    - netlist: Net-(U23-EN)
+    - netlist: Net-(U23-PG)
+    - netlist: Net-(U11-V_ENABLE)
+    - netlist: Net-(U16-V_ENABLE)

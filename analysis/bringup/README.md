@@ -11,6 +11,7 @@ Screens the test access of the 2-RX board against the netlist and the board file
 - `inputs.py` — the four hand-overs, the netlist, the board pads, the screening distance (`ground_reach_mm`, 5.0 mm: `PLAN.md` Rule 9 says "nearby" and gives no number; the user sets it).
 - `models/access.py` — `BRU-01`: net selection rule (rail, supply, power-good, enable, reset, configuration, clock), probe-pad choice (dedicated test point, through-hole pin, passive pad, IC pad; then the shortest distance to a ground pad), `PLAN.md` Rule 9 (a rail without a test point is out of range) and section 5 (no pad on an RF or IF net, the VCO tune line or the PLL loop filter), and where the board file is behind the schematic.
 - `models/isolation.py` — `BRU-02`: options (a), (b), (c) with the same fields: breaks, regulators and parts touched (from the netlist), stages, powered states.
+- `models/stages.py` — `BRU-03`: the staged first power-up (ladder read from `sequencing.yaml`, expected voltage per test point, 12 V current limit per stage, clocks, enable/reset/power-good levels), every value with its hand-over field; values no hand-over publishes are gaps (BU8).
 - `views.py`, `survey.py` — rows, `coverage.yaml`, `sim/survey.json`. `run.py` — driver for `tools/analyze.py`.
 
 ## Commands

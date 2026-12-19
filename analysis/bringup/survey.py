@@ -31,6 +31,7 @@ from analysis.bringup import inputs as IN  # noqa: E402
 from analysis.bringup import views  # noqa: E402
 from analysis.bringup.models import access as AC  # noqa: E402
 from analysis.bringup.models import isolation as ISO  # noqa: E402
+from analysis.bringup.models import stages as STG  # noqa: E402
 from analysis.bringup.models import states as ST  # noqa: E402
 
 SURVEY_JSON = HERE / "sim" / "survey.json"
@@ -55,7 +56,11 @@ def analyses() -> dict[str, Any]:
     iso = ISO.analyse(nl, rails={k: v["net"] for k, v in rs.items()}, sources={k: v["source"] for k, v in rs.items()}, regs=IN.regulator_inputs(),
                       rail_loads=IN.rail_loads(), load_items=IN.load_items(), seq=IN.safe_powered_states(), fpga_ref=FPGA_REF)
     iso = ST.judge_options(iso, IN.safe_powered_states())
-    return {"selected": selected, "excluded": excluded, "forbidden": forbidden, "access": access, "gaps": gaps, "reach": reach, "isolation": iso}
+    clocks = STG.clock_entries(nl, IN.clock_frequencies(), IN.probe_levels(), rails, source_ref="U6", tcxo_ref="Y2")
+    stg = STG.analyse(nl, seq=IN.safe_powered_states(), setpoints=rs, regs=IN.regulator_inputs(), load_items=IN.load_items(), input_12v=IN.input_12v(), probes=access,
+                      clocks=clocks, polarity=IN.polarity_table(), option_states={k: o["states"] for k, o in iso["options"].items()}, fpga_ref=FPGA_REF,
+                      fpga_rails=iso["fpga_rails"], regulator_nets=[n for n, x in access.items() if x["cls"] in ("enable", "power_good")])
+    return {"selected": selected, "excluded": excluded, "forbidden": forbidden, "access": access, "gaps": gaps, "reach": reach, "isolation": iso, "stages": stg}
 
 
 def subject_of(a: dict[str, Any]) -> dict[str, Any]:
@@ -68,11 +73,12 @@ def build_survey(a: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[
     r = views.Rows()
     views.bru01(r, a["access"], a["gaps"], a["forbidden"], a["reach"])
     views.bru02(r, a["isolation"])
+    views.bru03(r, a["stages"])
     doc = {
         "domain": "bringup", "directive": "brd-12", "rows": r.rows,
         "counts": views.counts(a["access"], a["gaps"], r.rows, a["excluded"], a["reach"]),
         "excluded": a["excluded"], "board_gaps": a["gaps"],
-        "forbidden_nets": sorted(a["forbidden"].items()), "isolation": a["isolation"],
+        "forbidden_nets": sorted(a["forbidden"].items()), "isolation": a["isolation"], "stages": a["stages"],
     }
     return doc, r.meta, subject_of(a)
 

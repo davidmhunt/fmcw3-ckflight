@@ -2138,3 +2138,361 @@ rows:
     bench supply, no breaks; the ramp passes D2ARP -> sequencing state D2ARP: not screened; c-s3 12 V from the bench supply, settled: D3ARP ->
     sequencing state D3ARP: not screened). Judged by sequencing (safe_powered_states): 0 safe, 0 unsafe, 3 not screened, 0 not judged. Not in
     any hand-over or the netlist: bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part'
+- id: bru03_stage_s0
+  answers:
+  - BRU-03
+  what: 'Stage S0 (off): supply current limit at 12 V, expected rail voltages, sequencing verdict'
+  kind: interface
+  also:
+    nets: []
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_stage_s0.typ
+    worst:
+      data: sim/survey.json#rows.bru03_stage_s0.worst
+    corner:
+      data: sim/survey.json#rows.bru03_stage_s0.corner
+  limit:
+    data: sim/survey.json#rows.bru03_stage_s0.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  note: 'State off (off: 12 V off, USB unplugged), reached by: nothing connected. New rails and test points: no rail. 12 V supply 12.0 V; current
+    limit 0.000 A (typical 0.000 A, goal 3.0 A; 0 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (no rail is powered
+    and no pin has a level; after a removal some rails stay charged to the end of the run (2 s): 10V 2.13 to 3.71 V in 18 corner(s): shared with
+    the 12 V node (adapter capacitance or held loads, SQ4); 1V0 0.47 to 0.47 V in 4 corner(s): its own charge (its load stops at its lockout,
+    style h, and nothing else discharges it); 1V8 0.50 to 0.51 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing
+    else discharges it); 3V3D 1.50 to 1.50 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing else discharges
+    it); that residue is judged in the `leave` column)'
+- id: bru03_stage_s1
+  answers:
+  - BRU-03
+  what: 'Stage S1 (D1): supply current limit at 12 V, expected rail voltages, sequencing verdict'
+  kind: interface
+  also:
+    nets:
+    - /power/12V
+    - /1V0
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_stage_s1.typ
+    worst:
+      data: sim/survey.json#rows.bru03_stage_s1.worst
+    corner:
+      data: sim/survey.json#rows.bru03_stage_s1.corner
+  limit:
+    data: sim/survey.json#rows.bru03_stage_s1.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  note: 'State D1 (digital side to 1V0), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
+    bring-up option, not reachable by 12 V alone). New rails and test points: 12V at C89.1 (F.Cu), ground pad U21.3 at 1.42 mm: 12.000 V typical,
+    11.378 to 12.600 V; 1V0 at C187.1 (B.Cu), ground pad C187.2 at 0.9 mm: 1.008 V typical, 0.978 to 1.039 V. 12 V supply 12.0 V; current limit
+    0.095 A (typical 0.056 A, goal 3.0 A; 2 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (every static cross-rail
+    check safe at the typical and at the worst rails)'
+- id: bru03_stage_s2
+  answers:
+  - BRU-03
+  what: 'Stage S2 (D2): supply current limit at 12 V, expected rail voltages, sequencing verdict'
+  kind: interface
+  also:
+    nets:
+    - /3V8
+    - /1V8
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_stage_s2.typ
+    worst:
+      data: sim/survey.json#rows.bru03_stage_s2.worst
+    corner:
+      data: sim/survey.json#rows.bru03_stage_s2.corner
+  limit:
+    data: sim/survey.json#rows.bru03_stage_s2.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  note: 'State D2 (digital side to 1V8), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
+    bring-up option, not reachable by 12 V alone). New rails and test points: 3V8 at R34.1 (F.Cu), ground pad R35.2 at 1.5 mm: 3.809 V typical,
+    3.656 to 3.967 V; 1V8 at C190.1 (B.Cu), ground pad C190.2 at 0.9 mm: 1.834 V typical, 1.755 to 1.916 V. 12 V supply 12.0 V; current limit
+    0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (every static cross-rail
+    check safe at the typical and at the worst rails)'
+- id: bru03_stage_s3
+  answers:
+  - BRU-03
+  what: 'Stage S3 (D3): supply current limit at 12 V, expected rail voltages, sequencing verdict'
+  kind: interface
+  also:
+    nets:
+    - /3V3D
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_stage_s3.typ
+    worst:
+      data: sim/survey.json#rows.bru03_stage_s3.worst
+    corner:
+      data: sim/survey.json#rows.bru03_stage_s3.corner
+  limit:
+    data: sim/survey.json#rows.bru03_stage_s3.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  finding: BU7
+  note: 'State D3 (digital side complete), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted
+    (a bring-up option, not reachable by 12 V alone). New rails and test points: 3V3D at J2.13 (both sides), ground pad J2.14 at 2.54 mm: 3.300
+    V typical, 3.234 to 3.366 V. 12 V supply 12.0 V; current limit 0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage:
+    y2 40 MHz on Net-(Y2-OUT); u6_clk0 40 MHz on /FPGA_CLK; u6_clk1 40 MHz on /ADF_CLK_REF; u6_clk2 40 MHz on /ADC_CLK. Sequencing verdict: unsafe
+    (unsafe (typical rails unsafe, worst rails unsafe): adf_in, adf_refin, adc_dig)'
+- id: bru03_stage_s4
+  answers:
+  - BRU-03
+  what: 'Stage S4 (D3A): supply current limit at 12 V, expected rail voltages, sequencing verdict'
+  kind: interface
+  also:
+    nets:
+    - /3V3A
+    - /fpga/adc/3V0
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_stage_s4.typ
+    worst:
+      data: sim/survey.json#rows.bru03_stage_s4.worst
+    corner:
+      data: sim/survey.json#rows.bru03_stage_s4.corner
+  limit:
+    data: sim/survey.json#rows.bru03_stage_s4.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  finding: BU7
+  note: 'State D3A (digital side complete; analogue side), reached by: bench supply on the rails of the group(s) with the other regulators absent
+    or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 3V3A at C15.1 (B.Cu), ground pad C15.2 at 0.9 mm:
+    3.333 V typical, 3.185 to 3.487 V; ADC_3V0 at C223.1 (F.Cu), ground pad C223.2 at 0.9 mm: 3.000 V typical, 2.940 to 3.060 V. 12 V supply 12.0
+    V; current limit 0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: none new. Sequencing verdict: unsafe (unsafe
+    (typical rails unsafe, worst rails unsafe): adf_vp)'
+- id: bru03_stage_s5
+  answers:
+  - BRU-03
+  what: 'Stage S5 (D3AR): supply current limit at 12 V, expected rail voltages, sequencing verdict'
+  kind: interface
+  also:
+    nets:
+    - /10V
+    - /3V0
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_stage_s5.typ
+    worst:
+      data: sim/survey.json#rows.bru03_stage_s5.worst
+    corner:
+      data: sim/survey.json#rows.bru03_stage_s5.corner
+  limit:
+    data: sim/survey.json#rows.bru03_stage_s5.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  finding: BU7
+  note: 'State D3AR (digital side complete; analogue side, RF side), reached by: bench supply on the rails of the group(s) with the other regulators
+    absent or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 10V at C21.1 (B.Cu), ground pad C21.2 at 0.9
+    mm: 10.073 V typical, 9.558 to 10.608 V; 3V0 at C93.1 (F.Cu), ground pad C93.2 at 1.7 mm: 3.000 V typical, 2.940 to 3.060 V. 12 V supply 12.0
+    V; current limit 0.617 A (typical 0.252 A, goal 3.0 A; 4 terms summed). Clocks new in this stage: none new. Sequencing verdict: unsafe (unsafe
+    (typical rails unsafe, worst rails unsafe): adf_vp)'
+- id: bru03_stage_s6
+  answers:
+  - BRU-03
+  what: 'Stage S6 (D3ARP): supply current limit at 12 V, expected rail voltages, sequencing verdict'
+  kind: interface
+  also:
+    nets:
+    - /power/5V6
+    - /5V
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_stage_s6.typ
+    worst:
+      data: sim/survey.json#rows.bru03_stage_s6.worst
+    corner:
+      data: sim/survey.json#rows.bru03_stage_s6.corner
+  limit:
+    data: sim/survey.json#rows.bru03_stage_s6.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  finding: BU4
+  note: 'State D3ARP (digital side complete; analogue side, RF side, PA and mixer supplies), reached by: as built: 12 V on, nothing held (the
+    normal state). New rails and test points: 5V6 at R36.1 (F.Cu), ground pad R37.2 at 1.17 mm: 5.600 V typical, 5.370 to 5.838 V; 5V at FB2.1
+    (F.Cu), ground pad R4.2 at 1.51 mm: 5.000 V typical, 4.772 to 5.237 V. 12 V supply 12.0 V; current limit 1.232 A (typical 0.673 A, goal 3.0
+    A; 5 terms summed). Clocks new in this stage: none new. Sequencing verdict: not screened (not screened (typical rails not screened, worst
+    rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs)'
+- id: bru03_clock_y2
+  answers:
+  - BRU-03
+  what: 'Clock y2: expected frequency and probe level in stage S3'
+  kind: net
+  also:
+    nets:
+    - Net-(Y2-OUT)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_clock_y2.typ
+    worst:
+      data: sim/survey.json#rows.bru03_clock_y2.worst
+    corner:
+      data: sim/survey.json#rows.bru03_clock_y2.corner
+  unit: MHz
+  digits: 3
+  note: 'Frequency from clocks.clock_frequencies.value.y2.hz; level from clocks.probe_levels.value.y2_output_vpp: 0.8 V peak to peak minimum (TG2520SMN
+    p1 (minimum, into 10 kohm // 10 pF)); first present when 3V3D is on (stage S3)'
+- id: bru03_clock_u6_clk0
+  answers:
+  - BRU-03
+  what: 'Clock u6_clk0: expected frequency and probe level in stage S3'
+  kind: net
+  also:
+    nets:
+    - /FPGA_CLK
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_clock_u6_clk0.typ
+    worst:
+      data: sim/survey.json#rows.bru03_clock_u6_clk0.worst
+    corner:
+      data: sim/survey.json#rows.bru03_clock_u6_clk0.corner
+  unit: MHz
+  digits: 3
+  note: 'Frequency from clocks.clock_frequencies.value.u6_clk0.hz; level from clocks.probe_levels.value.clock_outputs.u6_clk0_at_fpga_n11: high
+    3.232 / 3.300 / 3.366 V (min / typ / max), low 0.0 V into U30 N11 (FPGA_CLK); first present when 3V3D is on (stage S3); the load rail 3V3D
+    is on in that stage'
+- id: bru03_clock_u6_clk1
+  answers:
+  - BRU-03
+  what: 'Clock u6_clk1: expected frequency and probe level in stage S3'
+  kind: net
+  also:
+    nets:
+    - /ADF_CLK_REF
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_clock_u6_clk1.typ
+    worst:
+      data: sim/survey.json#rows.bru03_clock_u6_clk1.worst
+    corner:
+      data: sim/survey.json#rows.bru03_clock_u6_clk1.corner
+  unit: MHz
+  digits: 3
+  note: 'Frequency from clocks.clock_frequencies.value.u6_clk1.hz; level from clocks.probe_levels.value.clock_outputs.u6_clk1_at_u1_refin: high
+    3.232 / 3.300 / 3.366 V (min / typ / max), low 0.0 V into U1 REFIN (ADF_CLK_REF); first present when 3V3D is on (stage S3); the load rail
+    3V3A is off in that stage'
+- id: bru03_clock_u6_clk2
+  answers:
+  - BRU-03
+  what: 'Clock u6_clk2: expected frequency and probe level in stage S3'
+  kind: net
+  also:
+    nets:
+    - /ADC_CLK
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_clock_u6_clk2.typ
+    worst:
+      data: sim/survey.json#rows.bru03_clock_u6_clk2.worst
+    corner:
+      data: sim/survey.json#rows.bru03_clock_u6_clk2.corner
+  unit: MHz
+  digits: 3
+  note: 'Frequency from clocks.clock_frequencies.value.u6_clk2.hz; level from clocks.probe_levels.value.clock_outputs.u6_clk2_at_adc_u8: high
+    3.232 / 3.300 / 3.366 V (min / typ / max), low 0.0 V into U8 CLKA, CLKB and MUX (ADC_CLK); first present when 3V3D is on (stage S3); the load
+    rail ADC_3V0 is off in that stage'
+- id: bru03_signals
+  answers:
+  - BRU-03
+  what: 'Enable, reset and power-good signals of the FPGA: polarity and level during configuration'
+  kind: interface
+  also:
+    nets:
+    - /PA_EN
+    - /MIX_ENBL
+    - /ADF_CE
+    - /fpga/ADC_OE1
+    - /fpga/ADC_OE2
+    - /fpga/ADC_SHDN1
+    - /fpga/ADC_SHDN2
+    - /fpga/RESET
+    - /fpga/PROG_B
+    - /fpga/INIT_B
+    - Net-(D2-K)
+    - Net-(U33-RESET#)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_signals.typ
+    worst:
+      data: sim/survey.json#rows.bru03_signals.worst
+    corner:
+      data: sim/survey.json#rows.bru03_signals.corner
+  unit: signals
+  digits: 0
+  note: '/PA_EN active_high: OFF (safely LOW); /MIX_ENBL active_low: Bias DISABLED (pulled HIGH; LO stage still draws 170 mA typ); /ADF_CE active_high:
+    ENABLED early (23..32 mA, registers uninitialized until SPI init); /fpga/ADC_OE1 active_low: Outputs Hi-Z & ADC in shutdown (functionally
+    safe, but VCCO > VDD+0.3 V); /fpga/ADC_OE2 active_low: Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V); /fpga/ADC_SHDN1
+    active_high: Outputs Hi-Z & ADC in shutdown (functionally safe, but VCCO > VDD+0.3 V); /fpga/ADC_SHDN2 active_high: Outputs Hi-Z & ADC in
+    shutdown (functionally safe, but VCCO > VDD+0.3 V); /fpga/RESET active_low: high_released (4700 ohm external pull-up to /3V3D); /fpga/PROG_B
+    active_low: high_released (4700 ohm external pull-up to /3V3D); /fpga/INIT_B active_low_open_drain: low_during_init_then_high (UG470); DONE_0
+    active_high_open_drain: low_configuring_d2_lit_then_high (UG470); U33_RESET# active_low: high_released (not driven by U30)'
+- id: bru03_gaps
+  answers:
+  - BRU-03
+  what: Values the procedure needs that no hand-over publishes
+  kind: interface
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_gaps.typ
+    worst:
+      data: sim/survey.json#rows.bru03_gaps.worst
+    corner:
+      data: sim/survey.json#rows.bru03_gaps.corner
+  limit:
+    data: sim/survey.json#rows.bru03_gaps.limit
+    type: max
+    kind: a value no hand-over publishes is a gap in the procedure (brd-12 step 4), not a number computed here
+  unit: values
+  digits: 0
+  finding: BU8
+  note: 'per-stage 12 V supply current: power.yaml rail_load_current publishes each regulator''s input current at its whole output load and the
+    board total, not the current of a partly powered board; the limit of a stage is the sum of the published maxima, an upper bound that a fault
+    below it does not trip; polarity of the regulator and amplifier enable and power-good nets: digital_io enable_reset_pg_polarity lists the
+    FPGA-driven signals only; the nets Net-(U11-V_ENABLE), Net-(U16-V_ENABLE), Net-(U23-EN), Net-(U23-PG) have no published polarity or level
+    (the held-low state of the U23 EN net and the U25 EN from U23 power-good are named only in sequencing''s reached_by text); expected level
+    of a rail that must stay off in a stage: sequencing publishes which rails are off (rails_off) and the charge left after a removal, not a leakage
+    level or limit for a probe on an off rail'

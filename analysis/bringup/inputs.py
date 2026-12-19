@@ -62,7 +62,7 @@ def _ho(name: str) -> dict:
 def handover_placeholder(owner: str, quantity: str | None = None) -> bool:
     if quantity is None:
         return bool(_doc(owner).get("placeholder", False))
-    return bool(_ho(owner)[quantity].get("placeholder", False))
+    return bool(_doc(owner).get("placeholder", False) or _ho(owner)[quantity].get("placeholder", False))   # file-level or quantity-level (tools/handover.py Rule 3)
 
 
 def ground_reach_mm() -> float:

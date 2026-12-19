@@ -37,6 +37,7 @@ class Rows:
     def __init__(self) -> None:
         self.rows: dict[str, dict[str, Any]] = {}
         self.meta: list[dict[str, Any]] = []
+        self.row_of: dict[str, tuple[str, str]] = {}     # net -> (BRU-01 row id, its finding)
 
     def add(self, rid: str, ev: str, what: str, unit: str, typ: float | None, worst: float | None, corner: str, *, kind: str = "net",
             nets: list[str] | None = None, parts: list[str] | None = None, also: dict[str, Any] | None = None, limit: float | None = None,
@@ -135,6 +136,7 @@ def bru01(r: Rows, acc: dict[str, dict[str, Any]], gaps: dict[str, Any], forbidd
             notes.append("the pad belongs to an RF-chain part (rf_nets.yaml parts): a caution, the net itself is not an RF net")
         if b is not None:
             notes.append(f"pad {b['w']} x {b['h']} mm; {a['pads_reachable']} of {a['pins']} pins reachable on an outer layer")
+        r.row_of[net] = (rid, finding)
         r.add(rid, "BRU-01", what, "mm", None if b is None else b["ground_mm"], None if b is None else b["ground_mm"], corner, kind="rail" if a["cls"] in ("rail", "supply") else "net",
               nets=[net], limit=reach, lkind=REACH_KIND, finding=finding, ood=ood, flag=flag, note="; ".join(notes) or "",
               extra={"net": net, "cls": a["cls"], "rule": a["rule"], "access": b, "dedicated_tp": a["dedicated_tp"], "board_differs": a["board_differs"],
@@ -213,6 +215,72 @@ def counts(acc: dict[str, dict[str, Any]], gaps: dict[str, Any], rows: dict[str,
         "rule_breaking_pads": sum(1 for a in acc.values() if a["forbidden"]),
         "parts_no_geometry": len(gaps["no_geometry"]), "reach_mm": reach,
     }
+
+
+# ------------------------------------------------------------------------------------------------------------------ BRU-03
+STAGE_FINDING_BUILT, STAGE_FINDING_OTHER, GAP_FINDING = "BU4", "BU7", "BU8"
+
+
+def _fmt_probe(p: dict[str, Any] | None) -> str:
+    if not p:
+        return "no pad on an outer layer in the board file"
+    g = f", ground pad {p['ground']} at {p['ground_mm']} mm" if p["ground"] else ", no ground pad on the same side"
+    return f"{p['ref']}.{p['pad']} ({'both sides' if p['side'] == 'F+B' else p['side'] + '.Cu'}){g}"
+
+
+def stage_text(st: dict[str, Any]) -> str:
+    tp = "; ".join(f"{t['rail']} at {_fmt_probe(t['probe'])}: {t['typ_v']:.3f} V typical, {t['min_v']:.3f} to {t['max_v']:.3f} V" for t in st["test_points"]) or "no rail"
+    c = st["current"]
+    ck = "; ".join(f"{k['key']} {k['hz'] / 1e6:g} MHz on {k['net']}" for k in st["clocks"]) or "none new"
+    return (f"State {st['state']} ({st['name']}), reached by: {st['reached_by']}. New rails and test points: {tp}. 12 V supply {st['supply']['typ_v']:.1f} V; "
+            f"current limit {c['limit_a']:.3f} A (typical {c['typ_a']:.3f} A, goal {c['goal_a']:.1f} A; {len(c['terms'])} terms summed). Clocks new in this stage: {ck}. "
+            f"Sequencing verdict: {st['seq_verdict']} ({st['seq_why']})")
+
+
+def bru03(r: Rows, stg: dict[str, Any]) -> None:
+    for stage in stg["stages"]:
+        for t in stage["test_points"]:
+            if t["probe"]:
+                t["probe"]["row"], t["probe"]["finding"] = r.row_of.get(t["net"], ("", ""))
+        for c in stage["clocks"]:
+            if c["probe"]:
+                c["probe"]["row"], c["probe"]["finding"] = r.row_of.get(c["net"], ("", ""))
+        for sg in stage["signals"]:
+            if sg["probe"]:
+                sg["probe"]["row"], sg["probe"]["finding"] = r.row_of.get(sg["net"], ("", ""))
+    for st in stg["stages"]:
+        c = st["current"]
+        safe = st["seq_verdict"] == "safe"
+        fid = "" if safe else (STAGE_FINDING_BUILT if st["built_by_12v_alone"] else STAGE_FINDING_OTHER)
+        r.add(f"bru03_stage_{st['id'].lower()}", "BRU-03", f"Stage {st['id']} ({st['state']}): supply current limit at 12 V, expected rail voltages, sequencing verdict", "A",
+              c["typ_a"], c["limit_a"], f"typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state {st['state']}: {st['seq_verdict']}",
+              kind="interface", also={"nets": [t["net"] for t in st["test_points"]]}, limit=c["goal_a"], lkind="power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+              method="datasheet", digits=3, finding=fid, flag="" if safe else f"sequencing judged this powered state {st['seq_verdict']}, not safe", note=stage_text(st),
+              uses=["power.rail_setpoints", "power.rail_load_current", "sequencing.safe_powered_states"],
+              extra={"stage": st["id"], "state": st["state"], "seq_verdict": st["seq_verdict"]})
+    seen: set[str] = set()
+    for st in stg["stages"]:
+        for c in st["clocks"]:
+            if c["key"] in seen:
+                continue
+            seen.add(c["key"])
+            lv = c["levels"] or {}
+            lvl = (f"high {lv['high_v']['min']:.3f} / {lv['high_v']['typ']:.3f} / {lv['high_v']['max']:.3f} V (min / typ / max), low {lv['low_v']:.1f} V into {lv['load']}" if "high_v" in lv
+                   else f"{lv.get('min')} V peak to peak minimum ({lv.get('source')})")
+            r.add(f"bru03_clock_{c['key']}", "BRU-03", f"Clock {c['key']}: expected frequency and probe level in stage {st['id']}", "MHz", c["hz"] / 1e6, c["hz"] / 1e6,
+                  f"{c['source']}, supplied from {c['supply_rail']} ({c['supply_how']})", kind="net", also={"nets": [c["net"]]}, method="datasheet", digits=3, info="Information",
+                  note=f"Frequency from {c['hz_field']}; level from {c['level_field']}: {lvl}; first present when {c['supply_rail']} is on (stage {st['id']})"
+                       + (f"; the load rail {c['load_rail']} is {'on' if c['load_rail_on'] else 'off'} in that stage" if c["load_rail"] else ""),
+                  uses=["clocks.clock_frequencies", "clocks.probe_levels"])
+    sigs = next((s["signals"] for s in stg["stages"] if s["signals"]), [])
+    r.add("bru03_signals", "BRU-03", "Enable, reset and power-good signals of the FPGA: polarity and level during configuration", "signals", float(len(sigs)), float(len(sigs)),
+          "level while the FPGA is unconfigured (digital_io state_during_config), from the first stage with every FPGA rail on", kind="interface",
+          also={"nets": [s["net"] for s in sigs if s["net"]]}, method="datasheet", digits=0, info="Information",
+          note="; ".join(f"{s['signal']} {s['polarity']}: {s['state_during_config']}" for s in sigs), uses=["digital_io.enable_reset_pg_polarity"])
+    g = stg["gaps"]
+    r.add("bru03_gaps", "BRU-03", "Values the procedure needs that no hand-over publishes", "values", float(len(g)), float(len(g)), "; ".join(x["what"] for x in g), kind="interface",
+          limit=0.0, lkind="a value no hand-over publishes is a gap in the procedure (brd-12 step 4), not a number computed here", method="datasheet", digits=0, finding=GAP_FINDING,
+          note="; ".join(f"{x['what']}: {x['why']}" for x in g), extra={"gaps": g})
 
 
 # ------------------------------------------------------------------------------------------------------------------ coverage
