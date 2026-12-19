@@ -1,0 +1,18 @@
+{
+  "domain": "if_adc",
+  "stage": "breadth",
+  "schematic_hash": "93dc5d12aadf2cf6c400bf473508a326629bd6d850d5c19d96e493a2e52e4ff8",
+  "headline_case": "vented typical case (25 C ambient), 40 MHz ADC clock, as-built decimator (firmware cb7f097); parts beyond their sheet's range read at its edge and flagged",
+  "consumed_handovers": [
+    "power",
+    "thermal",
+    "clocks",
+    "rf_chain"
+  ],
+  "summary": {
+    "total_rows": 0,
+    "flagged_rows": 0,
+    "by_status": {}
+  },
+  "rows": {}
+}

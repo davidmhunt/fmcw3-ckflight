@@ -1,0 +1,25 @@
+# Freshness manifest for analysis/if_adc/ (PLAN.md Rules 2 & 4).
+# Lists every output under `data:` and every exact shared/spec/firmware input under `inputs:` (no wildcards on _shared/ or spec/).
+data:
+  - sim/survey.json
+inputs:
+  - survey.py
+  - views.py
+  - inputs.py
+  - run.py
+  - models/*.py
+  - ../_shared/netlist.py
+  - ../_shared/parts/lt6232.py
+  - ../_shared/parts/ltc2292.py
+  - ../_shared/handover/power.yaml
+  - ../_shared/handover/thermal.yaml
+  - ../_shared/handover/clocks.yaml
+  - ../_shared/handover/rf_chain.yaml
+  - ../../spec/limits.yaml
+  - ../../spec/targets.yaml
+  - ../../spec/chirp.yaml
+  - ../../spec/firmware/decimator.yaml
+  - ../../spec/firmware/fir_hpf_400khz_gain16.coe
+  - ../../kicad/*.kicad_sch
+check: uv run python analysis/if_adc/run.py --check
+rerun: uv run python analysis/if_adc/run.py

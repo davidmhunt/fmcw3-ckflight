@@ -1,0 +1,131 @@
+# The as-built decimator (the Xilinx FIR Compiler instance `fir_compiler_0`, one per channel) as the firmware at commit
+# cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5 configures it. Read by analysis/if_adc/models/decimator.py and noise.py; no firmware file changes.
+#
+# Source: davidmhunt/fmcw3-ckflight-fw, commit cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5.
+#   xci  = FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+#          SHA-256 of the file as fetched from that commit (raw.githubusercontent.com, 2026-12-19, brd-05 step 1):
+#          5cbf09ea9f4eb677b5ff4ae2ac42771dd758ad4c3a2e89dfbbee4bc0d65fc62f
+#          The file is not kept in this repo (only the coefficient file `spec/firmware/fir_hpf_400khz_gain16.coe`, byte for byte equal to the
+#          commit's FMCW3.ip_user_files/mem_init_files/fir_hpf_400khz_gain16.coe, and `spec/firmware/digital_io/adc.vhd`); every line below
+#          carries the verbatim text of the line it was read from, and docs/firmware-asbuilt.md section 3 gives the same file and the same lines.
+#   adc   = FMCW3.srcs/sources_1/new/adc.vhd, kept as spec/firmware/digital_io/adc.vhd (lines are those of the file).
+# `line` is the line number in the file named by `file`.
+commit: cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5
+repo: davidmhunt/fmcw3-ckflight-fw
+xci_file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+xci_sha256: 5cbf09ea9f4eb677b5ff4ae2ac42771dd758ad4c3a2e89dfbbee4bc0d65fc62f
+coefficient_file_local: spec/firmware/fir_hpf_400khz_gain16.coe
+instances: 2
+instances_where: "adc.vhd lines 103-121 (fir1 for data_b_buffer, fir2 for data_a_buffer; one core per channel)"
+
+items:
+  filter_type:
+    value: Decimation
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 18
+    text: '"Filter_Type": [ { "value": "Decimation", ...'
+  decimation_rate:
+    value: 20
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 21
+    text: '"Decimation_Rate": [ { "value": "20", ...'
+    also: {file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci, line: 103, text: '"C_DECIM_RATE": [ { "value": "20", ...'}
+  input_sample_rate_mhz:
+    value: 40.0
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 31
+    text: '"Sample_Frequency": [ { "value": "40.0", ...'
+  clock_rate_mhz:
+    value: 40
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 32
+    text: '"Clock_Frequency": [ { "value": "40", ...'
+  taps:
+    value: 121
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 107
+    text: '"C_NUM_TAPS": [ { "value": "121", ...'
+  coefficient_file:
+    value: fir_hpf_400khz_gain16.coe
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 15
+    text: '"Coefficient_File": [ { "value": "../../../../fir_hpf_400khz_gain16.coe", ...'
+  coefficient_structure:
+    value: Symmetric
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 38
+    text: '"Coefficient_Structure": [ { "value": "Symmetric", ...'
+  coefficient_sign:
+    value: Signed
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 33
+    text: '"Coefficient_Sign": [ { "value": "Signed", ...'
+  quantization:
+    value: Quantize_Only
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 34
+    text: '"Quantization": [ { "value": "Quantize_Only", ...'
+  coefficient_width_bits:
+    value: 16
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 35
+    text: '"Coefficient_Width": [ { "value": "16", ...'
+    also: {file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci, line: 122, text: '"C_COEF_WIDTH": [ { "value": "16", ...'}
+  coefficient_fractional_bits:
+    value: 11
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 37
+    text: '"Coefficient_Fractional_Bits": [ { "value": "11", ...'
+  data_width_bits:
+    value: 16
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 40
+    text: '"Data_Width": [ { "value": "16", ...'
+    also: {file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci, line: 120, text: '"C_DATA_WIDTH": [ { "value": "16", ...'}
+  data_fractional_bits:
+    value: 0
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 41
+    text: '"Data_Fractional_Bits": [ { "value": "0", ...'
+  adc_word_bits:
+    value: 12
+    note: "the converter's 12-bit two's complement word, sign-extended to the 16-bit data input; one converter LSB is one data LSB"
+    file: FMCW3.srcs/sources_1/new/adc.vhd
+    line: 99
+    text: 'fir1_data_in <= std_logic_vector(resize(signed(data_b_buffer), 16));'
+    also: {file: FMCW3.srcs/sources_1/new/adc.vhd, line: 100, text: 'fir2_data_in <= std_logic_vector(resize(signed(data_a_buffer), 16));'}
+  accumulator_width_bits:
+    value: 32
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 128
+    text: '"C_ACCUM_PATH_WIDTHS": [ { "value": "32", ...'
+  output_width_bits:
+    value: 16
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 43
+    text: '"Output_Width": [ { "value": "16", ...'
+    also: {file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci, line: 129, text: '"C_OUTPUT_WIDTH": [ { "value": "16", ...'}
+  rounding_mode:
+    value: Convergent_Rounding_to_Even
+    file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci
+    line: 42
+    text: '"Output_Rounding_Mode": [ { "value": "Convergent_Rounding_to_Even", ...'
+    also: {file: FMCW3.srcs/sources_1/ip/fir_compiler_0/fir_compiler_0.xci, line: 110, text: '"C_ROUND_MODE": [ { "value": "4", ...'}
+  filter_enable_default:
+    value: "on"
+    note: "the firmware enables the filter by default and the host sends FIR_ENABLE = 1; with it off the output is the raw sample at the same 2 MSPS (adc.vhd lines 123-138), which is not the as-built state"
+    file: FMCW3.srcs/sources_1/new/adc.vhd
+    line: 123
+    text: '-- If fir is not selected then valid pulse is generated at every 20 cycles'
+
+# How the models read these items (assumptions, each flagged where it is used):
+assumptions:
+  A-OUTPUT-BITS: >
+    With Output_Width (16) below the accumulator width (32) the core keeps the top 16 bits of the 32-bit accumulator and rounds the dropped 16
+    bits convergently (Output_Rounding_Mode). The .xci states the two widths and the rounding mode, not which bits are kept; the FIR Compiler
+    product guide (PG149) is not on file in datasheets/. The 32-bit accumulator carries Coefficient_Fractional_Bits (11) fractional bits, so one
+    output code is 2^16 accumulator LSBs = 2^16 / 2^11 = 32 input-LSB x coefficient units; a filter of passband gain 16 gives one output code
+    per 2 input LSBs. Finding I14 reads it the same way.
+  A-COEF-QUANT: >
+    The .coe holds real coefficients (Radix = 10); the core quantises them with Quantize_Only to 16 bits with 11 fractional bits, so each is
+    round(c x 2^11) / 2^11 (the largest, 15.676, needs the 5 integer bits that 16 - 11 leaves). The response is computed for the quantised set.
