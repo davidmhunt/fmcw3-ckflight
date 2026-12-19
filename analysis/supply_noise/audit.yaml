@@ -1,0 +1,109 @@
+directive: brd-06
+date: 2026-12-19
+auditor: verifier
+evaluations:
+  SNS-01:
+    checked: "Tone at the sensitive supply pins by ngspice decks of the 3V8 and 5V6 trees and the 12 V ladder: U21 PSRR 38.7 dB at 1.1 MHz (TPS7A49 p9 Fig 14, COUT 2.2 uF curve, about 38 to 40 dB), U7 17.1 dB held past 961 kHz (TLV172 p11 Fig 6; the bound slope gives 16.0 dB), U22 39.0 / 23.1 dB (LD39200 p12 Fig 17), U45 60.9 dB (LT6232 p13); U45 V+ 0.871 uV from 0.0281 A x 2.77 mohm x 10^(-39.02/20); U21 input tone 15.73 mV re-derived from an own 12 V ladder deck; derated 7.30 uF at U10 and both FB4 beads screened; every power pin of the 13 sensitive parts derived from the netlist or excluded with a reason (U14.9, U11.1, U16.1, U29.12 reason rewritten, gaps r1s-3, r2-3); each row names REQ-11 and its open limits.yaml entry (r1s-1, r1s-2); TI PSpice gap stated per row (r1s-7, r2-6). Findings P34, SN1, SN4."
+    result: finding
+  SNS-02:
+    checked: "12 V tones through U21 and U7 onto the tune line and the VCO: typical TX sideband -45.98 dBc re-derived by hand (15.73 mV x 10^(-38.69/20) x 10^(-17.14/20) x 2 = 50.8 uV, tune-to-output 45.92 dB, beta 0.0100), leakage spur -109.06 dBm and 6.2 dB over the -115.35 dBm bin floor (beta sin(pi f tau) = -89.15 dBc, leakage -19.23 dBm); worst case searched to the 8th buck harmonic at 10 MHz, held IF gain past the 3 MHz table end now flagged out of range (gap r2-4) and the 20 MHz PFD tones published per tone (gap r2-5); wrong gain double counting fixed (r1n-1). Finding P33."
+    result: finding
+  SNS-03:
+    checked: "Supply pushing and AM: LNA AM -161.886 / -114.558 dBm (margin 46.6 / -0.77 dB) rebuilt from the hand-overs with one IF gain column at both ends (round 1 had 8.3 dB over from the gain counted twice, gap r1n-1); VCO pushing 12 MHz/V at 5 V from HMC431 p1; mixer AM and the new VSET path from ADL5802 Figure 5 (p7) and Figure 29 (p12), slopes 0.052 / 0.208 dB/V, -234.1 / -191.6 dBm, 76.3 dB under (gap r2-3); ADL5802 and TRF37A73 rails outside the sheet curves flagged under SN3; U1 not evaluated (SN2). Findings P42, SN2, SN3."
+    result: finding
+  SNS-04:
+    checked: "PA enable step on 5V6 and 5 V: nominal start replaced by the 5V6 minimum 5.290 V with U22 in dropout (LD39200 VDROP 250 mV at 2 A, p6 and p7; Fig 9 and 10 on p11 scale it through the origin), 5.290 - 0.315 - dropout - 0.036; dropout scaled by the total U22 current at the step 0.842 / 1.074 A (base = total - PA step, 134 mV not 95 mV), 5V worst 4.807 V and margin 1.66 V against the QPA9501 3.15 V minimum (p2, not p1); new row sns04_v5f judges 5VF at the ADL5802 VPOS against 4.75 V (p3 Table 1), 4.958 V typical and 4.753 V worst (2.6 mV margin, flagged P14); keying line in the IF band -95.2 dBm against -96.38 dBm, 1.2 dB over, 73.5 uV differential into 200 ohm less 16.5 dB front end. Finding P35."
+    result: finding
+  SNS-05:
+    checked: "Buck tones at the converter referred to the antenna port: U8 VDD worst -95.16 dBm (11.04 uV peak into 200 ohm) + 24.08 - 15.1 - 12.72 - 16.49 = -115.4 dBm against the typical bin floor plus 40 dB, margins and gain table end read from if_adc; LTC2292 gives no supply rejection so U8 has 0 dB credit; rows past the IF gain table flagged out of range. Finding I8."
+    result: finding
+  SNS-06:
+    checked: "Reference and clock supply paths: TCXO static coefficient 24.2 Hz/V (Epson TG2520 p1, 0.1 ppm for 5 % at 3.3 V x 40 MHz); 3V3D load noise -68.3 dBm re-derived (17.25 mA x 24.6 mohm x 10.8 resonance x 568 ps/V) and then -69.46 dBm, 35.4 dB over with one IF gain and the no-ESR deck; bead capacitor resonances FB1 133.9 / 157.6 kHz, FB6 583 / 896 kHz, FB13 58.9 / 68.5 kHz re-derived from the .mod inductance 1.4076 uH, used below the 1 MHz model range and stated with SN5 (gap r1n-3). Findings P5, SN5."
+    result: finding
+  SNS-07:
+    checked: "Phase noise on the TX leakage: -19.23 - 91.19 - 45.75 = -156.17 dBm/Hz typical and 32.83 - 40 - 90.7 - 24.2 = -122.1 dBm/Hz worst by the limits.yaml formula (leakage_phase_noise_dbm_hz); sin(pi f tau) and L evaluated at the offsets |f - f_b| and f + f_b (gap r1n-7); isolation needed 73.2 dB worst against the 40 dB placeholder; typical 0.7 dB under. Finding R3."
+    result: finding
+  SNS-08:
+    checked: "Regulator noise on the receive floor: LP5907 0.020 / 0.030 uV/rtHz (Fig 5-17, 10 and 100 mA curves 0.018 to 0.024, hump 0.027) and TPS7A49 0.08 plateau falling to 0.011 at 100 kHz (p11 Fig 27; feed-forward zero at 106 Hz so the 5 V curve applies to the 10 V output); tune line, gain blocks and LNA rows carry P33, SN3 and P42 through their coverage rows; worst grid points past the 100 kHz curve end are held, not measured. Findings P33, P42, SN3 via rows."
+    result: finding
+reviews:
+  - reviewer: verifier-steps
+    focus: steps
+    round: 1
+    sampled:
+      - {row: sns01_v_u10, claimed: "SNS-01 rows carry a limit with a datasheet page or REQ id", rederived: "limit null on every sns01 row, only the reference to the if_adc floor on others; REQ-11 and its limits.yaml entry were not named (gaps r1s-1, r1s-2)", source: "analysis/supply_noise/coverage.yaml; sim/survey.json; spec/limits.yaml lines 269 and 278"}
+      - {row: sns01_c_u10, claimed: "every sensitive supply pin covered or excluded", rederived: "U14 pin 9 (VCC3_9, Net-(C306-Pad2), no DC feed) is in neither PIN_SPEC nor the excluded list; U11.1 and U16.1 likewise (gap r1s-3)", source: "own kicad-cli netlist export; models/pins.py line 22; coverage.yaml excluded: []"}
+      - {row: sns02_tx_sideband, claimed: "-45.98 dBc typical, tune line chain from the hand-overs", rederived: "-45.98 dBc by hand from the hand-overs and curves.json", source: "clocks loop_transfer, curves.json, rf_chain tx_rx_leakage"}
+      - {row: sns02_leak_spur, claimed: "tone_spurs publishes each tone per mechanism", rederived: "only the single least-margin tone per mechanism (15 entries) is published; brd-10 needs a level per coincidence (gap r1s-4)", source: "analysis/supply_noise/publish.py lines 93 and 97; docs/directives/brd-10.md step 1"}
+      - {row: sns07_leak_noise, claimed: "-156.16 dBm/Hz typical by the limits.yaml formula", rederived: "20.8 - 40 - 91.2 - 45.76 = -156.16 dBm/Hz", source: "analysis/supply_noise/models/floors.py line 78; spec/limits.yaml leakage_phase_noise_dbm_hz"}
+      - {row: sns01_bead_blm18kg221sn1d, claimed: "FB4 mismatch flagged to T3", rederived: "T3 is closed and about the thermal rating; no open finding carries the BLM18PG181SN1D vs BLM18KG221SN1D mismatch (gap r1s-8)", source: "analysis/supply_noise/views.py line 156; spec/findings.yaml T3"}
+      - {row: sns01_psrr_u21, claimed: "worst corner 6.25 MHz on the bound slope", rederived: "U21, U20 and U45 curves run past 6.25 MHz so flat and bound are equal there; worst should be the least rejection to 10 MHz, and the TI PSpice gap is not stated per row (gaps r1s-7, r1s-9)", source: "analysis/supply_noise/views.py lines 143 and 144; ti-tps7a49-datasheet p9 Fig 14; cards.yaml line 140"}
+  - reviewer: verifier-numbers
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: sns02_v12_u21, claimed: "15.73 mV at U21 input typical", rederived: "15.73 mV; own ngspice 12 V ladder gives 15.0, 17.0, 18.0 mohm from U17, U18, U19; harmonics 0.066, 0.303, 0.536 A; lumped check 13.9 mV", source: "power.yaml buck_operating_point and input_capacitance; layout.yaml v12_trace_inductance"}
+      - {row: sns01_psrr_u21, claimed: "38.7 dB at 1.1 MHz", rederived: "about 38 to 40 dB (COUT 2.2 uF derates to about 2.2 uF at 10 V, CFF C309 10 nF matches the plot)", source: "ti-tps7a49-datasheet p9 Fig 14"}
+      - {row: sns01_psrr_u7, claimed: "17.1 dB held past 961 kHz", rederived: "about 17 to 18 dB at the curve end; slope would give 16.0 dB, as the row note says", source: "ti-tlv172-datasheet p11 Fig 6"}
+      - {row: sns02_tx_sideband, claimed: "-45.98 dBc", rederived: "15.73 mV x 10^(-38.69/20) x 10^(-17.14/20) x 2 = 50.8 uV; noise gain 2 (R5 = R6 = 4.7k, R7 0 ohm); tune-to-output 45.92 dB; beta 0.0100; -45.98 dBc", source: "clocks loop_transfer 5.75@main; own netlist export"}
+      - {row: sns02_leak_spur, claimed: "-109.06 dBm, 6.2 dB over the floor", rederived: "-89.15 dBc from beta sin(pi 1.1e6 1.0007e-9); leakage -19.23 dBm, gain shift -0.64 dB, total -109.0; floor -155.35 + 10 log(1/100 us) = -115.35", source: "rf_chain tx_rx_leakage; if_adc board_noise_figure; clocks chirp ramp_s"}
+      - {row: sns07_leak_noise, claimed: "-156.18 / -122.12 dBm/Hz", rederived: "-19.23 - 91.19 - 45.75 = -156.17; 32.83 - 40 - 90.7 - 24.2 = -122.1", source: "spec/limits.yaml; clocks phase_noise"}
+      - {row: sns01_v_u45, claimed: "0.871 uV", rederived: "0.0281 A x 2.77 mohm (U18 bank 50.06 uF) x 10^(-39.02/20) = 0.871 uV", source: "power output_capacitance; ld39200 p12 Fig 17"}
+      - {row: sns01_psrr_u22, claimed: "39.0 / 23.1 dB", rederived: "curve ends at 1 MHz near 40 dB; 39.0 - 20 log(6.25/0.998) = 23.07", source: "ld39200 p12 Fig 17"}
+      - {row: sns01_psrr_u45, claimed: "60.9 dB", rederived: "positive-supply curve near 60 dB at 1 MHz", source: "lt6232 p13"}
+      - {row: sns05_u8_vdd, claimed: "-115.4 vs -108.0 dBm worst", rederived: "-95.16 dBm (11.04 uV peak into 200 ohm) + 24.08 - 15.1 - 12.72 - 16.49 = -115.4", source: "if_adc gain, decimator, floor; rf_chain front end"}
+      - {row: sns04_v5, claimed: "4.977 / 4.966 V", rederived: "dip 0.6211 A x 37.5 mohm = 23.3 mV; arithmetic right but the worst corner starts 5V6 at nominal 5.600 V instead of its 5.370 / 5.290 V minimum (gap r1n-2)", source: "power.yaml regulator_step_response U22 and rail minima"}
+      - {row: sns04_if, claimed: "-93.8 dBm, 2.5 dB over", rederived: "10.8 mV x 5 mV/V = 54 uV; 0402WGF499JTCE read correctly as 49.9 ohm 1 %; verdict moves with gaps r1n-1 and r1n-3", source: "netlist R51 to R54"}
+      - {row: sns06_load_y2, claimed: "-68.3 dBm worst", rederived: "17.25 mA x 24.6 mohm = 0.425 mV; x 10.8 (FB1 and C12 resonance) = 4.59 mV; x 568 ps/V; TX -25.1 dBc; leakage path -72.6 dBm + 4.28 dB = -68.3; resonance from a Murata model below its 1 MHz range (gap r1n-3)", source: "power step U25; PL133 p3 rise 2/3 ns; stored decks"}
+      - {row: sns06_y2_ref, claimed: "24.2 Hz/V", rederived: "0.1 ppm for VCC +-5 % at 3.3 V x 40 MHz = 24.2 Hz/V", source: "epson tg2520 p1"}
+      - {row: sns08_vco, claimed: "LP5907 0.020 / 0.030, TPS7A49 0.08 to 0.011", rederived: "LP5907 10 and 100 mA curves 0.018 to 0.024, hump 0.027; TPS7A49 points match Fig 27, feed-forward zero 106 Hz", source: "lp5907 p9 Fig 5-17; tps7a49 p11 Fig 27"}
+      - {row: sns03_vco_fm, claimed: "12 MHz/V", rederived: "12 MHz/V at Vtune 5 V, typical only", source: "hmc431 p1"}
+      - {row: sns03_lna_am, claimed: "-106.7 dBm, 8.3 dB over", rederived: "arithmetic reproduces, but 7.8 dB of it is the IF gain highest where the spur is made and lowest where it is referred (gap r1n-1)", source: "analysis/supply_noise/models/paths.py lines 293 to 301; rubric section A"}
+      - {row: sns01_c_u10, claimed: "7.30 uF", rederived: "10 uF less 27.1 % at 3.0 V plus 10 nF = 7.30 uF; both FB4 models screened; bead Z 9.66 ohm at 1.1 MHz from 1.41 uH", source: "Samsung DC-bias curve; murata .mod"}
+  - reviewer: verifier-round2
+    focus: numbers
+    round: 2
+    rechecked: [r1s-1, r1s-2, r1s-3, r1s-4, r1s-5, r1s-6, r1s-7, r1s-8, r1s-9, r1n-1, r1n-2, r1n-3, r1n-4, r1n-5, r1n-6, r1n-7]
+    sampled:
+      - {row: sns03_lna_am, claimed: "-161.89 / -114.56 dBm, margin 46.6 / -0.77 dB", rederived: "-161.886 / -114.558 dBm rebuilt from 40 dB isolation, 32.826 dBm TX, f_b 80.055 kHz, one IF gain column, decimator, floor", source: "rf_chain leakage, if_adc IF gain, decimator, board NF; 8.686/3.0 dB/V bound"}
+      - {row: sns04_if, claimed: "-95.21 dBm against -96.38 dBm", rederived: "14.7 mV x 0.02/4 = 73.5 uV, -78.7 dBm into 200 ohm, less 16.5 dB front end = -95.2 dBm; the IF gain cancels for in-band lines", source: "if_adc reference load text, rf_chain front end"}
+      - {row: sns01_psrr_u21, claimed: "38.7 / 6.96 dB, old 13.84", rederived: "about 39 dB at 1.1 MHz, 7.0 dB at 9.97 MHz; 13.84 dB at 6.25 MHz", source: "ti-tps7a49-datasheet p9 Fig 14 (COUT 2.2 uF), rendered page"}
+      - {row: sns01_psrr_u7, claimed: "17.14 / 0.0 dB at 6.94 MHz", rederived: "17.14 - 20 log10(6.94/0.961) = 0", source: "ti-tlv172-datasheet p11 Fig 6"}
+      - {row: sns01_bead_blm18pg181sn1d, claimed: "FB1 134/158, FB6 583/896, FB13 59/68 kHz", rederived: "133.9/157.6, 583/896, 58.9/68.5 kHz with L = 0.9643 + 0.2258 + 0.2175 = 1.4076 uH and the derated C of each net", source: "blm18pg181sn1d.mod; derated C of the rows"}
+      - {row: sns04_v5, claimed: "4.845 V worst", rederived: "5.290 - 0.315 - 0.763 x 0.125 - 0.036 = 4.844 V as modelled; about 4.806 V with U22's 1.074 A total (new gap r2-1)", source: "power.yaml rail_setpoints, step response, rail_load_current; LD39200 p6 and p7 250 mV at 2 A"}
+      - {row: sns02_leak_spur, claimed: "worst -29.0 dBm at 10 MHz", rederived: "search now to the 8th harmonic (10 MHz); U21 6.96 dB, U7 0 dB, decimator 24.08 dB at 10 MHz; IF gain held past the 3 MHz table end not flagged (new gap r2-4); flat extrapolation gives -46.2 dBm", source: "tps7a49 p9 Fig 14; tlv172 p11 Fig 6; if_adc.yaml validity 1 kHz to 3 MHz"}
+      - {row: sns03_mixer_am, claimed: "ADL5802 gain against VSET not on file (exclusion reason U29.12)", rederived: "false: Figure 5 (p7) and Figure 29 give gain against VSET (new gap r2-3); VPOS minimum 4.75 V (p3) not judged on sns04_v5 (new gap r2-2)", source: "adl5802 sheet p3, p7, p12"}
+  - reviewer: verifier-round3
+    focus: numbers
+    round: 2
+    rechecked: [r2-1, r2-2, r2-3, r2-4, r2-5, r2-6]
+    sampled:
+      - {row: sns04_v5, claimed: "4.9775 / 4.8066 V, margin 1.66 V", rederived: "5V6 5.2897 V less 0.315 V dip less 134 mV dropout (0.125 ohm x 1.0745 A) less 35.9 mV output-impedance drop = about 4.805 V; base load 1.074476 - 0.7635 = 0.310976 A; 3.15 V from QPA9501 p2", source: "power.yaml rail_load_current regulator_inputs and 5V loads (sum 1.0715 A); LD39200 p6 and p7 VDROP 250 mV at 2 A"}
+      - {row: sns04_v5f, claimed: "4.9577 / 4.7526 V, 2.6 mV margin", rederived: "4.9775 - 0.0198 = 4.9577 V; 4.8066 - 0.054 = 4.7526 V; against 4.75 V; bead DCR 0.09 / 0.18 ohm and mixer 0.22 / 0.30 A", source: "BLM18PG181SN1D sheet; ADL5802 p3 Table 1; power.yaml u29_vpos"}
+      - {row: sns03_mixer_vset_am, claimed: "slope 0.052 / 0.208 dB/V, -234.10 / -191.64 dBm, 76.32 dB", rederived: "Fig 5 1900 MHz (1.427 - 1.401)/0.5 = 0.052; Fig 29 2.0 to 2.5 V (-0.521 + 0.625)/0.5 = 0.208; VSET = R49 from 5VF, R50 DNP, no capacitor, so one to one", source: "sens.json; ADL5802 p7 and p12 rendered; kicad-cli netlist Net-(U29-VSET)"}
+      - {row: sns02_leak_spur_20mhz, claimed: "-91.32 typ / -20.05 dBm worst, held IF gain flagged", rederived: "tune_line_buck_20mhz lists 8 tones per corner with if_gain_held; largest typ -91.32 and worst -20.05 dBm match the row; IF gains 14.07 and 0.74 dB match if_adc.yaml", source: "analysis/_shared/handover/supply_noise.yaml tone_spurs; if_adc.yaml RX1 typ_db"}
+      - {row: sns01_v_u10, claimed: "TI gap text on LP5907 rows", rederived: "all 19 survey rows touching LP5907, TRF37A73, TPS7A49 or TLV172 carry the no TI PSpice model text", source: "sim/survey.json"}
+gaps:
+  - {id: r1s-1, class: source, found_by: verifier-steps, fixed_in: c8048de, note: "SNS-01 rows had no limit; survey and rows now carry a limit note naming REQ-11 and its open limits.yaml entry (inputs and test in 57586fb)"}
+  - {id: r1s-2, class: source, found_by: verifier-steps, fixed_in: c8048de, note: "the other evaluations cited a hand-over reference, not a requirement id; each row now names REQ-11, spur_limit_dbm or leakage_phase_noise_dbm_hz, with a test in 57586fb"}
+  - {id: r1s-3, class: evidence, found_by: verifier-steps, fixed_in: b184de5, note: "U14.9 (no DC feed, rf_chain R1), U11.1, U16.1 and the converter and PLL pins listed with a reason; test_pins derives the fed power pins from the netlist"}
+  - {id: r1s-4, class: number, found_by: verifier-steps, fixed_in: 7fa0004, note: "tone_spurs published only the least-margin tone per mechanism; now every tone per mechanism and corner"}
+  - {id: r1s-5, class: evidence, found_by: verifier-steps, fixed_in: 7fa0004, note: "hand-over validity text (pour inductance, ideal rails, 5.60 to 5.90 GHz) corrected to match the models"}
+  - {id: r1s-6, class: evidence, found_by: verifier-steps, fixed_in: 8c1707d, note: "P33 options kept old-analysis numbers and sized filters; rewritten from this domain only"}
+  - {id: r1s-7, class: source, found_by: verifier-steps, fixed_in: c8048de, note: "TI PSpice gap now stated on each TI-modelled row (c8048de); MANUAL documents the mutool digitisers (26e2e05)"}
+  - {id: r1s-8, class: source, found_by: verifier-steps, fixed_in: 8c1707d, note: "FB4 mismatch flagged to closed T3; new finding SN4 linked to SNS-01, bead rows to SN5 (row routing in c8048de)"}
+  - {id: r1s-9, class: cosmetic, found_by: verifier-steps, fixed_in: c8048de, note: "psrr worst label now the least rejection up to 10 MHz (c8048de); typed R_REF and 3 MHz table end read from if_adc (57586fb); rail labels fixed (7fa0004). Raised as a cardkit item in runs/brd-06/notes.md, not a cardkit note proper"}
+  - {id: r1n-1, class: number, found_by: verifier-numbers, fixed_in: 5323448, note: "one IF gain per (channel, column) now makes and refers each spur; the gain was counted twice in opposite directions (+7.8 dB at 1 MHz); P42 8.3 dB over became 0.8 dB over, P5 36.6 became 35.4 dB, P35 2.5 became 1.2 dB over. The rating was reassessed (P5 back to C) in 8c1707d"}
+  - {id: r1n-2, class: number, found_by: verifier-numbers, fixed_in: e2f8801, note: "worst corner started 5V6 at nominal 5.600 V; now at its 5.290 V minimum with U22 in dropout (0.25 V at 2 A scaled); sns04_v5 4.966 became 4.845 V"}
+  - {id: r1n-3, class: source, found_by: verifier-numbers, fixed_in: c8048de, note: "vendor bead models used below their 1 MHz range at the FB1, FB6, FB13 resonances; stated on every affected row with finding SN5, plus the ESR damping search (5323448)"}
+  - {id: r1n-4, class: rating, found_by: verifier-numbers, fixed_in: 8c1707d, note: "P5 (B) against P35 and P42 (C) had the same consequence; P5 returned to C by the rule, P35 and P42 carry the rule's reason"}
+  - {id: r1n-5, class: source, found_by: verifier-numbers, fixed_in: e2f8801, note: "QPA9501 3.15 V minimum cited as p1, it is on p2; now a constant in sheets.py with its page"}
+  - {id: r1n-6, class: evidence, found_by: verifier-numbers, fixed_in: b184de5, note: "U14 pin 9 neither covered nor excluded; excluded with a reason (same fix as r1s-3)"}
+  - {id: r1n-7, class: cosmetic, found_by: verifier-numbers, fixed_in: f99b607, note: "typed 200 ohm and 3 MHz table end read from if_adc (57586fb); SNS-07 now evaluates L and sin(pi f tau) at the offsets f -/+ f_b (f99b607); u21 corner text corrected in c8048de. Raised as a cardkit item in runs/brd-06/notes.md, not a cardkit note proper"}
+  - {id: r2-1, class: number, found_by: verifier-round2, fixed_in: 0705f75, note: "U22 dropout scaled by the PA step current only; now by the total current at the step (134 mV not 95 mV), sns04_v5 worst 4.845 became 4.807 V (inputs in edc0970, P35 evidence in a8fd770)"}
+  - {id: r2-2, class: rating, found_by: verifier-round2, fixed_in: d3e09d0, note: "sns04_v5 judged only against QPA9501 3.15 V; new row sns04_v5f judges 5VF at the ADL5802 VPOS against 4.75 V, margin 2.6 mV, flagged P14, severity unchanged (inputs edc0970)"}
+  - {id: r2-3, class: source, found_by: verifier-round2, fixed_in: 75e5b0e, note: "U29.12 exclusion reason said the ADL5802 sheet gives no gain against VSET; Figure 5 and 29 digitised, new row sns03_mixer_vset_am (SN3); reason rewritten in edc0970"}
+  - {id: r2-4, class: evidence, found_by: verifier-round2, fixed_in: 5c18cd2, note: "gain_shift_db held the IF gain flat past the 3 MHz table end; if_table_exceeded flag added (paths.py 5c18cd2, tune.py 162ce5b, rows d3e09d0), out-of-range text on the two leak-spur rows and P33 evidence (a8fd770)"}
+  - {id: r2-5, class: evidence, found_by: verifier-round2, fixed_in: 120a5e5, note: "20 MHz PFD special case named in validity text but not published; tune_line_buck_20mhz now published per tone"}
+  - {id: r2-6, class: evidence, found_by: verifier-round2, fixed_in: d3e09d0, note: "TI PSpice gap text added to the LP5907 and TRF37A73 rows (sns01_v_*, sns05_u8_vdd, sns03_vco_fm, gain_am, lna_am); views.py docstring updated"}
+  - {id: r3-1, class: evidence, found_by: verifier-round3, fixed_in: 6935854, note: "P35 what still said 4.85 V after round 2 moved the result to 4.807 V; headline now 4.81 V"}
