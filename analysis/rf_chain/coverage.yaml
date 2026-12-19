@@ -634,7 +634,7 @@ rows:
     out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
   - id: iip3_cascade
     answers: [RFC-09]
-    what: "Cascade IIP3 referred to the RX SMA (LNA +7/+5 dBm, gain block OIP3 less its gain, mixer 23 dBm typical; the worst case reads the mixer at the VSET span minimum, 15 dBm at 2 V, p18 Figure 57)"
+    what: "Cascade IIP3 referred to the RX SMA (LNA +7/+5 dBm, gain block OIP3 less its gain, mixer 23 dBm typical; the worst case reads the mixer at the VSET span minimum, 15 dBm at 2 V, p18 Figure 57, less 3.2 dB for the 5.9 GHz roll-off of Figure 56, 11.8 dBm)"
     kind: part
     also: {parts: [U11, U29, U9]}
     method: calculated
@@ -646,7 +646,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "no vendor S-parameter file for U11, U9, U29 (R24); mixer IIP3 is typical only (no minimum) and the board's VSET is unknown (R11): the worst case reads the VSET 2 V point of p18 Figure 57, 15 dBm, a curve reading"
+    out_of_range: "no vendor S-parameter file for U11, U9, U29 (R24); mixer IIP3 is typical only (no minimum) and the board's VSET is unknown (R11): the worst case reads the VSET 2 V point of p18 Figure 57, 15 dBm, less 3.2 dB where Figure 56 (IP3 vs RF frequency) falls from the 25 C value at 5.5 GHz (22.7 dBm) to the -40 C curve at 5.9 GHz (19.5 dBm): 11.8 dBm, curve readings; the roll-off is read at VSET 4.8 V and assumed equal at 2 V"
   - id: im3_leak
     answers: [RFC-09]
     what: "Third-order product of the leakage and a strong target (A-TARGET: 100 m2 at 50 m) referred to the SMA, against the receiver noise floor over the 2 MHz IF band"
