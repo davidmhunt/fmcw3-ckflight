@@ -370,7 +370,7 @@ rows:
       worst: {data: sim/survey.json#rows.ifa03_decimation_ratio.worst}
       corner: {data: sim/survey.json#rows.ifa03_decimation_ratio.corner}
     limit: {data: sim/survey.json#rows.ifa03_decimation_ratio.limit, type: max, kind: "spec/limits.yaml decimation_ratio_max (REQ-03)"}
-    unit: "-"
+    unit: "ratio"
     digits: 0
     finding: I1
   - id: ifa03_if_band_kept

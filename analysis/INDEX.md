@@ -10,7 +10,7 @@ and renders through `tools/cardkit/`.
 | `thermal` | breadth | `brd-02` | 111 (111 flagged) | `thermal.yaml` |
 | `sequencing` | empty | `brd-03` | — | `sequencing.yaml` (not yet published) |
 | `rf_chain` | breadth | `brd-04` | 52 (39 flagged) | `rf_chain.yaml` (placeholder) |
-| `if_adc` | empty | `brd-05` | — | `if_adc.yaml` (not yet published) |
+| `if_adc` | breadth | `brd-05` | 100 (34 flagged) | `if_adc.yaml` (placeholder) |
 | `supply_noise` | empty | `brd-06` | — | `supply_noise.yaml` (not yet published) |
 | `layout` | breadth | `brd-07` | 71 (22 flagged) | `layout.yaml` |
 | `clocks` | breadth | `brd-08` | 63 (22 flagged) | `clocks.yaml` (placeholder) |

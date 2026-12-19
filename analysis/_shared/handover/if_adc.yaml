@@ -3,7 +3,7 @@
 owner: if_adc
 schema_version: 1
 producer: analysis/if_adc/publish.py
-producer_hash: e6c52d7435f878af9ee9241c266cea4f3c5b77dec8bbacf80d67fa77b807f505
+producer_hash: 7b1fb07ce5c0f8b72fc139631b1a2805fcb1edb372e83bfbf07adb7be5b13676
 placeholder: true
 consumes:
 - clocks

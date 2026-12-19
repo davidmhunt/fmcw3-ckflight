@@ -1,0 +1,1048 @@
+# IF/ADC domain cards (brd-05): IFA-01 to IFA-09. Rendered exclusively through tools/cardkit/ (PLAN.md Rule 10).
+# Numbers come from sim/survey.json through templates; the figures come from diagrams.py (build/fig, gitignored).
+analysis: analysis/if_adc
+title: '2-RX IF Chain: Gain, Noise, Decimator, Leakage Headroom and the Converter'
+subtitle: 'Prepared by: David Hunt'
+slice_only: false
+board: kicad
+names:
+- U8
+- U29
+- U30
+- U45
+- U6
+- U25
+- U39
+- LTC2292
+- LT6232
+- ADL5802
+- L12
+- L13
+- L14
+- L15
+- R98
+- R100
+- R93
+- R20
+- R21
+- R91
+- R92
+- 3V3A
+- 3V3D
+- 3V0
+- 5V
+- VCM
+- VCMA
+- VCMB
+- SENSE
+- OVDD
+- VDD
+- GND
+- REQ-02
+- REQ-03
+literal:
+- 5 MSPS
+- 2 MHz
+- 20 kHz
+- 100 kHz
+- 3 MHz
+- 40 dB
+- 1000 kHz
+summary: 'Breadth screen of the IF chain of the 2-RX board: the mixer''s IF network and U45 (IFA-01), the board noise figure as built and with an ideal decimator (IFA-02), the firmware''s decimating filter (IFA-03), the TX leakage at the converter (IFA-04), U45''s loop and the converter''s input settling (IFA-05), the converter''s pins and straps (IFA-06), the range of the planning chirp (IFA-07), the harmonics of the leakage beat (IFA-08) and the RX1-RX2 match (IFA-09). Of {data: sim/survey.json#summary.total_rows} coverage rows, {data: sim/survey.json#summary.flagged_rows} are flagged. The isolation, the target cross-section and the detection SNR are placeholders and say so.'
+context:
+  in_scope: 'The IF path after the mixer U29: the pull-ups and IF network, the gain stage U45, the converter U8 with its pins and straps, and the firmware decimator as built; the leakage at the converter, the board noise figure, the range of the planning chirp and the channel match.'
+  out_of_scope: The RF chain before the mixer (rf_chain); supply ripple (supply_noise); spur levels (spurs); the clock's phase noise (clocks); the FPGA's data interface (digital_io); a change of any part value, an anti-alias filter or the firmware (findings only).
+  conditions:
+  - Typical, a tolerance search over every part, and the sheet's limits are kept apart; the mixer output resistance has no sheet value at the IF and is swept.
+  - The antenna isolation (40 dB), the target cross-section and the detection SNR are placeholders of spec/targets.yaml; rows that rest on them say so.
+  - The decimator is the firmware as committed (cb7f097), not an ideal filter; the ideal figures are given beside it for the firmware's share.
+  system_figure: build/fig/if00_chain.png
+  system_caption: IF chain of the 2-RX board (RX1 shown, RX2 is the same circuit) with the typical vented gain and noise figure.
+short_labels:
+  ifa01_rx1_flat_2m: RX1 flatness to 2 MHz
+  ifa01_rx1_flat_3m: RX1 flatness to 3 MHz
+  ifa01_rx1_gain_100k: RX1 gain, 100 kHz
+  ifa01_rx1_gain_1m: RX1 gain, 1000 kHz
+  ifa01_rx1_gain_2m: RX1 gain, 2 MHz
+  ifa01_rx1_gain_3m: RX1 gain, 3 MHz
+  ifa01_rx1_corner_lo: RX1 lower corner
+  ifa01_rx1_corner_hi: RX1 upper corner
+  ifa01_rx2_flat_2m: RX2 flatness to 2 MHz
+  ifa01_rx2_flat_3m: RX2 flatness to 3 MHz
+  ifa01_rx2_gain_100k: RX2 gain, 100 kHz
+  ifa01_rx2_gain_1m: RX2 gain, 1000 kHz
+  ifa01_rx2_gain_2m: RX2 gain, 2 MHz
+  ifa01_rx2_gain_3m: RX2 gain, 3 MHz
+  ifa01_rx2_corner_lo: RX2 lower corner
+  ifa01_rx2_corner_hi: RX2 upper corner
+  ifa03_alias_rejection: Alias rejection
+  ifa03_hp_corner: High-pass corner
+  ifa03_ripple: Passband ripple
+  ifa03_output_rate: Output rate
+  ifa03_decimation_ratio: Decimation ratio
+  ifa03_if_band_kept: IF band kept
+  ifa03_noise_penalty_100k: Noise folding, 100 kHz
+  ifa03_output_step: Output step
+  ifa03_rounding_noise: Rounding noise
+  ifa03_output_headroom: Output headroom
+  ifa02_rx1_nf_100k_as_built: RX1 NF 100 kHz, as built
+  ifa02_rx1_nf_100k_ideal: RX1 NF 100 kHz, ideal
+  ifa02_rx1_nf_100k_firmware_share: RX1 firmware share, 100 kHz
+  ifa02_rx1_nf_band_as_built: RX1 NF band, as built
+  ifa02_rx1_nf_band_ideal: RX1 NF band, ideal
+  ifa02_rx1_nf_band_firmware_share: RX1 firmware share, band
+  ifa02_rx1_floor_100k_as_built: RX1 floor 100 kHz, as built
+  ifa02_rx1_floor_100k_ideal: RX1 floor 100 kHz, ideal
+  ifa02_rx1_floor_band_as_built: RX1 floor band, as built
+  ifa02_rx1_floor_band_ideal: RX1 floor band, ideal
+  ifa02_rx1_nf_band_ideal_5msps: RX1 NF band, 5 MSPS
+  ifa02_rx2_nf_100k_as_built: RX2 NF 100 kHz, as built
+  ifa02_rx2_nf_100k_ideal: RX2 NF 100 kHz, ideal
+  ifa02_rx2_nf_100k_firmware_share: RX2 firmware share, 100 kHz
+  ifa02_rx2_nf_band_as_built: RX2 NF band, as built
+  ifa02_rx2_nf_band_ideal: RX2 NF band, ideal
+  ifa02_rx2_nf_band_firmware_share: RX2 firmware share, band
+  ifa02_rx2_floor_100k_as_built: RX2 floor 100 kHz, as built
+  ifa02_rx2_floor_100k_ideal: RX2 floor 100 kHz, ideal
+  ifa02_rx2_floor_band_as_built: RX2 floor band, as built
+  ifa02_rx2_floor_band_ideal: RX2 floor band, ideal
+  ifa02_rx2_nf_band_ideal_5msps: RX2 NF band, 5 MSPS
+  ifa02_converter_noise: Converter noise
+  ifa02_jitter_snr: Jitter SNR
+  ifa04_headroom_fs: Headroom at 40 dB
+  ifa04_lin_peak: Unclipped peak
+  ifa04_step: Ramp-start step
+  ifa04_iso_full_scale: Isolation for full scale
+  ifa04_pin_overdrive: Pin overdrive
+  ifa04_pin_low: Lowest pin voltage
+  ifa04_settle_ramps: Ramps to settle
+  ifa04_mean_pin: Mean pin voltage
+  ifa05_loop_pm: Loop phase margin
+  ifa05_loop_gm: Loop gain margin
+  ifa05_loop_fc: Loop unity gain
+  ifa05_cm_high: Common mode, high
+  ifa05_cm_low: Common mode, low
+  ifa05_cm_amp_input: Common mode at U45
+  ifa05_offset: Offset at the pins
+  ifa05_settle_2m: Settling, 2 MHz
+  ifa05_settle_3m: Settling, 3 MHz
+  ifa05_settle_fs: Settling, full step
+  ifa05_memory_phase: Memory phase
+  ifa07_range_thermal: Range, as built
+  ifa07_range_ideal: Range, ideal decimator
+  ifa07_alias_range: Alias limit of range
+  ifa07_snr_at_alias: SNR at the alias limit
+  ifa08_harm_u45_snr: U45 harmonics
+  ifa08_harm_u45_carrier: U45 harmonic carrier
+  ifa08_harm_u8_snr: U8 harmonics
+  ifa08_harm_u8_carrier: U8 harmonic carrier
+  ifa08_false_range: False target range
+  ifa06_vdd: VDD
+  ifa06_ovdd: OVDD
+  ifa06_sense: SENSE straps
+  ifa06_mode: MODE level
+  ifa06_vcm_cross: VCM cross-connection
+  ifa06_vcm_load: VCM load
+  ifa06_refs: REF networks
+  ifa06_clk_mux: CLK and MUX ties
+  ifa06_clk_level: Clock level
+  ifa06_oe_shdn: OE and SHDN level
+  ifa06_nc_gnd: NC and ground pins
+  ifa09_gain_match_100k: Gain match, 100 kHz
+  ifa09_phase_match_100k: Phase match, 100 kHz
+  ifa09_gain_match_1m: Gain match, 1000 kHz
+  ifa09_phase_match_1m: Phase match, 1000 kHz
+  ifa09_gain_match_2m: Gain match, 2 MHz
+  ifa09_phase_match_2m: Phase match, 2 MHz
+  ifa09_u8_gain: U8 gain match
+  ifa09_u8_offset: U8 offset match
+  ifa09_u8_xtalk: U8 crosstalk
+  ifa09_u45_offset: U45 offset match
+  ifa09_u45_xtalk: U45 crosstalk
+groups:
+- name: 'IFA-01: RX1 Gain'
+  rows:
+  - ifa01_rx1_flat_2m
+  - ifa01_rx1_flat_3m
+  - ifa01_rx1_gain_100k
+  - ifa01_rx1_gain_1m
+- name: 'IFA-01: RX1 Corners'
+  rows:
+  - ifa01_rx1_gain_2m
+  - ifa01_rx1_gain_3m
+  - ifa01_rx1_corner_lo
+  - ifa01_rx1_corner_hi
+- name: 'IFA-01: RX2'
+  rows: &id001
+  - ifa01_rx2_flat_2m
+  - ifa01_rx2_flat_3m
+  - ifa01_rx2_gain_100k
+  - ifa01_rx2_gain_1m
+  - ifa01_rx2_gain_2m
+  - ifa01_rx2_gain_3m
+  - ifa01_rx2_corner_lo
+  - ifa01_rx2_corner_hi
+- name: 'IFA-02: RX1 NF'
+  rows:
+  - ifa02_rx1_nf_100k_as_built
+  - ifa02_rx1_nf_100k_ideal
+  - ifa02_rx1_nf_100k_firmware_share
+  - ifa02_rx1_nf_band_as_built
+  - ifa02_rx1_nf_band_ideal
+  - ifa02_rx1_nf_band_firmware_share
+  - ifa02_rx1_nf_band_ideal_5msps
+- name: 'IFA-02: RX1 Floor'
+  rows:
+  - ifa02_rx1_floor_100k_as_built
+  - ifa02_rx1_floor_100k_ideal
+  - ifa02_rx1_floor_band_as_built
+  - ifa02_rx1_floor_band_ideal
+- name: 'IFA-02: RX2 NF'
+  rows:
+  - ifa02_rx2_nf_100k_as_built
+  - ifa02_rx2_nf_100k_ideal
+  - ifa02_rx2_nf_100k_firmware_share
+  - ifa02_rx2_nf_band_as_built
+  - ifa02_rx2_nf_band_ideal
+  - ifa02_rx2_nf_band_firmware_share
+  - ifa02_rx2_nf_band_ideal_5msps
+- name: 'IFA-02: RX2 Floor'
+  rows:
+  - ifa02_rx2_floor_100k_as_built
+  - ifa02_rx2_floor_100k_ideal
+  - ifa02_rx2_floor_band_as_built
+  - ifa02_rx2_floor_band_ideal
+- name: 'IFA-02: Converter'
+  rows: &id002
+  - ifa02_converter_noise
+  - ifa02_jitter_snr
+- name: 'IFA-03: Decimator'
+  rows:
+  - ifa03_alias_rejection
+  - ifa03_hp_corner
+  - ifa03_ripple
+  - ifa03_output_rate
+  - ifa03_decimation_ratio
+  - ifa03_if_band_kept
+  - ifa03_noise_penalty_100k
+- name: 'IFA-03: Words'
+  rows:
+  - ifa03_output_step
+  - ifa03_rounding_noise
+  - ifa03_output_headroom
+- name: 'IFA-04: Headroom'
+  rows: &id003
+  - ifa04_headroom_fs
+  - ifa04_lin_peak
+  - ifa04_step
+  - ifa04_iso_full_scale
+  - ifa04_settle_ramps
+  - ifa04_mean_pin
+- name: 'IFA-04: Pins'
+  rows: &id004
+  - ifa04_pin_overdrive
+  - ifa04_pin_low
+- name: 'IFA-05: Loop'
+  rows:
+  - ifa05_loop_pm
+  - ifa05_loop_gm
+  - ifa05_loop_fc
+- name: 'IFA-05: Level and Settling'
+  rows:
+  - ifa05_cm_high
+  - ifa05_cm_low
+  - ifa05_cm_amp_input
+  - ifa05_offset
+  - ifa05_settle_2m
+  - ifa05_settle_3m
+  - ifa05_settle_fs
+  - ifa05_memory_phase
+- name: 'IFA-06: Supply and Straps'
+  rows:
+  - ifa06_vdd
+  - ifa06_ovdd
+  - ifa06_sense
+  - ifa06_mode
+  - ifa06_vcm_cross
+  - ifa06_vcm_load
+- name: 'IFA-06: Levels'
+  rows:
+  - ifa06_refs
+  - ifa06_clk_mux
+  - ifa06_clk_level
+  - ifa06_oe_shdn
+  - ifa06_nc_gnd
+- name: 'IFA-07: Range'
+  rows: &id005
+  - ifa07_range_thermal
+  - ifa07_range_ideal
+  - ifa07_alias_range
+  - ifa07_snr_at_alias
+- name: 'IFA-08: Harmonics'
+  rows: &id006
+  - ifa08_harm_u45_snr
+  - ifa08_harm_u45_carrier
+  - ifa08_harm_u8_snr
+  - ifa08_harm_u8_carrier
+  - ifa08_false_range
+- name: 'IFA-09: Match'
+  rows:
+  - ifa09_gain_match_100k
+  - ifa09_phase_match_100k
+  - ifa09_gain_match_1m
+  - ifa09_phase_match_1m
+  - ifa09_gain_match_2m
+  - ifa09_phase_match_2m
+- name: 'IFA-09: Converter and U45'
+  rows:
+  - ifa09_u8_gain
+  - ifa09_u8_offset
+  - ifa09_u8_xtalk
+  - ifa09_u45_offset
+  - ifa09_u45_xtalk
+cards:
+- id: ifa01_rx1
+  kind: survey
+  short: 'IFA-01: RX1 Gain'
+  title: 'IFA-01: RX1 IF Gain, Corners and Flatness'
+  question: What gain does the IF network and U45 give RX1 from the mixer output to the converter pins, where are its -3 dB corners, and how flat is it over 20 kHz to 2 MHz against the requirement?
+  model: 'models/if_network.py: nodal solution of the pull-ups, the 2.2 uH inductors, the 2.2 nF and 10 nF capacitors, U45''s feedback network and a single-pole op-amp, checked against LTspice with the LT6231 subcircuit (the LT6232 die). Every part at its own tolerance is searched (3072 corners); the mixer output resistance has no sheet value at the IF and is swept.'
+  rows:
+  - ifa01_rx1_flat_2m
+  - ifa01_rx1_flat_3m
+  - ifa01_rx1_gain_100k
+  - ifa01_rx1_gain_1m
+  - ifa01_rx1_gain_2m
+  - ifa01_rx1_gain_3m
+  - ifa01_rx1_corner_lo
+  - ifa01_rx1_corner_hi
+  literal:
+  - 20 kHz to 2 MHz
+  - 2.2 uH
+  - 2.2 nF
+  - 10 nF
+  - 1 kohm
+  - 100 kHz
+  - 2 MHz
+  - 3 MHz
+  - '3072'
+  - REQ-02
+  - 1 dB
+  - -3 dB
+  visual:
+    type: image
+    file: build/fig/sch_if_rx1.png
+  visual2:
+    type: image
+    file: build/fig/ifa01_gain.png
+  visual_note: 'Schematic: the RX1 network and the feedback of U45C, U45D boxed in red. Chart: gain against frequency, typical lines and the band between the lowest and highest corner (an estimate between the named points); the green strip is the 20 kHz to 2 MHz band.'
+  equations:
+  - G(f) = \frac{V_{\mathrm{pins}}}{V_{\mathrm{mixer}}}, \quad \text{flatness} = \tfrac{1}{2}\left(G_{\max} - G_{\min}\right)
+  - \text{flatness} \le 1\,\mathrm{dB}\ (\mathrm{REQ}\text{-}02)
+  row_lead:
+    ifa01_rx1_flat_2m: '{data: sim/survey.json#rows.ifa01_rx1_flat_2m.note}'
+    ifa01_rx1_flat_3m: Half the spread of the gain over the band, with every part at its own tolerance.
+    ifa01_rx1_gain_100k: '{data: sim/survey.json#rows.ifa01_rx1_gain_100k.note}'
+    ifa01_rx1_gain_1m: '{data: sim/survey.json#rows.ifa01_rx1_gain_1m.note}'
+    ifa01_rx1_gain_2m: '{data: sim/survey.json#rows.ifa01_rx1_gain_2m.note}'
+    ifa01_rx1_gain_3m: '{data: sim/survey.json#rows.ifa01_rx1_gain_3m.note}'
+    ifa01_rx1_corner_lo: '{data: sim/survey.json#rows.ifa01_rx1_corner_lo.note}'
+    ifa01_rx1_corner_hi: '{data: sim/survey.json#rows.ifa01_rx1_corner_hi.note}'
+  changes: The gain peaks near 100 kHz and rolls off toward the top of the band, so the flatness over the band is far over the requirement at the typical parts as well as the worst (N3, B). The upper corner sits under the 2 MHz band edge, and the lower corner is set by the 10 nF with 1 kohm coupling.
+  next_step: 'N3: the user decides whether the IF band, the part values or the requirement changes.'
+  row_next_steps:
+    ifa01_rx1_flat_2m: 'Decision for the user: the IF band, the part values or the requirement (N3).'
+    ifa01_rx1_flat_3m: 'Decision for the user: the IF band, the part values or the requirement (N3).'
+- id: ifa01_rx2
+  kind: survey
+  short: 'IFA-01: RX2 Gain'
+  title: 'IFA-01: RX2 IF Gain, Corners and Flatness'
+  question: Does RX2 give the same gain, corners and flatness as RX1?
+  model: 'models/if_network.py: the same model on the RX2 parts (L12, L13, C13, C9, C16, U45A and U45B), with its own tolerances.'
+  rows: *id001
+  literal:
+  - 20 kHz to 2 MHz
+  visual:
+    type: image
+    file: build/fig/sch_if_rx2.png
+  visual2:
+    type: image
+    file: build/fig/ifa01_gain_rx2.png
+  visual_note: 'Schematic: the RX2 network and the feedback of U45A, U45B boxed in red. Chart: RX2 gain against frequency with the typical RX1 line for comparison.'
+  equations:
+  - G(f) = \frac{V_{\mathrm{pins}}}{V_{\mathrm{mixer}}}
+  row_lead:
+    ifa01_rx2_flat_2m: '{data: sim/survey.json#rows.ifa01_rx2_flat_2m.note}'
+    ifa01_rx2_flat_3m: Half the spread of the gain over the band, with every part at its own tolerance.
+    ifa01_rx2_gain_100k: '{data: sim/survey.json#rows.ifa01_rx2_gain_100k.note}'
+    ifa01_rx2_gain_1m: '{data: sim/survey.json#rows.ifa01_rx2_gain_1m.note}'
+    ifa01_rx2_gain_2m: '{data: sim/survey.json#rows.ifa01_rx2_gain_2m.note}'
+    ifa01_rx2_gain_3m: '{data: sim/survey.json#rows.ifa01_rx2_gain_3m.note}'
+    ifa01_rx2_corner_lo: '{data: sim/survey.json#rows.ifa01_rx2_corner_lo.note}'
+    ifa01_rx2_corner_hi: '{data: sim/survey.json#rows.ifa01_rx2_corner_hi.note}'
+  changes: RX2 repeats RX1 (the same circuit), so the same finding applies (N3, B).
+  next_step: 'N3: the user decides whether the IF band, the part values or the requirement changes.'
+  row_next_steps:
+    ifa01_rx2_flat_2m: 'Decision for the user: the IF band, the part values or the requirement (N3).'
+    ifa01_rx2_flat_3m: 'Decision for the user: the IF band, the part values or the requirement (N3).'
+- id: ifa02_rx1_1
+  kind: survey
+  short: 'IFA-02: RX1 Noise Figure, 1 of 2'
+  title: 'IFA-02: RX1 Board Noise Figure (1 of 2)'
+  question: What is the noise figure of RX1 from the antenna port to the decimated samples, as built and with an ideal decimator, and how much of it does the firmware add?
+  model: 'models/noise.py: the front end from the rf_chain hand-over (gain and NF per thermal case), then the IF network''s thermal noise, U45''s voltage and current noise, the converter''s noise from its sheet SNR and the as-built decimator''s noise folding (IFA-03), integrated at 100 kHz and over 20 kHz to 1 MHz.'
+  rows:
+  - ifa02_rx1_nf_100k_as_built
+  - ifa02_rx1_nf_100k_ideal
+  - ifa02_rx1_nf_100k_firmware_share
+  - ifa02_rx1_nf_band_as_built
+  literal:
+  - 20 kHz to 1 MHz
+  - 100 kHz
+  - 5 MSPS
+  - 20 MHz
+  - 1 to 20 MHz
+  visual:
+    type: image
+    file: build/fig/if00_chain.png
+  visual2:
+    type: image
+    file: build/fig/ifa02_nf.png
+  visual_note: 'Block diagram of the IF chain with the typical vented gain and noise figure. Chart: noise figure at 100 kHz, as built (orange) against an ideal brick-wall decimator (blue), vented and worst hot cases.'
+  equations:
+  - \mathrm{NF} = 10\log_{10}\frac{N_{\mathrm{out}}}{k T\, G\, B}
+  - N_{\mathrm{out}} = N_{\mathrm{front}} G_{\mathrm{IF}} + N_{U45} + N_{\mathrm{ADC}} + N_{\mathrm{round}} + N_{\mathrm{fold}}
+  row_lead:
+    ifa02_rx1_nf_100k_as_built: '{data: sim/survey.json#rows.ifa02_rx1_nf_100k_as_built.note}'
+    ifa02_rx1_nf_100k_ideal: '{data: sim/survey.json#rows.ifa02_rx1_nf_100k_ideal.note}'
+    ifa02_rx1_nf_100k_firmware_share: '{data: sim/survey.json#rows.ifa02_rx1_nf_100k_firmware_share.note}'
+    ifa02_rx1_nf_band_as_built: '{data: sim/survey.json#rows.ifa02_rx1_nf_band_as_built.note}'
+  changes: The front end alone has a low noise figure; the board's figure is set by the converter and by the as-built decimator folding the noise of 1 to 20 MHz into the band (I3, C; I1, B). The firmware's share is the difference between the as-built and ideal figures.
+  next_step: 'I3: the user decides about the firmware''s share (with I1).'
+  row_next_steps:
+    ifa02_rx1_nf_100k_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx1_nf_100k_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx1_nf_100k_firmware_share: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx1_nf_band_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+- id: ifa02_rx1_2
+  kind: survey
+  short: 'IFA-02: RX1 Noise Figure, 2 of 2'
+  title: 'IFA-02: RX1 Board Noise Figure (2 of 2)'
+  question: What is the noise figure of RX1 from the antenna port to the decimated samples, as built and with an ideal decimator, and how much of it does the firmware add?
+  model: 'models/noise.py: the front end from the rf_chain hand-over (gain and NF per thermal case), then the IF network''s thermal noise, U45''s voltage and current noise, the converter''s noise from its sheet SNR and the as-built decimator''s noise folding (IFA-03), integrated at 100 kHz and over 20 kHz to 1 MHz.'
+  rows:
+  - ifa02_rx1_nf_band_ideal
+  - ifa02_rx1_nf_band_firmware_share
+  - ifa02_rx1_nf_band_ideal_5msps
+  literal:
+  - 20 kHz to 1 MHz
+  - 100 kHz
+  - 5 MSPS
+  - 20 MHz
+  - 1 to 20 MHz
+  visual:
+    type: image
+    file: build/fig/if00_chain.png
+  visual2:
+    type: image
+    file: build/fig/ifa02_nf.png
+  visual_note: 'Block diagram of the IF chain with the typical vented gain and noise figure. Chart: noise figure at 100 kHz, as built (orange) against an ideal brick-wall decimator (blue), vented and worst hot cases.'
+  equations:
+  - \mathrm{NF} = 10\log_{10}\frac{N_{\mathrm{out}}}{k T\, G\, B}
+  - N_{\mathrm{out}} = N_{\mathrm{front}} G_{\mathrm{IF}} + N_{U45} + N_{\mathrm{ADC}} + N_{\mathrm{round}} + N_{\mathrm{fold}}
+  row_lead:
+    ifa02_rx1_nf_band_ideal: '{data: sim/survey.json#rows.ifa02_rx1_nf_band_ideal.note}'
+    ifa02_rx1_nf_band_firmware_share: '{data: sim/survey.json#rows.ifa02_rx1_nf_band_firmware_share.note}'
+    ifa02_rx1_nf_band_ideal_5msps: '{data: sim/survey.json#rows.ifa02_rx1_nf_band_ideal_5msps.note}'
+  changes: The front end alone has a low noise figure; the board's figure is set by the converter and by the as-built decimator folding the noise of 1 to 20 MHz into the band (I3, C; I1, B). The firmware's share is the difference between the as-built and ideal figures.
+  next_step: 'I3: the user decides about the firmware''s share (with I1).'
+  row_next_steps:
+    ifa02_rx1_nf_band_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx1_nf_band_firmware_share: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx1_nf_band_ideal_5msps: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+- id: ifa02_rx1_floor
+  kind: survey
+  short: 'IFA-02: RX1 Noise Floor'
+  title: 'IFA-02: RX1 Noise Floor at the Antenna Port'
+  question: What noise floor does RX1 have at the antenna port, as built and with an ideal decimator, at 100 kHz and integrated over the band?
+  model: 'models/noise.py: the noise figure of the RX1 card turned into a floor at the antenna port, per hertz at 100 kHz and integrated over 20 kHz to 1 MHz.'
+  rows:
+  - ifa02_rx1_floor_100k_as_built
+  - ifa02_rx1_floor_100k_ideal
+  - ifa02_rx1_floor_band_as_built
+  - ifa02_rx1_floor_band_ideal
+  literal:
+  - '-174'
+  - 20 kHz to 1 MHz
+  - 100 kHz
+  visual:
+    type: image
+    file: build/fig/ifa02_floor.png
+  visual_note: RX1 noise floor at the antenna port against frequency, as built (orange) and with an ideal decimator (blue), for the vented and worst hot cases.
+  equations:
+  - N_{\mathrm{floor}}\,[\mathrm{dBm/Hz}] = -174 + \mathrm{NF}
+  row_lead:
+    ifa02_rx1_floor_100k_as_built: '{data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.note}'
+    ifa02_rx1_floor_band_as_built: '{data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.note}'
+  changes: The floor follows the noise figure and carries the same findings (I3, C).
+  next_step: 'I3: as the RX1 noise figure card.'
+  row_next_steps:
+    ifa02_rx1_floor_100k_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx1_floor_100k_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx1_floor_band_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx1_floor_band_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+- id: ifa02_rx2_1
+  kind: survey
+  short: 'IFA-02: RX2 Noise Figure, 1 of 2'
+  title: 'IFA-02: RX2 Board Noise Figure (1 of 2)'
+  question: Does RX2 have the same noise figure as RX1?
+  model: 'models/noise.py: the same model on the RX2 front end and the RX2 IF network.'
+  rows:
+  - ifa02_rx2_nf_100k_as_built
+  - ifa02_rx2_nf_100k_ideal
+  - ifa02_rx2_nf_100k_firmware_share
+  - ifa02_rx2_nf_band_as_built
+  literal:
+  - 20 kHz to 1 MHz
+  - 100 kHz
+  - 5 MSPS
+  visual:
+    type: image
+    file: build/fig/sch_if_rx2.png
+  visual2:
+    type: image
+    file: build/fig/ifa02_nf.png
+  visual_note: 'Schematic: the RX2 network and the feedback of U45A, U45B. Chart: noise figure of both channels at 100 kHz, as built and with an ideal decimator.'
+  equations:
+  - \mathrm{NF} = 10\log_{10}\frac{N_{\mathrm{out}}}{k T\, G\, B}
+  row_lead:
+    ifa02_rx2_nf_100k_as_built: '{data: sim/survey.json#rows.ifa02_rx2_nf_100k_as_built.note}'
+    ifa02_rx2_nf_100k_ideal: '{data: sim/survey.json#rows.ifa02_rx2_nf_100k_ideal.note}'
+    ifa02_rx2_nf_100k_firmware_share: '{data: sim/survey.json#rows.ifa02_rx2_nf_100k_firmware_share.note}'
+    ifa02_rx2_nf_band_as_built: '{data: sim/survey.json#rows.ifa02_rx2_nf_band_as_built.note}'
+  changes: RX2 repeats RX1 within a fraction of a dB (I3, C).
+  next_step: 'I3: as the RX1 card.'
+  row_next_steps:
+    ifa02_rx2_nf_100k_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx2_nf_100k_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx2_nf_100k_firmware_share: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx2_nf_band_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+- id: ifa02_rx2_2
+  kind: survey
+  short: 'IFA-02: RX2 Noise Figure, 2 of 2'
+  title: 'IFA-02: RX2 Board Noise Figure (2 of 2)'
+  question: Does RX2 have the same noise figure as RX1?
+  model: 'models/noise.py: the same model on the RX2 front end and the RX2 IF network.'
+  rows:
+  - ifa02_rx2_nf_band_ideal
+  - ifa02_rx2_nf_band_firmware_share
+  - ifa02_rx2_nf_band_ideal_5msps
+  literal:
+  - 20 kHz to 1 MHz
+  - 100 kHz
+  - 5 MSPS
+  visual:
+    type: image
+    file: build/fig/sch_if_rx2.png
+  visual2:
+    type: image
+    file: build/fig/ifa02_nf.png
+  visual_note: 'Schematic: the RX2 network and the feedback of U45A, U45B. Chart: noise figure of both channels at 100 kHz, as built and with an ideal decimator.'
+  equations:
+  - \mathrm{NF} = 10\log_{10}\frac{N_{\mathrm{out}}}{k T\, G\, B}
+  row_lead:
+    ifa02_rx2_nf_band_ideal: '{data: sim/survey.json#rows.ifa02_rx2_nf_band_ideal.note}'
+    ifa02_rx2_nf_band_firmware_share: '{data: sim/survey.json#rows.ifa02_rx2_nf_band_firmware_share.note}'
+    ifa02_rx2_nf_band_ideal_5msps: '{data: sim/survey.json#rows.ifa02_rx2_nf_band_ideal_5msps.note}'
+  changes: RX2 repeats RX1 within a fraction of a dB (I3, C).
+  next_step: 'I3: as the RX1 card.'
+  row_next_steps:
+    ifa02_rx2_nf_band_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx2_nf_band_firmware_share: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx2_nf_band_ideal_5msps: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+- id: ifa02_rx2_floor
+  kind: survey
+  short: 'IFA-02: RX2 Noise Floor'
+  title: 'IFA-02: RX2 Noise Floor at the Antenna Port'
+  question: Does RX2 have the same noise floor as RX1?
+  model: 'models/noise.py: the same model on the RX2 chain.'
+  rows:
+  - ifa02_rx2_floor_100k_as_built
+  - ifa02_rx2_floor_100k_ideal
+  - ifa02_rx2_floor_band_as_built
+  - ifa02_rx2_floor_band_ideal
+  literal:
+  - '-174'
+  - 20 kHz to 1 MHz
+  - 100 kHz
+  visual:
+    type: image
+    file: build/fig/ifa02_floor.png
+  visual_note: RX1 noise floor against frequency; RX2 follows within a fraction of a dB.
+  equations:
+  - N_{\mathrm{floor}}\,[\mathrm{dBm/Hz}] = -174 + \mathrm{NF}
+  row_lead:
+    ifa02_rx2_floor_100k_as_built: '{data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.note}'
+    ifa02_rx2_floor_band_as_built: '{data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.note}'
+  changes: RX2 repeats RX1 (I3, C).
+  next_step: 'I3: as the RX1 card.'
+  row_next_steps:
+    ifa02_rx2_floor_100k_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx2_floor_100k_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx2_floor_band_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_rx2_floor_band_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+- id: ifa02_conv
+  kind: survey
+  short: 'IFA-02: Converter Noise'
+  title: 'IFA-02: The Converter''s Own Noise and the Clock Jitter Limit'
+  question: How much noise does the LTC2292 add by itself, and does the board's clock jitter limit the SNR of a tone at the top of the band?
+  model: 'models/noise.py: the converter''s noise from its sheet SNR, and the jitter-limited SNR from the clocks hand-over (clock_jitter_adc).'
+  rows: *id002
+  visual:
+    type: image
+    file: build/fig/sch_u8.png
+  visual2:
+    type: image
+    file: build/fig/ifa02_jitter.png
+  visual_note: 'Schematic: the converter inputs and clock on sheet adc. Chart: the SNR a tone is limited to by the clock jitter against its frequency.'
+  equations:
+  - \mathrm{SNR}_{\mathrm{jitter}} = -20\log_{10}(2\pi f\, t_j)
+  row_lead:
+    ifa02_converter_noise: '{data: sim/survey.json#rows.ifa02_converter_noise.note}'
+    ifa02_jitter_snr: '{data: sim/survey.json#rows.ifa02_jitter_snr.note}'
+  changes: The converter's own noise and the clock jitter limit are inputs of the noise figure on the RX cards; the verdict is there (I3, C).
+  next_step: 'I3: none beyond the findings of the RX cards.'
+  row_next_steps:
+    ifa02_converter_noise: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+    ifa02_jitter_snr: 'Decision for the user: the firmware''s share of the noise figure (I3).'
+- id: ifa03_dec_1
+  kind: survey
+  short: 'IFA-03: Decimator, 1 of 2'
+  title: 'IFA-03: The As-Built Decimating Filter (1 of 2)'
+  question: Does the firmware's filter reject what folds into the band, keep the IF band the requirement asks for, and keep its words and rounding clean?
+  model: 'models/decimator.py: the 121-tap FIR from spec/firmware/fir_hpf_400khz_gain16.coe at the converter''s 40 MSPS, decimated by 20, with the firmware''s word widths and rounding read from spec/firmware/decimator.yaml; the response is evaluated at the converter frequency and the aliases folded to the output band.'
+  rows:
+  - ifa03_alias_rejection
+  - ifa03_hp_corner
+  - ifa03_ripple
+  - ifa03_output_rate
+  - ifa03_decimation_ratio
+  literal:
+  - 40 MSPS
+  - '121'
+  - '20'
+  - 5 MSPS
+  - '16'
+  - '32'
+  - 400 kHz
+  visual:
+    type: image
+    file: build/fig/ifa03_block.png
+  visual2:
+    type: image
+    file: build/fig/ifa03_response.png
+  visual_note: 'Block diagram: the as-built chain from the converter to the output words. Chart: the filter''s response at the converter frequency; it is a high-pass, not a low-pass, so it removes nothing above the output Nyquist frequency (red).'
+  equations:
+  - f_{\mathrm{out}} = \left|f - k\,\frac{f_s}{D}\right|
+  - R_{\mathrm{alias}} = G_{\mathrm{pass}} - \max_{f \in \mathrm{images}} G(f)
+  row_lead:
+    ifa03_alias_rejection: '{data: sim/survey.json#rows.ifa03_alias_rejection.note}'
+    ifa03_hp_corner: '{data: sim/survey.json#rows.ifa03_hp_corner.note}'
+    ifa03_ripple: '{data: sim/survey.json#rows.ifa03_ripple.note}'
+    ifa03_output_rate: '{data: sim/survey.json#rows.ifa03_output_rate.note}'
+    ifa03_decimation_ratio: Decimation ratio against the limit of the converter clock.
+  changes: 'The filter is a high-pass with no low-pass behaviour: every image band folds into the output with the passband gain (I1, B), the output rate is under the requirement (I1), and the output word step and rounding noise add to the noise (I14, C).'
+  next_step: 'I1: decision for the user; I14: read the core''s output bits.'
+  row_next_steps:
+    ifa03_alias_rejection: 'Decision for the user: a low-pass in the firmware or a faster output rate (I1).'
+    ifa03_hp_corner: 'Decision for the user: a low-pass in the firmware or a faster output rate (I1).'
+    ifa03_ripple: 'Decision for the user: a low-pass in the firmware or a faster output rate (I1).'
+    ifa03_output_rate: 'Decision for the user: a low-pass in the firmware or a faster output rate (I1).'
+    ifa03_decimation_ratio: 'Decision for the user: a low-pass in the firmware or a faster output rate (I1).'
+- id: ifa03_dec_2
+  kind: survey
+  short: 'IFA-03: Decimator, 2 of 2'
+  title: 'IFA-03: The As-Built Decimating Filter (2 of 2)'
+  question: Does the firmware's filter reject what folds into the band, keep the IF band the requirement asks for, and keep its words and rounding clean?
+  model: 'models/decimator.py: the 121-tap FIR from spec/firmware/fir_hpf_400khz_gain16.coe at the converter''s 40 MSPS, decimated by 20, with the firmware''s word widths and rounding read from spec/firmware/decimator.yaml; the response is evaluated at the converter frequency and the aliases folded to the output band.'
+  rows:
+  - ifa03_if_band_kept
+  - ifa03_noise_penalty_100k
+  - ifa03_output_step
+  - ifa03_rounding_noise
+  - ifa03_output_headroom
+  literal:
+  - 40 MSPS
+  - '121'
+  - '20'
+  - 5 MSPS
+  - '16'
+  - '32'
+  - 400 kHz
+  visual:
+    type: image
+    file: build/fig/ifa03_block.png
+  visual2:
+    type: image
+    file: build/fig/ifa03_response.png
+  visual_note: 'Block diagram: the as-built chain from the converter to the output words. Chart: the filter''s response at the converter frequency; it is a high-pass, not a low-pass, so it removes nothing above the output Nyquist frequency (red).'
+  equations:
+  - f_{\mathrm{out}} = \left|f - k\,\frac{f_s}{D}\right|
+  - R_{\mathrm{alias}} = G_{\mathrm{pass}} - \max_{f \in \mathrm{images}} G(f)
+  row_lead:
+    ifa03_if_band_kept: '{data: sim/survey.json#rows.ifa03_if_band_kept.note}'
+    ifa03_noise_penalty_100k: '{data: sim/survey.json#rows.ifa03_noise_penalty_100k.note}'
+    ifa03_output_step: '{data: sim/survey.json#rows.ifa03_output_step.note}'
+    ifa03_output_headroom: '{data: sim/survey.json#rows.ifa03_output_headroom.note}'
+  changes: 'The filter is a high-pass with no low-pass behaviour: every image band folds into the output with the passband gain (I1, B), the output rate is under the requirement (I1), and the output word step and rounding noise add to the noise (I14, C).'
+  next_step: 'I1: decision for the user; I14: read the core''s output bits.'
+  row_next_steps:
+    ifa03_if_band_kept: 'Decision for the user: a low-pass in the firmware or a faster output rate (I1).'
+    ifa03_noise_penalty_100k: 'Decision for the user: a low-pass in the firmware or a faster output rate (I1).'
+    ifa03_output_step: Read the FIR core's output bits or capture a record at bring-up (I14).
+    ifa03_rounding_noise: Read the FIR core's output bits or capture a record at bring-up (I14).
+    ifa03_output_headroom: Read the FIR core's output bits or capture a record at bring-up (I14).
+- id: ifa04_head
+  kind: survey
+  short: 'IFA-04: Leakage Headroom'
+  title: 'IFA-04: TX Leakage at the Converter, Headroom and Ramp-Start Step'
+  question: With the placeholder isolation, does the leakage of the transmitter keep U45 and the converter inside their range, and how far must the isolation rise?
+  model: 'sim/leakage_step.py: LTspice transient of the mixer''s source (240 ohm, leakage tone gated by the ramp) through the IF network, U45 and the converter''s input pins, 100 ramps with the state carried from ramp to ramp; the leakage level and beat come from the rf_chain hand-over and the isolation is the 40 dB placeholder of spec/targets.yaml.'
+  rows: *id003
+  literal:
+  - 40 dB
+  - 240 ohm
+  - 100 ramps
+  visual:
+    type: image
+    file: build/fig/ifa04_block.png
+  visual2:
+    type: image
+    file: build/fig/ifa04_isolation.png
+  visual_note: 'Block diagram of the leakage path. Chart: the peak differential voltage at the converter pins against the isolation; it is flat while U45 sits at its rail and falls below the converter''s full scale (red) only at higher isolation.'
+  equations:
+  - \mathrm{headroom} = 20\log_{10}\frac{V_{\mathrm{FS}}}{V_{\mathrm{peak}}}
+  - V_{\mathrm{peak}} \propto 10^{-I/20}
+  row_lead:
+    ifa04_headroom_fs: Peak at the converter against full scale at the placeholder isolation.
+    ifa04_lin_peak: '{data: sim/survey.json#rows.ifa04_lin_peak.note}'
+    ifa04_step: Step at the converter pins at the ramp start.
+    ifa04_iso_full_scale: '{data: sim/survey.json#rows.ifa04_iso_full_scale.note}'
+    ifa04_settle_ramps: '{data: sim/survey.json#rows.ifa04_settle_ramps.note}'
+    ifa04_mean_pin: '{data: sim/survey.json#rows.ifa04_mean_pin.note}'
+  changes: At the placeholder isolation U45 reaches its rail on every ramp and the converter clips (I7, B), and the ramp-start step is a large fraction of the swing (I9, B). The isolation for full scale is the number the antennas must meet.
+  next_step: 'I7, I9: the measured antenna isolation replaces the placeholder.'
+  row_next_steps:
+    ifa04_headroom_fs: Antenna isolation, measured at bring-up (I7).
+    ifa04_lin_peak: Depth directive with the measured isolation and mixer resistance (I9).
+    ifa04_step: Depth directive with the measured isolation and mixer resistance (I9).
+    ifa04_iso_full_scale: Depth directive with the measured isolation and mixer resistance (I9).
+    ifa04_settle_ramps: Depth directive with the measured isolation and mixer resistance (I9).
+    ifa04_mean_pin: Antenna isolation, measured at bring-up (I7).
+- id: ifa04_pins
+  kind: survey
+  short: 'IFA-04: Converter Pins'
+  title: 'IFA-04: Converter Pin Voltages Under Overdrive'
+  question: When U45 is driven into its rail, do the converter's analog pins stay inside VDD plus 0.3 V and ground minus 0.3 V?
+  model: 'sim/leakage_step.py: the pin voltages of the same transient, against the sheet''s absolute maximum ratings and the clamp-current bound of the sheet''s input protection.'
+  rows: *id004
+  literal:
+  - 40 dB
+  - 52.5 dB
+  - 0.3 V
+  visual:
+    type: image
+    file: build/fig/sch_u8.png
+  visual2:
+    type: image
+    file: build/fig/ifa04_wave.png
+  visual_note: 'Schematic: the converter''s inputs. Chart: the last ramp of the leakage at 40 dB and 52.5 dB isolation; the differential voltage beyond the red lines (full scale) is the clipped part.'
+  equations:
+  - V_{\mathrm{pin}} \le V_{\mathrm{DD}} + 0.3\,\mathrm{V}
+  row_lead:
+    ifa04_pin_overdrive: Pin voltage against VDD plus 0.3 V.
+  changes: At the typical rails the pin passes the limit by a small amount and at the worst rails by more; the clamp current this implies is under the sheet's latch-up figure but the sheet gives no continuous rating (I12, B).
+  next_step: 'I12: a bench reading and the sheet''s clamp rating.'
+  row_next_steps:
+    ifa04_pin_overdrive: A bench reading of the pin voltage and the sheet's clamp rating (I12).
+    ifa04_pin_low: A bench reading of the pin voltage and the sheet's clamp rating (I12).
+- id: ifa05_u45_1
+  kind: survey
+  short: 'IFA-05: U45 and the Converter Input, 1 of 2'
+  title: 'IFA-05: U45 Loop Margin, Common Mode and Settling into the Converter (1 of 2)'
+  question: Is U45 stable into the converter's input, is the common mode right, and does the amplifier settle within half an LSB each sample?
+  model: 'sim/u45_loop.py: Middlebrook loop gain in LTspice for each amplifier over the tolerance corners (differential and common-mode); sim/adc_settle.py: the converter''s input circuit with a clocked switch, 60 cycles to the periodic state; the common mode is a DC solve from the VCM outputs.'
+  rows:
+  - ifa05_loop_pm
+  - ifa05_loop_gm
+  - ifa05_loop_fc
+  - ifa05_cm_high
+  - ifa05_cm_low
+  - ifa05_cm_amp_input
+  literal:
+  - 45 degrees
+  - 60 cycles
+  - 2 MHz
+  - '0.5'
+  visual:
+    type: image
+    file: build/fig/sch_if_rx1.png
+  visual2:
+    type: image
+    file: build/fig/ifa05_loop.png
+  visual_note: 'Schematic: the RX1 network and the feedback of U45C, U45D. Left chart: phase margin of the loop over the corners against 45 degrees. Right chart: the sampling capacitors over one clock period for the typical and corner cases.'
+  equations:
+  - \mathrm{PM} = 180^{\circ} + \angle T(f_c)
+  - \left|T(f_c)\right| = 1\ \text{at}\ f = f_c
+  - \epsilon = V_{\mathrm{res}} / \mathrm{LSB} \le 0.5
+  row_lead:
+    ifa05_loop_pm: Phase margin of U45's loop over the tolerance corners.
+    ifa05_loop_gm: Gain margin of U45's loop.
+    ifa05_loop_fc: '{data: sim/survey.json#rows.ifa05_loop_fc.note}'
+    ifa05_cm_high: '{data: sim/survey.json#rows.ifa05_cm_high.note}'
+    ifa05_cm_amp_input: '{data: sim/survey.json#rows.ifa05_cm_amp_input.note}'
+  changes: The loop is stable with a wide margin and the common mode is inside the converter's window (I6, C); the residual after the largest sample-to-sample step at 2 MHz is several LSB, which acts as a linear memory term of the previous sample (I6, C).
+  next_step: 'I6: a bench reading of the settling at bring-up.'
+  row_next_steps:
+    ifa05_loop_pm: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_loop_gm: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_loop_fc: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_cm_high: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_cm_low: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_cm_amp_input: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+- id: ifa05_u45_2
+  kind: survey
+  short: 'IFA-05: U45 and the Converter Input, 2 of 2'
+  title: 'IFA-05: U45 Loop Margin, Common Mode and Settling into the Converter (2 of 2)'
+  question: Is U45 stable into the converter's input, is the common mode right, and does the amplifier settle within half an LSB each sample?
+  model: 'sim/u45_loop.py: Middlebrook loop gain in LTspice for each amplifier over the tolerance corners (differential and common-mode); sim/adc_settle.py: the converter''s input circuit with a clocked switch, 60 cycles to the periodic state; the common mode is a DC solve from the VCM outputs.'
+  rows:
+  - ifa05_offset
+  - ifa05_settle_2m
+  - ifa05_settle_3m
+  - ifa05_settle_fs
+  - ifa05_memory_phase
+  literal:
+  - 45 degrees
+  - 60 cycles
+  - 2 MHz
+  - '0.5'
+  visual:
+    type: image
+    file: build/fig/sch_if_rx1.png
+  visual2:
+    type: image
+    file: build/fig/ifa05_loop.png
+  visual_note: 'Schematic: the RX1 network and the feedback of U45C, U45D. Left chart: phase margin of the loop over the corners against 45 degrees. Right chart: the sampling capacitors over one clock period for the typical and corner cases.'
+  equations:
+  - \mathrm{PM} = 180^{\circ} + \angle T(f_c)
+  - \left|T(f_c)\right| = 1\ \text{at}\ f = f_c
+  - \epsilon = V_{\mathrm{res}} / \mathrm{LSB} \le 0.5
+  row_lead:
+    ifa05_offset: '{data: sim/survey.json#rows.ifa05_offset.note}'
+    ifa05_settle_2m: Residual after the largest sample-to-sample step.
+    ifa05_settle_3m: Residual after the largest sample-to-sample step.
+    ifa05_settle_fs: '{data: sim/survey.json#rows.ifa05_settle_fs.note}'
+    ifa05_memory_phase: '{data: sim/survey.json#rows.ifa05_memory_phase.note}'
+  changes: The loop is stable with a wide margin and the common mode is inside the converter's window (I6, C); the residual after the largest sample-to-sample step at 2 MHz is several LSB, which acts as a linear memory term of the previous sample (I6, C).
+  next_step: 'I6: a bench reading of the settling at bring-up.'
+  row_next_steps:
+    ifa05_offset: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_settle_2m: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_settle_3m: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_settle_fs: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+    ifa05_memory_phase: A bench reading of the settling with a 2 MHz tone at bring-up (I6).
+- id: ifa06_pins
+  kind: survey
+  short: 'IFA-06: Converter Pins and Straps'
+  title: 'IFA-06: Converter Supply, Straps, References and Digital Input Levels'
+  question: Are the supplies, straps, reference networks, VCM connections and logic levels of the LTC2292 as its sheet requires?
+  model: 'models/adc_pins.py: each pin read from the netlist and checked against the sheet''s pin table and electrical limits, at the power hand-over''s rail tolerances.'
+  rows:
+  - ifa06_vdd
+  - ifa06_ovdd
+  - ifa06_sense
+  - ifa06_mode
+  - ifa06_vcm_cross
+  - ifa06_vcm_load
+  - ifa06_refs
+  - ifa06_clk_mux
+  - ifa06_clk_level
+  - ifa06_oe_shdn
+  - ifa06_nc_gnd
+  literal:
+  - 0.3 V
+  visual:
+    type: image
+    file: build/fig/sch_u8.png
+  visual2:
+    type: image
+    file: build/fig/ifa06_pins.png
+  visual_note: 'Schematic: the converter''s inputs, straps and clock. Chart: the supply and input levels against their limits (red ticks); the OE, SHDN and clock levels are over the limit (they rest on N4 and IO1).'
+  equations:
+  - V_{\mathrm{in}} \le V_{\mathrm{DD}} + 0.3\,\mathrm{V}
+  row_lead:
+    ifa06_vdd: '{data: sim/survey.json#rows.ifa06_vdd.note}'
+    ifa06_ovdd: '{data: sim/survey.json#rows.ifa06_ovdd.note}'
+    ifa06_sense: '{data: sim/survey.json#rows.ifa06_sense.note}'
+    ifa06_mode: '{data: sim/survey.json#rows.ifa06_mode.note}'
+    ifa06_vcm_cross: '{data: sim/survey.json#rows.ifa06_vcm_cross.note}'
+    ifa06_vcm_load: '{data: sim/survey.json#rows.ifa06_vcm_load.note}'
+    ifa06_refs: '{data: sim/survey.json#rows.ifa06_refs.note}'
+    ifa06_clk_mux: '{data: sim/survey.json#rows.ifa06_clk_mux.note}'
+    ifa06_clk_level: '{data: sim/survey.json#rows.ifa06_clk_level.note}'
+    ifa06_oe_shdn: '{data: sim/survey.json#rows.ifa06_oe_shdn.note}'
+    ifa06_nc_gnd: '{data: sim/survey.json#rows.ifa06_nc_gnd.note}'
+  changes: 'The straps and reference networks are as the sheet shows. Three rows rest on findings of other domains: the OVDD margin (I13), the clock level (N4) and the OE and SHDN level (IO1); the VCM cross-connection of U45 is a note (I11, C).'
+  next_step: 'I13, N4, IO1: the findings of the owning domains.'
+  row_next_steps:
+    ifa06_ovdd: Rests on the OVDD finding of brd-01 (I13).
+    ifa06_vcm_cross: The user states whether a phase-match requirement exists (I11).
+    ifa06_vcm_load: The user states whether a phase-match requirement exists (I11).
+    ifa06_clk_level: Rests on the clock level finding of the clocks domain (N4).
+    ifa06_oe_shdn: Rests on the OE and SHDN level finding of the digital I/O domain (IO1).
+- id: ifa07_range
+  kind: survey
+  short: 'IFA-07: Range'
+  title: 'IFA-07: Thermal-Noise Range of the Planning Chirp'
+  question: At what range does an echo of the placeholder target fall to the detection SNR over the board's noise floor, and where does the beat alias?
+  model: 'models/range.py: the echo from the rf_chain transmit level and the antenna gain, the radar equation, and the noise floor curve of IFA-02 integrated over the ramp, searched from the lowest IF edge up to the alias limit of the as-built output rate.'
+  rows: *id005
+  literal:
+  - 1500 m
+  - 13 dB
+  - 1 m
+  visual:
+    type: image
+    file: build/fig/ifa02_floor.png
+  visual2:
+    type: image
+    file: build/fig/ifa07_range.png
+  visual_note: 'Chart 1: the noise floor of RX1 against frequency. Chart 2: the range of the planning chirp as built and with an ideal decimator, and the alias limit, against the 1500 m placeholder (red).'
+  equations:
+  - R_{\max}:\; P_{\mathrm{echo}}(R) - N(f_b(R)) \ge \mathrm{SNR}_{\mathrm{det}}
+  - f_b = \frac{2 S R}{c}
+  row_lead:
+    ifa07_range_thermal: Range at which the echo falls to the detection SNR.
+    ifa07_range_ideal: '{data: sim/survey.json#rows.ifa07_range_ideal.note}'
+    ifa07_alias_range: '{data: sim/survey.json#rows.ifa07_alias_range.note}'
+    ifa07_snr_at_alias: '{data: sim/survey.json#rows.ifa07_snr_at_alias.note}'
+  changes: The as-built decimator's noise folding shortens the range against an ideal decimator at both cases, and the 1500 m placeholder beats at a frequency beyond the output band (I10, C). The target cross-section and detection SNR are placeholders.
+  next_step: 'I10: the user sets the range, target and detection SNR.'
+  row_next_steps:
+    ifa07_range_thermal: The user sets the range, target and detection SNR (I10).
+    ifa07_range_ideal: The user sets the range, target and detection SNR (I10).
+    ifa07_alias_range: The user sets the range, target and detection SNR (I10).
+    ifa07_snr_at_alias: The user sets the range, target and detection SNR (I10).
+- id: ifa08_harm
+  kind: survey
+  short: 'IFA-08: Harmonics'
+  title: 'IFA-08: Harmonics of the Leakage Beat'
+  question: Do the second and third harmonics of the leakage beat, made in U45 and in the converter, stay below the noise in a bin?
+  model: 'models/harmonics.py: the sheets'' harmonic distortion of U45 and of the converter at the leakage level, referred to the noise in one bin of the as-built decimator; the false target range of the second harmonic.'
+  rows: *id006
+  literal:
+  - 13 dB
+  visual:
+    type: image
+    file: build/fig/ifa04_block.png
+  visual2:
+    type: image
+    file: build/fig/ifa08_harm.png
+  visual_note: 'Block diagram of the leakage path. Chart: the larger harmonic over the noise in one bin, typical and worst; the red tick is the placeholder detection SNR.'
+  equations:
+  - \mathrm{HD}_n = P_{n f_b} - P_{f_b}
+  - \mathrm{SNR}_{\mathrm{harm}} = P_{\mathrm{harm}} - N_{\mathrm{bin}}
+  row_lead:
+    ifa08_harm_u45_snr: Harmonic of the leakage beat made in U45, over the noise in one bin.
+    ifa08_harm_u45_carrier: Carrier level at which the larger harmonic of U45 reaches the bin noise.
+    ifa08_harm_u8_snr: Harmonic of the leakage beat made in the converter, over the noise in one bin.
+    ifa08_harm_u8_carrier: Carrier level at which the larger harmonic of the converter reaches the bin noise.
+    ifa08_false_range: '{data: sim/survey.json#rows.ifa08_false_range.note}'
+  changes: At the placeholder isolation the harmonics sit below the bin noise at the typical and worst case figures; they rest on the same isolation placeholder as I9 (I9, B).
+  next_step: 'I9: the depth directive repeats this with the measured isolation.'
+  row_next_steps:
+    ifa08_harm_u45_snr: Depth directive with the measured isolation and mixer resistance (I9).
+    ifa08_harm_u45_carrier: Depth directive with the measured isolation and mixer resistance (I9).
+    ifa08_harm_u8_snr: Depth directive with the measured isolation and mixer resistance (I9).
+    ifa08_harm_u8_carrier: Depth directive with the measured isolation and mixer resistance (I9).
+    ifa08_false_range: Depth directive with the measured isolation and mixer resistance (I9).
+- id: ifa09_match_1
+  kind: survey
+  short: 'IFA-09: Channel Match, 1 of 2'
+  title: 'IFA-09: RX1-RX2 Gain and Phase Match and Crosstalk (1 of 2)'
+  question: How well do the two receive channels match in gain and phase, and how much do they couple?
+  model: 'models/matching.py: the difference of the two channels'' response with every part at its own tolerance (36 tolerances searched, the two channels independent), and the converter''s and U45''s own matching and crosstalk from their sheets.'
+  rows:
+  - ifa09_gain_match_100k
+  - ifa09_phase_match_100k
+  - ifa09_gain_match_1m
+  - ifa09_phase_match_1m
+  - ifa09_gain_match_2m
+  - ifa09_phase_match_2m
+  literal:
+  - '36'
+  - 2 degree
+  visual:
+    type: image
+    file: build/fig/sch_if_rx2.png
+  visual2:
+    type: image
+    file: build/fig/ifa09_match.png
+  visual_note: 'Schematic: the RX2 network (the RX1 network is the same circuit). Chart: the worst-case mismatch of gain (dB) and phase (degrees) at three frequencies against a 2 degree reference.'
+  equations:
+  - \Delta\varphi(f) = \angle G_{1}(f) - \angle G_{2}(f)
+  row_lead:
+    ifa09_gain_match_100k: '{data: sim/survey.json#rows.ifa09_gain_match_100k.note}'
+    ifa09_phase_match_100k: '{data: sim/survey.json#rows.ifa09_phase_match_100k.note}'
+    ifa09_gain_match_1m: '{data: sim/survey.json#rows.ifa09_gain_match_1m.note}'
+    ifa09_phase_match_1m: '{data: sim/survey.json#rows.ifa09_phase_match_1m.note}'
+    ifa09_gain_match_2m: '{data: sim/survey.json#rows.ifa09_gain_match_2m.note}'
+    ifa09_phase_match_2m: '{data: sim/survey.json#rows.ifa09_phase_match_2m.note}'
+  changes: The mismatch grows with frequency (I11, C). Whether an IF phase-match requirement exists is the user's to state.
+  next_step: 'I11: the user states whether a phase-match requirement exists.'
+  row_next_steps:
+    ifa09_gain_match_100k: The user states whether a phase-match requirement exists (I11).
+    ifa09_phase_match_100k: The user states whether a phase-match requirement exists (I11).
+    ifa09_gain_match_1m: The user states whether a phase-match requirement exists (I11).
+    ifa09_phase_match_1m: The user states whether a phase-match requirement exists (I11).
+    ifa09_gain_match_2m: The user states whether a phase-match requirement exists (I11).
+    ifa09_phase_match_2m: The user states whether a phase-match requirement exists (I11).
+- id: ifa09_match_2
+  kind: survey
+  short: 'IFA-09: Channel Match, 2 of 2'
+  title: 'IFA-09: RX1-RX2 Gain and Phase Match and Crosstalk (2 of 2)'
+  question: How well do the two receive channels match in gain and phase, and how much do they couple?
+  model: 'models/matching.py: the difference of the two channels'' response with every part at its own tolerance (36 tolerances searched, the two channels independent), and the converter''s and U45''s own matching and crosstalk from their sheets.'
+  rows:
+  - ifa09_u8_gain
+  - ifa09_u8_offset
+  - ifa09_u8_xtalk
+  - ifa09_u45_offset
+  - ifa09_u45_xtalk
+  literal:
+  - '36'
+  - 2 degree
+  visual:
+    type: image
+    file: build/fig/sch_if_rx2.png
+  visual2:
+    type: image
+    file: build/fig/ifa09_match.png
+  visual_note: 'Schematic: the RX2 network (the RX1 network is the same circuit). Chart: the worst-case mismatch of gain (dB) and phase (degrees) at three frequencies against a 2 degree reference.'
+  equations:
+  - \Delta\varphi(f) = \angle G_{1}(f) - \angle G_{2}(f)
+  row_lead:
+    ifa09_u8_gain: '{data: sim/survey.json#rows.ifa09_u8_gain.note}'
+    ifa09_u8_offset: '{data: sim/survey.json#rows.ifa09_u8_offset.note}'
+    ifa09_u8_xtalk: '{data: sim/survey.json#rows.ifa09_u8_xtalk.note}'
+    ifa09_u45_offset: '{data: sim/survey.json#rows.ifa09_u45_offset.note}'
+    ifa09_u45_xtalk: '{data: sim/survey.json#rows.ifa09_u45_xtalk.note}'
+  changes: The mismatch grows with frequency (I11, C). Whether an IF phase-match requirement exists is the user's to state.
+  next_step: 'I11: the user states whether a phase-match requirement exists.'
+  row_next_steps:
+    ifa09_u8_gain: The user states whether a phase-match requirement exists (I11).
+    ifa09_u8_offset: The user states whether a phase-match requirement exists (I11).
+    ifa09_u8_xtalk: The user states whether a phase-match requirement exists (I11).
+    ifa09_u45_offset: The user states whether a phase-match requirement exists (I11).
+    ifa09_u45_xtalk: The user states whether a phase-match requirement exists (I11).

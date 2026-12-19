@@ -26,9 +26,12 @@ domains:
   flagged: 39
   placeholder: false
 - name: if_adc
-  stage: empty
+  stage: breadth
   directive: brd-05
   handover: analysis/_shared/handover/if_adc.yaml
+  rows: 100
+  flagged: 34
+  placeholder: true
 - name: supply_noise
   stage: empty
   directive: brd-06

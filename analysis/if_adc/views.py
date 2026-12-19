@@ -167,7 +167,7 @@ def _decimator(R: Rows, d: dict[str, Any]) -> None:
     R.add("ifa03_output_rate", "IFA-03", "As-built output sample rate per channel (40 MSPS / 20) against the rate REQ-03 needs", "MSPS", d["fs_out_hz"] / 1e6, d["fs_out_hz"] / 1e6, "decimation rate 20",
           limit=lim_rate / 1e6, ltype="min", kind="spec/limits.yaml output_rate_hz (REQ-03)", finding="I1", method="calculated", digits=1,
           note=ref + f"The goal case needs {IN.limit('output_rate_hz', goal=True) / 1e6:g} MSPS.")
-    R.add("ifa03_decimation_ratio", "IFA-03", "As-built decimation ratio against the most the 40 MSPS converter clock may use for 5 MSPS out", "-", d["m"], d["m"], "Decimation_Rate 20",
+    R.add("ifa03_decimation_ratio", "IFA-03", "As-built decimation ratio against the most the 40 MSPS converter clock may use for 5 MSPS out", "ratio", d["m"], d["m"], "Decimation_Rate 20",
           limit=lim_m, ltype="max", kind="spec/limits.yaml decimation_ratio_max (REQ-03)", finding="I1", method="calculated", digits=0)
     R.add("ifa03_if_band_kept", "IFA-03", "Highest IF frequency the as-built output rate keeps (output Nyquist) against the 2 MHz of REQ-02", "MHz", d["nyquist_out_hz"] / 1e6, d["nyquist_out_hz"] / 1e6,
           "2 MSPS output", limit=d["if_max_hz"] / 1e6, ltype="min", kind="spec/targets.yaml if_max_hz (REQ-02)", finding="I1", method="calculated", digits=2,

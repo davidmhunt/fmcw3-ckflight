@@ -473,7 +473,7 @@
       "typ": 20.0,
       "worst": 20.0,
       "corner": "Decimation_Rate 20",
-      "unit": "-",
+      "unit": "ratio",
       "limit": 8.0,
       "limit_hi": null,
       "limit_type": "max",

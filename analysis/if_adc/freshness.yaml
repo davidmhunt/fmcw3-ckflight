@@ -9,6 +9,7 @@ inputs:
   - inputs.py
   - run.py
   - publish.py
+  - diagrams.py
   - models/*.py
   - ../_shared/netlist.py
   - ../_shared/parts/lt6232.py
