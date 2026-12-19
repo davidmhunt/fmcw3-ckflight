@@ -33,7 +33,6 @@ import numpy as np
 
 from analysis.rf_chain import inputs as IN
 from analysis.rf_chain.models import common as C
-from analysis.rf_chain.models import receive as RX
 
 VCO, PAD, PA, PAT, ADF = "adi-hmc431lp4-datasheet", "minicircuits-yat-3a-datasheet", "qorvo-qpa9501-datasheet", "pat1220-attenuator-datasheet", "adi-adf4158-datasheet"
 PA_FILE = "datasheets/files/qorvo/qpa9501.s2p"
@@ -72,17 +71,10 @@ PAT_ATT = {"typ": C.Ds(6.0, PAT, 1, "PAT1220 6 dB"), "tol": C.Ds(0.3, PAT, 1, "a
 PAT_VSWR_MAX = C.Ds(1.3, PAT, 1, "VSWR < 1.3")
 MIX_LO = {"min": C.Ds(-10.0, "adi-adl5802-datasheet", 3, "Table 1 LO Power -10 dBm min"), "max": C.Ds(10.0, "adi-adl5802-datasheet", 3, "Table 1 LO Power +10 dBm max"),
           "typ": C.Ds(0.0, "adi-adl5802-datasheet", 3, "Table 1 LO Power 0 dBm typ")}
-# LO balun U26 (Johanson 5400BL15B050): typical from the vendor .s3p at 5.8 GHz with the layout legs, as receive.py scores the same part (RX baluns U27, U28);
-# the worst (lowest LO) case uses the larger of that and the sheet maximum.
-BALUN = "johanson-5400bl15b050-datasheet"
-BALUN_IL_MAX = C.Ds(1.0, BALUN, 1, "General Specifications: Insertion Loss 1.0 dB max (4900 to 5900 MHz)")
-BALUN_LO_LEGS = ("Net-(U26-OUTP)", "Net-(U26-OUTN)")
-
-
-def lo_balun_il(f_ghz: float = 5.8) -> dict:
-    """Insertion loss (dB) of the LO balun U26: from the .s3p (`receive.balun_transfer`, layout legs into the mixer's 25 ohm a leg), and the worst (larger) with the sheet maximum."""
-    typ = RX.balun_transfer(f_ghz, BALUN_LO_LEGS)["il_db"]
-    return {"typ": typ, "worst": max(typ, BALUN_IL_MAX.value), "file": RX.BALUN_FILE, "sheet_max": BALUN_IL_MAX.value}
+# LO balun U26 (Johanson 5400BL15B0050001E, legacy 5400BL15B050): its loss is NOT subtracted. ADL5802 p4 footnote 16 (Power Conversion Gain, fRF = 5500 MHz column) says the figures
+# include "RF and LO port transformers (5400BL15B050), and PCB loss", and the p3 Table 1 LO Power -10/0/+10 dBm is the level at the unbalanced input of that transformer, the
+# board's own LO connection (the sheet gives no separate LO reference plane: stated assumption, brd-04 review round 1 A4b). The LO level is therefore compared at U26's input.
+BALUN = "johanson-5400bl15b0050001e-datasheet"
 
 
 REQ04_MIN_DBM = 24.4                                                 # spec/targets.yaml tx_power_dbm (REQ-04)
@@ -174,7 +166,10 @@ def network(f_ghz: float, lv: dict, z1: dict | None):
             if p_pa > cap:                                          # compression ESTIMATE: the output is held at the typical P1dB; Psat is above P1dB and unpublished (R17), so this is not a bound
                 p_sma_w *= cap / p_pa
             sma = C.dbm(p_sma_w)
-        return {"vco_split": C.dbm(p_split), "pll_pin": C.dbm(abs(a_pin) ** 2), "pa_out": C.dbm(min(p_pa, C.watts(p1))), "sma": sma, "pa_out_uncapped": C.dbm(p_pa), "pa_in": C.dbm(p_in)}
+        # incident wave into Z1's port 1 (after the PA-output line), held at the P1dB cap like pa_out: what `sim/coupler_z1.lo_cases` takes as a1 (brd-04 review round 1 A5)
+        inc_w = abs(s_out[1, 0] * ajn) ** 2 * min(1.0, C.watts(p1) / p_pa)
+        return {"vco_split": C.dbm(p_split), "pll_pin": C.dbm(abs(a_pin) ** 2), "pa_out": C.dbm(min(p_pa, C.watts(p1))), "sma": sma, "pa_out_uncapped": C.dbm(p_pa), "pa_in": C.dbm(p_in),
+                "pa_inc": C.dbm(inc_w)}
     return g
 
 
@@ -211,7 +206,7 @@ def evaluate(levels: str, case: str, kinds: str, want: str, f_list=C.BAND_GHZ, z
 def analyse() -> dict[str, Any]:
     z1 = z1_cache()
     out: dict[str, Any] = {"em": None if z1 is None else {"mesh": z1["mesh"], "settled": z1["settled"]}, "quantities": {}, "temps": {}}
-    for q in ("vco_split", "pll_pin", "pa_in", "pa_out", "sma"):
+    for q in ("vco_split", "pll_pin", "pa_in", "pa_out", "pa_inc", "sma"):
         if q == "sma" and z1 is None:
             out["quantities"][q] = None
             continue
@@ -229,7 +224,7 @@ def analyse() -> dict[str, Any]:
         out["temps"][ref] = {c: C.eval_t(ref, c, *rng) for c in C.CASES}
     out["pa_tamb_max_c"] = PA_TAMB_MAX.value
     out["req04_min_dbm"] = REQ04_MIN_DBM
-    out["lo"] = lo_level(z1, out["quantities"]["pa_out"])
+    out["lo"] = lo_level(z1, out["quantities"]["pa_inc"])
     out["mesh_envelope"] = mesh_envelope(z1, out)
     return out
 
@@ -249,27 +244,34 @@ def mesh_envelope(z1: dict | None, base: dict) -> dict | None:
         else:
             sma = {"nominal_vented_5p8": evaluate("typ", "vented", "match", "min", f_list=(5.8,), z1=zm, qty="sma")["value"],
                    "corner_min": evaluate("min", "hot", "ext", "min", z1=zm, qty="sma"), "corner_max": evaluate("max", "cold", "ext", "max", z1=zm, qty="sma")}
-            lo = lo_level(zm, base["quantities"]["pa_out"])
+            lo = lo_level(zm, base["quantities"]["pa_inc"])
         meshes[m] = {"sma_typ_dbm": sma["nominal_vented_5p8"], "sma_low_dbm": sma["corner_min"]["value"], "sma_high_dbm": sma["corner_max"]["value"],
-                     "lo_typ_dbm": lo["typ"]["matched"]["lo_dbm"], "lo_low_dbm": lo["low"]["vswr"]["lo_dbm_min"], "lo_high_dbm": lo["high"]["vswr"]["lo_dbm_max"],
+                     "lo_typ_dbm": lo["typ"]["matched"]["lo_dbm"], "lo_low_dbm": lo["low"]["lo_dbm_lo"], "lo_high_dbm": lo["high"]["lo_dbm_hi"],
+                     "lo_low_vswr_dbm": lo["low"]["vswr"]["lo_dbm_min"], "lo_high_vswr_dbm": lo["high"]["vswr"]["lo_dbm_max"],
                      "lo_low_open_dbm": lo["low"]["open"]["lo_dbm"], "lo_high_open_dbm": lo["high"]["open"]["lo_dbm"]}
     keys = {"sma_typ_dbm": min, "sma_low_dbm": min, "sma_high_dbm": max, "lo_typ_dbm": min, "lo_low_dbm": min, "lo_high_dbm": max}
     env = {k: [min(v[k] for v in meshes.values()), max(v[k] for v in meshes.values())] for k in keys}
     return {"meshes": meshes, "range": env, "worst": {k: f(v[k] for v in meshes.values()) for k, f in keys.items()}}
 
 
-def lo_level(z1: dict | None, pa_out: dict) -> dict | None:
-    """LO level at U29's LO pins (RFC-04, R18) from the EM coupler: matched TX port, VSWR 2 at any phase, open. None without the cache."""
+def lo_level(z1: dict | None, pa_inc: dict) -> dict | None:
+    """LO level at U26's unbalanced input (= the mixer's LO reference, see BALUN note) from the EM coupler (RFC-04, R18): matched TX port, VSWR 2 at any phase, open.
+    `pa_inc` is the INCIDENT wave into Z1 port 1 (cascade quantity pa_inc), typical / lowest / highest case; the pad U3 is 6 dB, +0.3 dB in the lowest case and -0.3 dB in
+    the highest (PAT1220 tolerance, susumu p1). `lo_dbm_lo`/`lo_dbm_hi` of a case are the lowest/highest of matched, VSWR 2 at every phase and open. None without the cache."""
     if z1 is None:
         return None
     Z = z1["module"]
     line_db = C.seg("/LO")["loss_db"] + C.seg("Net-(U3-Pad2)")["loss_db"] + C.seg("Net-(U26-OUTP)")["loss_db"]
+    tol = PAT_ATT["tol"].value
     out = {}
-    bal = lo_balun_il(5.8)
-    for name, p, il in (("typ", pa_out["nominal_vented_5p8"], bal["typ"]), ("low", pa_out["corner_min"]["value"], bal["worst"]), ("high", pa_out["corner_max"]["value"], bal["typ"])):
+    for name, p, pad in (("typ", pa_inc["nominal_vented_5p8"], PAT_ATT["typ"].value), ("low", pa_inc["corner_min"]["value"], PAT_ATT["typ"].value + tol),
+                         ("high", pa_inc["corner_max"]["value"], PAT_ATT["typ"].value - tol)):
         res = Z.results()[z1["mesh"]]
-        out[name] = Z.lo_cases(res, p, f_ghz=5.8, pad_db=PAT_ATT["typ"].value, line_db=line_db, balun_il_db=il)
-    out["balun"] = bal
+        r = Z.lo_cases(res, p, f_ghz=5.8, pad_db=pad, line_db=line_db, balun_il_db=0.0)
+        r["lo_dbm_lo"] = min(r["matched"]["lo_dbm"], r["open"]["lo_dbm"], r["vswr"]["lo_dbm_min"])
+        r["lo_dbm_hi"] = max(r["matched"]["lo_dbm"], r["open"]["lo_dbm"], r["vswr"]["lo_dbm_max"])
+        out[name] = r
     out["mesh"] = z1["mesh"]
     out["lo_range_dbm"] = (MIX_LO["min"].value, MIX_LO["max"].value)
+    out["pad_tol_db"] = tol
     return out
