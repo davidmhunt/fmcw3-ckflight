@@ -67,3 +67,4 @@ CSAMPLE_PF = c("ltc2292_csample_pf", 4.0, SHEET, 16, "Figure 2 Equivalent Input 
 CPARASITIC_PF = c("ltc2292_cparasitic_pf", 1.0, SHEET, 16, "Figure 2 Equivalent Input Circuit: CPARASITIC 1 pF per input", source_kind="curve")
 RON_OHM = c("ltc2292_ron_ohm", 15.0, SHEET, 16, "Figure 2 Equivalent Input Circuit: 15 ohm in series with each input (the sampling switch; Figure 2 gives no tolerance)", source_kind="curve")
 SRC_Z_REC_MAX_OHM = c("ltc2292_src_z_rec_max_ohm", 100.0, SHEET, 17, "Input Drive Impedance: for best performance a source impedance of 100 ohm or less for each input", source_kind="derived")
+AIN_LATCHUP_MA = c("ltc2292_ain_latchup_ma", 100.0, SHEET, 5, "Note 3: analog input pins taken below GND or above VDD are clamped by internal diodes; the part can handle input currents of greater than 100 mA below GND or above VDD without latchup (no rated continuous clamp current)")

@@ -41,7 +41,12 @@ def analyses() -> dict[str, Any]:
     from analysis.if_adc.models import if_network
     from analysis.if_adc.models import decimator
     from analysis.if_adc.models import noise
-    return {"if_network": if_network.analyse(), "decimator": decimator_analysis(decimator), "noise": noise_analysis(noise, decimator, if_network)}
+    out = {"if_network": if_network.analyse(), "decimator": decimator_analysis(decimator), "noise": noise_analysis(noise, decimator, if_network)}
+    from analysis.if_adc.models import headroom
+    h = headroom.analyse()
+    if not h["missing"]:                                   # LTspice runs are stored by sim/leakage_step.py; with none stored the rows are not built
+        out["headroom"] = headroom.summary(h)
+    return out
 
 
 RF_CASES = {"vented": "vented", "still": "headline", "hot": "hot", "worst_hot": "hot"}      # rf_chain case -> thermal temperature of the local parts

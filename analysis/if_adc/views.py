@@ -79,6 +79,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _decimator(R, a["decimator"])
     if "noise" in a:
         _noise(R, a["noise"])
+    if "headroom" in a:
+        _headroom(R, a["headroom"])
     return R.rows, R.meta
 
 
@@ -217,6 +219,60 @@ def _noise(R: Rows, z: dict[str, Any]) -> None:
     R.add("ifa02_jitter_snr", "IFA-02", "SNR a full-scale 1 MHz tone is limited to by the board's clock jitter (clocks hand-over, 2.18e-13 s rms; the converter's 0.2 ps aperture jitter is in its sheet SNR)", "dB",
           j["snr_clock_1mhz_db"], j["snr_clock_2mhz_db"], "1 MHz / 2 MHz tone", finding="I3", method="calculated", info="Information", digits=1, uses=["clocks"], placeholder=True,
           note=f"-20 log10(2 pi f sigma); against the converter's 71.4 dB it costs under 0.001 dB (clocks hand-over: {j['snr_handover_2mhz_with_clock_db']:.1f} dB with the clock at 2 MHz). Not a floor: it scales with the signal.")
+
+
+def _headroom(R: Rows, h: dict[str, Any]) -> None:
+    """IFA-04: the TX leakage over 100 ramps of the as-built chirp (LTspice, LT6231 for U45) against full scale and the pin limit; typical = the rf_chain typical level at the placeholder isolation."""
+    from analysis.if_adc.models import headroom as H
+    from analysis._shared.parts import ltc2292 as ADC
+    typ, cl = h["typ"], h["class"]
+    pw, ps, pm, po = h["peak_worst"], h["step_worst"], h["pin_max_worst"], h["overdrive_worst"]
+    fs = ADC.VIN_MAX_V
+    lin = h["linear"]
+    ood = ("the isolation, the leakage delay and the mixer's IF output resistance are placeholders or unpublished (rf_chain hand-over, `placeholder: true`); the as-built chirp is used (100 us ramp, 10 us gap, "
+           "PA off in the gap)")
+    runs = (f"Typical: {H.describe_run(typ)}. The worst column is the largest over the {len(cl)} runs at the 40 dB isolation (levels typical and high, beats 8 and 80 kHz, phases, R_out, rails, both channels). ")
+    settle = (f"Settling: ramp-to-ramp difference of the pin voltage under half a converter LSB ({H.SETTLE_TOL_V * 1e3:.3f} mV) for the last {H.SETTLE_RAMPS} of {H.N_RAMPS} ramps, "
+              f"run at least {H.SETTLE_TAUS:g} coupling time constants ({h['tau_s'] * 1e6:.1f} us) past it; typical run settled from ramp {typ['settling']['first_settled_ramp']}. ")
+    pks = {"parts": ["U45", "U8"], "nets": list(H.N.CHANNELS["RX1"]["adc"]) + list(H.N.CHANNELS["RX2"]["adc"])}
+    R.add("ifa04_headroom_fs", "IFA-04", "Headroom of the last ramp's peak differential voltage at the converter pins to the +-1 V full scale (SENSE on 3V0), TX leakage at the placeholder 40 dB isolation",
+          "dB", typ["headroom_db"], pw["headroom_db"], H.describe_run(pw), parts=pks["parts"], nets=pks["nets"], limit=0.0, ltype="min", kind="ltc2292 p3 Analog Input Range +-1 V (SENSE tied to 3V0): headroom of at least 0 dB",
+          finding="I7", method="simulated", digits=1, uses=["rf_chain", "clocks"], placeholder=True, ood=ood,
+          note=runs + settle + f"U45 clips at its rails (3V3A {typ['supply_v']} V): the peak is the rail, not the signal; the unclipped equivalents are in the next rows.")
+    R.add("ifa04_lin_peak", "IFA-04", "Peak the leakage would reach at the converter without U45 clipping (scaled 20 dB per decade from unclipped runs at 60 dB isolation), against full scale", "dBFS",
+          lin["typ"]["lin_peak_typ_ref_dbfs"], lin["high"]["lin_peak_40db_dbfs"], f"typical: {lin['typ']['level_dbm']:.1f} dBm at {lin['typ']['beat_hz'] / 1e3:.1f} kHz, phase 0, R_out 240 ohm / worst: high {lin['high']['level_dbm']:.1f} dBm at {lin['high']['beat_hz'] / 1e3:.1f} kHz, least favourable phase, R_out and channel",
+          limit=0.0, ltype="max", kind="ltc2292 p3 Analog Input Range +-1 V: 0 dBFS", finding="I9", method="simulated", digits=1, uses=["rf_chain", "clocks"], placeholder=True,
+          note=("Reference runs: " + "; ".join(f"{k}: typical reference {lin[k]['ref_typ_name']} {lin[k]['ref_typ_peak_v']:.3f} V, worst reference {lin[k]['ref_name']} {lin[k]['ref_peak_v']:.3f} V (at {lin[k]['ref_level_dbm']:.1f} dBm)" for k in ("typ", "high"))
+                + f". Linearity of the references: all {len(h['refs_linear'])} reference runs keep U45's outputs 0.3 V inside the rails ({all(h['refs_linear'].values())}); the 60 dB and 70 dB runs differ by {20 * __import__('math').log10(h['iso_sweep'][60.0]['peak_v'] / h['iso_sweep'][70.0]['peak_v']):.2f} dB for 10 dB of level."))
+    R.add("ifa04_step", "IFA-04", "Step at the ramp start: largest excursion of the differential pin voltage in the first microsecond after the PA turns on, against full scale", "V", typ["step_v"], ps["step_v"],
+          H.describe_run(ps), limit=fs, ltype="max", kind="ltc2292 p3 Analog Input Range +-1 V", finding="I9", method="simulated", digits=2, uses=["rf_chain", "clocks"], placeholder=True,
+          note=runs + "The step is the value at 1 us less the value at the end of the gap: it depends on the tone's phase at the ramp start (a quarter-cycle phase gives 25 mV, the half-cycle phases 3.1 V) and on how far U45 has been pushed.")
+    R.add("ifa04_iso_full_scale", "IFA-04", "TX-RX isolation at which the unclipped peak of the leakage equals full scale (below it the converter clips), against the 40 dB placeholder", "dB",
+          lin["typ"]["iso_full_scale_typ_db"], lin["high"]["iso_full_scale_db"], "typical: typical level, 8 kHz beat, phase 0, R_out 240 ohm / worst: high level, 80 kHz beat, the least favourable phase, R_out and channel of the reference runs",
+          limit=li_iso(h), ltype="max", role="reference", kind="rf_chain placeholder isolation (spec/targets.yaml tx_rx_isolation_db, open: the user's antennas)", finding="I9", method="simulated",
+          digits=1, uses=["rf_chain", "clocks"], placeholder=True, note="Isolation is the placeholder the user's antennas settle; the row reports what the converter needs, not a limit. I9 is mandatory depth: screened here, not closed.")
+    R.add("ifa04_pin_overdrive", "IFA-04", "Overdrive of an ADC analog pin above VDD + 0.3 V on 3V0 (absolute maximum, ltc2292 p2), U45 clipped at its 3V3A rail", "V", typ["overdrive_v"], po["overdrive_v"], H.describe_run(po),
+          parts=["U8"], limit=0.0, ltype="max", kind=f"ltc2292 p2 Analog Input Voltage -0.3 V to VDD + 0.3 V; p5 Note 3: clamped by internal diodes, over {ADC.AIN_LATCHUP_MA:g} mA without latchup", finding="I12",
+          method="simulated", digits=3, uses=["rf_chain", "power"], placeholder=True,
+          note=(f"Typical rails 3V3A {H.RAILS['typ']['v3v3a']} V, 3V0 {H.RAILS['typ']['vdd']} V (limit {typ['pin_limit_v']:.2f} V); worst rails 3V3A {H.RAILS['worst']['v3v3a']} V (power.yaml), 3V0 {H.RAILS['worst']['vdd']} V "
+                f"(limit {H.RAILS['worst']['vdd'] + ADC.AIN_ABS_OVER_V:.2f} V), VCM {H.RAILS['worst']['vcm']} V. Clamp current bound (the pin's excess over VDD across R98 to R100, 49.9 ohm, a zero-volt diode knee): {(typ['pin_max_v'] - H.RAILS['typ']['vdd']) / 49.9 * 1e3:.1f} mA typical, "
+                f"{(po['pin_max_v'] - H.RAILS[po['spec']['rails']]['vdd']) / 49.9 * 1e3:.1f} mA worst, far under the sheet's 100 mA latch-up figure; no continuous clamp current is rated and no model of the pin is on file. In the isolation sweep (typical level, typical rails) the pins overdrive at "
+                f"{h['overdrive_onset_db'][0]:g} dB and below and do not at {h['overdrive_onset_db'][1]:g} dB and above."))
+    R.add("ifa04_pin_low", "IFA-04", "Lowest analog-pin voltage in the last ramp against the lower absolute limit of -0.3 V (U45 swings to its negative rail, ground)", "V", typ["pin_min_v"], h["pin_min_worst"]["pin_min_v"],
+          H.describe_run(h["pin_min_worst"]), limit=-ADC.AIN_ABS_OVER_V, ltype="min", kind="ltc2292 p2 Analog Input Voltage -0.3 V to VDD + 0.3 V", finding="I12", method="simulated", digits=3,
+          uses=["rf_chain"], placeholder=True)
+    n_un = len(h["unsettled"])
+    R.add("ifa04_settle_ramps", "IFA-04", "Ramps until the ramp-to-ramp waveform has settled (pin difference under half an LSB for the rest of 100 ramps), from the DC operating point", "ramps",
+          typ["settling"]["first_settled_ramp"], h["settle_ramps_max"], f"linear runs settle by ramp {h['settle_ramps_linear_max']}; clipped runs up to ramp {h['settle_ramps_max']}" + (f"; waveform not settled to half an LSB within {H.N_RAMPS} ramps in {', '.join(h['unsettled'])} (ramp-to-ramp differences stay at 0.2 to 0.5 mV in the hard-clipped 80 kHz runs), peaks constant to under half an LSB over the last ten ramps in every run except: {', '.join(h['peak_unsettled']) or 'none'}" if n_un else ""),
+          finding="I9", method="simulated", info="Information", digits=0, uses=["rf_chain", "clocks"], placeholder=True,
+          note=settle + "A clipped run walks the AC-coupling capacitors' charge ramp after ramp (the clipped half-cycles carry a mean), so it settles slowly; the peak in a clipped run is the rail whatever the settling.")
+    R.add("ifa04_mean_pin", "IFA-04", "Mean of the differential pin voltage over the last ramp period: what the AC coupling leaves of the leakage's DC part", "mV", abs(typ["mean_diff_v"]) * 1e3, h["mean_abs_worst_mv"],
+          "typical run / the largest over the 40 dB runs", finding="I7", method="simulated", info="Information", digits=1, uses=["rf_chain"], placeholder=True,
+          note="Unclipped runs give 0.00 mV (charge balance of the coupling capacitors); only a clipped, asymmetric run leaves a mean. Full scale is 1000 mV.")
+
+
+def li_iso(h: dict[str, Any]) -> float:
+    return h["inputs"]["isolation_db"]
 
 
 def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], excluded: dict, mode: str = "draft") -> str:

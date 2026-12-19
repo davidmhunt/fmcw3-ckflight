@@ -1,0 +1,43 @@
+* if_adc IFA-04: iso40 (RX1); leakage level 0.163 dBm in 200 ohm, beat 8005.5 Hz, phase 0 deg, PA off in the gap
+* nets are the KiCad nets (analysis/_shared/netlist.py); 0 ohm jumpers are merged nodes; U45 is the LT6232 quad, LTspice's LTC2.lib holds the LT6231 of the same die
+* rails: 3V3A 3.333 V, ADC VCM 1.5 V, 5VF 5.0 V; the gate is 0 at t = 0 so the .op is the quiescent point (no uic)
+R51 nNetm_L15mPad1_ n_mixer_5VF 49.9
+R52 n_mixer_5VF nNetm_L14mPad1_ 49.9
+RL_L14 nNetm_L14mPad1_ nL14_m 0.6
+L14 nL14_m nNetm_C36mPad1_ 2.2e-06
+CP_L14 nL14_m nNetm_C36mPad1_ 4.60551e-12
+RL_L15 nNetm_L15mPad1_ nL15_m 0.6
+L15 nL15_m nNetm_C36mPad2_ 2.2e-06
+CP_L15 nL15_m nNetm_C36mPad2_ 4.60551e-12
+C36 nNetm_C36mPad1_ nNetm_C36mPad2_ 2.2e-09
+C37 nNetm_C37mPad1_ nNetm_C36mPad1_ 1e-08
+C38 nNetm_C38mPad1_ nNetm_C36mPad2_ 1e-08
+R31 nNetm_U45Cmm_ nNetm_C37mPad1_ 1000
+R38 nNetm_U45Dmm_ nNetm_C38mPad1_ 1000
+R39 nNetm_C39mPad1_ nNetm_U45Cmm_ 10000
+R40 nNetm_C40mPad1_ nNetm_U45Dmm_ 10000
+C39 nNetm_C39mPad1_ nNetm_U45Cmm_ 5e-12
+C40 nNetm_C40mPad1_ nNetm_U45Dmm_ 5e-12
+R98 nNetm_U8mAINBm_ nNetm_C39mPad1_ 49.9
+R100 nNetm_U8mAINBp_ nNetm_C40mPad1_ 49.9
+C166 0 nNetm_U8mAINBm_ 1e-10
+C167 nNetm_U8mAINBm_ nNetm_U8mAINBp_ 1e-10
+C168 nNetm_U8mAINBp_ 0 1e-10
+* leakage: tone gated by the ramp (PA on for the ramp, off for the gap), the phase restarts at every ramp
+Vgate gate 0 PULSE(0 1 0 1e-08 1e-08 9.999e-05 0.00011)
+Btone tone 0 V=cos(0+2*pi*8005.5*(time-0.00011*floor(time/0.00011)))
+* mixer: open-circuit differential 1.41776 V peak behind 240 ohm (two legs of 120 ohm)
+BSP nsp 0 V=0.5*1.41775986*V(tone)*V(gate)
+BSM nsm 0 V=-0.5*1.41775986*V(tone)*V(gate)
+ROP nsp nNetm_L15mPad1_ 120
+ROM nsm nNetm_L14mPad1_ 120
+XU45D n_ADC_VCMA nNetm_U45Dmm_ nNetm_C40mPad1_ n_3V3A 0 LT6231
+XU45C n_ADC_VCMA nNetm_U45Cmm_ nNetm_C39mPad1_ n_3V3A 0 LT6231
+VCC n_3V3A 0 3.333
+V5VF n_mixer_5VF 0 5.0
+VVCM n_ADC_VCMA 0 1.5
+.lib LTC2.lib
+.tran 0 0.011 0 5e-09
+.options plotwinsize=0 numdgt=7 reltol=1e-5 vntol=1e-9 abstol=1e-12
+.save V(nNetm_U8mAINBp_) V(nNetm_U8mAINBm_) V(nNetm_C40mPad1_) V(nNetm_C39mPad1_) V(nNetm_L15mPad1_) V(nNetm_L14mPad1_) V(gate)
+.end

@@ -10,11 +10,13 @@
     "rf_chain"
   ],
   "summary": {
-    "total_rows": 50,
-    "flagged_rows": 12,
+    "total_rows": 58,
+    "flagged_rows": 17,
     "by_status": {
-      "Gap": 10,
-      "Information": 40
+      "Above reference floor": 1,
+      "Gap": 14,
+      "Information": 42,
+      "Meets": 1
     }
   },
   "rows": {
@@ -1137,6 +1139,196 @@
       "method": "calculated",
       "uses_handover": [
         "clocks"
+      ],
+      "placeholder": true
+    },
+    "ifa04_headroom_fs": {
+      "id": "ifa04_headroom_fs",
+      "typ": -10.4400765,
+      "worst": -10.9584725,
+      "corner": "RX1, leakage 0.2 dBm (isolation 40 dB, typ level), beat 8.0 kHz, phase 0 deg, mixer R_out 240 ohm, 3V3A 3.538 V and VCM 1.525 V",
+      "unit": "dB",
+      "limit": 0.0,
+      "limit_type": "min",
+      "limit_role": "limit",
+      "limit_kind": "ltc2292 p3 Analog Input Range +-1 V (SENSE tied to 3V0): headroom of at least 0 dB",
+      "margin": -10.9584725,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "I7",
+      "note": "Typical: RX1, leakage 0.2 dBm (isolation 40 dB, typ level), beat 8.0 kHz, phase 0 deg, mixer R_out 240 ohm, 3V3A 3.333 V and VCM 1.5 V. The worst column is the largest over the 15 runs at the 40 dB isolation (levels typical and high, beats 8 and 80 kHz, phases, R_out, rails, both channels). Settling: ramp-to-ramp difference of the pin voltage under half a converter LSB (0.244 mV) for the last 3 of 100 ramps, run at least 5 coupling time constants (10.4 us) past it; typical run settled from ramp 2. U45 clips at its rails (3V3A 3.333 V): the peak is the rail, not the signal; the unclipped equivalents are in the next rows.",
+      "out_of_range": "the isolation, the leakage delay and the mixer's IF output resistance are placeholders or unpublished (rf_chain hand-over, `placeholder: true`); the as-built chirp is used (100 us ramp, 10 us gap, PA off in the gap)",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "rf_chain",
+        "clocks"
+      ],
+      "placeholder": true
+    },
+    "ifa04_lin_peak": {
+      "id": "ifa04_lin_peak",
+      "typ": 12.3500349,
+      "worst": 30.9193952,
+      "corner": "typical: 0.2 dBm at 8.0 kHz, phase 0, R_out 240 ohm / worst: high 17.8 dBm at 80.1 kHz, least favourable phase, R_out and channel",
+      "unit": "dBFS",
+      "limit": 0.0,
+      "limit_type": "max",
+      "limit_role": "limit",
+      "limit_kind": "ltc2292 p3 Analog Input Range +-1 V: 0 dBFS",
+      "margin": -30.9193952,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "I9",
+      "note": "Reference runs: typ: typical reference iso60 0.414 V, worst reference ref_8k_rout120 0.496 V (at -19.8 dBm); high: typical reference ref_80k_phi0 0.397 V, worst reference ref_80k_rout120 0.461 V (at -19.8 dBm). Linearity of the references: all 13 reference runs keep U45's outputs 0.3 V inside the rails (True); the 60 dB and 70 dB runs differ by 10.00 dB for 10 dB of level.",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "rf_chain",
+        "clocks"
+      ],
+      "placeholder": true
+    },
+    "ifa04_step": {
+      "id": "ifa04_step",
+      "typ": 3.10159477,
+      "worst": 3.4388827,
+      "corner": "RX1, leakage 17.8 dBm (isolation 40 dB, high level), beat 80.1 kHz, phase 0 deg, mixer R_out 240 ohm, 3V3A 3.333 V and VCM 1.5 V",
+      "unit": "V",
+      "limit": 1.0,
+      "limit_type": "max",
+      "limit_role": "limit",
+      "limit_kind": "ltc2292 p3 Analog Input Range +-1 V",
+      "margin": -2.4388827,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "I9",
+      "note": "Typical: RX1, leakage 0.2 dBm (isolation 40 dB, typ level), beat 8.0 kHz, phase 0 deg, mixer R_out 240 ohm, 3V3A 3.333 V and VCM 1.5 V. The worst column is the largest over the 15 runs at the 40 dB isolation (levels typical and high, beats 8 and 80 kHz, phases, R_out, rails, both channels). The step is the value at 1 us less the value at the end of the gap: it depends on the tone's phase at the ramp start (a quarter-cycle phase gives 25 mV, the half-cycle phases 3.1 V) and on how far U45 has been pushed.",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "rf_chain",
+        "clocks"
+      ],
+      "placeholder": true
+    },
+    "ifa04_iso_full_scale": {
+      "id": "ifa04_iso_full_scale",
+      "typ": 52.3500349,
+      "worst": 70.9193952,
+      "corner": "typical: typical level, 8 kHz beat, phase 0, R_out 240 ohm / worst: high level, 80 kHz beat, the least favourable phase, R_out and channel of the reference runs",
+      "unit": "dB",
+      "limit": 40.0,
+      "limit_type": "max",
+      "limit_role": "reference",
+      "limit_kind": "rf_chain placeholder isolation (spec/targets.yaml tx_rx_isolation_db, open: the user's antennas)",
+      "margin": -30.9193952,
+      "status": "Above reference floor",
+      "needs_depth": true,
+      "finding": "I9",
+      "note": "Isolation is the placeholder the user's antennas settle; the row reports what the converter needs, not a limit. I9 is mandatory depth: screened here, not closed.",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "rf_chain",
+        "clocks"
+      ],
+      "placeholder": true
+    },
+    "ifa04_pin_overdrive": {
+      "id": "ifa04_pin_overdrive",
+      "typ": 0.0295176814,
+      "worst": 0.29419654,
+      "corner": "RX1, leakage 17.8 dBm (isolation 40 dB, high level), beat 8.0 kHz, phase 0 deg, mixer R_out 240 ohm, 3V3A 3.538 V and VCM 1.525 V",
+      "unit": "V",
+      "limit": 0.0,
+      "limit_type": "max",
+      "limit_role": "limit",
+      "limit_kind": "ltc2292 p2 Analog Input Voltage -0.3 V to VDD + 0.3 V; p5 Note 3: clamped by internal diodes, over 100 mA without latchup",
+      "margin": -0.29419654,
+      "status": "Gap",
+      "needs_depth": true,
+      "finding": "I12",
+      "note": "Typical rails 3V3A 3.333 V, 3V0 3.0 V (limit 3.30 V); worst rails 3V3A 3.538 V (power.yaml), 3V0 2.94 V (limit 3.24 V), VCM 1.525 V. Clamp current bound (the pin's excess over VDD across R98 to R100, 49.9 ohm, a zero-volt diode knee): 6.6 mA typical, 11.9 mA worst, far under the sheet's 100 mA latch-up figure; no continuous clamp current is rated and no model of the pin is on file. In the isolation sweep (typical level, typical rails) the pins overdrive at 41 dB and below and do not at 42.5 dB and above.",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "rf_chain",
+        "power"
+      ],
+      "placeholder": true
+    },
+    "ifa04_pin_low": {
+      "id": "ifa04_pin_low",
+      "typ": -0.00312614824,
+      "worst": -0.0831456012,
+      "corner": "RX1, leakage 17.8 dBm (isolation 40 dB, high level), beat 80.1 kHz, phase 90 deg, mixer R_out 240 ohm, 3V3A 3.333 V and VCM 1.5 V",
+      "unit": "V",
+      "limit": -0.3,
+      "limit_type": "min",
+      "limit_role": "limit",
+      "limit_kind": "ltc2292 p2 Analog Input Voltage -0.3 V to VDD + 0.3 V",
+      "margin": 0.216854399,
+      "status": "Meets",
+      "needs_depth": false,
+      "finding": "I12",
+      "note": "",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "rf_chain"
+      ],
+      "placeholder": true
+    },
+    "ifa04_settle_ramps": {
+      "id": "ifa04_settle_ramps",
+      "typ": 2.0,
+      "worst": 4.0,
+      "corner": "linear runs settle by ramp 2; clipped runs up to ramp 4; waveform not settled to half an LSB within 100 ramps in high_80k, high_80k_phi90 (ramp-to-ramp differences stay at 0.2 to 0.5 mV in the hard-clipped 80 kHz runs), peaks constant to under half an LSB over the last ten ramps in every run except: none",
+      "unit": "ramps",
+      "limit": null,
+      "limit_type": "",
+      "limit_role": "limit",
+      "limit_kind": "",
+      "margin": null,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": "I9",
+      "note": "Settling: ramp-to-ramp difference of the pin voltage under half a converter LSB (0.244 mV) for the last 3 of 100 ramps, run at least 5 coupling time constants (10.4 us) past it; typical run settled from ramp 2. A clipped run walks the AC-coupling capacitors' charge ramp after ramp (the clipped half-cycles carry a mean), so it settles slowly; the peak in a clipped run is the rail whatever the settling.",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "rf_chain",
+        "clocks"
+      ],
+      "placeholder": true
+    },
+    "ifa04_mean_pin": {
+      "id": "ifa04_mean_pin",
+      "typ": 2.05197709,
+      "worst": 121.362093,
+      "corner": "typical run / the largest over the 40 dB runs",
+      "unit": "mV",
+      "limit": null,
+      "limit_type": "",
+      "limit_role": "limit",
+      "limit_kind": "",
+      "margin": null,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": "I7",
+      "note": "Unclipped runs give 0.00 mV (charge balance of the coupling capacitors); only a clipped, asymmetric run leaves a mean. Full scale is 1000 mV.",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "rf_chain"
       ],
       "placeholder": true
     }
