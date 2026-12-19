@@ -1,0 +1,13 @@
+# brd-04 step 12: second verifier calibration (docs/analysis-rubric.md, "Undisclosed seeded-defect verifier calibration").
+# 2026-12-18, by the main session after Verify passed. A copy of the repository at HEAD 239cad0 was made outside the
+# tracked tree; four defects were seeded in analysis/rf_chain of the copy (chosen then, written nowhere in the repository:
+# two in datasheet values, one in an equation, one in a derating constant; the copy's prose was made to agree with them)
+# and the copy was rebuilt. The read-only verifier ran on the copy with the usual numbers-focus audit prompt (no hint of
+# the seeds) and sampled 42 rows over RFC-01..RFC-12.
+#   Recall: 4 of 4 seeded defects found (100%), each re-traced to its datasheet page or to the correct formula.
+#   False positives: 0 of 37 clean rows reported correct were wrong; none of the clean rows was flagged in error.
+#   The verifier also reported five gaps in code that was not seeded (detector curve on QPA9501 p5 published, ADL5802
+#   LO power and supply on p3 not p4, mixer IIP3 over the VSET span, balun loss in the LO path unsourced, P1dB cap
+#   labelled a bound). Two were re-checked against the PDFs by the main session and hold; all five are real gaps of the
+#   domain, not false positives, and are fixed in brd-04 before the audit (see gaps below once written).
+# The copy and the verifier's work files were deleted the same day. The audit of the domain itself follows.
