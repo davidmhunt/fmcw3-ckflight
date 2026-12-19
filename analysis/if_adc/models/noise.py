@@ -8,7 +8,7 @@ The chain, one channel, all as one-sided densities in V^2/Hz at the converter's 
       current noise; each source reaches the converter pins through the same nodal system as the gain (`if_network.system`), by the
       adjoint solve (one solve per frequency gives every source's transfer). The mixer's output resistance is noiseless here: its noise is in F_fe.
   sampler: the converter takes every noise density in 0 to 20 MHz plus the images k 40 MHz +- f (up to 540 MHz, the sampler's 575 MHz bandwidth
-      rolls them off) onto 0 to 20 MHz, and adds its own noise (the sheet SNR at -1 dBFS over the sampled bandwidth, quantisation and transition noise inside it)
+      rolls them off) onto 0 to 20 MHz, and adds its own noise (the sheet SNR at -1 dBFS over the sampled bandwidth, but not below the quantisation plus transition-noise floor of ltc2292 p2: `adc_noise_lsb_rms`)
   decimator: the as-built filter folds the 20 images of the 0 to 20 MHz density through |H(f_k)|^2 (`decimator.folded_gain`) and adds its rounding noise
       (output step 32 converter codes, convergent rounding, `decimator.words`); the ideal reference is a brick wall at the output Nyquist frequency,
       unity gain, no folding and no rounding.
@@ -26,13 +26,15 @@ from typing import Any
 
 import numpy as np
 
+from analysis._shared.parts import ltc2292 as ADC
+from analysis.if_adc import inputs as IN
 from analysis.if_adc.models import decimator as DEC
 from analysis.if_adc.models import if_network as N
 
 K_B = 1.380649e-23          # J/K, CODATA 2019 (spec/limits.yaml noise_density_dbm_hz)
 T0_K = 290.0                # K, IEEE reference temperature for noise figure
 Z_LOAD = N.Z_REF            # ohm, the mixer's sheet load
-FS_ADC = 40e6               # Hz, converter clock (clocks hand-over, adc.vhd)
+FS_ADC = IN.adc_clock()["adc_sample_rate_hz"]   # Hz, converter clock (clocks.yaml clock_frequencies adc_sample_rate, adc.vhd)
 IMAGES_MAX = 13             # sampler images included: k = 1 to 13 give up to 540 MHz
 SH_BW_HZ = 575e6            # Hz, converter full-power bandwidth (ltc2292 p3)
 ADC_FS_PEAK_V = 1.0         # V, the converter's +-1 V range (SENSE tied to VDD)
@@ -145,14 +147,30 @@ def sampled(circ: dict[str, Any], P: dict[str, Any], f: np.ndarray | None = None
     return {"f": f, "fold": fold, "gif2_fold": (gif2 * roll).sum(axis=1), "gif": tr["gif"].reshape(shape)[:, 0], "first_image_share": {k: float(((v.reshape(shape) * roll)[:, 0]).sum() / max((v.reshape(shape) * roll).sum(), 1e-300)) for k, v in tr.items() if k != "gif"}}
 
 
-def adc_psd(snr_db: float) -> float:
-    """One-sided density (V^2/Hz) of the converter's own noise over 0 to 20 MHz: the full-scale sine power at the sheet's test level over the SNR, white."""
+def adc_noise_from_snr_lsb(snr_db: float) -> float:
+    """Converter noise (LSB rms over 0 to 20 MHz) the sheet's SNR gives at its test level: the -1 dBFS sine's power over the SNR."""
     p = FS_SINE_POWER_V2 * 10 ** (SNR_TEST_LEVEL_DBFS / 10) / 10 ** (snr_db / 10)
-    return p / (FS_ADC / 2)
+    return math.sqrt(p) / LSB_V
+
+
+def adc_noise_floor_lsb() -> float:
+    """What the converter cannot be quieter than: ideal 12-bit quantisation (LSB/sqrt(12)) plus the sheet's transition noise (ltc2292 p2, 0.25 LSB rms), in quadrature."""
+    return math.sqrt(1.0 / 12.0 + ADC.TRANSITION_NOISE_LSB ** 2)
 
 
 def adc_noise_lsb_rms(snr_db: float) -> float:
-    return math.sqrt(adc_psd(snr_db) * FS_ADC / 2) / LSB_V
+    """Converter noise used: the larger of the SNR-derived figure and the quantisation plus transition floor. The sheet's 71.4 dB typical at -1 dBFS reads
+    0.347 LSB, under the floor of 0.382 LSB the same sheet implies (p2 transition noise, ideal quantisation), so the typical case rests on the floor; the 69.6 dB minimum gives 0.427 LSB, above it."""
+    return max(adc_noise_from_snr_lsb(snr_db), adc_noise_floor_lsb())
+
+
+def adc_noise_basis(snr_db: float) -> str:
+    return "quantisation plus transition-noise floor (SNR-derived figure is below it)" if adc_noise_from_snr_lsb(snr_db) < adc_noise_floor_lsb() else "sheet SNR at -1 dBFS"
+
+
+def adc_psd(snr_db: float) -> float:
+    """One-sided density (V^2/Hz) of the converter's own noise over 0 to 20 MHz, white: `adc_noise_lsb_rms` over the sampled bandwidth."""
+    return (adc_noise_lsb_rms(snr_db) * LSB_V) ** 2 / (FS_ADC / 2)
 
 
 def jitter_snr_db(f_hz: float, sigma_s: float) -> float:

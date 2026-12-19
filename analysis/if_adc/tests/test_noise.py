@@ -37,14 +37,20 @@ def test_hand_cascade_of_the_noise_figure_at_100_khz():
            + (1.1e-9) ** 2 * (1 + rf / (rin + r_node)) ** 2 + (2.4e-12 * rf) ** 2)   # U45 voltage and (unbalanced) current noise
     s_if = 2 * leg                                                       # two legs, differential
     snr = 71.4                                                           # converter sheet SNR at -1 dBFS, +-1 V range
-    s_adc = 0.5 * 10 ** (-1 / 10) / 10 ** (snr / 10) / 20e6              # white over 0 to 20 MHz
+    lsb = 2 / 4096
+    sig_snr = math.sqrt(0.5 * 10 ** (-1 / 10) / 10 ** (snr / 10)) / lsb  # 0.347 LSB: the sheet's SNR at -1 dBFS
+    sig_floor = math.sqrt(1 / 12 + 0.25 ** 2)                            # 0.382 LSB: ideal quantisation plus the sheet's p2 transition noise
+    assert sig_snr < sig_floor
+    s_adc = (max(sig_snr, sig_floor) * lsb) ** 2 / 20e6                  # white over 0 to 20 MHz, never under the floor
     n_ant = (s_fe + s_if + s_adc) / (g_lin * 200.0 * g_if ** 2)
     nf_ideal = 10 * math.log10(n_ant / kt0)
     assert nf_ideal == pytest.approx(6.2, abs=0.3)
     assert _row("ifa02_rx1_nf_100k_ideal")["typ"] == pytest.approx(nf_ideal, abs=0.4)
-    # converter noise in LSB: the same SNR on the +-1 V range, 12 bits
-    sigma = math.sqrt(0.5 * 10 ** (-0.1) / 10 ** (snr / 10)) / (2 / 4096)
-    assert sigma == pytest.approx(0.347, abs=0.005) == pytest.approx(_row("ifa02_converter_noise")["typ"], abs=0.005)
+    # converter noise in LSB: the SNR-derived 0.347 is under the floor, so the floor is used; the 69.6 dB minimum gives 0.427, over it
+    assert sig_snr == pytest.approx(0.347, abs=0.005)
+    assert sig_floor == pytest.approx(0.382, abs=0.001) == pytest.approx(_row("ifa02_converter_noise")["typ"], abs=0.001)
+    sig_min = math.sqrt(0.5 * 10 ** (-0.1) / 10 ** (69.6 / 10)) / lsb
+    assert sig_min == pytest.approx(0.427, abs=0.002) == pytest.approx(_row("ifa02_converter_noise")["worst"], abs=0.002)
     # the front end alone is the hand-over figure, so no board is better than it
     assert _row("ifa02_rx1_nf_100k_ideal")["typ"] > ho["nf_db"]
     # jitter: -20 log10(2 pi f sigma) with the clock's 2.18308e-13 s
@@ -76,8 +82,10 @@ def test_adjoint_transfer_equals_the_direct_solve():
 
 def test_noise_of_a_known_resistor_network():
     np, S, D, N, Z = _inputs()
-    # white converter noise only: density equals the sheet's SNR over 20 MHz
-    assert Z.adc_psd(71.4) == pytest.approx(0.5 * 10 ** (-0.1) / 10 ** 7.14 / 20e6)
+    # white converter noise only: the sheet's SNR over 20 MHz, but not under the quantisation plus transition-noise floor
+    lsb = 2 / 4096
+    assert Z.adc_psd(69.6) == pytest.approx(0.5 * 10 ** (-0.1) / 10 ** 6.96 / 20e6)
+    assert Z.adc_psd(71.4) == pytest.approx((math.sqrt(1 / 12 + 0.25 ** 2) * lsb) ** 2 / 20e6)
     assert Z.jitter_snr_db(1e6, 1e-12) == pytest.approx(-20 * math.log10(2 * math.pi * 1e-6))
     f = np.linspace(20e3, 1e6, 50)
     n = np.full_like(f, Z.kt0() * 10 ** 0.5)
