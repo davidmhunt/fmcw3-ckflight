@@ -6,7 +6,7 @@ subject:
   title: 'Probe access and first power-up of the 2-RX board: every rail, enable, power-good, clock, reset and configuration net, the three rail-isolation
     options and the staged power-up'
   parts:
-  - ref: (C308|C309|R306|R307|R308|U50|U51)
+  - ref: (C308|C309|CON2|R306|R307|R308|U17|U18|U19|U21|U23|U25|U50|U51)
   nets:
   - net: (/10V|/1V0|/1V8|/3V0|/3V3A|/3V3D|/3V8|/5V|/ADC_CLK|/ADF_CE|/ADF_CLK|/ADF_CLK_REF|/ADF_DATA|/ADF_LE|/ADF_MUXOUT|/ADF_TXDATA|/FPGA_CLK|/MIX_ENBL|/PA_EN|/fpga/ADC_OE1|/fpga/ADC_OE2|/fpga/ADC_SHDN1|/fpga/ADC_SHDN2|/fpga/CLKOUT|/fpga/FT_TCK|/fpga/FT_TDI|/fpga/FT_TDO|/fpga/FT_TMS|/fpga/INIT_B|/fpga/M0|/fpga/M1|/fpga/M2|/fpga/PROG_B|/fpga/RESET|/fpga/SD_CLK|/fpga/SPI_CLK|/fpga/SPI_CS|/fpga/SPI_MISO|/fpga/SPI_MOSI|/fpga/TCK|/fpga/TDI|/fpga/TDO|/fpga/TMS|/fpga/adc/3V0|/fpga/usb/EECLK|/fpga/usb/USB_5V|/mixer/5VF|/power/12V|/power/5V6|Net\-\(C49\-Pad1\)|Net\-\(C58\-Pad1\)|Net\-\(C64\-Pad1\)|Net\-\(D2\-K\)|Net\-\(U1\-VP\)|Net\-\(U10\-VCC\)|Net\-\(U11\-VCC\)|Net\-\(U11\-V_ENABLE\)|Net\-\(U13\-VCC\)|Net\-\(U14\-VCC1\)|Net\-\(U14\-VCC2\)|Net\-\(U16\-VCC\)|Net\-\(U16\-V_ENABLE\)|Net\-\(U23\-EN\)|Net\-\(U23\-PG\)|Net\-\(U30C\-IO_L3P_T0_DQS_PUDC_B_14\)|Net\-\(U30D\-IO_L7N_T1_34\)|Net\-\(U33\-BDBUS0\)|Net\-\(U33\-BDBUS1\)|Net\-\(U33\-BDBUS3\)|Net\-\(U33\-OSCI\)|Net\-\(U33\-OSCO\)|Net\-\(U33\-RESET\#\)|Net\-\(U33\-VPHY\)|Net\-\(U33\-VPLL\)|Net\-\(U6\-CLK0\)|Net\-\(U6\-CLK1\)|Net\-\(U6\-CLK2\)|Net\-\(U6\-FIN\)|Net\-\(U6\-VDD\)|Net\-\(U8\-MUX\)|Net\-\(U9\-VCC\)|Net\-\(Y2\-OUT\)|unconnected\-\(U22\-PG\-Pad5\)|unconnected\-\(U24\-PG\-Pad5\)|unconnected\-\(U25\-PG\-Pad4\))
 excluded:
@@ -2010,3 +2010,109 @@ rows:
   digits: 0
   finding: BU3
   note: Their nets are rows above; a part not placed cannot be probed, and the row of a net with a missing part names it.
+- id: bru02_option_a
+  answers:
+  - BRU-02
+  what: 'Option (a): one break per regulator output feeding the FPGA, placed after the regulator''s feedback sense point, using a 0 Ω resistor
+    or an existing bead on high-current rails rather than a solder jumper'
+  kind: interface
+  parts:
+  - U17
+  - U23
+  - U25
+  also:
+    nets:
+    - /1V0
+    - /1V8
+    - /3V3D
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru02_option_a.typ
+    worst:
+      data: sim/survey.json#rows.bru02_option_a.worst
+    corner:
+      data: sim/survey.json#rows.bru02_option_a.corner
+  unit: states
+  digits: 0
+  note: 'Breaks: 3. a-1V0 on /1V0 (regulator U17; sense point R32.1 on Net-(U17-FB); element a 0 ohm resistor; rail 0.397 A typical and 0.634
+    A maximum (power.yaml rail_load_current), of which the FPGA 0.397 and 0.634 A; 9 FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors
+    on the net; set by the layout pass; the netlist holds one net per rail). a-1V8 on /1V8 (regulator U23; sense point R45.1 on Net-(U23-ADJ);
+    element a 0 ohm resistor; rail 0.150 A typical and 0.324 A maximum (power.yaml rail_load_current), of which the FPGA 0.150 and 0.324 A; 5
+    FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors on the net; set by the layout pass; the netlist holds one net per rail).
+    a-3V3D on /3V3D (regulator U25; sense point internal to U25 (fixed output, no external divider in the netlist); element a 0 ohm resistor;
+    the existing beads on this net (FB1, FB12, FB14) feed other parts, not the FPGA pins; rail 0.133 A typical and 0.618 A maximum (power.yaml
+    rail_load_current), of which the FPGA 0.009 and 0.020 A; 23 FPGA pins, 0 supervisor sense pins, 24 other pins and 25 capacitors on the net;
+    set by the layout pass; the netlist holds one net per rail). Regulators touched: U17, U23, U25. Parts on the nets of the breaks: 28 (CON1,
+    FB1, FB12, FB14, J2, L5, R10, R110, R111, R112, R117, R118, R14, R32, R45, R69, R72, R73, U17, U23, U25, U30, U32, U33, U40, U50, U51, U8).
+    Stages allowed: a1 regulators on, FPGA isolated; a2 breaks closed together. Powered states created: 4 (a-s1 12 V on, all FPGA rail breaks
+    open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered; a-s2 all breaks closed together (power off first);
+    the ramp passes D1ARP; a-s3 all breaks closed together (power off first); the ramp passes D2ARP; a-s4 all breaks closed together, settled:
+    D3ARP). Not allowed: 1 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together
+    with power off, never one at a time; 2 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks
+    are closed together with power off, never one at a time. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor
+    or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and
+    which side each load sits on: layout decision, not in the netlist (one net per rail)'
+- id: bru02_option_b
+  answers:
+  - BRU-02
+  what: 'Option (b): one break between the RF/PA supply and the digital side'
+  kind: interface
+  parts:
+  - U18
+  - U19
+  - U21
+  also:
+    parts:
+    - U17
+    nets:
+    - /power/12V
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru02_option_b.typ
+    worst:
+      data: sim/survey.json#rows.bru02_option_b.worst
+    corner:
+      data: sim/survey.json#rows.bru02_option_b.corner
+  unit: states
+  digits: 0
+  note: 'Breaks: 1. b-12V on /power/12V (regulator U19, U21 (RF/PA side)  |  U17, U18 (digital side); sense point not applicable: the break is
+    on the 12 V input net, ahead of every regulator''s feedback network; element a 0 ohm resistor or a bead rated for the 12 V input current (power.yaml
+    input_12v); rail 0.673 A typical and 1.232 A maximum (power.yaml rail_load_current), of which the FPGA 0.000 and 0.000 A; 0 FPGA pins, 0 supervisor
+    sense pins, 6 other pins and 6 capacitors on the net; set by the layout pass; the netlist holds one 12 V net). Regulators touched: U17, U18,
+    U19, U21. Parts on the nets of the breaks: 6 (FB11, R25, U17, U18, U19, U21). Stages allowed: b1 digital side; b2 RF/PA side; b3 both sides.
+    Powered states created: 5 (b-s1 digital side only: 12 V on the digital branch, RF/PA branch not supplied; b-s2 RF/PA side only: 12 V on the
+    RF/PA branch, digital branch not supplied; b-s3 both sides joined (break closed); the ramp passes D1ARP; b-s4 both sides joined (break closed);
+    the ramp passes D2ARP; b-s5 both sides joined, settled: D3ARP). Not in any hand-over or the netlist: rating of the break element (a 0 ohm
+    resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each
+    break and which side each load sits on: layout decision, not in the netlist (one net per rail). a single break at the 12 V net splits the
+    regulators fed from it; the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side
+    takes a second break on U20''s input'
+- id: bru02_option_c
+  answers:
+  - BRU-02
+  what: 'Option (c): no breaks, current-limited bench supply only'
+  kind: interface
+  parts:
+  - CON2
+  also:
+    nets:
+    - /power/12V
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru02_option_c.typ
+    worst:
+      data: sim/survey.json#rows.bru02_option_c.worst
+    corner:
+      data: sim/survey.json#rows.bru02_option_c.corner
+  unit: states
+  digits: 0
+  note: 'Breaks: 0. Regulators touched: none. Parts on the nets of the breaks: 0 (none). Stages allowed: c1 whole board on 12 V. Powered states
+    created: 3 (c-s1 12 V from the bench supply, no breaks; the ramp passes D1ARP; c-s2 12 V from the bench supply, no breaks; the ramp passes
+    D2ARP; c-s3 12 V from the bench supply, settled: D3ARP). Not in any hand-over or the netlist: bench supply current limit per stage: set in
+    BRU-03 from power.yaml; this option adds no part'

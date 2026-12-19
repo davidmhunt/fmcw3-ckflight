@@ -263,6 +263,621 @@
       "RF or IF net of rf_chain (analysis/_shared/rf_nets.yaml)"
     ]
   ],
+  "isolation": {
+    "all_rails": [
+      "10V",
+      "12V",
+      "1V0",
+      "1V8",
+      "3V0",
+      "3V3A",
+      "3V3D",
+      "3V8",
+      "5V",
+      "5V6",
+      "ADC_3V0"
+    ],
+    "built_states": [
+      "D1ARP",
+      "D2ARP",
+      "D3ARP"
+    ],
+    "fpga_rails": [
+      "1V0",
+      "1V8",
+      "3V3D"
+    ],
+    "n_sequencing_states": 33,
+    "options": {
+      "a": {
+        "breaks": [
+          {
+            "beads_on_net": [],
+            "decoupling_caps_on_net": 10,
+            "element": "a 0 ohm resistor",
+            "fpga_max_a": 0.634,
+            "fpga_pins": [
+              "U30.E10",
+              "U30.F11",
+              "U30.F7",
+              "U30.F9",
+              "U30.G6",
+              "U30.H9",
+              "U30.J6",
+              "U30.K9",
+              "U30.L8"
+            ],
+            "fpga_typ_a": 0.397,
+            "id": "a-1V0",
+            "loads": [
+              "R32/R33",
+              "U30"
+            ],
+            "net": "/1V0",
+            "other_loads": [],
+            "rail": "1V0",
+            "rail_max_a": 0.63401,
+            "rail_typ_a": 0.39701,
+            "regulator": "U17",
+            "regulator_side": [
+              "L5.2"
+            ],
+            "sense": [
+              "R32.1"
+            ],
+            "sense_point": "R32.1 on Net-(U17-FB)",
+            "supervisors": [
+              "U50.5"
+            ],
+            "which_side_each_part_sits": "set by the layout pass; the netlist holds one net per rail"
+          },
+          {
+            "beads_on_net": [],
+            "decoupling_caps_on_net": 10,
+            "element": "a 0 ohm resistor",
+            "fpga_max_a": 0.324,
+            "fpga_pins": [
+              "U30.G10",
+              "U30.G8",
+              "U30.J10",
+              "U30.K11",
+              "U30.L10"
+            ],
+            "fpga_typ_a": 0.15,
+            "id": "a-1V8",
+            "loads": [
+              "R45/R46",
+              "U30",
+              "U51"
+            ],
+            "net": "/1V8",
+            "other_loads": [],
+            "rail": "1V8",
+            "rail_max_a": 0.32403,
+            "rail_typ_a": 0.15003,
+            "regulator": "U23",
+            "regulator_side": [
+              "U23.1",
+              "U23.2"
+            ],
+            "sense": [
+              "R45.1"
+            ],
+            "sense_point": "R45.1 on Net-(U23-ADJ)",
+            "supervisors": [
+              "U51.5"
+            ],
+            "which_side_each_part_sits": "set by the layout pass; the netlist holds one net per rail"
+          },
+          {
+            "beads_on_net": [
+              "FB1.1",
+              "FB12.1",
+              "FB14.1"
+            ],
+            "decoupling_caps_on_net": 25,
+            "element": "a 0 ohm resistor; the existing beads on this net (FB1, FB12, FB14) feed other parts, not the FPGA pins",
+            "fpga_max_a": 0.01988,
+            "fpga_pins": [
+              "U30.A16",
+              "U30.A6",
+              "U30.B13",
+              "U30.B3",
+              "U30.C10",
+              "U30.D7",
+              "U30.E14",
+              "U30.E4",
+              "U30.E7",
+              "U30.F1",
+              "U30.H15",
+              "U30.J12",
+              "U30.J2",
+              "U30.L16",
+              "U30.L6",
+              "U30.M13",
+              "U30.M3",
+              "U30.N10",
+              "U30.P7",
+              "U30.R14",
+              "U30.R4",
+              "U30.T1",
+              "U30.T11"
+            ],
+            "fpga_typ_a": 0.009,
+            "id": "a-3V3D",
+            "loads": [
+              "CON1",
+              "D2/R111",
+              "D5/R301",
+              "D6/R109",
+              "J2",
+              "R110",
+              "R112",
+              "R117",
+              "R118",
+              "R14",
+              "R72",
+              "R73",
+              "U14",
+              "U30",
+              "U32",
+              "U33",
+              "U40",
+              "U6",
+              "U8",
+              "Y2"
+            ],
+            "net": "/3V3D",
+            "other_loads": [
+              "CON1.4",
+              "J2.13",
+              "J2.15",
+              "R10.2",
+              "R110.1",
+              "R111.1",
+              "R112.1",
+              "R117.1",
+              "R118.1",
+              "R14.1",
+              "R69.1",
+              "R72.2",
+              "R73.1",
+              "U32.6",
+              "U33.20",
+              "U33.31",
+              "U33.42",
+              "U33.50",
+              "U33.56",
+              "U40.3",
+              "U40.7",
+              "U40.8",
+              "U8.32",
+              "U8.49"
+            ],
+            "rail": "3V3D",
+            "rail_max_a": 0.61757,
+            "rail_typ_a": 0.13323,
+            "regulator": "U25",
+            "regulator_side": [
+              "U25.1",
+              "U25.2"
+            ],
+            "sense": [],
+            "sense_point": "internal to U25 (fixed output, no external divider in the netlist)",
+            "supervisors": [],
+            "which_side_each_part_sits": "set by the layout pass; the netlist holds one net per rail"
+          }
+        ],
+        "forbidden_by_rule": [
+          {
+            "combinations": 3,
+            "label": "1 of 3 FPGA rail breaks closed, the others open",
+            "reason": "PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time"
+          },
+          {
+            "combinations": 3,
+            "label": "2 of 3 FPGA rail breaks closed, the others open",
+            "reason": "PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time"
+          }
+        ],
+        "gaps": [
+          "rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7)",
+          "position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)"
+        ],
+        "id": "a",
+        "n_breaks": 3,
+        "parts_touched": [
+          "CON1",
+          "FB1",
+          "FB12",
+          "FB14",
+          "J2",
+          "L5",
+          "R10",
+          "R110",
+          "R111",
+          "R112",
+          "R117",
+          "R118",
+          "R14",
+          "R32",
+          "R45",
+          "R69",
+          "R72",
+          "R73",
+          "U17",
+          "U23",
+          "U25",
+          "U30",
+          "U32",
+          "U33",
+          "U40",
+          "U50",
+          "U51",
+          "U8"
+        ],
+        "plan_text": "one break per regulator output feeding the FPGA, placed after the regulator's feedback sense point, using a 0 \u03a9 resistor or an existing bead on high-current rails rather than a solder jumper",
+        "regulators_touched": [
+          "U17",
+          "U23",
+          "U25"
+        ],
+        "stages": [
+          "a1 regulators on, FPGA isolated",
+          "a2 breaks closed together"
+        ],
+        "states": [
+          {
+            "id": "a-s1",
+            "isolated": [
+              "U30 1V0",
+              "U30 1V8",
+              "U30 3V3D"
+            ],
+            "label": "12 V on, all FPGA rail breaks open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "1V8",
+              "3V0",
+              "3V3A",
+              "3V3D",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "a1 regulators on, FPGA isolated",
+            "transient": false
+          },
+          {
+            "id": "a-s2",
+            "isolated": [],
+            "label": "all breaks closed together (power off first); the ramp passes D1ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "3V0",
+              "3V3A",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "a2 breaks closed together",
+            "transient": true
+          },
+          {
+            "id": "a-s3",
+            "isolated": [],
+            "label": "all breaks closed together (power off first); the ramp passes D2ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "1V8",
+              "3V0",
+              "3V3A",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "a2 breaks closed together",
+            "transient": true
+          },
+          {
+            "id": "a-s4",
+            "isolated": [],
+            "label": "all breaks closed together, settled: D3ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "1V8",
+              "3V0",
+              "3V3A",
+              "3V3D",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "a2 breaks closed together",
+            "transient": false
+          }
+        ]
+      },
+      "b": {
+        "breaks": [
+          {
+            "beads_on_net": [
+              "FB11"
+            ],
+            "decoupling_caps_on_net": 6,
+            "element": "a 0 ohm resistor or a bead rated for the 12 V input current (power.yaml input_12v)",
+            "fpga_max_a": 0.0,
+            "fpga_pins": [],
+            "fpga_typ_a": 0.0,
+            "id": "b-12V",
+            "loads": [
+              "C60",
+              "C61",
+              "C62",
+              "C70",
+              "C71",
+              "C89",
+              "FB11",
+              "R25",
+              "U17",
+              "U18",
+              "U19",
+              "U21"
+            ],
+            "net": "/power/12V",
+            "other_loads": [
+              "FB11",
+              "R25",
+              "U17",
+              "U18",
+              "U19",
+              "U21"
+            ],
+            "rail": "12V",
+            "rail_max_a": 1.23216,
+            "rail_typ_a": 0.6733,
+            "regulator": "U19, U21 (RF/PA side)  |  U17, U18 (digital side)",
+            "regulator_side": [
+              "U19",
+              "U21"
+            ],
+            "sense": [],
+            "sense_point": "not applicable: the break is on the 12 V input net, ahead of every regulator's feedback network",
+            "supervisors": [],
+            "which_side_each_part_sits": "set by the layout pass; the netlist holds one 12 V net"
+          }
+        ],
+        "digital_regulators": [
+          "U17",
+          "U18"
+        ],
+        "digital_side_rails": [
+          "1V0",
+          "1V8",
+          "3V0",
+          "3V3A",
+          "3V3D",
+          "3V8",
+          "ADC_3V0"
+        ],
+        "forbidden_by_rule": [],
+        "gaps": [
+          "rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7)",
+          "position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)"
+        ],
+        "id": "b",
+        "n_breaks": 1,
+        "note": "a single break at the 12 V net splits the regulators fed from it; the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side takes a second break on U20's input",
+        "parts_touched": [
+          "FB11",
+          "R25",
+          "U17",
+          "U18",
+          "U19",
+          "U21"
+        ],
+        "plan_text": "one break between the RF/PA supply and the digital side",
+        "regulators_touched": [
+          "U17",
+          "U18",
+          "U19",
+          "U21"
+        ],
+        "rf_pa_regulators": [
+          "U19",
+          "U21"
+        ],
+        "rf_rails_left_on_digital_side": [
+          "3V0"
+        ],
+        "rf_side_rails": [
+          "10V",
+          "5V",
+          "5V6"
+        ],
+        "stages": [
+          "b1 digital side",
+          "b2 RF/PA side",
+          "b3 both sides"
+        ],
+        "states": [
+          {
+            "id": "b-s1",
+            "isolated": [],
+            "label": "digital side only: 12 V on the digital branch, RF/PA branch not supplied",
+            "rails_on": [
+              "12V",
+              "1V0",
+              "1V8",
+              "3V0",
+              "3V3A",
+              "3V3D",
+              "3V8",
+              "ADC_3V0"
+            ],
+            "stage": "b1 digital side",
+            "transient": false
+          },
+          {
+            "id": "b-s2",
+            "isolated": [],
+            "label": "RF/PA side only: 12 V on the RF/PA branch, digital branch not supplied",
+            "rails_on": [
+              "10V",
+              "12V",
+              "5V",
+              "5V6"
+            ],
+            "stage": "b2 RF/PA side",
+            "transient": false
+          },
+          {
+            "id": "b-s3",
+            "isolated": [],
+            "label": "both sides joined (break closed); the ramp passes D1ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "3V0",
+              "3V3A",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "b3 both sides",
+            "transient": true
+          },
+          {
+            "id": "b-s4",
+            "isolated": [],
+            "label": "both sides joined (break closed); the ramp passes D2ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "1V8",
+              "3V0",
+              "3V3A",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "b3 both sides",
+            "transient": true
+          },
+          {
+            "id": "b-s5",
+            "isolated": [],
+            "label": "both sides joined, settled: D3ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "1V8",
+              "3V0",
+              "3V3A",
+              "3V3D",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "b3 both sides",
+            "transient": false
+          }
+        ]
+      },
+      "c": {
+        "breaks": [],
+        "forbidden_by_rule": [],
+        "gaps": [
+          "bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part"
+        ],
+        "id": "c",
+        "n_breaks": 0,
+        "parts_touched": [],
+        "plan_text": "no breaks, current-limited bench supply only",
+        "regulators_touched": [],
+        "stages": [
+          "c1 whole board on 12 V"
+        ],
+        "states": [
+          {
+            "id": "c-s1",
+            "isolated": [],
+            "label": "12 V from the bench supply, no breaks; the ramp passes D1ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "3V0",
+              "3V3A",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "c1 whole board on 12 V",
+            "transient": true
+          },
+          {
+            "id": "c-s2",
+            "isolated": [],
+            "label": "12 V from the bench supply, no breaks; the ramp passes D2ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "1V8",
+              "3V0",
+              "3V3A",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "c1 whole board on 12 V",
+            "transient": true
+          },
+          {
+            "id": "c-s3",
+            "isolated": [],
+            "label": "12 V from the bench supply, settled: D3ARP",
+            "rails_on": [
+              "10V",
+              "12V",
+              "1V0",
+              "1V8",
+              "3V0",
+              "3V3A",
+              "3V3D",
+              "3V8",
+              "5V",
+              "5V6",
+              "ADC_3V0"
+            ],
+            "stage": "c1 whole board on 12 V",
+            "transient": false
+          }
+        ]
+      }
+    }
+  },
   "rows": {
     "bru01_10v": {
       "access": {
@@ -3762,6 +4377,406 @@
       "unit": "mm",
       "uses_handover": [],
       "worst": 1.17
+    },
+    "bru02_option_a": {
+      "corner": "4 powered states created; 3 breaks; stages a1 regulators on, FPGA isolated, a2 breaks closed together",
+      "finding": "",
+      "forbidden_by_rule": [
+        {
+          "combinations": 3,
+          "label": "1 of 3 FPGA rail breaks closed, the others open",
+          "reason": "PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time"
+        },
+        {
+          "combinations": 3,
+          "label": "2 of 3 FPGA rail breaks closed, the others open",
+          "reason": "PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time"
+        }
+      ],
+      "gaps": [
+        "rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7)",
+        "position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)"
+      ],
+      "id": "bru02_option_a",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_breaks": 3,
+      "needs_depth": false,
+      "note": "Breaks: 3. a-1V0 on /1V0 (regulator U17; sense point R32.1 on Net-(U17-FB); element a 0 ohm resistor; rail 0.397 A typical and 0.634 A maximum (power.yaml rail_load_current), of which the FPGA 0.397 and 0.634 A; 9 FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors on the net; set by the layout pass; the netlist holds one net per rail). a-1V8 on /1V8 (regulator U23; sense point R45.1 on Net-(U23-ADJ); element a 0 ohm resistor; rail 0.150 A typical and 0.324 A maximum (power.yaml rail_load_current), of which the FPGA 0.150 and 0.324 A; 5 FPGA pins, 1 supervisor sense pins, 0 other pins and 10 capacitors on the net; set by the layout pass; the netlist holds one net per rail). a-3V3D on /3V3D (regulator U25; sense point internal to U25 (fixed output, no external divider in the netlist); element a 0 ohm resistor; the existing beads on this net (FB1, FB12, FB14) feed other parts, not the FPGA pins; rail 0.133 A typical and 0.618 A maximum (power.yaml rail_load_current), of which the FPGA 0.009 and 0.020 A; 23 FPGA pins, 0 supervisor sense pins, 24 other pins and 25 capacitors on the net; set by the layout pass; the netlist holds one net per rail). Regulators touched: U17, U23, U25. Parts on the nets of the breaks: 28 (CON1, FB1, FB12, FB14, J2, L5, R10, R110, R111, R112, R117, R118, R14, R32, R45, R69, R72, R73, U17, U23, U25, U30, U32, U33, U40, U50, U51, U8). Stages allowed: a1 regulators on, FPGA isolated; a2 breaks closed together. Powered states created: 4 (a-s1 12 V on, all FPGA rail breaks open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered; a-s2 all breaks closed together (power off first); the ramp passes D1ARP; a-s3 all breaks closed together (power off first); the ramp passes D2ARP; a-s4 all breaks closed together, settled: D3ARP). Not allowed: 1 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time; 2 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power off, never one at a time. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)",
+      "option": "a",
+      "out_of_range": "",
+      "parts_touched": [
+        "CON1",
+        "FB1",
+        "FB12",
+        "FB14",
+        "J2",
+        "L5",
+        "R10",
+        "R110",
+        "R111",
+        "R112",
+        "R117",
+        "R118",
+        "R14",
+        "R32",
+        "R45",
+        "R69",
+        "R72",
+        "R73",
+        "U17",
+        "U23",
+        "U25",
+        "U30",
+        "U32",
+        "U33",
+        "U40",
+        "U50",
+        "U51",
+        "U8"
+      ],
+      "placeholder": true,
+      "reason": "",
+      "regulators_touched": [
+        "U17",
+        "U23",
+        "U25"
+      ],
+      "stages": [
+        "a1 regulators on, FPGA isolated",
+        "a2 breaks closed together"
+      ],
+      "states": [
+        {
+          "id": "a-s1",
+          "isolated": [
+            "U30 1V0",
+            "U30 1V8",
+            "U30 3V3D"
+          ],
+          "label": "12 V on, all FPGA rail breaks open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "1V8",
+            "3V0",
+            "3V3A",
+            "3V3D",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "a1 regulators on, FPGA isolated",
+          "transient": false
+        },
+        {
+          "id": "a-s2",
+          "isolated": [],
+          "label": "all breaks closed together (power off first); the ramp passes D1ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "3V0",
+            "3V3A",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "a2 breaks closed together",
+          "transient": true
+        },
+        {
+          "id": "a-s3",
+          "isolated": [],
+          "label": "all breaks closed together (power off first); the ramp passes D2ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "1V8",
+            "3V0",
+            "3V3A",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "a2 breaks closed together",
+          "transient": true
+        },
+        {
+          "id": "a-s4",
+          "isolated": [],
+          "label": "all breaks closed together, settled: D3ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "1V8",
+            "3V0",
+            "3V3A",
+            "3V3D",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "a2 breaks closed together",
+          "transient": false
+        }
+      ],
+      "status": "Information",
+      "typ": 4.0,
+      "unit": "states",
+      "uses_handover": [
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 4.0
+    },
+    "bru02_option_b": {
+      "corner": "5 powered states created; 1 breaks; stages b1 digital side, b2 RF/PA side, b3 both sides",
+      "finding": "",
+      "forbidden_by_rule": [],
+      "gaps": [
+        "rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7)",
+        "position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail)"
+      ],
+      "id": "bru02_option_b",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_breaks": 1,
+      "needs_depth": false,
+      "note": "Breaks: 1. b-12V on /power/12V (regulator U19, U21 (RF/PA side)  |  U17, U18 (digital side); sense point not applicable: the break is on the 12 V input net, ahead of every regulator's feedback network; element a 0 ohm resistor or a bead rated for the 12 V input current (power.yaml input_12v); rail 0.673 A typical and 1.232 A maximum (power.yaml rail_load_current), of which the FPGA 0.000 and 0.000 A; 0 FPGA pins, 0 supervisor sense pins, 6 other pins and 6 capacitors on the net; set by the layout pass; the netlist holds one 12 V net). Regulators touched: U17, U18, U19, U21. Parts on the nets of the breaks: 6 (FB11, R25, U17, U18, U19, U21). Stages allowed: b1 digital side; b2 RF/PA side; b3 both sides. Powered states created: 5 (b-s1 digital side only: 12 V on the digital branch, RF/PA branch not supplied; b-s2 RF/PA side only: 12 V on the RF/PA branch, digital branch not supplied; b-s3 both sides joined (break closed); the ramp passes D1ARP; b-s4 both sides joined (break closed); the ramp passes D2ARP; b-s5 both sides joined, settled: D3ARP). Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side each load sits on: layout decision, not in the netlist (one net per rail). a single break at the 12 V net splits the regulators fed from it; the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side takes a second break on U20's input",
+      "option": "b",
+      "out_of_range": "",
+      "parts_touched": [
+        "FB11",
+        "R25",
+        "U17",
+        "U18",
+        "U19",
+        "U21"
+      ],
+      "placeholder": true,
+      "reason": "",
+      "regulators_touched": [
+        "U17",
+        "U18",
+        "U19",
+        "U21"
+      ],
+      "stages": [
+        "b1 digital side",
+        "b2 RF/PA side",
+        "b3 both sides"
+      ],
+      "states": [
+        {
+          "id": "b-s1",
+          "isolated": [],
+          "label": "digital side only: 12 V on the digital branch, RF/PA branch not supplied",
+          "rails_on": [
+            "12V",
+            "1V0",
+            "1V8",
+            "3V0",
+            "3V3A",
+            "3V3D",
+            "3V8",
+            "ADC_3V0"
+          ],
+          "stage": "b1 digital side",
+          "transient": false
+        },
+        {
+          "id": "b-s2",
+          "isolated": [],
+          "label": "RF/PA side only: 12 V on the RF/PA branch, digital branch not supplied",
+          "rails_on": [
+            "10V",
+            "12V",
+            "5V",
+            "5V6"
+          ],
+          "stage": "b2 RF/PA side",
+          "transient": false
+        },
+        {
+          "id": "b-s3",
+          "isolated": [],
+          "label": "both sides joined (break closed); the ramp passes D1ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "3V0",
+            "3V3A",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "b3 both sides",
+          "transient": true
+        },
+        {
+          "id": "b-s4",
+          "isolated": [],
+          "label": "both sides joined (break closed); the ramp passes D2ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "1V8",
+            "3V0",
+            "3V3A",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "b3 both sides",
+          "transient": true
+        },
+        {
+          "id": "b-s5",
+          "isolated": [],
+          "label": "both sides joined, settled: D3ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "1V8",
+            "3V0",
+            "3V3A",
+            "3V3D",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "b3 both sides",
+          "transient": false
+        }
+      ],
+      "status": "Information",
+      "typ": 5.0,
+      "unit": "states",
+      "uses_handover": [
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 5.0
+    },
+    "bru02_option_c": {
+      "corner": "3 powered states created; 0 breaks; stages c1 whole board on 12 V",
+      "finding": "",
+      "forbidden_by_rule": [],
+      "gaps": [
+        "bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part"
+      ],
+      "id": "bru02_option_c",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_breaks": 0,
+      "needs_depth": false,
+      "note": "Breaks: 0. Regulators touched: none. Parts on the nets of the breaks: 0 (none). Stages allowed: c1 whole board on 12 V. Powered states created: 3 (c-s1 12 V from the bench supply, no breaks; the ramp passes D1ARP; c-s2 12 V from the bench supply, no breaks; the ramp passes D2ARP; c-s3 12 V from the bench supply, settled: D3ARP). Not in any hand-over or the netlist: bench supply current limit per stage: set in BRU-03 from power.yaml; this option adds no part",
+      "option": "c",
+      "out_of_range": "",
+      "parts_touched": [],
+      "placeholder": true,
+      "reason": "",
+      "regulators_touched": [],
+      "stages": [
+        "c1 whole board on 12 V"
+      ],
+      "states": [
+        {
+          "id": "c-s1",
+          "isolated": [],
+          "label": "12 V from the bench supply, no breaks; the ramp passes D1ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "3V0",
+            "3V3A",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "c1 whole board on 12 V",
+          "transient": true
+        },
+        {
+          "id": "c-s2",
+          "isolated": [],
+          "label": "12 V from the bench supply, no breaks; the ramp passes D2ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "1V8",
+            "3V0",
+            "3V3A",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "c1 whole board on 12 V",
+          "transient": true
+        },
+        {
+          "id": "c-s3",
+          "isolated": [],
+          "label": "12 V from the bench supply, settled: D3ARP",
+          "rails_on": [
+            "10V",
+            "12V",
+            "1V0",
+            "1V8",
+            "3V0",
+            "3V3A",
+            "3V3D",
+            "3V8",
+            "5V",
+            "5V6",
+            "ADC_3V0"
+          ],
+          "stage": "c1 whole board on 12 V",
+          "transient": false
+        }
+      ],
+      "status": "Information",
+      "typ": 3.0,
+      "unit": "states",
+      "uses_handover": [
+        "power.rail_load_current",
+        "sequencing.safe_powered_states"
+      ],
+      "worst": 3.0
     }
   }
 }

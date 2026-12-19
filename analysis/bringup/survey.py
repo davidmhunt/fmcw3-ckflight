@@ -30,6 +30,7 @@ import whatif  # noqa: E402
 from analysis.bringup import inputs as IN  # noqa: E402
 from analysis.bringup import views  # noqa: E402
 from analysis.bringup.models import access as AC  # noqa: E402
+from analysis.bringup.models import isolation as ISO  # noqa: E402
 
 SURVEY_JSON = HERE / "sim" / "survey.json"
 COVERAGE_YAML = HERE / "coverage.yaml"
@@ -49,22 +50,27 @@ def analyses() -> dict[str, Any]:
     reach = IN.ground_reach_mm()
     access = AC.access(nl, pads, fps, selected, forbidden, IN.rf_chain_parts(), reach)
     gaps = AC.board_gaps(nl, fps, pads)
-    return {"selected": selected, "excluded": excluded, "forbidden": forbidden, "access": access, "gaps": gaps, "reach": reach}
+    rs = IN.rail_setpoints()
+    iso = ISO.analyse(nl, rails={k: v["net"] for k, v in rs.items()}, sources={k: v["source"] for k, v in rs.items()}, regs=IN.regulator_inputs(),
+                      rail_loads=IN.rail_loads(), load_items=IN.load_items(), seq=IN.safe_powered_states(), fpga_ref=FPGA_REF)
+    return {"selected": selected, "excluded": excluded, "forbidden": forbidden, "access": access, "gaps": gaps, "reach": reach, "isolation": iso}
 
 
 def subject_of(a: dict[str, Any]) -> dict[str, Any]:
-    return {"nets": sorted(a["access"]), "excluded": a["excluded"], "parts": sorted(a["gaps"]["no_geometry"])}
+    opt_parts = {p for ps in views.OPTION_MEMBERS.values() for p in ps}
+    return {"nets": sorted(a["access"]), "excluded": a["excluded"], "parts": sorted(set(a["gaps"]["no_geometry"]) | opt_parts)}
 
 
 def build_survey(a: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
     a = a or analyses()
     r = views.Rows()
     views.bru01(r, a["access"], a["gaps"], a["forbidden"], a["reach"])
+    views.bru02(r, a["isolation"])
     doc = {
         "domain": "bringup", "directive": "brd-12", "rows": r.rows,
         "counts": views.counts(a["access"], a["gaps"], r.rows, a["excluded"], a["reach"]),
         "excluded": a["excluded"], "board_gaps": a["gaps"],
-        "forbidden_nets": sorted(a["forbidden"].items()),
+        "forbidden_nets": sorted(a["forbidden"].items()), "isolation": a["isolation"],
     }
     return doc, r.meta, subject_of(a)
 

@@ -148,6 +148,42 @@ def bru01(r: Rows, acc: dict[str, dict[str, Any]], gaps: dict[str, Any], forbidd
     return {"rule_breaking_nets": n_rule}
 
 
+# ------------------------------------------------------------------------------------------------------------------ BRU-02
+OPTION_MEMBERS = {"a": ["U17", "U23", "U25"], "b": ["U18", "U19", "U21"], "c": ["CON2"]}
+OPTION_ALSO = {"a": {"nets": ["/1V0", "/1V8", "/3V3D"]}, "b": {"parts": ["U17"], "nets": ["/power/12V"]}, "c": {"nets": ["/power/12V"]}}
+
+
+def option_text(o: dict[str, Any]) -> str:
+    """One paragraph, the same fields for every option: breaks, regulators and parts touched, stages, states, rules, gaps."""
+    parts = [f"Breaks: {o['n_breaks']}"]
+    for b in o["breaks"]:
+        parts.append(f"{b['id']} on {b['net']} (regulator {b['regulator']}; sense point {b['sense_point']}; element {b['element']}; "
+                     f"rail {b['rail_typ_a']:.3f} A typical and {b['rail_max_a']:.3f} A maximum (power.yaml rail_load_current), of which the FPGA {b['fpga_typ_a']:.3f} and {b['fpga_max_a']:.3f} A; "
+                     f"{len(b['fpga_pins'])} FPGA pins, {len(b['supervisors'])} supervisor sense pins, {len(b['other_loads'])} other pins and {b['decoupling_caps_on_net']} capacitors on the net; {b['which_side_each_part_sits']})")
+    parts.append("Regulators touched: " + (", ".join(o["regulators_touched"]) or "none"))
+    parts.append(f"Parts on the nets of the breaks: {len(o['parts_touched'])} ({', '.join(o['parts_touched']) or 'none'})")
+    parts.append("Stages allowed: " + "; ".join(o["stages"]))
+    parts.append(f"Powered states created: {len(o['states'])} ({'; '.join(s['id'] + ' ' + s['label'] for s in o['states'])})")
+    if o["forbidden_by_rule"]:
+        parts.append("Not allowed: " + "; ".join(f"{f['label']} ({f['combinations']} combinations): {f['reason']}" for f in o["forbidden_by_rule"]))
+    parts.append("Not in any hand-over or the netlist: " + "; ".join(o["gaps"]))
+    if o.get("note"):
+        parts.append(o["note"])
+    return ". ".join(parts)
+
+
+def bru02(r: Rows, iso: dict[str, Any], verdicts: dict[str, Any] | None = None) -> None:
+    for oid in ("a", "b", "c"):
+        o = iso["options"][oid]
+        v = (verdicts or {}).get(oid)
+        r.add(f"bru02_option_{oid}", "BRU-02", f"Option ({oid}): {o['plan_text']}", "states", float(len(o["states"])), float(len(o["states"])),
+              f"{len(o['states'])} powered states created; {o['n_breaks']} breaks; stages {', '.join(o['stages'])}", kind="interface", parts=OPTION_MEMBERS[oid],
+              also=OPTION_ALSO[oid], method="datasheet", digits=0, note=option_text(o), info="Information",
+              uses=["power.rail_load_current", "sequencing.safe_powered_states"],
+              extra={"option": oid, "n_breaks": o["n_breaks"], "regulators_touched": o["regulators_touched"], "parts_touched": o["parts_touched"], "stages": o["stages"],
+                     "states": o["states"], "gaps": o["gaps"], "forbidden_by_rule": o["forbidden_by_rule"]})
+
+
 def counts(acc: dict[str, dict[str, Any]], gaps: dict[str, Any], rows: dict[str, dict[str, Any]], excluded: list[dict[str, str]], reach: float) -> dict[str, Any]:
     by_cls: dict[str, int] = {}
     for a in acc.values():
