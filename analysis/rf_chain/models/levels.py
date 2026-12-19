@@ -31,7 +31,7 @@ LNA_IP1DB = {"typ": C.Ds(-4.0, SKY, 3, "Table 4 In-band 1 dB compression point a
 LNA_IIP3 = {"typ": C.Ds(7.0, SKY, 3, "Table 4 Third order input intercept point typ +7 dBm"), "min": C.Ds(5.0, SKY, 3, "Table 4 IIP3 min +5 dBm")}
 LNA_ABSMAX = C.Ds(1.0, SKY, 2, "Table 2 Absolute Maximum Ratings: RF input power, LNA enabled, +1 dBm")
 GB_OP1DB = {"typ": C.Ds(9.5, TRF, 6, "Figure 4 OP1dB vs frequency at 5.8 GHz: -40 C 9.8, 85 C 9.2 dBm (the 25 C curve stops at 5.3 GHz): mean of the two", "curve"),
-            "min": C.Ds(9.2, TRF, 6, "Figure 4 OP1dB vs frequency, 85 C curve at 5.8 GHz, +-0.3 dB", "curve")}
+            "min": C.Ds(8.5, TRF, 6, "Figure 4 OP1dB vs frequency, 85 C curve, band minimum over 5.6 to 5.9 GHz: 9.0 dBm at 5.8 GHz falling to 8.5 dBm at 5.9 GHz (page rendered at 200 dpi), +-0.3 dB", "curve")}
 GB_OIP3 = {"typ": C.Ds(19.9, TRF, 6, "Figure 6 OIP3 vs frequency, 25 C curve at 5.8 GHz, +-0.3 dB", "curve"), "min": C.Ds(19.5, TRF, 6, "Figure 6, 85 C curve at 5.8 GHz", "curve")}
 GB_ABSMAX = C.Ds(10.0, TRF, 4, "6.1 Absolute Maximum Ratings: Input Power 10 dBm")
 MIX_IP1DB = C.Ds(13.0, ADL, 4, "Table 1 Input 1 dB Compression Point 13 dBm, fRF = 5500 MHz column (typical only, no minimum)")
