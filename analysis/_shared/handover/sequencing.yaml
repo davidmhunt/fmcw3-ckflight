@@ -3,7 +3,7 @@
 owner: sequencing
 schema_version: 1
 producer: analysis/sequencing/publish.py
-producer_hash: 3e2b25d4c7c8c28cca2b650afe0ccbb07bc1bd98e0f2063003f36017b942c5cc
+producer_hash: c17b3247d3e19f526947416ff528e14339c44ea17a43fda1e65b528a56fdbc97
 placeholder: true
 consumes:
 - power
@@ -407,7 +407,10 @@ quantities:
             0 corners have both in range. Below its minimum input a regulator''s enable threshold and start are
             not specified, so the lead (including the 0.66 ms worst, with 3V8 at 0.57 V for U24 and 1.20 V for U39)
             is the behavioural model''s, not a specified value; what the lead does to the converter''s pins in the
-            specified range is row seq04_adc_analog_up (in-range maximum, raw value flagged)'
+            specified range is row seq04_adc_analog_up (its value is the running state at the rated-bound rails,
+            the states table''s worst set; the largest power-up run value in the specified range is stated on that
+            row beside it, and the raw value over the whole run, below the regulators'' minimum input, is flagged
+            and not used)'
           method: simulated
           note: null
         seq01_u23_release:
@@ -2190,11 +2193,10 @@ quantities:
           method: simulated
           note: null
         seq04_tune_vcc_up:
-          typ: 7.0725
-          worst: 7.4484
+          typ: 0.278
+          worst: 4.6736
           unit: V
-          worst_corner: 'tol_hi: final values at their highest: references at their sheet maximum, dividers 1 %
-            to raise the output'
+          worst_corner: 'plug100_slow: 12 V minimum, 100 ms plug-in, every value at its slow side'
           limit: null
           limit_type: ''
           limit_role: limit

@@ -20343,7 +20343,7 @@
       "needs_depth": true,
       "finding": "N6",
       "note": "",
-      "out_of_range": "the lead is the difference of the two rails' 10 % crossings, and those occur with 3V8 at 0.57 to 1.27 V (3V3A, U24 LD39200) and 0.40 to 1.20 V (ADC_3V0, U39 LP5907) over the 12 corners: 0 corners have U39 at or above the LP5907's minimum input 2.2 V (ti-lp5907-datasheet p4 5.3) and 3 have U24 at or above the LD39200's 1.25 V (st-ld39200-datasheet p7: enable thresholds specified for 1.25 V < VIN); 0 corners have both in range. Below its minimum input a regulator's enable threshold and start are not specified, so the lead (including the 0.66 ms worst, with 3V8 at 0.57 V for U24 and 1.20 V for U39) is the behavioural model's, not a specified value; what the lead does to the converter's pins in the specified range is row seq04_adc_analog_up (in-range maximum, raw value flagged)",
+      "out_of_range": "the lead is the difference of the two rails' 10 % crossings, and those occur with 3V8 at 0.57 to 1.27 V (3V3A, U24 LD39200) and 0.40 to 1.20 V (ADC_3V0, U39 LP5907) over the 12 corners: 0 corners have U39 at or above the LP5907's minimum input 2.2 V (ti-lp5907-datasheet p4 5.3) and 3 have U24 at or above the LD39200's 1.25 V (st-ld39200-datasheet p7: enable thresholds specified for 1.25 V < VIN); 0 corners have both in range. Below its minimum input a regulator's enable threshold and start are not specified, so the lead (including the 0.66 ms worst, with 3V8 at 0.57 V for U24 and 1.20 V for U39) is the behavioural model's, not a specified value; what the lead does to the converter's pins in the specified range is row seq04_adc_analog_up (its value is the running state at the rated-bound rails, the states table's worst set; the largest power-up run value in the specified range is stated on that row beside it, and the raw value over the whole run, below the regulators' minimum input, is flagged and not used)",
       "reason": "",
       "method": "simulated",
       "uses_handover": [
@@ -22460,9 +22460,9 @@
     },
     "seq04_tune_vcc_up": {
       "id": "seq04_tune_vcc_up",
-      "typ": 7.07254496,
-      "worst": 7.44839239,
-      "corner": "tol_hi: final values at their highest: references at their sheet maximum, dividers 1 % to raise the output",
+      "typ": 0.277959565,
+      "worst": 4.67359963,
+      "corner": "plug100_slow: 12 V minimum, 100 ms plug-in, every value at its slow side",
       "unit": "V",
       "limit": null,
       "limit_hi": null,
