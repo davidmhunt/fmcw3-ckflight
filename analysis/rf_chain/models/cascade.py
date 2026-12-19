@@ -248,7 +248,8 @@ def mesh_envelope(z1: dict | None, base: dict) -> dict | None:
         meshes[m] = {"sma_typ_dbm": sma["nominal_vented_5p8"], "sma_low_dbm": sma["corner_min"]["value"], "sma_high_dbm": sma["corner_max"]["value"],
                      "lo_typ_dbm": lo["typ"]["matched"]["lo_dbm"], "lo_low_dbm": lo["low"]["lo_dbm_lo"], "lo_high_dbm": lo["high"]["lo_dbm_hi"],
                      "lo_low_vswr_dbm": lo["low"]["vswr"]["lo_dbm_min"], "lo_high_vswr_dbm": lo["high"]["vswr"]["lo_dbm_max"],
-                     "lo_low_open_dbm": lo["low"]["open"]["lo_dbm"], "lo_high_open_dbm": lo["high"]["open"]["lo_dbm"]}
+                     "lo_low_open_dbm": lo["low"]["open"]["lo_dbm_min"], "lo_high_open_dbm": lo["high"]["open"]["lo_dbm_max"],
+                     "lo_low_fixed_a1_dbm": lo["low"]["lo_dbm_lo_fixed_a1"], "lo_high_fixed_a1_dbm": lo["high"]["lo_dbm_hi_fixed_a1"]}
     keys = {"sma_typ_dbm": min, "sma_low_dbm": min, "sma_high_dbm": max, "lo_typ_dbm": min, "lo_low_dbm": min, "lo_high_dbm": max}
     env = {k: [min(v[k] for v in meshes.values()), max(v[k] for v in meshes.values())] for k in keys}
     return {"meshes": meshes, "range": env, "worst": {k: f(v[k] for v in meshes.values()) for k, f in keys.items()}}
@@ -261,15 +262,21 @@ def lo_level(z1: dict | None, pa_inc: dict) -> dict | None:
     if z1 is None:
         return None
     Z = z1["module"]
-    line_db = C.seg("/LO")["loss_db"] + C.seg("Net-(U3-Pad2)")["loss_db"] + C.seg("Net-(U26-OUTP)")["loss_db"]
+    line_db = C.seg("/LO")["loss_db"] + C.seg("Net-(U3-Pad2)")["loss_db"]       # up to U26's unbalanced input; Net-(U26-OUTP) (0.042 dB) is after the balun, downstream of the plane (round 2)
+    fp, Sp = pa_s2p()
+    s22 = float(abs(Sp[int(np.argmin(abs(fp - 5.8e9)))][1, 1]))                   # |S22| of the PA at 5.8 GHz (qpa9501.s2p): its re-reflection of Z1's reflected wave
     tol = PAT_ATT["tol"].value
     out = {}
     for name, p, pad in (("typ", pa_inc["nominal_vented_5p8"], PAT_ATT["typ"].value), ("low", pa_inc["corner_min"]["value"], PAT_ATT["typ"].value + tol),
                          ("high", pa_inc["corner_max"]["value"], PAT_ATT["typ"].value - tol)):
         res = Z.results()[z1["mesh"]]
-        r = Z.lo_cases(res, p, f_ghz=5.8, pad_db=pad, line_db=line_db, balun_il_db=0.0)
-        r["lo_dbm_lo"] = min(r["matched"]["lo_dbm"], r["open"]["lo_dbm"], r["vswr"]["lo_dbm_min"])
-        r["lo_dbm_hi"] = max(r["matched"]["lo_dbm"], r["open"]["lo_dbm"], r["vswr"]["lo_dbm_max"])
+        r = Z.lo_cases(res, p, f_ghz=5.8, pad_db=pad, line_db=line_db, balun_il_db=0.0, gamma_src=s22)
+        w = r["pa_s22"]
+        # fixed incident wave (a1 held, the round-1 basis) and with the PA's S22 re-reflection at any source phase (round 2): the worst case takes the second
+        r["lo_dbm_lo_fixed_a1"] = min(r["matched"]["lo_dbm"], r["open"]["lo_dbm_min"], r["vswr"]["lo_dbm_min"])
+        r["lo_dbm_hi_fixed_a1"] = max(r["matched"]["lo_dbm"], r["open"]["lo_dbm_max"], r["vswr"]["lo_dbm_max"])
+        r["lo_dbm_lo"] = min(r["lo_dbm_lo_fixed_a1"], w["matched"]["lo_dbm_min"], w["open"]["lo_dbm_min"], w["vswr"]["lo_dbm_min"])
+        r["lo_dbm_hi"] = max(r["lo_dbm_hi_fixed_a1"], w["matched"]["lo_dbm_max"], w["open"]["lo_dbm_max"], w["vswr"]["lo_dbm_max"])
         out[name] = r
     out["mesh"] = z1["mesh"]
     out["lo_range_dbm"] = (MIX_LO["min"].value, MIX_LO["max"].value)

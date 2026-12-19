@@ -40,10 +40,10 @@ def _sma_high() -> float:
 
 @pytest.mark.handcheck("RFC-04")
 def test_rfc04_lo_level_by_hand_without_the_em_cache():
-    """Ideal 15 dB Z1 (its value field '15dB COUPLER'), the 6 dB pad U3 (PAT1220 p1), the /LO, pad and balun-leg lines (layout.yaml) and NO balun loss (ADL5802 p4 footnote 16: the transformers' loss is inside the mixer's figures; the LO level is read at the balun's unbalanced input):
+    """Ideal 15 dB Z1 (its value field '15dB COUPLER'), the 6 dB pad U3 (PAT1220 p1), the /LO and pad lines (layout.yaml; not the post-balun Net-(U26-OUTP) leg, which is downstream of the reference plane) and NO balun loss (ADL5802 p4 footnote 16: the transformers' loss is inside the mixer's figures; the LO level is read at the balun's unbalanced input):
     the LO level at U29 with the PA's typical output; with the EM cache the coupler's real coupling replaces the 15 dB."""
     r = H.rows()
-    lines = sum(H.layout_loss(n) for n in ("/LO", "Net-(U3-Pad2)", "Net-(U26-OUTP)"))
+    lines = sum(H.layout_loss(n) for n in ("/LO", "Net-(U3-Pad2)"))
     ideal = r["tx_power_pa_out"]["typ"] - 15.0 - 6.0 - lines
     got = r["lo_level_low"]["typ"]
     em = H.survey()["em"]
@@ -59,8 +59,47 @@ def test_rfc04_lo_level_by_hand_without_the_em_cache():
         assert base + lo_c - 0.3 <= got <= base + hi_c + 0.3 + 0.6, (got, base + lo_c, base + hi_c)
         assert got < ideal - 2.0                                  # the real coupling is weaker than the part's nominal 15 dB by about 3 dB
         assert "not shown settled" in r["lo_level_low"]["note"] or all(x["settled"] for x in em["settled"].values())
-    assert r["lo_level_low"]["worst"] < r["lo_level_low"]["typ"] and r["lo_level_high"]["worst"] < 10.0 + 3.0
+    assert r["lo_level_low"]["worst"] < r["lo_level_low"]["typ"] and r["lo_level_high"]["worst"] < 10.0 + 6.0       # +6: fixed-a1 open port reaches about +11.5 dBm, the PA S22 re-reflection (|S22| 0.37) adds up to 20 log(1/(1-0.37 x 0.9)) = 3.5 dB
     assert r["lo_level_low"]["limit"] == -10.0 and r["lo_level_high"]["limit"] == 10.0
+
+
+@pytest.mark.handcheck("RFC-04")
+def test_rfc04_open_tx_port_at_every_phase_by_hand_from_the_em_json():
+    """The open TX port (|G| = 1 at port 2 of Z1, every phase, the PA's incident wave held fixed at a1) from the cached finest-mesh S-parameters, with no model imported:
+    renormalise S to 50 ohm (impedance-matrix route), terminate port 3 into the 6 dB pad (matched) and port 4 into R17 (matched), solve the two-port left and read the power at port 3."""
+    import json
+    import numpy as np
+    sv = H.survey()
+    if sv["em"] is None:
+        pytest.skip("EM run not cached")
+    res = json.loads((ROOT / "analysis/rf_chain/sim/em/coupler_z1_finest.json").read_text())["result"]
+    f = np.array(res["f_hz"])
+    k = int(np.argmin(abs(f - 5.8e9)))
+    S = np.array([[complex(res["s_own"][f"s{i}{j}"][0][k], res["s_own"][f"s{i}{j}"][1][k]) for j in range(1, 5)] for i in range(1, 5)])
+    zl = np.diag(np.sqrt([float(np.mean(z)) for z in res["z_line_ohm"]]))
+    zm = zl @ (np.eye(4) + S) @ np.linalg.inv(np.eye(4) - S) @ zl / 50.0
+    S50 = (zm - np.eye(4)) @ np.linalg.inv(zm + np.eye(4))
+    p_in = sv["lo"]["high"]["p_pa_out_dbm"]
+    a1 = math.sqrt(10 ** (p_in / 10) * 1e-3)
+    pad_db, lines = 6.0 - 0.3, H.layout_loss("/LO") + H.layout_loss("Net-(U3-Pad2)")
+    lo = []
+    for ph in np.linspace(0, 2 * math.pi, 360, endpoint=False):
+        g2 = np.exp(1j * ph)                                  # open: full reflection at any phase
+        # waves: a2 = g2 b2, a3 = a4 = 0; b2 = S21 a1 + S22 a2 ; b3 = S31 a1 + S32 a2
+        b2 = S50[1, 0] * a1 / (1 - S50[1, 1] * g2)
+        b3 = S50[2, 0] * a1 + S50[2, 1] * g2 * b2 + S50[2, 3] * 0
+        lo.append(10 * math.log10(abs(b3) ** 2 / 1e-3 + 1e-30) - pad_db - lines)
+    # port 4 is matched (a4 = 0) and port 3 matched (a3 = 0): the two-port reduction above is exact with those terminations
+    assert max(lo) == pytest.approx(sv["lo"]["high"]["open"]["lo_dbm_max"], abs=0.05)
+    p_low = sv["lo"]["low"]["p_pa_out_dbm"]
+    a1l = math.sqrt(10 ** (p_low / 10) * 1e-3)
+    lo_l = []
+    for ph in np.linspace(0, 2 * math.pi, 360, endpoint=False):
+        g2 = np.exp(1j * ph)
+        b2 = S50[1, 0] * a1l / (1 - S50[1, 1] * g2)
+        lo_l.append(10 * math.log10(abs(S50[2, 0] * a1l + S50[2, 1] * g2 * b2) ** 2 / 1e-3) - (6.0 + 0.3) - lines)
+    assert min(lo_l) == pytest.approx(sv["lo"]["low"]["open"]["lo_dbm_min"], abs=0.05)
+    assert max(lo) - min(lo) > 3.0                           # the open port moves the LO by several dB with the phase: the single-phase case (G = +1) is not the worst
 
 
 @pytest.mark.handcheck("RFC-07")

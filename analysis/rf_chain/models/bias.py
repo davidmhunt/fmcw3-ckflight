@@ -69,6 +69,9 @@ def det_v(p_dbm: float) -> dict:
     raise ValueError(p_dbm)
 
 
+R302_TOL = 0.05          # UNI-ROYAL 0402WGF270JTCE, J = +-5 %; no tighter value in the BOM or netlist
+
+
 def analyse() -> dict[str, Any]:
     nl = NL.read()
     r = {ref: _ohm(nl, ref) for ref in ("R302", "R304", "R18", "R51", "R52", "R53", "R54", "R49")}
@@ -88,7 +91,8 @@ def analyse() -> dict[str, Any]:
     out["supply"] = {"typ_v": rail["typ_v"], "min_v": rail["min_v"], "max_v": rail["max_v"], "rail": rail["rail"], "group": rail["pin_group"]}
     out["vcc1"] = {k: {"i_ma": ma, "v": {"typ": rail["typ_v"], "min": rail["min_v"], "max": rail["max_v"]}[("typ" if k == "typ" else "min" if k == "high" else "max")]
                                 - ma * 1e-3 * r["R302"]} for k, ma in STAGE1_MA.items()}
-    out["vcc1"]["worst"] = rail["min_v"] - STAGE1_MA["high"] * 1e-3 * r["R302"]
+    out["vcc1"]["r302_tol"] = R302_TOL        # 0402WGF270JTCE: the J in the part number is +-5 % (parts/final_parts.csv; the netlist gives the value only)
+    out["vcc1"]["worst"] = rail["min_v"] - STAGE1_MA["high"] * 1e-3 * r["R302"] * (1 + R302_TOL)
     # ---- enable
     u30 = [x for x in IN.rail_at_pin("U30") if x["rail"] == "3V3D"]
     out["enable"] = {"vcco_min_v": min((x["min_v"] for x in u30), default=None), "vcco_typ_v": u30[0]["typ_v"] if u30 else None}

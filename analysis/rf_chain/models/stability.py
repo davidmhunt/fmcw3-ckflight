@@ -3,7 +3,7 @@
 Rollett K and the single-parameter mu (mu > 1 and K > 1 together: unconditionally stable at the frequencies of the file). Only U14's file
 (`datasheets/files/qorvo/qpa9501.s2p`, 10 MHz to 8.5 GHz, a 25 C measurement) exists; U11, U16 (SKY65404-31), U9, U13 (TRF37A73) have the datasheet's
 S-parameter graphs only, whose phase is not printed, so a factor cannot be formed: those rows are flagged, never estimated. Every file point inside the band (5.6 to 5.9 GHz, 31 points) is evaluated. The points outside it below 1 (30 to 120 MHz, |S22| above 0 dB at the file's DC-blocked low-frequency calibration
-edge) are reported as a file artefact beside the sheet's own stability guarantee (QPA9501 p2: stable at VSWR 6:1, all phases).
+edge) are reported as a file artefact beside the sheet's own stability test (QPA9501 p2: a large-signal spurious-output test, Pout +28 dBm, VSWR 6:1, all phases, a different criterion from Rollett K and mu).
 """
 from __future__ import annotations
 

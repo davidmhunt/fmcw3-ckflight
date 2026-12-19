@@ -48,8 +48,11 @@ def _lo_note(k):
     return (f"Z1 from the {k['em']['mesh']} EM mesh" + ("" if ok else f", not shown settled (coupling envelope {_env_cpl(k)})") +
             "; LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, "
             "johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; "
-            f"pad U3 6 dB, +{k['lo']['pad_tol_db']:.1f} dB in the lowest case and -{k['lo']['pad_tol_db']:.1f} dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port"
+            f"pad U3 6 dB, +{k['lo']['pad_tol_db']:.1f} dB in the lowest case and -{k['lo']['pad_tol_db']:.1f} dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port at every phase, each with and without the PA's S22 re-reflection (|S22| {k['lo']['typ']['pa_s22']['gamma_src']:.2f} at 5.8 GHz, qpa9501.s2p, source phase unknown, searched); the S22 term is a two-port estimate that holds the PA's source wave fixed and ignores the PA's own nonlinearity under a changed load"
             f"; typical LO {r['lo_typ_dbm'][0]:.2f} to {r['lo_typ_dbm'][1]:.2f} dBm over the meshes; lowest case {r['lo_low_dbm'][0]:.2f} to {r['lo_low_dbm'][1]:.2f}, highest case {r['lo_high_dbm'][0]:.2f} to {r['lo_high_dbm'][1]:.2f} dBm; the worst case reads the envelope")
+
+IFLOAD = ("The ADL5802 conversion gain and NF (adi-adl5802-datasheet p4 footnote 16) include the 4:1 IF transformer TC4-1W+ into a 200 ohm differential load; this board fits no IF transformer, and the pull-ups R51 to R54 (49.9 ohm to 5VF) set the IF load. "
+          "The sheet's gain therefore includes a transformer loss this board does not have, so the RX gain here is conservative by that loss (not published separately), while the load condition differs from the sheet's (pull-up load against 200 ohm) and its effect on gain and NF is unpublished (R12)")
 
 NOFILE = ("no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)")
 
@@ -159,7 +162,7 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         info="Decision needed", method="datasheet", note="The sheet's pin table (p6) lists pin 9 as VCC3 and the QPA9501 evaluation board feeds it. Whether the package joins pins 9 and 18 internally is unpublished.")
     v1 = b["vcc1"]
     add("pa_vcc1", "RFC-02", "VCC1 (pin 20) behind R302 27 ohm against the 3.15 V minimum, first-stage current assumed (A-STAGE1)", "V", v1["typ"]["v"], v1["worst"],
-        f"supply at its minimum ({b['supply']['min_v']:.2f} V) and 40 mA in R302; typical 25 mA, low 10 mA are placeholders", parts=["R302"], limit=B.VCC_MIN.value, ltype="min",
+        f"supply at its minimum ({b['supply']['min_v']:.2f} V) and 40 mA in R302 at +{v1['r302_tol']*100:.0f} % (0402WGF270JTCE, J = 5 %); typical 25 mA, low 10 mA are placeholders", parts=["R302"], limit=B.VCC_MIN.value, ltype="min",
         kind=B.VCC_MIN.src, finding="R21", digits=3, note="A-STAGE1: the sheet gives only the total current (450 to 650 mA); the first-stage current is an assumption.",
         ood="the first-stage current is an assumption (A-STAGE1), no sheet gives it")
     sp = b["supply"]
@@ -206,7 +209,7 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         low_nf = ch["worst_f"]
         pre = name.lower()
         add(f"{pre}_gain", "RFC-05", f"{name} gain from the SMA to the mixer output (power conversion), typical vented case 5.8 GHz and lowest case", "dB", tv["gain_db"], low["gain_db"], lc,
-            parts=parts, nets=[], finding="R24", ood="no vendor S-parameter file for the SKY65404-31 U11/U16 (their Table 4 figures include the 0.5 pF input shunt C48/C57, p2 and p5 Figure 10), the TRF37A73 beyond its S2P, the ADL5802 U29 (its 5500 MHz gain includes the baluns U27/U28 and PCB loss, p4 footnote 16) or the DC blocks: behavioural from the sheets (R24)")
+            parts=parts, nets=[], finding="R24", note="Gain conditions: " + IFLOAD, ood="no vendor S-parameter file for the SKY65404-31 U11/U16 (their Table 4 figures include the 0.5 pF input shunt C48/C57, p2 and p5 Figure 10), the TRF37A73 beyond its S2P, the ADL5802 U29 (its 5500 MHz gain includes the baluns U27/U28 and PCB loss, p4 footnote 16) or the DC blocks: behavioural from the sheets (R24)")
         add(f"{pre}_nf", "RFC-05", f"{name} noise figure from the SMA to the mixer output, typical vented case and highest case", "dB", tv["nf_db"], low_nf["nf_db"],
             lc.replace(f"{low['f_ghz']:.1f}", f"{low_nf['f_ghz']:.1f}"), also={"parts": parts}, finding="R12", note=f"Mixer at VSET 4.8 V (R11 open): the typical takes Table 1's 14 dB, the worst the curve (19.2 dB at VSET 5 V). The sheet conflicts with itself: Figure 57 at VSET 4.8 V reads {R.MIX_NF_FIG57_4P8.value:.1f} dB against Table 1's 14 dB at the same condition (stated conflict). Over the VSET span the mixer's NF is 11.6 to 19.2 dB (p18, p19, read from the rendered curves).",
             ood="no vendor S-parameter file for U11/U16, U9/U13 (beyond their S2P), U29 or the DC blocks (R24); mixer NF typical (Table 1) and Figure 57 disagree by 4.7 dB at VSET 4.8 V (R12)")
@@ -216,7 +219,7 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         ood="no vendor S-parameter file for U11/U16 (R24): the match is the sheet's own Table 4 S11 through the board's line")
     # ---------------------------------------------------------------- RFC-05 shared parts
     add("mixer_gain_nf", "RFC-05", "Mixer U29 SSB noise figure at VSET 4.8 V and over the 2 to 5 V VSET span (p18 and p19, curves read from the rendered pages)", "dB", R.MIX["nf"][0].value, R.MIX["nf"][2], "VSET span bound (R11): not a case of the board, whose VSET voltage is unknown",
-        parts=["U29"], finding="R12", note=R.MIX["vset_note"] + f". Stated conflict: Table 1 NF 14 dB (p4) against Figure 57 {R.MIX_NF_FIG57_4P8.value:.1f} dB at VSET 4.8 V (p18); typical = table, worst = curve.", ood="VSET voltage on the board unknown (R11); no vendor S-parameter file for U29 (behavioural, R24); Table 1 and Figure 57 disagree on the NF at VSET 4.8 V")
+        parts=["U29"], finding="R12", note=R.MIX["vset_note"] + f". Stated conflict: Table 1 NF 14 dB (p4) against Figure 57 {R.MIX_NF_FIG57_4P8.value:.1f} dB at VSET 4.8 V (p18); typical = table, worst = curve. " + IFLOAD, ood="VSET voltage on the board unknown (R11); no vendor S-parameter file for U29 (behavioural, R24); Table 1 and Figure 57 disagree on the NF at VSET 4.8 V")
     gb = [x for x in B.IN.rail_at_pin("U9")] + [x for x in B.IN.rail_at_pin("U13")]
     gbmin = min(x["min_v"] for x in gb if x["pin_group"].startswith("VCC"))
     add("gain_block_supply", "RFC-05", "TRF37A73 U9 and U13 supply at the pin against the 3.0 V minimum", "V", sum(x["typ_v"] for x in gb if x["pin_group"].startswith("VCC")) / max(1, len([x for x in gb if x["pin_group"].startswith("VCC")])),
@@ -235,22 +238,22 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     lo_nets = ["Net-(U3-Pad2)", "/LO", "Net-(U26-OUTP)", "Net-(U26-OUTN)", "Net-(U29-LOIP)", "Net-(U29-LOIN)", "Net-(R17-Pad2)"]
     lo = k.get("lo")
     pa_o = k["quantities"]["pa_out"]
-    lo_lines = sum(C.seg(n)["loss_db"] for n in ("/LO", "Net-(U3-Pad2)", "Net-(U26-OUTP)"))
+    lo_lines = sum(C.seg(n)["loss_db"] for n in ("/LO", "Net-(U3-Pad2)"))
     lo_lim = (K.MIX_LO["min"], K.MIX_LO["max"])
     if lo is None:
         ideal = lambda p: p - 15.0 - K.PAT_ATT["typ"].value - lo_lines
-        add("lo_level_low", "RFC-04", "LO level at U29's LO pins, lowest case: ideal 15 dB Z1 (value field), 6 dB pad U3, /LO line, balun U26; the real coupling, directivity and TX-load corner need the EM run", "dBm",
+        add("lo_level_low", "RFC-04", "LO level at U26's unbalanced input (the mixer's LO reference), lowest case: ideal 15 dB Z1 (value field), 6 dB pad U3, /LO line, balun U26; the real coupling, directivity and TX-load corner need the EM run", "dBm",
             ideal(pa_o["nominal_vented_5p8"]), ideal(pa_o["corner_min"]["value"]) - K.PAT_ATT["tol"].value, "PA low case, balun at the sheet maximum, pad at +0.3 dB, ideal coupler (no EM result): an arithmetic bound, not a coupler result",
             parts=lo_parts, nets=lo_nets, limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18", ood="Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)")
-        add("lo_level_high", "RFC-04", "LO level at U29's LO pins, highest case: ideal 15 dB Z1, 6 dB pad U3, /LO line, balun U26", "dBm", ideal(pa_o["nominal_vented_5p8"]),
+        add("lo_level_high", "RFC-04", "LO level at U26's unbalanced input (the mixer's LO reference), highest case: ideal 15 dB Z1, 6 dB pad U3, /LO line, balun U26", "dBm", ideal(pa_o["nominal_vented_5p8"]),
             ideal(pa_o["corner_max"]["value"]) + K.PAT_ATT["tol"].value, "PA high case (held at its typical P1dB: an estimate, Psat unpublished), pad at -0.3 dB, ideal coupler (no EM result)", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
             kind=lo_lim[1].src, finding="R18", ood="Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)")
     else:
-        add("lo_level_low", "RFC-04", "LO level at U29's LO pins, lowest case over the TX-load corner (VSWR 2 at any phase), coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
-            k["mesh_envelope"]["worst"]["lo_low_dbm"], f"PA low case, pad +0.3 dB, lowest of matched, TX load VSWR {lo['low']['vswr']['vswr']:.0f} at every phase and open, worst of the cached Z1 meshes (finest: {lo['low']['lo_dbm_lo']:.2f} dBm)", parts=lo_parts, nets=lo_nets,
+        add("lo_level_low", "RFC-04", "LO level at U26's unbalanced input (the mixer's LO reference), lowest case over the TX-load corner (VSWR 2 or open, any phase) and the PA's S22 re-reflection, coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
+            k["mesh_envelope"]["worst"]["lo_low_dbm"], f"PA low case, pad +0.3 dB, lowest of matched, TX load VSWR {lo['low']['vswr']['vswr']:.0f} at every phase and open at every phase, with the PA's S22 (|S22| {lo['low']['pa_s22']['gamma_src']:.2f}) re-reflecting at any phase; worst of the cached Z1 meshes (finest: {lo['low']['lo_dbm_lo']:.2f} dBm; with a1 held fixed, no S22: {lo['low']['lo_dbm_lo_fixed_a1']:.2f})", parts=lo_parts, nets=lo_nets,
             limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18", note=_lo_note(k), method="simulated", ood=NOFILE + "; PA low case from sheet minima")
-        add("lo_level_high", "RFC-04", "LO level at U29's LO pins, highest case over the TX-load corner, coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
-            k["mesh_envelope"]["worst"]["lo_high_dbm"], f"PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open, worst of the cached Z1 meshes (finest: {lo['high']['lo_dbm_hi']:.2f} dBm; open {lo['high']['open']['lo_dbm']:.2f})", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
+        add("lo_level_high", "RFC-04", "LO level at U26's unbalanced input (the mixer's LO reference), highest case over the TX-load corner (VSWR 2 or open, any phase) and the PA's S22 re-reflection, coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
+            k["mesh_envelope"]["worst"]["lo_high_dbm"], f"PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's S22 (|S22| {lo['high']['pa_s22']['gamma_src']:.2f}) re-reflecting at any phase; worst of the cached Z1 meshes (finest: {lo['high']['lo_dbm_hi']:.2f} dBm; with a1 held fixed, no S22: {lo['high']['lo_dbm_hi_fixed_a1']:.2f}, open at its worst phase {lo['high']['open']['lo_dbm_max']:.2f})", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
             kind=lo_lim[1].src, finding="R18", note=f"Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case {k['mesh_envelope']['range']['lo_high_dbm'][0]:.2f} to {k['mesh_envelope']['range']['lo_high_dbm'][1]:.2f} dBm over the meshes" + _lo_more(k, lo_lim[1].value), method="simulated", ood=PSAT + "; " + NOFILE)
     # ---------------------------------------------------------------- RFC-07 and RFC-09
     lv = a["levels"]
@@ -307,10 +310,10 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     u = sb["U14"]
     add("stab_u14", "RFC-10", "PA U14 stability from its S-parameter file: Rollett K and mu at every file point of the REQ-01 band (5.6 to 5.9 GHz, 31 points), the worst of K and mu", "factor", min(u["k_5p8"], u["mu_5p8"]), min(u["k_band_min"], u["mu_band_min"]),
         f"in-band minimum over {u['band_points']} file points: K {u['k_band_min']:.2f} at {u['k_band_min_f_ghz']:.2f} GHz, mu {u['mu_band_min']:.2f} at {u['mu_band_min_f_ghz']:.2f} GHz; typical column is 5.8 GHz", parts=["U14"], limit=1.0, ltype="min",
-        kind="qorvo-qpa9501-datasheet p2 Electrical Specifications, Stability: Pout +28 dBm, VSWR 6:1, all phases, all non-harmonically related outputs < -50 dBc/100 kHz; K > 1 and mu > 1 (Rollett, unconditional stability) is the stricter file test of that guarantee",
+        kind="qorvo-qpa9501-datasheet p2 Electrical Specifications, Stability: Pout +28 dBm, VSWR 6:1, all phases, all non-harmonically related outputs < -50 dBc/100 kHz; the sheet's stability test is a large-signal spurious-output test (its Note 1: specifications are not guaranteed over all conditions); Rollett K > 1 and mu > 1 (unconditional stability) is the criterion applied to the file, a small-signal test of the part with the file's terminations",
         finding="R24", digits=3, method="calculated",
-        ood=f"the file is a 25 C measurement and stops at 8.5 GHz; {u['unstable_points']} of {u['points']} points are below 1, all at {u['unstable_f_ghz'][0]*1e3:.0f} to {u['unstable_f_ghz'][1]*1e3:.0f} MHz (|S22| up to {u['s22_max_unstable']:.3f}, above 0 dB, at the file's DC-blocked low-frequency calibration edge: a file artefact, none in band); the sheet p2 guarantees stability at VSWR 6:1 all phases",
-        note="K and mu are about the part with the file's own reference terminations; the board's source and load are not the file's (R24). Out-of-band points below 1 are a measurement artefact, covered by the sheet's guarantee.")
+        ood=f"the file is a 25 C measurement and stops at 8.5 GHz; {u['unstable_points']} of {u['points']} points are below 1, all at {u['unstable_f_ghz'][0]*1e3:.0f} to {u['unstable_f_ghz'][1]*1e3:.0f} MHz (|S22| up to {u['s22_max_unstable']:.3f}, above 0 dB, at the file's DC-blocked low-frequency calibration edge: a file artefact, none in band); the sheet's p2 stability test (a spurious-output test at Pout +28 dBm, VSWR 6:1, all phases) is a different, large-signal criterion",
+        note="K and mu are about the part with the file's own reference terminations; the board's source and load are not the file's (R24). Out-of-band points below 1 are a measurement artefact, not covered by the sheet's large-signal stability test, which is a different criterion.")
     for r, nm in sb["no_file"].items():
         add(f"stab_{r.lower()}", "RFC-10", f"{r} ({nm}) stability factor: no S-parameter file on disk (R24)", "factor", None, None, "", parts=[r], finding="R24", method="not evaluated",
             reason=f"The {nm} sheet prints magnitude graphs of S11, S22, S12 and S21 only; the phase a stability factor needs is not published and no vendor file is on file: no value is invented")
