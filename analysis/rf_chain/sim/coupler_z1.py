@@ -18,6 +18,9 @@ Geometry is read from the board file (read-only) and `analysis/_shared/stackup.y
   - solder mask: er 3.8, 0.0305 mm over the substrate (so over the gap) and 0.0152 mm over the copper tops, from stackup.yaml. The
     footprint draws a mask opening on the four pads only, so the lines and the gap are covered; the pad openings are not modelled;
   - dielectrics lossless (loss tangent not set: the line loss is `layout`'s), copper a perfect conductor, absorbing boundaries (PML_8, the port lines run on into them).
+Port impedance (review round 3): openEMS's MSL port reads the current with a zero-height loop at the strip's underside, which misses the
+top-surface current of a 0.035 mm strip, so Z_ref read about 80 ohm for a line of about 52 ohm (2D check: 51.9 ohm with mask, 55.7 without; layout.yaml
+49.7 to 52.3). `_enclose_strip` gives each port current probes that span the whole strip thickness; the lines now read 49 to 53 ohm.
 Ports 1 to 4 are the footprint's pads: 1 input (PA), 2 through (SMA U15), 3 coupled (to U3, the LO path), 4 isolated (R17 49.9 ohm).
 
 Three meshes (coarse 0.07, fine 0.047, finest 0.035 mm) show whether the result has settled (`settled()`). The domain build reads
@@ -215,7 +218,7 @@ def params_for(g, st, which):
     domain = [x0 - margin, x1 + margin, y0 - side, y1 + margin, _r(zb - 0.3 - 8 * m["axis_cap_mm"]), _r(zt + m["air_mm"])]
     return {"kind": KIND, "runner": RUNNER, "geometry": g, "stack": st, "mesh": m, "domain": domain, "freq": FREQ, "excite": EXCITE,
             "end_criteria": END_CRITERIA, "max_timesteps": MAX_TIMESTEPS, "boundary": ["PML_8"] * 6,
-            "port": {"feed_shift_mm": FEED_SHIFT, "meas_shift_mm": MEAS_SHIFT, "z0_ohm": Z0}}
+            "port": {"feed_shift_mm": FEED_SHIFT, "meas_shift_mm": MEAS_SHIFT, "z0_ohm": Z0, "current_loop": "strip_thickness"}}
 
 
 def plan():
@@ -338,9 +341,38 @@ def build(params, excite):
             start, stop, prop = [p["start"], c - hw, z_sub], [p["stop"], c + hw, zref], "x"
         else:
             start, stop, prop = [c - hw, p["start"], z_sub], [c + hw, p["stop"], zref], "y"
-        ports.append(fdtd.AddMSLPort(p["n"], pec, start, stop, prop, "z", excite=1 if p["n"] == excite else 0,
-                                     FeedShift=params["port"]["feed_shift_mm"], MeasPlaneShift=params["port"]["meas_shift_mm"], priority=20))
+        port = fdtd.AddMSLPort(p["n"], pec, start, stop, prop, "z", excite=1 if p["n"] == excite else 0,
+                               FeedShift=params["port"]["feed_shift_mm"], MeasPlaneShift=params["port"]["meas_shift_mm"], priority=20)
+        if params["port"].get("current_loop") == "strip_thickness":
+            _enclose_strip(csx, grid, port, p, z_sub, cu)
+        ports.append(port)
     return fdtd, csx, ports
+
+
+def _enclose_strip(csx, grid, port, p, z_lo, z_hi):
+    """Replace the port's current probes by ones that enclose the whole 0.035 mm strip.
+
+    openEMS's MSL port measures the current with a box of zero height at the port's start height (the substrate top here), so its
+    H-field loop closes through the middle of the copper cell: it counts the current on the strip's underside only and misses the top
+    surface. With a strip of finite thickness the measured I is too small, so Z_ref = V/I and every S renormalised to it come out wrong
+    (about 80 ohm for a line of about 52 ohm). The probes here have the same positions, weight and normal as the port's own, but span
+    the strip's full thickness, so the loop passes through the substrate cell below and the mask cell above."""
+    ax = "xyz".index(p["axis"])
+    lines = grid.GetLines(p["axis"])
+    idx = int(np.clip(np.argmin(np.abs(lines - port.measplane_pos)), 1, len(lines) - 2))
+    upos = lines[[idx - 1, idx, idx + 1]]
+    if port.direction < 0:
+        upos = upos[::-1]
+    ipos = upos[:2] + np.diff(upos) / 2.0
+    names = []
+    c, hw = p["centre"], p["width"] / 2
+    for n, pos in enumerate(ipos):
+        name = port.lbl_temp.format("it") + "XY"[n]
+        prb = csx.AddProbe(name, p_type=1, weight=port.direction, norm_dir=ax)
+        lo, hi = ([pos, c - hw, z_lo], [pos, c + hw, z_hi]) if ax == 0 else ([c - hw, pos, z_lo], [c + hw, pos, z_hi])
+        prb.AddBox(lo, hi)
+        names.append(name)
+    port.I_filenames = names                     # CalcPort reads these; the port's own current probes still run and are ignored
 
 
 def run(params, work, drive=(1, 2, 3, 4)):
@@ -521,8 +553,9 @@ def lo_cases(res, p_pa_out_dbm, f_ghz=5.75, pad_db=6.0, line_db=0.795, balun_il_
     (`line_db`, layout.yaml; the post-balun Net-(U26-OUTP) loss is downstream of the plane and not in it) and `balun_il_db` follow, all in dB.
 
     `open` and `vswr` hold the fixed-phase value (`lo_dbm`: G = +1 at phase 0, the earlier open case) and the min and max over all `n_phase` phases of the TX load.
-    With `gamma_src` > 0 (|S22| of the PA, a1 no longer held fixed) the PA is a source of reflection `gamma_src` at port 1, phase unknown: the wave into Z1 is
-    a1 / (1 - Gs Gin), Gin the input reflection of Z1 with the loads on; `pa_s22` holds matched, vswr and open searched over the load phase AND the source phase.
+    With `gamma_src` > 0 (the magnitude of the PA's reflection at port 1, phase unknown) the PA is a source of reflection `gamma_src`, searched over its phase: the wave
+    into Z1 is a1 / (1 - Gs Gin), Gin the input reflection of Z1 with the loads on. Then `p_pa_out_dbm` must be the source wave WITHOUT that loop (cascade `pa_src`; `pa_inc`
+    already contains the loop for the file's S22 phase, and using it here would count the S22 twice). `pa_s22` holds matched, vswr and open searched over the load phase AND the source phase.
     """
     f = np.array(res["f_hz"]) / 1e9
     k = int(np.argmin(np.abs(f - f_ghz)))
