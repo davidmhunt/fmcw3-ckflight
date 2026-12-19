@@ -19,12 +19,12 @@
           "finest"
         ],
         "range_db": [
-          0.3521086452366026,
-          0.5498725246099518
+          0.0638741709243038,
+          0.11216284362291457
         ],
-        "max_range_db": 0.12273595241594976,
-        "coarse_to_fine_db": 0.06658691164944908,
-        "fine_to_finest_db": 0.12273595241594976,
+        "max_range_db": 0.043442757665147394,
+        "coarse_to_fine_db": 0.043442757665147394,
+        "fine_to_finest_db": 0.024747350975908244,
         "trend": "not monotone or not shrinking",
         "settled": false,
         "richardson_estimate_db": null
@@ -37,12 +37,12 @@
           "finest"
         ],
         "range_db": [
-          -18.711624548948997,
-          -17.7847183236658
+          -18.615235228792418,
+          -16.784528353689566
         ],
-        "max_range_db": 0.8136101592570668,
-        "coarse_to_fine_db": 0.8136101592570668,
-        "fine_to_finest_db": 0.3818837104071946,
+        "max_range_db": 1.5855599767834114,
+        "coarse_to_fine_db": 1.5855599767834114,
+        "fine_to_finest_db": 0.5497413553676687,
         "trend": "not monotone or not shrinking",
         "settled": false,
         "richardson_estimate_db": null
@@ -55,12 +55,12 @@
           "finest"
         ],
         "range_db": [
-          -12.218086596946346,
-          -9.939784304122934
+          -34.49941210907536,
+          -25.50787920508644
         ],
-        "max_range_db": 1.3826475868854402,
-        "coarse_to_fine_db": 0.9002039295955502,
-        "fine_to_finest_db": 1.3826475868854402,
+        "max_range_db": 8.991532903988919,
+        "coarse_to_fine_db": 7.2369091307092575,
+        "fine_to_finest_db": 8.991532903988919,
         "trend": "not monotone or not shrinking",
         "settled": false,
         "richardson_estimate_db": null
@@ -73,12 +73,12 @@
           "finest"
         ],
         "range_db": [
-          8.656230990795216,
-          12.350901005392444
+          11.011702396059725,
+          25.12354180461991
         ],
-        "max_range_db": 3.494402279614139,
-        "coarse_to_fine_db": 3.494402279614139,
-        "fine_to_finest_db": 1.2542392994690559,
+        "max_range_db": 13.624444432310387,
+        "coarse_to_fine_db": 13.624444432310387,
+        "fine_to_finest_db": 1.9893651168402826,
         "trend": "not monotone or not shrinking",
         "settled": false,
         "richardson_estimate_db": null
@@ -88,25 +88,25 @@
   "lo": {
     "typ": {
       "f_ghz": 5.8,
-      "p_pa_out_dbm": 21.430831402278827,
+      "p_pa_out_dbm": 20.986155234054465,
       "matched": {
-        "lo_dbm": -3.613241069283953,
-        "tx_dbm": 20.944980179796815
+        "lo_dbm": -3.3201995005194798,
+        "tx_dbm": 20.900833073572972
       },
       "open": {
-        "lo_dbm": -2.5850584849527634,
+        "lo_dbm": -2.1177080184746355,
         "tx_dbm": -270.0,
-        "lo_dbm_min": -5.755741562575021,
-        "lo_dbm_max": -0.787235342628519,
+        "lo_dbm_min": -5.451351683300715,
+        "lo_dbm_max": -1.619725985470059,
         "tx_dbm_min": -270.0,
-        "tx_dbm_max": -132.51541212270166
+        "tx_dbm_max": -135.4715089298823
       },
       "vswr": {
         "vswr": 2.0,
-        "lo_dbm_min": -4.376198665144529,
-        "lo_dbm_max": -2.7773847961615292,
-        "tx_dbm_min": 19.610448659971983,
-        "tx_dbm_max": 21.342682000560757
+        "lo_dbm_min": -3.973015673486593,
+        "lo_dbm_max": -2.7142446780869998,
+        "tx_dbm_min": 20.33475563803897,
+        "tx_dbm_max": 20.444204840706707
       },
       "terms": {
         "pad_db": 6.0,
@@ -114,52 +114,53 @@
         "balun_il_db": 0.0
       },
       "pa_s22": {
-        "gamma_src": 0.3676857087588689,
+        "gamma_src": 0.3631756730058151,
+        "p_src_dbm": 21.027347337553564,
         "matched": {
-          "lo_dbm_min": -4.516869052480046,
-          "lo_dbm_max": -2.6045820953077508,
-          "tx_dbm_min": 20.04135219660072,
-          "tx_dbm_max": 21.953639153773015
+          "lo_dbm_min": -3.339538421435563,
+          "lo_dbm_max": -3.2180516085748296,
+          "tx_dbm_min": 20.88149415265689,
+          "tx_dbm_max": 21.002980965517622
         },
         "vswr": {
-          "lo_dbm_min": -6.005399036133087,
-          "lo_dbm_max": -1.812855179111576,
-          "tx_dbm_min": 17.95973854516422,
-          "tx_dbm_max": 21.974587809205136
+          "lo_dbm_min": -4.927858766330711,
+          "lo_dbm_max": -1.5972535387116904,
+          "tx_dbm_min": 19.356795513942856,
+          "tx_dbm_max": 21.56487198495324
         },
         "open": {
-          "lo_dbm_min": -8.44622924250984,
-          "lo_dbm_max": 3.066594145953669,
+          "lo_dbm_min": -8.079127487173704,
+          "lo_dbm_max": 2.1972132677007963,
           "tx_dbm_min": -270.0,
-          "tx_dbm_max": -128.65813932517003
+          "tx_dbm_max": -131.60577589409658
         }
       },
-      "lo_dbm_lo_fixed_a1": -5.755741562575021,
-      "lo_dbm_hi_fixed_a1": -0.787235342628519,
-      "lo_dbm_lo": -8.44622924250984,
-      "lo_dbm_hi": 3.066594145953669
+      "lo_dbm_lo_fixed_a1": -5.451351683300715,
+      "lo_dbm_hi_fixed_a1": -1.619725985470059,
+      "lo_dbm_lo": -8.079127487173704,
+      "lo_dbm_hi": 2.1972132677007963
     },
     "low": {
       "f_ghz": 5.8,
-      "p_pa_out_dbm": 7.836819836986855,
+      "p_pa_out_dbm": 7.281075196429983,
       "matched": {
-        "lo_dbm": -17.507252634575924,
-        "tx_dbm": 7.350968614504843
+        "lo_dbm": -17.325279538143963,
+        "tx_dbm": 7.195753035948488
       },
       "open": {
-        "lo_dbm": -16.479070050244733,
+        "lo_dbm": -16.12278805609912,
         "tx_dbm": -270.0,
-        "lo_dbm_min": -19.64975312786699,
-        "lo_dbm_max": -14.681246907920489,
+        "lo_dbm_min": -19.4564317209252,
+        "lo_dbm_max": -15.624806023094543,
         "tx_dbm_min": -270.0,
-        "tx_dbm_max": -146.10942368799363
+        "tx_dbm_max": -149.1765889675068
       },
       "vswr": {
         "vswr": 2.0,
-        "lo_dbm_min": -18.270210230436497,
-        "lo_dbm_max": -16.6713963614535,
-        "tx_dbm_min": 6.016437094680011,
-        "tx_dbm_max": 7.748670435268787
+        "lo_dbm_min": -17.978095711111077,
+        "lo_dbm_max": -16.719324715711483,
+        "tx_dbm_min": 6.629675600414488,
+        "tx_dbm_max": 6.739124803082225
       },
       "terms": {
         "pad_db": 6.3,
@@ -167,52 +168,53 @@
         "balun_il_db": 0.0
       },
       "pa_s22": {
-        "gamma_src": 0.3676857087588689,
+        "gamma_src": 0.3631756730058151,
+        "p_src_dbm": 7.361959960378349,
         "matched": {
-          "lo_dbm_min": -18.410880617772015,
-          "lo_dbm_max": -16.49859366059972,
-          "tx_dbm_min": 6.447340631308752,
-          "tx_dbm_max": 8.359627588481047
+          "lo_dbm_min": -17.30492579861078,
+          "lo_dbm_max": -17.183438985750044,
+          "tx_dbm_min": 7.216106775481674,
+          "tx_dbm_max": 7.337593588342407
         },
         "vswr": {
-          "lo_dbm_min": -19.899410601425057,
-          "lo_dbm_max": -15.706866744403545,
-          "tx_dbm_min": 4.36572697987225,
-          "tx_dbm_max": 8.380576243913167
+          "lo_dbm_min": -18.893246143505927,
+          "lo_dbm_max": -15.562640915886906,
+          "tx_dbm_min": 5.691408136767646,
+          "tx_dbm_max": 7.899484607778029
         },
         "open": {
-          "lo_dbm_min": -22.34024080780181,
-          "lo_dbm_max": -10.827417419338303,
+          "lo_dbm_min": -22.04451486434892,
+          "lo_dbm_max": -11.768174109474419,
           "tx_dbm_min": -270.0,
-          "tx_dbm_max": -142.252150890462
+          "tx_dbm_max": -145.2711632712718
         }
       },
-      "lo_dbm_lo_fixed_a1": -19.64975312786699,
-      "lo_dbm_hi_fixed_a1": -14.681246907920489,
-      "lo_dbm_lo": -22.34024080780181,
-      "lo_dbm_hi": -10.827417419338303
+      "lo_dbm_lo_fixed_a1": -19.4564317209252,
+      "lo_dbm_hi_fixed_a1": -15.624806023094543,
+      "lo_dbm_lo": -22.04451486434892,
+      "lo_dbm_hi": -11.768174109474419
     },
     "high": {
       "f_ghz": 5.8,
-      "p_pa_out_dbm": 33.41810553540197,
+      "p_pa_out_dbm": 32.94930407413667,
       "matched": {
-        "lo_dbm": 8.67403306383919,
-        "tx_dbm": 32.93225431291995
+        "lo_dbm": 8.942949339562727,
+        "tx_dbm": 32.86398191365518
       },
       "open": {
-        "lo_dbm": 9.70221564817038,
+        "lo_dbm": 10.145440821607568,
         "tx_dbm": -270.0,
-        "lo_dbm_min": 6.531532570548122,
-        "lo_dbm_max": 11.500038790494624,
+        "lo_dbm_min": 6.811797156781492,
+        "lo_dbm_max": 10.643422854612147,
         "tx_dbm_min": -270.0,
-        "tx_dbm_max": -120.52813798957851
+        "tx_dbm_max": -123.5083600898001
       },
       "vswr": {
         "vswr": 2.0,
-        "lo_dbm_min": 7.911075467978616,
-        "lo_dbm_max": 9.509889336961614,
-        "tx_dbm_min": 31.597722793095127,
-        "tx_dbm_max": 33.3299561336839
+        "lo_dbm_min": 8.290133166595613,
+        "lo_dbm_max": 9.548904161995207,
+        "tx_dbm_min": 32.29790447812118,
+        "tx_dbm_max": 32.407353680788916
       },
       "terms": {
         "pad_db": 5.7,
@@ -220,30 +222,31 @@
         "balun_il_db": 0.0
       },
       "pa_s22": {
-        "gamma_src": 0.3676857087588689,
+        "gamma_src": 0.3631756730058151,
+        "p_src_dbm": 33.0420766052039,
         "matched": {
-          "lo_dbm_min": 7.770405080643098,
-          "lo_dbm_max": 9.682692037815393,
-          "tx_dbm_min": 32.02862632972386,
-          "tx_dbm_max": 33.94091328689616
+          "lo_dbm_min": 8.975190846214776,
+          "lo_dbm_max": 9.09667765907551,
+          "tx_dbm_min": 32.89622342030723,
+          "tx_dbm_max": 33.01771023316796
         },
         "vswr": {
-          "lo_dbm_min": 6.281875096990055,
-          "lo_dbm_max": 10.474418954011568,
-          "tx_dbm_min": 29.94701267828736,
-          "tx_dbm_max": 33.961861942328284
+          "lo_dbm_min": 7.386870501319628,
+          "lo_dbm_max": 10.717475728938645,
+          "tx_dbm_min": 31.3715247815932,
+          "tx_dbm_max": 33.57960125260358
         },
         "open": {
-          "lo_dbm_min": 3.841044890613305,
-          "lo_dbm_max": 15.35386827907681,
+          "lo_dbm_min": 4.235601780476634,
+          "lo_dbm_max": 14.511942535351135,
           "tx_dbm_min": -270.0,
-          "tx_dbm_max": -116.67086519204689
+          "tx_dbm_max": -119.59104662644626
         }
       },
-      "lo_dbm_lo_fixed_a1": 6.531532570548122,
-      "lo_dbm_hi_fixed_a1": 11.500038790494624,
-      "lo_dbm_lo": 3.841044890613305,
-      "lo_dbm_hi": 15.35386827907681
+      "lo_dbm_lo_fixed_a1": 6.811797156781492,
+      "lo_dbm_hi_fixed_a1": 10.643422854612147,
+      "lo_dbm_lo": 4.235601780476634,
+      "lo_dbm_hi": 14.511942535351135
     },
     "mesh": "finest",
     "lo_range_dbm": [
@@ -261,7 +264,7 @@
       "id": "vco_level",
       "typ": 1.79420872,
       "worst": -4.01988534,
-      "corner": "lowest case: 5.7 GHz, hot corner: still air, maximum dissipation, 70 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port) 170, 10, 290, 72, 0 deg; highest 3.14 dBm (maximum output unpublished, typical used, R17)",
+      "corner": "lowest case: 5.7 GHz, hot corner: still air, maximum dissipation, 70 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port, PA output S22 phase) 170, 10, 290, 72, 0, 0 deg; highest 3.14 dBm (maximum output unpublished, typical used, R17)",
       "unit": "dBm",
       "limit": null,
       "limit_type": "",
@@ -299,7 +302,7 @@
       "id": "pll_rfin_min",
       "typ": -3.94182245,
       "worst": -9.69108604,
-      "corner": "5.6 GHz, hot corner: still air, maximum dissipation, 70 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port) 90, 150, 40, 144, 0 deg",
+      "corner": "5.6 GHz, hot corner: still air, maximum dissipation, 70 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port, PA output S22 phase) 90, 150, 40, 144, 0, 0 deg",
       "unit": "dBm",
       "limit": -10.0,
       "limit_type": "min",
@@ -318,7 +321,7 @@
       "id": "pll_rfin_max",
       "typ": -3.94182245,
       "worst": 0.831505511,
-      "corner": "5.7 GHz, cold corner: vented, 0 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port) 350, 0, 290, 72, 0 deg",
+      "corner": "5.7 GHz, cold corner: vented, 0 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port, PA output S22 phase) 350, 0, 290, 72, 0, 0 deg",
       "unit": "dBm",
       "limit": 0.0,
       "limit_type": "max",
@@ -335,9 +338,9 @@
     },
     "tx_power_pa_out": {
       "id": "tx_power_pa_out",
-      "typ": 21.0903131,
-      "worst": 7.49353189,
-      "corner": "5.8 GHz, hot corner: still air, maximum dissipation, 70 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port) 350, 350, 150, 250, 0 deg; the high side is held at the PA's typical P1dB, an estimate (PA output beyond P1dB unpublished (Psat), the high case is an estimate)",
+      "typ": 21.0381838,
+      "worst": 7.33180381,
+      "corner": "5.7 GHz, hot corner: still air, maximum dissipation, 70 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port, PA output S22 phase) 350, 350, 144, 250, 250, 70 deg; the high side is held at the PA's typical P1dB, an estimate (PA output beyond P1dB unpublished (Psat), the high case is an estimate)",
       "unit": "dBm",
       "limit": null,
       "limit_type": "",
@@ -354,19 +357,19 @@
     },
     "tx_power_sma": {
       "id": "tx_power_sma",
-      "typ": 20.8832802,
-      "worst": 7.29293249,
-      "corner": "5.8 GHz, hot corner: still air, maximum dissipation, 70 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port) 350, 350, 150, 250, 0 deg; worst over the 3 cached Z1 meshes",
+      "typ": 20.8391331,
+      "worst": 6.99312128,
+      "corner": "5.7 GHz, hot corner: still air, maximum dissipation, 70 C ambient, reflection phases (VCO, pad in, pad out, PLL pin, Z1 port, PA output S22 phase) 350, 350, 144, 250, 280, 60 deg; worst over the 3 cached Z1 meshes",
       "unit": "dBm",
       "limit": 24.4,
       "limit_type": "min",
       "limit_role": "limit",
       "limit_kind": "REQ-04 spec/targets.yaml tx_power_dbm 24.4 dBm",
-      "margin": -17.1070675,
+      "margin": -17.4068787,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R16",
-      "note": "Z1 from the finest EM mesh, not shown settled (no metric meets the 0.3 dB rule; coupling envelope -18.7 to -17.8 dB, directivity 8.7 to 12.4 dB); typical 20.88 to 20.92 dBm over the meshes, lowest case 7.29 to 7.33 dBm, highest case 32.80 to 32.82 dBm; the lowest and highest cases are the envelope. High case: PA output beyond P1dB unpublished (Psat), the high case is an estimate (R17)",
+      "note": "Z1 from the finest EM mesh, not shown settled (no metric meets the 0.3 dB rule; coupling envelope -18.6 to -16.8 dB, directivity 11.0 to 25.1 dB); typical 20.77 to 20.86 dBm over the meshes, lowest case 6.99 to 7.14 dBm, highest case 32.81 to 32.83 dBm; the lowest and highest cases are the envelope. High case: PA output beyond P1dB unpublished (Psat), the high case is an estimate (R17). PA S22: the typical value uses the file's S22 phase with the layout line (ASSUMED referenced at the PA pins: the qpa9501.s2p header shows an SOLT2 calibration with no de-embedding note and the sheet gives no reference plane); the lowest and highest cases search the S22 phase, since the file's plane is not stated",
       "out_of_range": "PA output beyond P1dB unpublished (Psat), the high case is an estimate; no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)",
       "reason": "",
       "method": "calculated"
@@ -468,9 +471,9 @@
     },
     "pa_detector": {
       "id": "pa_detector",
-      "typ": 0.619525488,
+      "typ": 0.617779157,
       "worst": 0.98,
-      "corner": "typical: PA at 21.1 dBm; worst: PA at 33.0 dBm, beyond the curve's end (28 dBm): the reading at 28 dBm, a floor, not extrapolated; 5855 MHz trace, 25 C",
+      "corner": "typical: PA at 21.0 dBm; worst: PA at 33.0 dBm, beyond the curve's end (28 dBm): the reading at 28 dBm, a floor, not extrapolated; 5855 MHz trace, 25 C",
       "unit": "V",
       "limit": 1.0,
       "limit_type": "max",
@@ -791,53 +794,53 @@
     },
     "lo_level_low": {
       "id": "lo_level_low",
-      "typ": -3.61324107,
-      "worst": -23.8039812,
-      "corner": "PA low case, pad +0.3 dB, lowest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's S22 (|S22| 0.37) re-reflecting at any phase; worst of the cached Z1 meshes (finest: -22.34 dBm; with a1 held fixed, no S22: -19.65)",
+      "typ": -3.3201995,
+      "worst": -22.2140982,
+      "corner": "PA low case, pad +0.3 dB, lowest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's source reflection (|Gs| 0.36) at any phase; worst of the cached Z1 meshes (finest: -22.04 dBm; with the incident wave held at the file-phase value: -19.46)",
       "unit": "dBm",
       "limit": -10.0,
       "limit_type": "min",
       "limit_role": "limit",
       "limit_kind": "adi-adl5802-datasheet p3 Table 1 LO Power -10 dBm min [table]",
-      "margin": -13.8039812,
+      "margin": -12.2140982,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R18",
-      "note": "Z1 from the finest EM mesh, not shown settled (coupling envelope -18.7 to -17.8 dB, directivity 8.7 to 12.4 dB); LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; pad U3 6 dB, +0.3 dB in the lowest case and -0.3 dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port at every phase, each with and without the PA's S22 re-reflection (|S22| 0.37 at 5.8 GHz, qpa9501.s2p, source phase unknown, searched); the S22 term is a two-port estimate that holds the PA's source wave fixed and ignores the PA's own nonlinearity under a changed load; typical LO -4.05 to -3.26 dBm over the meshes; lowest case -23.80 to -21.73, highest case 15.26 to 15.35 dBm; the worst case reads the envelope",
+      "note": "Z1 from the finest EM mesh, not shown settled (coupling envelope -18.6 to -16.8 dB, directivity 11.0 to 25.1 dB); LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; pad U3 6 dB, +0.3 dB in the lowest case and -0.3 dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port at every phase, over two source models: the incident wave with the file's S22 phase (qpa9501.s2p, ASSUMED referenced at the PA pins: its header shows an SOLT2 calibration with no de-embedding note) held fixed, and the PA's source wave with its reflection at Z1 port 1 (|Gs| 0.36) at ANY phase, since the file's reference plane is not stated, the loop counted once; the S22 term is a two-port estimate that ignores the PA's own nonlinearity under a changed load; typical LO -4.33 to -2.78 dBm over the meshes; lowest case -22.21 to -21.44, highest case 12.35 to 15.45 dBm; the worst case reads the envelope",
       "out_of_range": "no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24); PA low case from sheet minima",
       "reason": "",
       "method": "simulated"
     },
     "lo_level_high": {
       "id": "lo_level_high",
-      "typ": -3.61324107,
-      "worst": 15.3538683,
-      "corner": "PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's S22 (|S22| 0.37) re-reflecting at any phase; worst of the cached Z1 meshes (finest: 15.35 dBm; with a1 held fixed, no S22: 11.50, open at its worst phase 11.50)",
+      "typ": -3.3201995,
+      "worst": 15.45353,
+      "corner": "PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's source reflection (|Gs| 0.36) at any phase; worst of the cached Z1 meshes (finest: 14.51 dBm; with the incident wave held at the file-phase value: 10.64, open at its worst phase 10.64)",
       "unit": "dBm",
       "limit": 10.0,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "adi-adl5802-datasheet p3 Table 1 LO Power +10 dBm max [table]",
-      "margin": -5.35386828,
+      "margin": -5.45352999,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R18",
-      "note": "Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case 15.26 to 15.35 dBm over the meshes. Highest case 5.35 dB ABOVE the +10 dBm maximum (PA output beyond P1dB unpublished (Psat), the high case is an estimate, R17): outside the sheet's LO range",
+      "note": "Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case 12.35 to 15.45 dBm over the meshes. Highest case 5.45 dB ABOVE the +10 dBm maximum (PA output beyond P1dB unpublished (Psat), the high case is an estimate, R17): outside the sheet's LO range",
       "out_of_range": "PA output beyond P1dB unpublished (Psat), the high case is an estimate; no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)",
       "reason": "",
       "method": "simulated"
     },
     "leak_lna_in": {
       "id": "leak_lna_in",
-      "typ": -19.2517198,
-      "worst": -7.33136146,
+      "typ": -19.2958669,
+      "worst": -7.31916208,
       "corner": "highest TX power, highest stage gains, lowest compression point; isolation 40 dB (placeholder, spec/targets.yaml), TX power at the SMA U15",
       "unit": "dBm",
       "limit": -5.0,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "skyworks-sky65404-datasheet p3 Table 4 IP1dB min -5 dBm [table]",
-      "margin": 2.33136146,
+      "margin": 2.31916208,
       "status": "Marginal",
       "needs_depth": true,
       "finding": "R4",
@@ -848,15 +851,15 @@
     },
     "leak_gb_out": {
       "id": "leak_gb_out",
-      "typ": 3.76918018,
-      "worst": 19.7089385,
+      "typ": 3.72503307,
+      "worst": 19.7211379,
       "corner": "highest TX power, highest stage gains, lowest compression point; isolation 40 dB (placeholder, spec/targets.yaml), TX power at the SMA U15",
       "unit": "dBm",
       "limit": 8.5,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "ti-trf37a73-datasheet p6 Figure 4 OP1dB vs frequency, 85 C curve, band minimum over 5.6 to 5.9 GHz: 9.0 dBm at 5.8 GHz falling to 8.5 dBm at 5.9 GHz (page rendered at 200 dpi), +-0.3 dB [curve]",
-      "margin": -11.2089385,
+      "margin": -11.2211379,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R4",
@@ -867,15 +870,15 @@
     },
     "leak_mixer_in": {
       "id": "leak_mixer_in",
-      "typ": 3.20751037,
-      "worst": 19.1441261,
+      "typ": 3.16336326,
+      "worst": 19.1563255,
       "corner": "highest TX power, highest stage gains, lowest compression point; isolation 40 dB (placeholder, spec/targets.yaml), TX power at the SMA U15",
       "unit": "dBm",
       "limit": 13.0,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "adi-adl5802-datasheet p4 Table 1 Input 1 dB Compression Point 13 dBm, fRF = 5500 MHz column (typical only, no minimum) [table]",
-      "margin": -6.14412608,
+      "margin": -6.15632546,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R4",
@@ -886,15 +889,15 @@
     },
     "leak_lna_absmax": {
       "id": "leak_lna_absmax",
-      "typ": -19.2517198,
-      "worst": -7.33136146,
+      "typ": -19.2958669,
+      "worst": -7.31916208,
       "corner": "highest TX power; isolation 40 dB (placeholder, spec/targets.yaml), TX power at the SMA U15",
       "unit": "dBm",
       "limit": 1.0,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "skyworks-sky65404-datasheet p2 Table 2 Absolute Maximum Ratings: RF input power, LNA enabled, +1 dBm [table]",
-      "margin": 8.33136146,
+      "margin": 8.31916208,
       "status": "Meets",
       "needs_depth": true,
       "finding": "R4",
@@ -943,15 +946,15 @@
     },
     "isolation_required": {
       "id": "isolation_required",
-      "typ": 34.2691802,
-      "worst": 51.2089385,
+      "typ": 34.2250331,
+      "worst": 51.2211379,
       "corner": "highest TX power, highest gains, lowest compression points; the first stage to compress is gb_out; TX power at the SMA U15",
       "unit": "dB",
       "limit": 40.0,
       "limit_type": "max",
       "limit_role": "reference",
       "limit_kind": "spec/targets.yaml tx_rx_isolation_db 40 dB, status open (the user's antennas); the board reports the isolation it needs",
-      "margin": -11.2089385,
+      "margin": -11.2211379,
       "status": "Above reference floor",
       "needs_depth": true,
       "finding": "R15",
@@ -981,15 +984,15 @@
     },
     "im3_leak": {
       "id": "im3_leak",
-      "typ": -78.3653192,
-      "worst": -38.4096487,
+      "typ": -78.4977606,
+      "worst": -38.4293971,
       "corner": "2 P(leak) + P(target) - 2 IIP3 (mixer IIP3 at the VSET span minimum); highest TX power; target -49.8 dBm at the SMA; isolation 40 dB (placeholder, spec/targets.yaml), TX power at the SMA U15",
       "unit": "dBm",
       "limit": -108.979888,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "kTB over REQ-02 IF band 2 MHz plus the channel's typical NF (receive.py); the formula assumes no stage is compressed, which the worst case is (leak_gb_out)",
-      "margin": -70.5702392,
+      "margin": -70.5504908,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R4",
@@ -1000,15 +1003,15 @@
     },
     "im2_leak": {
       "id": "im2_leak",
-      "typ": -81.5764514,
-      "worst": -65.6398357,
+      "typ": -81.6647456,
+      "worst": -65.6717834,
       "corner": "P(leak) + P(target) - IIP2; highest TX power; isolation 40 dB (placeholder, spec/targets.yaml), TX power at the SMA U15",
       "unit": "dBm",
       "limit": -108.979888,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "kTB over REQ-02 IF band 2 MHz plus the channel's typical NF",
-      "margin": -43.3400522,
+      "margin": -43.3081045,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R4",
@@ -1192,7 +1195,7 @@
       "id": "harm2_sma",
       "typ": -31.4661178,
       "worst": -31.4661178,
-      "corner": "ceiling for the VCO-sourced part, -52.6 dBc under the typical PA-output fundamental; Z1 and U15 above the band are not on file (0 dB loss taken)",
+      "corner": "ceiling for the VCO-sourced part, -52.5 dBc under the typical PA-output fundamental; Z1 and U15 above the band are not on file (0 dB loss taken)",
       "unit": "dBm",
       "limit": -41.2493874,
       "limit_type": "max",

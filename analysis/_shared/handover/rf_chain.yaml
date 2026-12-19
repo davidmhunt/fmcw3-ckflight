@@ -3,7 +3,7 @@
 owner: rf_chain
 schema_version: 1
 producer: analysis/rf_chain/publish.py
-producer_hash: 9f6544213ef4fc853fff91997b385d2c40aa9b353f4056fec208b0fb8a6c30ad
+producer_hash: 65a33a19ef1bac9671d9d4381a9bba3d36d36d86bc0e9b657f46dcf931036545
 placeholder: true
 consumes:
 - layout
@@ -108,15 +108,15 @@ quantities:
   tx_power:
     value:
       at_sma:
-        typ_dbm: 20.883
-        high_dbm: 32.818
-        low_dbm: 7.293
+        typ_dbm: 20.767
+        high_dbm: 32.826
+        low_dbm: 6.993
         note: 'Z1 EM result, the finest mesh, not settled by the 0.3 dB rule: every value is the worst over the
-          cached meshes (typical: the lowest; finest-mesh typical 20.883 dBm)'
+          cached meshes (typical: the lowest; finest-mesh typical 20.839 dBm)'
       at_pa_output_plane:
-        typ_dbm: 21.09
+        typ_dbm: 21.038
         high_dbm: 33.0
-        low_dbm: 7.494
+        low_dbm: 7.332
         note: 'before the coupler Z1: an upper bound of the SMA power'
       req04_min_dbm: 24.4
       typ_case: typical vented, 5.8 GHz, nominal parts
@@ -132,7 +132,7 @@ quantities:
     value:
       second_11p6ghz:
         ceiling_dbm_at_pa_output_plane: -31.466
-        ceiling_dbc: -52.556
+        ceiling_dbc: -52.504
         scope: VCO-sourced part only; not the PA's own
       third_17p4ghz: 'missing: the PA''s gain at 17.4 GHz is not on file (its S-parameter file ends at 8.5 GHz);
         the pad is covered (YAT-3A+ p2 tabulates 15 to 18 GHz: 2.5 to 3.8 dB)'
@@ -160,11 +160,11 @@ quantities:
         worst: 3.0
       tx_power_plane: SMA U15
       level_at_lna_input_dbm:
-        typ: -19.252
-        high: -7.331
+        typ: -19.296
+        high: -7.319
       isolation_required_db:
-        typ: 34.269
-        high: 51.203
+        typ: 34.225
+        high: 51.215
     unit: dB, s, Hz, Hz/s, dBm
     case: as-built chirp (800 MHz in 100 us); delay 0.3 m typical, 3 m worst (assumed)
     validity_range: as-built chirp
@@ -175,8 +175,8 @@ quantities:
       source_impedance_ohm_differential: 240.0
       src: adi-adl5802-datasheet p3 Output Impedance, differential, f = 200 MHz, 240 ohm
       leakage_level_dbm:
-        typ: 0.208
-        high: 17.791
+        typ: 0.163
+        high: 17.803
       level_at_input_p1db_dbm: 10.0
       note: level = TX leakage at the mixer's IF output (isolation placeholder), and the output level at the mixer's
         input 1 dB point with the typical gain
