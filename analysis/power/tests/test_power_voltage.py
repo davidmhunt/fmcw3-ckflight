@@ -138,7 +138,10 @@ def test_independent_hand_calc_u30_vcco_3v3_hr_bank_floor():
 
 
 def test_handover_published_non_placeholder():
-    assert HO.validate_all(no_placeholders=True) == []
+    # Structure of every hand-over; placeholders only for power's own file. Other domains may publish placeholder
+    # rows until the end-of-breadth `--no-placeholders` pass (PLAN.md Step 4), e.g. clocks' planning chirp (brd-08).
+    assert HO.validate_all() == []
+    assert [e for e in HO.validate_all(no_placeholders=True) if "power.yaml" in e] == []
     doc = HO.load("power")
     assert doc["owner"] == "power"
     assert doc["placeholder"] is False  # Rule 5 Option A: no thermal.yaml dependency
