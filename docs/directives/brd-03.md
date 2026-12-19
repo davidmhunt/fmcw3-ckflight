@@ -18,12 +18,12 @@ Consumes: `power`, `thermal`, `supply_noise`. Requirements: REQ-06. Creates: not
 
 | Id | Evaluation | Screening method | Least method | Findings |
 |---|---|---|---|---|
-| SEQ-01 | Power-up ramps, overshoot and order of the FPGA and ADC rails | compact SPICE transient | simulation | P3, P23, N6 |
+| SEQ-01 | Power-up ramps, overshoot and order of the FPGA and ADC rails | compact SPICE transient | simulation | P3, P23, N6, SQ1, SQ2 |
 | SEQ-02 | Supervisor release margins, U50 and U51 | corner arithmetic | calculation | P26 |
-| SEQ-03 | 12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground | compact SPICE transient | simulation | P25, P27, P39 |
-| SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | level difference over time | calculation | P24, P29, P32, P37, P38, P40, P41, N5 |
-| SEQ-05 | USB plugged in with 12 V off | back-power path | calculation | P28 |
-| SEQ-06 | Short 12 V dip, and off-on into charged rails | compact SPICE transient | simulation | - |
+| SEQ-03 | 12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground | compact SPICE transient | simulation | P25, P27, P39, SQ3, SQ4 |
+| SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | level difference over time | calculation | P24, P29, P32, P37, P38, P40, P41, N5, SQ5 |
+| SEQ-05 | USB plugged in with 12 V off | back-power path | calculation | P28, SQ6 |
+| SEQ-06 | Short 12 V dip, and off-on into charged rails | compact SPICE transient | simulation | SQ7 |
 | SEQ-07 | Table of safe powered states, for `bringup` | from rows 1 to 6 | datasheet | - |
 <!-- evaluations:end -->
 

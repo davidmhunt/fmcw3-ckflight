@@ -518,7 +518,7 @@ evaluations:
     what: "Power-up ramps, overshoot and order of the FPGA and ADC rails"
     how: "compact SPICE transient"
     method: simulation
-    findings: [P3, P23, N6]
+    findings: [P3, P23, N6, SQ1, SQ2]
   - id: SEQ-02
     domain: sequencing
     directive: brd-03
@@ -532,28 +532,28 @@ evaluations:
     what: "12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground"
     how: "compact SPICE transient"
     method: simulation
-    findings: [P25, P27, P39]
+    findings: [P25, P27, P39, SQ3, SQ4]
   - id: SEQ-04
     domain: sequencing
     directive: brd-03
     what: "Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp"
     how: "level difference over time"
     method: calculation
-    findings: [P24, P29, P32, P37, P38, P40, P41, N5]
+    findings: [P24, P29, P32, P37, P38, P40, P41, N5, SQ5]
   - id: SEQ-05
     domain: sequencing
     directive: brd-03
     what: "USB plugged in with 12 V off"
     how: "back-power path"
     method: calculation
-    findings: [P28]
+    findings: [P28, SQ6]
   - id: SEQ-06
     domain: sequencing
     directive: brd-03
     what: "Short 12 V dip, and off-on into charged rails"
     how: "compact SPICE transient"
     method: simulation
-    findings: []
+    findings: [SQ7]
   - id: SEQ-07
     domain: sequencing
     directive: brd-03

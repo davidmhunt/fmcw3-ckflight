@@ -227,12 +227,12 @@ Power-up and power-down order, supervisor margins, cross-rail drive and the tabl
 
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
-| SEQ-01 | Power-up ramps, overshoot and order of the FPGA and ADC rails | compact SPICE transient | simulation | P3 (severity B), P23 (severity B), N6 (severity B) | flagged |
+| SEQ-01 | Power-up ramps, overshoot and order of the FPGA and ADC rails | compact SPICE transient | simulation | P3 (severity B), P23 (severity B), N6 (severity B), SQ1 (severity C), SQ2 (severity C) | flagged |
 | SEQ-02 | Supervisor release margins, U50 and U51 | corner arithmetic | calculation | P26 (severity B) | flagged |
-| SEQ-03 | 12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground | compact SPICE transient | simulation | P25 (severity C), P27 (severity B), P39 (severity B) | flagged |
-| SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | level difference over time | calculation | P24 (severity B), P29 (severity B), P32 (severity C), P37 (severity B), P38 (severity A), P40 (severity B), P41 (severity B), N5 (severity B) | flagged |
-| SEQ-05 | USB plugged in with 12 V off | back-power path | calculation | P28 (severity B) | flagged |
-| SEQ-06 | Short 12 V dip, and off-on into charged rails | compact SPICE transient | simulation | - | flagged |
+| SEQ-03 | 12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground | compact SPICE transient | simulation | P25 (severity C), P27 (severity B), P39 (severity B), SQ3 (severity B), SQ4 (severity C) | flagged |
+| SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | level difference over time | calculation | P24 (severity B), P29 (severity B), P32 (severity C), P37 (severity B), P38 (severity A), P40 (severity B), P41 (severity B), N5 (severity B), SQ5 (severity B) | flagged |
+| SEQ-05 | USB plugged in with 12 V off | back-power path | calculation | P28 (severity B), SQ6 (severity C) | flagged |
+| SEQ-06 | Short 12 V dip, and off-on into charged rails | compact SPICE transient | simulation | SQ7 (severity C) | flagged |
 | SEQ-07 | Table of safe powered states, for `bringup` | from rows 1 to 6 | datasheet | - | done |
 
 ## spurs (brd-10)
