@@ -49,12 +49,34 @@ def test_a_digital_only_state_drives_the_pll_and_adc_pins_beyond_their_sheets():
             assert i in ROWS, i
 
 
+def _band(rail):
+    c = POWER["rail_setpoints"]["value"][rail]["cases"]["rated_bound"]
+    return c["min_v"], c["max_v"]
+
+
 @pytest.mark.handcheck("SEQ-07")
-def test_the_full_state_is_safe_to_sit_in_and_none_is_safe_without_evidence():
+def test_the_full_state_is_not_safe_at_zero_margin_and_none_is_safe_without_evidence():
     full = STATES["D3ARP"]
-    assert full["verdict"] == "safe" and full["built"]                    # every rail on: the cross-rail checks are the design's operating point; each rail settled at its set point (seq01_final)
-    assert all(ROWS[j["row"]]["margin"] >= 0 for j in full["sit"]["rows"])
+    assert full["built"]
+    # every rail on: the clock and control pins of the converter are driven from 3V3D at 3.3 V against VDD ADC_3V0 3.0 V + 0.3 V (adi-ltc2293-2292-2291-datasheet p2): 0 % margin at the typical rails
+    assert _nom("3V3D") - _nom("ADC_3V0") == pytest.approx(0.3, abs=1e-9)
+    chk = {c["id"]: c for c in full["sit"]["checks"]}
+    d = chk["adc_dig"]
+    assert d["limit_v"] == 0.3
+    # the same rule as the rows: a margin under 10 % of the limit is Marginal, below zero a Gap; at the worst (rated-bound) rails the difference is above the limit
+    lo, hi = _band("ADC_3V0")[0], _band("3V3D")[1]
+    assert hi - lo > 0.3
+    assert d["typ"]["status"] in ("Marginal", "Gap") and d["worst"]["status"] == "Gap" and d["worst"]["diff_v"] == pytest.approx(hi - lo, abs=1e-6)
+    assert d["verdict"] == "not screened" and d["worst"]["verdict"] == "not screened"       # both rails on: never safe, and not called unsafe (the pin sits at its signal level in operation)
+    assert ROWS[d["row"]]["status"] == "Gap"                                               # the SEQ-04 row rates the same check a Gap
+    assert full["verdict"] == "not screened" and full["sit"]["verdict_typ"] != "unsafe"
+    # no state with both rails of a check on passes a check whose static worst difference is over its limit
+    for st in STATES.values():
+        for c in st["sit"]["checks"]:
+            if c["rcv"] and c["rcv"] in st["rails_on"] and c["drv"] in st["rails_on"] and c["limit_v"] is not None and c["diff_v"] > c["limit_v"] + 1e-9:
+                assert c["verdict"] != "safe", (st["id"], c["id"])
     assert {j["row"] for j in full["sit"]["rows"]} >= {"seq01_final_1v0", "seq01_final_3v3d", "seq01_final_5v"}
+    assert all(ROWS[j["row"]]["margin"] >= 0 for j in full["sit"]["rows"])
     assert full["enter"]["verdict"] == "unsafe"                           # the slowest 1V8 ramp is above 50 ms (P3), 3V3D faster than 0.2 ms (P23), U51 release margin negative (P26)
     assert ROWS["seq01_ramp_max_1v8"]["margin"] < 0 and ROWS["seq02_u51_release"]["margin"] < 0
     # no state is judged on an empty evidence list except the unpowered one: every powered state has every check of SEQ-04 (one `seq04_*_up` row each) applied, USB only has the SEQ-05 rows
@@ -65,6 +87,17 @@ def test_the_full_state_is_safe_to_sit_in_and_none_is_safe_without_evidence():
         assert k == "off" or s["evidence"], k
     assert STATES["usb"]["verdict"] == "not screened"                      # SEQ-05: the 3V3D level rests on an assumed clamp and an unrated pin
     assert STATES["off"]["leave"]["verdict"] == "not screened"             # SQ4: 12V and 10V stay up behind an adapter
+
+
+@pytest.mark.handcheck("SEQ-07")
+def test_seq07_has_a_row_with_a_limit_and_a_source():
+    r = ROWS["seq07_built_unsafe"]
+    assert r["limit"] == 0.0 and r["limit_type"] == "max" and "REQ-06" in r["limit_kind"] and "Step 8" in r["limit_kind"]
+    built = [s for s in STATES.values() if s["built"]]
+    assert len(built) == 3
+    assert r["typ"] == sum(1 for s in built if s["sit"]["verdict_typ"] == "unsafe") == SURVEY["detail"]["states"]["n_built_unsafe_typ"]
+    assert r["worst"] == sum(1 for s in built if s["sit"]["verdict_worst"] == "unsafe") == SURVEY["detail"]["states"]["n_built_unsafe_worst"]
+    assert r["status"] in ("Meets", "Gap")
 
 
 def test_row_judgement_rules():
@@ -83,7 +116,11 @@ def test_row_judgement_rules():
 def test_static_checks_follow_the_rails():
     from analysis.sequencing.models import states as ST
     full = {c["id"]: c for c in ST.static_checks(ST.supply_chain(set(ST.GROUPS["D"]) | set(ST.GROUPS["A"]) | set(ST.GROUPS["R"]) | set(ST.GROUPS["P"])))}
-    assert all(c["verdict"] == "safe" for c in full.values())
+    assert not any(c["verdict"] == "unsafe" for c in full.values())             # every rail on: nothing is judged unsafe from the static levels
+    assert full["adc_dig"]["verdict"] != "safe" and full["adc_analog"]["verdict"] != "safe"       # at the limit at the typical rails (0 % margin), over it at the worst rails: not shown safe
+    assert full["pa_en"]["verdict"] == "safe" and full["mix_enbl_abs"]["verdict"] == "safe"       # 3V3D under 5V; 3.3 V against 5.5 V
     only_3v3d = {c["id"]: c for c in ST.static_checks(ST.supply_chain({"1V0", "1V8", "3V3D"}))}
-    assert only_3v3d["adf_in"]["verdict"] == "unsafe" and only_3v3d["adf_in"]["diff_v"] == pytest.approx(_nom("3V3D"))
+    assert only_3v3d["adf_in"]["verdict"] == "unsafe" and only_3v3d["adf_in"]["diff_typ_v"] == pytest.approx(_nom("3V3D"))
     assert ST.supply_chain({"5V"}) == {"5V", "5V6", "12V"} and ST.supply_chain({"3V3D"}) == {"3V3D", "3V8", "12V"}
+    # judged like the rows: a margin of exactly 10 % is Meets, under it Marginal, below zero a Gap
+    assert ST.judge_static(0.26, 0.3)[0] == "Meets" and ST.judge_static(0.28, 0.3)[0] == "Marginal" and ST.judge_static(0.31, 0.3)[0] == "Gap"

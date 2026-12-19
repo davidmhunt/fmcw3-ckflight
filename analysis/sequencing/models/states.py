@@ -10,19 +10,18 @@ ten outputs separately: it switches the rails of one job together. The unit here
   A  the analogue side: 3V3A (PLL U1 AVDD, IF amplifier U45) and ADC_3V0 (LTC2292 U8 VDD)
   R  the RF side: 3V0 (VCO, splitters, LO amplifier: U9, U10, U11, U13, U16) and 10V (tune amplifier U7)
   P  the PA and mixer supplies: 5V6 and 5V (PA U14, mixer U29, PLL charge pump U1 VP)
-12 V is on whenever a group is on, 3V8 whenever D, A or R is on. 4 depths x 2 x 2 x 2 = 32 powered states, plus `off` (nothing connected) and `usb` (USB plugged, 12 V off): 34. That includes the states the bring-up
+12 V is on whenever a group is on, 3V8 whenever D, A or R is on. 4 depths x 2 x 2 x 2 = 32 combinations, less the one with every group off (that is `off`): 31 powered states, plus `off` (nothing connected) and `usb` (USB plugged, 12 V off): 33 (`build_states()`, tested). That includes the states the bring-up
 procedure would use: each group alone, digital-only, RF-only, PA-only, the sides together, 12 V with each held enable, USB-only. A state other than the three as-built ones (depth 1 to 3 with A, R and P on) needs a bench
 supply on the group's rails with the other regulators absent, or their outputs unfitted: `reach` says which.
 
 How a state is judged. Three kinds of evidence, each a row of SEQ-01 to SEQ-06 (`sim/survey.json`), never a number of this module:
-  sit    (the verdict of the state) the settled value of each rail as built (SEQ-01 `seq01_final_*`) and the cross-rail checks of SEQ-04 (`models/cross_rail.py` `CHECKS`, with their sheet limits) applied to the STATIC state: a driven pin sits at its driver's rail (A-HIGH: the FPGA's unconfigured pins are pulled up
-         to 3V3D, P30), an off rail is 0 V, an on rail is its power.yaml typical set point. The rows `seq04_<id>_up` are the check's row (transient maxima of the same pair; the state is the longest-lived case of
-         the same level difference). A difference above a rated limit with no clamp-current rating on file is UNSAFE; above a limit with a rated clamp current, or with no limit on file, or against a recommendation
-         only, NOT SCREENED; when both rails are on the difference is the operating point of the design (safe).
-  enter  the rows of the regulators in the state, as built (power-up ramps, overshoot, order, supervisor release: SEQ-01, SEQ-02). Only the three as-built states have them: a bench-supplied state has no regulator start.
-  leave / dip / usb  the removal rows of the regulators in the state (SEQ-03), the restart rows (SEQ-06), and, for states with 3V3D off, the USB rows (SEQ-05, when USB is plugged).
+  sit    (the verdict of the state) the settled value of each rail as built (SEQ-01 `seq01_final_*`) and the cross-rail checks of SEQ-04 (`models/cross_rail.py` `CHECKS`, with their sheet limits) applied to the STATIC state at two sets of rails, each judged by the
+         same rule as the rows (`judge_static`: the margin to the limit, a margin under 10 % is Marginal, below zero a Gap): `typ` the power.yaml typical set points, `worst` the rated-bound corner (the driver at its highest, the receiver at its lowest rail). A driven pin sits at its driver's rail
+         (A-HIGH: the FPGA's unconfigured pins are pulled up to 3V3D, P30), an off rail is 0 V. The rows `seq04_<id>_up` are the check's row (transient maxima of the same pair; the state is the longest-lived case of the same level difference). The verdict of a check is the worse of its two:
+         within the limit by 10 % or more is safe; Marginal (a state at the limit, 0 % margin included) is NOT SCREENED (not shown safe); beyond the limit with the receiver's rail off: UNSAFE when the pin has no clamp-current rating on file, NOT SCREENED when it has a rating or no limit on file
+         or the limit is a recommendation only; beyond the limit with BOTH rails on: NOT SCREENED (under A-HIGH a driven pin at its rail is the pessimistic reading of a pin that sits at its signal level in operation; the SEQ-04 row rates it Gap, so the state is never called safe).
 A row is judged by `judge_row`: a limit exceeded with no flag is unsafe; a row with a flag (its model is outside its validity, the pin has no rating, the path is assumed, or it was not evaluated) is not screened; a margin under
-10 % is safe but marked marginal; a row with no limit is information and does not judge. The verdict of a state is its `sit` verdict; enter, leave, dip and usb are separate columns (a state can be safe to sit in and not screened to enter). No state is safe by default: a state with no
+10 % (Marginal) is not screened (a state at the limit is not shown safe); a row with no limit is information and does not judge. The verdict of a state is its `sit` verdict; enter, leave, dip and usb are separate columns (a state can be safe to sit in and not screened to enter). No state is safe by default: a state with no
 evidence row is `not screened`.
 """
 from __future__ import annotations
@@ -54,7 +53,9 @@ def judge_row(r: dict) -> tuple[str, str]:
         if r["limit_role"] == "reference":
             return "not screened", "outside a recommendation (no failure stated by the sheet)"
         return "unsafe", f"limit exceeded by {-r['margin']:.4g} {r['unit']}"
-    return "safe", "marginal (under 10 %)" if r["status"] == "Marginal" else "within the limit"
+    if r["status"] == "Marginal":
+        return "not screened", "marginal (margin under 10 % of the limit): not shown safe"
+    return "safe", "within the limit"
 
 
 def worst(vs) -> str:
@@ -62,8 +63,11 @@ def worst(vs) -> str:
     return max(vs, key=lambda v: RANK[v]) if vs else "not screened"
 
 
-def v_of(rail: str, on: set) -> float:
-    return IN.rail_v(rail)["nom"] if rail in on else 0.0
+def v_of(rail: str, on: set, case: str = "typ") -> float:
+    """Voltage of a rail in a state: 0 when off; on: `typ` the power.yaml nominal, `hi` / `lo` the highest / lowest value of its rated-bound band."""
+    if rail not in on:
+        return 0.0
+    return IN.rail_v(rail)["nom"] if case == "typ" else IN.rail_v(rail, "rated_bound")["max" if case == "hi" else "min"]
 
 
 def supply_chain(on: set) -> set:
@@ -77,33 +81,56 @@ def supply_chain(on: set) -> set:
     return out
 
 
+def judge_static(diff: float, limit: float) -> tuple[str, float, float | None]:
+    """(status, margin, margin as a share of the limit) of a static level difference, by the rule of `views._judge`: a margin below zero is a Gap, under 10 % of the limit Marginal, else Meets."""
+    margin = limit - diff
+    rel = None if not limit else 100.0 * margin / abs(limit)
+    if margin < 0:
+        return "Gap", margin, rel
+    return ("Marginal" if rel is not None and rel < 10.0 else "Meets"), margin, rel
+
+
+def _check_one(c: dict, diff: float, both_on: bool, rcv_off: bool) -> dict:
+    """Verdict of one check at one set of rails (see the module docstring)."""
+    if diff <= 1e-9:
+        return {"diff_v": diff, "status": "Meets", "margin_v": None, "verdict": "safe", "why": "no level difference (the driver's rail is off or not above the receiver's)"}
+    if c["kind"] == "unrated":
+        return {"diff_v": diff, "status": "No limit", "margin_v": None, "verdict": "not screened", "why": "a level difference with no rating on file: " + c["no_clamp"]}
+    status, margin, rel = judge_static(diff, c["limit"])
+    d = {"diff_v": diff, "status": status, "margin_v": margin, "margin_pct": rel}
+    if status == "Meets":
+        d.update(verdict="safe", why=f"{diff:.3g} V against {c['limit']:g} V allowed" + (f" ({rel:.0f} % margin)" if rel is not None else ""))
+    elif status == "Marginal":
+        d.update(verdict="not screened", why=f"{diff:.3g} V against {c['limit']:g} V allowed: margin {margin * 1e3:.0f} mV ({rel:.1f} % of the limit), Marginal by the rule of the rows; a state at the limit is not shown safe")
+    elif both_on:
+        d.update(verdict="not screened", why=f"both rails on: {diff:.3g} V over against {c['limit']:g} V allowed under A-HIGH, which the row seq04_{c['id']}_up rates a Gap; the pin sits at its signal level in operation, so the state is not called unsafe, and it is not shown safe")
+    elif c["kind"] == "abs":
+        d.update(verdict="unsafe", why=f"{diff:.3g} V against the pin's own {c['limit']:g} V")
+    elif "no absolute maximum" in (c.get("no_clamp") or ""):
+        d.update(verdict="not screened", why=f"{diff:.3g} V over against a recommended control level only: " + c["no_clamp"])
+    elif c.get("clamp_ma") is not None:
+        d.update(verdict="not screened", why=f"{diff:.3g} V over against {c['limit']:g} V; the pin has a clamp-current rating of {c['clamp_ma']:g} mA, but the series resistance that would bound the current is not in the netlist")
+    else:
+        d.update(verdict="unsafe", why=f"{diff:.3g} V over the receiving rail against {c['limit']:g} V allowed (the sheet's limit), no clamp-current rating on file: " + c["no_clamp"])
+    return d
+
+
 def static_checks(on: set) -> list[dict]:
-    """The SEQ-04 checks applied to a static state: level difference of a driven pin against its limit."""
+    """The SEQ-04 checks applied to a static state at the typical and at the worst rails: level difference of a driven pin against its limit, judged like the rows (`judge_static`)."""
     out = []
     for c in CR.CHECKS:
-        vd = v_of(c["drv"], on)
-        vr = v_of(c["rcv"], on) if c["rcv"] else 0.0
-        diff = vd - vr if c["kind"] != "abs" else vd
         row = f"seq04_{c['id']}_up"
-        d = {"id": c["id"], "row": row, "drv": c["drv"], "rcv": c["rcv"], "diff_v": diff, "limit_v": c["limit"], "kind": c["kind"], "src": c["src"], "what": c["what"]}
-        if diff <= 1e-9:
-            d.update(verdict="safe", why="no level difference (the driver's rail is off or not above the receiver's)")
-        elif c["kind"] != "abs" and c["rcv"] in on and c["drv"] in on:
-            d.update(verdict="safe", why=("both rails on: the operating point of the design; " + (f"the worst-case level difference of the rails ({diff:.3g} V) is above the {c['limit']:g} V limit but the pin sits at its signal level, not at the rail, once running (if_adc, rf_chain, digital_io), so no sequencing state is at issue"
-                                                                                              if c["limit"] is not None and diff > c["limit"] else "the level difference is inside the limit or has none")))
-        elif c["kind"] == "unrated":
-            d.update(verdict="not screened", why="a level difference with no rating on file: " + c["no_clamp"])
-        elif c["kind"] == "abs":
-            d.update(verdict="safe" if diff <= c["limit"] else "unsafe", why=f"{diff:.3g} V against the pin's own {c['limit']:g} V")
-        elif diff <= c["limit"]:
-            d.update(verdict="safe", why=f"{diff:.3g} V over the receiving rail against {c['limit']:g} V allowed")
-        elif "no absolute maximum" in (c.get("no_clamp") or ""):
-            d.update(verdict="not screened", why=f"{diff:.3g} V over against a recommended control level only: " + c["no_clamp"])
-        elif c.get("clamp_ma") is not None:
-            d.update(verdict="not screened", why=f"{diff:.3g} V over against {c['limit']:g} V; the pin has a clamp-current rating of {c['clamp_ma']:g} mA, but the series resistance that would bound the current is not in the netlist")
-        else:
-            d.update(verdict="unsafe", why=f"{diff:.3g} V over the receiving rail against {c['limit']:g} V allowed (the sheet's limit), no clamp-current rating on file: " + c["no_clamp"])
-        out.append(d)
+        both_on = bool(c["rcv"]) and c["rcv"] in on and c["drv"] in on
+        res = {}
+        for case, (dc, rc) in (("typ", ("typ", "typ")), ("worst", ("hi", "lo"))):
+            vd = v_of(c["drv"], on, dc)
+            vr = v_of(c["rcv"], on, rc) if c["rcv"] else 0.0
+            diff = vd - vr if c["kind"] != "abs" else vd
+            res[case] = _check_one(c, diff, both_on, bool(c["rcv"]) and c["rcv"] not in on)
+        v = worst([res["typ"]["verdict"], res["worst"]["verdict"]])
+        w = res["typ"] if RANK[res["typ"]["verdict"]] >= RANK[res["worst"]["verdict"]] else res["worst"]
+        out.append({"id": c["id"], "row": row, "drv": c["drv"], "rcv": c["rcv"], "diff_v": res["worst"]["diff_v"], "diff_typ_v": res["typ"]["diff_v"], "limit_v": c["limit"], "kind": c["kind"], "src": c["src"], "what": c["what"],
+                    "typ": res["typ"], "worst": res["worst"], "verdict": v, "why": f"typical rails: {res['typ']['why']}; worst rails: {res['worst']['why']}" if res["typ"]["why"] != res["worst"]["why"] else w["why"]})
     return out
 
 
@@ -184,7 +211,24 @@ def build_states() -> list[dict]:
     return states
 
 
-def analyse(rows: dict) -> dict[str, Any]:
+def residue_text(removal: dict | None) -> str:
+    """What is left charged after a 12 V removal run, from the removal summary: the rails above 20 mV at the end of the run and why (own charge of a rail whose load stops at its lockout, or the 12 V node shared with 10V)."""
+    if not removal or not removal["final"]["held"]:
+        return "the removal rows (seq03_final, seq03_tail_12v) say what is left charged"
+    from analysis.sequencing.models import removal as RM
+    by: dict[str, list] = {}
+    for corner, rr in removal["final"]["held"].items():
+        for rail, v in rr.items():
+            by.setdefault(rail, []).append((corner, v, RM.hold_cause(corner, rail)))
+    parts = []
+    for rail, xs in by.items():
+        lo, hi = min(v for _, v, _ in xs), max(v for _, v, _ in xs)
+        why = "its own charge (its load stops at its lockout, style h, and nothing else discharges it)" if {c for _, _, c in xs} == {"own_charge"} else "shared with the 12 V node (adapter capacitance or held loads, SQ4)"
+        parts.append(f"{rail} {lo:.2f} to {hi:.2f} V in {len(xs)} corner(s): {why}")
+    return "after a removal some rails stay charged to the end of the run (2 s): " + "; ".join(parts)
+
+
+def analyse(rows: dict, removal: dict | None = None) -> dict[str, Any]:
     """The table: per state its static checks, the rows behind enter, leave, dip and usb, and the verdicts."""
     table = []
     for s in build_states():
@@ -196,7 +240,8 @@ def analyse(rows: dict) -> dict[str, Any]:
         chk = static_checks(on)
         ids = rows_for(on, s["built"])
         sj = [{"row": i, "verdict": judge_row(rows[i])[0], "why": judge_row(rows[i])[1]} for i in ids["sit"]]
-        st["sit"] = {"checks": chk, "rows": sj, "verdict": worst([c["verdict"] for c in chk] + [j["verdict"] for j in sj if j["verdict"] != "information"])}
+        st["sit"] = {"checks": chk, "rows": sj, "verdict": worst([c["verdict"] for c in chk] + [j["verdict"] for j in sj if j["verdict"] != "information"]),
+                     "verdict_typ": worst([c["typ"]["verdict"] for c in chk] + [j["verdict"] for j in sj if j["verdict"] != "information"]), "verdict_worst": worst([c["worst"]["verdict"] for c in chk] + [j["verdict"] for j in sj if j["verdict"] != "information"])}
         for k in ("enter", "leave", "dip"):
             js = []
             for i in ids[k]:
@@ -221,7 +266,7 @@ def analyse(rows: dict) -> dict[str, Any]:
             st["leave"] = {"rows": [{"row": "seq03_final", "verdict": lf[0], "why": lf[1]}, {"row": "seq03_tail_12v", "verdict": judge_row(rows["seq03_tail_12v"])[0], "why": judge_row(rows["seq03_tail_12v"])[1]}], "verdict": lf[0]}
             st["dip"] = {"rows": [], "verdict": "n/a"}
             st["verdict"] = "safe"
-            st["verdict_why"] = "no rail is powered and no pin has a level; the residue after a removal with an adapter attached (12V and 10V at about 3.7 V for minutes, SQ4) is judged in the `leave` column"
+            st["verdict_why"] = "no rail is powered and no pin has a level; " + residue_text(removal) + "; that residue is judged in the `leave` column"
         elif s["id"] == "usb":
             st["sit"] = {"checks": [], "verdict": st["usb_plugged"]["verdict"], "rows": js, "why": "12 V off, VBUS the only source: SEQ-05"}
             st["leave"] = {"rows": [], "verdict": "n/a"}
@@ -231,9 +276,11 @@ def analyse(rows: dict) -> dict[str, Any]:
         else:
             st["verdict"] = st["sit"]["verdict"]
             bad = [c["id"] for c in chk if c["verdict"] == st["verdict"] and st["verdict"] != "safe"] + [j["row"] for j in sj if j["verdict"] == st["verdict"] and st["verdict"] != "safe"]
-            st["verdict_why"] = ("every static cross-rail check safe" + ("; every settle row safe" if s["built"] else "")) if st["verdict"] == "safe" else f"{st['verdict']}: " + ", ".join(bad[:8]) + (" ..." if len(bad) > 8 else "")
+            st["verdict_why"] = ("every static cross-rail check safe at the typical and at the worst rails" + ("; every settle row safe" if s["built"] else "")) if st["verdict"] == "safe" else f"{st['verdict']} (typical rails {st['sit']['verdict_typ']}, worst rails {st['sit']['verdict_worst']}): " + ", ".join(bad[:8]) + (" ..." if len(bad) > 8 else "")
         st["evidence"] = sorted({r for k in ("enter", "leave", "dip") for r in (j["row"] for j in st[k]["rows"])} | {c["row"] for c in chk if c["diff_v"] > 1e-9} | {j["row"] for j in js} | {j["row"] for j in sj})
         table.append(st)
     cnt = {v: sum(1 for t in table if t["verdict"] == v) for v in RANK}
     return {"states": table, "summary": {"n": len(table), "n_powered": sum(1 for t in table if t["rails_on"]), **{k.replace(" ", "_"): v for k, v in cnt.items()}, "n_built": sum(1 for t in table if t["built"]), "n_outputs": len(REG_OF),
+                                        "n_built_unsafe": sum(1 for t in table if t["built"] and t["verdict"] == "unsafe"), "n_built_unsafe_typ": sum(1 for t in table if t["built"] and t["sit"]["verdict_typ"] == "unsafe"),
+                                        "n_built_unsafe_worst": sum(1 for t in table if t["built"] and t["sit"]["verdict_worst"] == "unsafe"), "built_ids": [t["id"] for t in table if t["built"]],
                                         "n_chain_consistent": count_consistent()[0], "n_chain_consistent_12v": count_consistent()[1], "n_raw": 2 ** len(REG_OF), "groups": {g: list(r) for g, r in GROUPS.items()}}}

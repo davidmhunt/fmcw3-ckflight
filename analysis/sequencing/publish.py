@@ -40,8 +40,9 @@ VALID = {
                              "USB VBUS 4.75 to 5.25 V from the USB 2.0 specification section 7.2.1 (a standard value, not a board measurement), the FT2232H clamp to VCCIO assumed (the sheet shows none)",
     "dip_and_restart": VALID_COMMON + "; dip length (switch open time) 10 us to 1 s in 57 runs of five families and two double dips, 12 V returning as a step through 0.1 ohm (A-RETURN: no cable inductance, hot-plug ringing is brd-01's); the FPGA power-on reset has no threshold voltage on file, "
                                       "the data-retention levels stand in (A-POR)",
-    "safe_powered_states": "the 33 states of models/states.py: 10 regulator outputs in four group depths of the digital side and on or off for the analogue, RF and PA/mixer groups, plus nothing connected and USB only; a state is judged from the rows of SEQ-01 to SEQ-06 "
-                           "(static cross-rail levels, settled rails, the entry, leave, dip and USB rows); no state is safe by default, a state with no evidence row is not screened; only three states are reached by 12 V alone, the others by bench supply on the group's rails",
+    "safe_powered_states": "the {n} states of models/states.py: 10 regulator outputs in four group depths of the digital side and on or off for the analogue, RF and PA/mixer groups, plus nothing connected and USB only; a state is judged from the rows of SEQ-01 to SEQ-06 "
+                           "(static cross-rail levels at the typical and at the worst (rated-bound) rails by the rule of the rows, settled rails, the entry, leave, dip and USB rows); a state at 0 % margin is not safe, a state with no evidence row is not screened; only three states are reached by 12 V alone, "
+                           "the others by bench supply on the group's rails; the cross-rail rows it depends on carry the supervisor ripple bound (supply_noise publishes none for U50 and U51), so it is tagged placeholder like supervisor_margins (Rule 3)",
 }
 
 
@@ -75,14 +76,18 @@ def states(data: dict) -> dict:
             c = s.get(col) or {}
             cols[col] = {"verdict": c.get("verdict"), "rows": [{"row": x["row"], "verdict": x["verdict"], "why": x["why"]} for x in c.get("rows", [])]}
             if col == "sit":
-                cols[col]["checks"] = [{"id": x["id"], "row": x["row"], "driver_rail": x["drv"], "receiver_rail": x["rcv"], "level_difference_v": _r(x["diff_v"]), "limit_v": x["limit_v"], "verdict": x["verdict"], "why": x["why"]}
-                                       for x in c.get("checks", [])]
+                cols[col]["checks"] = [{"id": x["id"], "row": x["row"], "driver_rail": x["drv"], "receiver_rail": x["rcv"], "level_difference_v": _r(x["diff_v"]), "level_difference_typ_v": _r(x.get("diff_typ_v", x["diff_v"])), "limit_v": x["limit_v"],
+                                        "verdict": x["verdict"], "verdict_typ": x.get("typ", {}).get("verdict", x["verdict"]), "verdict_worst": x.get("worst", {}).get("verdict", x["verdict"]), "why": x["why"]} for x in c.get("checks", [])]
                 cols[col]["why"] = c.get("why")
+                cols[col]["verdict_typ"] = c.get("verdict_typ", c.get("verdict"))
+                cols[col]["verdict_worst"] = c.get("verdict_worst", c.get("verdict"))
         out[s["id"]] = {"name": s["name"], "verdict": s["verdict"], "verdict_why": s["verdict_why"], "reached_by": s["reach"], "built_by_12v_alone": bool(s["built"]), "depth": s["depth"], "groups": s["groups"],
                         "rails_on": s["rails_on"], "rails_off": s["rails_off"], "evidence_rows": s["evidence"], "judged_from": cols}
     n = {v: sum(1 for x in out.values() if x["verdict"] == v) for v in ("safe", "unsafe", "not screened")}
+    n_typ = {v: sum(1 for x in out.values() if x["judged_from"]["sit"]["verdict_typ"] == v) for v in ("safe", "unsafe", "not screened")}
+    n_worst = {v: sum(1 for x in out.values() if x["judged_from"]["sit"]["verdict_worst"] == v) for v in ("safe", "unsafe", "not screened")}
     det = data["detail"]["states"]
-    return {"states": out, "counts": n, "groups": det["groups"], "n_states": len(out),
+    return {"states": out, "counts": n, "counts_typical_rails": n_typ, "counts_worst_rails": n_worst, "built_by_12v_alone_unsafe": det["n_built_unsafe"], "groups": det["groups"], "n_states": len(out),
             "note": "verdict is the state's settled condition (`sit`: every cross-rail check against the receiving pin's rating, every settled rail); `judged_from` also gives the entry (regulator start), leave (12 V removal), dip and USB verdicts, each from the rows named; "
                     "`built_by_12v_alone` states are the as-built ones, the others need a bench supply on the group's rails with the other regulators absent or unfitted; a state not in this table is not judged"}
 
@@ -109,11 +114,11 @@ def quantities(data: dict) -> dict:
         "dip_and_restart": {"value": _group(rows, "a short 12 V dip and off-on into charged rails: ramps and overshoot after the restart, the FPGA power-on reset, the final state against the state before the dip", ("seq06_",), skip=seq06_super), "unit": "ms, V, mV (per row)",
                             "case": "typical parts at 12.0 V; worst corner per row (dip length 10 us to 1 s, cable switch or adapter dropout)", "placeholder": False,
                             "depends_on": ["power.rail_setpoints", "power.input_capacitance", "power.output_capacitance"]},
-        "safe_powered_states": {"value": states(data), "unit": "verdict per state", "case": "static state as built or on a bench supply; entry, leave, dip and USB verdicts in judged_from", "placeholder": False,
-                                "depends_on": ["power.rail_setpoints", "power.rail_load_current", "thermal.fpga_junction"]},
+        "safe_powered_states": {"value": states(data), "unit": "verdict per state", "case": "static state as built or on a bench supply, at the typical and at the worst (rated-bound) rails; entry, leave, dip and USB verdicts in judged_from", "placeholder": True,
+                                "depends_on": ["power.rail_setpoints", "power.rail_load_current", "thermal.fpga_junction", "supply_noise.pin_ripple"]},
     }
     for k, v in q.items():
-        v["validity_range"] = VALID[k]
+        v["validity_range"] = VALID[k].format(n=q["safe_powered_states"]["value"]["n_states"]) if k == "safe_powered_states" else VALID[k]
     return q
 
 
