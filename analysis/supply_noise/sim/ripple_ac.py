@@ -97,7 +97,7 @@ def main(argv=None) -> int:
     except ImportError:
         pass
     if a.write_deck:
-        for name, j in (("ripple_ac.cir", next(j for j in jobs if j["name"] == "3V8/typ")), ("tune_line.cir", next((j for j in jobs if j["name"].startswith("tune/") and "typ" in j["name"]), None))):
+        for name, j in (("ripple_ac.cir", next(j for j in jobs if j["name"] == "3V8/typ")), ("tune_line.cir", next((j for j in jobs if j["name"] == "tune/chain/typ/typ"), None))):
             if j:
                 (HERE / name).write_text(j["deck"] + "\n")
                 print("wrote", name)

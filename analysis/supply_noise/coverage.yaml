@@ -692,3 +692,99 @@ rows:
     unit: "dBm"
     digits: 1
     finding: I8
+  - id: sns01_v_u7
+    answers: [SNS-01]
+    what: "Largest 12 V tone at U7's V+ pin (10 V rail), after U21's rejection: from the 12 V ladder of the three bucks' input pulses"
+    kind: part
+    also: {parts: [U7]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns01_v_u7.typ}
+      worst: {data: sim/survey.json#rows.sns01_v_u7.worst}
+      corner: {data: sim/survey.json#rows.sns01_v_u7.corner}
+    unit: "uV"
+    digits: 3
+    finding: P33
+  - id: sns02_v12_u21
+    answers: [SNS-02]
+    what: "Largest 12 V tone at U21's input (the three bucks' input ripple through the 12 V ladder)"
+    kind: part
+    also: {parts: [U21]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns02_v12_u21.typ}
+      worst: {data: sim/survey.json#rows.sns02_v12_u21.worst}
+      corner: {data: sim/survey.json#rows.sns02_v12_u21.corner}
+    unit: "mV"
+    digits: 3
+  - id: sns02_v12_l_sweep
+    answers: [SNS-02]
+    what: "Spread of the 12 V tone at U21's input over the pour inductance range of the layout (low, typical, high) and the two ways U21 can be fed"
+    kind: part
+    also: {parts: [U21]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns02_v12_l_sweep.typ}
+      worst: {data: sim/survey.json#rows.sns02_v12_l_sweep.worst}
+      corner: {data: sim/survey.json#rows.sns02_v12_l_sweep.corner}
+    unit: "dB"
+    digits: 2
+  - id: sns02_v_tune
+    answers: [SNS-02]
+    what: "Tone on the tune line at U7's output (the 12 V tone through U21's and U7's supply rejection and the stage's noise gain 1 + R6 / R5)"
+    kind: part
+    also: {parts: [U7]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns02_v_tune.typ}
+      worst: {data: sim/survey.json#rows.sns02_v_tune.worst}
+      corner: {data: sim/survey.json#rows.sns02_v_tune.corner}
+    unit: "uV"
+    digits: 3
+  - id: sns02_tx_sideband
+    answers: [SNS-02]
+    what: "VCO sideband on the TX carrier from the tone on the tune line (small-angle FM, J1 / J0 = beta / 2, beta from the PLL tune-line transfer), 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns02_tx_sideband.typ}
+      worst: {data: sim/survey.json#rows.sns02_tx_sideband.worst}
+      corner: {data: sim/survey.json#rows.sns02_tx_sideband.corner}
+    unit: "dBc"
+    digits: 1
+  - id: sns02_leak_spur
+    answers: [SNS-02]
+    what: "VCO spur from the 12 V tones on the leakage: the sideband after the delayed TX mixes with the LO (range correlation 2 sin(pi f tau) / 2), referred to the antenna port; 40 MHz PFD as built"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns02_leak_spur.typ}
+      worst: {data: sim/survey.json#rows.sns02_leak_spur.worst}
+      corner: {data: sim/survey.json#rows.sns02_leak_spur.corner}
+    limit: {data: sim/survey.json#rows.sns02_leak_spur.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P33
+  - id: sns02_leak_spur_20mhz
+    answers: [SNS-02]
+    what: "VCO spur from the 12 V tones on the leakage: the sideband after the delayed TX mixes with the LO (range correlation 2 sin(pi f tau) / 2), referred to the antenna port; 20 MHz PFD special case (not the board as built)"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.typ}
+      worst: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.worst}
+      corner: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.corner}
+    limit: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P33

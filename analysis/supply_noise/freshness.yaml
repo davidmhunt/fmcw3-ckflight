@@ -14,6 +14,7 @@ inputs:
   - ../_shared/board.py
   - sim/ripple_ac.py
   - sim/ripple_ac.cir
+  - sim/tune_line.cir
   - sim/ac
   - ../_shared/sim/cache.py
   - ../_shared/sim/spice/runner.py

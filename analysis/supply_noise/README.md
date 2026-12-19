@@ -13,6 +13,7 @@ a noise floor (`SNS-01` to `SNS-08`). Built in steps; this file lists what each 
 `inputs.py` reads the hand-overs; `models/pins.py` walks the netlist to the sensitive supply pins; `models/caps.py` is the capacitor model (DC-bias derating, ESR, ESL);
 `sim/digitise.py` reads the regulators' rejection curves from the datasheet PDFs into `sim/curves.json` and writes the shared library
 `analysis/_shared/sim/spice/regulators_ripple.lib` (never edit that by hand; a test regenerates it); `models/paths.py` writes the AC decks (one per source rail and corner; `sim/ripple_ac.cir` is the typical 3V8 one) and turns the tones at the pins and at the converter into rows (SNS-01, SNS-05);
+`models/tune.py` carries the 12 V tones (the three bucks' input pulses through the 12 V ladder, `sim/tune_line.cir`) through U21, U7 and the PLL tune-line transfer to the VCO sideband and the leakage spur (SNS-02);
 `sim/ripple_ac.py` runs a deck in ngspice and stores `sim/ac/<hash>.json` (the build only reads those; `--plan` lists the decks, `--run` runs those without a result); `views.py` turns model output into coverage rows; `survey.py`
 assembles `sim/survey.json`; `run.py` is the driver `tools/analyze.py` calls.
 

@@ -286,6 +286,17 @@ def converter_level(tone_v: float, f_tone: float, *, path: str, corner: str) -> 
             "dec_tone_db": d_tone, "dec_fold_db": d_out, "if_make_db": g_make, "if_ref_db": g_ref, "fe_db": fe, "p_ant_dbm": p_ant, "if_table_exceeded": beyond}
 
 
+def gain_shift_db(f_spur_hz: float, f_fold_hz: float, corner: str) -> float:
+    """What a spur at the IF frequency f_spur gains on the way to the samples, relative to a beat at the folded frequency: IF gain and decimator gain at the spur less the same at the fold
+    (typ: typical IF gain; worst: highest IF gain at the spur, lowest at the fold; both channels, the larger / smaller)."""
+    dec = IN.decimator()
+    ch = {c: IN.if_gain(c) for c in IN.CHANNELS}
+    hi_key, lo_key = ("typ_db", "typ_db") if corner == "typ" else ("highest_db", "lowest_db")
+    g_make = max(_interp_db(c["frequency_hz"], c[hi_key], f_spur_hz)[0] for c in ch.values())
+    g_ref = min(_interp_db(c["frequency_hz"], c[lo_key], f_fold_hz)[0] for c in ch.values())
+    return g_make - g_ref + _interp_db(dec["frequency_hz"], dec["gain_db"], f_spur_hz)[0] - _interp_db(dec["frequency_hz"], dec["gain_db"], f_fold_hz)[0]
+
+
 def bin_floor_dbm(f_fold_hz: float, corner: str = "typ", ch: str = "RX1") -> float:
     """The reference: the board floor at the antenna port (if_adc board_noise_figure, as built) in one beat bin of the as-built ramp, 10 log10(1/T) with T the ramp time."""
     nf = IN.board_nf(ch)

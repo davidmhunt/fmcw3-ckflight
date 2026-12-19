@@ -9,6 +9,7 @@ it; a flagged row carries a finding from `spec/findings.yaml`.
 """
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
@@ -95,6 +96,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _ripple(R, a["pins"], a["ripple"])
     if "converter" in a:
         _converter(R, a["converter"], a["ripple"])
+    if "tune" in a:
+        _tune(R, a["tune"], a["pins"])
     return R.rows, R.meta
 
 
@@ -178,6 +181,47 @@ def _converter(R: Rows, c: dict[str, Any], r: dict[str, Any]) -> None:
         R.add(rid, "SNS-05", f"Buck tone at the converter from the {what}", "dBm", t["p_ant_dbm"], w["p_ant_dbm"], corner, parts=[], also={"parts": [key.split(":")[0]]},
               limit=w["floor_dbm"], ltype="max", role="reference", kind="board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)", info="Information", finding="I8", method="simulated",
               digits=1, uses=["if_adc", "rf_chain", "power"], placeholder=ph, note=note)
+
+
+# ----------------------------------------------------------------------------------------------------------------------- SNS-02, step 4
+def _tune(R: Rows, t: dict[str, Any], pins: dict[str, Any]) -> None:
+    """SNS-02: the 12 V tones through U21 and U7 onto the tune line, as a VCO sideband on the TX and a spur on the leakage; U7's 10 V pin of SNS-01."""
+    from analysis.supply_noise import inputs as IN
+    ct, cw = t["cases"]["typ"], t["cases"]["worst"]
+    mt, mw, mf = ct["main"], cw["main"], cw["main_flat"]
+    pll = t["pll"]["main"]
+    up = f"{', '.join(f'{x:.2f}' for x in pll['unstable'])} GHz of the 40 MHz PFD case is linearly unstable (clocks) and is not evaluated"
+    g7 = next(g for g in pins["groups"] if g["key"] == "U7:5")
+    top10t, top10w = ct["top10"], cw["top10"]
+    R.add("sns01_v_u7", "SNS-01", "Largest 12 V tone at U7's V+ pin (10 V rail), after U21's rejection: from the 12 V ladder of the three bucks' input pulses", "uV", top10t["v10_v"] * 1e6, top10w["v10_v"] * 1e6,
+          f"worst: n={top10w['n']} at {top10w['f_hz'] / 1e6:.2f} MHz through the {top10w['topo']} feed with {top10w['variant']} pour inductance; U21's curve ends at 9.97 MHz and is read at its last value, "
+          f"{top10w['rej_u21_db']:.1f} dB here", parts=["U7"], nets=[], info="Information", method="simulated", digits=3, finding="P33", uses=["power", "layout"],
+          note="the 12 V tone is the three bucks' input-current harmonics, in phase (magnitudes added), through FB11, C64, C70, C71, each buck's input capacitor, the pour inductance and C89; supply behind the jack taken ideal (A-SRC)")
+    sw, swt = t["sweep"], t["sweep_typ_corner"]
+    lines = "; ".join(f"{k} {v['v'] * 1e3:.1f} mV" for k, v in sw.items())
+    R.add("sns02_v12_u21", "SNS-02", "Largest 12 V tone at U21's input (the three bucks' input ripple through the 12 V ladder)", "mV", ct["top12"]["v"] * 1e3, cw["top12"]["v"] * 1e3,
+          f"typ: n={ct['top12']['n']} at {ct['top12']['f_hz'] / 1e6:.2f} MHz, {ct['top12']['topo']} feed; worst: n={cw['top12']['n']} at {cw['top12']['f_hz'] / 1e6:.2f} MHz, {cw['top12']['topo']} feed, {cw['top12']['variant']} pour inductance",
+          parts=["U21"], nets=[], info="Information", method="simulated", digits=3, uses=["power", "layout"], note=f"worst-corner sweep of the 12 V pour inductance (layout.yaml v12_trace_inductance, low / typ / high): {lines}")
+    spread = max(v["v"] for v in sw.values()) / min(v["v"] for v in sw.values())
+    R.add("sns02_v12_l_sweep", "SNS-02", "Spread of the 12 V tone at U21's input over the pour inductance range of the layout (low, typical, high) and the two ways U21 can be fed", "dB", 0.0, 20 * math.log10(spread),
+          f"worst corner capacitors; the {max(sw, key=lambda k: sw[k]['v'])} feed is the larger", parts=[], also={"parts": ["U21"]}, info="Information", method="simulated", digits=2, uses=["layout"],
+          note=f"typ-corner tone by feed and variant (mV): " + ", ".join(f"{k} {v['v'] * 1e3:.2f}" for k, v in swt.items()))
+    vt, vw = mt["v_tune_v"], cw["main_max_v_tune"]["v_tune_v"]
+    R.add("sns02_v_tune", "SNS-02", "Tone on the tune line at U7's output (the 12 V tone through U21's and U7's supply rejection and the stage's noise gain 1 + R6 / R5)", "uV", ct["main_max_v_tune"]["v_tune_v"] * 1e6, vw * 1e6,
+          f"worst: n={cw['main_max_v_tune']['n']} at {cw['main_max_v_tune']['f_hz'] / 1e6:.2f} MHz; U7's curve ends at 961 kHz, so the worst corner falls 20 dB per decade past it ({cw['main_max_v_tune']['rej_u7_db']:.1f} dB here)",
+          parts=[], also={"parts": ["U7"]}, info="Information", method="simulated", digits=3, uses=["clocks", "power", "layout"], placeholder=True, note=f"noise gain {t['gain']:.2f}; PSRR of the TLV172 referred to the input (sheet Figure 6, +PSRR)")
+    R.add("sns02_tx_sideband", "SNS-02", "VCO sideband on the TX carrier from the tone on the tune line (small-angle FM, J1 / J0 = beta / 2, beta from the PLL tune-line transfer), 40 MHz PFD as built", "dBc", mt["sideband_tx_dbc"], mw["sideband_tx_dbc"],
+          f"typ: {mt['band_ghz']:.2f} GHz, n={mt['n']} at {mt['f_hz'] / 1e6:.2f} MHz; worst: {mw['band_ghz']:.2f} GHz, n={mw['n']} at {mw['f_hz'] / 1e6:.2f} MHz (TX spur {mw['tx_spur_dbm']:.1f} dBm at {IN.tx_power()['high_dbm']:.1f} dBm TX); {up}",
+          parts=[], also={"parts": ["U10"]}, info="Information", method="calculated", digits=1, uses=["clocks", "rf_chain"], placeholder=True, note=f"typical TX spur {mt['tx_spur_dbm']:.1f} dBm; the worst-corner row takes the bound slope past the end of each rejection curve")
+    for case, rid, label in (("main", "sns02_leak_spur", "40 MHz PFD as built"), ("special", "sns02_leak_spur_20mhz", "20 MHz PFD special case (not the board as built)")):
+        a, b = ct[case], cw[case]
+        flat = f"; with the flat extrapolation of the curves the worst corner is {mf['p_ant_dbm']:.1f} dBm ({mf['margin_db']:.1f} dB to the floor)" if case == "main" else ""
+        R.add(rid, "SNS-02", f"VCO spur from the 12 V tones on the leakage: the sideband after the delayed TX mixes with the LO (range correlation 2 sin(pi f tau) / 2), referred to the antenna port; {label}", "dBm",
+              a["p_ant_dbm"], b["p_ant_dbm"], f"typ: {a['band_ghz']:.2f} GHz, n={a['n']} at {a['f_hz'] / 1e6:.2f} MHz folds to {a['f_fold_hz'] / 1e3:.0f} kHz, margin {a['margin_db']:.1f} dB; "
+              f"worst: {b['band_ghz']:.2f} GHz, n={b['n']} at {b['f_hz'] / 1e6:.2f} MHz folds to {b['f_fold_hz'] / 1e3:.0f} kHz{flat}", parts=[], also={"parts": ["U10"]},
+              limit=b["floor_dbm"], ltype="max", role="reference", kind="board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)", finding="P33", method="calculated", digits=1,
+              uses=["clocks", "rf_chain", "if_adc", "power", "layout"], placeholder=True,
+              note=f"leakage {a['p_leak_dbm']:.1f} dBm (TX {IN.tx_power()['typ_dbm']:.1f} dBm less the {IN.leakage()['isolation_db']:.0f} dB isolation placeholder), delay {a['tau_s'] * 1e9:.2f} ns typical, {b['tau_s'] * 1e9:.2f} ns worst; {up}")
 
 
 # ----------------------------------------------------------------------------------------------------------------------- coverage.yaml

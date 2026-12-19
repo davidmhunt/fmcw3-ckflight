@@ -11,11 +11,12 @@
     "if_adc"
   ],
   "summary": {
-    "total_rows": 49,
-    "flagged_rows": 1,
+    "total_rows": 56,
+    "flagged_rows": 3,
     "by_status": {
+      "Above reference floor": 2,
       "Below reference floor": 3,
-      "Information": 46
+      "Information": 51
     }
   },
   "rows": {
@@ -1207,6 +1208,187 @@
         "if_adc",
         "rf_chain",
         "power"
+      ],
+      "placeholder": true
+    },
+    "sns01_v_u7": {
+      "id": "sns01_v_u7",
+      "typ": 345.616281,
+      "worst": 4541.2136,
+      "corner": "worst: n=8 at 10.00 MHz through the chain feed with high pour inductance; U21's curve ends at 9.97 MHz and is read at its last value, 7.0 dB here",
+      "unit": "uV",
+      "limit": null,
+      "limit_hi": null,
+      "limit_type": "",
+      "limit_role": "limit",
+      "limit_kind": "",
+      "margin": null,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": "P33",
+      "note": "the 12 V tone is the three bucks' input-current harmonics, in phase (magnitudes added), through FB11, C64, C70, C71, each buck's input capacitor, the pour inductance and C89; supply behind the jack taken ideal (A-SRC)",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "power",
+        "layout"
+      ],
+      "placeholder": false
+    },
+    "sns02_v12_u21": {
+      "id": "sns02_v12_u21",
+      "typ": 15.7307202,
+      "worst": 38.4805589,
+      "corner": "typ: n=1 at 1.10 MHz, direct feed; worst: n=1 at 0.95 MHz, direct feed, high pour inductance",
+      "unit": "mV",
+      "limit": null,
+      "limit_hi": null,
+      "limit_type": "",
+      "limit_role": "limit",
+      "limit_kind": "",
+      "margin": null,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": "",
+      "note": "worst-corner sweep of the 12 V pour inductance (layout.yaml v12_trace_inductance, low / typ / high): chain/low 32.8 mV; chain/typ 32.8 mV; chain/high 32.6 mV; direct/low 38.3 mV; direct/typ 38.3 mV; direct/high 38.5 mV",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "power",
+        "layout"
+      ],
+      "placeholder": false
+    },
+    "sns02_v12_l_sweep": {
+      "id": "sns02_v12_l_sweep",
+      "typ": 0.0,
+      "worst": 1.44271334,
+      "corner": "worst corner capacitors; the direct/high feed is the larger",
+      "unit": "dB",
+      "limit": null,
+      "limit_hi": null,
+      "limit_type": "",
+      "limit_role": "limit",
+      "limit_kind": "",
+      "margin": null,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": "",
+      "note": "typ-corner tone by feed and variant (mV): chain/low 10.56, chain/typ 10.50, chain/high 10.32, direct/low 15.68, direct/typ 15.73, direct/high 15.91",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "layout"
+      ],
+      "placeholder": false
+    },
+    "sns02_v_tune": {
+      "id": "sns02_v_tune",
+      "typ": 96.0780517,
+      "worst": 9082.4272,
+      "corner": "worst: n=8 at 10.00 MHz; U7's curve ends at 961 kHz, so the worst corner falls 20 dB per decade past it (0.0 dB here)",
+      "unit": "uV",
+      "limit": null,
+      "limit_hi": null,
+      "limit_type": "",
+      "limit_role": "limit",
+      "limit_kind": "",
+      "margin": null,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": "",
+      "note": "noise gain 2.00; PSRR of the TLV172 referred to the input (sheet Figure 6, +PSRR)",
+      "out_of_range": "",
+      "reason": "",
+      "method": "simulated",
+      "uses_handover": [
+        "clocks",
+        "power",
+        "layout"
+      ],
+      "placeholder": true
+    },
+    "sns02_tx_sideband": {
+      "id": "sns02_tx_sideband",
+      "typ": -45.9811072,
+      "worst": -25.4858747,
+      "corner": "typ: 5.75 GHz, n=1 at 1.10 MHz; worst: 5.60 GHz, n=8 at 9.24 MHz (TX spur 7.3 dBm at 32.8 dBm TX); 5.20 GHz of the 40 MHz PFD case is linearly unstable (clocks) and is not evaluated",
+      "unit": "dBc",
+      "limit": null,
+      "limit_hi": null,
+      "limit_type": "",
+      "limit_role": "limit",
+      "limit_kind": "",
+      "margin": null,
+      "status": "Information",
+      "needs_depth": false,
+      "finding": "",
+      "note": "typical TX spur -25.2 dBm; the worst-corner row takes the bound slope past the end of each rejection curve",
+      "out_of_range": "",
+      "reason": "",
+      "method": "calculated",
+      "uses_handover": [
+        "clocks",
+        "rf_chain"
+      ],
+      "placeholder": true
+    },
+    "sns02_leak_spur": {
+      "id": "sns02_leak_spur",
+      "typ": -109.061235,
+      "worst": -42.9938952,
+      "corner": "typ: 5.75 GHz, n=1 at 1.10 MHz folds to 908 kHz, margin -6.2 dB; worst: 5.60 GHz, n=8 at 9.24 MHz folds to 840 kHz; with the flat extrapolation of the curves the worst corner is -58.3 dBm (-56.8 dB to the floor)",
+      "unit": "dBm",
+      "limit": -115.349853,
+      "limit_hi": null,
+      "limit_type": "max",
+      "limit_role": "reference",
+      "limit_kind": "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)",
+      "margin": -72.355958,
+      "status": "Above reference floor",
+      "needs_depth": true,
+      "finding": "P33",
+      "note": "leakage -19.2 dBm (TX 20.8 dBm less the 40 dB isolation placeholder), delay 1.00 ns typical, 10.01 ns worst; 5.20 GHz of the 40 MHz PFD case is linearly unstable (clocks) and is not evaluated",
+      "out_of_range": "",
+      "reason": "",
+      "method": "calculated",
+      "uses_handover": [
+        "clocks",
+        "rf_chain",
+        "if_adc",
+        "power",
+        "layout"
+      ],
+      "placeholder": true
+    },
+    "sns02_leak_spur_20mhz": {
+      "id": "sns02_leak_spur_20mhz",
+      "typ": -91.3249972,
+      "worst": -34.0351883,
+      "corner": "typ: 5.20 GHz, n=1 at 1.10 MHz folds to 908 kHz, margin -23.9 dB; worst: 5.20 GHz, n=8 at 9.24 MHz folds to 840 kHz",
+      "unit": "dBm",
+      "limit": -115.349853,
+      "limit_hi": null,
+      "limit_type": "max",
+      "limit_role": "reference",
+      "limit_kind": "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)",
+      "margin": -81.314665,
+      "status": "Above reference floor",
+      "needs_depth": true,
+      "finding": "P33",
+      "note": "leakage -19.2 dBm (TX 20.8 dBm less the 40 dB isolation placeholder), delay 1.00 ns typical, 10.01 ns worst; 5.20 GHz of the 40 MHz PFD case is linearly unstable (clocks) and is not evaluated",
+      "out_of_range": "",
+      "reason": "",
+      "method": "calculated",
+      "uses_handover": [
+        "clocks",
+        "rf_chain",
+        "if_adc",
+        "power",
+        "layout"
       ],
       "placeholder": true
     }

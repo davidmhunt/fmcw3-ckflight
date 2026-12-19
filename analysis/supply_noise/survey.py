@@ -44,7 +44,20 @@ def analyses() -> dict[str, Any]:
         raise RuntimeError("; ".join(r["missing"]))
     out["ripple"] = r
     out["converter"] = paths.converter_analysis(r)
+    from analysis.supply_noise.models import tune
+    nl = NL.read()
+    r5, r6 = (_ohms(nl.comps[x]["value"]) for x in ("R5", "R6"))
+    t = tune.analyse(r5, r6)
+    if t["missing"]:
+        raise RuntimeError("; ".join(t["missing"]))
+    out["tune"] = t
     return out
+
+
+def _ohms(text: str) -> float:
+    import re
+    m = re.match(r"^\s*([0-9.]+)\s*([kKMR]?)", text)
+    return float(m.group(1)) * {"": 1.0, "R": 1.0, "k": 1e3, "K": 1e3, "M": 1e6}[m.group(2)]
 
 
 def regs_analysis() -> dict[str, Any]:
