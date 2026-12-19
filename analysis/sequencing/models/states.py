@@ -122,6 +122,10 @@ def static_checks(on: set) -> list[dict]:
         row = f"seq04_{c['id']}_up"
         both_on = bool(c["rcv"]) and c["rcv"] in on and c["drv"] in on
         res = {}
+        if c.get("only_rcv_off") and c["rcv"] in on:          # VTUNE with VCC down is the case of the check; with 3V0 up the pin is in normal operation (its own limit is the check tune_abs)
+            ok = {"diff_v": 0.0, "status": "Not applicable", "margin_v": None, "verdict": "safe", "why": f"{c['rcv']} is up: the check is VTUNE with {c['rcv']} down; with it up the pin is in normal operation (its own limit is the check {c['id'].split('_')[0]}_abs)"}
+            out.append({"id": c["id"], "row": row, "drv": c["drv"], "rcv": c["rcv"], "diff_v": 0.0, "diff_typ_v": 0.0, "limit_v": c["limit"], "kind": c["kind"], "src": c["src"], "what": c["what"], "typ": ok, "worst": ok, "verdict": "safe", "why": ok["why"]})
+            continue
         for case, (dc, rc) in (("typ", ("typ", "typ")), ("worst", ("hi", "lo"))):
             vd = v_of(c["drv"], on, dc)
             vr = v_of(c["rcv"], on, rc) if c["rcv"] else 0.0

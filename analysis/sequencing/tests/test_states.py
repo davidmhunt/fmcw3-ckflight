@@ -92,7 +92,8 @@ def test_the_full_state_is_not_safe_at_zero_margin_and_none_is_safe_without_evid
 @pytest.mark.handcheck("SEQ-07")
 def test_seq07_has_a_row_with_a_limit_and_a_source():
     r = ROWS["seq07_built_unsafe"]
-    assert r["limit"] == 0.0 and r["limit_type"] == "max" and "REQ-06" in r["limit_kind"] and "Step 8" in r["limit_kind"]
+    assert r["limit"] == 0.5 and r["limit_type"] == "max"          # a count of states that must be none: 0.5 keeps the margin a percentage (a zero limit would flag the row for a deep dive); one unsafe state is a Gap
+    assert "none is allowed" in r["limit_kind"] and "REQ-06" in r["limit_kind"] and "Step 8" in r["limit_kind"]
     built = [s for s in STATES.values() if s["built"]]
     assert len(built) == 3
     assert r["typ"] == sum(1 for s in built if s["sit"]["verdict_typ"] == "unsafe") == SURVEY["detail"]["states"]["n_built_unsafe_typ"]
@@ -122,5 +123,5 @@ def test_static_checks_follow_the_rails():
     only_3v3d = {c["id"]: c for c in ST.static_checks(ST.supply_chain({"1V0", "1V8", "3V3D"}))}
     assert only_3v3d["adf_in"]["verdict"] == "unsafe" and only_3v3d["adf_in"]["diff_typ_v"] == pytest.approx(_nom("3V3D"))
     assert ST.supply_chain({"5V"}) == {"5V", "5V6", "12V"} and ST.supply_chain({"3V3D"}) == {"3V3D", "3V8", "12V"}
-    # judged like the rows: a margin of exactly 10 % is Meets, under it Marginal, below zero a Gap
+    # judged like the rows: 0.26 against 0.3 V leaves 13 % (Meets), 0.28 leaves 6.7 % (under 10 %: Marginal), 0.31 is below zero (Gap)
     assert ST.judge_static(0.26, 0.3)[0] == "Meets" and ST.judge_static(0.28, 0.3)[0] == "Marginal" and ST.judge_static(0.31, 0.3)[0] == "Gap"
