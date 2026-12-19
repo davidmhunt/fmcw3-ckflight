@@ -1,0 +1,55 @@
+* if_adc IFA-05: track-phase settling, typ_2m (RX1): previous sample 0.3129 V differential from the pin's final value, track 12.5 ns of 25 ns, 15 ohm + 15 ohm switch, 4 pF
+* CLK low = track (the switch connects the pins to the sampling capacitors), CLK high = hold (the capacitors are charged to the previous sample); the residual is the differential
+* capacitor voltage when the switch opens, the pins' final value being zero differential. The gate and the CLK are 0 at t = 0, so the .op is a tracked, settled state (no uic).
+R51 nNetm_L15mPad1_ n_mixer_5VF 49.9
+R52 n_mixer_5VF nNetm_L14mPad1_ 49.9
+RL_L14 nNetm_L14mPad1_ nL14_m 0.6
+L14 nL14_m nNetm_C36mPad1_ 2.2e-06
+CP_L14 nL14_m nNetm_C36mPad1_ 4.60551e-12
+RL_L15 nNetm_L15mPad1_ nL15_m 0.6
+L15 nL15_m nNetm_C36mPad2_ 2.2e-06
+CP_L15 nL15_m nNetm_C36mPad2_ 4.60551e-12
+C36 nNetm_C36mPad1_ nNetm_C36mPad2_ 2.2e-09
+C37 nNetm_C37mPad1_ nNetm_C36mPad1_ 1e-08
+C38 nNetm_C38mPad1_ nNetm_C36mPad2_ 1e-08
+R31 nNetm_U45Cmm_ nNetm_C37mPad1_ 1000
+R38 nNetm_U45Dmm_ nNetm_C38mPad1_ 1000
+R39 nNetm_C39mPad1_ nNetm_U45Cmm_ 10000
+R40 nNetm_C40mPad1_ nNetm_U45Dmm_ 10000
+C39 nNetm_C39mPad1_ nNetm_U45Cmm_ 5e-12
+C40 nNetm_C40mPad1_ nNetm_U45Dmm_ 5e-12
+R98 nNetm_U8mAINBm_ nNetm_C39mPad1_ 49.9
+R100 nNetm_U8mAINBp_ nNetm_C40mPad1_ 49.9
+C166 0 nNetm_U8mAINBm_ 1e-10
+C167 nNetm_U8mAINBm_ nNetm_U8mAINBp_ 1e-10
+C168 nNetm_U8mAINBp_ 0 1e-10
+VSP nsp_RX1 0 0
+VSM nsm_RX1 0 0
+ROP nsp_RX1 nNetm_L15mPad1_ 120
+ROM nsm_RX1 nNetm_L14mPad1_ 120
+XU45D n_ADC_VCMA nNetm_U45Dmm_ nNetm_C40mPad1_ n_3V3A 0 LT6231
+XU45C n_ADC_VCMA nNetm_U45Cmm_ nNetm_C39mPad1_ n_3V3A 0 LT6231
+VCC n_3V3A 0 3.333
+V5VF n_mixer_5VF 0 5.0
+VVCM n_ADC_VCMA 0 1.5
+Vclk clk 0 PULSE(0 1 12.5n 0.1n 0.1n 12.3n 25n)
+Bclkb clkb 0 V=1-V(clk)
+.model SWT SW(Ron=15 Roff=1G Vt=0.5 Vh=0)
+.model SWP SW(Ron=1 Roff=1G Vt=0.5 Vh=0)
+RSp nNetm_U8mAINBp_ xp 15
+CPp xp 0 1e-12
+STp xp sp clkb 0 SWT
+CSp sp 0 4e-12
+SPp sp prep clk 0 SWP
+VPREp prep 0 1.65643
+RSm nNetm_U8mAINBm_ xm 15
+CPm xm 0 1e-12
+STm xm sm clkb 0 SWT
+CSm sm 0 4e-12
+SPm sm prem clk 0 SWP
+VPREm prem 0 1.34357
+.lib LTC2.lib
+.tran 0 1500n 0 0.05n
+.options plotwinsize=0 numdgt=7 reltol=1e-5 vntol=1e-9 abstol=1e-12
+.save V(sp) V(sm) V(nNetm_U8mAINBp_) V(nNetm_U8mAINBm_) V(clk)
+.end

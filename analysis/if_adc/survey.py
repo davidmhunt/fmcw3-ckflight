@@ -46,6 +46,10 @@ def analyses() -> dict[str, Any]:
     h = headroom.analyse()
     if not h["missing"]:                                   # LTspice runs are stored by sim/leakage_step.py; with none stored the rows are not built
         out["headroom"] = headroom.summary(h)
+    from analysis.if_adc.models import u45_adc
+    u = u45_adc.analyse()
+    if not u["missing"]:
+        out["u45_adc"] = {"loop": u45_adc.loop_summary(u), "settle": u45_adc.settle_summary(u), "cm": u["cm"]}
     return out
 
 

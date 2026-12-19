@@ -68,3 +68,5 @@ CPARASITIC_PF = c("ltc2292_cparasitic_pf", 1.0, SHEET, 16, "Figure 2 Equivalent 
 RON_OHM = c("ltc2292_ron_ohm", 15.0, SHEET, 16, "Figure 2 Equivalent Input Circuit: 15 ohm in series with each input (the sampling switch; Figure 2 gives no tolerance)", source_kind="curve")
 SRC_Z_REC_MAX_OHM = c("ltc2292_src_z_rec_max_ohm", 100.0, SHEET, 17, "Input Drive Impedance: for best performance a source impedance of 100 ohm or less for each input", source_kind="derived")
 AIN_LATCHUP_MA = c("ltc2292_ain_latchup_ma", 100.0, SHEET, 5, "Note 3: analog input pins taken below GND or above VDD are clamped by internal diodes; the part can handle input currents of greater than 100 mA below GND or above VDD without latchup (no rated continuous clamp current)")
+TL_MIN_NS = c("ltc2292_tl_min_ns", 11.8, SHEET, 5, "Timing Characteristics: tL CLK Low Time, LTC2292 column, duty cycle stabilizer off, min 11.8 ns (typ 12.5 ns); the input is sampled while CLK is low (p16)")
+TL_TYP_NS = c("ltc2292_tl_typ_ns", 12.5, SHEET, 5, "Timing Characteristics: tL CLK Low Time, LTC2292 column, duty cycle stabilizer off, typ 12.5 ns")

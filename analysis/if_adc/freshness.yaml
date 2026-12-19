@@ -17,6 +17,10 @@ inputs:
   - sim/ltspice
   - sim/leakage_step.cir
   - sim/leakage
+  - sim/u45_loop.cir
+  - sim/u45_loop
+  - sim/adc_settle.cir
+  - sim/adc_settle
   - ../_shared/handover/power.yaml
   - ../_shared/handover/thermal.yaml
   - ../_shared/handover/clocks.yaml

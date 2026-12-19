@@ -81,6 +81,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _noise(R, a["noise"])
     if "headroom" in a:
         _headroom(R, a["headroom"])
+    if "u45_adc" in a:
+        _u45_adc(R, a["u45_adc"])
     return R.rows, R.meta
 
 
@@ -273,6 +275,62 @@ def _headroom(R: Rows, h: dict[str, Any]) -> None:
 
 def li_iso(h: dict[str, Any]) -> float:
     return h["inputs"]["isolation_db"]
+
+
+def _u45_adc(R: Rows, u: dict[str, Any]) -> None:
+    """IFA-05: U45's loop into the converter's input, the common mode at the converter, and the settling of the track phase (LTspice, LT6231 for U45)."""
+    import math
+    from analysis.if_adc.models import u45_adc as U
+    from analysis._shared.parts import ltc2292 as ADC
+    from analysis._shared.parts import lt6232 as OPA
+    L, S, cm = u["loop"], u["settle"], u["cm"]
+    parts = ["U45", "U8", "R98", "R99", "R97", "R100", "C163", "C164", "C165", "C166", "C167", "C168"]
+    nets = [n for ch in ("RX1", "RX2") for n in U.N.CHANNELS[ch]["adc"]]
+    model = ("LTspice with the LT6231 subcircuit of LTC2.lib (U45 is the quad LT6232 of the same die; the model has no gain-bandwidth spread and no supply dependence of the poles, so the rail and "
+             "tolerance corners move the phase margin by degrees only). The converter's input is Figure 2 of its sheet (15 ohm and 1 pF per input, 4 pF behind the switch while CLK is low), the switch's "
+             "own resistance is on no sheet. ")
+    ood_sw = ("the sampling switch's own resistance is on no sheet: Figure 2 (ltc2292 p16) gives 15 ohm in series with each input as a typical with no minimum or maximum; the row sweeps the switch "
+              "0 to 100 ohm on top of it (an assumed range)")
+    R.add("ifa05_loop_pm", "IFA-05", "Phase margin of U45's feedback loop (each amplifier, differential drive) into R98/R100, the pin capacitors and the converter's input", "deg", L["typ_pm_deg"], L["worst_pm_deg"],
+          U.describe_loop(L["worst"]["spec"]),
+          parts=parts, nets=nets, limit=U.PM_LIMIT_DEG, ltype="min", role="reference", kind="45 degrees: the usual lowest phase margin of a design review (no sheet or requirement gives one)", finding="I6", method="simulated", digits=1,
+          uses=["power"], note=model + f"The converter input's unknown switch resistance moves it by under 0.1 degree (switch 100 ohm: {L['ron100_pm_deg']:.2f} degrees). Over {L['n_corners']} corners (every sign of Rin, Rfb, Cfb, Radc, Cadc against U45's 3V3A at {U.RAILS_3V3A[0]}, {U.RAILS_3V3A[1]} and {U.RAILS_3V3A[2]} V) the least is {L['worst_pm_deg']:.1f} degrees; "
+          f"common-mode drive {L['cm_pm_deg']:.1f}, converter in the hold state {L['hold_pm_deg']:.1f}, switch 100 ohm {L['ron100_pm_deg']:.1f}, mixer R_out 120 ohm {L['rout120_pm_deg']:.1f}, open {L['rout_open_pm_deg']:.1f} degrees. "
+          "Middlebrook voltage injection in series with the feedback path of each amplifier; the amplifier's output impedance against the 10 kohm feedback network makes the injection error about 0.2 %.")
+    R.add("ifa05_loop_gm", "IFA-05", "Gain margin of U45's feedback loop (where its phase reaches -180 degrees)", "dB", min(x["gm_db"] for x in L["typ"]["amps"].values()), L["min_gm_db"], "least over the corners and drives",
+          limit=6.0, ltype="min", role="reference", kind="6 dB: the usual lowest gain margin of a design review (no sheet or requirement gives one)", finding="I6", method="simulated", digits=1, uses=["power"])
+    R.add("ifa05_loop_fc", "IFA-05", "Unity-gain frequency of U45's loop (differential drive); the signal band ends at 2 MHz", "MHz", L["fc_typ_hz"] / 1e6, L["fc_worst_hz"] / 1e6, "highest over the corners", finding="I6", method="simulated",
+          info="Information", digits=1, note=f"The loop gain at 1 kHz is {min(x['dc_db'] for x in L['typ']['amps'].values()):.0f} dB (the sheet's open-loop gain of 90 to 175 V/mV is 99 to 105 dB; the noise gain of the AC-coupled stage is 1 below 16 kHz and 11 above).")
+    R.add("ifa05_cm_high", "IFA-05", "Common mode at the converter pins, highest: VCM output at its maximum plus U45's bias current through the 10 kohm feedback resistor and its offset voltage", "V", cm["typ_v"] + cm["typ_shift_v"], cm["worst_hi_v"],
+          "VCM 1.525 V, IB 10 uA, VOS 350 uV", parts=["U8"], limit=cm["adc_cm_range_v"][1], ltype="max", kind="ltc2292 p3 Analog Input Common Mode, differential input, max 1.9 V", finding="I6", method="datasheet", digits=3, uses=["power"],
+          note=f"VCM output 1.475 to 1.525 V (p4); U45's input bias current (lt6232 p3, 5 uA typical and 10 uA maximum; the sign is not on the sheet, both are bounded) through R39 to R40 gives {cm['typ_shift_v'] * 1e3:.0f} mV typical, "
+               f"{OPA.IB_MAX_UA * 1e-6 * cm['r_fb_ohm'] * 1e3:.0f} mV maximum. LTspice's operating point: 1.550 V (VCM plus the model's 5 uA). Dynamic common mode over the track and hold phases of the settling runs: 1.548 to 1.551 V.")
+    R.add("ifa05_cm_low", "IFA-05", "Common mode at the converter pins, lowest: VCM output at its minimum minus the same bias-current and offset terms", "V", cm["typ_v"] - cm["typ_shift_v"], cm["worst_lo_v"], "VCM 1.475 V, IB 10 uA, VOS 350 uV",
+          limit=cm["adc_cm_range_v"][0], ltype="min", kind="ltc2292 p3 Analog Input Common Mode, differential input, min 1 V", finding="I6", method="datasheet", digits=3, uses=["power"])
+    R.add("ifa05_cm_amp_input", "IFA-05", "Common mode at U45's inputs (the converter's VCM output on the non-inverting pins) against U45's input range at 3.3 V", "V", cm["typ_v"], cm["amp_input_v_lo"], "VCM output at its minimum, 1.475 V",
+          parts=["U45"], limit=cm["amp_cm_range_v"][0], ltype="min", kind="lt6232 p3 Input Voltage Range, guaranteed by CMRR, VS = 3.3 V, 0 V: 1.15 V to 2.65 V", finding="I6", method="datasheet", digits=3, uses=["power"],
+          note=f"At the highest VCM, 1.525 V, the upper end 2.65 V is {cm['amp_cm_range_v'][1] - cm['amp_input_v_hi']:.2f} V away. The range is given at VS = 3.3 V; at U45's lowest rail (3.14 V) it is not on the sheet.")
+    R.add("ifa05_offset", "IFA-05", "Differential DC offset at the pins from U45's channel-to-channel bias-current match and offset-voltage match (the AC coupling blocks everything ahead of U45)", "mV", cm["diff_offset_typ_v"] * 1e3,
+          cm["diff_offset_max_v"] * 1e3, "IB match 0.9 uA, VOS match 600 uV, 10 kohm feedback", finding="I6", method="datasheet", info="Information", digits=1,
+          note=f"The converter's own offset error is up to {cm['adc_offset_max_v'] * 1e3:.0f} mV (ltc2292 p2); {cm['diff_offset_max_v'] * 1e3:.1f} mV is {cm['diff_offset_max_v'] / U.LSB_V:.0f} converter LSBs, under the firmware high-pass.")
+    lsb = U.LSB_V * 1e3
+    R.add("ifa05_settle_2m", "IFA-05", "Settling residual at the end of the track phase after the largest sample-to-sample step of a full-scale 2 MHz tone, in converter LSBs", "LSB", S["typ_lsb"], S["worst_lsb"],
+          U.describe_settle(S["worst"]["spec"]),
+          parts=["U8"], limit=U.SETTLE_TOL_LSB, ltype="max", kind="half an LSB of the converter (ltc2292 p3 +-1 V, 12 bits: 0.488 mV per LSB)", finding="I6", method="simulated", digits=2, ood=ood_sw, uses=["power", "clocks"], placeholder=True,
+          note=f"The previous sample's charge on the 4 pF sampling capacitors is shared into the pin's 100 pF network and recovers through R98 and U45 with the clock low for {ADC.TL_TYP_NS:g} ns (typical; {ADC.TL_MIN_NS:g} ns minimum, ltc2292 p5). "
+               f"A step of {S['dv_typ']:.3f} V (2 sin(pi 2 MHz / 40 MHz) of the 1 V peak) leaves {abs(S['typ']['residual_v'][-1]) * 1e3:.2f} mV; the residual is {S['kappa_typ'] * 100:.3f} % of the step at every step size ({S['kappa_1v'] * 100:.3f} % at 1 V, "
+               f"{S['kappa_fs'] * 100:.3f} % at 2 V): a linear memory term, not distortion, unless the switch resistance moves with the signal (no model). Periodic state reached in every run: {S['all_steady']}.")
+    R.add("ifa05_settle_3m", "IFA-05", "Settling residual after the largest sample-to-sample step of a full-scale 3 MHz tone (the stretch goal), in converter LSBs", "LSB", S["dv_3m_lsb"], S["dv_3m_worst_lsb"],
+          "3 MHz step with the minimum track time, tl_min_3m", limit=U.SETTLE_TOL_LSB, ltype="max", kind="half an LSB of the converter (ltc2292 p3 +-1 V, 12 bits)", finding="I6", method="simulated", digits=2, ood=ood_sw, uses=["power", "clocks"], placeholder=True)
+    R.add("ifa05_settle_fs", "IFA-05", "Settling residual after a full-scale to full-scale step (2 V differential, the bound of the sweep), in converter LSBs", "LSB", S["fs_typ_lsb"], S["fs_worst_lsb"],
+          U.describe_settle(S["fs_worst"]["spec"]), finding="I6", method="simulated", info="Information", digits=1, uses=["clocks"], placeholder=True,
+          note="Residual against the switch resistance (0, 15, 30, 60, 100 ohm): " + ", ".join(f"{k:g} ohm {v:.1f} LSB" for k, v in S["ron_sweep"].items()) + ". The unknown switch resistance moves it by "
+               f"{100 * (max(S['ron_sweep'].values()) / min(S['ron_sweep'].values()) - 1):.0f} %: the residual is set by the pin network and U45, not by the switch.")
+    w = 2 * math.pi * 2e6 / U.IN.adc_clock()["adc_sample_rate_hz"]
+    ph_deg = math.degrees(S["kappa_typ"] * math.sin(w))
+    gain_db = 20 * math.log10(1 + S["kappa_typ"] * (1 - math.cos(w)))
+    R.add("ifa05_memory_phase", "IFA-05", "The residual as a linear memory term on a 2 MHz tone: phase shift of the sampled tone (the same in both channels)", "deg", ph_deg, ph_deg * S["worst_lsb"] / S["typ_lsb"], "kappa (1 - exp(-j w T)) with the typical and worst residual ratio",
+          finding="I6", method="calculated", info="Information", digits=2, uses=["clocks"], placeholder=True, note=f"Gain change {gain_db:.4f} dB at 2 MHz. kappa = {S['kappa_typ']:.5f} of the previous sample's step; equal in RX1 and RX2 so it does not enter their match (IFA-09).")
 
 
 def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], excluded: dict, mode: str = "draft") -> str:

@@ -1,0 +1,48 @@
+* if_adc IFA-05: U45 loop gain, typ (RX1), dm drive, converter input in track state, 3V3A 3.333 V
+* U45 is the LT6232 quad; LTspice's LTC2.lib holds the LT6231 of the same die. A 0 V source with an AC test voltage sits in series with each feedback path (Middlebrook voltage
+* injection, the loop stays closed at DC: T = -V(out) / V(fb) with fb the feedback network's side); the mixer side is AC-quiet (Norton source at its output resistance behind the pull-ups).
+R51 nNetm_L15mPad1_ n_mixer_5VF 49.9
+R52 n_mixer_5VF nNetm_L14mPad1_ 49.9
+RL_L14 nNetm_L14mPad1_ nL14_m 0.6
+L14 nL14_m nNetm_C36mPad1_ 2.2e-06
+CP_L14 nL14_m nNetm_C36mPad1_ 4.60551e-12
+RL_L15 nNetm_L15mPad1_ nL15_m 0.6
+L15 nL15_m nNetm_C36mPad2_ 2.2e-06
+CP_L15 nL15_m nNetm_C36mPad2_ 4.60551e-12
+C36 nNetm_C36mPad1_ nNetm_C36mPad2_ 2.2e-09
+C37 nNetm_C37mPad1_ nNetm_C36mPad1_ 1e-08
+C38 nNetm_C38mPad1_ nNetm_C36mPad2_ 1e-08
+R31 nNetm_U45Cmm_ nNetm_C37mPad1_ 1000
+R38 nNetm_U45Dmm_ nNetm_C38mPad1_ 1000
+R39 nfb_U45C nNetm_U45Cmm_ 10000
+R40 nfb_U45D nNetm_U45Dmm_ 10000
+C39 nfb_U45C nNetm_U45Cmm_ 5e-12
+C40 nfb_U45D nNetm_U45Dmm_ 5e-12
+R98 nNetm_U8mAINBm_ nNetm_C39mPad1_ 49.9
+R100 nNetm_U8mAINBp_ nNetm_C40mPad1_ 49.9
+C166 0 nNetm_U8mAINBm_ 1e-10
+C167 nNetm_U8mAINBm_ nNetm_U8mAINBp_ 1e-10
+C168 nNetm_U8mAINBp_ 0 1e-10
+VSP nsp_RX1 0 0
+VSM nsm_RX1 0 0
+ROP nsp_RX1 nNetm_L15mPad1_ 120
+ROM nsm_RX1 nNetm_L14mPad1_ 120
+XU45D n_ADC_VCMA nNetm_U45Dmm_ nNetm_C40mPad1_ n_3V3A 0 LT6231
+XU45C n_ADC_VCMA nNetm_U45Cmm_ nNetm_C39mPad1_ n_3V3A 0 LT6231
+VCC n_3V3A 0 3.333
+V5VF n_mixer_5VF 0 5.0
+VVCM n_ADC_VCMA 0 1.5
+RSp nNetm_U8mAINBp_ xp 15
+CPp xp 0 1e-12
+RWp xp sp 0.001
+CSp sp 0 4e-12
+RSm nNetm_U8mAINBm_ xm 15
+CPm xm 0 1e-12
+RWm xm sm 0.001
+CSm sm 0 4e-12
+Vinj_U45D nfb_U45D nNetm_C40mPad1_ DC 0 AC 1
+Vinj_U45C nfb_U45C nNetm_C39mPad1_ DC 0 AC -1
+.lib LTC2.lib
+.ac dec 50 1k 1G
+.save V(nNetm_C40mPad1_) V(nfb_U45D) V(nNetm_C39mPad1_) V(nfb_U45C)
+.end

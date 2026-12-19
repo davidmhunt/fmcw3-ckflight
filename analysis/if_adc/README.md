@@ -18,7 +18,8 @@ IFA-03, `noise` IFA-02, then the later evaluations); `views.py` turns model outp
 LTspice (the `fmcw3-sim` image) simulates the IF network with the LT6231 subcircuit of `LTC2.lib` for U45 (the LT6232 is the quad of the
 same die; the library has no LT6232 entry). `sim/if_ac.py --plan` (tools image) writes the jobs, `./run --sim-batch python3 analysis/if_adc/sim/if_ac.py --run`
 runs those with no stored result and stores each under `sim/ltspice/`; the domain build only reads them. A changed circuit shows as
-"LTspice run not cached".
+"LTspice run not cached". The same two-half pattern runs `sim/leakage_step.py` (IFA-04, 100 ramps per run, `sim/leakage/`), `sim/u45_loop.py` (IFA-05 loop gain, `sim/u45_loop/`)
+and `sim/adc_settle.py` (IFA-05 track-phase settling, `sim/adc_settle/`); `sim/_ltspice.py` is their shared batch helper. `models/headroom.py` and `models/u45_adc.py` write the decks and read the results.
 
 ## Commands
 ```bash
