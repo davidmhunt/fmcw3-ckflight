@@ -251,7 +251,7 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
             limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18", note=_lo_note(k), method="simulated", ood=NOFILE + "; PA low case from sheet minima")
         add("lo_level_high", "RFC-04", "LO level at U29's LO pins, highest case over the TX-load corner, coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
             k["mesh_envelope"]["worst"]["lo_high_dbm"], f"PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open, worst of the cached Z1 meshes (finest: {lo['high']['lo_dbm_hi']:.2f} dBm; open {lo['high']['open']['lo_dbm']:.2f})", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
-            kind=lo_lim[1].src, finding="R18", note=_lo_note(k) + _lo_more(k, lo_lim[1].value), method="simulated", ood=PSAT + "; " + NOFILE)
+            kind=lo_lim[1].src, finding="R18", note=f"Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case {k['mesh_envelope']['range']['lo_high_dbm'][0]:.2f} to {k['mesh_envelope']['range']['lo_high_dbm'][1]:.2f} dBm over the meshes" + _lo_more(k, lo_lim[1].value), method="simulated", ood=PSAT + "; " + NOFILE)
     # ---------------------------------------------------------------- RFC-07 and RFC-09
     lv = a["levels"]
     tx = lv["tx"]
@@ -297,7 +297,7 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         d = po["ports"][p]
         add(f"esd_{p.lower()}", "RFC-08", f"ESD rating of the first active pin behind {nm} ({d['first_active']}) against the 500 V HBM handling reference; no protection part on the net, DC return: {'yes' if d['dc_return'] else 'none'}", "V",
             d["hbm_v"], d["hbm_v"], f"HBM rating of the part behind the port; net members {', '.join(d['members'])}; CDM {d['cdm_v']:.0f} V", parts={"P1": ["P1", "U11", "C48"], "P2": ["P2", "U16", "C57"], "U15": ["U15", "Z1"]}[p],
-            limit=po["reference_v"], ltype="min", role="reference", kind=PT.HBM_REF.src, finding="R14", digits=4, method="datasheet",
+            limit=po["reference_v"], ltype="min", role="reference", kind=PT.HBM_REF.src, finding="R14", digits=0, method="datasheet",
             note=f"{d['hbm_src']}; {d['cdm_src']}. The project has no ESD requirement: the 500 V is a handling reference.")
     nd = sum(1 for d in po["ports"].values() if d["dc_return"])
     add("dc_return_ports", "RFC-08", "Ports with a resistive or inductive DC return to ground on the RF net (netlist members), of P1, P2, U15", "ports", float(nd), float(nd), "no net holds a resistor, inductor or diode: a static charge on a connector pin has no discharge path",

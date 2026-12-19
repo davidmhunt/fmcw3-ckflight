@@ -116,10 +116,10 @@ def fig_chain(sv: dict[str, Any], a: dict[str, Any]) -> None:
         g = lambda k: st[k]  # noqa: E731
         sm = "P1" if ch == "RX1" else "P2"
         lna, gb, bal = ("U11", "U9", "U27") if ch == "RX1" else ("U16", "U13", "U28")
-        _block(ax, col(0), y, w, h, f"{sm} {ch} SMA", f"shunt + line\n{g(0)[1]:.2f} dB\nNF {g(0)[2]:.2f} dB", ec=ORANGE, fc="#fffbeb")
+        _block(ax, col(0), y, w, h, f"{sm} {ch} SMA", f"line (C shunt is in\nthe LNA match)\n{g(0)[1]:.2f} dB", ec=ORANGE, fc="#fffbeb")
         _block(ax, col(1), y, w, h, f"{lna} LNA", f"SKY65404-31\n{g(1)[1]:+.1f} dB, NF {g(1)[2]:.1f}\nno vendor file", ec=ORANGE, fc="#fffbeb")
         _block(ax, col(2), y, w, h, f"{gb} gain block", f"TRF37A73\n{g(3)[1]:+.1f} dB, NF {g(3)[2]:.1f}\nno vendor file", ec=ORANGE, fc="#fffbeb")
-        _block(ax, col(3), y, w, h, f"{bal} balun", f"5400BL15B050 (file)\n{g(5)[1]:.2f} dB with legs", ec=BLUE, fc="#eff6ff")
+        _block(ax, col(3), y, w, h, f"{bal} balun", f"5400BL15B050\nlegs {g(5)[1]:.2f} dB (balun\nloss is in mixer gain)", ec=BLUE, fc="#eff6ff")
         for i in range(3):
             _arrow(ax, (col(i) + w, y + h / 2), (col(i + 1), y + h / 2))
         gain, nf = r(f"{ch.lower()}_gain")["typ"], r(f"{ch.lower()}_nf")["typ"]
@@ -298,7 +298,7 @@ def fig_cascade(a: dict[str, Any]) -> None:
     axs[0].set_ylabel("Cumulative gain (dB)", fontsize=FS)
     axs[1].set_ylabel("Cumulative noise figure (dB)", fontsize=FS)
     axs[1].set_xticks(range(len(names)))
-    axs[1].set_xticklabels(["SMA\nshunt", "LNA", "line\nDCB", "gain\nblock", "line\nDCB", "balun", "DCB", "mixer"], fontsize=FS)
+    axs[1].set_xticklabels(["SMA\nline", "LNA", "line\nDCB", "gain\nblock", "line\nDCB", "balun\nlegs", "DCB", "mixer"], fontsize=FS)
     for ax in axs:
         ax.grid(alpha=0.3)
         ax.tick_params(labelsize=FS)
@@ -323,10 +323,11 @@ def fig_leak(a: dict[str, Any]) -> None:
         ax.plot([i], [ch["high"][k]], "o", color=ORANGE, ms=8, zorder=3)
         for v, t, c in marks.get(k, []):
             ax.plot([i - 0.3, i + 0.3], [v, v], color=c, lw=2.5)
-            ax.text(i + 0.32, v, f"{t} {v:g}", fontsize=FS, color=c, va="center")
+            ax.text(i + 0.32, v + (0.9 if t == "abs max" else -0.9), f"{'P1dB' if t == '1 dB point' else t} {v:g}", fontsize=FS - 1, color=c, va="bottom" if t == "abs max" else "top")
     ax.set_xticks(range(4))
     ax.set_xticklabels([n[1] for n in nodes], fontsize=FS)
-    ax.set_xlim(-0.5, 4.3)
+    ax.set_xlim(-0.5, 4.6)
+    ax.set_ylim(ax.get_ylim()[0], max(ax.get_ylim()[1], 26.0))
     ax.set_ylabel("Leakage level, RX1 (dBm)", fontsize=FS)
     ax.set_title("TX leakage (diamond typical, circle high TX)", fontsize=FS + 1, fontweight="bold", color=SLATE)
     ax.grid(axis="y", alpha=0.3)
@@ -407,7 +408,7 @@ def fig_stability() -> None:
         ax.axvspan(C.BAND_GHZ[0], C.BAND_GHZ[-1], color="#dcfce7", zorder=0)
         ax.grid(alpha=0.3)
         ax.tick_params(labelsize=FS)
-    axs[0].set_title("U14 QPA9501 stability from its S-parameter file (green = 5.6 to 5.9 GHz)", fontsize=FS + 1, fontweight="bold", color=SLATE)
+    axs[0].set_title("U14 QPA9501 stability from its S-parameter file (green = 5.6 to 5.9 GHz; points below 1 at 30-120 MHz are a file artefact)", fontsize=FS + 1, fontweight="bold", color=SLATE)
     _save(fig, "rfc10_stability.png")
 
 

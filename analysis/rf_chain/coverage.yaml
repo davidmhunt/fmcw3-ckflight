@@ -692,7 +692,7 @@ rows:
       corner: {data: sim/survey.json#rows.esd_p1.corner}
     limit: {data: sim/survey.json#rows.esd_p1.limit, type: min, role: reference, kind: "ti-trf37a73-datasheet p4 6.2 Handling Ratings note (1): JEDEC JEP155 states 500 V HBM allows safe manufacturing with a standard ESD control process [table]"}
     unit: "V"
-    digits: 4
+    digits: 0
     finding: R14
   - id: esd_p2
     answers: [RFC-08]
@@ -707,7 +707,7 @@ rows:
       corner: {data: sim/survey.json#rows.esd_p2.corner}
     limit: {data: sim/survey.json#rows.esd_p2.limit, type: min, role: reference, kind: "ti-trf37a73-datasheet p4 6.2 Handling Ratings note (1): JEDEC JEP155 states 500 V HBM allows safe manufacturing with a standard ESD control process [table]"}
     unit: "V"
-    digits: 4
+    digits: 0
     finding: R14
   - id: esd_u15
     answers: [RFC-08]
@@ -722,7 +722,7 @@ rows:
       corner: {data: sim/survey.json#rows.esd_u15.corner}
     limit: {data: sim/survey.json#rows.esd_u15.limit, type: min, role: reference, kind: "ti-trf37a73-datasheet p4 6.2 Handling Ratings note (1): JEDEC JEP155 states 500 V HBM allows safe manufacturing with a standard ESD control process [table]"}
     unit: "V"
-    digits: 4
+    digits: 0
     finding: R14
   - id: dc_return_ports
     answers: [RFC-08]

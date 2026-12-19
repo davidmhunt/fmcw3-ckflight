@@ -163,9 +163,9 @@ TX, LO and RX signal path: levels, match, gain, noise figure, leakage, linearity
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
 | RFC-01 | VCO level, star splitter and the PLL arm | S-parameter cascade | calculation | R5† (severity B), R10 (severity B) | flagged |
-| RFC-02 | PA: drive, pin 9, first-stage feed, supply, enable, detector | datasheet, DC bias | calculation | R1 (severity B), R21 (severity C), R22 (severity C) | flagged |
+| RFC-02 | PA: drive, pin 9, first-stage feed, supply, enable, detector | datasheet, DC bias | calculation | R1 (severity A), R21 (severity C), R22 (severity C) | flagged |
 | RFC-03 | TX power at the SMA over band and temperature | cascade with corners | calculation | R16 (severity B), R17 (severity C), N7 (severity B) | flagged |
-| RFC-04 | Coupler Z1, LO path and LO level at the mixer, with the TX load as a corner | cascade on one coupler EM run made in this domain | simulation | R6 (severity B), R18 (severity C), R19 (severity C), R23 (severity C) | flagged |
+| RFC-04 | Coupler Z1, LO path and LO level at the mixer, with the TX load as a corner | cascade on one coupler EM run made in this domain | simulation | R6 (severity B), R18 (severity B), R19 (severity C), R23 (severity C) | flagged |
 | RFC-05 | RX1 and RX2: match, gain and noise figure to the mixer output | cascade | calculation | R12 (severity C), R13 (severity B), R24 (severity C) | flagged |
 | RFC-06 | Mixer bias, VSET, IF pull-ups and their resistor power | DC solve | calculation | R8 (severity B), R11 (severity B), T6 (severity B) | flagged |
 | RFC-07 | TX leakage, compression and the isolation the receiver needs | level plan | calculation | R4† (severity B), R15† (severity C) | flagged |

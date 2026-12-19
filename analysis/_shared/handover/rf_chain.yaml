@@ -3,7 +3,7 @@
 owner: rf_chain
 schema_version: 1
 producer: analysis/rf_chain/publish.py
-producer_hash: e42347aefda0ab1a3857cacd6d0d4144277ad56b112afd81656acf251a0427cc
+producer_hash: 6f4d34bfc90f74b58baedc08c61c45d2710e947dffc1003ae702a3ac39e29ceb
 placeholder: true
 consumes:
 - layout
@@ -14,57 +14,57 @@ quantities:
     value:
       RX1:
         vented:
-          gain_db: 17.719
-          nf_db: 2.908
+          gain_db: 19.324
+          nf_db: 2.01
           beyond_range_parts: []
         still:
-          gain_db: 17.632
-          nf_db: 2.917
+          gain_db: 19.238
+          nf_db: 2.018
           beyond_range_parts:
           - U11
           - U9
           - U29
         hot:
-          gain_db: 17.632
-          nf_db: 2.917
+          gain_db: 19.238
+          nf_db: 2.018
           beyond_range_parts:
           - U11
           - U9
           - U29
         worst_hot:
-          gain_db: 14.766
-          nf_db: 5.324
+          gain_db: 16.492
+          nf_db: 4.164
           corner: sheet-limit gains and NF together, hot corner, worst band point
         input_return_loss_db:
-          typ: 6.19
-          worst: 2.47
+          typ: 10.27
+          worst: 6.27
       RX2:
         vented:
-          gain_db: 17.635
-          nf_db: 2.917
+          gain_db: 19.24
+          nf_db: 2.017
           beyond_range_parts:
           - U13
         still:
-          gain_db: 17.635
-          nf_db: 2.917
+          gain_db: 19.24
+          nf_db: 2.017
           beyond_range_parts:
           - U16
           - U13
           - U29
         hot:
-          gain_db: 17.635
-          nf_db: 2.917
+          gain_db: 19.24
+          nf_db: 2.017
           beyond_range_parts:
           - U16
           - U13
           - U29
         worst_hot:
-          gain_db: 14.769
-          nf_db: 5.323
+          gain_db: 16.496
+          nf_db: 4.163
           corner: sheet-limit gains and NF together, hot corner, worst band point
         input_return_loss_db:
-          typ: 6.19
-          worst: 2.47
+          typ: 10.272
+          worst: 6.272
     unit: dB
     case: SMA to mixer IF output per channel; cases vented (25 C), still (25 C still air), hot corner (70 C, maximum
       dissipation)
@@ -131,11 +131,11 @@ quantities:
   tx_harmonics:
     value:
       second_11p6ghz:
-        ceiling_dbm_at_pa_output_plane: -32.068
-        ceiling_dbc: -53.158
+        ceiling_dbm_at_pa_output_plane: -31.466
+        ceiling_dbc: -52.556
         scope: VCO-sourced part only; not the PA's own
-      third_17p4ghz: 'missing: 17.4 GHz is beyond the pad''s 5 to 15 GHz range and the PA file''s 8.5 GHz end: no
-        loss or gain is on file'
+      third_17p4ghz: 'missing: the PA''s gain at 17.4 GHz is not on file (its S-parameter file ends at 8.5 GHz);
+        the pad is covered (YAT-3A+ p2 tabulates 15 to 18 GHz: 2.5 to 3.8 dB)'
       pa_own_harmonics: 'missing: missing: the QPA9501 sheet gives no harmonic output (R17)'
       at_sma: 'missing: Z1 and U15 above the band are not on file'
     unit: dBm, dBc
@@ -160,11 +160,11 @@ quantities:
         worst: 3.0
       tx_power_plane: SMA U15
       level_at_lna_input_dbm:
-        typ: -20.071
-        high: -8.15
+        typ: -19.252
+        high: -7.331
       isolation_required_db:
-        typ: 33.45
-        high: 49.684
+        typ: 34.269
+        high: 51.203
     unit: dB, s, Hz, Hz/s, dBm
     case: as-built chirp (800 MHz in 100 us); delay 0.3 m typical, 3 m worst (assumed)
     validity_range: as-built chirp
@@ -175,8 +175,8 @@ quantities:
       source_impedance_ohm_differential: 240.0
       src: adi-adl5802-datasheet p3 Output Impedance, differential, f = 200 MHz, 240 ohm
       leakage_level_dbm:
-        typ: -1.398
-        high: 16.186
+        typ: 0.208
+        high: 17.791
       level_at_input_p1db_dbm: 10.0
       note: level = TX leakage at the mixer's IF output (isolation placeholder), and the output level at the mixer's
         input 1 dB point with the typical gain

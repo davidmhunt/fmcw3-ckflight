@@ -23,7 +23,7 @@ domains:
   directive: brd-04
   handover: analysis/_shared/handover/rf_chain.yaml
   rows: 52
-  flagged: 34
+  flagged: 39
   placeholder: false
 - name: if_adc
   stage: empty

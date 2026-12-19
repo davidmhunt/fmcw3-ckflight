@@ -741,7 +741,7 @@
       "status": "Gap",
       "needs_depth": true,
       "finding": "R18",
-      "note": "Z1 from the finest EM mesh, not shown settled (coupling envelope -18.7 to -17.8 dB, directivity 8.7 to 12.4 dB); LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; pad U3 6 dB, +0.3 dB in the lowest case and -0.3 dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port; typical LO -4.10 to -3.30 dBm over the meshes; lowest case -18.99 to -17.88, highest case 9.19 to 10.39 dBm; the worst case reads the envelope. Highest case 0.39 dB ABOVE the +10 dBm maximum (PA output beyond P1dB unpublished (Psat), the high case is an estimate, R17): outside the sheet's LO range",
+      "note": "Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case 9.19 to 10.39 dBm over the meshes. Highest case 0.39 dB ABOVE the +10 dBm maximum (PA output beyond P1dB unpublished (Psat), the high case is an estimate, R17): outside the sheet's LO range",
       "out_of_range": "PA output beyond P1dB unpublished (Psat), the high case is an estimate; no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)",
       "reason": "",
       "method": "simulated"

@@ -200,7 +200,7 @@ cards:
     short: "RFC-03: TX Power"
     title: "RFC-03: TX Power at the PA Output and at the SMA, Against REQ-04"
     question: "What power leaves the PA U14 and reaches the TX SMA U15, against REQ-04 of 24.4 dBm, over band and temperature?"
-    model: "models/cascade.py: VCO through the splitter, the pad U12 and the DC block into the QPA9501 S-parameter file, then the Z1 coupler through path from the EM model in sim/em. The Z1 result is the finest cached mesh and is not settled, so the worst case reads the envelope over the meshes."
+    model: "models/cascade.py: VCO through the splitter, the pad U12 and the DC block into the QPA9501 S-parameter file, then the Z1 coupler through path from the EM model in sim/em. No vendor S-parameter file exists for U10 (VCO), U12 (pad), U15 (SMA), Z1 or the DC blocks: those stages are behavioural from their sheets or assumed (R24); only the QPA9501 U14 has a file. The Z1 result is the finest cached mesh and is not settled, so the worst case reads the envelope over the meshes."
     rows: [tx_power_pa_out, tx_power_sma]
     visual:
       type: image
@@ -218,33 +218,33 @@ cards:
       tx_power_sma: "The user decides how REQ-04 is met (R16); the Z1 mesh is not settled (R19)."
   - id: rfc04_lo_level
     kind: survey
-    literal: ["-10 to +10 dBm", "15 dB", "1.0 dB", "1.8 dB", "+10 dBm"]
+    literal: ["-10 to +10 dBm", "15 dB", "1.0 dB", "1.8 dB", "+10 dBm", "6 dB", "-0.3 dB", "+-0.3 dB", "0.3 dB"]
     short: "RFC-04: LO Level"
     title: "RFC-04: LO Power at the Mixer U29 Through Z1, the Pad U3 and the Balun U26"
     question: "What LO power reaches U29, against its window of -10 to +10 dBm?"
-    model: "models/cascade.py lo_level: PA output through the coupler coupled port, the pad U3, the line and the balun. The coupled-port value is the Z1 EM result (finest mesh, not settled; the worst case reads the envelope over the meshes), weaker than the part value of 15 dB, with the TX-load corner (VSWR 2 at any phase) solved on the same four-port result. The balun U26 loss is read from the Johanson .s3p at 5.8 GHz with the layout legs, and the lowest case uses the sheet maximum of 1.0 dB (Johanson 5400BL15B050 p1); U3 and the mixer LO port have no vendor file (R24). The PA output of the high case is an estimate (Psat above P1dB unpublished, R17)."
+    model: "models/cascade.py lo_level: PA output through the coupler coupled port, the pad U3 and the line to the balun U26 input. The PA incident wave (not its delivered power) drives Z1. The coupled-port value is the Z1 EM result (finest mesh, not settled; the worst case reads the envelope over the meshes), weaker than the part value of 15 dB, with the TX-load corner (VSWR 2 at any phase) solved on the same four-port result. The balun U26 loss is not subtracted: the ADL5802 figures include the RF and LO port transformers (5400BL15B050) and PCB loss (p4 footnote 16, p18 header), so the level is read at the balun input; U3 is 6 dB with the PAT1220 tolerance of +-0.3 dB at each end; the worst case takes matched, VSWR 2 at every phase and the open TX port. U10, U12, U15, U3, Z1 and the mixer LO port have no vendor file (R24). The PA output of the high case is an estimate (Psat above P1dB unpublished, R17)."
     rows: [lo_level_low, lo_level_high]
     visual:
       type: image
       file: build/fig/rfc04_lo_level.png
     visual_note: "LO power at U29 at the two ends of the PA output range, typical and corner, against the mixer window (green). The coupler is the Z1 EM result, not settled, so the worst case reads the envelope over the meshes (R19, R18)."
     equations:
-      - 'P_{\mathrm{LO}} = P_{\mathrm{PA}} - C_{Z1} - L_{\mathrm{pad}} - L_{\mathrm{line}} - L_{\mathrm{balun}}'
+      - 'P_{\mathrm{LO}} = P_{\mathrm{PA}} - C_{Z1} - L_{\mathrm{pad}} - L_{\mathrm{line}}'
     row_lead:
       lo_level_low: "{data: sim/survey.json#rows.lo_level_low.note}"
       lo_level_high: "{data: sim/survey.json#rows.lo_level_high.note}"
-    changes: "The window is judged at both ends of the PA output spread, which is wide (R18, B). The typical level is inside the window; the lowest corner is under the minimum (R6) and the TX-load corner moves the level only a little (R18, C). The rows use the Z1 EM coupled-port result (not settled, R19). The highest case is an estimate (PA output beyond P1dB unpublished, Psat) and sits about 1.8 dB under the +10 dBm maximum, so a little more PA output would reach it (R17)."
+    changes: "The window is judged at both ends of the PA output spread, which is wide (R6, R18, B). The typical level is inside the window; the lowest corner is under the minimum (R6) and the TX-load corner, open port included, takes the highest corner to the maximum (R18, B). The rows use the Z1 EM coupled-port result (not settled, R19). The highest case is an estimate (PA output beyond P1dB unpublished, Psat, R17) and reaches the +10 dBm maximum or passes it."
     next_step: "R6: the user decides the pad U3 with R16 in view; R19: the Z1 mesh is not settled."
     row_next_steps:
       lo_level_low: "The user decides the pad U3 with R16 in view (R6)."
       lo_level_high: "The user decides the pad U3 with R16 in view (R6)."
   - id: rfc05_receive
     kind: survey
-    literal: ["3.0 V", "0.1 dB"]
+    literal: ["3.0 V", "0.1 dB", "0.5 pF", "6 dB", "18.7 dB"]
     short: "RFC-05: Receive Gain and NF"
     title: "RFC-05: Receive Gain, Noise Figure and Input Match of RX1 and RX2"
     question: "What gain and noise figure does each receive chain have from its SMA to the mixer output? RX1 (P1) enters U29 at RF2 and RX2 (P2) at RF1."
-    model: "models/receive.py: Friis cascade of the shunt and line, the LNA (U11, U16), the gain block (U9, U13), the balun with its legs (U27, U28; vendor file) and the mixer, per case and corner. The LNAs, gain blocks and mixer have no vendor file and are behavioural from their sheets (R24)."
+    model: "models/receive.py: Friis cascade of the shunt and line, the LNA (U11, U16), the gain block (U9, U13), the balun legs (U27, U28; the balun loss is inside the mixer gain, p4 footnote 16) and the mixer, per case and corner. The 0.5 pF shunts C48 and C57 are inside the LNA figures (SKY65404-31 p2, p5 Figure 10). The LNAs, gain blocks and mixer have no vendor file and are behavioural from their sheets (R24)."
     rows: [rx1_gain, rx1_nf, rx1_match, rx2_gain, rx2_nf, rx2_match, mixer_gain_nf, gain_block_supply, balanced_legs]
     visual:
       type: image
@@ -263,7 +263,7 @@ cards:
       mixer_gain_nf: "{data: sim/survey.json#rows.mixer_gain_nf.note}"
       gain_block_supply: "{data: sim/survey.json#rows.gain_block_supply.note}"
       balanced_legs: "{data: sim/survey.json#rows.balanced_legs.note}"
-    changes: "The gain block runs from 3V0, just under its recommended 3.0 V minimum (R13, B). The noise figure follows the mixer VSET, which is open (R11, B), and the input return loss is below the reference minimum because the LNA S11 is not on its sheet (R24, C). The two chains are within about 0.1 dB of each other. The mixer NF spread, the stages with no vendor file and the leg reference are flagged (R12, R23, R24, C)."
+    changes: "The gain block runs from 3V0, just under its recommended 3.0 V minimum (R13, B). The noise figure follows the mixer VSET, which is open (R11, B), and the input return loss is the LNA's own sheet S11 through the line (just above the 6 dB reference, R24, C); the mixer NF has a stated sheet conflict ({data: sim/survey.json#rows.mixer_gain_nf.typ} dB table against about 18.7 dB Figure 57, R12). The two chains are within about 0.1 dB of each other. The mixer NF spread, the stages with no vendor file and the leg reference are flagged (R12, R23, R24, C)."
     next_step: "R13: the user decides the 3V0 supply or the part; R11: the VSET choice."
     row_next_steps:
       gain_block_supply: "Supply under the recommended minimum (R13, user)."
@@ -397,7 +397,8 @@ cards:
       stab_u16: "{data: sim/survey.json#rows.stab_u16.note}"
       stab_u9: "{data: sim/survey.json#rows.stab_u9.note}"
       stab_u13: "{data: sim/survey.json#rows.stab_u13.note}"
-    changes: "U14 is stable in band; the factor falls below one at low frequency in the file, where the board's matching is not modelled (R24, C). The four other stages have no vendor file, so their stability is not evaluated."
+    changes: "U14 is stable at every in-band file point (K and mu above 1); the six points below one at 30 to 120 MHz are a calibration-edge artefact of the file, and the sheet guarantees stability at VSWR 6:1, all phases (p2) (R24, C). The four other stages have no vendor file, so their stability is not evaluated."
+    literal: ["30 to 120 MHz"]
     next_step: "R24: vendor S-parameter files for U11, U16, U9 and U13."
     row_next_steps:
       stab_u11: "Vendor file for the LNA (R24)."
