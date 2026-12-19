@@ -460,7 +460,7 @@ evaluations:
     what: "Buck ripple through each regulator to every sensitive pin"
     how: "SPICE AC, rejection curves"
     method: simulation
-    findings: [P34, SN1]
+    findings: [P34, SN1, SN4]
   - id: SNS-02
     domain: supply_noise
     directive: brd-06
@@ -495,7 +495,7 @@ evaluations:
     what: "Clock supply ripple as jitter and reference spurs; digital load noise on 3V3D"
     how: "sensitivity times ripple"
     method: calculation
-    findings: [P5]
+    findings: [P5, SN5]
   - id: SNS-07
     domain: supply_noise
     directive: brd-06
