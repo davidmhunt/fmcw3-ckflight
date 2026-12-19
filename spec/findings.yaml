@@ -588,8 +588,8 @@ findings:
   - id: R6
     board: 2-RX
     severity: B
-    what: "The coupler Z1 sets the mixer LO level dB for dB and its EM result is not yet cached; on the ideal 15 dB bound the LO is under the mixer's minimum at the lowest case and over its maximum at the highest"
-    evidence: "brd-04 step 3 and 9 (RFC-04; analysis/rf_chain/models/cascade.py, rows lo_level_low, lo_level_high; the Z1 EM run, analysis/rf_chain/sim/coupler_z1.py, is not cached). Until the EM result exists the LO rows are an arithmetic bound with an ideal 15 dB coupler (the part's value field), the 6 dB pad U3, the /LO line and the balun U26, not a coupler result. The LO at the mixer's LO pins is -1.52 dBm typical, -15.48 dBm in the lowest case (PA low, pad +0.3 dB) against the -10 dBm minimum (adi-adl5802-datasheet p4 Table 1; 5.48 dB under: Gap) and +10.70 dBm in the highest case (PA at its P1dB, pad -0.3 dB) against the +10 dBm maximum (0.70 dB over: Gap). The real coupling, directivity and through loss move the level dB for dB; the Z1 EM result will replace this bound. The earlier figures (18.1 to 20.9 dB coupling, LO -3.3 to -3.9 dBm) are not carried: they were not made in this domain. Severity B (outside a datasheet range at the worst corner); not damage, and the mixer has no LO in the gap only if the PA is off (R15)."
+    what: "The coupler Z1 sets the mixer LO level dB for dB and its coupling is 3.2 dB weaker than the part's nominal 15 dB: the LO is inside the mixer's range at typical (-4.7 dBm) and 9.8 dB under the -10 dBm minimum at the lowest corner"
+    evidence: "brd-04 steps 3 and 9 (RFC-04; analysis/rf_chain/models/cascade.py, rows lo_level_low, lo_level_high; Z1 EM run, sim/coupler_z1.py). LO at the mixer's LO pins (coupler, 6 dB pad U3, /LO line, balun U26): -4.73 dBm typical (matched TX port, PA typical; -5.2 to -4.4 dBm over the three meshes), inside the -10 to +10 dBm range (adi-adl5802-datasheet p4 Table 1) by 5.3 dB. Lowest case (PA low case, TX load VSWR 2 at the worst phase): -19.09 dBm on the finest mesh, -19.76 dBm over the envelope, 9.76 dB under the -10 dBm minimum (Gap at the worst corner; at that corner the PA gives only 7.3 dBm, R16). Highest case (PA at its P1dB, VSWR 2 at the worst phase): +8.02 dBm finest, +8.28 dBm envelope, 1.72 dB under the +10 dBm maximum (Marginal, no Gap). The ideal-coupler bound that stood before (-1.5 dBm typical, +10.7 dBm highest) is replaced: the real coupling is -18.2 dB, 3.2 dB weaker than nominal, so the high end now fits and the low end is worse. Z1 from the finest of three openEMS meshes (0.035 mm; coarse 0.07 and fine 0.047 mm also cached), NOT settled by the 0.3 dB rule: coupling -18.2 dB at 5.75 GHz (envelope over the meshes -18.7 to -17.8 dB; fine-to-finest step 0.38 dB), through loss 0.50 dB (0.35 to 0.55), directivity 10.6 dB (8.7 to 12.4, a range, not a value), S11 -10.4 dB (-12.2 to -9.9); the steps alternate in sign, so there is no extrapolation and the worst case reads the envelope. There is no vendor file for Z1 (a printed coupler). The corner span (PA low to high, 25.8 dB) is wider than the mixer's 20 dB window, so no single coupling or pad value puts both corners in; at typical the LO is in range. Severity B (outside a datasheet range at the lowest corner only; not damage; a low LO costs mixer gain and noise figure, it breaks nothing)."
     answered_by: "brd-04 (RFC-04)"
     options: "Measure the LO at the mixer on the first board with a matched TX load (the reading that settles it) and add no loss to the LO path; or take loss out of it (a smaller pad U3 or a stronger coupler), noting the high end moves too; the choice of the part is the user's decision"
     status: open
@@ -607,13 +607,13 @@ findings:
       - {model: "analysis/rf_chain/models/cascade.py", row: "lo_level_high"}
     as_built: {state: "The firmware drives /PA_EN from U30 T2 (LVCMOS33, pinout.xdc line 61) and sets it high in the ramp state only (control.vhd line 268); this finding is judged with the PA on, as in the ramp, and no board was read back.", firmware: "digital_io/pinout.xdc", line: 61}
     decision:
-      question: Fix the LO level at mixer U29 (coupler Z1 and pad U3 set it dB for dB; the bound is under -10 dBm at the lowest case)?
-      recommendation: Wait for the Z1 EM result, then adjust Z1 coupling or reduce the pad U3 attenuation only if the worst case is under the minimum on the real coupler.
+      question: "Fix the LO level at mixer U29 (the real coupling is -18.2 dB; typical is in range, the lowest corner is 9.8 dB under -10 dBm)?"
+      recommendation: "Leave the typical level; decide with R16 whether the PA's low corner matters (it is 17 dB short of the requirement anyway). Reduce the pad U3 only with the high end in view: the highest corner has 1.7 dB of margin to +10 dBm."
       gate: before layout pass
     proposed_change:
       area: Coupler Z1 / LO pad U3
       change: Tighten Z1 coupling or reduce LO pad U3 attenuation, sized on the Z1 EM result.
-      effect: Lifts the worst-case mixer LO drive above the -10 dBm minimum without passing +10 dBm at the highest case.
+      effect: "Raises the lowest-corner LO toward the -10 dBm minimum; a gain of more than 1.7 dB in the LO path passes +10 dBm at the highest corner, so the corner span cannot be closed by the coupling alone."
       cost: Layout change on Z1 or BOM swap on U3.
       owner: User / Layout
       gate: Before layout pass
@@ -865,15 +865,14 @@ findings:
   - id: R16
     board: 2-RX
     severity: B
-    what: "The TX power requirement of 24.4 dBm is not met: the PA-output plane gives 21.1 dBm typical, 3.3 dB short, before the coupler's loss, and 7.4 dBm at the worst corner"
-    evidence: "brd-04 step 4 (RFC-03; analysis/rf_chain/models/cascade.py, rows tx_power_pa_out, tx_power_sma). The power at the SMA is not yet evaluated: the Z1 coupler's through loss needs the EM result, which is not cached, and no value is invented (tx_power_sma is not evaluated, limit 24.4 dBm, REQ-04). What exists is the power at the PA U14 output plane, before Z1: an upper bound of the SMA power. It is 21.08 dBm typical (vented, 5.8 GHz) and 7.42 dBm at the lowest case (5.7 GHz, hot corner, reflection phases 350, 350, 140, 250, 0 deg), 3.3 dB and 17.0 dB under the 24.4 dBm requirement even before Z1's loss, and the highest case is capped at the PA's 1 dB point (+33 dBm). The PA gain over temperature is read at the edge of the sheet's curves (85 C) while the local temperature is higher (T9, P9). The PA's drive is -7.70 dBm typical. The Z1 EM result will replace this bound; this finding stays open until it lands. Severity B (a requirement not met, no damage)."
+    what: "The TX power requirement of 24.4 dBm is not met: the SMA gives 20.9 dBm typical (3.5 dB short) and 7.3 dBm at the lowest corner (17.1 dB short)"
+    evidence: "brd-04 steps 3 and 4 (RFC-03; analysis/rf_chain/models/cascade.py, rows tx_power_pa_out, tx_power_sma; sim/coupler_z1.py). Power at the SMA U15 (REQ-04: 24.4 dBm minimum): 20.88 dBm typical (vented, 5.8 GHz, nominal parts), 3.52 dB short; 7.29 dBm at the lowest case (5.8 GHz, hot corner, sheet-minimum gains, reflection phases 350, 350, 150, 250, 0 deg), 17.1 dB short; 32.82 dBm at the highest case (cold corner, maximum gains, capped at the PA's P1dB, +33 dBm; R17), which meets the requirement. Before Z1 the PA-output plane gives 21.09 dBm typical and 7.49 dBm lowest. Z1 from the finest of three openEMS meshes (0.035 mm; coarse 0.07 and fine 0.047 mm also cached), NOT settled by the 0.3 dB rule: coupling -18.2 dB at 5.75 GHz (envelope over the meshes -18.7 to -17.8 dB; fine-to-finest step 0.38 dB), through loss 0.50 dB (0.35 to 0.55), directivity 10.6 dB (8.7 to 12.4, a range, not a value), S11 -10.4 dB (-12.2 to -9.9); the steps alternate in sign, so there is no extrapolation and the worst case reads the envelope. There is no vendor file for Z1 (a printed coupler). Through the meshes the SMA power moves 20.88 to 20.92 dBm typical and 7.29 to 7.33 dBm lowest, so the EM uncertainty (about 0.05 dB) does not change the verdict: the shortfall is the PA chain (VCO 2 dBm less 6 dB star, 3 dB pad U12 and the PA gain), not Z1. The PA gain over temperature is read at the edge of the sheet's curves (85 C) while the local temperature is higher (T9, P9). Severity B (a requirement not met at typical, no damage; the board works with 3.5 dB less radiated power)."
     answered_by: "brd-04 (RFC-03); the user decides how the requirement is met"
     options: "More drive to the PA (the pad U12 from 3 dB to 0 dB adds 3 dB while the PA input stays about 12 dB under its +5 dBm limit); a lower splitter loss; a PA with more gain or output; lower the requirement or state it as a typical value at 25 C; each dB of filter loss (R9) is a dB more. The choice is the user's"
     status: open
     fails_at: typical
     reversible_after_order: false
     fix_cost: medium
-    next_step: "The orchestrator updates the evidence with the Z1 EM through loss once the result is cached; the SMA power then replaces the PA-plane upper bound."
     sources:
       - {netlist: "U14"}
       - {netlist: "U12"}
@@ -886,13 +885,13 @@ findings:
       - {model: "analysis/rf_chain/models/cascade.py", row: "tx_power_sma"}
     as_built: {state: "The firmware drives /PA_EN from U30 T2 (LVCMOS33, pinout.xdc line 61) and sets it high in the ramp state only (control.vhd line 268); this finding is judged with the PA on, as in the ramp, and no board was read back.", firmware: "digital_io/pinout.xdc", line: 61}
     decision:
-      question: Increase TX power margin (the PA-output plane gives 21.1 dBm typical against the 24.4 dBm requirement, before Z1's loss)?
+      question: "Increase TX power margin (the SMA gives 20.9 dBm typical against the 24.4 dBm requirement, 3.5 dB short)?"
       recommendation: Replace the 3-resistor star splitter with a 3 dB hybrid or Wilkinson, or reduce the pad U12 attenuation.
       gate: before schematic change pass
     proposed_change:
       area: Star splitter / pad U12
       change: Replace the 6 dB resistive star with a 3 dB hybrid or Wilkinson, or reduce the pad U12.
-      effect: Recovers TX power margin against REQ-04 (24.4 dBm); sized on the SMA power once the Z1 EM result exists.
+      effect: "Recovers the 3.5 dB typical shortfall against REQ-04 (24.4 dBm); sized on the SMA power from the Z1 EM result (Z1 costs about 0.2 dB net at the SMA, so the gain must come from the drive or the PA)."
       cost: RF layout change between U10 and U14.
       owner: User
       gate: Before schematic pass
@@ -918,16 +917,15 @@ findings:
     as_built: {state: "The firmware drives /PA_EN from U30 T2 (LVCMOS33, pinout.xdc line 61) and sets it high in the ramp state only (control.vhd line 268); this finding is judged with the PA on, as in the ramp, and no board was read back.", firmware: "digital_io/pinout.xdc", line: 61}
   - id: R18
     board: 2-RX
-    severity: B
-    what: "The mixer LO level depends on the load on the TX port through the coupler's finite directivity; the TX-load corner needs the Z1 EM result and is not yet evaluated"
-    evidence: "brd-04 step 3 (RFC-04; analysis/rf_chain/models/cascade.py, rows lo_level_low, lo_level_high; sim/coupler_z1.py, EM result not cached). The LO reaches the mixer from the coupled port of Z1, and the wave reflected from the TX SMA reaches that port through the coupler's directivity, so an antenna of VSWR 2 at any phase, or the SMA open on the bench, moves it. That swing needs the coupler's directivity from the EM run; it is not evaluated here and no value is invented. What exists is the ideal 15 dB coupler bound (infinite directivity, no TX-load term): -1.52 dBm typical, -15.48 dBm lowest and +10.70 dBm highest against the -10 to +10 dBm range (adi-adl5802-datasheet p4; R6). The Z1 EM result will replace the bound with the TX-matched, VSWR 2 and open cases; until then this finding stays open and its rating is the earlier B (the open-SMA case was a typical-part Gap in the earlier work, which is not carried)."
+    severity: C
+    what: "The mixer LO level moves with the load on the TX port through the coupler's finite directivity (about 10.6 dB; 8.7 to 12.4 over the meshes): 1.6 dB for an antenna of VSWR 2 at any phase, 1.0 dB up with the SMA open"
+    evidence: "brd-04 step 3 (RFC-04; analysis/rf_chain/models/cascade.py, rows lo_level_low, lo_level_high; sim/coupler_z1.py). The wave reflected from the TX SMA reaches the coupled port through Z1's directivity. With the PA typical: matched TX port -4.73 dBm, VSWR 2 at any phase -5.49 to -3.89 dBm (a 1.6 dB swing), SMA open -3.70 dBm (+1.03 dB over matched), all inside the -10 to +10 dBm range (adi-adl5802-datasheet p4). Lowest case (PA 7.5 dBm at the plane): matched -18.32, VSWR 2 worst phase -19.09 (envelope over the meshes -19.76), open -17.29 dBm, all under the -10 dBm minimum (already counted in R6). Highest case: matched +7.18, VSWR 2 worst phase +8.02 (envelope +8.28), open +8.21 dBm, under +10. So the TX-load term is about +-0.8 dB (VSWR 2) and never takes the level across a limit that the PA corner has not already crossed (R6). Z1 from the finest of three openEMS meshes (0.035 mm; coarse 0.07 and fine 0.047 mm also cached), NOT settled by the 0.3 dB rule: coupling -18.2 dB at 5.75 GHz (envelope over the meshes -18.7 to -17.8 dB; fine-to-finest step 0.38 dB), through loss 0.50 dB (0.35 to 0.55), directivity 10.6 dB (8.7 to 12.4, a range, not a value), S11 -10.4 dB (-12.2 to -9.9); the steps alternate in sign, so there is no extrapolation and the worst case reads the envelope. There is no vendor file for Z1 (a printed coupler). Rated C by consequence: a robustness effect of about 1.6 dB that changes no verdict; it was B while the swing was unevaluated."
     answered_by: "brd-04 (RFC-04)"
     options: "A bring-up rule: read the LO and the receive chain only with a 50 ohm load or the antenna on U15; or a coupler with more directivity, or an isolator after the PA (part and layout choices, the user's)"
     status: open
-    fails_at: unscreened
+    fails_at: worst_case
     reversible_after_order: false
     fix_cost: medium
-    next_step: "The orchestrator updates the evidence with the TX-load corner (matched, VSWR 2 at any phase, open) once the Z1 EM result is cached."
     sources:
       - {netlist: "Z1"}
       - {netlist: "U15"}
@@ -939,16 +937,16 @@ findings:
     as_built: {state: "The firmware drives /PA_EN from U30 T2 (LVCMOS33, pinout.xdc line 61) and sets it high in the ramp state only (control.vhd line 268); this finding is judged with the PA on, as in the ramp, and no board was read back.", firmware: "digital_io/pinout.xdc", line: 61}
   - id: R19
     board: 2-RX
-    severity: B
-    what: "Z1's coupling, copper thickness and the ground pour as drawn decide the LO level, and the coupler EM result is not yet cached"
-    evidence: "brd-04 step 3 (RFC-04; sim/coupler_z1.py, analysis/rf_chain/models/cascade.py, rows lo_level_low, lo_level_high). The coupler must be solved from its footprint in the board file and the stackup with copper thickness, the mask over the gap and the ground pour each stated, with a coarser mesh to show it has settled. That result is not cached, so the LO rows carry the ideal 15 dB bound (R6) and no coupling, directivity or through loss is quoted here. No measured S-parameters of Z1 exist. The Z1 EM result will replace the bound; this finding stays open until it lands."
+    severity: C
+    what: "The Z1 EM result is not settled by the 0.3 dB mesh rule on any metric (coupling -18.2 dB, envelope -18.7 to -17.8; directivity 8.7 to 12.4 dB), and no vendor file exists for the printed coupler"
+    evidence: "brd-04 step 3 (RFC-04; sim/coupler_z1.py, analysis/rf_chain/sim/em/coupler_z1_{coarse,fine,finest}.json, models/cascade.py rows tx_power_sma, lo_level_low, lo_level_high). Z1 is solved from its footprint in the board file and the stackup (copper 35 um, mask 3.8 er over the gap, F.Cu pour and In1.Cu plane as drawn, port lines run to the absorbing boundary; the idealisations are in the module docstring), on three meshes (0.07, 0.047, 0.035 mm). In band (5.6 to 5.9 GHz) coupling steps 0.81 dB (coarse to fine) then 0.38 dB (fine to finest) with the sign alternating; through loss steps 0.07 then 0.12 dB; S11 0.90 then 1.38 dB; directivity 3.5 then 1.25 dB. None meets the rule (fine-to-finest within 0.3 dB and shrinking, directivity within 1 dB), so none is called settled, no Richardson estimate exists for an alternating series, and the domain reads the envelope over the meshes in its worst cases: coupling -18.2 dB read (-18.7 to -17.8), i.e. 3.2 dB weaker than the part's nominal 15 dB. The effect on the verdicts is small: SMA power moves 0.05 dB over the meshes (R16) and the LO level 0.8 dB typical, 1.1 dB at the lowest corner (R6, R18); the verdicts do not change anywhere in the envelope. The likely cause is the staircase of the 0.14 mm gap and the copper edges, which uniform refinement does not remove. No measured S-parameters of Z1 exist. Rated C: an unconverged model whose envelope changes no verdict."
     answered_by: "brd-04 (RFC-04)"
     options: "Measure Z1 on the first board (network analyser at pads 1 and 3, the others terminated) or read the LO at the mixer with a matched load"
     status: open
     fails_at: unscreened
     reversible_after_order: false
     fix_cost: medium
-    next_step: "The orchestrator updates the evidence with the coupling, directivity and mesh check once the Z1 EM result is cached."
+    next_step: "Settle the coupling to within 0.3 dB with a subcell-corrected or graded mesh at the gap, or measure Z1 on the first board (network analyser at pads 1 and 3, the others terminated); until then every Z1-dependent row is flagged and reads the envelope."
     sources:
       - {netlist: "Z1"}
       - {model: "analysis/rf_chain/models/cascade.py", row: "lo_level_low"}
