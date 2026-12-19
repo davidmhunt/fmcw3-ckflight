@@ -93,9 +93,9 @@ def test_every_stored_run_has_settled_by_the_stated_criterion(name):
 
 
 def test_the_peak_is_constant_over_the_last_ten_ramps_in_every_run():
-    """The quantity read, the peak differential voltage, changes by under half an LSB over the last ten ramps in all 37 runs, including the two hard-clipped 80 kHz runs whose waveform keeps a 0.2 to 0.5 mV ramp-to-ramp difference."""
+    """The quantity read, the peak differential voltage, changes by under half an LSB over the last ten ramps in all 39 runs (37 of 100 ramps and the two 400-ramp repeats), including the two hard-clipped 80 kHz runs whose waveform keeps a 0.2 to 0.5 mV ramp-to-ramp difference."""
     files = list(STORE.glob("*.json"))
-    assert len(files) == 37
+    assert len(files) == 39
     for p in files:
         r = json.loads(p.read_text())
         peaks = [max(abs(q["diff_max"]), abs(q["diff_min"])) for q in r["ramps"]]

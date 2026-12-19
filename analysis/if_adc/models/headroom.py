@@ -38,6 +38,7 @@ SETTLE_TOL_V = 0.5 * LSB_V                               # half an LSB
 SETTLE_RAMPS = 3                                         # consecutive ramps under the tolerance
 SETTLE_TAUS = 5.0                                        # run length past the first ramp, in the slowest coupling time constants
 N_RAMPS = 100
+N_RAMPS_LONG = 400                                       # the two runs that never meet the half-LSB criterion in N_RAMPS are repeated this long
 EDGE_S = 10e-9                                           # PA turn-on and turn-off edge: not on file, fast edges are the conservative choice
 DT_MAX_S = 5e-9
 ISO_TYP_DB = 40.0                                        # the hand-over's isolation (a placeholder); the level scales one dB per dB from it
@@ -46,7 +47,8 @@ PHASES_DEG = (0.0, 90.0, 180.0, 270.0)
 REF_ISO_DB = 60.0
 R_OUT_OPEN = "open"
 # rails: (3V3A at U45, ADC VDD on 3V0, VCM) typical, and the case that gives the least room (highest swing, lowest pin limit, highest common mode)
-RAILS = {"typ": {"v3v3a": 3.333, "vdd": 3.0, "vcm": 1.5}, "worst": {"v3v3a": 3.538, "vdd": 2.940, "vcm": ADC.VCM_OUT_MAX_V}}
+_V45, _VDD = IN.rail_v("U45", "3V3A"), IN.rail_v("U8", "ADC_3V0")       # power.yaml rail_voltage_at_pin
+RAILS = {"typ": {"v3v3a": _V45["typ"], "vdd": _VDD["typ"], "vcm": ADC.VCM_OUT_TYP_V}, "worst": {"v3v3a": _V45["max"], "vdd": _VDD["min"], "vcm": ADC.VCM_OUT_MAX_V}}
 
 
 def v200_peak(dbm: float) -> float:
@@ -67,7 +69,7 @@ def leakage_inputs() -> dict[str, Any]:
 
 def job_specs() -> list[dict[str, Any]]:
     """The runs: a name, the channel, the leakage case (`typ` level and 8 kHz beat, `high` level and 80 kHz beat), isolation, phase, R_out and rails."""
-    base = {"channel": "RX1", "level": "typ", "beat": "typ", "iso_db": ISO_TYP_DB, "phi_deg": 0.0, "rout": 240.0, "rails": "typ"}
+    base = {"channel": "RX1", "level": "typ", "beat": "typ", "iso_db": ISO_TYP_DB, "phi_deg": 0.0, "rout": N.R_OUT_SHEET, "rails": "typ"}
     specs = []
 
     def add(name, **kw):
@@ -79,6 +81,8 @@ def job_specs() -> list[dict[str, Any]]:
     add("high_8k", level="high")
     add("high_80k", level="high", beat="worst")
     add("high_80k_phi90", level="high", beat="worst", phi_deg=90.0)
+    add("high_80k_long", level="high", beat="worst", n_ramps=N_RAMPS_LONG)
+    add("high_80k_phi90_long", level="high", beat="worst", phi_deg=90.0, n_ramps=N_RAMPS_LONG)
     add("typ_80k", beat="worst")
     add("rails_worst", rails="worst")
     add("high_rails_worst", level="high", rails="worst")
@@ -173,7 +177,7 @@ def deck(spec: dict[str, Any], li: dict[str, Any] | None = None) -> tuple[str, d
     saves = {"pin_p": node(cn(circ["adc"][0])), "pin_m": node(cn(circ["adc"][1])),
              "out_p": node(cn(next(a["out"] for a in circ["amps"] if a["leg"] == "+"))), "out_m": node(cn(next(a["out"] for a in circ["amps"] if a["leg"] == "-"))),
              "src_p": node(mp), "src_m": node(mm)}
-    n_run = N_RAMPS * tp
+    n_run = spec.get("n_ramps", N_RAMPS) * tp
     L += [".lib LTC2.lib", f".tran 0 {n_run:.9g} 0 {DT_MAX_S:g}", ".options plotwinsize=0 numdgt=7 reltol=1e-5 vntol=1e-9 abstol=1e-12",
           ".save " + " ".join(f"V({n})" for n in saves.values()) + " V(gate)", ".end", ""]
     return "\n".join(L), saves
@@ -196,7 +200,7 @@ def jobs() -> list[dict[str, Any]]:
                 break
         else:
             out.append({"key": k, "names": [spec["name"]], "spec": spec, "deck": txt, "saves": saves,
-                        "run": {"n_ramps": N_RAMPS, "period_s": li["period_s"], "ramp_s": li["ramp_s"], "tol_v": SETTLE_TOL_V, "settle_ramps": SETTLE_RAMPS, "dt_s": 20e-9}})
+                        "run": {"n_ramps": spec.get("n_ramps", N_RAMPS), "period_s": li["period_s"], "ramp_s": li["ramp_s"], "tol_v": SETTLE_TOL_V, "settle_ramps": SETTLE_RAMPS, "dt_s": 20e-9}})
     return out
 
 
@@ -337,6 +341,13 @@ def summary(a: dict[str, Any]) -> dict[str, Any]:
     out["peak_unsettled"] = sorted("+".join(r["names"]) for r in {id(x): x for x in R.values()}.values() if not r["settling"]["peak_settled"])
     out["unsettled"] = sorted("+".join(r["names"]) for r in {id(x): x for x in R.values()}.values() if not r["settling"]["settled"])
     out["settle_ramps_max"] = max((r["settling"]["first_settled_ramp"] for r in R.values() if r["settling"]["first_settled_ramp"] is not None), default=None)
+    out["peak_unsettled"] = [x for x in out["peak_unsettled"] if not x.endswith("_long")]
+    out["never_settled"] = sorted("+".join(r["names"]) for r in {id(x): x for x in R.values()}.values() if r["settling"]["first_settled_ramp"] is None)
+    out["never_settled"] = [x for x in out["never_settled"] if not x.endswith("_long")]
+    lr = {k[:-5]: r for k, r in R.items() if k.endswith("_long")}
+    out["long_runs"] = {k: {"n_ramps": r["n_ramps"], "first_settled": r["settling"]["first_settled_ramp"], "peak_settled": r["settling"]["peak_settled"],
+                            "diff_min_mv": min(x for x in r["ramp_diff_pin_v"][-100:] if x is not None) * 1e3, "diff_max_mv": max(x for x in r["ramp_diff_pin_v"][-100:] if x is not None) * 1e3,
+                            "peak_spread_uv": (max(r["ramp_peaks_v"][-10:]) - min(r["ramp_peaks_v"][-10:])) * 1e6} for k, r in lr.items()}
     out["settle_ramps_linear_max"] = max(r["settling"]["first_settled_ramp"] for k, r in R.items() if k in refs or k in ("iso45", "iso50", "iso52.5", "iso55", "iso60", "iso70"))
     return out
 
