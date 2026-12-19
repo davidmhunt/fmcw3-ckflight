@@ -11,6 +11,10 @@ inputs:
   - ../_shared/netlist.py
   - ../_shared/parts/lt6232.py
   - ../_shared/parts/ltc2292.py
+  - ../_shared/parts/if_passives.py
+  - ../_shared/parts/passives.py
+  - sim/if_ac.cir
+  - sim/ltspice
   - ../_shared/handover/power.yaml
   - ../_shared/handover/thermal.yaml
   - ../_shared/handover/clocks.yaml

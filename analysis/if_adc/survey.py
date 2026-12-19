@@ -35,7 +35,8 @@ SURVEY_JSON = HERE / "sim" / "survey.json"
 
 
 def analyses() -> dict[str, Any]:
-    return {}
+    from analysis.if_adc.models import if_network
+    return {"if_network": if_network.analyse()}
 
 
 def compute() -> dict[str, Any]:

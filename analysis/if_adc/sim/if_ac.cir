@@ -1,0 +1,73 @@
+* if_adc IFA-01: typical, both channels
+* nets are the KiCad nets (analysis/_shared/netlist.py); 0 ohm jumpers are merged nodes
+* U45 is the LT6232 quad; LTspice's LTC2.lib holds the LT6231 dual of the same die, one subcircuit per amplifier
+* --- RX1: tolerances Rpu 0, Rin 0, Rfb 0, L 0, Cd 0, Cac 0, Cfb 0, Radc 0, Cadc 0; mixer R_out 240 ohm; U45 gain-bandwidth x1.000
+* RL_*: inductor series loss, sheet maximum; CP_*: inductor self-capacitance, SRF at the sheet minimum
+* jumpers: R55 (Net-(L14-Pad1) = /mixer/IF1-), R56 (Net-(L15-Pad1) = /mixer/IF1+), R63 (Net-(C39-Pad1) = /ADC1-), R64 (Net-(C40-Pad1) = /ADC1+)
+R51 nNetm_L15mPad1_ n_mixer_5VF 49.9
+R52 n_mixer_5VF nNetm_L14mPad1_ 49.9
+RL_L14 nNetm_L14mPad1_ nL14_m 0.6
+L14 nL14_m nNetm_C36mPad1_ 2.2e-06
+CP_L14 nL14_m nNetm_C36mPad1_ 4.60551e-12
+RL_L15 nNetm_L15mPad1_ nL15_m 0.6
+L15 nL15_m nNetm_C36mPad2_ 2.2e-06
+CP_L15 nL15_m nNetm_C36mPad2_ 4.60551e-12
+C36 nNetm_C36mPad1_ nNetm_C36mPad2_ 2.2e-09
+C37 nNetm_C37mPad1_ nNetm_C36mPad1_ 1e-08
+C38 nNetm_C38mPad1_ nNetm_C36mPad2_ 1e-08
+R31 nNetm_U45Cmm_ nNetm_C37mPad1_ 1000
+R38 nNetm_U45Dmm_ nNetm_C38mPad1_ 1000
+R39 nNetm_C39mPad1_ nNetm_U45Cmm_ 10000
+R40 nNetm_C40mPad1_ nNetm_U45Dmm_ 10000
+C39 nNetm_C39mPad1_ nNetm_U45Cmm_ 5e-12
+C40 nNetm_C40mPad1_ nNetm_U45Dmm_ 5e-12
+R98 nNetm_U8mAINBm_ nNetm_C39mPad1_ 49.9
+R100 nNetm_U8mAINBp_ nNetm_C40mPad1_ 49.9
+C166 0 nNetm_U8mAINBm_ 1e-10
+C167 nNetm_U8mAINBm_ nNetm_U8mAINBp_ 1e-10
+C168 nNetm_U8mAINBp_ 0 1e-10
+VSP_RX1 nsp_RX1 0 DC 0 AC 0.5
+VSM_RX1 nsm_RX1 0 DC 0 AC -0.5
+ROP_RX1 nsp_RX1 nNetm_L15mPad1_ 120
+ROM_RX1 nsm_RX1 nNetm_L14mPad1_ 120
+XU45D n_ADC_VCMA nNetm_U45Dmm_ nNetm_C40mPad1_ n_3V3A 0 LT6231
+XU45C n_ADC_VCMA nNetm_U45Cmm_ nNetm_C39mPad1_ n_3V3A 0 LT6231
+* --- RX2: tolerances Rpu 0, Rin 0, Rfb 0, L 0, Cd 0, Cac 0, Cfb 0, Radc 0, Cadc 0; mixer R_out 240 ohm; U45 gain-bandwidth x1.000
+* RL_*: inductor series loss, sheet maximum; CP_*: inductor self-capacitance, SRF at the sheet minimum
+* jumpers: R57 (Net-(L13-Pad1) = /mixer/IF2+), R58 (Net-(L12-Pad1) = /mixer/IF2-), R41 (Net-(C33-Pad1) = /ADC2-), R42 (Net-(C34-Pad1) = /ADC2+)
+R53 nNetm_L12mPad1_ n_mixer_5VF 49.9
+R54 n_mixer_5VF nNetm_L13mPad1_ 49.9
+RL_L12 nNetm_L12mPad1_ nL12_m 0.6
+L12 nL12_m nNetm_C13mPad1_ 2.2e-06
+CP_L12 nL12_m nNetm_C13mPad1_ 4.60551e-12
+RL_L13 nNetm_L13mPad1_ nL13_m 0.6
+L13 nL13_m nNetm_C13mPad2_ 2.2e-06
+CP_L13 nL13_m nNetm_C13mPad2_ 4.60551e-12
+C13 nNetm_C13mPad1_ nNetm_C13mPad2_ 2.2e-09
+C9 nNetm_C9mPad1_ nNetm_C13mPad1_ 1e-08
+C16 nNetm_C16mPad1_ nNetm_C13mPad2_ 1e-08
+R26 nNetm_U45Amm_ nNetm_C9mPad1_ 1000
+R28 nNetm_U45Bmm_ nNetm_C16mPad1_ 1000
+R29 nNetm_C33mPad1_ nNetm_U45Amm_ 10000
+R30 nNetm_C34mPad1_ nNetm_U45Bmm_ 10000
+C33 nNetm_C33mPad1_ nNetm_U45Amm_ 5e-12
+C34 nNetm_C34mPad1_ nNetm_U45Bmm_ 5e-12
+R97 nNetm_U8mAINAp_ nNetm_C34mPad1_ 49.9
+R99 nNetm_U8mAINAm_ nNetm_C33mPad1_ 49.9
+C163 0 nNetm_U8mAINAp_ 1e-10
+C164 nNetm_U8mAINAp_ nNetm_U8mAINAm_ 1e-10
+C165 nNetm_U8mAINAm_ 0 1e-10
+VSP_RX2 nsp_RX2 0 DC 0 AC 0.5
+VSM_RX2 nsm_RX2 0 DC 0 AC -0.5
+ROP_RX2 nsp_RX2 nNetm_L13mPad1_ 120
+ROM_RX2 nsm_RX2 nNetm_L12mPad1_ 120
+XU45B n_ADC_VCMB nNetm_U45Bmm_ nNetm_C34mPad1_ n_3V3A 0 LT6231
+XU45A n_ADC_VCMB nNetm_U45Amm_ nNetm_C33mPad1_ n_3V3A 0 LT6231
+VCC n_3V3A 0 3.333
+V5VF n_mixer_5VF 0 5.0
+VVCMA n_ADC_VCMA 0 1.5
+VVCMB n_ADC_VCMB 0 1.5
+.lib LTC2.lib
+.ac dec 40 1k 100Meg
+.save V(nNetm_U8mAINBp_) V(nNetm_U8mAINBm_) V(nNetm_U8mAINAp_) V(nNetm_U8mAINAm_)
+.end

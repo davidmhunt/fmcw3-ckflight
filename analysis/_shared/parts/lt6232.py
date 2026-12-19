@@ -56,6 +56,7 @@ ISC_3V3_MIN_MA = c("lt6232_isc_3v3_min_ma", 25.0, SHEET, 4, "EC ISC Short-Circui
 IS_TYP_MA = c("lt6232_is_typ_ma", 3.15, SHEET, 4, "EC IS Supply Current per Amplifier typ 3.15 mA")
 IS_MAX_MA = c("lt6232_is_max_ma", 3.5, SHEET, 4, "EC IS Supply Current per Amplifier max 3.5 mA")
 GBW_TYP_MHZ = c("lt6232_gbw_typ_mhz", 200.0, SHEET, 4, "EC GBW Gain-Bandwidth Product, f = 1 MHz, VS = 5 V: typ 200 MHz (no min; no 3.3 V figure)")
+GBW_3V_25C_MHZ = c("lt6232_gbw_3v_25c_mhz", 195.0, SHEET, 12, "Typical Performance: Gain Bandwidth and Phase Margin vs Temperature, VS = 3 V, 0 V, RL = 1k, CL = 5 pF: the lower GBW curve reads about 195 MHz at 25 C (5 V: about 208 MHz); read from a graph, no minimum on the sheet", source_kind="curve")
 SR_MIN_V_US = c("lt6232_sr_min_v_us", 42.0, SHEET, 4, "EC SR Slew Rate VS = 5 V, AV = -1, RL = 1k, VO = 1.5 V to 3.5 V: min 42 V/us")
 SR_TYP_V_US = c("lt6232_sr_typ_v_us", 60.0, SHEET, 4, "EC SR Slew Rate VS = 5 V, AV = -1, RL = 1k, VO = 1.5 V to 3.5 V: typ 60 V/us")
 FPBW_MIN_MHZ = c("lt6232_fpbw_min_mhz", 4.8, SHEET, 4, "EC FPBW Full-Power Bandwidth VS = 5 V, VOUT = 3 Vp-p (Note 9): min 4.8 MHz")

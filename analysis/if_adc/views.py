@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from analysis.if_adc import inputs as IN
+
 
 def _r(x, n: int = 9):
     return None if x is None else float(f"{float(x):.{n}g}")
@@ -39,7 +41,7 @@ class Rows:
         self.claimed: set[str] = set()
 
     def add(self, rid, ev, what, unit, typ, worst, corner, *, parts=(), nets=(), also=None, limit=None, ltype="max", kind="", role="limit", finding="",
-            digits=2, method="calculated", reason="", ood="", info="", note=""):
+            digits=2, method="calculated", reason="", ood="", info="", note="", uses=()):
         worst = typ if worst is None else worst
         dup = [x for x in parts if x in self.claimed]            # a part is the primary subject of one row; later rows name it under `also`
         parts = [x for x in parts if x not in self.claimed]
@@ -48,7 +50,7 @@ class Rows:
             also = {**(also or {}), "parts": sorted(set((also or {}).get("parts", [])) | set(dup))}
         row = {"id": rid, "typ": _r(typ), "worst": _r(worst), "corner": corner, "unit": unit, "limit": _r(limit), "limit_type": ltype if limit is not None else "",
                "limit_role": role, "limit_kind": kind, "margin": None, "status": info or "Information", "needs_depth": False, "finding": finding, "note": note,
-               "out_of_range": ood, "reason": reason, "method": method}
+               "out_of_range": ood, "reason": reason, "method": method, "uses_handover": list(uses)}
         if limit is not None and typ is not None:
             margin = (float(worst) - float(limit)) if ltype == "min" else (float(limit) - float(worst))
             status, flagged, _ = _judge(unit, margin, float(limit), role, ltype)
@@ -71,7 +73,44 @@ def build_summary(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
 def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """The rows of every model present in `a` (a model that is not built yet adds none)."""
     R = Rows()
+    if "if_network" in a:
+        _if_network(R, a["if_network"])
     return R.rows, R.meta
+
+
+def _if_network(R: Rows, n: dict[str, Any]) -> None:
+    """IFA-01: the gain, corners and flatness of each channel's IF network and U45, typical and over the tolerance corners."""
+    from analysis.if_adc.models import if_network as N
+    lim = IN.limit("if_flatness_db")
+    kind = "REQ-02 spec/limits.yaml if_flatness_db (+-1 dB, 2 dB peak to peak); the sheet's 20 kHz to 2 MHz band, the goal band reaches 3 MHz"
+    for ch, c in n["channels"].items():
+        circ = N.CHANNELS[ch]
+        ex = c["extremes"]
+        lc = ch.lower()
+        parts = sorted({r for refs in circ["parts"].values() for r in refs} | {"U45"})
+        nets = list(circ["mixer"]) + list(circ["adc"])
+        corner_note = f"{c['n_combinations']} corners: " + "; ".join(f"{j['names'][0]} = {j['corner']}" for j in c["jobs"][1:2])
+        sp = c.get("spice_typ")
+        base = (f"Nodal model against LTspice (LT6231 subcircuit): LTspice typical {sp['span_2m_db'] / 2:.2f} dB flatness, "
+                f"{sp['g_2m']:.2f} dB at 2 MHz; the nodal model's single-pole U45 is {c['typ']['g_2m'] - sp['g_2m']:+.2f} dB from it at 2 MHz. " if sp else
+                "LTspice run not cached; the nodal model stands alone. ")
+        ood = ("U45 local temperature 114.8 C in the still case against its rating of 85 C (69.2 C vented); op-amp values are 25 C sheet values and the passives drift "
+               "under 0.1 dB over that span (C0G 30 ppm/C, resistors 100 ppm/C)")
+        what_net = f"{ch}: IF network (pull-ups, 2.2 uH inductors, 2.2 nF, 10 nF coupling) and U45 gain stage, mixer IF pins to the converter pins"
+        R.add(f"ifa01_{lc}_flat_2m", "IFA-01", f"{what_net}: flatness (half the spread of the gain, dB) over 20 kHz to 2 MHz", "dB",
+              c["typ"]["span_2m_db"] / 2, ex["span_2m_db"]["max"][0] / 2, N.describe(ex["span_2m_db"]["max"][1]), parts=parts, nets=nets, limit=lim, ltype="max", kind=kind,
+              finding="N3", ood=ood, method="simulated", digits=2, uses=["thermal"],
+              note=base + "Mixer output resistance has no sheet value at the IF (240 ohm differential at 200 MHz only): swept 120 ohm to open. Corner: " + corner_note)
+        R.add(f"ifa01_{lc}_flat_3m", "IFA-01", f"{ch}: flatness over 20 kHz to the goal band edge of 3 MHz", "dB", c["typ"]["span_3m_db"] / 2, ex["span_3m_db"]["max"][0] / 2,
+              N.describe(ex["span_3m_db"]["max"][1]), limit=lim, ltype="max", kind=kind, finding="N3", method="simulated", digits=2)
+        for k, f, nm in (("g_100k", "100 kHz", "100 kHz"), ("g_1m", "1 MHz", "1 MHz"), ("g_2m", "2 MHz", "2 MHz"), ("g_3m", "3 MHz", "3 MHz")):
+            R.add(f"ifa01_{lc}_gain_{k[2:]}", "IFA-01", f"{ch}: IF gain at {nm}, converter-pin differential voltage over the voltage into the mixer's 200 ohm sheet load", "dB",
+                  c["typ"][k], ex[k]["min"][0], N.describe(ex[k]["min"][1]), method="simulated", info="Information", digits=1,
+                  note=f"Highest over the corners {ex[k]['max'][0]:.1f} dB; the worst column is the lowest gain.")
+        R.add(f"ifa01_{lc}_corner_lo", "IFA-01", f"{ch}: lower -3 dB corner (AC coupling, 1 kohm with 10 nF)", "kHz", c["typ"]["f_lo_hz"] / 1e3, ex["f_lo_hz"]["max"][0] / 1e3,
+              N.describe(ex["f_lo_hz"]["max"][1]), method="simulated", info="Information", digits=1, note="Worst is the highest corner; the band starts at 20 kHz.")
+        R.add(f"ifa01_{lc}_corner_hi", "IFA-01", f"{ch}: upper -3 dB corner (alias inductors and capacitors with U45's feedback pole)", "kHz", c["typ"]["f_hi_hz"] / 1e3,
+              ex["f_hi_hz"]["min"][0] / 1e3, N.describe(ex["f_hi_hz"]["min"][1]), method="simulated", info="Information", digits=0, note="Worst is the lowest corner; REQ-02 asks 2 MHz.")
 
 
 def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], excluded: dict, mode: str = "draft") -> str:
