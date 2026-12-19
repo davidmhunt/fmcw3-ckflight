@@ -41,7 +41,7 @@ class Rows:
         self.claimed: set[str] = set()
 
     def add(self, rid, ev, what, unit, typ, worst, corner, *, parts=(), nets=(), also=None, limit=None, ltype="max", kind="", role="limit", finding="",
-            digits=2, method="calculated", reason="", ood="", info="", note="", uses=()):
+            digits=2, method="calculated", reason="", ood="", info="", note="", uses=(), placeholder=False):
         worst = typ if worst is None else worst
         dup = [x for x in parts if x in self.claimed]            # a part is the primary subject of one row; later rows name it under `also`
         parts = [x for x in parts if x not in self.claimed]
@@ -50,7 +50,7 @@ class Rows:
             also = {**(also or {}), "parts": sorted(set((also or {}).get("parts", [])) | set(dup))}
         row = {"id": rid, "typ": _r(typ), "worst": _r(worst), "corner": corner, "unit": unit, "limit": _r(limit), "limit_type": ltype if limit is not None else "",
                "limit_role": role, "limit_kind": kind, "margin": None, "status": info or "Information", "needs_depth": False, "finding": finding, "note": note,
-               "out_of_range": ood, "reason": reason, "method": method, "uses_handover": list(uses)}
+               "out_of_range": ood, "reason": reason, "method": method, "uses_handover": list(uses), "placeholder": placeholder}
         if limit is not None and typ is not None:
             margin = (float(worst) - float(limit)) if ltype == "min" else (float(limit) - float(worst))
             status, flagged, _ = _judge(unit, margin, float(limit), role, ltype)
@@ -77,6 +77,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _if_network(R, a["if_network"])
     if "decimator" in a:
         _decimator(R, a["decimator"])
+    if "noise" in a:
+        _noise(R, a["noise"])
     return R.rows, R.meta
 
 
@@ -155,6 +157,66 @@ def _decimator(R: Rows, d: dict[str, Any]) -> None:
     R.add("ifa03_output_headroom", "IFA-03", "As-built decimator: output word headroom for a full-scale converter sine at the passband gain", "dB", w["output_headroom_db"], w["output_headroom_db"],
           "30 dB of the 16-bit word unused", finding="I14", method="calculated", info="Information", digits=1,
           note=f"The accumulator itself has {w['accumulator_headroom_db']:.1f} dB of headroom against the worst-case sum of coefficient magnitudes.")
+
+
+def _noise(R: Rows, z: dict[str, Any]) -> None:
+    """IFA-02: board noise figure and floor, antenna port to decimated samples, as built and against the ideal brick wall; typical = vented, worst = worst_hot."""
+    from analysis.if_adc.models import if_network as N
+    lo, nyq = z["f_lo_hz"] / 1e3, z["nyquist_hz"] / 1e6
+    nm = {"nf_100k": "noise figure at 100 kHz", "nf_band": f"noise figure over {lo:g} kHz to {nyq:g} MHz (integrated noise over kT0)"}
+    ood = ("U45, U8 and U29 local temperatures of 69 C vented, 115 C still and 221 C hot against ratings of 85 C (U45, U8) and the mixer's; thermal noise is read at the local "
+           "temperature, the amplifier's noise at its 25 C sheet values")
+    no_limit = "No limit: rx_noise_floor_max_dbm is open (the user's link budget); the row reports the floor."
+    for ch, c in z["channels"].items():
+        lc = ch.lower()
+        cs = c["cases"]
+        parts = sorted({r for refs in N.CHANNELS[ch]["parts"].values() for r in refs} | {"U45", "U8", "U29"})
+        cornertxt = "vented typical (25 C ambient) / worst_hot: sheet-limit front end, hot corner, U45 voltage noise maximum, converter SNR minimum, " + c["worst_params"]
+
+        def pair(key):
+            return cs["vented"][key], cs["worst_hot"][key]
+
+        def others(key, unit="dB"):
+            return f"Still {cs['still'][key]:.2f} {unit}, hot {cs['hot'][key]:.2f} {unit}. "
+        sh = cs["vented"]["share_100k_as_built"]
+        shi = cs["vented"]["share_100k_ideal"]
+        top = lambda d: ", ".join(f"{k.replace('_', ' ')} {100 * v:.0f} %" for k, v in sorted(d.items(), key=lambda kv: -kv[1])[:4])  # noqa: E731
+        for key, label in (("nf_100k", nm["nf_100k"]), ("nf_band", nm["nf_band"])):
+            ab, ab_w = pair(f"{key}_as_built_db")
+            id_, id_w = pair(f"{key}_ideal_db")
+            first = key == "nf_100k"
+            R.add(f"ifa02_{lc}_{key}_as_built", "IFA-02", f"{ch}: board {label}, antenna port to the decimated samples, as-built decimator", "dB", ab, ab_w, cornertxt, parts=parts if first else (),
+                  finding="I3", method="calculated", info="Information", digits=1, ood=ood if first else "", uses=["thermal", "rf_chain"], placeholder=True,
+                  note=no_limit + " " + others(f"{key}_as_built_db") + (f"Share of the noise at 100 kHz (vented): {top(sh)}." if first else ""))
+            R.add(f"ifa02_{lc}_{key}_ideal", "IFA-02", f"{ch}: board {label}, antenna port to the samples of an ideal brick-wall decimator at the output Nyquist frequency", "dB", id_, id_w, cornertxt,
+                  finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True,
+                  note=others(f"{key}_ideal_db") + (f"Share of the noise at 100 kHz (vented): {top(shi)}." if first else "") + f" The front end alone is {cs['vented']['front_end_only_nf_db']:.2f} dB (worst {cs['worst_hot']['front_end_only_nf_db']:.2f} dB).")
+            R.add(f"ifa02_{lc}_{key}_firmware_share", "IFA-02", f"{ch}: the firmware's share of the {label} (as built minus ideal)", "dB", ab - id_, ab_w - id_w, cornertxt,
+                  finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True,
+                  note="Folded images of the whole 0 to 20 MHz density through a filter with no low-pass, the high-pass attenuation of the signal itself, and the output rounding.")
+        fl_ab, fl_ab_w = pair("floor_100k_as_built_dbm_hz")
+        fl_id, fl_id_w = pair("floor_100k_ideal_dbm_hz")
+        R.add(f"ifa02_{lc}_floor_100k_as_built", "IFA-02", f"{ch}: noise floor at the antenna port at 100 kHz IF, as-built decimator", "dBm/Hz", fl_ab, fl_ab_w, cornertxt, finding="I3", method="calculated",
+              info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, note=f"kT0 is -174.0 dBm/Hz. In dBFS/Hz at the converter input (signal-referred): {cs['vented']['dbfs_hz_100k_as_built']:.1f} as built, {cs['vented']['dbfs_hz_100k_ideal']:.1f} ideal. " + no_limit)
+        R.add(f"ifa02_{lc}_floor_100k_ideal", "IFA-02", f"{ch}: noise floor at the antenna port at 100 kHz IF, ideal decimator", "dBm/Hz", fl_id, fl_id_w, cornertxt, finding="I3", method="calculated",
+              info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True)
+        b_ab, b_ab_w = pair("floor_band_as_built_dbm")
+        b_id, b_id_w = pair("floor_band_ideal_dbm")
+        R.add(f"ifa02_{lc}_floor_band_as_built", "IFA-02", f"{ch}: integrated noise floor at the antenna port over {lo:g} kHz to {nyq:g} MHz, as-built decimator", "dBm", b_ab, b_ab_w, cornertxt,
+              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, note=no_limit)
+        R.add(f"ifa02_{lc}_floor_band_ideal", "IFA-02", f"{ch}: integrated noise floor at the antenna port over {lo:g} kHz to {nyq:g} MHz, ideal decimator at 2 MSPS", "dBm", b_id, b_id_w, cornertxt,
+              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True)
+        n5, n5w = pair("nf_band_ideal_5msps_db")
+        R.add(f"ifa02_{lc}_nf_band_ideal_5msps", "IFA-02", f"{ch}: board noise figure over {lo:g} kHz to 2.5 MHz, ideal decimator at 5 MSPS (the rate REQ-03 asks)", "dB", n5, n5w, cornertxt,
+              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True,
+              note=f"Integrated floor {cs['vented']['floor_band_ideal_5msps_dbm']:.1f} dBm vented, {cs['worst_hot']['floor_band_ideal_5msps_dbm']:.1f} dBm worst_hot: the wider band costs bandwidth and the IF response falls over it.")
+    R.add("ifa02_converter_noise", "IFA-02", "Converter's own noise from its sheet SNR (71.4 dB typical at 5 MHz, -1 dBFS; 69.6 dB minimum at 20 MHz), +-1 V range, quantisation and transition noise inside it", "LSB rms",
+          z["adc_noise_lsb_typ"], z["adc_noise_lsb_worst"], "SNR 71.4 dB / 69.6 dB", parts=["U8"], finding="I3", method="datasheet", info="Information", digits=2,
+          note=f"Transition noise alone is {z['adc_transition_lsb']} LSB rms (sheet p2); the minimum SNR is given at 20 MHz only and used for the worst case.")
+    j = z["jitter"]
+    R.add("ifa02_jitter_snr", "IFA-02", "SNR a full-scale 1 MHz tone is limited to by the board's clock jitter (clocks hand-over, 2.18e-13 s rms; the converter's 0.2 ps aperture jitter is in its sheet SNR)", "dB",
+          j["snr_clock_1mhz_db"], j["snr_clock_2mhz_db"], "1 MHz / 2 MHz tone", finding="I3", method="calculated", info="Information", digits=1, uses=["clocks"], placeholder=True,
+          note=f"-20 log10(2 pi f sigma); against the converter's 71.4 dB it costs under 0.001 dB (clocks hand-over: {j['snr_handover_2mhz_with_clock_db']:.1f} dB with the clock at 2 MHz). Not a floor: it scales with the signal.")
 
 
 def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], excluded: dict, mode: str = "draft") -> str:

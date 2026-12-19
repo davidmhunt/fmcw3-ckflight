@@ -40,7 +40,70 @@ SURVEY_JSON = HERE / "sim" / "survey.json"
 def analyses() -> dict[str, Any]:
     from analysis.if_adc.models import if_network
     from analysis.if_adc.models import decimator
-    return {"if_network": if_network.analyse(), "decimator": decimator_analysis(decimator)}
+    from analysis.if_adc.models import noise
+    return {"if_network": if_network.analyse(), "decimator": decimator_analysis(decimator), "noise": noise_analysis(noise, decimator, if_network)}
+
+
+RF_CASES = {"vented": "vented", "still": "headline", "hot": "hot", "worst_hot": "hot"}      # rf_chain case -> thermal temperature of the local parts
+
+
+def noise_analysis(Z, D, N) -> dict[str, Any]:
+    """IFA-02: per channel and case, the noise at the antenna port as built and against the ideal brick wall, with the parts that make it."""
+    from analysis._shared.parts import lt6232 as OPA
+    from analysis._shared.parts import ltc2292 as ADC
+    dec = IN.decimator()["items"]
+    v = lambda k: dec[k]["value"]  # noqa: E731
+    fs_in = float(v("input_sample_rate_mhz")) * 1e6
+    fs_out = fs_in / int(v("decimation_rate"))
+    h = D.quantise(D.read_coe(ROOT / IN.decimator()["coefficient_file_local"]), int(v("coefficient_fractional_bits")), int(v("coefficient_width_bits")))
+    words = D.words(h, int(v("accumulator_width_bits")), int(v("output_width_bits")), int(v("coefficient_fractional_bits")), int(v("data_width_bits")),
+                    int(v("data_fractional_bits")), int(v("adc_word_bits")), float(np.abs(D.response(h, [1e6], fs_in))[0]))
+    f_eval = np.linspace(IN.target("if_min_hz"), fs_out / 2, 99)
+    f_ideal5 = np.linspace(IN.target("if_min_hz"), 2.5e6, 249)
+    lo, nyq = IN.target("if_min_hz"), fs_out / 2
+    temps_c = {ref: IN.local_temp(ref) for ref in ("U29", "U45", "U8")}
+    jit = IN.jitter()
+    out: dict[str, Any] = {"fs_out_hz": fs_out, "f_lo_hz": lo, "nyquist_hz": nyq, "band_ideal5_hz": 2.5e6, "words": words, "images_included": Z.IMAGES_MAX,
+                           "adc_noise_lsb_typ": Z.adc_noise_lsb_rms(ADC.SNR_5MHZ_DB), "adc_noise_lsb_worst": Z.adc_noise_lsb_rms(ADC.SNR_20MHZ_MIN_DB),
+                           "adc_transition_lsb": ADC.TRANSITION_NOISE_LSB, "jitter": {"clock_s_rms": jit["clock_s_rms"], "total_s_rms": jit["total_s_rms"],
+                           "snr_clock_1mhz_db": Z.jitter_snr_db(1e6, jit["clock_s_rms"]), "snr_clock_2mhz_db": Z.jitter_snr_db(2e6, jit["clock_s_rms"]),
+                           "snr_handover_2mhz_with_clock_db": jit["snr_db"]["2MHz"]["with_clock"]}, "channels": {}}
+    for ch in IN.CHANNELS:
+        circ = N.build(ch)
+        ex = N.search(circ)["extremes"]
+        pars = {"typ": N.typical_params(), "worst": ex["g_1m"]["min"][1]}
+        smp = {k: Z.sampled(circ, P) for k, P in pars.items()}
+        res: dict[str, Any] = {"worst_params": N.describe(pars["worst"]), "cases": {}}
+        for case, tkey in RF_CASES.items():
+            worst = case == "worst_hot"
+            fe = IN.front_end(ch, case)
+            tc = {ref: (temps_c[ref][{"vented": "vented_c", "headline": "headline_c", "hot": "hot_c"}[tkey]]) for ref in temps_c}
+            tk = {"pull_ups": tc["U29"], "loss": tc["U45"], "input_r": tc["U45"], "feedback_r": tc["U45"], "series_r": tc["U8"]}
+            tk = {k: x + 273.15 for k, x in tk.items()}
+            cs = {"g_fe_db": fe["gain_db"], "nf_db": fe["nf_db"], "temps_k": tk, "en_v": (OPA.EN_MAX_NV if worst else OPA.EN_TYP_NV) * 1e-9, "in_a": OPA.IN_UNBAL_PA * 1e-12,
+                  "snr_db": ADC.SNR_20MHZ_MIN_DB if worst else ADC.SNR_5MHZ_DB}
+            s = smp["worst" if worst else "typ"]
+            r = Z.chain(s, cs, h, fs_out, f_eval, words, int(v("decimation_rate")))
+            i100 = int(np.argmin(np.abs(f_eval - 1e5)))
+            ab, idl = r["as_built_total_w_hz"], r["ideal_total_w_hz"]
+            id5 = Z.ideal_at(s, cs, f_ideal5)
+            gp100 = float(10 ** (r["gain_signal_db"][i100] / 10))
+            bd = {k: float(r["as_built_w_hz"][k][i100] / ab[i100]) for k in r["as_built_w_hz"]}
+            bdi = {k: float(r["ideal_w_hz"][k][i100] / idl[i100]) for k in r["ideal_w_hz"]}
+            res["cases"][case] = {
+                "front_end": {"gain_db": fe["gain_db"], "nf_db": fe["nf_db"]}, "temps_c": {k: x - 273.15 for k, x in tk.items()}, "en_nv": cs["en_v"] * 1e9, "snr_db": cs["snr_db"],
+                "nf_100k_as_built_db": float(Z.nf_db(ab)[i100]), "nf_100k_ideal_db": float(Z.nf_db(idl)[i100]),
+                "nf_band_as_built_db": Z.band_nf_db(f_eval, ab, lo, nyq), "nf_band_ideal_db": Z.band_nf_db(f_eval, idl, lo, nyq),
+                "nf_band_ideal_5msps_db": Z.band_nf_db(f_ideal5, id5["total_w_hz"], lo, 2.5e6),
+                "floor_100k_as_built_dbm_hz": float(Z.dbm_hz(ab)[i100]), "floor_100k_ideal_dbm_hz": float(Z.dbm_hz(idl)[i100]),
+                "floor_band_as_built_dbm": Z.band_floor_dbm(f_eval, ab, lo, nyq), "floor_band_ideal_dbm": Z.band_floor_dbm(f_eval, idl, lo, nyq),
+                "floor_band_ideal_5msps_dbm": Z.band_floor_dbm(f_ideal5, id5["total_w_hz"], lo, 2.5e6),
+                "dbfs_hz_100k_as_built": float(10 * np.log10(ab[i100] * gp100 / Z.FS_SINE_POWER_V2)), "dbfs_hz_100k_ideal": float(10 * np.log10(idl[i100] * gp100 / Z.FS_SINE_POWER_V2)),
+                "share_100k_as_built": bd, "share_100k_ideal": bdi, "gain_signal_100k_db": float(r["gain_signal_db"][i100]), "h_signal_100k_db": float(r["h_signal_db"][i100]),
+                "front_end_only_nf_db": fe["nf_db"]}
+        res["first_image_share"] = {k: float(x) for k, x in smp["typ"]["first_image_share"].items()}
+        out["channels"][ch] = res
+    return out
 
 
 def decimator_analysis(D) -> dict[str, Any]:
