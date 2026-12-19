@@ -2,12 +2,14 @@
 # Lists every output under `data:` and every exact shared/spec/firmware input under `inputs:` (no wildcards on _shared/ or spec/).
 data:
   - sim/survey.json
+  - ../_shared/handover/rf_chain.yaml
 inputs:
   - survey.py
   - views.py
   - inputs.py
   - rf_nets.py
   - run.py
+  - publish.py
   - models/*.py
   - sim/coupler_z1.py
   - ../_shared/netlist.py

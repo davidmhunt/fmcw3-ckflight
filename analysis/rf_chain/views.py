@@ -1,11 +1,11 @@
-"""Coverage rows for `analysis/rf_chain/` (steps 4 to 6 of `brd-04`: RFC-01, RFC-02, RFC-03, RFC-05, RFC-06, RFC-11).
+"""Coverage rows for `analysis/rf_chain/` (steps 4 to 9 of `brd-04`: RFC-01 to RFC-12).
 
 Every number comes from a model's own output (`models/cascade.py`, `bias.py`, `receive.py`); nothing is typed here except limits that no
 model owns, each with its sheet page or requirement in `limit_kind`. `META` is the human-facing text of each row; `coverage_yaml()` writes
 `coverage.yaml` from it (`survey.py --coverage`) and a test keeps the committed file equal to it.
 
 Rows that need the Z1 coupler EM run say "EM run not cached" when `sim/em/` holds no result for the current board (`not evaluated`, with
-the finding the number would settle): no value is invented. RFC-04, 07, 08, 09, 10 and 12 come with later steps.
+the finding the number would settle): no value is invented.
 """
 from __future__ import annotations
 
@@ -15,6 +15,10 @@ from typing import Any
 from analysis.rf_chain.models import bias as B
 from analysis.rf_chain.models import cascade as K
 from analysis.rf_chain.models import common as C
+from analysis.rf_chain.models import harmonics as HM
+from analysis.rf_chain.models import levels as LV
+from analysis.rf_chain.models import ports as PT
+from analysis.rf_chain.models import stability as ST
 from analysis.rf_chain.models import receive as R
 
 CASEW = C.CASE_WORDS
@@ -49,10 +53,16 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     k, b, rx = a["cascade"], a["bias"], a["receive"]
     rows: dict[str, dict[str, Any]] = {}
     meta: list[dict[str, Any]] = []
+    claimed: set[str] = set()
 
     def add(rid, ev, what, unit, typ, worst, corner, *, parts=(), nets=(), also=None, limit=None, ltype="max", kind="", role="limit", finding="", digits=2,
             method="calculated", reason="", ood="", info="", note=""):
         worst = typ if worst is None else worst
+        dup = [x for x in parts if x in claimed]                       # a part is the primary subject of one row; later rows name it under `also`
+        parts = [x for x in parts if x not in claimed]
+        claimed.update(parts)
+        if dup:
+            also = {**(also or {}), "parts": sorted(set((also or {}).get("parts", [])) | set(dup))}
         row = {"id": rid, "typ": _r(typ), "worst": _r(worst), "corner": corner, "unit": unit, "limit": _r(limit), "limit_type": ltype if limit is not None else "",
                "limit_role": role, "limit_kind": kind, "margin": None, "status": info or "Information", "needs_depth": False, "finding": finding, "note": note,
                "out_of_range": ood, "reason": reason, "method": method}
@@ -177,21 +187,113 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     add("rx_isolation", "RFC-11", "RX1-RX2 isolation through the shared mixer (RFI1 to RFI2 channel isolation) and the shared LO", "dB", iso["mixer_db"], iso["mixer_db"], "typical only: the sheet gives no minimum",
         also={"parts": ["U29"]}, finding="R24", note=f"LNA reverse isolation {iso['lna_s12_db'][0]:.0f} dB typ ({iso['lna_s12_db'][1]:.0f} dB max) does not couple the two channels. LO-to-RF leakage figures are graphs (not read here).",
         ood="typical only; no requirement sets an RX-to-RX isolation")
+    # ---------------------------------------------------------------- RFC-04 (LO path)
+    lo_parts = ["Z1", "U3", "U26", "R17"]
+    lo_nets = ["Net-(U3-Pad2)", "/LO", "Net-(U26-OUTP)", "Net-(U26-OUTN)", "Net-(U29-LOIP)", "Net-(U29-LOIN)", "Net-(R17-Pad2)"]
+    lo = k.get("lo")
+    pa_o = k["quantities"]["pa_out"]
+    lo_lines = sum(C.seg(n)["loss_db"] for n in ("/LO", "Net-(U3-Pad2)", "Net-(U26-OUTP)"))
+    lo_lim = (K.MIX_LO["min"], K.MIX_LO["max"])
+    if lo is None:
+        ideal = lambda p: p - 15.0 - K.PAT_ATT["typ"].value - lo_lines - 0.73
+        add("lo_level_low", "RFC-04", "LO level at U29's LO pins, lowest case: ideal 15 dB Z1 (value field), 6 dB pad U3, /LO line, balun U26; the real coupling, directivity and TX-load corner need the EM run", "dBm",
+            ideal(pa_o["nominal_vented_5p8"]), ideal(pa_o["corner_min"]["value"]) - K.PAT_ATT["tol"].value, "PA low case, pad at +0.3 dB, ideal coupler (no EM result): an arithmetic bound, not a coupler result",
+            parts=lo_parts, nets=lo_nets, limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18", ood="Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)")
+        add("lo_level_high", "RFC-04", "LO level at U29's LO pins, highest case: ideal 15 dB Z1, 6 dB pad U3, /LO line, balun U26", "dBm", ideal(pa_o["nominal_vented_5p8"]),
+            ideal(pa_o["corner_max"]["value"]) + K.PAT_ATT["tol"].value, "PA high case (capped at its P1dB), pad at -0.3 dB, ideal coupler (no EM result)", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
+            kind=lo_lim[1].src, finding="R18", ood="Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)")
+    else:
+        add("lo_level_low", "RFC-04", "LO level at U29's LO pins, lowest case over the TX-load corner (VSWR 2 at any phase), coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
+            lo["low"]["vswr"]["lo_dbm_min"], f"PA low case, TX load VSWR {lo['low']['vswr']['vswr']:.0f} at the worst phase, {lo['mesh']} mesh", parts=lo_parts, nets=lo_nets,
+            limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18")
+        add("lo_level_high", "RFC-04", "LO level at U29's LO pins, highest case over the TX-load corner, coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
+            lo["high"]["vswr"]["lo_dbm_max"], f"PA high case, TX load VSWR 2 at the worst phase, {lo['mesh']} mesh", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
+            kind=lo_lim[1].src, finding="R18")
+    # ---------------------------------------------------------------- RFC-07 and RFC-09
+    lv = a["levels"]
+    tx = lv["tx"]
+    ch1, ch2 = lv["channels"]["RX1"], lv["channels"]["RX2"]
+    plane = tx["plane"]
+    pood = "" if tx["at_sma"] else "TX power is the PA-output plane (an upper bound of the SMA power): EM run not cached"
+    iso = lv["isolation_db"]
+    lim = lv["limits"]
+    isoc = f"isolation {iso:.0f} dB (placeholder, spec/targets.yaml), TX power at the {plane}"
+    for rid, key, what, lkey, lsrc in (("leak_lna_in", "lna_in", "TX leakage at the LNA input (U11, U16)", "lna_ip1db", LV.LNA_IP1DB["min"]),
+                                       ("leak_gb_out", "gb_out", "Gain block U9, U13 output level with the leakage, against its OP1dB", "gb_op1db", LV.GB_OP1DB["min"]),
+                                       ("leak_mixer_in", "mix_in", "Mixer U29 RF input level with the leakage, against its input 1 dB compression point", "mix_ip1db", LV.MIX_IP1DB)):
+        add(rid, "RFC-07", what, "dBm", ch1["typ"][key], max(ch1["high"][key], ch2["high"][key]), f"highest TX power, highest stage gains, lowest compression point; {isoc}", parts=["U11", "U16"] if key == "lna_in" else (["U9", "U13"] if key == "gb_out" else ["U29"]),
+            limit=lim[lkey], ltype="max", kind=lsrc.src, finding="R4", ood=pood or ("compression point is typical only (no minimum)" if key == "mix_in" else ""), note="Typical column: typical TX power, typical gains, typical compression; RX1 and RX2 differ by less than 0.1 dB.")
+    add("leak_lna_absmax", "RFC-07", "TX leakage at the LNA input against the LNA's absolute maximum RF input power (enabled)", "dBm", ch1["typ"]["lna_in"], max(ch1["high"]["lna_in"], ch2["high"]["lna_in"]),
+        f"highest TX power; {isoc}", also={"parts": ["U11", "U16"]}, limit=lim["lna_absmax"], ltype="max", kind=LV.LNA_ABSMAX.src, finding="R4", ood=pood)
+    add("pa_off_leak", "RFC-07", "PA-off (/PA_EN low): VCO signal into the PA at the LNA input, the PA taken as 0 dB through (its disabled-state transmission is unpublished)", "dBm", ch1["pa_off_lna_in_typ_dbm"],
+        max(ch1["pa_off_lna_in_high_dbm"], ch2["pa_off_lna_in_high_dbm"]), f"upper bound: 0 dB through the PA off, high VCO drive, highest LNA-path gain; {isoc}", also={"parts": ["U14", "U11", "U16"]}, limit=lim["lna_ip1db"], ltype="max",
+        kind=LV.LNA_IP1DB["min"].src, finding="R15", ood="the PA's disabled-state isolation is not published: 0 dB through is an assumed upper bound (R15)")
+    d = lv["delay"]
+    add("leak_beat", "RFC-07", "TX-to-RX leakage beat frequency: chirp slope times the delay of the leakage path (A-DELAY: 0.3 m typical, 3 m worst)", "kHz", d["typ"]["beat_hz"] / 1e3, d["worst"]["beat_hz"] / 1e3,
+        f"3 m of free-space path = {d['worst']['delay_s']*1e9:.1f} ns at the as-built chirp slope {lv['slope_hz_per_s']/1e12:.1f} THz/s ({lv['chirp']['bandwidth_mhz']:.0f} MHz in {lv['chirp']['ramp_us']:.0f} us)",
+        also={"parts": ["U14", "U11", "U16"]}, limit=lv["if_max_hz"] / 1e3, ltype="max", kind="REQ-02 spec/targets.yaml if_max_hz 2 MHz (the beat is inside the IF band, as a leakage line)", finding="R15", digits=3,
+        ood="the delay is an assumption (A-DELAY): the leakage path is the user's antennas and cable")
+    need = max(max(ch1["need_db"].values()), max(ch2["need_db"].values()))
+    need_t = max(max(ch1["need_typ_db"].values()), max(ch2["need_typ_db"].values()))
+    first = max(ch1["need_db"], key=ch1["need_db"].get)
+    add("isolation_required", "RFC-07", "TX-to-RX isolation the receiver needs to keep every stage below its compression point (the 40 dB placeholder is the reference)", "dB", need_t, need,
+        f"highest TX power, highest gains, lowest compression points; the first stage to compress is {first}; TX power at the {plane}", parts=["U11", "U16", "U9", "U13", "U29"], limit=iso, ltype="max", role="reference",
+        kind="spec/targets.yaml tx_rx_isolation_db 40 dB, status open (the user's antennas); the board reports the isolation it needs", finding="R15", digits=3, ood=pood)
+    add("iip3_cascade", "RFC-09", "Cascade IIP3 referred to the RX SMA (LNA +7/+5 dBm, gain block OIP3 less its gain, mixer 23 dBm typical only)", "dBm", ch1["iip3_typ_dbm"], min(ch1["iip3_worst_dbm"], ch2["iip3_worst_dbm"]),
+        "LNA IIP3 minimum, gain block at 85 C and -40 C gain, highest gains ahead of the mixer", parts=["U11", "U9", "U29"], finding="R4", ood="mixer IIP3 is typical only (no minimum)")
+    add("im3_leak", "RFC-09", "Third-order product of the leakage and a strong target (A-TARGET: 100 m2 at 50 m) referred to the SMA, against the receiver noise floor over the 2 MHz IF band", "dBm", ch1["im3_typ_dbm"],
+        max(ch1["im3_worst_dbm"], ch2["im3_worst_dbm"]), f"2 P(leak) + P(target) - 2 IIP3; highest TX power; target {ch1['target_dbm']:.1f} dBm at the SMA; {isoc}", also={"parts": ["U11", "U9", "U29"]},
+        limit=ch1["floor_typ_dbm"], ltype="max", kind="kTB over REQ-02 IF band 2 MHz plus the channel's typical NF (receive.py); the formula assumes no stage is compressed, which the worst case is (leak_gb_out)", finding="R4",
+        ood=pood or "the worst case compresses the gain block: the product level is a lower bound")
+    add("im2_leak", "RFC-09", "Second-order product of the leakage and the strong target referred to the SMA (mixer IIP2 35 dBm typical only; LNA and gain block IIP2 not published)", "dBm", ch1["im2_typ_dbm"],
+        max(ch1["im2_worst_dbm"], ch2["im2_worst_dbm"]), f"P(leak) + P(target) - IIP2; highest TX power; {isoc}", also={"parts": ["U29"]}, limit=ch1["floor_typ_dbm"], ltype="max",
+        kind="kTB over REQ-02 IF band 2 MHz plus the channel's typical NF", finding="R4", ood=pood or "IIP2 of the LNA and gain block is not published and the mixer's is typical only: a bound by the mixer alone")
+    # ---------------------------------------------------------------- RFC-08
+    po = a["ports"]
+    for p, nm in (("P1", "RX1 SMA P1"), ("P2", "RX2 SMA P2"), ("U15", "TX SMA U15")):
+        d = po["ports"][p]
+        add(f"esd_{p.lower()}", "RFC-08", f"ESD rating of the first active pin behind {nm} ({d['first_active']}) against the 500 V HBM handling reference; no protection part on the net, DC return: {'yes' if d['dc_return'] else 'none'}", "V",
+            d["hbm_v"], d["hbm_v"], f"HBM rating of the part behind the port; net members {', '.join(d['members'])}; CDM {d['cdm_v']:.0f} V", parts={"P1": ["P1", "U11", "C48"], "P2": ["P2", "U16", "C57"], "U15": ["U15", "Z1"]}[p],
+            limit=po["reference_v"], ltype="min", role="reference", kind=PT.HBM_REF.src, finding="R14", digits=4, method="datasheet",
+            note=f"{d['hbm_src']}; {d['cdm_src']}. The project has no ESD requirement: the 500 V is a handling reference.")
+    nd = sum(1 for d in po["ports"].values() if d["dc_return"])
+    add("dc_return_ports", "RFC-08", "Ports with a resistive or inductive DC return to ground on the RF net (netlist members), of P1, P2, U15", "ports", float(nd), float(nd), "no net holds a resistor, inductor or diode: a static charge on a connector pin has no discharge path",
+        parts=["P1", "P2", "U15", "C48", "C57"], finding="R14", info="Decision needed", method="datasheet", digits=1, note="A port with no DC return holds a charge until it flashes over into the LNA or PA pin.")
+    # ---------------------------------------------------------------- RFC-10
+    sb = a["stability"]
+    u = sb["U14"]
+    add("stab_u14", "RFC-10", "PA U14 stability from its S-parameter file: Rollett K and mu over the REQ-01 band (worst is the file's minimum mu over 10 MHz to 8.5 GHz)", "factor", min(u["k_band_min"], u["mu_band_min"]), u["mu_min"],
+        f"band points 5.6 to 5.9 GHz: K {u['k_band_min']:.2f}, mu {u['mu_band_min']:.2f}; out of band mu is {u['mu_min']:.2f} at {u['mu_min_f_ghz']:.2f} GHz ({u['unstable_points']} of {u['points']} file points below 1)", parts=["U14"], limit=1.0, ltype="min",
+        kind="unconditional stability, K > 1 and mu > 1 (Rollett)", finding="R24", digits=3, method="calculated", ood="the file is a 25 C measurement and stops at 8.5 GHz; out of band the file shows mu below 1 (the sheet p2 gives <-50 dBc non-harmonic outputs at 6:1 VSWR, 28 dBm)",
+        note="Matching the file's own source and load at its measurement is not the board's: K and mu are about the part, with the board's source and load unknown (R24).")
+    for r, nm in sb["no_file"].items():
+        add(f"stab_{r.lower()}", "RFC-10", f"{r} ({nm}) stability factor: no S-parameter file on disk (R24)", "factor", None, None, "", parts=[r], finding="R24", method="not evaluated",
+            reason=f"The {nm} sheet prints magnitude graphs of S11, S22, S12 and S21 only; the phase a stability factor needs is not published and no vendor file is on file: no value is invented")
+    # ---------------------------------------------------------------- RFC-12
+    hm = a["harmonics"]
+    add("harm2_sma", "RFC-12", "Second harmonic (11.6 GHz) of the VCO at the PA-output plane: VCO -15 dBc, star, pad 2.98 dB, DC block, PA gain taken at the file's last point 8.5 GHz as a ceiling (the PA's own harmonic is unpublished)", "dBm",
+        hm["h2"]["dbm_ceiling"], hm["h2"]["dbm_ceiling"], f"ceiling for the VCO-sourced part, {hm['h2']['dbc_ceiling']:.1f} dBc under the typical PA-output fundamental; Z1 and U15 above the band are not on file (0 dB loss taken)",
+        parts=["U10", "U12", "U14"], finding="R9", method="calculated", ood="the QPA9501's own harmonic is not published (R17); the PA's gain at 11.6 GHz is not on file; Z1 and U15 above the band are not on file",
+        note=f"{hm['h2']['src']}; VCO 2nd at its output {hm['h2']['vco_dbm']:.1f} dBm. Emission limits: brd-10.")
+    add("harm3_sma", "RFC-12", "Third harmonic (17.4 GHz) at the SMA: VCO -30 dBc typical; the chain at 17.4 GHz is not on file", "dBm", None, None, "", parts=["U10"], finding="R9", method="not evaluated",
+        reason=hm["h3"]["missing"] + f"; the VCO's own 3rd at its output is {hm['h3']['vco_dbm']:.1f} dBm")
+    add("harm_pa_own", "RFC-12", "Harmonic output generated by the QPA9501 U14 itself", "dBm", None, None, "", parts=["U14"], finding="R17", method="not evaluated", reason=hm["pa_own"] + ": the row is a flag, no bound is invented")
     return rows, meta
+
 
 
 def build_summary(rows: dict[str, dict]) -> dict:
     return {"total_rows": len(rows), "flagged_rows": sum(1 for r in rows.values() if r["needs_depth"] or r["method"] == "not evaluated")}
 
 
-def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str]) -> str:
+def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], em_cached: bool = False) -> str:
     """The text of `coverage.yaml`: the subject, the exclusions and one row per META entry."""
     used_p = {p for m in meta for p in m["parts"]}
     used_n = {n for m in meta for n in m["nets"]}
     import re
     def q(s):
         return '"' + str(s).replace("\\", "\\\\").replace('"', "'") + '"'
-    L = ["# Netlist-driven coverage of the rf_chain domain (brd-04, steps 4 to 6): RFC-01, RFC-02, RFC-03, RFC-05, RFC-06, RFC-11.",
+    L = ["# Netlist-driven coverage of the rf_chain domain (brd-04, steps 4 to 9): RFC-01 to RFC-12.",
          "# Generated by `survey.py --coverage` from views.py META; a test keeps the two equal. Numbers come from sim/survey.json.",
          "survey: normal", "kicad: kicad", "subject:", '  title: "The TX, PLL-arm, LO and both receive chains of the 2-RX board, from the VCO and the SMAs to the mixer output"', "  parts:",
          f"    - {{ref: {q('(' + '|'.join(sorted(parts_all)) + ')')}}}", "  nets:"]
@@ -201,9 +303,10 @@ def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str]) -
     ex_n = sorted(set(nets_all) - used_n)
     L += ["excluded:",
           f"  - parts: [{{ref: {q('(' + '|'.join(ex_p) + ')')}}}]",
-          "    reason: \"Series DC blocks, chokes, couplers, pads, baluns and terminations: each is a stage of the cascade (loss from a file or an assumed 0.1 dB per DC block, models/cascade.py and receive.py) or belongs to the LO path (RFC-04), whose rows land with the coupler EM result in a later step\"",
+          "    reason: \"Series DC blocks, chokes, couplers, pads, baluns and terminations: each is a stage of the cascade (loss from a file or an assumed 0.1 dB per DC block, models/cascade.py and receive.py) or sits on the LO path behind the pad, whose level row (RFC-04) is the mixer end of the path\"",
           f"  - nets: [{{net: {q('(' + '|'.join(re.escape(n) for n in ex_n) + ')')}}}]",
-          "    reason: \"Nets of the LO path (RFC-04) and the interior nets of the cascades: their loss is in the stage rows; the LO rows land with the coupler EM result in a later step\"",
+          "    reason: \"Interior nets of the cascades (between a DC block and the next stage, or behind a balun leg): their loss is in the stage rows\"",
+          *([] if em_cached else ["method_changes:", "  RFC-04: \"the coupler EM run is not cached for the current board and stackup, so the LO-level rows are an arithmetic bound with an ideal 15 dB coupler (the part's value field), flagged R18; the simulation row replaces them when the cache exists\""]),
           "rows:"]
     for m in meta:
         i = m["id"]

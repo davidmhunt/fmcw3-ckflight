@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thin CLI driver for `analysis/rf_chain/` (`--check`, `--show`): survey, freshness record."""
+"""Thin CLI driver for `analysis/rf_chain/` (`--check`, `--show`): survey, hand-over (`publish.py`), freshness record."""
 from __future__ import annotations
 
 import argparse
@@ -23,6 +23,9 @@ def main(argv: list[str] | None = None) -> int:
     flags = [f for f, on in (("--check", args.check), ("--show", args.show)) if on]
     rc = subprocess.run([sys.executable, str(HERE / "survey.py"), *flags], cwd=ROOT).returncode
     if rc or args.show or args.check:
+        return rc
+    rc = subprocess.run([sys.executable, str(HERE / "publish.py")], cwd=ROOT).returncode
+    if rc:
         return rc
     AK.freshness_record(HERE)
     return 0

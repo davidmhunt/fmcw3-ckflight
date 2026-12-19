@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Breadth assembler for `analysis/rf_chain/` (`brd-04`: RFC-01, 02, 03, 05, 06, 11 so far).
+"""Breadth assembler for `analysis/rf_chain/` (`brd-04`: RFC-01 to RFC-12).
 
 Runs the pure models under `models/`, hands their results to `views.py` and writes `sim/survey.json`, the file `coverage.yaml` reads.
 No physics here and no hand-typed result. The Z1 coupler EM results are read from the cache `sim/em/` (never run here).
@@ -29,14 +29,19 @@ import whatif  # noqa: E402
 from analysis._shared import netlist as NL  # noqa: E402
 from analysis.rf_chain import inputs as IN  # noqa: E402
 from analysis.rf_chain import views  # noqa: E402
-from analysis.rf_chain.models import bias, cascade, receive  # noqa: E402
+from analysis.rf_chain.models import bias, cascade, harmonics, levels, ports, receive, stability  # noqa: E402
 
 SURVEY_JSON = HERE / "sim" / "survey.json"
 BIAS_PARTS = ["R302", "FB4", "R304", "C305", "R18", "C306", "C307", "R305", "R49", "R50"]
 
 
+def analyses() -> dict[str, Any]:
+    c, r = cascade.analyse(), receive.analyse()
+    return {"cascade": c, "bias": bias.analyse(), "receive": r, "levels": levels.analyse(c, r), "ports": ports.analyse(), "stability": stability.analyse(), "harmonics": harmonics.analyse(c)}
+
+
 def compute() -> dict[str, Any]:
-    a = {"cascade": cascade.analyse(), "bias": bias.analyse(), "receive": receive.analyse()}
+    a = analyses()
     rows, _ = views.build_rows(a)
     k = a["cascade"]
     return {"domain": "rf_chain", "stage": "breadth", "schematic_hash": NL.schematic_hash(), "headline_case": "typical vented case, 5.8 GHz; thermal beyond-range handled by edge reading",
@@ -79,10 +84,10 @@ def main(argv: list[str] | None = None) -> int:
         _show(json.loads(SURVEY_JSON.read_text()))
         return 0
     if args.coverage:
-        a = {"cascade": cascade.analyse(), "bias": bias.analyse(), "receive": receive.analyse()}
+        a = analyses()
         _, meta = views.build_rows(a)
         nets = IN.rf_nets()
-        text = views.coverage_yaml(meta, list(nets["parts"]) + BIAS_PARTS, list(nets["nets"]))
+        text = views.coverage_yaml(meta, list(nets["parts"]) + BIAS_PARTS, list(nets["nets"]), em_cached=a["cascade"]["lo"] is not None)
         (HERE / "coverage.yaml").write_text(text)
         print("wrote coverage.yaml")
         return 0

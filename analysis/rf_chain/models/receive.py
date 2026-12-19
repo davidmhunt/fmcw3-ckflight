@@ -45,9 +45,9 @@ MIX_GAIN_DS = {"worst": C.Ds(-3.3, ADL, 18, "Figure 55 gain vs VSET, value at VS
                "best": C.Ds(-1.35, ADL, 18, "Figure 54 gain vs RF frequency, -40 C curve at 5.8 GHz (highest over temperature), +-0.1 dB", "curve")}
 MIX_NF_DS = {"worst": C.Ds(19.2, ADL, 18, "Figure 57 NF vs VSET, right axis, value at VSET 5 V (highest of the span), +-0.3 dB", "curve"),
              "best": C.Ds(11.6, ADL, 19, "Figure 61 NF vs RF frequency, VSET 2 V, -40 C curve (lowest over temperature), +-0.3 dB", "curve")}
-MIX = {"gain": (C.Ds(-3.0, ADL, 4, "Table 1 Power Conversion Gain -3 dB, 5.8 GHz column, VSET 4.8 V, LO 0 dBm"), MIX_GAIN_DS["worst"].value, MIX_GAIN_DS["best"].value),
+MIX = {"gain": (C.Ds(-3.0, ADL, 4, "Table 1 Power Conversion Gain -3 dB, fRF = 5500 MHz column, VSET 4.8 V, LO 0 dBm"), MIX_GAIN_DS["worst"].value, MIX_GAIN_DS["best"].value),
        "nf": (C.Ds(14.0, ADL, 4, "Table 1 SSB Noise Figure 14 dB, same column"), MIX_NF_DS["best"].value, MIX_NF_DS["worst"].value),
-       "chan_iso": C.Ds(33.0, ADL, 4, "Table 1 RFI1 to RFI2 Channel Isolation 33 dBc typ, 5.8 GHz column (no minimum)"),
+       "chan_iso": C.Ds(33.0, ADL, 4, "Table 1 RFI1 to RFI2 Channel Isolation 33 dBc typ, fRF = 5500 MHz column (no minimum)"),
        "vset_span_v": (2.0, 5.0), "vset_note": "limits re-read from the datasheet PDF: gain Figures 54 and 55 (p18), NF Figure 57 (p18) and Figure 61 (p19), +-0.3 dB; source_kind curve"}
 MIX_RANGE_C = (-40.0, 85.0)
 DCB = {"typ": 0.1, "worst": 0.18}                   # dB per block pair, ASSUMED (no file for the 0402 C0G parts)

@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from analysis.rf_chain.models import bias, cascade, common, receive
+from analysis.rf_chain.models import bias, cascade, common, harmonics, levels, ports, receive, stability
 
 
 def test_touchstone_files_read_and_match_their_sheets():
@@ -56,3 +56,15 @@ def test_bias_and_receive_analyses_run():
     r = receive.analyse()
     assert set(r["channels"]) == {"RX1", "RX2"} and r["channels"]["RX1"]["typ"]["vented"]["gain_db"] > 10
     assert bias.rated_mw(70) == 62.5 and bias.rated_mw(160) == 0.0
+
+
+def test_steps_7_to_9_models_structure():
+    """Structure only (the hand checks are in test_levels_ports_harmonics.py): the models run on the committed cascade and receive results and carry their sources."""
+    cas, rx = cascade.analyse(), receive.analyse()
+    lv = levels.analyse(cas, rx)
+    assert lv["tx"]["plane"].startswith(("SMA", "PA-output plane")) and set(lv["channels"]) == {"RX1", "RX2"}
+    assert all(d.kind == "curve" for d in (levels.GB_OP1DB["min"], levels.GB_OIP3["min"], receive.MIX_GAIN_DS["worst"], receive.MIX_NF_DS["worst"]))
+    assert set(ports.analyse()["ports"]) == {"P1", "P2", "U15"}
+    assert set(stability.analyse()["no_file"]) == {"U11", "U16", "U9", "U13"}
+    h = harmonics.analyse(cas)
+    assert h["h3"]["dbm_ceiling"] is None and "missing" in h["pa_own"]

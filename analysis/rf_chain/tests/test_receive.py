@@ -46,7 +46,7 @@ def test_rfc05_rx1_gain_and_noise_figure_by_hand():
 
 @pytest.mark.handcheck("RFC-11")
 def test_rfc11_channel_isolation_by_hand():
-    """The ADL5802 sheet (p4 Table 1, 5.8 GHz column) gives the RFI1 to RFI2 channel isolation as 33 dBc typical and no minimum; the LNAs'
+    """The ADL5802 sheet (p4 Table 1, fRF = 5500 MHz column) gives the RFI1 to RFI2 channel isolation as 33 dBc typical and no minimum; the LNAs'
     reverse isolation (SKY65404-31, -26 dB typ, -20 max) is an isolation of one amplifier, not between the channels."""
     r = H.rows()["rx_isolation"]
     assert r["typ"] == 33.0 and r["worst"] == 33.0

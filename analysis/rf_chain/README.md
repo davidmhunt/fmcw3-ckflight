@@ -4,7 +4,7 @@ The TX path, the PLL arm, the LO path and both receive chains of the 2-RX board,
 
 - `rf_nets.py` writes `analysis/_shared/rf_nets.yaml` (the 39 RF nets in six chains, selected from the netlist). `inputs.py` reads the power, thermal, layout, chirp and target inputs.
 - `sim/coupler_z1.py`: openEMS model of the printed coupler Z1 (RFC-04); results are cached in `sim/em/` and the domain build only reads the cache. Without it the rows that need Z1 say "EM run not cached".
-- `models/cascade.py` (RFC-01, RFC-03, LO level), `models/bias.py` (RFC-02, RFC-06), `models/receive.py` (RFC-05, RFC-11); `models/common.py` holds the Touchstone reader, the 2- and 3-port algebra and the thermal edge reading.
+- `models/cascade.py` (RFC-01, RFC-03, LO level), `models/bias.py` (RFC-02, RFC-06), `models/receive.py` (RFC-05, RFC-11), `models/levels.py` (RFC-07, RFC-09: leakage, compression, isolation needed, IIP3 and IIP2), `models/ports.py` (RFC-08), `models/stability.py` (RFC-10), `models/harmonics.py` (RFC-12); `publish.py` writes `analysis/_shared/handover/rf_chain.yaml`; `models/common.py` holds the Touchstone reader, the 2- and 3-port algebra and the thermal edge reading.
 - `survey.py` runs the models and writes `sim/survey.json`; `views.py` turns the results into rows and writes `coverage.yaml` (`survey.py --coverage`); `run.py` is the driver `tools/analyze.py` calls.
 - Run: `./run uv run python tools/analyze.py rf_chain`; what-if: `./run uv run python analysis/rf_chain/survey.py --set R302=47`.
 
