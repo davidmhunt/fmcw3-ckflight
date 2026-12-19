@@ -100,7 +100,7 @@ def loop_specs() -> list[dict[str, Any]]:
     base = {"channel": "RX1", "signs": {c: 0 for c in LOOP_CLASSES}, "rout": N.R_OUT_SHEET, "v3v3a": RAILS_3V3A[1], "mode": "dm", "state": "track", "ron_sw": 0.0}
     out = [{**base, "name": "typ", "curve": True}]
     out += [{**base, "name": "cm", "mode": "cm", "curve": True}, {**base, "name": "hold", "state": "hold"}, {**base, "name": "ron100", "ron_sw": 100.0},
-            {**base, "name": "rout120", "rout": 120.0}, {**base, "name": "rout_open", "rout": "open"}]
+            {**base, "name": "rout120", "rout": N.R_OUT_STATES[0]}, {**base, "name": "rout_open", "rout": "open"}]
     for v in RAILS_3V3A:
         for bits in range(2 ** len(LOOP_CLASSES)):
             sg = {c: (1 if (bits >> i) & 1 else -1) for i, c in enumerate(LOOP_CLASSES)}
