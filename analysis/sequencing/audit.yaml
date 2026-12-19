@@ -1,0 +1,127 @@
+# Main-session severity rulings made during the brd-03 reviews (all marked FOR THE USER'S REVIEW):
+#  - PA-on removal (12 V removed while the radar transmits, PA on) is foreseeable handling, so it is rated, not set aside as firmware-avoidable (r2-1).
+#  - Rating-implied structures (a pin-to-supply structure implied by a datasheet rating, such as ADF4158 "VP to VDD" or TPS7A4901 "OUT to IN")
+#    are credible current paths even when not drawn on the sheets (r2-2). Net result: P38 A, P39 A, P41 B, P27 B.
+#  - The 100 mA boundary of the absolute-maximum rule comes from LTC2292 Note 3 (adi-ltc2293-2292-2291-datasheet p5, input currents of more than
+#    100 mA without latch-up); condition (1) is judged at the typical corner (r3-5). For the other parts it is a stated assumption, not their rating.
+#  - SEQ-07 is recorded as `pass`: its register entry carries no findings and no row of it carries a finding id (the table feeds P24/N6/P37 etc.). Check.
+#  - Round-1 steps review: its sampled rows were not tabulated in the review trail; the rows below are those it named (seq05 "VBUS row" is
+#    recorded as the closest existing id seq05_vbus_paths).
+directive: brd-03
+date: 2026-12-19
+auditor: verifier
+evaluations:
+  SEQ-01:
+    checked: "Power-up ramps, order and final values re-read against the ngspice runs: 1V8 slowest ramp 46.65 ms typical and 51.94 ms worst against the 50 ms Artix-7 Table 7 limit (P3), 3V3D fastest ramp 0.172 / 0.170 ms against 0.2 ms (P23), 1V0 ramp 3.56 / 4.81 ms; rail finals within the rated-bound bands (seq01_final_*); 3V8-to-3V3A lead 0.66 ms judged only with 3V8 at or above the LD39200 1.25 V and LP5907 2.2 V minimum input (N4, N6). Findings P3, P23, N6."
+    result: finding
+  SEQ-02:
+    checked: "TPS3808 release levels U50 (VIT 0.84 V) and U51 (1.67 V) at the highest sheet level (VIT +1.5 %, hysteresis 2.5 %) against the rated-bound minimum rails less the stated sense-pin ripple bound: U51 1.7335 V against 1.7374 V, U50 0.9714 V against 0.8739 V; TPS3808 -40 to 85 C accuracy 1.25 % against 1.5 % used (conservative). Finding P26."
+    result: finding
+  SEQ-03:
+    checked: "12 V removal over 28 corners (14 with the PA on, 14 with the PA off): U21 OUT minus IN 6.43 V typical and 6.82 V worst against 0.3 V (TPS7A4901 p5), ADJ pins of U22/U23 down to -3.84 V / -1.20 V against -0.3 V (LD39200 p5), starting point 36.4 mV inside the band, final rails (10V shares the 12 V node tail). Rated under the one rule ABS_MAX_RULE. Findings P27, P39, SQ4."
+    result: finding
+  SEQ-04:
+    checked: "Cross-rail excursions against pin limits by the three-condition rule: ADF4158 inputs, MUXOUT into U30, VP below AVDD (2.05 V typical, 2.52 V worst against 0.3 V; 5V-load draw 503 / 841 mA), LTC2292 analog and digital inputs (0.333 V and 0.300 V typical, 0.598 V and 0.426 V worst, 6.0 mA and 17.9 mA clamp current against the 100 mA boundary), QPA9501 PA_EN before VCC 1.32 ms typical and 1.52 ms worst, HMC431 VTUNE with VCC down. Findings P24, N6, P37, P38, P40, P41, SQ3, SQ5."
+    result: finding
+  SEQ-05:
+    checked: "USB VBUS paths and the FT2232H BCBUS7 open-circuit voltage 3.401 V typical and 3.594 V worst against the 5.8 V sheet rating, conditional on VCCIO powered (stated, flagged). Finding P28."
+    result: finding
+  SEQ-06:
+    checked: "FPGA configuration sequence: supervisor release delays, FPGA rail ramps and order on the as-built chain, POR; counts and finals read from the survey rows seq06_*. Findings carried per the register."
+    result: finding
+  SEQ-07:
+    checked: "Powered-state table (33 states, typical and rated-bound rails): 3 safe, 12 unsafe, 18 unscreened (no clamp rating); the states reached as built by 12 V alone (D1ARP, D2ARP, D3ARP) judged unsafe 0 / 0 after the round-1 rule fix (D3ARP/both-rails-on no longer 'safe' at 0 % margin, S1); tune_vcc applies only with 3V0 down (r2-6); seq07_built_unsafe without a deep dive on the model (r2-7). The table carries no finding of its own."
+    result: pass
+reviews:
+  - reviewer: verifier-steps
+    focus: steps
+    round: 1
+    sampled:
+      - {row: seq07_states, claimed: "3 safe / 12 unsafe / 18 unscreened states after the fix; before it D3ARP both-rails-on stated safe at 0 % margin typical (adc_dig 0.300 vs 0.3)", rederived: "D3ARP worst seq04 value 0.306 V (Gap P24) is past the limit, so not safe; the marginal rule of judge_row was not applied (gap S1)", source: "analysis/sequencing/sim/survey.json rows.seq07_states; models/states.py"}
+      - {row: seq04_adc_dig_up, claimed: "0.2999915 V typical (at the 0.3 V limit), judged safe", rederived: "typical is marginal and the worst 0.426 V is past the limit; the safe verdict does not hold (S1)", source: "analysis/sequencing/sim/survey.json rows.seq04_adc_dig_up; adi-ltc2293-2292-2291-datasheet p2"}
+      - {row: seq01_final_1v0, claimed: "36.4 mV typical, 13.4 mV worst inside the rated-bound band (limit -0.2 mV)", rederived: "finals re-read from the run output, inside the band", source: "analysis/sequencing/sim/survey.json rows.seq01_final_1v0; power.yaml rail_setpoints"}
+      - {row: seq01_final_3v3a, claimed: "193.3 mV typical, 71.6 mV worst inside the band", rederived: "inside the band", source: "analysis/sequencing/sim/survey.json rows.seq01_final_3v3a"}
+      - {row: seq03_start_op, claimed: "36.4 mV typical, 28.3 mV worst (limit -0.2 mV), rail furthest from its set-point band at 0.6 s", rederived: "start state settled to 0.1 %, inside the band", source: "analysis/sequencing/sim/survey.json rows.seq03_start_op"}
+      - {row: seq03_final, claimed: "rails held in un_typ_hd and wall1000_hd attributed to 12 V and U21; out_of_range wrong", rederived: "the hold is the rail's own charge (3V3D keeps its own charge), not 12 V or U21; 3.71 V worst at wall1000_ha shares the 12 V node tail (gap S4)", source: "analysis/sequencing/sim/survey.json rows.seq03_final; models/removal.py"}
+      - {row: seq05_vbus_paths, claimed: "VBUS row as stated (closest existing id to the 'seq05 VBUS row' the reviewer named)", rederived: "VBUS paths read from the netlist, consistent", source: "analysis/sequencing/coverage.yaml seq05_vbus_paths; kicad netlist"}
+  - reviewer: verifier-numbers
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: seq01_ramp_max_1v8, claimed: "46.65 ms typical, 51.94 ms worst against 50 ms", rederived: "46.65 / 51.94 ms, 1 % to 90 % of the final value", source: "analysis/sequencing/sim/survey.json; amd-ds181-artix7-datasheet p9 Table 7"}
+      - {row: seq01_ramp_min_3v3d, claimed: "0.1725 ms typical, 0.1704 ms worst against 0.2 ms minimum", rederived: "0.172 / 0.170 ms", source: "analysis/sequencing/sim/survey.json; amd-ds181-artix7-datasheet p9 Table 7"}
+      - {row: seq01_ramp_max_1v0, claimed: "3.56 ms typical, 4.81 ms worst against 50 ms", rederived: "3.56 / 4.81 ms", source: "analysis/sequencing/sim/survey.json; amd-ds181-artix7-datasheet p9 Table 7"}
+      - {row: seq02_u51_release, claimed: "1.7335 V worst rail against release 1.7374 V", rederived: "rated-bound minimum 1V8 1.733877 V less 397 uV ripple bound; release at VIT +1.5 % + hysteresis 2.5 %", source: "analysis/sequencing/sim/survey.json; ti-tps3808-datasheet p6 6.5; power.yaml rated_bound"}
+      - {row: seq02_u50_release, claimed: "0.9714 V worst rail against release 0.8739 V", rederived: "0.971489 V less 86.6 uV ripple bound (sense ripple of U17 output, gap N5)", source: "analysis/sequencing/sim/survey.json; ti-tps3808-datasheet p6 6.5"}
+      - {row: seq03_oi_u21, claimed: "U21 OUT minus IN 6.43 V typical, 6.82 V worst against 0.3 V", rederived: "OUT above IN confirmed in the removal run; limit ti-tps7a49 p5 6.1 +0.3 V", source: "analysis/sequencing/sim/survey.json rows.seq03_oi_u21; ti-tps7a49-datasheet p5 6.1"}
+      - {row: seq03_adj_u22, claimed: "-3.40 V typical, -3.84 V worst against -0.3 V; unclamped bound -(OUT - 0.5 V) = -4.50 V", rederived: "-(5 - 0.5) = -4.50 V bound, runs inside it", source: "analysis/sequencing/sim/survey.json rows.seq03_adj_u22; st-ld39200-datasheet p5 Table 3"}
+      - {row: seq03_adj_u23, claimed: "-1.04 V typical, -1.20 V worst against -0.3 V; bound -1.33 V", rederived: "-(1.83 - 0.5) = -1.33 V bound, runs inside it", source: "analysis/sequencing/sim/survey.json rows.seq03_adj_u23; st-ld39200-datasheet p5 Table 3"}
+      - {row: seq04_adf_vp_down, claimed: "2.05 V typical, 2.52 V worst against 0.3 V (P38 A evidence: 7.1 uF x 2.05 V in us, wrong)", rederived: "source is 3V8 + 3V3A charge about 57 uF, 1.67 ms, with the 5V loads drawing back through VDD-VP (gap N2)", source: "analysis/sequencing/sim/survey.json rows.seq04_adf_vp_down; adi-adf4158-datasheet p7 Table 4"}
+      - {row: seq04_adc_analog_up, claimed: "0.703 V at the ld_early corner with 3V8 at 1.19 V; U45 current 8.1 mA", rederived: "0.703 V only at 3V8 below the LP5907 2.2 V and LD39200 1.25 V minimum input, so not credible; in range 0.398 V power-up, 0.333 V typical row value, 0.598 V rated-bound worst (gap N4)", source: "analysis/sequencing/sim/survey.json rows.seq04_adc_analog_up; ti-lp5907-datasheet p4 5.3; st-ld39200-datasheet p7"}
+      - {row: seq04_adf_muxout_up, claimed: "3.333 V typical, 3.458 V worst against VCCO + 0.55 V excess limit 0.55 V", rederived: "driver 3V3A less receiver 3V3D, excess consistent with the limit; no series resistance in the netlist", source: "analysis/sequencing/sim/survey.json rows.seq04_adf_muxout_up; amd-ds181-artix7-datasheet p1 Table 1"}
+      - {row: seq05_pin_voc, claimed: "3.401 V typical, 3.594 V worst against 5.8 V", rederived: "VBUS 5.25 V through R82 / R83 +-1 %: 3.594 V; rating conditional on VCCIO powered", source: "analysis/sequencing/sim/survey.json rows.seq05_pin_voc; ftdi-ft2232h-datasheet p47 Table 5.1"}
+      - {row: seq04_pa_en_down, claimed: "PA_EN at removal 2.04 V typical, 2.51 V worst; PA_EN cited to TQP5525", rederived: "fitted U14 is QPA9501TR13; its p3 rule 'Apply VCC prior to PA enable; turn off PA enable prior to VCC' applies, P41 re-rated (gap N1)", source: "analysis/sequencing/sim/survey.json rows.seq04_pa_en_down; qorvo-qpa9501-datasheet p2, p3"}
+  - reviewer: verifier-round2
+    focus: numbers
+    round: 2
+    rechecked: [S1, S3, S6, N1, N2, N4, N5]
+    sampled:
+      - {row: seq04_adf_vp_down, claimed: "2.05 V typical, 2.52 V worst; P38 A on the PA-on corners", rederived: "values match the run at wall1000_ci; the A rating on PA-on removal contradicted ABS_MAX_RULE's firmware-avoidable exclusion (gap r2-1)", source: "analysis/sequencing/sim/survey.json rows.seq04_adf_vp_down; models/cross_rail.py"}
+      - {row: seq04_adf_vp_draw, claimed: "503 mA typical, 841 mA worst demand of the 5V loads, PA on", rederived: "demand of the 5V loads at the 5V voltage of the run, a bound on the path, not a rating", source: "analysis/sequencing/sim/survey.json rows.seq04_adf_vp_draw; models/cross_rail.py"}
+      - {row: seq04_pa_en_seq, claimed: "1.32 ms typical, 1.515 ms worst of PA_EN above 0.45 V while VCC is below 3.15 V", rederived: "1.32 / 1.515 ms; the findings stated two worst figures that disagree with the states (gap r2-3)", source: "analysis/sequencing/sim/survey.json rows.seq04_pa_en_seq; qorvo-qpa9501-datasheet p2, p3"}
+      - {row: seq02_u51_release, claimed: "1.7335 V worst rail against 1.7374 V release; U18 output capacitance 40.4 uF in findings", rederived: "rail values match; U18 capacitance 50.06 uF used by the model, 40.4 uF in the text was wrong (gap r2-4)", source: "analysis/sequencing/sim/survey.json rows.seq02_u51_release; analysis/sequencing/inputs.py"}
+      - {row: seq04_adc_analog_up, claimed: "0.333 V typical, 0.598 V worst against 0.3 V", rederived: "values match; tune_vcc reason wrong in the states table (gap r2-6)", source: "analysis/sequencing/sim/survey.json rows.seq04_adc_analog_up; models/states.py"}
+      - {row: seq07_built_unsafe, claimed: "0 unsafe states as built, typical and worst rails", rederived: "0 / 0, limit 0.5; the row depended on a deep dive of the model (gap r2-7)", source: "analysis/sequencing/sim/survey.json rows.seq07_built_unsafe; models/states.py"}
+      - {row: seq03_oi_u21, claimed: "6.43 V typical, 6.82 V worst; P39 dismissed the OUT-to-IN structure as not on the sheets", rederived: "the +0.3 V OUT-to-IN rating implies a structure; P39 re-rated A under the rating-implied-path ruling (gap r2-2)", source: "analysis/sequencing/sim/survey.json rows.seq03_oi_u21; ti-tps7a49-datasheet p5 6.1"}
+  - reviewer: verifier-round3
+    focus: numbers
+    round: 2
+    rechecked: [r2-1, r2-2, r2-3, r2-4, r2-5, r2-6, r2-7]
+    sampled:
+      - {row: seq03_oi_u21, claimed: "P39 2.4 uF capacitance behind the OUT-to-IN path; 'meet near 1.2 V'; 'every removal'", rederived: "2.239 uF is the traceable figure, the test copied the constant; 'near 1.2 V' and 'every removal' not supported by the runs (gaps r3-2, r3-3)", source: "analysis/sequencing/sim/survey.json rows.seq03_oi_u21; analysis/sequencing/tests/test_review_round2.py"}
+      - {row: seq04_adc_analog_up, claimed: "P24/N6 wording reads as severity A", rederived: "B under the rule: condition (3) fails by 5.6 (17.9 mA against 100 mA) (gap r3-1)", source: "analysis/sequencing/sim/survey.json rows.seq04_adc_analog_up; spec/findings.yaml P24"}
+      - {row: seq04_adc_dig_up, claimed: "0.300 V typical, 0.426 V worst against 0.3 V", rederived: "0.300 / 0.426 V; rule conditions for the digital pins stated: (2) not met", source: "analysis/sequencing/sim/survey.json rows.seq04_adc_dig_up; adi-ltc2293-2292-2291-datasheet p2, p5 Note 3"}
+      - {row: seq04_adf_in_up, claimed: "-0.033 V typical, 0.226 V worst against 0.3 V", rederived: "inside the limit at both corners", source: "analysis/sequencing/sim/survey.json rows.seq04_adf_in_up; adi-adf4158-datasheet p7 Table 4"}
+      - {row: seq04_tune_vcc_up, claimed: "7.4 V run row, unfiltered", rederived: "0.278 V typical, 4.67 V worst once the run is filtered to 3V0 down; the 7.4 V value was a run with 3V0 up (gap r3-4)", source: "analysis/sequencing/sim/survey.json rows.seq04_tune_vcc_up; models/cross_rail.py"}
+      - {row: seq07_built_unsafe, claimed: "0 / 0 as built", rederived: "0 / 0; SQ3 and P37 now checked in the rule's words (gap r3-5)", source: "analysis/sequencing/sim/survey.json rows.seq07_built_unsafe; models/cross_rail.py ABS_MAX_RULE"}
+  - reviewer: verifier-round4
+    focus: numbers
+    round: 2
+    # r4-1 was found by this reviewer and fixed in 9c3647b; the reviewer confirmed the fix in a follow-up after that commit, so r4-1 is listed here.
+    rechecked: [r3-1, r3-2, r3-3, r3-4, r3-5, r3-6, r4-1]
+    sampled:
+      - {row: seq04_adf_vp_draw, claimed: "503 mA typical, 841 mA worst, PA on", rederived: "same values; P38 conditions (1) to (3) stated with numbers", source: "analysis/sequencing/sim/survey.json rows.seq04_adf_vp_draw; spec/findings.yaml P38"}
+      - {row: seq03_oi_u21, claimed: "6.43 V typical, 6.82 V worst; P39 2.239 uF", rederived: "matches; 2.239 uF traced to the inputs", source: "analysis/sequencing/sim/survey.json rows.seq03_oi_u21; spec/findings.yaml P39"}
+      - {row: seq03_adj_u22, claimed: "-3.40 V typical, -3.84 V worst against -0.3 V", rederived: "matches; P27 rated B by condition (3)", source: "analysis/sequencing/sim/survey.json rows.seq03_adj_u22; spec/findings.yaml P27"}
+      - {row: seq04_tune_vcc_up, claimed: "0.278 V typical, 4.67 V worst, only with 3V0 down", rederived: "matches the filtered run set", source: "analysis/sequencing/sim/survey.json rows.seq04_tune_vcc_up"}
+      - {row: seq04_pa_en_seq, claimed: "1.32 ms typical, 1.515 ms worst; P41 text said 1.51 ms in one place and 1.52 ms in another", rederived: "1.515 ms rounds to 1.52 ms; one figure stated once (gap r4-1)", source: "analysis/sequencing/sim/survey.json rows.seq04_pa_en_seq; spec/findings.yaml P41"}
+gaps:
+  - {id: S1, class: rating, found_by: verifier-steps, fixed_in: a199a22, note: "D3ARP both-rails-on stated safe at 0 % margin typical only; states now judged at typical and worst rails like the rows (a199a22, test_states in the same commit)"}
+  - {id: S2, class: evidence, found_by: verifier-steps, fixed_in: a199a22, note: "SEQ-07 had no row with a limit; seq07_built_unsafe and the state counts now carry limits (views/cards in 1414b2c)"}
+  - {id: S3, class: number, found_by: verifier-steps, fixed_in: 309ab40, note: "corner counts 12/14/18 inconsistent; made consistent in cross_rail.py (309ab40), P37/SQ3/README counts completed in 72d83d8"}
+  - {id: S4, class: evidence, found_by: verifier-steps, fixed_in: 0519f7d, note: "cause of rails held in un_typ_hd and wall1000_hd was the rail's own charge, not 12 V or U21; seq03_final out_of_range and hand-over off state reworded; removal rerun with the PA off"}
+  - {id: S5, class: evidence, found_by: verifier-steps, fixed_in: 1414b2c, note: "MANUAL.md now names the sequencing digitise.py (--native mutool) and the sim drivers"}
+  - {id: S6, class: rating, found_by: verifier-steps, fixed_in: 309ab40, note: "P39/P27 B against P38 A on the same pattern; one rule in cross_rail.py (309ab40), findings restated in 4c63d0a, completed under the foreseeable-state rule in 72d83d8 (round 2: not fully held until r2-1, r2-2)"}
+  - {id: S7, class: evidence, found_by: verifier-steps, fixed_in: a199a22, note: "safe_powered_states placeholder False and depends_on lacked supply_noise; corrected in publish.py"}
+  - {id: S8, class: cosmetic, found_by: verifier-steps, fixed_in: 0519f7d, note: "stray deck analysis/sequencing/sim/removal/9737eab3b9e427be39e26bd3.cir removed (removed in bd7fe21 and 0519f7d); cardkit note: no generated-deck leftovers, none recorded for cardkit"}
+  - {id: S9, class: cosmetic, found_by: verifier-steps, fixed_in: 1414b2c, note: "ADJ card caption and docstring state count (34 vs 33) fixed in 1414b2c; the header overlap is cardkit-wide, noted for tools/cardkit (not changed in this directive)"}
+  - {id: N1, class: source, found_by: verifier-numbers, fixed_in: bd7fe21, note: "PA_EN cited TQP5525; the fitted U14 is QPA9501TR13, p3 rule 'Apply VCC prior to PA enable'; constants in bd7fe21, P41 re-rated and DET 0.40 V in 309ab40"}
+  - {id: N2, class: number, found_by: verifier-numbers, fixed_in: 309ab40, note: "P38 A evidence was wrong (7.1 uF x 2.05 V in us); real source is the 3V8 + 3V3A charge about 57 uF, 1.67 ms, with the 5V loads drawing back through VDD-VP; findings restated in 4c63d0a"}
+  - {id: N3, class: evidence, found_by: verifier-numbers, fixed_in: 0519f7d, note: "all 22 removal corners had the PA load on; PA-off (idle 0.22 A) removal corners added in 0519f7d; findings in 4c63d0a; power-up gating in c6ca78b"}
+  - {id: N4, class: number, found_by: verifier-numbers, fixed_in: c6ca78b, note: "seq01_lead_3v3a 0.66 ms and seq04_adc_analog_up 0.703 V arose only with 3V8 below the LD39200/LP5907 minimum input; power-up now gated to the regulators' input range, U45 8.1 mA dropped; findings in 4c63d0a"}
+  - {id: N5, class: evidence, found_by: verifier-numbers, fixed_in: bd7fe21, note: "sense_ripple_bound for u1_vp and u11 not justified and the U17 output ripple (about 75 uV) not stated; justified in inputs.py and parts_seq.py"}
+  - {id: N6, class: cosmetic, found_by: verifier-numbers, fixed_in: 7eceb40, note: "typed 50.0 / 0.2 / 0.3 literals in views.py and removal.py now read from the limits; TPS3808 -40 to 85 C accuracy 1.25 % against the 1.5 % used noted as conservative in supervisors.py; cardkit note: none"}
+  - {id: r2-1, class: rating, found_by: verifier-round2, fixed_in: 322f237, note: "ABS_MAX_RULE excluded firmware-avoidable states while P38 was A on PA-on removal; rule now rates the worst foreseeable state (main-session ruling, for the user's review); findings in 72d83d8"}
+  - {id: r2-2, class: rating, found_by: verifier-round2, fixed_in: 322f237, note: "P39 dismissed the OUT-to-IN structure as not on the sheets; rating-implied structures are credible paths (main-session ruling, for the user's review); P39 A, P41 B, P27 B in 72d83d8"}
+  - {id: r2-3, class: number, found_by: verifier-round2, fixed_in: 322f237, note: "two worst figures for P24 and N6 disagreed with the states table; rated-bound running worst on the rows (322f237), findings text in 72d83d8"}
+  - {id: r2-4, class: number, found_by: verifier-round2, fixed_in: 72d83d8, note: "U18 output capacitance stated 40.4 uF against 50.06 uF used by the model; corrected in the findings"}
+  - {id: r2-5, class: evidence, found_by: verifier-round2, fixed_in: 322f237, note: "no tests of draw-back, the rule and gating; test_review_round2.py added (round 3: mostly held, completed in 095fa1d)"}
+  - {id: r2-6, class: evidence, found_by: verifier-round2, fixed_in: cdf78bc, note: "tune_vcc reason wrong in the states table; applies only with 3V0 off (round 3: states only, power-up row in c23fb5a)"}
+  - {id: r2-7, class: cosmetic, found_by: verifier-round2, fixed_in: cdf78bc, note: "seq07_built_unsafe without a deep dive on the model and a stale test comment fixed; cardkit note: none"}
+  - {id: r3-1, class: rating, found_by: verifier-round3, fixed_in: 095fa1d, note: "P24 and N6 wording read as A; restated as B with the failing condition and factor (5.6 under the 100 mA boundary)"}
+  - {id: r3-2, class: number, found_by: verifier-round3, fixed_in: 095fa1d, note: "P39 2.4 uF not traceable (2.239 uF), and the test copied the constant; now derived from the inputs"}
+  - {id: r3-3, class: number, found_by: verifier-round3, fixed_in: 095fa1d, note: "P39 'meet near 1.2 V' and 'every removal' not supported by the runs; restated with the run numbers"}
+  - {id: r3-4, class: number, found_by: verifier-round3, fixed_in: c23fb5a, note: "seq04_tune_vcc_up run row not filtered to 3V0 down (0.28 V typical, not 7.4 V)"}
+  - {id: r3-5, class: rating, found_by: verifier-round3, fixed_in: c23fb5a, note: "rule had no charge or current boundary and SQ3/P37 were not checked in the rule's words; 100 mA boundary from LTC2292 Note 3 p5, condition (1) at typical (main-session ruling, for the user's review); findings states conditions (1) to (3) in 095fa1d"}
+  - {id: r3-6, class: cosmetic, found_by: verifier-round3, fixed_in: c23fb5a, note: "seq01_lead_3v3a note reworded to name the in-range value; cardkit note: none"}
+  - {id: r4-1, class: number, found_by: verifier-round4, fixed_in: 9c3647b, note: "P41 stated the worst PA_EN-before-VCC time as 1.51 ms and 1.52 ms; one figure, 1.52 ms (1.515 ms), stated once in spec/findings.yaml and docs/findings.md"}
