@@ -1,5 +1,5 @@
 # brd-10: spurs, frequency plan and spur levels
-Status: approved
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -76,3 +76,15 @@ Consumes: `power`, `clocks`, `rf_chain`, `if_adc`, `supply_noise`. Requirements:
 - `ls *`
 
 ## Log
+
+### 2026-12-19
+Commits:
+- a8ad995 brd-10 step 7: STATUS lists the spurs findings and regulatory rows for review; PLAN closes wave 4
+- c03d369 brd-10 step 7: audit record, two round-1 reviews and two rechecks, 27 gaps all fixed
+- 4f004cf brd-10 step 7: a row under its reference floor is not flagged for carrying a finding, as tools/coverage.py judges it (status page test)
+- 68c129a brd-10 step 6: SP1-SP6 linked to their evaluations; directive table, evaluations page and STATUS regenerated
+- fef4e60 brd-10: spurs drafted in lane/brd-10
+Notes:
+- audit cosmetic (N8, S11, r2-4, r3-3): ISM hit double count and fsw_min derivation noted on rows; docs/evaluations.md regenerated in the lane (10ac51b, a generated file lane.py allows); row id spr03_fcc_15249_2f0_18dbi and min/max frequencies on unpublished rows kept; duplicate SPR-01 note text removed (44619fe). cardkit: SPR-01 corner text runs long in the narrow worst column (no change to tools/cardkit).
+Verify: PASS 2026-12-19: analyze --check --breadth-only --strict-numbers spurs OK; Verify pytest set plus status/evaluations 108 passed; tools/audit.py --check spurs ok; tools/steps.py --check brd-10 ok; lane brd-10 (drafted by Antigravity) landed as fef4e60
+Independent review: round 1: numbers (16 rows re-derived) and steps reviews of the lane; two rechecks; 27 gaps, all fixed (analysis/spurs/audit.yaml). Main moves: spur limit at each spur's own bin floor (tune line over at typical, = P33); FCC 15.205 restricted band puts 2f0 9.8 dB over (R9 B); fundamental exceedances moved to new SP6 (B); SPR-01 rows Information with band and source; --set what-if added.
