@@ -51,6 +51,7 @@ def analyses() -> dict[str, Any]:
     if t["missing"]:
         raise RuntimeError("; ".join(t["missing"]))
     out["tune"] = t
+    out["resonance"] = {k: paths.resonance(next(g for g in out["pins"]["groups"] if g["key"] == k)) for k in paths.RESONANCES}
     out["mod"] = modulation_analysis(out)
     from analysis.supply_noise.models import keying
     k = keying.analyse(out["pins"]["groups"])
@@ -101,6 +102,11 @@ def regs_analysis() -> dict[str, Any]:
                     "last_hz": pts[-1][0], "last_db": pts[-1][1], "slope_db_dec": RG.last_slope(pts),
                     "fsw_typ_db": RG.rejection_db(key, f["typ"]), "h2_db": RG.rejection_db(key, 2 * f["typ"]), "h5_flat_db": RG.rejection_db(key, 5 * f["max"], 0),
                     "h5_bound_db": RG.rejection_db(key, 5 * f["max"], 2), "fsw_min_db": RG.rejection_db(key, f["min"])}
+        from analysis.supply_noise.models import paths as _p
+        grid = [f["min"] * (_p.N_HARM * f["max"] / f["min"]) ** (i / 400) for i in range(401)]          # the tones span the switching frequency to its 8th harmonic at the highest one (10 MHz)
+        rej[ref]["worst_db"], rej[ref]["worst_hz"] = min((RG.rejection_db(key, x, 2), x) for x in grid)
+        rej[ref]["top_hz"] = grid[-1]
+        rej[ref]["worst_flat_db"] = RG.rejection_db(key, rej[ref]["worst_hz"], 0)
     zout = {r: {"typ": RG.zout_pair(IN.step(r), "typ"), "worst": RG.zout_pair(IN.step(r), "worst"), "rail": IN.step(r)["rail"]} for r in ("U21", "U20", "U39", "U22", "U23", "U24", "U25")}
     beads = {m: {"z_1mhz": abs(RG.bead_z(m, 1e6)), "z_1p1mhz": abs(RG.bead_z(m, f["typ"])), "z_5mhz": abs(RG.bead_z(m, 5e6)), "z_100mhz": abs(RG.bead_z(m, 100e6))} for m in RG.BEAD_FILES}
     return {"rejection": rej, "zout": zout, "beads": beads}
@@ -130,7 +136,8 @@ def compute() -> dict[str, Any]:
     rows, _ = views.build_rows(a)
     return {"domain": "supply_noise", "stage": "breadth", "schematic_hash": NL.schematic_hash(),
             "headline_case": "typical case: typical capacitors, flat extrapolation of every regulator curve, 1.1 MHz switching; the worst corner is stated in each row",
-            "consumed_handovers": ["power", "layout", "clocks", "rf_chain", "if_adc"], "summary": views.build_summary(rows), "rows": rows}
+            "consumed_handovers": ["power", "layout", "clocks", "rf_chain", "if_adc"], "summary": views.build_summary(rows),
+            "excluded_pins": {f"{p}.{n}": why for (p, n), why in sorted(__import__("analysis.supply_noise.models.pins", fromlist=["x"]).EXCLUDED_PINS.items())}, "rows": rows}
 
 
 def render(data: dict[str, Any]) -> str:

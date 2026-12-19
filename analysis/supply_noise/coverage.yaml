@@ -41,6 +41,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u10.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u1_avdd
     answers: [SNS-01]
     what: "PLL U1 (ADF4158) AVDD, DVDD and SDVDD: supply pins 6, 7, 8, 18, 19 on /3V3A, from the 3V3A regulator through no series element; capacitors on that net (C2 100n, C3 10p, C4 100n, C5 10p, C15 100n, C43 100n, C102 10u) derated for the DC bias of the rail"
@@ -55,6 +56,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u1_avdd.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u1_vp
     answers: [SNS-01]
     what: "PLL U1 charge-pump supply VP: supply pin 22 on Net-(U1-VP), from the 5V regulator through FB2; capacitors on that net (C6 100n, C7 10p) derated for the DC bias of the rail"
@@ -70,6 +72,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u1_vp.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u7
     answers: [SNS-01]
     what: "tune amplifier U7 (TLV172) V+: supply pin 5 on /10V, from the 10V regulator through no series element; capacitors on that net (C21 100n, C98 10u) derated for the DC bias of the rail"
@@ -84,6 +87,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u7.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u14_vcc2
     answers: [SNS-01]
     what: "PA U14 (QPA9501) VCC2, pins 18 and 19: supply pins 18, 19 on Net-(U14-VCC2), from the 5V regulator through FB4; capacitors on that net (C302 100n, C303 10u) derated for the DC bias of the rail"
@@ -98,6 +102,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u14_vcc2.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u14_vcc1
     answers: [SNS-01]
     what: "PA U14 VCC1 behind R302: supply pin 20 on Net-(U14-VCC1), from the 5V regulator through R302 and FB4; capacitors on that net (C301 100n) derated for the DC bias of the rail"
@@ -113,6 +118,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u14_vcc1.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u9
     answers: [SNS-01]
     what: "gain block U9 (TRF37A73, RX1) VCC: supply pin 1 on Net-(U9-VCC), from the 3V0 regulator through FB5; capacitors on that net (C44 10p, C179 10n, C180 100p) derated for the DC bias of the rail"
@@ -127,6 +133,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u9.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u13
     answers: [SNS-01]
     what: "gain block U13 (TRF37A73, RX2) VCC: supply pin 1 on Net-(U13-VCC), from the 3V0 regulator through FB7; capacitors on that net (C53 10p, C206 10n, C213 100p) derated for the DC bias of the rail"
@@ -141,6 +148,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u13.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u11
     answers: [SNS-01]
     what: "LNA U11 (SKY65404, RX1) VCC: supply pin 6 on Net-(U11-VCC), from the 3V0 regulator through L2 and FB6; capacitors on that net (C49 100n) derated for the DC bias of the rail"
@@ -155,6 +163,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u11.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u16
     answers: [SNS-01]
     what: "LNA U16 (SKY65404, RX2) VCC: supply pin 6 on Net-(U16-VCC), from the 3V0 regulator through L4 and FB8; capacitors on that net (C58 100n) derated for the DC bias of the rail"
@@ -169,6 +178,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u16.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u29
     answers: [SNS-01]
     what: "mixer U29 (ADL5802) VPOS, the net 5VF: supply pins 6, 13, 24 on /mixer/5VF, from the 5V regulator through FB13; capacitors on that net (C108 100n, C115 100n, C116 100n, C117 100p, C118 100p, C119 100p, C120 100n, C121 100n, C122 100n, C123 100n, C162 10u) derated for the DC bias of the rail"
@@ -183,6 +193,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u29.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u45
     answers: [SNS-01]
     what: "IF amplifier U45 (LT6232) V+: supply pin 4 on /3V3A, from the 3V3A regulator through no series element; capacitors on that net (C2 100n, C3 10p, C4 100n, C5 10p, C15 100n, C43 100n, C102 10u) derated for the DC bias of the rail"
@@ -197,6 +208,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u45.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u8_vdd
     answers: [SNS-01]
     what: "converter U8 (LTC2292) VDD, the ADC 3V0 rail: supply pins 7, 10, 18, 63 on /fpga/adc/3V0, from the ADC_3V0 regulator through no series element; capacitors on that net (C24 100n, C27 100n, C222 1u, C223 100n, C224 100n, C249 1u) derated for the DC bias of the rail"
@@ -211,6 +223,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u8_vdd.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u8_ovdd
     answers: [SNS-01]
     what: "converter U8 OVDD on the 3V3D rail: supply pins 32, 49 on /3V3D, from the 3V3D regulator through no series element; capacitors on that net (C18 100n, C25 100n, C106 10u, C158 100n, C159 100n, C160 100n, C161 100n, C170 470n, C171 470n, C194 4.7u, C195 4.7u, C196 47u, C197 470n, C198 470n, C199 470n, C200 470n, C201 470n, C202 470n, C203 470n, C204 470n, C207 100n, C210 100n, C225 100n, C251 470n, C252 100n) derated for the DC bias of the rail"
@@ -226,6 +239,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u8_ovdd.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_y2
     answers: [SNS-01]
     what: "reference TCXO Y2 supply: supply pin 4 on Net-(U6-VDD), from the 3V3D regulator through FB1; capacitors on that net (C1 100n, C12 1u, C17 100n) derated for the DC bias of the rail"
@@ -240,6 +254,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_y2.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_c_u6
     answers: [SNS-01]
     what: "clock buffer U6 (PL133-37) VDD: supply pin 5 on Net-(U6-VDD), from the 3V3D regulator through FB1; capacitors on that net (C1 100n, C12 1u, C17 100n) derated for the DC bias of the rail"
@@ -254,9 +269,10 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_c_u6.corner}
     unit: "uF"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_psrr_u21
     answers: [SNS-01]
-    what: "Supply rejection of the TPS7A4901 U21 (12 V to 10 V) at the switching tone 1.1 MHz (typical) and at the 5th harmonic of 1.25 MHz (worst)"
+    what: "Supply rejection of the TPS7A4901 U21 (12 V to 10 V) at the switching tone 1.1 MHz (typical) and its least rejection over the tones' range, 0.95 MHz to the 8th harmonic of 1.25 MHz (worst)"
     kind: part
     parts: [U21]
     method: calculated
@@ -269,9 +285,10 @@ rows:
     digits: 1
     finding: SN1
     out_of_range: "ti-tps7a49-datasheet Figure 14 (PSRR vs COUT), COUT = 2.2 uF curve ends at 9.97 MHz and the tones reach 10 MHz (harmonic 8 of the highest switching frequency): past the last point the typical holds it and the worst corner falls on the bound slope, a bound and not a sheet figure"
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_psrr_u20
     answers: [SNS-01]
-    what: "Supply rejection of the LP5907 U20 and U39 (3V0 and ADC 3V0) at the switching tone 1.1 MHz (typical) and at the 5th harmonic of 1.25 MHz (worst)"
+    what: "Supply rejection of the LP5907 U20 and U39 (3V0 and ADC 3V0) at the switching tone 1.1 MHz (typical) and its least rejection over the tones' range, 0.95 MHz to the 8th harmonic of 1.25 MHz (worst)"
     kind: part
     parts: [U20]
     method: calculated
@@ -284,9 +301,10 @@ rows:
     digits: 1
     finding: SN1
     out_of_range: "ti-lp5907-datasheet Figure 5-20 (PSRR, loads averaged 10 Hz to 10 MHz), six load curves, least rejection kept ends at 9.67 MHz and the tones reach 10 MHz (harmonic 8 of the highest switching frequency): past the last point the typical holds it and the worst corner falls on the bound slope, a bound and not a sheet figure"
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_psrr_u22
     answers: [SNS-01]
-    what: "Supply rejection of the LD39200 U22 to U25 (5V, 1V8, 3V3A, 3V3D) at the switching tone 1.1 MHz (typical) and at the 5th harmonic of 1.25 MHz (worst)"
+    what: "Supply rejection of the LD39200 U22 to U25 (5V, 1V8, 3V3A, 3V3D) at the switching tone 1.1 MHz (typical) and its least rejection over the tones' range, 0.95 MHz to the 8th harmonic of 1.25 MHz (worst)"
     kind: part
     parts: [U22]
     method: calculated
@@ -299,9 +317,10 @@ rows:
     digits: 1
     finding: P36
     out_of_range: "st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the tones reach 10 MHz (harmonic 8 of the highest switching frequency): past the last point the typical holds it and the worst corner falls on the bound slope, a bound and not a sheet figure"
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_psrr_u7
     answers: [SNS-01]
-    what: "Supply rejection of the TLV172 U7 (supply to tune line) at the switching tone 1.1 MHz (typical) and at the 5th harmonic of 1.25 MHz (worst)"
+    what: "Supply rejection of the TLV172 U7 (supply to tune line) at the switching tone 1.1 MHz (typical) and its least rejection over the tones' range, 0.95 MHz to the 8th harmonic of 1.25 MHz (worst)"
     kind: part
     also: {parts: [U7]}
     method: calculated
@@ -314,9 +333,10 @@ rows:
     digits: 1
     finding: SN1
     out_of_range: "ti-tlv172-datasheet Figure 6 (CMRR and PSRR vs frequency, referred to input), +PSRR curve ends at 0.961 MHz and the tones reach 10 MHz (harmonic 8 of the highest switching frequency): past the last point the typical holds it and the worst corner falls on the bound slope, a bound and not a sheet figure"
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_psrr_u45
     answers: [SNS-01]
-    what: "Supply rejection of the LT6232 U45 (supply, referred to the input) at the switching tone 1.1 MHz (typical) and at the 5th harmonic of 1.25 MHz (worst)"
+    what: "Supply rejection of the LT6232 U45 (supply, referred to the input) at the switching tone 1.1 MHz (typical) and its least rejection over the tones' range, 0.95 MHz to the 8th harmonic of 1.25 MHz (worst)"
     kind: part
     also: {parts: [U45]}
     method: calculated
@@ -328,6 +348,7 @@ rows:
     unit: "dB"
     digits: 1
     finding: P34
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_zout_u21
     answers: [SNS-01]
     what: "Output impedance bound of U21 (10V): peak deviation over load step, with the recovery time constant"
@@ -341,6 +362,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_zout_u21.corner}
     unit: "ohm"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_zout_u20
     answers: [SNS-01]
     what: "Output impedance bound of U20 (3V0): peak deviation over load step, with the recovery time constant"
@@ -356,6 +378,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_zout_u20.corner}
     unit: "ohm"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_zout_u39
     answers: [SNS-01]
     what: "Output impedance bound of U39 (ADC_3V0): peak deviation over load step, with the recovery time constant"
@@ -369,6 +392,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_zout_u39.corner}
     unit: "ohm"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_zout_u22
     answers: [SNS-01]
     what: "Output impedance bound of U22 (5V): peak deviation over load step, with the recovery time constant"
@@ -384,6 +408,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_zout_u22.corner}
     unit: "ohm"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_zout_u23
     answers: [SNS-01]
     what: "Output impedance bound of U23 (1V8): peak deviation over load step, with the recovery time constant"
@@ -397,6 +422,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_zout_u23.corner}
     unit: "ohm"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_zout_u24
     answers: [SNS-01]
     what: "Output impedance bound of U24 (3V3A): peak deviation over load step, with the recovery time constant"
@@ -410,6 +436,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_zout_u24.corner}
     unit: "ohm"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_zout_u25
     answers: [SNS-01]
     what: "Output impedance bound of U25 (3V3D): peak deviation over load step, with the recovery time constant"
@@ -423,6 +450,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_zout_u25.corner}
     unit: "ohm"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_bead_blm18pg181sn1d
     answers: [SNS-01]
     what: "BLM18PG181SN1D impedance at 1.1 MHz, from the vendor model (FB1-FB3, FB5-FB8, FB12-FB14 (netlist value of FB4))"
@@ -436,6 +464,9 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_bead_blm18pg181sn1d.corner}
     unit: "ohm"
     digits: 3
+    finding: SN5
+    out_of_range: "the vendor bead model is valid 1 MHz to 3 GHz (0 A, 25 C) and is used here below it, at the series resonances: FB1 with C1, C12, C17 (Y2 and U6 on Net-(U6-VDD)) 134 kHz typical, 158 kHz at minimum capacitance; FB6 with C49 (U11 on Net-(C49-Pad1)) 583 kHz typical, 896 kHz at minimum capacitance; FB13 with C108, C115, C116, C117, C118, C119, C120, C121, C122, C123, C162 (mixer on 5VF) 59 kHz typical, 68 kHz at minimum capacitance; the damping there is not on file (capacitor ESR 6.6 mohm typical, 50 mohm and no ESR searched in the worst corner; the dielectric loss and the regulator's impedance are ignored, both bounds toward less damping; SN5)"
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_bead_blm18kg221sn1d
     answers: [SNS-01]
     what: "BLM18KG221SN1D impedance at 1.1 MHz, from the vendor model (FB4 (its MPN: the netlist value and the MPN disagree))"
@@ -449,8 +480,9 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_bead_blm18kg221sn1d.corner}
     unit: "ohm"
     digits: 3
-    finding: T3
-    out_of_range: "FB4's value (BLM18PG181SN1D) and MPN (BLM18KG221SN1D) disagree; both screened"
+    finding: SN4
+    out_of_range: "FB4's value (BLM18PG181SN1D) and MPN (BLM18KG221SN1D) disagree; both screened, the larger tone kept (SN4)"
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_bead_mpz2012s101at000
     answers: [SNS-01]
     what: "MPZ2012S101AT000 impedance at 1.1 MHz, from the vendor model (FB11 (12 V input))"
@@ -464,6 +496,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_bead_mpz2012s101at000.corner}
     unit: "ohm"
     digits: 3
+    note: "limit: none; an input of the ripple rows. The requirement they serve is REQ-11: vco_supply_ripple_max_uv at the VCO pin and spur_limit_dbm elsewhere, both open in spec/limits.yaml, no value"
   - id: sns01_v_u10
     answers: [SNS-01]
     what: "Largest buck tone at VCO U10 (HMC431LP4) VCC supply pin 20 (from U18 through 3V0 and FB3)"
@@ -477,6 +510,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_v_u10.corner}
     unit: "uV"
     digits: 3
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u1_avdd
     answers: [SNS-01]
     what: "Largest buck tone at PLL U1 (ADF4158) AVDD, DVDD and SDVDD supply pins 6, 7, 8, 18, 19 (from U18 through 3V3A)"
@@ -492,6 +526,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.25 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u1_vp
     answers: [SNS-01]
     what: "Largest buck tone at PLL U1 charge-pump supply VP supply pin 22 (from U19 through 5V and FB2)"
@@ -507,6 +542,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.25 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u14_vcc2
     answers: [SNS-01]
     what: "Largest buck tone at PA U14 (QPA9501) VCC2, pins 18 and 19 supply pins 18, 19 (from U19 through 5V and FB4)"
@@ -522,6 +558,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.1 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u14_vcc1
     answers: [SNS-01]
     what: "Largest buck tone at PA U14 VCC1 behind R302 supply pin 20 (from U19 through 5V and R302 and FB4)"
@@ -537,6 +574,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.1 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u9
     answers: [SNS-01]
     what: "Largest buck tone at gain block U9 (TRF37A73, RX1) VCC supply pin 1 (from U18 through 3V0 and FB5)"
@@ -550,6 +588,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_v_u9.corner}
     unit: "uV"
     digits: 3
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u13
     answers: [SNS-01]
     what: "Largest buck tone at gain block U13 (TRF37A73, RX2) VCC supply pin 1 (from U18 through 3V0 and FB7)"
@@ -563,6 +602,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_v_u13.corner}
     unit: "uV"
     digits: 3
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u11
     answers: [SNS-01]
     what: "Largest buck tone at LNA U11 (SKY65404, RX1) VCC supply pin 6 (from U18 through 3V0 and L2 and FB6)"
@@ -577,6 +617,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_v_u11.corner}
     unit: "uV"
     digits: 3
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u16
     answers: [SNS-01]
     what: "Largest buck tone at LNA U16 (SKY65404, RX2) VCC supply pin 6 (from U18 through 3V0 and L4 and FB8)"
@@ -591,6 +632,7 @@ rows:
       corner: {data: sim/survey.json#rows.sns01_v_u16.corner}
     unit: "uV"
     digits: 3
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u29
     answers: [SNS-01]
     what: "Largest buck tone at mixer U29 (ADL5802) VPOS, the net 5VF supply pins 6, 13, 24 (from U19 through 5V and FB13)"
@@ -606,6 +648,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.1 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u45
     answers: [SNS-01]
     what: "Largest buck tone at IF amplifier U45 (LT6232) V+ supply pin 4 (from U18 through 3V3A)"
@@ -621,6 +664,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.25 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u8_vdd
     answers: [SNS-01]
     what: "Largest buck tone at converter U8 (LTC2292) VDD, the ADC 3V0 rail supply pins 7, 10, 18, 63 (from U18 through ADC_3V0)"
@@ -635,6 +679,7 @@ rows:
     unit: "uV"
     digits: 3
     finding: P34
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u8_ovdd
     answers: [SNS-01]
     what: "Largest buck tone at converter U8 OVDD on the 3V3D rail supply pins 32, 49 (from U18 through 3V3D)"
@@ -650,6 +695,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.25 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_y2
     answers: [SNS-01]
     what: "Largest buck tone at reference TCXO Y2 supply supply pin 4 (from U18 through 3V3D and FB1)"
@@ -665,6 +711,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.1 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns01_v_u6
     answers: [SNS-01]
     what: "Largest buck tone at clock buffer U6 (PL133-37) VDD supply pin 5 (from U18 through 3V3D and FB1)"
@@ -680,6 +727,7 @@ rows:
     digits: 3
     finding: SN1
     out_of_range: "the st-ld39200-datasheet Figure 17 (SVR vs frequency), both curves, least rejection kept ends at 0.998 MHz and the largest tone of the row is at 1.1 MHz: past the last point the typical holds it and the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns05_u45
     answers: [SNS-05]
     what: "Buck tone at the converter from the IF amplifier U45 V+ (through its supply rejection and the IF gain)"
@@ -691,7 +739,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns05_u45.typ}
       worst: {data: sim/survey.json#rows.sns05_u45.worst}
       corner: {data: sim/survey.json#rows.sns05_u45.corner}
-    limit: {data: sim/survey.json#rows.sns05_u45.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns05_u45.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: I8
@@ -707,7 +755,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns05_u8_vdd.typ}
       worst: {data: sim/survey.json#rows.sns05_u8_vdd.worst}
       corner: {data: sim/survey.json#rows.sns05_u8_vdd.corner}
-    limit: {data: sim/survey.json#rows.sns05_u8_vdd.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns05_u8_vdd.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: I8
@@ -723,7 +771,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns05_u8_ovdd.typ}
       worst: {data: sim/survey.json#rows.sns05_u8_ovdd.worst}
       corner: {data: sim/survey.json#rows.sns05_u8_ovdd.corner}
-    limit: {data: sim/survey.json#rows.sns05_u8_ovdd.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns05_u8_ovdd.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: I8
@@ -743,6 +791,7 @@ rows:
     digits: 3
     finding: P33
     out_of_range: "U21's rejection curve (TPS7A4901 Figure 14) ends at 9.97 MHz and the worst tone is at 10 MHz: past the last point the worst corner falls on the bound slope"
+    note: "limit: none of its own. REQ-11, spec/limits.yaml vco_supply_ripple_max_uv (status open, no value) is the limit of the VCO supply pin, and spur_limit_dbm (status open, no value) the one the downstream rows judge this tone against (SNS-02, SNS-03, SNS-05, SNS-06)"
   - id: sns02_v12_u21
     answers: [SNS-02]
     what: "Largest 12 V tone at U21's input (the three bucks' input ripple through the 12 V ladder)"
@@ -811,7 +860,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns02_leak_spur.typ}
       worst: {data: sim/survey.json#rows.sns02_leak_spur.worst}
       corner: {data: sim/survey.json#rows.sns02_leak_spur.corner}
-    limit: {data: sim/survey.json#rows.sns02_leak_spur.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns02_leak_spur.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P33
@@ -826,7 +875,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.typ}
       worst: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.worst}
       corner: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.corner}
-    limit: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns02_leak_spur_20mhz.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P33
@@ -841,7 +890,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns03_vco_fm.typ}
       worst: {data: sim/survey.json#rows.sns03_vco_fm.worst}
       corner: {data: sim/survey.json#rows.sns03_vco_fm.corner}
-    limit: {data: sim/survey.json#rows.sns03_vco_fm.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns03_vco_fm.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P42
@@ -857,7 +906,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns03_pa_am.typ}
       worst: {data: sim/survey.json#rows.sns03_pa_am.worst}
       corner: {data: sim/survey.json#rows.sns03_pa_am.corner}
-    limit: {data: sim/survey.json#rows.sns03_pa_am.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns03_pa_am.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P42
@@ -873,7 +922,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns03_mixer_am.typ}
       worst: {data: sim/survey.json#rows.sns03_mixer_am.worst}
       corner: {data: sim/survey.json#rows.sns03_mixer_am.corner}
-    limit: {data: sim/survey.json#rows.sns03_mixer_am.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns03_mixer_am.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: SN3
@@ -889,7 +938,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns03_gain_am.typ}
       worst: {data: sim/survey.json#rows.sns03_gain_am.worst}
       corner: {data: sim/survey.json#rows.sns03_gain_am.corner}
-    limit: {data: sim/survey.json#rows.sns03_gain_am.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns03_gain_am.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: SN3
@@ -905,11 +954,11 @@ rows:
       typ: {data: sim/survey.json#rows.sns03_lna_am.typ}
       worst: {data: sim/survey.json#rows.sns03_lna_am.worst}
       corner: {data: sim/survey.json#rows.sns03_lna_am.corner}
-    limit: {data: sim/survey.json#rows.sns03_lna_am.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns03_lna_am.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P42
-    out_of_range: "SKY65404-31: the sheet gives no gain against VCC (curves at VCC 3 V only); bound: gain proportional to VCC"
+    out_of_range: "SKY65404-31: the sheet gives no gain against VCC (curves at VCC 3 V only); bound: gain proportional to VCC; the vendor bead model is valid 1 MHz to 3 GHz (0 A, 25 C) and is used here below it, at the series resonances: FB6 with C49 (U11 on Net-(C49-Pad1)) 583 kHz typical, 896 kHz at minimum capacitance; the damping there is not on file (capacitor ESR 6.6 mohm typical, 50 mohm and no ESR searched in the worst corner; the dielectric loss and the regulator's impedance are ignored, both bounds toward less damping; SN5)"
   - id: sns03_u1_not_evaluated
     answers: [SNS-03]
     what: "PLL U1 supply ripple (AVDD, DVDD, SDVDD on 3V3A; charge-pump supply VP on 5V): the ADF4158 sheet has no charge-pump gain or reference-path sensitivity against supply"
@@ -934,7 +983,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns06_y2_ref.typ}
       worst: {data: sim/survey.json#rows.sns06_y2_ref.worst}
       corner: {data: sim/survey.json#rows.sns06_y2_ref.corner}
-    limit: {data: sim/survey.json#rows.sns06_y2_ref.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns06_y2_ref.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P5
@@ -950,7 +999,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns06_u6_ref.typ}
       worst: {data: sim/survey.json#rows.sns06_u6_ref.worst}
       corner: {data: sim/survey.json#rows.sns06_u6_ref.corner}
-    limit: {data: sim/survey.json#rows.sns06_u6_ref.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns06_u6_ref.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P5
@@ -966,7 +1015,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns06_u6_adc.typ}
       worst: {data: sim/survey.json#rows.sns06_u6_adc.worst}
       corner: {data: sim/survey.json#rows.sns06_u6_adc.corner}
-    limit: {data: sim/survey.json#rows.sns06_u6_adc.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns06_u6_adc.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P5
@@ -982,11 +1031,11 @@ rows:
       typ: {data: sim/survey.json#rows.sns06_load_y2.typ}
       worst: {data: sim/survey.json#rows.sns06_load_y2.worst}
       corner: {data: sim/survey.json#rows.sns06_load_y2.corner}
-    limit: {data: sim/survey.json#rows.sns06_load_y2.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns06_load_y2.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P5
-    out_of_range: "the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file"
+    out_of_range: "the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file; the vendor bead model is valid 1 MHz to 3 GHz (0 A, 25 C) and is used here below it, at the series resonances: FB1 with C1, C12, C17 (Y2 and U6 on Net-(U6-VDD)) 134 kHz typical, 158 kHz at minimum capacitance; the damping there is not on file (capacitor ESR 6.6 mohm typical, 50 mohm and no ESR searched in the worst corner; the dielectric loss and the regulator's impedance are ignored, both bounds toward less damping; SN5)"
   - id: sns06_load_u6
     answers: [SNS-06]
     what: "Digital load noise on 3V3D at U6: the same lines as a timing shift to the PLL reference input"
@@ -998,11 +1047,11 @@ rows:
       typ: {data: sim/survey.json#rows.sns06_load_u6.typ}
       worst: {data: sim/survey.json#rows.sns06_load_u6.worst}
       corner: {data: sim/survey.json#rows.sns06_load_u6.corner}
-    limit: {data: sim/survey.json#rows.sns06_load_u6.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns06_load_u6.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P5
-    out_of_range: "the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file"
+    out_of_range: "the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file; the vendor bead model is valid 1 MHz to 3 GHz (0 A, 25 C) and is used here below it, at the series resonances: FB1 with C1, C12, C17 (Y2 and U6 on Net-(U6-VDD)) 134 kHz typical, 158 kHz at minimum capacitance; the damping there is not on file (capacitor ESR 6.6 mohm typical, 50 mohm and no ESR searched in the worst corner; the dielectric loss and the regulator's impedance are ignored, both bounds toward less damping; SN5)"
   - id: sns04_v5
     answers: [SNS-04]
     what: "5V rail minimum at the PA enable step (U22 output node, after its 0 to 0.62 A load step; typical, and the worst corner with the larger step)"
@@ -1014,7 +1063,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns04_v5.typ}
       worst: {data: sim/survey.json#rows.sns04_v5.worst}
       corner: {data: sim/survey.json#rows.sns04_v5.corner}
-    limit: {data: sim/survey.json#rows.sns04_v5.limit, type: min, kind: "QPA9501 VCC1 to VCC3 recommended minimum 3.15 V (qorvo-qpa9501-datasheet p1), at the 5V node (FB4 and the PA's own decoupling are not in the deck)"}
+    limit: {data: sim/survey.json#rows.sns04_v5.limit, type: min, kind: "QPA9501 VCC1 to VCC3 recommended minimum 3.15 V (qorvo-qpa9501-datasheet p2, Recommended Operating Conditions), at the 5V node (FB4 and the PA's own decoupling are not in the deck)"}
     unit: "V"
     digits: 4
     finding: P36
@@ -1043,11 +1092,11 @@ rows:
       typ: {data: sim/survey.json#rows.sns04_if.typ}
       worst: {data: sim/survey.json#rows.sns04_if.worst}
       corner: {data: sim/survey.json#rows.sns04_if.corner}
-    limit: {data: sim/survey.json#rows.sns04_if.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    limit: {data: sim/survey.json#rows.sns04_if.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
     unit: "dBm"
     digits: 1
     finding: P35
-    out_of_range: "the mixer's IF common-mode behaviour is not on file: the conversion rests on the pull-up mismatch (A-CM)"
+    out_of_range: "the mixer's IF common-mode behaviour is not on file: the conversion rests on the pull-up mismatch (A-CM); the vendor bead model is valid 1 MHz to 3 GHz (0 A, 25 C) and is used here below it, at the series resonances: FB13 with C108, C115, C116, C117, C118, C119, C120, C121, C122, C123, C162 (mixer on 5VF) 59 kHz typical, 68 kHz at minimum capacitance; the damping there is not on file (capacitor ESR 6.6 mohm typical, 50 mohm and no ESR searched in the worst corner; the dielectric loss and the regulator's impedance are ignored, both bounds toward less damping; SN5)"
   - id: sns07_leak_noise
     answers: [SNS-07]
     what: "Noise density the phase noise adds at the antenna port through the TX leakage: S = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau)), worst over the IF band, 40 MHz PFD as built"
@@ -1059,7 +1108,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns07_leak_noise.typ}
       worst: {data: sim/survey.json#rows.sns07_leak_noise.worst}
       corner: {data: sim/survey.json#rows.sns07_leak_noise.corner}
-    limit: {data: sim/survey.json#rows.sns07_leak_noise.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same beat frequency"}
+    limit: {data: sim/survey.json#rows.sns07_leak_noise.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml leakage_phase_noise_dbm_hz (status open, no value; formula S_leak = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau))); the reference value used here is the thermal floor of the if_adc board noise figure at the antenna port (typical vented, a placeholder), not a requirement"}
     unit: "dBm/Hz"
     digits: 1
     finding: R3
@@ -1074,7 +1123,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.typ}
       worst: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.worst}
       corner: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.corner}
-    limit: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same beat frequency"}
+    limit: {data: sim/survey.json#rows.sns07_leak_noise_20mhz.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml leakage_phase_noise_dbm_hz (status open, no value; formula S_leak = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau))); the reference value used here is the thermal floor of the if_adc board noise figure at the antenna port (typical vented, a placeholder), not a requirement"}
     unit: "dBm/Hz"
     digits: 1
     finding: R3
@@ -1089,7 +1138,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns08_vco.typ}
       worst: {data: sim/survey.json#rows.sns08_vco.worst}
       corner: {data: sim/survey.json#rows.sns08_vco.corner}
-    limit: {data: sim/survey.json#rows.sns08_vco.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency"}
+    limit: {data: sim/survey.json#rows.sns08_vco.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml leakage_phase_noise_dbm_hz (status open, no value; formula S_leak = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau))); the reference value used here is the thermal floor of the if_adc board noise figure at the antenna port (typical vented, a placeholder), not a requirement"}
     unit: "dBm/Hz"
     digits: 1
     finding: P42
@@ -1105,7 +1154,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns08_tune.typ}
       worst: {data: sim/survey.json#rows.sns08_tune.worst}
       corner: {data: sim/survey.json#rows.sns08_tune.corner}
-    limit: {data: sim/survey.json#rows.sns08_tune.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency"}
+    limit: {data: sim/survey.json#rows.sns08_tune.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml leakage_phase_noise_dbm_hz (status open, no value; formula S_leak = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau))); the reference value used here is the thermal floor of the if_adc board noise figure at the antenna port (typical vented, a placeholder), not a requirement"}
     unit: "dBm/Hz"
     digits: 1
     finding: P33
@@ -1121,7 +1170,7 @@ rows:
       typ: {data: sim/survey.json#rows.sns08_gain_blocks.typ}
       worst: {data: sim/survey.json#rows.sns08_gain_blocks.worst}
       corner: {data: sim/survey.json#rows.sns08_gain_blocks.corner}
-    limit: {data: sim/survey.json#rows.sns08_gain_blocks.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency"}
+    limit: {data: sim/survey.json#rows.sns08_gain_blocks.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml leakage_phase_noise_dbm_hz (status open, no value; formula S_leak = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau))); the reference value used here is the thermal floor of the if_adc board noise figure at the antenna port (typical vented, a placeholder), not a requirement"}
     unit: "dBm/Hz"
     digits: 1
     finding: SN3
@@ -1137,8 +1186,8 @@ rows:
       typ: {data: sim/survey.json#rows.sns08_lnas.typ}
       worst: {data: sim/survey.json#rows.sns08_lnas.worst}
       corner: {data: sim/survey.json#rows.sns08_lnas.corner}
-    limit: {data: sim/survey.json#rows.sns08_lnas.limit, type: max, role: reference, kind: "thermal floor of the if_adc board noise figure at the antenna port (typical vented, placeholder), at the same frequency"}
+    limit: {data: sim/survey.json#rows.sns08_lnas.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml leakage_phase_noise_dbm_hz (status open, no value; formula S_leak = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau))); the reference value used here is the thermal floor of the if_adc board noise figure at the antenna port (typical vented, a placeholder), not a requirement"}
     unit: "dBm/Hz"
     digits: 1
     finding: P42
-    out_of_range: "SKY65404-31: no gain against VCC in the sheet; the bound is gain proportional to VCC, and it is the typical too"
+    out_of_range: "SKY65404-31: no gain against VCC in the sheet; the bound is gain proportional to VCC, and it is the typical too; the vendor bead model is valid 1 MHz to 3 GHz (0 A, 25 C) and is used here below it, at the series resonances: FB6 with C49 (U11 on Net-(C49-Pad1)) 583 kHz typical, 896 kHz at minimum capacitance; the damping there is not on file (capacitor ESR 6.6 mohm typical, 50 mohm and no ESR searched in the worst corner; the dielectric loss and the regulator's impedance are ignored, both bounds toward less damping; SN5)"
