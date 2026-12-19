@@ -3,6 +3,7 @@
 # bringup publishes no hand-over; it reads four (power, sequencing, clocks, digital_io), the netlist and the board file (read-only).
 data:
   - sim/survey.json
+  - ../../docs/bringup-procedure.md
 inputs:
   - survey.py
   - views.py

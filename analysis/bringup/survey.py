@@ -37,6 +37,7 @@ from analysis.bringup.models import states as ST  # noqa: E402
 
 SURVEY_JSON = HERE / "sim" / "survey.json"
 COVERAGE_YAML = HERE / "coverage.yaml"
+PROCEDURE_MD = ROOT / views.PROCEDURE_PATH
 FPGA_REF, FLASH_REF, ADF_REF = "U30", "U40", "U1"
 CLOCK_PARTS = ("Y1", "Y2", "U6")
 
@@ -126,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     doc, meta, subject = build_survey()
     text = json.dumps(doc, indent=2, sort_keys=True) + "\n"
     cov_text = views.coverage_yaml(meta, subject)
+    md_text = views.render_procedure(doc)
     if args.check:
         if not SURVEY_JSON.is_file():
             print(f"missing {SURVEY_JSON}", file=sys.stderr)
@@ -136,6 +138,9 @@ def main(argv: list[str] | None = None) -> int:
         if not COVERAGE_YAML.is_file() or COVERAGE_YAML.read_text() != cov_text:
             print("coverage.yaml differs from views.coverage_yaml()", file=sys.stderr)
             return 1
+        if not PROCEDURE_MD.is_file() or PROCEDURE_MD.read_text() != md_text:
+            print(f"{views.PROCEDURE_PATH} differs from views.render_procedure()", file=sys.stderr)
+            return 1
         return 0
 
     if args.coverage:
@@ -144,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
 
     SURVEY_JSON.parent.mkdir(parents=True, exist_ok=True)
     SURVEY_JSON.write_text(text)
+    PROCEDURE_MD.write_text(md_text)
     if not COVERAGE_YAML.is_file():
         COVERAGE_YAML.write_text(cov_text)
     return 0
