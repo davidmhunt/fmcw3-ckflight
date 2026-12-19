@@ -8,7 +8,7 @@ A driven pin sits at its driver's supply rail (A-HIGH: the worst state of a pin,
 runs of SEQ-01 (`sim/powerup/`: the corners of `models/powerup.py`, from zero volts; `corner_counts()` gives the numbers) and SEQ-03 (`sim/removal/`: the sheets-only corners of `models/removal.py`, each with the PA on and with the PA off, 12 V removed from the running state);
 the maximum, the time above the limit and the corner come from each run's own statistics of the FULL run (`sim/tran.py`: the pairs listed by `node_pairs()` are the decks' own).
 At power-up the in-range value is kept apart: the regulators fed from 3V8 are specified only above a minimum input (`gate_of()`: LD39200 1.25 V, LP5907 2.2 V), so the difference is also taken over the instants where 3V8 is in that range (`sim/tran.py` `gated`); the value over the
-whole run (raw) is kept and flagged as below the specified range. `ABS_MAX_RULE` is the one rule by which a pin excursion beyond an absolute maximum is rated A or B (findings P27, P38, P39, P41, SQ5 apply it). A pin with no clamp-current rating on file is flagged, not passed; where a series resistor
+whole run (raw) is kept and flagged as below the specified range. `ABS_MAX_RULE` is the one rule by which a pin excursion beyond an absolute maximum is rated A or B (findings P24, N6, P27, P37, P38, P39, P41, SQ3 and SQ5 apply it). A pin with no clamp-current rating on file is flagged, not passed; where a series resistor
 exists in the netlist the current into the pin's clamp is bounded by (difference - limit) / R.
 """
 from __future__ import annotations
@@ -21,11 +21,12 @@ import numpy as np
 from analysis.sequencing import inputs as IN
 from analysis.sequencing import parts_seq as P
 
-ABS_MAX_RULE = ("Rule for an absolute-maximum excursion on a power cycle as built (applied to P27, P38, P39, P41 and SQ5): the state rated is the worst FORESEEABLE state of the board as built, stated together with the milder one; handling a user does (12 V removed while the radar transmits, the PA on) is foreseeable, "
-                "so a state is excluded only when no handling leads to it. A when (1) the excursion happens as built in a foreseeable power cycle (every removal, or removal with the PA on), AND (2) a credible current flows into the pin through a path that is a structure of the part itself implied by a datasheet rating "
-                "(a pin-to-supply structure such as 'VP to VDD' or 'OUT to IN') or a path on the sheets, from a source able to supply it (a regulator output with its capacitors and the loads that draw back from it; a bound from the loads' demand is stated as a bound, not as a measured structure current), "
-                "not one logic pad and not a capacitor's own charge of a few microcoulomb, AND (3) no rating on file covers that current (or the current exceeds a stated rating); the finding then names the current path and its magnitude from the runs. "
-                "B when the current is bounded below any damage figure (the source is one logic pad, or only a capacitor's charge of a few microcoulomb) or no rating implies the path and the sheets do not show it and the bound is small; the finding states the check against A in the same words.")
+ABS_MAX_RULE = ("Rule for an absolute-maximum excursion on a power cycle as built (applied by findings P24, N6, P27, P37, P38, P39, P41, SQ3 and SQ5): the state rated is the worst FORESEEABLE state of the board as built, stated together with the milder one. "
+                "A when (1) the excursion beyond the absolute maximum happens on every cycle at the TYPICAL corner as built (foreseeable handling such as 12 V removed while the radar transmits, the PA on, counts), AND (2) a source able to supply it drives a credible path "
+                "(a pin-to-supply structure implied by a datasheet rating, such as 'VP to VDD' or 'OUT to IN', counts; a path on the sheets counts), AND (3) the peak current through that unrated structure reaches 100 mA or more (the latch-up test current that LTC2292 Note 3 quotes, "
+                "adi-ltc2293-2292-2291-datasheet p5: 'input currents of greater than 100 mA below GND or above VDD without latchup'; applied to the other parts as a stated assumption, not a rating of theirs) or exceeds a stated rating. "
+                "Otherwise B, and the finding states which of the three conditions fails and by how much. Every finding that applies the rule states conditions (1), (2) and (3) in these words, with its numbers and the resulting severity.")
+RULE_CURRENT_MA = 100.0     # condition (3): latch-up test current of LTC2292 Note 3 (adi-ltc2293-2292-2291-datasheet p5), a stated assumption for the other parts
 RATED_BOUND = "rated_bound"          # the `corner` of a row whose worst is the running state at the rated-bound rails (`static_level`)
 A_HIGH = "A-HIGH: a driven pin sits at its driver's supply rail (the worst state; the sheets give no power-on state of the driver pins); a pin that is low or tri-stated adds no level difference"
 LTC_NOTE3 = "adi-ltc2293-2292-2291-datasheet p5 Note 3: the diodes can handle input currents of more than 100 mA without latch-up (a latch-up figure, not a continuous clamp rating)"
@@ -237,6 +238,29 @@ def _stat(res: dict, c: dict, node: dict) -> dict:
     return {"max": _z(pr["max"]), "t_over": pr["t_over"] if c["limit"] is not None else None}
 
 
+RCV_OFF_FRAC = 0.9          # a receiver rail counts as down (VCC-down) below this fraction of the lowest value of its rated-bound band (power.yaml): an assumption of this analysis, the sheet gives no VCC-down level for the pin
+
+
+def rcv_off_level(check: dict) -> float:
+    """The level below which the receiving rail of a check that applies only with it down (`only_rcv_off`) counts as down: RCV_OFF_FRAC of the lowest value of its rated-bound band."""
+    return RCV_OFF_FRAC * IN.rail_v(check["rcv"], "rated_bound")["min"]
+
+
+def _rcv_off_phase(up: dict, c: dict, node: dict, t_check: bool) -> dict:
+    """Power-up phase of a check that applies only with its receiver rail down (the same `only_rcv_off` filter as the states table): the largest driver minus receiver difference over the instants of each stored run where the receiver rail is below
+    `rcv_off_level`, the full-run maximum kept as `raw` (3V0 up: the pin is in normal operation and its own limit is the check tune_abs)."""
+    lvl = rcv_off_level(c)
+    m, raw = {}, {}
+    for k, r in up.items():
+        a, b = np.array(r["v"][node[c["drv"]]]), np.array(r["v"][node[c["rcv"]]])
+        d, mk = a - b, b < lvl
+        m[k] = {"max": _z(float(d[mk].max())) if mk.any() else 0.0, "t_over": None}
+        raw[k] = float(d.max())
+    ph = _phase(m, "typ", t_check)
+    ph["rcv_off"] = {"level": lvl, "frac": RCV_OFF_FRAC, "rcv": c["rcv"], "raw_typ": raw["typ"], "raw_worst": max(raw.values()), "raw_corner": max(raw, key=raw.get)}
+    return ph
+
+
 def corner_counts() -> dict:
     """Number of runs behind the rows, computed from the corner tables: power-up corners, removal corners without assumed paths (sheets-only) with the PA on and with the PA off."""
     from analysis.sequencing.models import powerup as PU
@@ -329,6 +353,8 @@ def analyse() -> dict:
             if stat > ph["worst"]:          # one worst figure per quantity: the running state at the rated-bound rails is the same set as the states table's `worst`; the run maximum stays as `transient`
                 ph["transient"] = {"worst": ph["worst"], "corner": ph["corner"], "gate_v_at_max": ph.get("gate_v_at_max")}
                 ph["worst"], ph["corner"] = stat, RATED_BOUND
+        if c.get("only_rcv_off"):
+            ph = _rcv_off_phase(up, c, node, t_check)
         d["phases"]["up"] = ph
         names = [k for k in down if c.get("pa", "any") in ("any", RM.CORNERS[k]["pa"])]
         m_dn = {k: _stat(down[k], c, node) for k in names}
