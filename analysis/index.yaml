@@ -18,8 +18,8 @@ domains:
   stage: breadth
   directive: brd-03
   handover: analysis/_shared/handover/sequencing.yaml
-  rows: 140
-  flagged: 71
+  rows: 143
+  flagged: 75
   placeholder: true
 - name: rf_chain
   stage: breadth

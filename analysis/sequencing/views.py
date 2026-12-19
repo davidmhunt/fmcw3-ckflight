@@ -28,6 +28,8 @@ def _judge(unit: str, margin: float, limit: float, role: str, ltype: str):
     if margin < 0:
         return "Gap", True, rel
     tight = margin < 3.0 if db else (rel is not None and rel < 10.0)
+    if not db and not limit:                      # a limit of zero (a count that must be 0): no percentage, so tools/coverage.py flags the row and it names its deep dive
+        return "Meets", True, rel
     return ("Marginal" if tight else "Meets"), tight, rel
 
 
@@ -40,7 +42,7 @@ class Rows:
         self.claimed: set = set()
 
     def add(self, rid, ev, what, unit, typ, worst, corner, *, parts=(), nets=(), also=None, limit=None, ltype="max", kind="", role="limit", finding="", digits=2, method="simulated",
-            reason="", ood="", info="", note="", uses=(), placeholder=False, answers=None, limit_note=""):
+            reason="", ood="", info="", note="", uses=(), placeholder=False, answers=None, limit_note="", deep_dive=""):
         worst = typ if worst is None else worst
         dup = [x for x in parts if x in self.claimed]            # a part or net is the primary subject of one row; later rows name it under `also`
         parts = [x for x in parts if x not in self.claimed]
@@ -69,12 +71,12 @@ class Rows:
             row.update(margin=_r(margin), status=status, needs_depth=flagged or bool(ood))
         elif ood:
             row["needs_depth"] = True
-        if (row["needs_depth"] or method == "not evaluated") and not finding:
+        if (row["needs_depth"] or method == "not evaluated") and not finding and not deep_dive:
             raise ValueError(f"{rid}: flagged with no finding")
         self.rows[rid] = row
         self.meta.append({"id": rid, "answers": answers or ev, "what": what, "parts": list(parts), "nets": list(nets), "also": also or {}, "unit": unit, "digits": digits,
                           "limit_type": ltype if limit is not None else "", "limit_role": role, "limit_kind": kind, "finding": finding, "method": method,
-                          "info": info, "out_of_range": ood, "reason": reason, "has_result": typ is not None, "limit_note": limit_note})
+                          "info": info, "out_of_range": ood, "reason": reason, "has_result": typ is not None, "limit_note": limit_note, **({"deep_dive": deep_dive} if deep_dive else {})})
 
 
 def build_summary(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -99,7 +101,7 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _dip(R, a["dip"])
     if all(k in a for k in ("powerup", "supervisors", "removal", "cross_rail", "usb_backpower", "dip")):
         from analysis.sequencing.models import states as ST
-        a["states"] = ST.analyse(R.rows)
+        a["states"] = ST.analyse(R.rows, a["removal"]["summary"])
         _states(R, a["states"])
     return R.rows, R.meta
 
@@ -136,11 +138,11 @@ def _powerup(R: Rows, p: dict[str, Any]) -> None:
         who = f"{PU.FPGA_RAILS[rail]} on {nets[rail]} from {regs[rail]}"
         mx = {"1V8": "P3", "1V0": "", "3V3D": ""}[rail]
         R.add(f"seq01_ramp_max_{rail.lower()}", "SEQ-01", f"{who}: slowest ramp from 1 % to 90 % of the final value over the corners; {base}", "ms", _ms(r["ramp_typ"]), _ms(r["ramp_max"]), cname(r["ramp_max_corner"]),
-              parts=[regs[rail]], nets=[nets[rail]], limit=50.0, ltype="max", kind=FP_RAMP + " (REQ-06, spec/limits.yaml: no entry for the ramp; the sheet is the limit)", finding=mx, digits=1, uses=["power"],
+              parts=[regs[rail]], nets=[nets[rail]], limit=_ms(P.FP_RAMP_MAX_S), ltype="max", kind=FP_RAMP + " (REQ-06, spec/limits.yaml: no entry for the ramp; the sheet is the limit)", finding=mx, digits=1, uses=["power"],
               note=f"10 % to 90 % scaled to 0 to 100 %: typical {_ms(r['ramp10_typ']):.1f} ms, worst {_ms(r['ramp10_max']):.1f} ms")
         mn = {"3V3D": "P23"}.get(rail, "")
         R.add(f"seq01_ramp_min_{rail.lower()}", "SEQ-01", f"{who}: fastest ramp from 1 % to 90 % of the final value over the corners; {base}", "ms", _ms(r["ramp_typ"]), _ms(r["ramp_min"]), cname(r["ramp_min_corner"]),
-              parts=[], nets=[], also={"parts": [regs[rail]], "nets": [nets[rail]]}, limit=0.2, ltype="min", kind=FP_RAMP, finding=mn, digits=3, uses=["power"])
+              parts=[], nets=[], also={"parts": [regs[rail]], "nets": [nets[rail]]}, limit=_ms(P.FP_RAMP_MIN_S), ltype="min", kind=FP_RAMP, finding=mn, digits=3, uses=["power"])
     o = S["order"]
     R.add("seq01_order_aux", "SEQ-01", f"FPGA power-on order, VCCAUX (1V8) after VCCINT and VCCBRAM (1V0): the ratio of the two rails' 90 % times (above 1 is the recommended order; the smallest gap over the corners is {_ms(o['aux_after_int']['min']):.1f} ms, typical {_ms(o['aux_after_int']['typ']):.1f} ms); " + base, "x", o["aux_after_int"]["ratio_typ"],
           o["aux_after_int"]["ratio_min"], cname(o["aux_after_int"]["ratio_min_corner"]), also={"parts": ["U17", "U23", "U50"]}, limit=1.0, ltype="min", role="reference",
@@ -174,9 +176,13 @@ def _powerup(R: Rows, p: dict[str, Any]) -> None:
           parts=["U39"], also={"parts": ["U25"], "nets": ["/3V3D"]}, info="Information", digits=1, uses=["power"],
           limit_note="limit: none on file (the LTC2292 sheet states no supply order; its absolute maximum table is headed OVDD = VDD, adi-ltc2293-2292-2291-datasheet p2); what the lead does to the converter pins is SEQ-04 (P24, P29)")
     ld = S["lead_3v3a"]
+    lead_ood = (f"the lead is the difference of the two rails' 10 % crossings, and those occur with 3V8 at {ld['v3v8_3v3a_min']:.2f} to {ld['v3v8_3v3a_max']:.2f} V (3V3A, U24 LD39200) and {ld['v3v8_adc_min']:.2f} to {ld['v3v8_adc_max']:.2f} V (ADC_3V0, U39 LP5907) over the {ld['n']} corners: "
+                f"{ld['n_adc_in_range']} corners have U39 at or above the LP5907's minimum input {ld['gate_lp_v']:g} V (ti-lp5907-datasheet p4 5.3) and {ld['n_3v3a_in_range']} have U24 at or above the LD39200's {ld['gate_ld_v']:g} V (st-ld39200-datasheet p7: enable thresholds specified for 1.25 V < VIN); "
+                f"{ld['n_in_range']} corners have both in range. Below its minimum input a regulator's enable threshold and start are not specified, so the lead (including the {_ms(ld['max']):.2f} ms worst, with 3V8 at {ld['v3v8_at_max_corner']['3V3A']:.2f} V for U24 and {ld['v3v8_at_max_corner']['ADC_3V0']:.2f} V for U39) is the behavioural model's, not a specified value; "
+                "what the lead does to the converter's pins in the specified range is row seq04_adc_analog_up (in-range maximum, raw value flagged)")
     R.add("seq01_lead_3v3a", "SEQ-01", "As built, U24 (3V3A) against U39 (ADC_3V0): the time 3V3A passes 10 % ahead of ADC_3V0 (positive: 3V3A first), largest over the corners; both LDOs are enabled from 3V8 and only the enable thresholds differ (LD39200 0.5 to 1.2 V, LP5907 0.4 to 1.2 V); " + base,
-          "ms", _ms(ld["typ"]), _ms(ld["max"]), cname(ld["max_corner"]), parts=["U24"], nets=["/3V3A"], info="Information", finding="N6", digits=2, uses=["power"],
-          limit_note="limit: none on file; N6 is judged on the board as built (U24 and U23 enable from 3V8, not from 3V0): the lead is the cause of the analog pin level difference of SEQ-04")
+          "ms", _ms(ld["typ"]), _ms(ld["max"]), cname(ld["max_corner"]), parts=["U24"], nets=["/3V3A"], info="Information", finding="N6", digits=2, uses=["power"], ood=lead_ood,
+          limit_note="limit: none on file; N6 is judged on the board as built (U24 and U23 enable from 3V8, not from 3V0): the lead is the cause of the analog pin level difference of SEQ-04, whose in-range value is the one to read")
     e = S["enable"]
     R.add("seq01_u23_release", "SEQ-01", "U50 releases RESET (U23 EN) after 1V0 passes its release level and the 20 ms reset delay; latest over the corners; " + base, "ms", _ms(e["t_en_typ"]), _ms(e["t_en_max"]), cname(e["t_en_max_corner"]),
           parts=["U50", "R308"], nets=["Net-(U23-EN)"], info="Information", digits=1, uses=["power"], limit_note="limit: none (an event time); the 1V8 ramp that follows it is seq01_ramp_max_1v8")
@@ -213,26 +219,30 @@ def _powerup(R: Rows, p: dict[str, Any]) -> None:
 
 
 def _supervisors(R: Rows, s: dict[str, Any]) -> None:
-    """SEQ-02: the lowest final rail less the sense-pin ripple bound against the highest release level of each supervisor, for the two cases of the power hand-over."""
+    """SEQ-02: the lowest final rail less the sense-pin ripple bound against the highest release level of each supervisor, for the two cases of the power hand-over (each at the sheet's accuracy for its own temperature condition)."""
     for ref, u in s["units"].items():
         rip = u["ripple"]
-        lv = u["levels"]
         rail = u["rail"]
+        d = rip["detail"]
         for case, tag in (("rated_bound", ""), ("ambient", "_ambient")):
             c = u["cases"][case]
+            lv = c["levels"]
             finding = "P26" if ref == "U51" else ""
             what = (f"{ref} ({'TPS3808G18' if ref == 'U51' else 'TPS3808G09'}, VIT {u['vit']:g} V), SENSE on {u['net']} ({rail}), drives {u['drives']}: the lowest final {rail} ({case.replace('_', '-')} case of the power hand-over, "
-                    f"{c['rail_min_v']:.6f} V) less the stated sense-pin ripple bound ({rip['worst_uv']:.2f} uV, entry `{rip['entry']}` of supply_noise.yaml, {rip['part']} on {rip['rail']}: none is published for this pin or for the FPGA; chosen as the largest entry of {rip['family']}) "
-                    f"against the highest release level {lv['max']:.6f} V = VIT x (1 + {P.SUP_VIT_TOL * 100:g} %) x (1 + {P.SUP_VHYS_MAX * 100:g} % hysteresis); typical row value is the nominal {rail} against the typical level "
+                    f"{c['rail_min_v']:.6f} V) less the stated sense-pin ripple bound ({rip['worst_uv']:.2f} uV: {rip['family']}; {rip['part']} inductor ripple {d['di_max_a'] * 1e3:.1f} mA at {d['fsw_hz'] / 1e3:g} kHz over its minimum output capacitance {d['c_min_f'] * 1e6:.1f} uF and ESR {d['esr_ohm'] * 1e3:.2f} mohm, "
+                    f"entry {rip['entry']}; supply_noise.yaml publishes none for this pin) "
+                    f"against the highest release level {lv['max']:.6f} V = VIT x (1 + {c['tol'] * 100:g} %) x (1 + {P.SUP_VHYS_MAX * 100:g} % hysteresis), the sheet's VIT accuracy {c['tol_txt']} at the condition of this case; typical row value is the nominal {rail} against the typical level "
                     f"{lv['typ']:.6f} V (VIT x (1 + {P.SUP_VHYS_TYP * 100:g} %)); calculated from the sheet and the hand-over, a TI part with no TI PSpice model (not approved)")
-            R.add(f"seq02_{ref.lower()}_release{tag}", "SEQ-02", what, "V", u["typ_rail_v"], c["rail_low_v"], f"{case.replace('_', '-')} minimum {rail}, highest release level (VIT +1.5 %, hysteresis 2.5 %), ripple at the stated bound",
+            R.add(f"seq02_{ref.lower()}_release{tag}", "SEQ-02", what, "V", u["typ_rail_v"], c["rail_low_v"], f"{case.replace('_', '-')} minimum {rail}, highest release level (VIT +{c['tol'] * 100:g} %, hysteresis 2.5 %), ripple at the stated bound",
                   parts=[ref] if tag == "" else [], nets=[u["net"]] if tag == "" else [], also={"parts": [ref], "nets": [u["net"]]} if tag else None, limit=lv["max"], ltype="min", finding=finding, digits=4, uses=["power", "supply_noise"], method="calculated", placeholder=True,
-                  kind="highest release level of the sheet (ti-tps3808-datasheet p6 6.5: VIT accuracy +-1.5 %, VHYS 2.5 % maximum); the rail must clear it for RESET to release (REQ-06: no entry in spec/limits.yaml, the sheet is the limit)",
-                  limit_note=("the ripple at this pin is a stated bound, not a published value (flagged in `missing()`); " + (f"the rail minimum is the power hand-over's {case.replace('_', '-')} case " + ("(dividers at their 155 C rating)" if case == "rated_bound" else "(0 to 70 C ambient)"))))
+                  kind="highest release level of the sheet (ti-tps3808-datasheet p6 6.5: VIT accuracy " + c["tol_txt"] + ", VHYS 2.5 % maximum); the rail must clear it for RESET to release (REQ-06: no entry in spec/limits.yaml, the sheet is the limit)",
+                  limit_note=("the ripple at this pin is a calculated bound, not a published value (flagged in `missing()`); " + (f"the rail minimum is the power hand-over's {case.replace('_', '-')} case " + ("(dividers at their 155 C rating)" if case == "rated_bound" else "(0 to 70 C ambient)"))))
 
 
 SEQ03_MODEL = ("ngspice transient: the board runs from zero volts to its operating point (checked, row seq03_start_op), 12 V is removed at 0.6 s; the behavioural blocks of analysis/_shared/sim/spice/regulators_seq.lib built "
                "from the datasheet curves and timing, no vendor model (none for the ST LD39200 is on file, P36; no TI PSpice model is used, not approved)")
+SEQ03_PA = ("PA state: every corner is run twice, with the PA on (PA_EN high, the ramp state of the firmware: the PA draws its current from 5V, power.yaml u14_vcc, A-PA) and with the PA off (corner suffix _pa0: idle, PA_EN low, the PA draws its 8 uA shutdown current, "
+            "qorvo-qpa9501-datasheet p2, taken as 0, and 5V carries the mixer's current alone); 'every removal' in these rows and findings means a removal in either state, and the typical corner is the PA-on one")
 REG_OF = {"1V0": "U17", "3V8": "U18", "5V6": "U19", "10V": "U21", "5V": "U22", "1V8": "U23", "3V3A": "U24", "3V3D": "U25", "3V0": "U20", "ADC_3V0": "U39"}
 NETS_OF = {"1V0": "/1V0", "1V8": "/1V8", "3V3D": "/3V3D", "3V8": "/3V8", "5V6": "/power/5V6", "10V": "/10V", "5V": "/5V", "3V3A": "/3V3A", "3V0": "/3V0", "ADC_3V0": "/fpga/adc/3V0"}
 OI_SRC = {"U21": ("ti-tps7a49-datasheet p5 6.1: OUT pin to IN pin -36 to +0.3 V absolute maximum", P.TPS_OUT_IN_ABS_MAX_V), "U20": ("ti-lp5907-datasheet p4 5.1 note (2): abs max VOUT is the lesser of VIN + 0.3 V or 6 V", P.LP_OUT_IN_ABS_V),
@@ -242,12 +252,23 @@ ASSUMED_PATH = {"U17": "the high-side switch and inductor (U17, LMR51420: the sh
 INV_IN = {"U17": ("12V", "1V0"), "U18": ("12V", "3V8"), "U19": ("12V", "5V6"), "U21": ("12V", "10V"), "U20": ("3V8", "3V0"), "U39": ("3V8", "ADC_3V0"), "U22": ("5V6", "5V"), "U23": ("3V8", "1V8"), "U24": ("3V8", "3V3A"), "U25": ("3V8", "3V3D")}
 
 
+def _cause_txt(rail: str, cs: list) -> str:
+    """Why a rail is still charged at the end of a removal run, from the corner models (`models/removal.py` hold_cause)."""
+    from analysis.sequencing.models import removal as RM
+    causes = {RM.hold_cause(k, rail) for k, _ in cs}
+    if causes == {"own_charge"}:
+        return "its own charge (the load stops at its lockout, style h, and nothing else discharges it)"
+    if causes == {"node"}:
+        return "shared with the 12 V node (row seq03_tail_12v)"
+    return "its own charge or the 12 V node, by corner"
+
+
 def _removal(R: Rows, p: dict[str, Any]) -> None:
     """SEQ-03: 12 V removal from the running state, corners of `models/removal.py`."""
     from analysis.sequencing.models import removal as RM
     S = p["summary"]
     cname = lambda k: f"{k}: {p['corners'][k]['note']}"      # noqa: E731
-    base = SEQ03_MODEL + "; " + p["assumptions"]["load"] + "; " + p["assumptions"]["adapter"]
+    base = SEQ03_MODEL + "; " + p["assumptions"]["load"] + "; " + p["assumptions"]["adapter"] + "; " + SEQ03_PA
     pre = S["pre"]
     R.add("seq03_start_op", "SEQ-03", f"Starting point of the removal: the rail furthest from its set-point band at 0.6 s ({pre['worst_rail']}; the 0.1 s before the removal is checked settled to 0.1 %, worst deviation {pre['dev_max'] * 100:.4f} %): the smallest distance of its mean from the edges of the power hand-over's rated-bound band over every corner; " + base,
           "mV", pre["inside_typ"] * 1e3, pre["inside_worst"] * 1e3, cname(pre["corner"]), also={"parts": ["U17", "U18", "U19", "U21", "U20", "U39", "U22", "U23", "U24", "U25"]}, limit=-0.2, ltype="min",
@@ -258,7 +279,12 @@ def _removal(R: Rows, p: dict[str, Any]) -> None:
           limit_note=f"limit: none (an event time); the unplugged board falls through the bucks' falling UVLO ({_ms(tu['typ']):.3f} ms, corner un_typ_r); with the adapter attached the fall takes {_ms(t5['max']):.1f} ms at 2200 uF")
     for rail in RM.RAILS:
         r = S["rails"][rail]
-        nv = f"; in {len(r['never'])} corner(s) it does not fall below 10 % within the run ({', '.join(r['never'])}): it is held up by the 12 V node and U21" if r["never"] else ""
+        cause = {"own_charge": "its load stops at its own undervoltage lockout (style h: no load below half the nominal voltage) and nothing else discharges the rail, so it keeps its own charge (its input is already gone)",
+                 "node": "the 10V rail shares its charge with the 12 V node, which the adapter capacitance or the held loads keep up (row seq03_tail_12v)", "other": "no discharge path"}
+        by = {}
+        for k in r["never"]:
+            by.setdefault(r["never_cause"][k], []).append(k)
+        nv = ("; it does not fall below 10 % within the run in " + len(r["never"]).__str__() + " corner(s): " + "; ".join(f"{', '.join(v)}: {cause[c]}" for c, v in by.items())) if r["never"] else ""
         R.add(f"seq03_fall_{rail.lower()}", "SEQ-03", f"{rail} on {NETS_OF[rail]} from {REG_OF[rail]}: time from the removal to the last fall through 10 % of the rail's set point, slowest over the corners (typical: unplugged, resistive loads){nv}; " + base, "ms", _ms(r["t10_typ"]), _ms(r["t10_max"]),
               cname(r["t10_max_corner"]), parts=[REG_OF[rail]], nets=[NETS_OF[rail]], info="Information", digits=2, uses=["power"], limit_note="limit: none (the order against the other rails is the next rows)")
     o = S["order"]
@@ -309,9 +335,14 @@ def _removal(R: Rows, p: dict[str, Any]) -> None:
     R.add("seq03_nrss_u21", "SEQ-03", "U21 NR/SS pin above its IN pin (C95 holds the soft-start reference, 1.185 V, while IN falls; the sheet limit is NR/SS to IN +0.3 V): not evaluated, the behavioural model has no discharge path for C95 and the sheet shows none", "V", None, None, "", parts=["C95"], nets=["Net-(U21-NR{slash}SS)"],
           method="not evaluated", reason="the TPS7A4901 sheet does not say how C95 discharges when IN falls (no path on the block diagram, p12), so no waveform for the pin can be built; the limit is ti-tps7a49-datasheet p5 6.1 NR/SS pin to IN pin +0.3 V", finding="P39", info="Information")
     fe = S["final"]
+    hd = {}
+    for k, rr in fe["held"].items():
+        for rail, v in rr.items():
+            hd.setdefault(rail, []).append((k, v))
+    held_ood = "; ".join(f"{rail}: {_cause_txt(rail, cs)} ({', '.join(f'{k} {v:.2f} V' for k, v in cs)})" for rail, cs in hd.items())
     R.add("seq03_final", "SEQ-03", f"Final state of the ten rails at the end of the run (1.4 s after the removal): the largest voltage on any rail over the corners; settled means every rail below 20 mV with a deviation below 20 mV in the last 5 % (stated criterion of this analysis); "
           f"corners not settled: {', '.join(fe['unsettled']) or 'none'}; " + base, "mV", fe["typ"] * 1e3, fe["worst"] * 1e3, cname(fe["corner"]), also={"parts": ["U21", "U18"]}, limit=RM.END_V * 1e3, ltype="max", finding="SQ4", digits=1, uses=["power"],
-          kind="settling criterion of this analysis (no requirement or sheet limit): every rail below 20 mV at the end of the run", ood="" if fe["all_settled"] else "not every run settled inside the run: the rails that are still above 20 mV are held by the 12 V node (row seq03_tail_12v)")
+          kind="settling criterion of this analysis (no requirement or sheet limit): every rail below 20 mV at the end of the run", ood="" if fe["all_settled"] else "not every run settled inside the run, the rails still above 20 mV are: " + held_ood)
     tl = S["tail"]
     R.add("seq03_tail_12v", "SEQ-03", f"12 V node at the end of the run (2 s, 1.4 s after the removal), worst corner: the bucks stop at their UVLO and the 12 V node and the 10V rail are left together at about this level, discharged only by U21's load and the 10V divider "
           f"(first-order decay of the last 20 % of the run, time constant {tl['tau_s']:.1f} s, about {tl['t_to_end_s']:.0f} s to 20 mV; 10V is {tl['v10_end']:.2f} V); the unplugged resistive cases settle in the run; " + base, "V", tl["typ"], tl["worst_v12"], cname(tl["corner"]), parts=[], nets=["/power/12V"], also={"parts": ["U21"]}, info="Information", finding="SQ4", digits=2, uses=["power"],
@@ -321,8 +352,9 @@ def _removal(R: Rows, p: dict[str, Any]) -> None:
 def _cross_rail(R: Rows, p: dict[str, Any]) -> None:
     """SEQ-04: for every checked cross-rail net, the level difference over the power-up (SEQ-01 runs) and the removal (SEQ-03 runs) against the receiving pin's limit."""
     from analysis.sequencing.models import cross_rail as CR
-    base = ("level difference over time from the stored ngspice runs of SEQ-01 (12 corners from zero volts) and SEQ-03 (the 12 V removal, sheets-only model, 12 corners), maximum of the full run; " + p["assumption"])
-    ph_txt = {"up": "power-up (SEQ-01: 12 V rises, 0.1 to 100 ms)", "down": "12 V removal (SEQ-03: from the running state, adapter unplugged or switched off at the wall)"}
+    n = p["counts"]
+    base = (f"level difference over time from the stored ngspice runs of SEQ-01 ({n['up']} corners from zero volts) and SEQ-03 (the 12 V removal, sheets-only model, {n['down']} corners: {n['down_pa_on']} with the PA on and {n['down_pa_off']} with the PA off, _pa0), maximum of the full run; " + p["assumption"])
+    ph_txt = {"up": "power-up (SEQ-01: 12 V rises, 0.1 to 100 ms)", "down": "12 V removal (SEQ-03: from the running state, adapter unplugged or switched off at the wall; the PA on and the PA off)"}
     ph_corner = {"up": lambda k: f"{k}: {__import__('analysis.sequencing.models.powerup', fromlist=['CORNERS']).CORNERS[k]['note']}", "down": lambda k: f"{k}: {__import__('analysis.sequencing.models.removal', fromlist=['CORNERS']).CORNERS[k]['note']}"}
     for c in CR.CHECKS:
         d = p["checks"][c["id"]]
@@ -340,20 +372,51 @@ def _cross_rail(R: Rows, p: dict[str, Any]) -> None:
                 ood = f"the pin has a clamp-current rating ({c.get('clamp_src', '')}) but the netlist has no series resistance, so the current at a level difference above the limit cannot be bounded; {rtxt}"
             elif c["kind"] == "unrated":
                 ood = "no limit on file for this level difference; the sheet's only rating is a current (" + c.get("clamp_src", "") + "), and " + rtxt
+            gate_txt = ""
+            if ph == "up" and d.get("gate") and "raw" in q:
+                g, rw = d["gate"], q["raw"]
+                gate_txt = (f"; IN RANGE: the value is the largest over the instants where 3V8 is at or above {g['level']:g} V (the minimum input of {', '.join(g['regs'])}: LD39200 {P.LD_VIN_OP_MIN_V:g} V, st-ld39200-datasheet p7; LP5907 {P.LP_VIN_MIN_V:g} V, ti-lp5907-datasheet p4 5.3), "
+                            f"{q['worst']:.3f} V in corner {q['corner']} with 3V8 at {q['gate_v_at_max']:.2f} V")
+                if rw["worst"] > max(q["worst"], 0.0) + 1e-6:
+                    ood += (f"; BELOW THE SPECIFIED RANGE: over the whole run the difference reaches {rw['worst']:.3f} V (corner {rw['corner']}) with 3V8 at {rw['v3v8_at_max']:.2f} V, below the regulators' minimum input, where the enable thresholds and the start are not specified "
+                            "(the behavioural model's value, not a sheet value; the raw value is not used for the verdict)")
             cur = ""
             if over and rr:
                 cur = "; bound on the current into the clamp: (" + f"{q['worst']:.2f} - {lim:g}) V / {min(rr.values()):g} ohm = {(q['worst'] - lim) / min(rr.values()) * 1e3:.1f} mA" + (f" against the rating {c['clamp_ma']:g} mA ({c.get('clamp_src', '')})" if c["clamp_ma"] else "")
-            tov = f"; time above the limit in the worst corner {q['t_over_max'] * 1e3:.2f} ms" if q.get("t_over_max") else ""
+            tov = f"; time above the limit in the worst corner {q['t_over_max'] * 1e3:.2f} ms" if q.get("t_over_max") and over else ""
+            pa_txt = ""
+            if ph == "down":
+                pp = d["pa"]
+                if pp["off"] is None:
+                    pa_txt = f"; PA on only (PA_EN is low when the PA is off): typical {pp['on']['typ']:.3f} V, worst {pp['on']['worst']:.3f} V (corner {pp['on']['corner']})"
+                else:
+                    pa_txt = (f"; PA on: typical {pp['on']['typ']:.3f} V, worst {pp['on']['worst']:.3f} V (corner {pp['on']['corner']}); PA off: typical {pp['off']['typ']:.3f} V, worst {pp['off']['worst']:.3f} V (corner {pp['off']['corner']})")
             finding = c[ph] or c["up"] or c["down"]
-            what = f"{c['what']}: {ph_txt[ph]}; {'driver rail ' + c['drv'] + (' minus receiver rail ' + c['rcv'] if c['rcv'] else '') + ' (the highest value over the corners)'}{tov}{cur}; " + base
+            what = f"{c['what']}: {ph_txt[ph]}; {'driver rail ' + c['drv'] + (' minus receiver rail ' + c['rcv'] if c['rcv'] else '') + ' (the highest value over the corners)'}{gate_txt}{tov}{pa_txt}{cur}; " + base
             note = "limit: " + c["src"] + (" (limit shown is the allowed excess over the receiving rail)" if c["kind"] == "over" else "")
             flagged = ood or (lim is not None and (lim - q["worst"]) < 0.1 * abs(lim if lim else 1))
             R.add(f"seq04_{c['id']}_{ph}", "SEQ-04", what, unit, q["typ"], q["worst"], ph_corner[ph](q["corner"]), parts=c["parts"] if ph == "up" else [], nets=CR.check_nets(c) if ph == "up" else [],
                   also={"parts": c["parts"], "nets": c["nets"]}, limit=lim, ltype="max", kind=c["src"], finding=(finding or "SQ5") if flagged else finding, ood=ood, digits=3, uses=["power"], info="" if lim is not None else "Information", limit_note=note)
-    n = len(p["bat54"])
+    ps = p["pa_en_seq"]
+    R.add("seq04_pa_en_seq", "SEQ-04", f"QPA9501 sequencing rule at 12 V removal, PA on (PA_EN high as the FPGA drives it, A-HIGH): the time PA_EN (3V3D) is above its low level {P.PA_EN_LOW_MAX_V:g} V (qorvo-qpa9501-datasheet p2) while VCC (5V) is below its minimum {P.PA_VCC_MIN_V:g} V (p2); "
+          f"the sheet's rule (p3) is '{P.PA_SEQ_RULE.split(chr(39))[1].split('. Turn on')[0]}' with Td >= {P.PA_TD_MIN_S * 1e6:g} us between steps, so any time above zero is the rule not met; over the {ps['n']} PA-on corners ({', '.join(ps['held_excluded'])} left out: 3V3D holds its own charge there, the FPGA is below its lockout and no longer drives PA_EN) the time is {ps['min_s'] * 1e3:.2f} ms at the least and {ps['worst_s'] * 1e3:.2f} ms at the most "
+          f"(typical {ps['typ_s'] * 1e3:.2f} ms); at power-up the rule is met (5V is up before 3V3D and R300 holds PA_EN low until the FPGA drives it); no hardware drops PA_EN before VCC (no power-fail signal on the board); " + base,
+          "ms", ps["typ_s"] * 1e3, ps["worst_s"] * 1e3, ps["corner"] + ": " + __import__("analysis.sequencing.models.removal", fromlist=["CORNERS"]).CORNERS[ps["corner"]]["note"], also={"parts": ["U14", "U30"], "nets": ["/PA_EN"]}, limit=0.0, ltype="max", finding="P41", digits=2, uses=["power"],
+          kind="qorvo-qpa9501-datasheet p3 Timing Diagram: 'Apply VCC prior to turning on or pulsing PA enable. Turn off PA enable prior to turning off VCC.' (a written vendor requirement; REQ-06: no entry in spec/limits.yaml); limit 0 ms of PA_EN high with VCC below its minimum")
+    db = p["draw_back"]
+    R.add("seq04_adf_vp_draw", "SEQ-04", "ADF4158 VP excursion, the mechanism (row seq04_adf_vp_down): while AVDD (3V3A) is more than 0.3 V above VP (5V), the loads of the 5V node could draw from 3V3A through U1's AVDD-to-VP structure and FB2. "
+          f"Peak demand of those loads at the 5V voltage of the run: PA on {db['on']['typ']['i_peak_a'] * 1e3:.0f} mA typical / {db['on']['worst']['i_peak_a'] * 1e3:.0f} mA worst corner ({db['on']['worst']['corner']}), PA off {db['off']['typ']['i_peak_a'] * 1e3:.0f} mA typical / {db['off']['worst']['i_peak_a'] * 1e3:.0f} mA worst ({db['off']['worst']['corner']}); "
+          f"excursion above 0.3 V lasts {db['on']['typ']['t_over_s'] * 1e3:.2f} ms typical and {db['on']['worst']['t_over_s'] * 1e3:.2f} ms worst with the PA on, {db['off']['typ']['t_over_s'] * 1e3:.2f} and {db['off']['worst']['t_over_s'] * 1e3:.2f} ms with the PA off; "
+          f"charge the loads would take over it {db['on']['typ']['q_draw_c'] * 1e6:.0f} uC (PA on, typical) and {db['off']['typ']['q_draw_c'] * 1e6:.0f} uC (PA off, typical) against the {db['on']['typ']['c_avail_f'] * 1e6:.1f} uF of 3V8 and 3V3A (U18 and U24 output capacitance) that holds "
+          f"{db['on']['typ']['q_avail_c'] * 1e6:.0f} uC between the 3V3A voltage at the start ({db['on']['typ']['v3v3a_start']:.2f} V) and at the end ({db['on']['typ']['v3v3a_end']:.2f} V) of the excursion (typical, PA on); U24 follows 3V8 in dropout "
+          f"({db['on']['typ']['dropout_end_v'] * 1e3:.0f} mV below it at the end of the excursion); the demand is the loads' own, the path's drop (FB2 0.09 to 0.18 ohm, the structure's forward drop) would limit it; " + base,
+          "mA", db["on"]["typ"]["i_peak_a"] * 1e3, db["on"]["worst"]["i_peak_a"] * 1e3, "PA on: " + db["on"]["worst"]["corner"], also={"parts": ["U1", "U24", "U22", "FB2"], "nets": ["Net-(U1-VP)"]}, info="Information", finding="P38", digits=0, uses=["power"],
+          ood="no current rating for the VP-to-VDD structure on the ADF4158 sheet (p7 Table 4 gives a voltage only): the demand of the 5V loads is a bound on what the path could carry, not a rated or measured current",
+          limit_note="limit: none on file (the current is the demand of the loads that the 5V rail has when its own regulator has lost its input)")
+    nb = len(p["bat54"])
     for rid, fid, txt in (("seq04_n5_asbuilt", "N5", "N5 (the BAT54C clamps to 3V0 on every LTC2292 pin the FPGA or IF amplifier can drive): judged on the board as built"),
                           ("seq04_p32_asbuilt", "P32", "P32 (diode capacitance and leakage, clock edge and the FPGA rails' dependence on U39 that the ported fixes add): judged on the board as built, the diodes it names")):
-        R.add(rid, "SEQ-04", f"{txt}: BAT54-type parts in the netlist: {n}; every diode in the netlist is an LED (D1 to D7); without the clamps the level differences of the rows seq04_adc_dig and seq04_adc_analog stand unclamped", "parts", float(n), float(n), "netlist of kicad/fmcw3.kicad_sch",
+        R.add(rid, "SEQ-04", f"{txt}: BAT54-type parts in the netlist: {nb}; every diode in the netlist is an LED (D1 to D7); without the clamps the level differences of the rows seq04_adc_dig and seq04_adc_analog stand unclamped", "parts", float(nb), float(nb), "netlist of kicad/fmcw3.kicad_sch",
               also={"parts": ["U8"]}, info="Information", finding=fid, digits=0, method="calculated", uses=[], limit_note="limit: none; the finding is not applicable as built when no part is fitted")
 
 
@@ -443,7 +506,7 @@ def _dip(R: Rows, p: dict[str, Any]) -> None:
         r = S["ramp"][rail]
         R.add(f"seq06_ramp_{rail.lower()}", "SEQ-06", f"{lab} ({rail}) restart from a nonzero rail: the fastest ramp over the {r['n']} runs where it fell below 90 % of its set point, from the start of its last rise to 90 % of the final value, scaled to GND to 90 % (the time a linear ramp from 0 takes at the same slope; "
               f"the sheet defines the ramp from GND, a restart from a nonzero rail has no definition on file; the highest start level of a restart is {r['start_frac_max'] * 100:.1f} % of the set point, run {r['start_frac_corner']}, the fastest ramp starts at {r['vmin_at_min_ramp']:.2f} V), against 0.2 ms minimum; largest fall back on the way up {r['fallback_max'] * 1e3:.1f} mV (corner {r['fallback_corner']}; UG470 p80: the supplies should ramp monotonically); " + base,
-              "ms", _ms(r["typ"]), _ms(r["min"]), cname(r["min_corner"]), also={"parts": [REG_OF[rail], "U30"], "nets": [NETS_OF[rail]]}, limit=0.2, ltype="min", role="reference", digits=3, uses=["power"], finding={"3V3D": "P23"}.get(rail, "") if r["min"] * 1e3 < 0.22 else "",
+              "ms", _ms(r["typ"]), _ms(r["min"]), cname(r["min_corner"]), also={"parts": [REG_OF[rail], "U30"], "nets": [NETS_OF[rail]]}, limit=_ms(P.FP_RAMP_MIN_S), ltype="min", role="reference", digits=3, uses=["power"], finding={"3V3D": "P23"}.get(rail, "") if r["min"] * 1e3 < 0.22 else "",
               kind=FP_RAMP + "; read here for a restart from a nonzero rail (amd-ug470-7series-config p80)")
     v = S["vcco_aux"]
     R.add("seq06_vcco_aux", "SEQ-06", f"FPGA VCCO (3V3D) above VCCAUX (1V8) during a dip or off-on: the largest difference over every run (before the dip it is {v['pre_typ']:.3f} V; time above 2.625 V in the worst run {v['t_over_max'] * 1e3:.2f} ms: to be added to the power-up and power-down times, the sheet allows them to be shared); " + base,
@@ -469,6 +532,13 @@ def _states(R: Rows, st: dict[str, Any]) -> None:
             "each state is judged from the rows of SEQ-01 to SEQ-06 (`models/states.py`: sit, enter, leave, dip, usb); no state is safe by default")
     R.add("seq07_states", "SEQ-07", f"Table of safe powered states for bring-up: states judged safe: {S['safe']}, unsafe: {S['unsafe']}, not screened: {S['not_screened']}; " + base, "states", float(S["safe"]), float(S["safe"]), "table of models/states.py in sim/survey.json detail.states",
           also={"parts": ["U17", "U18", "U19", "U21", "U20", "U39", "U22", "U23", "U24", "U25", "U50", "U51"]}, info="Information", digits=0, method="calculated", uses=["power"], limit_note="limit: none (a count; the table lists each state's verdict and the rows behind it)")
+    from analysis.sequencing.models import cross_rail as CR
+    bad = [c["id"] for t in st["states"] if t["built"] for c in t["sit"]["checks"] if c["verdict"] == "unsafe"]
+    fin = (CR.BY_ID[bad[0]]["up"] or CR.BY_ID[bad[0]]["down"] or "SQ5") if bad else ""
+    R.add("seq07_built_unsafe", "SEQ-07", f"Powered states reached as built (12 V on, a held enable: {', '.join(S['built_ids'])}) that are judged unsafe: typical rails {S['n_built_unsafe_typ']}, worst (rated-bound) rails {S['n_built_unsafe_worst']}; a state reachable by 12 V alone that is "
+          f"unsafe means the board as built exceeds a pin limit with no clamp rating just by being powered, so the limit is zero; the other {S['n'] - S['n_built']} states are bench-supply options and are judged in the table, not here; " + base,
+          "states", float(S["n_built_unsafe_typ"]), float(S["n_built_unsafe_worst"]), "worst rails: driver at the highest, receiver at the lowest rail of the rated-bound band (power.yaml rail_setpoints)", also={"parts": ["U1", "U8", "U14", "U29", "U30"]}, limit=0.0, ltype="max", finding=fin, deep_dive="models/states.py", digits=0, method="calculated", uses=["power"],
+          kind="REQ-06 (spec/limits.yaml has no entry for a state count) and the directive's rule for SEQ-07 (docs/directives/brd-03.md Step 8: every state judged, none safe by default): a state the board reaches from 12 V alone must not be unsafe, so the limit is 0 states; a state is unsafe only for a limit exceeded with no clamp-current rating on file (models/states.py)")
     R.add("seq07_unsafe", "SEQ-07", f"Powered states judged unsafe (a sheet limit exceeded, no flag on the row): {S['unsafe']} of {S['n']}; the states are listed in the table with the check that fails; " + base, "states", float(S["unsafe"]), float(S["unsafe"]), "table of models/states.py in sim/survey.json detail.states",
           also={"parts": ["U1", "U8", "U29"]}, info="Information", digits=0, method="calculated", uses=["power"], limit_note="limit: none (a count): a state judged unsafe is one a bring-up procedure must not use")
     R.add("seq07_unscreened", "SEQ-07", f"Powered states not screened (a row behind them is flagged, a pin has no rating on file, or the evidence is an assumed path): {S['not_screened']} of {S['n']}; " + base, "states", float(S["not_screened"]), float(S["not_screened"]), "table of models/states.py in sim/survey.json detail.states",
@@ -528,6 +598,8 @@ def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], e
         L.append(f"    digits: {m['digits']}")
         if m["finding"]:
             L.append(f"    finding: {m['finding']}")
+        if m.get("deep_dive"):
+            L.append(f"    deep_dive: {m['deep_dive']}")
         if m["out_of_range"]:
             L.append(f"    out_of_range: {q(m['out_of_range'])}")
         if m.get("limit_note"):

@@ -8,7 +8,7 @@ and renders through `tools/cardkit/`.
 |---|---|---|---|---|
 | `power` | breadth | `brd-01` | 174 (69 flagged) | `power.yaml` |
 | `thermal` | breadth | `brd-02` | 111 (111 flagged) | `thermal.yaml` |
-| `sequencing` | breadth | `brd-03` | 140 (71 flagged) | `sequencing.yaml` (placeholder) |
+| `sequencing` | breadth | `brd-03` | 143 (75 flagged) | `sequencing.yaml` (placeholder) |
 | `rf_chain` | breadth | `brd-04` | 52 (39 flagged) | `rf_chain.yaml` (placeholder) |
 | `if_adc` | breadth | `brd-05` | 101 (35 flagged) | `if_adc.yaml` (placeholder) |
 | `supply_noise` | breadth | `brd-06` | 78 (44 flagged) | `supply_noise.yaml` (placeholder) |

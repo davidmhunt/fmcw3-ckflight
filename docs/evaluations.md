@@ -47,11 +47,11 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `rf_chain` | brd-04 | 12 | 0 | 0 | 12 | 0 |
 | `if_adc` | brd-05 | 9 | 0 | 0 | 9 | 0 |
 | `supply_noise` | brd-06 | 8 | 0 | 0 | 8 | 0 |
-| `sequencing` | brd-03 | 7 | 0 | 1 | 6 | 0 |
+| `sequencing` | brd-03 | 7 | 0 | 0 | 7 | 0 |
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 12 | 9 | 65 | 0 |
+| All | | 86 | 12 | 8 | 66 | 0 |
 
 ## power (brd-01)
 
@@ -233,7 +233,7 @@ Power-up and power-down order, supervisor margins, cross-rail drive and the tabl
 | SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | level difference over time | calculation | P24 (severity B), P29 (severity B), P32 (severity C), P37 (severity B), P38 (severity A), P40 (severity B), P41 (severity B), N5 (severity B), SQ5 (severity B) | flagged |
 | SEQ-05 | USB plugged in with 12 V off | back-power path | calculation | P28 (severity B), SQ6 (severity C) | flagged |
 | SEQ-06 | Short 12 V dip, and off-on into charged rails | compact SPICE transient | simulation | SQ7 (severity C) | flagged |
-| SEQ-07 | Table of safe powered states, for `bringup` | from rows 1 to 6 | datasheet | - | done |
+| SEQ-07 | Table of safe powered states, for `bringup` | from rows 1 to 6 | datasheet | - | flagged |
 
 ## spurs (brd-10)
 

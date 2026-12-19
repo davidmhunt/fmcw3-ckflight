@@ -42,6 +42,7 @@ CROPS = {
     "sch_sq_ldo.png": ([["U23", "U24", "U25", "R45", "R46", "C97", "U50", "U51"], ["U23", "R45", "R46", "C97", "U50", "U51"], ["U23", "R45", "R46", "C97"], ["U23", "U24", "U25"]],
                        "Adjustable LD39200 U23 (R45, R46, C97) and fixed U25 with the supervisors U50 and U51"),
     "sch_sq_ldos.png": ([["U20", "U22", "U39", "U21"], ["U22", "U24", "U23"], ["U22", "U23"]], "The LDOs U20, U22, U39 and U21 and their output capacitors"),
+    "sch_sq_adj.png": ([["U22", "U23", "U24", "C96", "C97", "C99"], ["U22", "U23", "U24"], ["U22", "U24", "U23"], ["U22", "U23"]], "The adjustable LD39200s U22 (5V), U23 (1V8) and U24 (3V3A) with their ADJ bypass capacitors C96, C97 and C99"),
     "sch_sq_bucks.png": ([["U17", "U18", "U19"], ["U17", "U18"], ["U17"]], "The bucks U17, U18 and U19 behind the 12 V input"),
     "sch_sq_sup.png": ([["U50", "U51", "U23", "U25"], ["U50", "U51"], ["U50"], ["U51"]], "Supervisors U50 (senses 1V0, releases U23 EN) and U51 (senses 1V8, releases U25 EN)"),
     "sch_sq_pll.png": ([["U1", "FB2", "U6"], ["U1", "FB2"], ["U1"]], "PLL U1: AVDD from 3V3A, VP through FB2 from 5V, logic from the FPGA, reference from U6"),

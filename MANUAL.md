@@ -158,6 +158,12 @@ cross-domain contracts in `analysis/_shared/handover/<owner>.yaml`, and render e
   `./run --native python3 analysis/supply_noise/sim/digitise_sens.py --write` (gain-against-supply curves, writes `sim/sens.json`).
   They need `mutool` (MuPDF, `apt install mupdf-tools`), which the `fmcw3-tools` image does not carry, so they run `--native`; the
   committed JSON files are what the domain build and its tests read, so the tools are re-run only when a sheet or a figure changes.
+- **Start-up oscillogram digitiser of `sequencing` (`mutool`):**
+  `./run --native python3 analysis/sequencing/sim/digitise.py` reads the two LD39200 start-up scope figures (st-ld39200-datasheet p13, Figures 23 and 24) and prints the enable-to-90 % times;
+  `--check` compares them with the constants of `analysis/sequencing/parts_seq.py` and writes nothing. It needs `mutool` (`apt install mupdf-tools`), which the `fmcw3-tools` image does not carry, so it runs `--native`.
+- **Transient drivers of `sequencing` (`ngspice`):**
+  `./run python3 analysis/sequencing/sim/{powerup,removal,dip}.py` with `--plan` (list the decks and which results are stored), `--run [CORNER ...]` (run the missing ones, or the named corners, with ngspice and store `sim/<name>/<hash>.json`)
+  and `--write-deck` (write the example `.cir` decks next to the drivers). Results are cached by the hash of deck, metadata and the behavioural library, so the domain build (`./run uv run python tools/analyze.py sequencing`) only re-runs a corner whose inputs changed; ngspice is in the `fmcw3-tools` image, so these run in Docker, not `--native`.
 - **Findings register (`tools/render_findings.py`):**
   Edit `spec/findings.yaml`, then run `./run uv run python tools/render_findings.py` to regenerate
   [`docs/findings.md`](docs/findings.md). Flags: `--check` (fails when stale), `--list-legacy-paths`

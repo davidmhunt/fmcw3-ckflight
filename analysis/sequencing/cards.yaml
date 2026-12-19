@@ -123,6 +123,7 @@ short_labels:
   seq04_adf_muxout_down: seq04_adf_muxout_down
   seq04_adf_vp_up: seq04_adf_vp_up
   seq04_adf_vp_down: seq04_adf_vp_down
+  seq04_adf_vp_draw: seq04_adf_vp_draw
   seq04_adc_dig_up: seq04_adc_dig_up
   seq04_adc_dig_down: seq04_adc_dig_down
   seq04_adc_ovdd_up: seq04_adc_ovdd_up
@@ -133,6 +134,7 @@ short_labels:
   seq04_adc_vcm_down: seq04_adc_vcm_down
   seq04_pa_en_up: seq04_pa_en_up
   seq04_pa_en_down: seq04_pa_en_down
+  seq04_pa_en_seq: seq04_pa_en_seq
   seq04_mix_enbl_abs_up: seq04_mix_enbl_abs_up
   seq04_mix_enbl_abs_down: seq04_mix_enbl_abs_down
   seq04_mix_enbl_vpos_up: seq04_mix_enbl_vpos_up
@@ -167,6 +169,7 @@ short_labels:
   seq06_vcco_aux: seq06_vcco_aux
   seq06_por: seq06_por
   seq07_states: seq07_states
+  seq07_built_unsafe: seq07_built_unsafe
   seq07_unsafe: seq07_unsafe
   seq07_unscreened: seq07_unscreened
 cards:
@@ -240,8 +243,8 @@ cards:
   result: &id006
     figure: build/fig/sq01_powerup.png
   visual_note: 'Left: schematic. the LDOs U20, U22, U39 and U21 with their output capacitors. Result slide: chart. all rails, typical corner (the previous card''s chart).'
-  changes: 'No limit applies to these rails'' own ramps. 3V3A leads the converter supply ADC_3V0 by up to {row: seq01_lead_3v3a.worst:.2f} ms (corner ld_early, thresholds at their extremes) and follows it by {expr: -row(seq01_lead_3v3a.typ):.2f} ms typically;
-    that lead is what puts the amplifier outputs above the converter''s supply at power-up (N6, SEQ-04). The 10V rail takes {row: seq01_ramp_10v.worst:.0f} ms at the slow plug-in.'
+  changes: 'No limit applies to these rails'' own ramps. 3V3A leads the converter supply ADC_3V0 by up to {row: seq01_lead_3v3a.worst:.2f} ms (corner ld_early, thresholds at their extremes) and follows it by {expr: -row(seq01_lead_3v3a.typ):.2f} ms typically; both
+    crossings happen with 3V8 below the LP5907''s minimum input, so the lead is the model''s, not a specified value (flagged, N6); what it does to the converter pins in the specified range is the in-range row of SEQ-04. The 10V rail takes {row: seq01_ramp_10v.worst:.0f} ms at the slow plug-in.'
   next_step: 'N6: the user decides on enabling U24 and U23 from 3V0, or accepts the lead; scope 3V3A and ADC_3V0 at the first power-up (brd-12 bring-up list).'
 - id: seq01_other_2
   kind: survey
@@ -394,7 +397,7 @@ cards:
   short: 'SEQ-03: fall order (1)'
   title: 'SEQ-03: Fall Times and Order of the Rails at 12 V Removal (1 of 3)'
   question: In what order do the rails fall when 12 V is removed from the running state (adapter unplugged, or switched off at the wall with its bulk capacitance behind), and does the FPGA see the recommended reverse order?
-  model: 'models/removal.py and sim/removal.cir: the running state (settled, in band) is the start; 22 corners of load model (resistive, constant-current, loads held at their lockout), adapter capacitance (a stated range) and assumed OUT-to-IN paths.'
+  model: 'models/removal.py and sim/removal.cir: the running state (settled, in band) is the start; the corners of load model (resistive, constant-current, loads held at their lockout), adapter capacitance (a stated range), the PA on and off, and assumed OUT-to-IN paths.'
   rows:
   - seq03_start_op
   - seq03_t12_5v
@@ -417,7 +420,7 @@ cards:
   short: 'SEQ-03: fall order (2)'
   title: 'SEQ-03: Fall Times and Order of the Rails at 12 V Removal (2 of 3)'
   question: In what order do the rails fall when 12 V is removed from the running state (adapter unplugged, or switched off at the wall with its bulk capacitance behind), and does the FPGA see the recommended reverse order?
-  model: 'models/removal.py and sim/removal.cir: the running state (settled, in band) is the start; 22 corners of load model (resistive, constant-current, loads held at their lockout), adapter capacitance (a stated range) and assumed OUT-to-IN paths.'
+  model: 'models/removal.py and sim/removal.cir: the running state (settled, in band) is the start; the corners of load model (resistive, constant-current, loads held at their lockout), adapter capacitance (a stated range), the PA on and off, and assumed OUT-to-IN paths.'
   rows:
   - seq03_fall_10v
   - seq03_fall_5v
@@ -435,7 +438,7 @@ cards:
   short: 'SEQ-03: fall order (3)'
   title: 'SEQ-03: Fall Times and Order of the Rails at 12 V Removal (3 of 3)'
   question: In what order do the rails fall when 12 V is removed from the running state (adapter unplugged, or switched off at the wall with its bulk capacitance behind), and does the FPGA see the recommended reverse order?
-  model: 'models/removal.py and sim/removal.cir: the running state (settled, in band) is the start; 22 corners of load model (resistive, constant-current, loads held at their lockout), adapter capacitance (a stated range) and assumed OUT-to-IN paths.'
+  model: 'models/removal.py and sim/removal.cir: the running state (settled, in band) is the start; the corners of load model (resistive, constant-current, loads held at their lockout), adapter capacitance (a stated range), the PA on and off, and assumed OUT-to-IN paths.'
   rows:
   - seq03_fall_3v0
   - seq03_fall_adc_3v0
@@ -548,10 +551,10 @@ cards:
   - 470 nF
   visual:
     type: image
-    file: build/fig/sch_sq_ldos.png
+    file: build/fig/sch_sq_adj.png
   result:
     figure: build/fig/sq03_adj.png
-  visual_note: 'Left: schematic. the LDOs U22 and U23 with their ADJ capacitors. Result slide: chart. ADJ minimum and the clamp current.'
+  visual_note: 'Left: schematic. the adjustable LDOs U22, U23 and U24 with their ADJ bypass capacitors (C96, C97, C99). Result slide: chart. ADJ minimum and the clamp current.'
   changes: 'ADJ goes to {row: seq03_adj_u22.typ:.1f} V on U22, {row: seq03_adj_u23.typ:.1f} V on U23 and {row: seq03_adj_u24.typ:.1f} V on U24 at the typical removal against -0.3 V; with a clamp the current is the displacement current of the capacitor,
     {row: seq03_adjclamp_u22.typ:.0f} mA on U22 at most (P27).'
   next_step: 'P27: ask ST for the ADJ clamp and its current rating; the user decides on a clamp or a smaller capacitor.'
@@ -571,7 +574,8 @@ cards:
   result:
     figure: build/fig/sq03_removal.png
   visual_note: 'Left: schematic. the 12 V input and U21. Result slide: chart. the wall switch-off.'
-  changes: 'With the adapter behind it the 12 V node and 10V stay at {row: seq03_tail_12v.worst:.1f} V and decay with a time constant of minutes (SQ4); the unplugged board with resistive loads settles to zero.'
+  changes: 'With the adapter behind it the 12 V node and 10V stay at {row: seq03_tail_12v.worst:.1f} V and decay with a time constant of minutes (SQ4); the unplugged board with resistive loads settles to zero. In the corners where the FPGA rails'' loads stop at their lockout, 1V0, 1V8 and 3V3D keep their own charge
+    (their input rails are gone and nothing else discharges them), not the 12 V node.'
   next_step: 'SQ4: bench the 12 V node a second after a wall switch-off.'
 - id: seq04_adf_1
   kind: survey
@@ -610,6 +614,7 @@ cards:
   - seq04_adf_muxout_down
   - seq04_adf_vp_up
   - seq04_adf_vp_down
+  - seq04_adf_vp_draw
   literal: *id019
   visual: *id020
   result: *id021
@@ -621,6 +626,7 @@ cards:
     seq04_adf_muxout_down: 'P40: scope MUXOUT at the first power-up (brd-12 bring-up list).'
     seq04_adf_vp_up: 'P38: ask Analog Devices for the VP-to-AVDD current rating; the user decides on a Schottky from AVDD to VP.'
     seq04_adf_vp_down: 'P38: ask Analog Devices for the VP-to-AVDD current rating; the user decides on a Schottky from AVDD to VP.'
+    seq04_adf_vp_draw: 'P38: ask Analog Devices for the VP-to-AVDD current rating; the user decides on a Schottky from AVDD to VP.'
 - id: seq04_adc_1
   kind: survey
   short: 'SEQ-04: converter (1)'
@@ -640,8 +646,8 @@ cards:
   result: &id024
     figure: build/fig/sq04_cross.png
   visual_note: 'Left: schematic. the converter U8 with its input resistor R100 and the amplifier U45. Result slide: chart. the level differences.'
-  changes: 'The analog inputs sit {row: seq04_adc_analog_down.worst:.2f} V above the converter supply at removal in the worst corner and {row: seq04_adc_analog_up.worst:.2f} V at power-up (P24, with N6 setting the lead); the clock is {row: seq04_adc_dig_down.worst:.2f}
-    V above at removal. OVDD above VDD has no rating on the sheet (P29), and the VCM outputs reach the amplifier inputs with no rating against its supply (SQ5).'
+  changes: 'The analog inputs sit {row: seq04_adc_analog_down.worst:.2f} V above the converter supply at removal in the worst corner and {row: seq04_adc_analog_up.worst:.2f} V at power-up with 3V8 inside the regulators'' specified input range (P24, with N6 setting the lead; the model reaches a higher value only
+    below that range, flagged on the row); the clock is {row: seq04_adc_dig_down.worst:.2f} V above at removal. OVDD above VDD has no rating on the sheet (P29), and the VCM outputs reach the amplifier inputs with no rating against its supply (SQ5).'
   next_step: 'P24, P29: ask Analog Devices for a continuous clamp rating and for OVDD above VDD.'
   row_next_steps:
     seq04_adc_dig_up: 'P24: ask Analog Devices for a continuous clamp-current rating; the user decides on series resistance on the clock.'
@@ -692,7 +698,7 @@ cards:
   result: &id027
     figure: build/fig/sq04_cross.png
   visual_note: 'Left: schematic. the PA and mixer enables, and the tune amplifier U7 with R6 and the VCO. Result slide: chart. the level differences.'
-  changes: 'PA_EN sits {row: seq04_pa_en_down.typ:.2f} V above the PA''s VCC1 at removal while the PA is keyed (P41, no absolute maximum on the sheet); the tune amplifier can put {row: seq04_tune_abs_up.worst:.2f} V on VTUNE against 11 V, and 10V is {row:
+  changes: 'PA_EN sits {row: seq04_pa_en_down.typ:.2f} V above the PA''s VCC1 at removal while the PA is keyed (P41: no absolute maximum on the sheet, and the QPA9501 rule to turn PA enable off before VCC is not met, row seq04_pa_en_seq); the tune amplifier can put {row: seq04_tune_abs_up.worst:.2f} V on VTUNE against 11 V, and 10V is {row:
     seq04_tune_vcc_down.typ:.1f} V above the VCO supply at removal (SQ5); the charge pump drives U7''s input {row: seq04_cp_in_up.worst:.2f} V beyond the rating at the fast corner, limited by the pump''s own current (SQ5).'
   next_step: 'P41 and SQ5: ask Qorvo and Analog Devices for the ratings with the supply down.'
   row_next_steps:
@@ -710,6 +716,7 @@ cards:
   question: Do PA_EN, ENBL, the tune amplifier's output onto VTUNE and the PLL charge pump stay inside the ratings of the PA, mixer, VCO and U7 while the rails rise and fall?
   model: models/cross_rail.py, as on the previous cards; the tune path has R6 in series; the charge pump is a current source.
   rows:
+  - seq04_pa_en_seq
   - seq04_tune_abs_down
   - seq04_tune_vcc_up
   - seq04_tune_vcc_down
@@ -722,6 +729,7 @@ cards:
   changes: The rows of this card continue the table of the first card of this evaluation part; its conclusion is on that card.
   next_step: 'P41 and SQ5: ask Qorvo and Analog Devices for the ratings with the supply down.'
   row_next_steps:
+    seq04_pa_en_seq: 'P41: the QPA9501 sequencing rule is not met at a removal while the PA is on; ask Qorvo; the user decides on a power-fail drop of PA_EN.'
     seq04_tune_abs_down: 'SQ5: ask Analog Devices; scope the U7 input at the first power-up (brd-12 bring-up list).'
     seq04_tune_vcc_up: 'SQ5: ask Analog Devices; scope the U7 input at the first power-up (brd-12 bring-up list).'
     seq04_tune_vcc_down: 'SQ5: ask Analog Devices; scope the U7 input at the first power-up (brd-12 bring-up list).'
@@ -871,10 +879,11 @@ cards:
   short: 'SEQ-07: safe states'
   title: 'SEQ-07: Table of Safe Powered States, for the Bring-Up Procedure'
   question: For each partial powered state (each group of rails on or off), is it safe, unsafe or not screened, which rows of SEQ-01 to SEQ-06 judge it, and how is it reached?
-  model: 'models/states.py: 33 states (nothing connected, USB only, and four depths of the digital side with the analogue, RF and PA and mixer groups on or off); the verdict of a state is its settled condition, judged from the rows named in sim/survey.json;
+  model: 'models/states.py: the states (nothing connected, USB only, and four depths of the digital side with the analogue, RF and PA and mixer groups on or off); the verdict of a state is its settled condition, judged from the rows named in sim/survey.json;
     a state with no evidence is not screened.'
   rows:
   - seq07_states
+  - seq07_built_unsafe
   - seq07_unsafe
   - seq07_unscreened
   literal: []
@@ -894,9 +903,10 @@ cards:
       - key: built
         label: 12 V alone
   visual_note: 'Result slide: chart. the verdict of each state; table: every state with its reach and verdict. The full table with its rows is the hand-over safe_powered_states.'
-  changes: '{row: seq07_states.typ:.0f} states are safe, {row: seq07_unsafe.typ:.0f} unsafe and {row: seq07_unscreened.typ:.0f} not screened. Only the three states 12 V alone reaches are as built; the others need a bench supply on the group''s rails. A
-    state the table does not list is not judged.'
+  changes: '{row: seq07_states.typ:.0f} states are safe, {row: seq07_unsafe.typ:.0f} unsafe and {row: seq07_unscreened.typ:.0f} not screened, each judged at the typical and at the worst rails. Only the three states 12 V alone reaches are as built: {row: seq07_built_unsafe.worst:.0f} of them is unsafe (limit 0), and they are not
+    screened because the converter and PLL pins sit at or past their limits under A-HIGH. The others need a bench supply on the group''s rails. A state the table does not list is not judged.'
   next_step: brd-12 takes the table from sequencing.yaml; every state its procedure uses must be safe here or carry a finding.
+  no_follow: 'seq07_built_unsafe is a count with a limit of zero, so its margin has no percentage; it needs no deep dive because no state reached from 12 V alone is judged unsafe, and the states that are not screened are followed by the findings on the SEQ-04 cards.'
 decisions:
 - P3
 - P24
