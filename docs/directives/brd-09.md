@@ -1,5 +1,5 @@
 # brd-09: digital_io, FPGA pins, configuration, USB, SD and the ADC bus
-Status: approved
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -105,3 +105,20 @@ Consumes: `power`. Requirements: REQ-03. Creates: nothing.
 - `ls *`
 
 ## Log
+
+### 2026-12-18
+Commits:
+- 7c7d4d6 brd-09: digital_io drafted in lane/brd-09
+- bcbc8b6 brd-09: IO1 to IO6 owned by DIO-01, DIO-02, DIO-05, DIO-07; thermal freshness re-stamped for the UG483 manifest entry (numbers unchanged); IO2 as_built line as a number
+- b55c90d brd-09: STATUS lists the wave 2c findings for review; PLAN marks waves 2b+ and 2c done
+- 7ec4d9f brd-09: power's hand-over test checks placeholders on power.yaml only
+Notes:
+- step 11 cardkit limitation (cosmetic): in the PPTX, a card with more than 3 rows gets a compact result table (Item, Worst, Limit, Status), so the per-row "why" line (row_lead) shows in the PDF and on cards of up to 3 rows (DIO-06 a, DIO-07) but not on the PPTX result slide of the larger cards.
+- step 11 cardkit limitation (cosmetic): `\text{...}` in an equation of the PPTX equation panel is rendered as italic math with the spaces dropped, so wording stays out of equations in this domain.
+- step 11 cardkit limitation (cosmetic): wide figures (aspect over 1.45) overlap the equation panel on the PPTX slide; the domain figures were redrawn near 4:3 to avoid it.
+- step 11 cardkit limitation (cosmetic): the card `verdict:` key is not read by cardkit; the verdict prose comes from `row_lead` (per row, from sim/survey.json notes), `changes` and `next_step`. A card without `changes` has no blank line before "Related Findings" and the heading leaks into the last bullet (and the contents).
+- step 11 cardkit limitation (cosmetic): the "Flagged gaps" table lists a finding once per group of rows, so IO1 and IO2 appear twice.
+
+- cardkit notes: the PPT versions of the DIO-02/03/06 pictures render at about a quarter of the slide (cardkit slide layout limit); tools/cardkit left unchanged in brd-09 round 2.
+Verify: pass: analyze --check --breadth-only --strict-numbers digital_io PASSED (tree untouched); full pytest 1462 passed, 22 skipped
+Independent review: two independent read-only reviews (numbers; steps and report), round 2 recheck and a further recheck of the round-2 fixes; recorded in analysis/digital_io/audit.yaml (audit.py --check ok); P7 B by the user's decision
