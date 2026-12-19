@@ -48,3 +48,16 @@ def test_pll_and_chirp_and_chain_values():
 
 def test_every_sensitive_part_has_a_rail_row():
     assert IN.missing() == {"sensitive_parts_without_rail_row": []}
+
+
+def test_if_adc_values_are_read_not_typed():
+    """N7: the sheet load of the IF gain, the end of its table and the IF band come from the if_adc hand-over."""
+    assert IN.if_gain_reference_ohm() == 200.0 and IN.if_gain_table_end_hz() == 3e6 and IN.if_band_hz() == (20e3, 1e6)
+
+
+def test_the_limits_the_rows_name_exist_in_the_register_and_are_open():
+    import yaml
+    reg = {e["id"]: e for e in yaml.safe_load((ROOT / "spec/limits.yaml").read_text())["limits"]}
+    from analysis.supply_noise import views
+    for lim_id, text in (("spur_limit_dbm", views.SPUR_LIMIT), ("leakage_phase_noise_dbm_hz", views.NOISE_LIMIT), ("vco_supply_ripple_max_uv", views.RIPPLE_NOTE)):
+        assert reg[lim_id]["req"] == "REQ-11" and reg[lim_id]["status"] == "open" and lim_id in text and "REQ-11" in text

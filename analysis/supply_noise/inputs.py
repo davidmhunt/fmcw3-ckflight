@@ -214,6 +214,28 @@ def board_nf(ch: str = "RX1") -> dict:
             "ideal_worst_dbm_hz": [float(x) for x in c["worst_hot"]["floor_curve_dbm_hz"]["ideal"]], "band_hz": [float(x) for x in n["band_hz"]], "placeholder": placeholder("if_adc", "board_noise_figure")}
 
 
+def if_gain_reference_ohm() -> float:
+    """The sheet load the IF gain refers to, ohm: if_adc.yaml `if_gain_vs_frequency.reference` carries it as text ("... into its 200 ohm sheet load ...") and no numeric field, so it is read from that
+    sentence; a hand-over that stops naming it makes this raise, not fall back to a typed value."""
+    import re
+    ref = _ho("if_adc")["if_gain_vs_frequency"]["value"]["reference"]
+    m = re.search(r"([0-9.]+)\s*ohm", ref)
+    if m is None:
+        raise ValueError("if_adc.yaml if_gain_vs_frequency.reference no longer names the sheet load in ohm")
+    return float(m.group(1))
+
+
+def if_gain_table_end_hz() -> float:
+    """The last frequency of the IF gain table of if_adc (the highest frequency a tone is judged at)."""
+    return float(_ho("if_adc")["if_gain_vs_frequency"]["value"]["frequency_hz"][-1])
+
+
+def if_band_hz() -> tuple[float, float]:
+    """The IF band of if_adc `board_noise_figure` (lower and upper edge, Hz)."""
+    b = _ho("if_adc")["board_noise_figure"]["value"]["band_hz"]
+    return float(b[0]), float(b[1])
+
+
 def converter() -> dict:
     v = _ho("if_adc")["converter_full_scale"]["value"]
     return {"peak_v_differential": float(v["peak_v_differential"]), "bits": int(v["bits"]), "lsb_v": float(v["lsb_v"])}
