@@ -65,8 +65,15 @@ def test_hand_arithmetic_of_the_keying_step_and_its_if_line():
     w = 2 * math.pi * f * tw
     v5 = i_k * rw * w / math.sqrt(1 + w * w)
     assert v5 == pytest.approx(2.64e-3, rel=0.02)
-    # the periodic deck's stored waveform, transformed here (not through the model): the 5VF line at 63.6 kHz is the 5V line times the FB13 and capacitor resonance (the finding P35 reads the
-    # BLM18PG181SN1D resonance at +20 dB near 79 kHz), so between 1 and 11 times
+    # the 5V minimum with U22 in dropout (N2): the worst corner starts 5V6 at its rated-bound minimum 5.2897 V (power.yaml rail_setpoints), the 315 mV dip of U19 takes it to 4.975 V, and U22's dropout at the
+    # larger step is the sheet's 0.25 V maximum at 2 A scaled to 0.763 A (95 mV): 4.975 - 0.095 = 4.879 V is under the 5.000 V set point, so U22 follows its input; the deck adds its own 35 mV spike
+    v6min = _q("power")["rail_setpoints"]["value"]["5V6"]["cases"]["rated_bound"]["min_v"]
+    assert v6min == pytest.approx(5.2897, abs=1e-3)
+    v5_dropout = v6min - 0.315 - 0.25 / 2.0 * 0.7635
+    assert v5_dropout < 5.0 and _row("sns04_v5")["worst"] == pytest.approx(v5_dropout - 0.035, abs=0.01)
+    assert _row("sns04_v56")["worst"] == pytest.approx(v6min - 0.315, abs=0.002)
+    # the periodic deck's stored waveform, transformed here (not through the model): the 5VF line at 63.6 kHz is the 5V line times the FB13 and capacitor resonance (about 59 kHz with 5.2 uF), so
+    # between 1 and 11 times; the worst corner is the larger of the 50 mohm ESR deck (peak to peak 0.0812 V before the dropout) and the lossless deck (0.0878 V), the latter is read here
     tdir = ROOT / "analysis/supply_noise/sim/tran"
     best = None
     for fn in tdir.glob("*.json"):
@@ -75,7 +82,7 @@ def test_hand_arithmetic_of_the_keying_step_and_its_if_line():
         if len(t) == 0 or t[-1] - t[0] > 1e-3 or "n5vf" not in d["v"]:
             continue
         v = np.array(d["v"]["n5vf"])
-        if abs((v.max() - v.min()) - 0.0812) < 0.002:
+        if abs((v.max() - v.min()) - 0.0878) < 0.002:
             best = (t, v)
     assert best is not None
     t, v = best
@@ -87,13 +94,10 @@ def test_hand_arithmetic_of_the_keying_step_and_its_if_line():
     ratio = (1 / (4 * 49.9)) * (2 * 0.01 * 49.9)
     assert ratio == pytest.approx(0.005, abs=1e-5)
     v_diff = line * ratio
-    # through the highest IF gain at the line and the lowest at its fold (same frequency), the front end's lowest hot gain, the decimator cancels at an unfolded line; 200 ohm sheet load
-    ia = _q("if_adc")["if_gain_vs_frequency"]["value"]
-    g_make = max(_loginterp(ia["frequency_hz"], ia["channels"][c]["highest_db"], f) for c in ("RX1", "RX2"))
-    g_ref = min(_loginterp(ia["frequency_hz"], ia["channels"][c]["lowest_db"], f) for c in ("RX1", "RX2"))
+    # one IF gain makes the line and refers it (N1), and an unfolded line is at the same frequency: the gain cancels, so the antenna-port level is the line into the 200 ohm sheet load less the
+    # front end's lowest hot gain; 200 ohm sheet load
     fe = min(_q("rf_chain")["front_end_gain_nf"]["value"][c]["worst_hot"]["gain_db"] for c in ("RX1", "RX2"))
-    p_conv = 10 * math.log10((v_diff * 10 ** (g_make / 20)) ** 2 / (2 * 200) * 1e3)
-    p_ant = p_conv - g_ref - fe
+    p_ant = 10 * math.log10(v_diff ** 2 / (2 * 200) * 1e3) - fe
     assert p_ant == pytest.approx(_row("sns04_if")["worst"], abs=0.7)
     # the floor in a 100 us bin at the fold (63.6 kHz) from the if_adc floor curve: the spur is above it, as the flagged row says
     nf = _q("if_adc")["board_noise_figure"]["value"]
@@ -121,7 +125,7 @@ def test_keying_decks_are_stored_and_settle():
     from analysis.supply_noise.sim import tran as TR
     groups = survey.analyses()["pins"]["groups"]
     js = KY.jobs(groups)
-    assert len(js) == 4 and all(TR.cached(j) is not None for j in js)
+    assert len(js) == 5 and all(TR.cached(j) is not None for j in js)          # typ and worst, event and periodic, and the lossless twin of the worst periodic deck
     assert (ROOT / "analysis/supply_noise/sim/pa_keying.cir").read_text() == next(j for j in js if j["name"] == "event/typ")["deck"] + "\n"
     a = KY.analyse(groups)
     for c in ("typ", "worst"):
@@ -130,3 +134,12 @@ def test_keying_decks_are_stored_and_settle():
         # the deck reproduces the published peak of U19 within the edge's rounding (4 %)
         e = a["cases"][c]["event"]["n6"]
         assert abs(e["peak_v"] / e["published_peak_v"] - 1) < 0.04
+
+
+def test_dropout_follows_the_input_without_rejection():
+    """N2: U22's dropout is the sheet's 0.25 V maximum at 2 A over that current (0.125 ohm); the worst corner starts 5V6 at the rated-bound minimum of power.yaml, the typical at nominal."""
+    from analysis.supply_noise.models import keying as KY
+    assert KY.vdo_ohm() == pytest.approx(0.125)
+    assert KY.start_v("5V6", "typ") == pytest.approx(5.60008) and KY.start_v("5V6", "worst") == pytest.approx(5.289686, abs=1e-5)
+    deck = KY.deck("worst", "event", {"net": "n", "caps": {"n": []}, "volts": {"typ": 5.0, "max": 5.3}})
+    assert "min(5.0 + " in deck and "v(n6) - 0.125 * v(cur)" in deck and "DC 5.289686" in deck

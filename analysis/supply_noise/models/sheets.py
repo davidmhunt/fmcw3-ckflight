@@ -43,6 +43,10 @@ PL133_RISE_TYP_S = c("pl133_rise_typ_s", 2e-9, PL133, 3, "Output Rise Time, 15 p
 PL133_RISE_MAX_S = c("pl133_rise_max_s", 3e-9, PL133, 3, "Output Rise Time, 15 pF load, 10/90 % of VDD, VDD = 3.3 V, maximum", source_kind="table")
 PL133_ADD_JITTER_S = c("pl133_additive_jitter_s", 70e-15, PL133, 4, "Additive Phase Jitter 70 fs, 26 MHz, offsets 12 kHz to 5 MHz, VDD = 3.3 V (the buffer's own noise, not a supply sensitivity)", source_kind="table")
 
+# QPA9501 supply minimum (the limit of the 5V node under the PA enable step): Recommended Operating Conditions, VCC1, VCC2, VCC3 minimum +3.15 V (PDF page 2).
+QPA = "qorvo-qpa9501-datasheet"
+QPA_VCC_MIN_V = c("qpa9501_vcc_min_v", 3.15, QPA, 2, "Recommended Operating Conditions: VCC1, VCC2, VCC3 minimum +3.15 V (typical +5 V, maximum +5.5 V)", source_kind="table")
+
 # Noise density of the regulators at the kHz to MHz offsets, read from the plots (uV per root Hz).
 TPS = "ti-tps7a49-datasheet"
 TPS_NOISE = c("tps7a49_noise_density", ((1e3, 0.082), (1e4, 0.080), (2e4, 0.087), (3e4, 0.055), (5e4, 0.030), (1e5, 0.011)), TPS, 11,

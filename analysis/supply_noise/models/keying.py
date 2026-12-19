@@ -1,10 +1,12 @@
 """The PA enable step on 5V6 and 5 V, and its level in the IF band (`brd-06` step 6: SNS-04).
 
-Circuit (ngspice transient, `sim/tran.py`; `sim/pa_keying.cir` is the typical single-event deck):
+Circuit (ngspice transient, `sim/tran.py`; `sim/pa_keying.cir` is the typical single-event deck). The worst corner starts 5V6 at its rated-bound minimum of power.yaml (5.290 V; the typical starts at nominal):
   - U19 (5V6) and U22 (5V) as the library's ZOUT: a parallel R and L from an ideal rail, RPK = peak deviation / load step and TAU = recovery to 20 % / ln 5 of the power hand-over's
     published step response (`regulators.zout_pair`; the worst corner uses the worst peak over the larger step, so the deck's peak is the published one);
   - the PA current as the load step on both rails (U22 passes it 1:1): 0 to the QPA9501 current in the hand-over's 0.4 us edge, A-PA of the power hand-over;
-  - the 5V6 dip reaches 5V through U22's supply rejection at the 5V6 recovery corner (LD39200 Figure 17 curve, a gain; the model of U22 is not on file, P36);
+  - the 5V6 dip reaches 5V through U22's supply rejection at the 5V6 recovery corner (LD39200 Figure 17 curve, a gain; the model of U22 is not on file, P36) while U22 regulates; once 5V6 less
+    U22's dropout (the sheet's 0.25 V maximum at 2 A, scaled to the PA current through the origin: 0.125 ohm) is below the 5 V set point U22 is in dropout and its output follows its input, no
+    rejection: the deck's source is min(set point + gain x dip, 5V6 - dropout) (N2; 5V's own tolerance, 4.70 to 5.32 V rated, is not combined with it);
   - FB13 (vendor model) and the capacitors of the 5VF net (derated, ESR and ESL of `paths.py`), the mixer's VPOS;
   - the mixer's IF pull-ups R51 and R52 (channel 1; R53 and R54 for channel 2) are 49.9 ohm from 5VF to each IF pin: ripple on 5VF reaches the IF pins in common mode; the differential part is
     the pull-up mismatch (UNI-ROYAL 0402WGF499JTCE: F = +-1 %), dV / v = Rp / (R + Rp)^2 dR (A-CM). Typical: one resistor 1 % off and Rp = half the mixer's 240 ohm differential
@@ -34,11 +36,28 @@ KEEP_PER = 8
 GROUP = "U29:6,13,24"
 R_PULL = 49.9               # R51 to R54, 0402WGF499JTCE: 49.9 ohm (499 x 0.1), F = +-1 %
 TOL_PULL = 0.01
-F_MAX_HZ = 3e6              # the IF gain table of if_adc ends at 3 MHz
+VDO_LD39200_A = 2.0         # the current the LD39200 sheet's dropout maximum is given at (ST DS10079 Tables 5 and 6: VDROP max 250 mV at IOUT = 2 A over -40 to 125 C)
 SETTLE_PEAK_FRACTION = 0.01
 QUIET_TOL_V = 1e-6
 PROBES = ["n6", "n5", "n5vf"]
 CORNER_KEY = {"typ": "typ", "worst": "worst"}
+
+
+def f_max_hz() -> float:
+    """The IF gain table of if_adc ends at 3 MHz (read from the hand-over): the keying lines are taken up to there."""
+    return IN.if_gain_table_end_hz()
+
+
+def start_v(rail: str, corner: str) -> float:
+    """The rail voltage a corner starts from: nominal for typ; the minimum of the rated bound of power.yaml (5.290 V on 5V6; the ambient minimum is 5.370 V) for the worst corner."""
+    return IN.rail_v(rail)["nom"] if corner == "typ" else IN.rail_v(rail, "rated_bound")["min"]
+
+
+def vdo_ohm() -> float:
+    """U22's dropout as an effective series resistance: the sheet's maximum dropout (0.25 V at 2 A, p6 and p7) over that current, 0.125 ohm. Fig. 9 and 10 (p11) are straight lines through the origin
+    (85 mV at 1 A, 171 mV at 2 A, 125 C), so the dropout at the PA's 0.62 A is 77.5 mV, a bound (maximum of the table)."""
+    from analysis._shared.parts import ld39200 as LD
+    return float(LD.VDO_MAX_V) / VDO_LD39200_A
 
 
 def z_pair(ref: str, corner: str) -> dict[str, float]:
@@ -57,15 +76,15 @@ def svr_gain(corner: str) -> tuple[float, float]:
     return 10 ** (-RG.rejection_db("ldo_ld39200", f_c, mode=mode) / 20), f_c
 
 
-def deck(corner: str, kind: str, group: dict) -> str:
-    """The text of one deck. kind 'event' (one on step, one off step) or 'periodic' (the chirp-rate keying)."""
+def deck(corner: str, kind: str, group: dict, lossless: bool = False) -> str:
+    """The text of one deck. kind 'event' (one on step, one off step) or 'periodic' (the chirp-rate keying). `lossless`: the capacitors of 5VF with no ESR (the low-damping twin of the worst corner)."""
     z6, z5 = z_pair("U19", corner), z_pair("U22", corner)
-    v6, v5 = IN.rail_v("5V6")["nom"], IN.rail_v("5V")["nom"]
+    v6, v5 = start_v("5V6", corner), IN.rail_v("5V")["nom"]
     k, f_c = svr_gain(corner)
     edge = z6["edge_s"]
     ch = IN.chirp()["main"]
     per = 1.0 / ch["repetition_hz"]
-    esr = IN.v12_input_caps()["jack"]["esr_ohm"] if corner == "typ" else PA.ESR_WORST
+    esr = IN.v12_input_caps()["jack"]["esr_ohm"] if corner == "typ" else (PA.ESR_LOSSLESS if lossless else PA.ESR_WORST)
     esl = PA.esl_of("typ" if corner == "typ" else "bound") + (0.0 if corner == "typ" else PA.MOUNT_WORST_H)
     i = z6["step_a"]
     if kind == "event":
@@ -79,9 +98,11 @@ def deck(corner: str, kind: str, group: dict) -> str:
     L = [f"* supply_noise PA keying ({kind}, {corner}): U19 on 5V6 and U22 on 5V as ZOUT (RPK in parallel with L) of the published step response, the PA current as the load step, FB13 and the 5VF capacitors.",
          "* Generated by analysis/supply_noise/models/keying.py. The .op is the nominal rails with no load (the inductors are short at DC): no uic.",
          f".include {PA.LIB}", f".include {RG.BEAD_FILES['BLM18PG181SN1D']}",
-         f"Vs6 s6 0 DC {v6}", f"Rz6 s6 n6 {PA._eng(z6['rpk_ohm'])}", f"Lz6 s6 n6 {PA._eng(z6['rpk_ohm'] * z6['tau_s'])}", f"Ipa6 n6 0 {src}",
-         f"* U22 supply rejection at U19's recovery corner {f_c / 1e3:.1f} kHz: a gain of {k:.4g} on the 5V6 deviation",
-         f"Bsvr s5 0 V = {v5} + {PA._eng(k)} * (v(n6) - {v6})", f"Rz5 s5 n5 {PA._eng(z5['rpk_ohm'])}", f"Lz5 s5 n5 {PA._eng(z5['rpk_ohm'] * z5['tau_s'])}", f"Ipa5 n5 0 {src}",
+         f"Vs6 s6 0 DC {v6:.9g}", f"Rz6 s6 n6 {PA._eng(z6['rpk_ohm'])}", f"Lz6 s6 n6 {PA._eng(z6['rpk_ohm'] * z6['tau_s'])}",
+         f"* the PA current as a voltage (1 V = 1 A) so that U22's dropout follows it",
+         f"Vcur cur 0 {src}", "Bpa6 n6 0 I = v(cur)",
+         f"* U22 supply rejection at U19's recovery corner {f_c / 1e3:.1f} kHz: a gain of {k:.4g} on the 5V6 deviation; in dropout (5V6 less {vdo_ohm():.3f} ohm times the load current is below the set point) the output follows its input, no rejection",
+         f"Bsvr s5 0 V = min({v5} + {PA._eng(k)} * (v(n6) - {v6:.9g}), v(n6) - {PA._eng(vdo_ohm())} * v(cur))", f"Rz5 s5 n5 {PA._eng(z5['rpk_ohm'])}", f"Lz5 s5 n5 {PA._eng(z5['rpk_ohm'] * z5['tau_s'])}", "Bpa5 n5 0 I = v(cur)",
          "XFB13 n5 n5vf BLM18PG181SN1"]
     net = group["net"]
     for cp in group["caps"][net]:
@@ -102,6 +123,8 @@ def jobs(groups: list[dict]) -> list[dict]:
         d = deck(corner, "periodic", g)
         tstop = 20e-6 + N_PER * per
         out.append({"name": f"periodic/{corner}", "deck": d, "probes": PROBES, "t_from": tstop - KEEP_PER * per, "keep_every": 2, "meta": "periodic", "corner": corner, "kind": "periodic"})
+    d = deck("worst", "periodic", g, lossless=True)          # the low-damping twin of the worst corner: the lines of 5VF are searched over both
+    out.append({"name": "periodic/worst_lo", "deck": d, "probes": PROBES, "t_from": tstop - KEEP_PER * per, "keep_every": 2, "meta": "periodic", "corner": "worst", "kind": "periodic_lo"})
     return out
 
 
@@ -125,7 +148,7 @@ def event_settling(res: dict, corner: str) -> dict[str, Any]:
     t = np.array(res["t_s"])
     out: dict[str, Any] = {}
     z = {"n6": z_pair("U19", corner), "n5": z_pair("U22", corner)}
-    nom = {"n6": IN.rail_v("5V6")["nom"], "n5": IN.rail_v("5V")["nom"]}
+    nom = {"n6": start_v("5V6", corner), "n5": IN.rail_v("5V")["nom"]}
     edge = z["n6"]["edge_s"]
     on, off = T_QUIET, T_QUIET + T_HOLD
     ok = True
@@ -169,7 +192,7 @@ def periodic_lines(res: dict, corner: str) -> dict[str, Any]:
     lines = []
     for k in range(1, n // 2):
         f = k * ch["repetition_hz"]
-        if f > F_MAX_HZ:
+        if f > f_max_hz():
             break
         lines.append({"k": k, "f_hz": f, "v_v": float(abs(spec[k]))})
     return {"lines": lines, "pp_v": pp, "period_diff_v": diff, "settled": bool(diff <= SETTLE_PEAK_FRACTION * pp), "mean_v": float(cur.mean())}
@@ -200,14 +223,23 @@ def analyse(groups: list[dict]) -> dict[str, Any]:
     from analysis.supply_noise.sim import tran as TR
     out: dict[str, Any] = {"missing": [], "cases": {}}
     try:
-        res = {(j["corner"], j["kind"]): TR.load(j) for j in jobs(groups)}
+        res = {(j["corner"], j["kind"]): TR.load(j) for j in jobs(groups) if j["kind"] != "periodic_lo"}
+        res[("worst", "periodic_lo")] = next(TR.load(j) for j in jobs(groups) if j["kind"] == "periodic_lo")
     except FileNotFoundError as e:
         out["missing"].append(str(e))
         return out
     for corner in ("typ", "worst"):
         ev = event_settling(res[(corner, "event")], corner)
         pl = periodic_lines(res[(corner, "periodic")], corner)
+        lines, damping = pl["lines"], None
+        if corner == "worst":                      # search the damping on the final quantity: each line is the larger of the damped (ESR 50 mohm) and the low-damping (no ESR) deck
+            lo = periodic_lines(res[("worst", "periodic_lo")], corner)
+            damping = {"esr50_peak_v": max(x["v_v"] for x in lines), "lossless_peak_v": max(x["v_v"] for x in lo["lines"]), "lossless_settled": lo["settled"], "lossless_pp_v": lo["pp_v"]}
+            lines = [{**a, "v_v": max(a["v_v"], b["v_v"])} for a, b in zip(lines, lo["lines"])]
         k, f_c = svr_gain(corner)
-        out["cases"][corner] = {"event": ev, "periodic": {k_: v for k_, v in pl.items() if k_ != "lines"}, "level": if_level(pl["lines"], corner), "svr_gain": k, "svr_corner_hz": f_c,
-                                "z6": z_pair("U19", corner), "z5": z_pair("U22", corner)}
+        z6, z5 = z_pair("U19", corner), z_pair("U22", corner)
+        v6min, v5set = start_v("5V6", corner) + ev["n6"]["peak_v"], IN.rail_v("5V")["nom"]
+        dropout = {"start_5v6_v": start_v("5V6", corner), "v6_min_v": v6min, "vdo_v": vdo_ohm() * z6["step_a"], "headroom_v": v6min - vdo_ohm() * z6["step_a"] - v5set, "in_dropout": v6min - vdo_ohm() * z6["step_a"] < v5set}
+        out["cases"][corner] = {"event": ev, "periodic": {k_: v for k_, v in pl.items() if k_ != "lines"}, "level": if_level(lines, corner), "svr_gain": k, "svr_corner_hz": f_c,
+                                "z6": z6, "z5": z5, "dropout": dropout, "damping": damping}
     return out
