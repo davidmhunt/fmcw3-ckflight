@@ -990,7 +990,7 @@ rows:
     answers: [SNS-04]
     what: "PA keying ripple in the IF band: the lines of the chirp-rate keying on the mixer's 5VF, through the IF pull-up mismatch and the IF gain to the antenna port"
     kind: part
-    also: {parts: [U29, FB13, R51, R52]}
+    also: {parts: [U29, FB13]}
     method: simulated
     evaluation: survey.py
     result:

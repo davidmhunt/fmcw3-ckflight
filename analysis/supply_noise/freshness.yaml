@@ -2,7 +2,9 @@
 # Lists every output under `data:` and every exact shared/spec input under `inputs:` (no wildcards on _shared/ or spec/).
 data:
   - sim/survey.json
+  - ../_shared/handover/supply_noise.yaml
 inputs:
+  - publish.py
   - survey.py
   - views.py
   - inputs.py
