@@ -74,55 +74,131 @@ def test_draw_back_row_from_the_stored_runs():
 
 
 # ---- the rule, applied to each finding from the inputs its evidence states -------------------------------------------------------------------------------------------------------
-def _rule(foreseeable, path, source, covered):
-    """ABS_MAX_RULE written out: A when (1) foreseeable, (2) a credible current through a part structure the rating implies or a sheet path, from a source able to supply it (not one logic pad, not a few microcoulomb), (3) no rating covers it."""
-    a2 = path in ("structure", "sheet") and source == "supply"
-    return "A" if (foreseeable and a2 and not covered) else "B"
+RULE_MA = 100.0                   # mA, the latch-up test current of LTC2292 Note 3 (adi-ltc2293-2292-2291-datasheet p5), the rule's condition (3)
+LIST = ("P24", "N6", "P27", "P37", "P38", "P39", "P41", "SQ3", "SQ5")
 
 
-# finding: (foreseeable on a power cycle, path, source, a rating covers the current)
-INPUTS = {
-    "P38": (True, "structure", "supply", False),          # PA-on removal foreseeable; the 'VP to VDD' rating implies the structure; 57.1 uF behind FB2 with the 5V loads drawing back
-    "P39": (True, "structure", "supply", False),          # the 'OUT to IN' +0.3 V rating implies the structure; 10V behind U21, 15 uC
-    "P41": (True, "sheet", "pad", False),                 # PA-on removal foreseeable; one LVCMOS pad
-    "P27": (True, "structure", "cap_charge", False),      # every removal; ADJ to ground structure; the bypass capacitor's charge only, 1.6 uC
-    "P24": (True, "sheet", "pad", True),                  # analog: R100 current under the 100 mA of Note 3; CLK: one pad
-    "SQ5": (False, "sheet", "pad", True),
-}
+def _rule(typical_excursion, path, peak_ma, rated_ma=None):
+    """ABS_MAX_RULE written out: A when (1) the excursion happens at the typical corner as built, (2) a source able to supply it drives a credible path (a structure the rating implies, or a path on the sheets), (3) the peak current reaches 100 mA or exceeds a stated rating."""
+    return "A" if (typical_excursion and path in ("structure", "sheet") and (peak_ma >= RULE_MA or (rated_ma is not None and peak_ma > rated_ma))) else "B"
+
+
+def _cdvdt_ma(name, rail_node):
+    """Peak displacement current of the 470 nF ADJ bypass capacitor: C x the steepest fall of the output on a 1 us grid, from a stored removal run."""
+    r = _run(name)
+    t = np.array(r["t_s"])
+    tt = np.arange(T_REM, T_REM + 0.01, 1e-6)
+    v = np.interp(tt, t, np.array(r["v"][rail_node]))
+    return 0.47e-6 * (-np.diff(v).min() / 1e-6) * 1e3
+
+
+def _inputs():
+    """finding: (the excursion happens at the typical corner as built, path, peak current in mA), every value from the stored rows, runs and hand-over by arithmetic."""
+    r = ROWS
+    an = max((r["seq04_adc_analog_up"]["worst"] - 0.3) / 49.9 * 1e3, (r["seq04_adc_analog_down"]["worst"] - 0.3) / 49.9 * 1e3)
+    return {
+        "P38": (r["seq04_adf_vp_down"]["typ"] > 0.3, "structure", r["seq04_adf_vp_draw"]["typ"]),                      # 503 mA demand of the 5V loads, PA on
+        "P39": (r["seq03_oi_u21"]["typ"] > 0.3, "structure", r["seq03_path_u21"]["typ"]),                              # 208 mA through the modelled OUT-to-IN diode
+        "P27": (r["seq03_adj_u22"]["typ"] < -0.3, "structure", _cdvdt_ma("un_typ_r", "n5v")),                          # C dV/dt of the 470 nF bypass: 27 mA
+        "P24": (r["seq04_adc_analog_up"]["typ"] > 0.3, "structure", an),                                                 # 17.9 mA through R100 at the worst removal
+        "N6": (r["seq04_adc_analog_up"]["typ"] > 0.3, "structure", an),
+        "P37": (r["seq04_adf_in_down"]["typ"] > 0.3, "structure", (r["seq04_adf_in_down"]["worst"] - 0.3) / 33 * 1e3),    # typical removal 0.0 V: condition (1) fails
+        "P41": (r["seq04_pa_en_seq"]["typ"] > 0, "sheet", 0.1),                                                          # the sheet's 100 uA enable current
+        "SQ3": (r["seq03_oi_u20"]["typ"] > 0.3, "sheet", r["seq03_path_u19"]["typ"]),                                   # typical OUT minus IN 0.0 V
+        "SQ5": (True, "sheet", (r["seq04_tune_vcc_down"]["worst"] - 0.7) / 4.7),                                         # U7 through R6 4.7k: 1.8 mA
+    }
 
 
 def _quoted(fid):
-    """(value, format) of the numbers each finding states, from the rows and hand arithmetic; the text of the finding must hold each value written in its format and unit."""
+    """(value, format) of the numbers each finding states, from the rows and hand arithmetic; the text of the finding must hold each value written in its format."""
     r = ROWS
     caps = POWER["output_capacitance"]["value"]
+    q39 = caps["U21"]["typ_f"] * 1e6 * r["seq03_oi_u21"]["typ"]                          # uF x V = uC: U21 output capacitance (power.yaml) x the voltage of the stored typical run
+    an = lambda k: (r[k]["worst"] - 0.3) / 49.9 * 1e3                                    # noqa: E731
     return {
         "P38": [(r["seq04_adf_vp_draw"]["typ"], ".0f"), (r["seq04_adf_vp_draw"]["worst"], ".0f"), ((caps["U18"]["typ_f"] + caps["U24"]["typ_f"]) * 1e6, ".1f")],
-        "P39": [(r["seq03_path_u21"]["typ"], ".0f"), (r["seq03_path_u21"]["worst"], ".0f"), (2.4 * 6.4, ".0f")],
-        "P41": [(r["seq04_pa_en_seq"]["worst"] + 1e-9, ".2f")],          # 1.515 ms, written to two decimals (half up)
-        "P27": [(0.47 * 3.4, ".1f")],
-        "P24": [((r["seq04_adc_analog_up"]["worst"] - 0.3) / 49.9 * 1e3, ".1f")],
-        "SQ5": [((9.0 - 0.7) / 4.7, ".1f")],
+        "P39": [(r["seq03_oi_u21"]["typ"], ".2f"), (r["seq03_path_u21"]["typ"], ".0f"), (r["seq03_path_u21"]["worst"], ".0f"), (caps["U21"]["typ_f"] * 1e6, ".3f"), (q39, ".1f")],
+        "P41": [(r["seq04_pa_en_seq"]["worst"] + 1e-9, ".2f"), (r["seq04_pa_en_seq"]["typ"], ".2f")],
+        "P27": [(0.47 * 3.4, ".1f"), (_cdvdt_ma("un_typ_r", "n5v"), ".1f"), (_cdvdt_ma("un_fast", "n5v"), ".1f")],
+        "P24": [(an("seq04_adc_analog_up"), ".1f"), (an("seq04_adc_analog_down"), ".1f")],
+        "N6": [(an("seq04_adc_analog_up"), ".1f")],
+        "P37": [(r["seq04_adf_in_down"]["typ"], ".1f"), ((r["seq04_adf_in_down"]["worst"] - 0.3) / 33 * 1e3, ".0f")],
+        "SQ3": [(r["seq03_path_u19"]["worst"], ".0f"), (r["seq03_oi_u20"]["typ"], ".1f")],
+        "SQ5": [((r["seq04_tune_vcc_down"]["worst"] - 0.7) / 4.7, ".1f"), (r["seq04_tune_vcc_up"]["typ"], ".2f"), (r["seq04_tune_vcc_down"]["worst"], ".1f")],
     }[fid]
 
 
-@pytest.mark.parametrize("fid", sorted(INPUTS))
+@pytest.mark.parametrize("fid", LIST)
 def test_each_severity_follows_from_the_stated_inputs(fid):
-    fore, path, source, covered = INPUTS[fid]
+    from analysis.sequencing.models import cross_rail as CR
     f = FINDINGS[fid]
-    assert f["severity"] == _rule(fore, path, source, covered)
+    typ, path, ma = _inputs()[fid]
+    assert f["severity"] == _rule(typ, path, ma), (fid, typ, path, ma)
     ev = f["evidence"]
+    assert CR.RULE_CURRENT_MA == RULE_MA
     for v, fmt in _quoted(fid):
         assert format(v, fmt) in ev, (fid, v)
     if f["severity"] == "A":
         assert f.get("severity_reason")
 
 
+def test_the_rule_names_every_finding_that_applies_it_and_its_current_boundary():
+    from analysis.sequencing.models import cross_rail as CR
+    assert "P24, N6, P27, P37, P38, P39, P41, SQ3 and SQ5" in CR.ABS_MAX_RULE
+    assert "100 mA" in CR.ABS_MAX_RULE and "p5" in CR.ABS_MAX_RULE and "TYPICAL corner" in CR.ABS_MAX_RULE and CR.RULE_CURRENT_MA == RULE_MA
+
+
 def test_severities_of_the_ruling():
-    assert FINDINGS["P38"]["severity"] == FINDINGS["P39"]["severity"] == "A" and FINDINGS["P41"]["severity"] == FINDINGS["P27"]["severity"] == "B"
-    # P27: the bypass capacitor's own charge, 470 nF x 3.4 V = 1.6 uC; P39: 2.4 uF (C98 + C21) x 6.4 V = 15 uC, ten times more behind a structure the rating implies
-    assert 0.47e-6 * 3.4 * 1e6 == pytest.approx(1.6, abs=0.01) and 2.4 * 6.4 == pytest.approx(15, abs=0.5)
+    sev = {k: FINDINGS[k]["severity"] for k in LIST}
+    assert sev == {"P38": "A", "P39": "A", "P24": "B", "N6": "B", "P27": "B", "P37": "B", "P41": "B", "SQ3": "B", "SQ5": "B"}
+    # P39: the charge is U21's output capacitance (power.yaml) times the voltage of the stored typical run, 2.239 uF x 6.43 V = 14.4 uC; the old 2.4 uF (C98 + C21) is gone
+    c = POWER["output_capacitance"]["value"]["U21"]["typ_f"]
+    r = _run("un_typ_r")
+    k = np.array(r["t_s"]) >= T_REM
+    v = float((np.array(r["v"]["n10v"])[k] - np.array(r["v"]["n12"])[k]).max())
+    assert c * v * 1e6 == pytest.approx(14.4, abs=0.05) and f"{c * v * 1e6:.1f} uC" in FINDINGS["P39"]["evidence"] and format(2.4 * v, ".0f") + " uC" not in FINDINGS["P39"]["evidence"]
+    # P27: the ADJ bypass's own charge 0.47 uF x 3.4 V = 1.6 uC; its displacement current is under 100 mA in every sheets-only corner
+    from analysis.sequencing.models import removal as RM
+    assert 0.47e-6 * 3.4 * 1e6 == pytest.approx(1.6, abs=0.01)
+    assert max(_cdvdt_ma(k, n) for k in RM.SHEETS_ONLY for n in ("n5v", "n1v8", "n3v3a")) < RULE_MA
     # PA-off removal, stated beside the PA-on one: 3.5 uC typical, against the 66 uC of the PA-on removal
     assert _hand_draw_back("un_typ_r_pa0", "r", _i5v(exclude=("u14_vcc",)))["q_uc"] < 5 < 15 < _hand_draw_back("un_typ_r", "r", _i5v())["q_uc"]
+
+
+def test_p39_corners_under_the_limit_and_the_diode_runs():
+    """The finding's statements on the sheets-only corners (OUT minus IN under 0.3 V) and on the diode runs, from the stored runs."""
+    from analysis.sequencing.models import removal as RM
+    peak = {}
+    for k in RM.SHEETS_ONLY:
+        r = _run(k)
+        t = np.array(r["t_s"])
+        peak[k] = float((np.array(r["v"]["n10v"]) - np.array(r["v"]["n12"]))[t >= T_REM].max())
+    under = sorted(k for k, v in peak.items() if v < 0.3)
+    ev = FINDINGS["P39"]["evidence"]
+    assert under == ["wall2200_pa0"] and f"{peak['wall2200_pa0']:.3f} V" in ev and f"{sorted(peak.values())[1]:.3f} V" in ev and f"{len(peak) - len(under)} exceed it" in ev
+    for name in ("un_typ_r_dlo", "un_fast_dlo"):
+        r = _run(name)
+        t = np.array(r["t_s"])
+        d = np.array(r["v"]["n10v"]) - np.array(r["v"]["n12"])
+        ip = int(np.argmax(np.where(t >= T_REM, d, -9)))
+        assert d[ip] < 0.7                                                   # the assumed diode holds OUT minus IN under the 0.7 V
+        j = ip + int(np.flatnonzero(d[ip:] < 0.4)[0])
+        assert f"{np.array(r['v']['n10v'])[j]:.2f} V" in ev and f"{d[ip]:.2f} V" in ev
+
+
+def test_tune_vcc_up_row_applies_the_rcv_off_filter():
+    """Row seq04_tune_vcc_up: the largest 10V minus 3V0 over the instants where 3V0 is below 90 % of the lowest value of its rated-bound band (power.yaml), the same filter as the states table."""
+    from analysis.sequencing.models import cross_rail as CR, powerup as PU
+    lvl = 0.9 * POWER["rail_setpoints"]["value"]["3V0"]["cases"]["rated_bound"]["min_v"]
+    assert CR.rcv_off_level(CR.BY_ID["tune_vcc"]) == pytest.approx(lvl)
+    vals = {}
+    for f in (HERE / "sim" / "powerup").glob("*.json"):
+        d = json.loads(f.read_text())
+        a, b = np.array(d["v"][PU.NODE["10V"]]), np.array(d["v"][PU.NODE["3V0"]])
+        vals[d["name"]] = float((a - b)[b < lvl].max())
+    assert ROWS["seq04_tune_vcc_up"]["typ"] == pytest.approx(vals["typ"], abs=1e-6) and ROWS["seq04_tune_vcc_up"]["typ"] == pytest.approx(0.28, abs=0.005)
+    assert ROWS["seq04_tune_vcc_up"]["worst"] == pytest.approx(max(vals.values()), abs=1e-6)
+    assert ROWS["seq04_tune_vcc_down"]["worst"] == pytest.approx(9.32, abs=0.01)             # removal: 3V0 at 0.05 V in the worst corner, unchanged
 
 
 # ---- the input-range gate -----------------------------------------------------------------------------------------------------------------------------------------------------------------
