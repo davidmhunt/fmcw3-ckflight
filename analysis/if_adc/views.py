@@ -223,7 +223,7 @@ def _noise(R: Rows, z: dict[str, Any], g: dict[str, Any] | None = None) -> None:
     lim_kind = ("spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the register's formula at 50 m, the range of the 100 kHz beat on the "
                 "planning chirp, for the IFA-07 placeholders (1 m^2, 13 dB, 18 dBi), not a requirement)")
     lim_d = {"limit": allowed, "ltype": "max", "role": "reference", "kind": lim_kind} if allowed is not None else {}
-    lim_b = {}     # no limit on the band rows: the allowed density rises 40 dB per decade with the beat frequency (R^-4 at R = c f / 2S), so one density does not bound a band integral
+    lim_b = {}     # no limit on the band rows: the allowed density falls 40 dB per decade with the beat frequency (R^-4 at R = c f / 2S), so one density does not bound a band integral
     for ch, c in z["channels"].items():
         lc = ch.lower()
         cs = c["cases"]
@@ -260,7 +260,7 @@ def _noise(R: Rows, z: dict[str, Any], g: dict[str, Any] | None = None) -> None:
         b_ab, b_ab_w = pair("floor_band_as_built_dbm")
         b_id, b_id_w = pair("floor_band_ideal_dbm")
         R.add(f"ifa02_{lc}_floor_band_as_built", "IFA-02", f"{ch}: integrated noise floor at the antenna port over {lo:g} kHz to {nyq:g} MHz, as-built decimator", "dBm", b_ab, b_ab_w, cornertxt,
-              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_b, note=no_limit + f" The band rows carry no limit: the density the radar equation allows rises 40 dB per decade with the beat frequency, so no single density bounds a band integral; the 100 kHz density rows carry it.")
+              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_b, note=no_limit + f" The band rows carry no limit: the density the radar equation allows falls 40 dB per decade with the beat frequency, so no single density bounds a band integral; the 100 kHz density rows carry it.")
         R.add(f"ifa02_{lc}_floor_band_ideal", "IFA-02", f"{ch}: integrated noise floor at the antenna port over {lo:g} kHz to {nyq:g} MHz, ideal decimator at 2 MSPS", "dBm", b_id, b_id_w, cornertxt,
               finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_b, note=RF_NF_CAVEAT)
         n5, n5w = pair("nf_band_ideal_5msps_db")
