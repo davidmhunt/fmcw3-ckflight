@@ -223,30 +223,30 @@
       },
       "pa_s22": {
         "gamma_src": 0.3631756730058151,
-        "p_src_dbm": 33.0420766052039,
+        "p_src_dbm": 32.9464,
         "matched": {
-          "lo_dbm_min": 8.975190846214776,
-          "lo_dbm_max": 9.09667765907551,
-          "tx_dbm_min": 32.89622342030723,
-          "tx_dbm_max": 33.01771023316796
+          "lo_dbm_min": 8.87951424101087,
+          "lo_dbm_max": 9.001001053871605,
+          "tx_dbm_min": 32.800546815103324,
+          "tx_dbm_max": 32.922033627964055
         },
         "vswr": {
-          "lo_dbm_min": 7.386870501319628,
-          "lo_dbm_max": 10.717475728938645,
-          "tx_dbm_min": 31.3715247815932,
-          "tx_dbm_max": 33.57960125260358
+          "lo_dbm_min": 7.291193896115722,
+          "lo_dbm_max": 10.621799123734743,
+          "tx_dbm_min": 31.275848176389292,
+          "tx_dbm_max": 33.483924647399675
         },
         "open": {
-          "lo_dbm_min": 4.235601780476634,
-          "lo_dbm_max": 14.511942535351135,
+          "lo_dbm_min": 4.139925175272729,
+          "lo_dbm_max": 14.41626593014723,
           "tx_dbm_min": -270.0,
-          "tx_dbm_max": -119.59104662644626
+          "tx_dbm_max": -119.68672323165016
         }
       },
       "lo_dbm_lo_fixed_a1": 6.811797156781492,
       "lo_dbm_hi_fixed_a1": 10.643422854612147,
-      "lo_dbm_lo": 4.235601780476634,
-      "lo_dbm_hi": 14.511942535351135
+      "lo_dbm_lo": 4.139925175272729,
+      "lo_dbm_hi": 14.41626593014723
     },
     "mesh": "finest",
     "lo_range_dbm": [
@@ -796,7 +796,7 @@
       "id": "lo_level_low",
       "typ": -3.3201995,
       "worst": -22.2140982,
-      "corner": "PA low case, pad +0.3 dB, lowest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's source reflection (|Gs| 0.36) at any phase; worst of the cached Z1 meshes (finest: -22.04 dBm; with the incident wave held at the file-phase value: -19.46)",
+      "corner": "PA low case, pad +0.3 dB, lowest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's source reflection (|Gs| 0.36) at any phase; worst of the cached Z1 meshes (finest: -22.04 dBm; with the incident wave held at its fixed value (the S22 phase searched at the corner, so it is not the file's phase): -19.46)",
       "unit": "dBm",
       "limit": -10.0,
       "limit_type": "min",
@@ -806,7 +806,7 @@
       "status": "Gap",
       "needs_depth": true,
       "finding": "R18",
-      "note": "Z1 from the finest EM mesh, not shown settled (coupling envelope -18.6 to -16.8 dB, directivity 11.0 to 25.1 dB); LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; pad U3 6 dB, +0.3 dB in the lowest case and -0.3 dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port at every phase, over two source models: the incident wave with the file's S22 phase (qpa9501.s2p, ASSUMED referenced at the PA pins: its header shows an SOLT2 calibration with no de-embedding note) held fixed, and the PA's source wave with its reflection at Z1 port 1 (|Gs| 0.36) at ANY phase, since the file's reference plane is not stated, the loop counted once; the S22 term is a two-port estimate that ignores the PA's own nonlinearity under a changed load; typical LO -4.33 to -2.78 dBm over the meshes; lowest case -22.21 to -21.44, highest case 12.35 to 15.45 dBm; the worst case reads the envelope",
+      "note": "Z1 from the finest EM mesh, not shown settled (coupling envelope -18.6 to -16.8 dB, directivity 11.0 to 25.1 dB); LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; pad U3 6 dB, +0.3 dB in the lowest case and -0.3 dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port at every phase, over two source models: the incident wave with the file's S22 phase (qpa9501.s2p, ASSUMED referenced at the PA pins: its header shows an SOLT2 calibration with no de-embedding note) held fixed, and the PA's source wave with its reflection at Z1 port 1 (|Gs| 0.36) at ANY phase, since the file's reference plane is not stated, the loop counted once; the S22 term is a two-port estimate that ignores the PA's own nonlinearity under a changed load; typical LO -4.33 to -2.78 dBm over the meshes; lowest case -22.21 to -21.44, highest case 12.25 to 15.36 dBm; the worst case reads the envelope",
       "out_of_range": "no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24); PA low case from sheet minima",
       "reason": "",
       "method": "simulated"
@@ -814,18 +814,18 @@
     "lo_level_high": {
       "id": "lo_level_high",
       "typ": -3.3201995,
-      "worst": 15.45353,
-      "corner": "PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's source reflection (|Gs| 0.36) at any phase; worst of the cached Z1 meshes (finest: 14.51 dBm; with the incident wave held at the file-phase value: 10.64, open at its worst phase 10.64)",
+      "worst": 15.3578534,
+      "corner": "PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's source reflection (|Gs| 0.36) at any phase; worst of the cached Z1 meshes (finest: 14.42 dBm; with the incident wave held at its fixed value (the S22 phase searched at the corner, so it is not the file's phase): 10.64, open at its worst phase 10.64)",
       "unit": "dBm",
       "limit": 10.0,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "adi-adl5802-datasheet p3 Table 1 LO Power +10 dBm max [table]",
-      "margin": -5.45352999,
+      "margin": -5.35785339,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R18",
-      "note": "Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case 12.35 to 15.45 dBm over the meshes. Highest case 5.45 dB ABOVE the +10 dBm maximum (PA output beyond P1dB unpublished (Psat), the high case is an estimate, R17): outside the sheet's LO range",
+      "note": "Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case 12.25 to 15.36 dBm over the meshes. Highest case 5.36 dB ABOVE the +10 dBm maximum (PA output beyond P1dB unpublished (Psat), the high case is an estimate, R17): outside the sheet's LO range",
       "out_of_range": "PA output beyond P1dB unpublished (Psat), the high case is an estimate; no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)",
       "reason": "",
       "method": "simulated"
