@@ -63,6 +63,12 @@ def caps_between(nl, a: str, b: str) -> list[float]:
     return sorted(out)
 
 
+def cap_refs(nl, a: str, b: str) -> list[str]:
+    """References of the capacitors that connect net `a` to net `b`."""
+    return sorted((r for r, _ in nl.nets[a] if r.startswith("C") and r in nl.byref and {nl.byref[r].get("1"), nl.byref[r].get("2")} == {a, b}),
+                  key=lambda r: int(r[1:]))
+
+
 def mode_ratio(rup: float, rdown: float) -> float:
     """MODE pin voltage over VDD: the divider R91 (to VDD) and R92 (to ground)."""
     return rdown / (rup + rdown)
@@ -76,6 +82,7 @@ def analyse(nl=None) -> dict[str, Any]:
                            "nc_nets": {p: _net(nl, p) for p in NC_PINS}}
     vdd = next(iter(vdd_nets))
     out["vdd_100n_caps"] = len([v for v in caps_between(nl, vdd, "GND") if abs(v - 100e-9) < 1e-12])
+    out["vdd_cap_refs"] = cap_refs(nl, vdd, "GND")
     out["vdd_other_caps_f"] = [v for v in caps_between(nl, vdd, "GND") if abs(v - 100e-9) >= 1e-12]
     ovdd = next(iter(ovdd_nets))
     out["ovdd_100n_or_more_caps"] = len([v for v in caps_between(nl, ovdd, "GND") if v >= 100e-9 - 1e-12])
@@ -93,7 +100,7 @@ def analyse(nl=None) -> dict[str, Any]:
         net = _net(nl, d["vcm"])
         caps = caps_between(nl, net, "GND")
         loads = [(r, p) for r, p in _others(nl, net) if r.startswith("U")]
-        out["vcm"][ch] = {"net": net, "caps_f": caps, "has_2u2": any(abs(c - 2.2e-6) < 1e-9 for c in caps), "u45_plus_pins": sorted(f"{r}.{p}" for r, p in loads),
+        out["vcm"][ch] = {"net": net, "caps_f": caps, "cap_refs": cap_refs(nl, net, "GND"), "has_2u2": any(abs(c - 2.2e-6) < 1e-9 for c in caps), "u45_plus_pins": sorted(f"{r}.{p}" for r, p in loads),
                           "other_nets": [n for n in (_net(nl, x["vcm"]) for x in REF.values()) if n != net]}
     # which converter channel each U45 amplifier drives (its output reaches the AIN pins through the 49.9 ohm resistors) and which VCM biases its + input
     out["amp_bias"] = {amp: _bias_of(nl, amp) for amp in AMP_PLUS_PIN}
@@ -107,7 +114,7 @@ def analyse(nl=None) -> dict[str, Any]:
     tol = RES.R0402_TOL
     out["mode"] = {"r_up_ohm": rup, "r_down_ohm": rdn, "up_net": nl.byref[MODE_UP]["1"], "ratio": mode_ratio(rup, rdn),
                    "ratio_high": mode_ratio(rup * (1 - tol), rdn * (1 + tol)), "ratio_low": mode_ratio(rup * (1 + tol), rdn * (1 - tol)), "tol": tol,
-                   "to_vdd": nl.byref[MODE_UP]["1"] in vdd_nets, "nearest": min(MODE_STATES, key=lambda k: abs(MODE_STATES[k] - mode_ratio(rup, rdn)))}
+                   "mode_net": nl.byref[MODE_UP]["2"], "to_vdd": nl.byref[MODE_UP]["1"] in vdd_nets, "nearest": min(MODE_STATES, key=lambda k: abs(MODE_STATES[k] - mode_ratio(rup, rdn)))}
     clk_a, clk_b, mux = _net(nl, "8"), _net(nl, "9"), _net(nl, "21")
     r21 = nl.byref["R21"]
     out["clock"] = {"clka": clk_a, "clkb": clk_b, "mux": mux, "same_net_ab": clk_a == clk_b,

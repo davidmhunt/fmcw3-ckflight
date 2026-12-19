@@ -20,6 +20,7 @@ def _r(x, n: int = 9):
 
 
 def _judge(unit: str, margin: float, limit: float, role: str, ltype: str):
+    """`limit` is the value the margin is a share of: the limit itself, or the width of a band."""
     db = unit.startswith("dB")
     rel = None if db or not limit else 100.0 * margin / abs(limit)
     if role == "reference":
@@ -43,17 +44,30 @@ class Rows:
     def add(self, rid, ev, what, unit, typ, worst, corner, *, parts=(), nets=(), also=None, limit=None, ltype="max", kind="", role="limit", finding="",
             digits=2, method="calculated", reason="", ood="", info="", note="", uses=(), placeholder=False):
         worst = typ if worst is None else worst
-        dup = [x for x in parts if x in self.claimed]            # a part is the primary subject of one row; later rows name it under `also`
+        dup = [x for x in parts if x in self.claimed]            # a part or net is the primary subject of one row; later rows name it under `also`
         parts = [x for x in parts if x not in self.claimed]
         self.claimed.update(parts)
+        dupn = [x for x in nets if ("net", x) in self.claimed]
+        nets = [x for x in nets if ("net", x) not in self.claimed]
+        self.claimed.update(("net", x) for x in nets)
         if dup:
             also = {**(also or {}), "parts": sorted(set((also or {}).get("parts", [])) | set(dup))}
-        row = {"id": rid, "typ": _r(typ), "worst": _r(worst), "corner": corner, "unit": unit, "limit": _r(limit), "limit_type": ltype if limit is not None else "",
+        if dupn:
+            also = {**(also or {}), "nets": sorted(set((also or {}).get("nets", [])) | set(dupn))}
+        if not parts and not nets and not also:                  # a row names something of the subject: the evaluation's own parts
+            also = {"parts": ["U30"] if ev == "IFA-03" else ["U45", "U8"]}
+        lim_hi = None
+        if ltype == "band":
+            limit, lim_hi = limit
+        row = {"id": rid, "typ": _r(typ), "worst": _r(worst), "corner": corner, "unit": unit, "limit": _r(limit), "limit_hi": _r(lim_hi), "limit_type": ltype if limit is not None else "",
                "limit_role": role, "limit_kind": kind, "margin": None, "status": info or "Information", "needs_depth": False, "finding": finding, "note": note,
                "out_of_range": ood, "reason": reason, "method": method, "uses_handover": list(uses), "placeholder": placeholder}
         if limit is not None and typ is not None:
-            margin = (float(worst) - float(limit)) if ltype == "min" else (float(limit) - float(worst))
-            status, flagged, _ = _judge(unit, margin, float(limit), role, ltype)
+            if ltype == "band":
+                margin = min(float(worst) - float(limit), float(lim_hi) - float(worst))
+            else:
+                margin = (float(worst) - float(limit)) if ltype == "min" else (float(limit) - float(worst))
+            status, flagged, _ = _judge(unit, margin, float(lim_hi) - float(limit) if ltype == "band" else float(limit), role, ltype)
             row.update(margin=_r(margin), status=status, needs_depth=flagged or bool(ood))
         elif ood:
             row["needs_depth"] = True
@@ -292,8 +306,8 @@ def _adc_pins(R: Rows, p: dict[str, Any]) -> None:
     vdd, ovdd = rails["ADC_3V0"], rails["3V3D"]
     ok_vdd = vdd["min_v"] >= ADC.VDD_MIN_V and vdd["max_v"] <= ADC.VDD_MAX_V
     R.add("ifa06_vdd", "IFA-06", "VDD of the converter (pins 7, 10, 18, 63, net 3V0) over the rail's tolerance against the recommended 2.7 to 3.4 V", "V", vdd["typ_v"], vdd["min_v"],
-          f"{vdd['min_v']} to {vdd['max_v']} V at the pins (power.yaml)", parts=["U8", "U39"], nets=a["vdd_net"],
-          info="Meets" if ok_vdd else "Gap", finding="" if ok_vdd else "P30", method="calculated", digits=3, uses=["power"],
+          f"{vdd['min_v']} to {vdd['max_v']} V at the pins (power.yaml)", parts=["U8", "U39"] + a["vdd_cap_refs"], nets=a["vdd_net"],
+          limit=(ADC.VDD_MIN_V, ADC.VDD_MAX_V), ltype="band", kind="ltc2292 p5 VDD Supply Voltage recommended 2.7 to 3.4 V", finding="" if ok_vdd else "I13", method="calculated", digits=3, uses=["power"],
           note=f"Recommended range {ADC.VDD_MIN_V} to {ADC.VDD_MAX_V} V (ltc2292 p5): margin {1e3 * (vdd['min_v'] - ADC.VDD_MIN_V):.0f} mV at the low end, {1e3 * (ADC.VDD_MAX_V - vdd['max_v']):.0f} mV at the high end (the hand-over gives {vdd['margin_mv']:.0f} mV). "
                f"Bypass: {a['vdd_100n_caps']} capacitors of 0.1 uF on the net and {len(a['vdd_other_caps_f'])} larger ones (sheet p11: 0.1 uF at the VDD pins).")
     R.add("ifa06_ovdd", "IFA-06", "OVDD of the converter (pins 32, 49, net 3V3D) over U25's tolerance against its 3.6 V maximum (recommended 0.5 to 3.6 V)", "V", ovdd["typ_v"], ovdd["max_v"],
@@ -302,14 +316,14 @@ def _adc_pins(R: Rows, p: dict[str, Any]) -> None:
     sA, sB = a["sense"]["A"], a["sense"]["B"]
     ok_sense = sA["to_vdd"] and sB["to_vdd"] and sA["value_ohm"] == 0 and sB["value_ohm"] == 0
     R.add("ifa06_sense", "IFA-06", "Input range the SENSEA and SENSEB straps select (R93 and R20, 0 ohm to the 3V0 rail of VDD): the sheet gives +-1 V for SENSE at VDD", "V", ADC.VIN_MAX_V, ADC.VIN_MAX_V,
-          "SENSEA and SENSEB at VDD", parts=["R93", "R20"], nets=[sA["sense_net"], sB["sense_net"]], info="Meets" if ok_sense else "Gap", finding="" if ok_sense else "I9", method="calculated", digits=2,
+          "SENSEA and SENSEB at VDD", parts=["R93", "R20"], nets=[sA["sense_net"], sB["sense_net"]], info="Information", ood="" if ok_sense else "a SENSE strap is not 0 ohm to VDD", finding="" if ok_sense else "I9", method="calculated", digits=2,
           note="ltc2292 p12 (SENSE pin): VDD selects the internal reference and a +-1 V input range; SENSE at VCM would select +-0.5 V. The straps are 0 ohm to the VDD net, so the +-1 V range of every full-scale row holds.")
     m = a["mode"]
     ok_mode = m["nearest"] == "2/3 VDD" and m["to_vdd"]
     R.add("ifa06_mode", "IFA-06", "MODE pin level over VDD (R91 4.7 k to VDD, R92 10 k to ground): the sheet's 2/3 VDD selects 2's complement with the duty cycle stabiliser on", "ratio", m["ratio"], m["ratio_high"],
-          f"R91 and R92 at 1 % in opposite directions: {m['ratio_low']:.4f} to {m['ratio_high']:.4f}", parts=["R91", "R92"], nets=[a["clock"]["mux"]], limit=(2 / 3 + 1.0) / 2, ltype="max", role="reference",
+          f"R91 and R92 at 1 % in opposite directions: {m['ratio_low']:.4f} to {m['ratio_high']:.4f}", parts=["R91", "R92"], nets=[m["mode_net"]], limit=(2 / 3 + 1.0) / 2, ltype="max", role="reference",
           kind="mid-point between the sheet's 2/3 VDD and VDD states (the sheet gives the four states, p12, and no threshold)", finding="" if ok_mode else "I9", method="calculated", digits=4,
-          info="" if ok_mode else "Gap", note=f"The ratio is {m['ratio']:.4f} against 2/3 = {2 / 3:.4f}; the lower neighbour (1/3 VDD, offset binary) is {m['ratio_low'] - 0.5:+.3f} from its mid-point. The sheet gives no thresholds, so the mid-points are a reference only.")
+          ood="" if ok_mode else "MODE is not at the sheet's 2/3 VDD", note=f"The ratio is {m['ratio']:.4f} against 2/3 = {2 / 3:.4f}; the lower neighbour (1/3 VDD, offset binary) is {m['ratio_low'] - 0.5:+.3f} from its mid-point. The sheet gives no thresholds, so the mid-points are a reference only.")
     cr = AP.vcm_cross(a)
     R.add("ifa06_vcm_cross", "IFA-06", "U45's + inputs are biased from the other converter channel's VCM output (VCMA feeds U45 C and D, which drive channel B; VCMB feeds U45 A and B, which drive channel A): "
           "the largest difference between the two VCM voltages the sheet allows", "V", 0.0, cr["max_diff_v"], f"{cr['n_crossed']} of 4 amplifiers cross-connected; VCM {ADC.VCM_OUT_MIN_V} to {ADC.VCM_OUT_MAX_V} V on each pin (p4)",
@@ -318,17 +332,17 @@ def _adc_pins(R: Rows, p: dict[str, Any]) -> None:
           note="Both pins have the same sheet window (1.475 to 1.525 V, p4), so the voltages are the same to 50 mV; the sheet says not to connect VCMA to VCMB, which the board keeps (two nets, 2.2 uF each). "
                "The cross-connection is a design remark, not a decision: each converter channel's common mode follows the other channel's VCM, so the pin common mode differs from its own VCM by up to the window width.")
     R.add("ifa06_vcm_load", "IFA-06", "Current each VCM output supplies: the two U45 + inputs it biases at the sheet's maximum bias current, against the +-1 mA of the VCM output specification", "uA", OPA.IB_TYP_UA * 2, AP.vcm_load_ua(a),
-          "two + inputs at IB max", parts=["C216", "C31"], nets=[a["vcm"]["A"]["net"]], limit=1000.0, ltype="max", kind="ltc2292 p4 VCM Output Voltage: -1 mA < IOUT < 1 mA, output resistance 4 ohm", finding="I11", method="calculated", digits=1,
+          "two + inputs at IB max", parts=[c for ch in ("A", "B") for c in a["vcm"][ch]["cap_refs"]], nets=[a["vcm"]["A"]["net"], a["vcm"]["B"]["net"]], limit=1000.0, ltype="max", kind="ltc2292 p4 VCM Output Voltage: -1 mA < IOUT < 1 mA, output resistance 4 ohm", finding="I11", method="calculated", digits=1,
           note="The 4 ohm output resistance gives an extra 0.08 mV at 20 uA; the 2.2 uF bypass is present on both nets (sheet p12).")
     refs_ok = all(r["pairs_shorted"] and r["has_100n"] and r["has_2u2"] and r["has_1u_each"] for r in a["ref"].values())
     R.add("ifa06_refs", "IFA-06", "REFHA/REFLA and REFHB/REFLB networks against the sheet's pin text (pins shorted in pairs; 0.1 uF and 2.2 uF between them; 1 uF from each to ground)", "networks", 2, 2,
           "both channels", parts=["C217", "C218", "C220", "C221", "C19", "C20", "C22", "C23"], nets=[a["ref"]["A"]["high_net"], a["ref"]["A"]["low_net"], a["ref"]["B"]["high_net"], a["ref"]["B"]["low_net"]],
-          info="Meets" if refs_ok else "Gap", finding="" if refs_ok else "I11", method="calculated", digits=0, note="ltc2292 p11 (REFH, REFL pins). Each channel: " + "; ".join(
+          info="Information", ood="" if refs_ok else "a reference network differs from the sheet", finding="" if refs_ok else "I11", method="calculated", digits=0, note="ltc2292 p11 (REFH, REFL pins). Each channel: " + "; ".join(
               f"{ch}: between {', '.join(f'{c * 1e6:g} uF' for c in r['between_f'])}, to ground {', '.join(f'{c * 1e6:g} uF' for c in r['high_to_gnd_f'] + r['low_to_gnd_f'])}" for ch, r in a["ref"].items()))
     ck = a["clock"]
     ok_clk = ck["same_net_ab"] and ck["mux_to_clock_ohm"] is not None
     R.add("ifa06_clk_mux", "IFA-06", "CLKA, CLKB and MUX tied together (MUX through R21, 33 ohm) as the sheet's one-bus multiplexed mode requires", "ties", 3, 3, "CLKA = CLKB = ADC_CLK; MUX through 33 ohm",
-          parts=["R21", "R15"], nets=[ck["clka"], ck["mux"]], info="Meets" if ok_clk else "Gap", finding="" if ok_clk else "I11", method="calculated", digits=0,
+          parts=["R21", "R15"], nets=[ck["clka"], ck["mux"]], info="Information", ood="" if ok_clk else "the CLKA, CLKB and MUX ties differ from the sheet", finding="" if ok_clk else "I11", method="calculated", digits=0,
           note="ltc2292 p12 (MUX pin): to multiplex both channels onto a single output bus, connect MUX, CLKA and CLKB together. The DB bus is then unused (its pins are not connected) and OEB, SHDNB come from the FPGA.")
     cl = p["clk_level"]
     R.add("ifa06_clk_level", "IFA-06", "Clock high level at U8 (U6 CLK2 on 3V3D) against VDD + 0.3 V on the converter's 3V0 (absolute maximum of a digital input)", "V", cl["typ"], cl["max"], f"{cl['min']} to {cl['max']} V (clocks.yaml probe_levels)",
@@ -342,7 +356,7 @@ def _adc_pins(R: Rows, p: dict[str, Any]) -> None:
     nc_ok = all(n.startswith("unconnected-") for n in a["nc_nets"].values())
     gnd_ok = a["gnd_nets"] == ["GND"]
     R.add("ifa06_nc_gnd", "IFA-06", "NC pins 24, 25, 41, 42 left unconnected and every ground pin (17, 31, 50, 64, exposed pad 65) on GND", "checks", 2, 2, "all as the sheet", parts=[], nets=["GND"],
-          info="Meets" if nc_ok and gnd_ok else "Gap", finding="" if nc_ok and gnd_ok else "I11", method="calculated", digits=0, note="ltc2292 p12: NC pins are not to be connected; the exposed pad is the analog ground and is to be soldered to ground.")
+          info="Information", ood="" if nc_ok and gnd_ok else "an NC or ground pin differs from the sheet", finding="" if nc_ok and gnd_ok else "I11", method="calculated", digits=0, note="ltc2292 p12: NC pins are not to be connected; the exposed pad is the analog ground and is to be soldered to ground.")
 
 
 def _matching(R: Rows, m: dict[str, Any]) -> None:
@@ -501,6 +515,12 @@ def _u45_adc(R: Rows, u: dict[str, Any]) -> None:
           finding="I6", method="calculated", info="Information", digits=2, uses=["clocks"], placeholder=True, note=f"Gain change {gain_db:.4f} dB at 2 MHz. kappa = {S['kappa_typ']:.5f} of the previous sample's step; equal in RX1 and RX2 so it does not enter their match (IFA-09).")
 
 
+EXCLUDED = {"parts": "Every part of the subject is the primary subject of a row.",
+            "nets": [(r"/fpga/(D\d+|OF[AB])", "The converter's digital data and overflow outputs to the FPGA: their levels and timing against the FPGA's inputs are digital_io's (DIO-02, DIO-03); this domain reads the sampled values"),
+                     (r"/ADC[12][+-]|Net-\(.*", "Interior nets of the IF network between its parts (pull-ups, inductors, coupling capacitors, U45's feedback and inverting-input nodes, U45's outputs): "
+                      "they are inside the nodal and LTspice solutions of IFA-01, IFA-02, IFA-04 and IFA-05, which reach the mixer pins and the converter pins named by the rows")]}
+
+
 def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], excluded: dict, mode: str = "draft") -> str:
     """The text of `coverage.yaml`: the subject, the exclusions and one row per META entry."""
     used_p = {p for m in meta for p in m["parts"]}
@@ -519,8 +539,14 @@ def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], e
     L.append("excluded:")
     if ex_p:
         L += [f"  - parts: [{{ref: {q('(' + '|'.join(ex_p) + ')')}}}]", f"    reason: {q(excluded['parts'])}"]
-    if ex_n:
-        L += [f"  - nets: [{{net: {q('(' + '|'.join(re.escape(n) for n in ex_n) + ')')}}}]", f"    reason: {q(excluded['nets'])}"]
+    rest = list(ex_n)
+    for pat, why in excluded["nets"]:
+        hit = [n for n in rest if re.fullmatch(pat, n)]
+        rest = [n for n in rest if n not in hit]
+        if hit:
+            L += [f"  - nets: [{{net: {q('(' + '|'.join(re.escape(n) for n in hit) + ')')}}}]", f"    reason: {q(why)}"]
+    if rest:
+        raise ValueError(f"nets of the subject with no row and no exclusion reason: {rest}")
     L.append("rows:")
     for m in meta:
         i = m["id"]
@@ -535,8 +561,11 @@ def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], e
             L += ["    result:", f"      typ: {{data: sim/survey.json#rows.{i}.typ}}", f"      worst: {{data: sim/survey.json#rows.{i}.worst}}", f"      corner: {{data: sim/survey.json#rows.{i}.corner}}"]
         if m["limit_type"]:
             role = f", role: {m['limit_role']}" if m["limit_role"] != "limit" else ""
-            L.append(f"    limit: {{data: sim/survey.json#rows.{i}.limit, type: {m['limit_type']}{role}, kind: {q(m['limit_kind'])}}}")
-        elif m["info"]:
+            if m["limit_type"] == "band":
+                L.append(f"    limit: {{lo: {{data: sim/survey.json#rows.{i}.limit}}, hi: {{data: sim/survey.json#rows.{i}.limit_hi}}, type: band{role}, kind: {q(m['limit_kind'])}}}")
+            else:
+                L.append(f"    limit: {{data: sim/survey.json#rows.{i}.limit, type: {m['limit_type']}{role}, kind: {q(m['limit_kind'])}}}")
+        elif m["info"] == "Decision needed":
             L.append(f"    status: {m['info']}")
         L.append(f"    unit: {q(m['unit'])}")
         L.append(f"    digits: {m['digits']}")

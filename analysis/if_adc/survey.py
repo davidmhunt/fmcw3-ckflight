@@ -234,6 +234,33 @@ def decimator_analysis(D) -> dict[str, Any]:
     return out
 
 
+RAILS_SHARED = {"GND", "/3V3D", "/3V3A", "/mixer/5VF"}          # rails other domains own; the parts on them are counted where a row reads their level
+
+
+def subject() -> tuple[list[str], list[str]]:
+    """The parts and nets of the domain from the netlist: the IF network of both channels, U45, U8, the mixer U29 (its IF source), and every part on a signal or
+    private-rail net of U45 and U8 (the converter's references, VCM, straps, clock, 3V0 supply and its bypass), with U8's supply regulator and the parts that drive it."""
+    from analysis.if_adc.models import if_network as N
+    nl = NL.read()
+    chan = {r for spec in N.CHANNELS.values() for refs in spec["parts"].values() for r in refs}
+    nets: set[str] = set()
+    parts = set(chan) | {"U45", "U8", "U29", "U39", "U30", "U6", "U25"}
+    for ref in ("U8", "U45"):
+        for net in nl.byref[ref].values():
+            if net in RAILS_SHARED or net.startswith("unconnected-"):
+                continue
+            nets.add(net)
+            parts.update(r for r, _ in nl.nets[net])
+    for ref in chan:
+        nets.update(n for n in nl.byref[ref].values() if n not in RAILS_SHARED)
+    parts = {r for r in parts if not r.startswith(("SW", "TP"))}
+    key = lambda s: (s[0], int("".join(c for c in s if c.isdigit()) or 0))  # noqa: E731
+    keep = {r for r in parts if r in chan or r in {"U45", "U8", "U29", "U39", "U30", "U6", "U25"} or r[0] in "CRL"}
+    # a part that only sits on an adjacent net of a shared device (an FPGA pin, the clock buffer's other nets) is the subject only where a row names it
+    nets |= {"GND", "/3V3D"}                  # the converter's ground pins and the OVDD rail, each read by a row of IFA-06
+    return sorted(keep, key=key), sorted(nets)
+
+
 def compute() -> dict[str, Any]:
     a = analyses()
     rows, _ = views.build_rows(a)
@@ -278,7 +305,11 @@ def main(argv: list[str] | None = None) -> int:
         _show(json.loads(SURVEY_JSON.read_text()))
         return 0
     if args.coverage:
-        print("coverage.yaml is written once the rows of every evaluation exist (step 11)")
+        a = analyses()
+        _, meta = views.build_rows(a)
+        parts, nets = subject()
+        (HERE / "coverage.yaml").write_text(views.coverage_yaml(meta, parts, nets, views.EXCLUDED, mode="normal"))
+        print("wrote coverage.yaml")
         return 0
     text = render(compute())
     if args.check:

@@ -1061,11 +1061,23 @@ findings:
   - id: I1
     board: 2-RX
     severity: B
-    what: The firmware's decimation filter has no low-pass; everything from 1 to 20 MHz folds into the 0 to 1 MHz output
-    evidence: "ana-04 steps 2 and 4 confirm it. The coefficient file (121 taps, decimate by 20, firmware commit cb7f097, response computed by a direct DFT of the coefficients) is a high-pass: -3.2 dB rejection over its image bands where 17.6 dB is needed at 5 MSPS (15.2 dB at 8 MSPS; limit alias_rejection_db), 9.9 dB typical and 6.6 dB worst with credit for the analog roll-off; passband ripple 10.9 dB and a high-pass -3 dB corner at 535 kHz against the 20 kHz lower edge of REQ-02. Its integrated floor is 17.5 dB (typical) to 14.8 dB (worst, with the local temperature) above a band-limited decimator at the same rate, and the noise density at the output is -111.3 dBFS/Hz typical (-108.9 worst) against -134.9 (-129.7) band-limited at 100 kHz: 23.6 dB (20.9 worst) at that frequency. The 1.1 MHz buck tone is in the output band either way (finding I8). The candidate 59-tap low-pass (data/fir_lp_5msps_x8.coe, decimate 8) gives 21.0 dB with 0.23 dB ripple and 0.34 dB droop at 2 MHz; the 31-tap one (fir_lp_8msps_x5.coe, decimate 5, 8 MSPS) 20.7 dB. The firmware repo's fir20.coe is not usable at the required rate (ripple 41 dB, 8.4 dB rejection at 2 MSPS). The '13 dB of decimation gain' of analyses 11 and 16 does not exist. Numbers: analysis/34_if_adc/sim/decimator.json, noise.json; the requirement and the firmware file and line it replaces are in docs/firmware-requirements.md"
-    answered_by: "brd-05 (IFA-03); earlier: ana-04 (the filter the firmware needs, REQ-10, into docs/firmware-requirements.md)"
-    options: "A low-pass decimation filter of at least 20.6 dB over the image bands (the limit plus 3 dB): the 59-tap candidate at 5 MSPS or the 31-tap one at 8 MSPS, both in analysis/34_if_adc/data; or equalise the analog roll-off in the same filter (flatness, N3). The firmware change is the user's"
-    status: confirmed
+    what: "The firmware's decimation filter has no low-pass: it rejects nothing of the 1 to 20 MHz that folds into the 0 to 1 MHz output, and its high-pass corner (535 kHz) is above most of the IF band"
+    evidence: "brd-05 step 3 (IFA-03; analysis/if_adc/models/decimator.py; rows ifa03_alias_rejection, ifa03_hp_corner, ifa03_ripple, ifa03_output_rate, ifa03_decimation_ratio, ifa03_if_band_kept, ifa03_noise_penalty_100k). Response of fir_hpf_400khz_gain16.coe (121 taps, decimation 20 of 40 MSPS, firmware commit cb7f097) by a direct DFT of the coefficients as the core stores them (16 bits, 11 fractional): a high-pass with -3 dB at 535 kHz against the 20 kHz lower edge of REQ-02, a gain of 2.3 dB at 20 kHz, 24.1 dB at its peak, so the response over 20 kHz to the 1 MHz output Nyquist frequency is +-10.9 dB against +-1 dB. Image rejection (everything from the output Nyquist frequency to 20 MHz folded onto 0 to 1 MHz, against the passband peak): -0.006 dB, an image peak 0.006 dB over the passband peak, against 17.6 dB needed at 5 MSPS (limit alias_rejection_db, REQ-02 with a 0.5 dB noise-figure allowance and M = 8; the formula gives 21.9 dB at the as-built M = 20 and 15.2 dB at the 8 MSPS goal). White noise folds with a gain of 36.9 dB at 100 kHz against a signal gain of 5.1 dB there: a noise penalty of 31.8 dB at 100 kHz, 22.2 dB at 300 kHz and 13.1 dB at 900 kHz against the ideal brick wall (0 dB). Output rate 2 MSPS against 5 (REQ-03), decimation 20 against at most 8 for 5 MSPS from the 40 MSPS converter clock; the output Nyquist frequency is 1.0 MHz against 2 MHz (an IF above it folds onto lower frequencies). The filter's own gain is 16 (24.1 dB at the peak). The earlier figures of the register (-3.2 dB rejection, 17.5 dB of integrated floor) came from another model and are replaced by these. The 1.1 MHz buck tone is in the output band either way (I8)."
+    answered_by: "brd-05 (IFA-03)"
+    options: "A decimation filter with a low-pass of at least the 17.6 dB limit (20.6 dB with 3 dB margin; 21.9 dB at the as-built decimation of 20) over the image bands, at an output rate of 5 MSPS or more, or equalising the analog roll-off in the same filter (flatness, N3). Designing or comparing the filter is not part of this survey; the firmware change is the user's"
+    status: corrected
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: medium
+    sources:
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_alias_rejection"}
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_hp_corner"}
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_ripple"}
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_output_rate"}
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_noise_penalty_100k"}
+      - {firmware: "decimator.yaml", line: "27-32"}
+      - {firmware: "decimator.yaml", line: "74-80"}
+      - {firmware: "fir_hpf_400khz_gain16.coe", line: "1-2"}
   - id: I2
     board: 2-RX
     severity: B
@@ -1077,11 +1089,25 @@ findings:
   - id: I3
     board: 2-RX
     severity: C
-    what: IF amplifier and ADC noise are well above the mixer's output noise
-    evidence: "ana-04 step 2 corrects it: the IF stage and the converter are not well above the mixer's noise. Restated by the ana-04 audit (ana-03's survey cascade; the worst cases take the larger of the highest- and the lowest-gain corner's IF noise, 12.4 nV, the lowest-gain corner's own LTspice run). Referred to the mixer's 200 ohm reference the sources are 17 nV per root hertz (mixer chain; 10 to 36 over the corners), 11 nV (IF stage, LT6232 U45 and the network) and 6 nV (LTC2292, from its signal-to-noise ratio), so the IF stage and converter add 2.0 dB typical and 4.9 dB at the worst case to the receive noise figure: 6.8 dB typical and 11.7 dB worst with the local temperature at 100 kHz (the mixer chain alone 4.8 and 6.8 dB), 10.4 and 17.4 dB at 2 MHz where the IF gain has fallen 7.6 dB. With ana-03's typical figures and this analysis's own worst 7.2 dB, with ana-03's worst and the IF chain typical 11.0 dB: the spread is mostly inherited. A hand model in tests/test_if_adc_survey.py (the netlist's values, the sheet's maximum amplifier noise) gives the worst within 0.2 dB. The reviewer's 24 to 28 dB is the as-built decimator's folding (finding I1), not the analog chain: -107.0 dBFS/Hz as built against -134.7 band-limited. Uncertainty about 1 dB (the IF stage is that far under LTspice in the second method; the sheet gives the amplifier's voltage noise at 25 C only). Option 1 of step 6: scaling the network impedance to 0.25 of its value lowers the worst noise figure at 100 kHz by 1.5 dB (0.7 dB typical) for 0.8 dB less gain and 0.8 dB more full scale, raising the load on U45 to 2750 ohm from 11000 ohm. Numbers: analysis/34_if_adc/sim/noise.json, options.json. Earlier (ana-04 step 2, before the audit): 9.7 dB worst, the IF stage and converter adding 2.2 / 3.5 dB, the impedance option 1.2 dB"
-    answered_by: "brd-05 (IFA-02); earlier: ana-04 (the IF stage in the noise cascade)"
-    options: "Scale the network impedance down (0.25: 1.5 dB worst noise figure at 100 kHz, 0.8 dB gain; not applied); doubling the gain gains 0.8 dB of noise figure and costs 6.0 dB of headroom; accept (the analog chain adds 2.0 dB typical, 4.9 dB worst). The choice is the user's"
+    what: "The board noise figure from the antenna port to the decimated samples is 35.7 dB at 100 kHz as built (42.0 dB worst) against 6.3 dB (12.2) with an ideal decimator: the IF stage and converter add 4 dB, the firmware 29 dB"
+    evidence: "brd-05 step 4 (IFA-02; analysis/if_adc/models/noise.py; rows ifa02_rx1_nf_100k_as_built, ifa02_rx1_nf_100k_ideal, ifa02_rx1_nf_100k_firmware_share, ifa02_rx1_nf_band_as_built, ifa02_rx1_nf_band_ideal, ifa02_converter_noise, ifa02_jitter_snr). Chain: the rf_chain hand-over gives the front end from the SMA to the mixer's IF output (19.3 dB gain, 2.01 dB noise figure typical vented; 16.5 dB and 4.16 dB at the worst case); the IF network and U45 add the thermal noise of every resistor of the network at its local temperature (thermal.yaml) and U45's voltage (1.1 nV per root hertz typical, 1.7 maximum) and current noise, through the same nodal system as the gain (adjoint solve); the converter adds noise from its sheet SNR (71.4 dB typical at 5 MHz, 69.6 dB minimum at 20 MHz: 0.35 LSB rms typical, 0.43 worst); the as-built decimator folds the 20 images and rounds its output. At 100 kHz, vented typical: 35.7 dB as built (RX2 35.8) and 6.3 dB with an ideal brick wall at the output Nyquist frequency (front end alone 2.0 dB): the firmware's share is 29.5 dB, 22.9 dB over 20 kHz to 1 MHz (29.5 as built, 6.5 ideal). Worst case (hot local temperatures, sheet-limit front end, lowest-gain tolerance corner, U45 noise at its maximum, converter SNR at its minimum): 42.0 dB as built, 12.2 ideal, share 29.8 dB. The noise floor at 100 kHz is -138.3 dBm/Hz as built and -167.7 dBm/Hz ideal (kT0 is -174.0). Where the noise comes from at 100 kHz as built (typical): the decimator's rounding 65 %, the converter 22 %, U45's input resistors 7 %, U45's current noise 2 %; with the ideal decimator the front end 38 %, the input resistors 31 %, the converter 13 %, U45's current noise 11 %. At 5 MSPS an ideal brick wall to 2.5 MHz gives 9.5 dB over 20 kHz to 2.5 MHz (18.4 worst). Clock jitter (clocks.yaml, 2.18e-13 s rms) limits a full-scale 1 MHz tone to 117.3 dB and 2 MHz to 111.2 dB: under 0.001 dB against the converter's own SNR, signal-dependent and not part of the floor. The thermal noise is read at the local temperature (69 C vented; 115 C still air and 221 C hot against ratings of 85 C), the amplifier's at its 25 C sheet values; the typical and worst columns are the vented and the worst_hot cases. No noise-floor limit exists (rx_noise_floor_max_dbm is open, the user's link budget). Corrected: the IF stage and converter are not well above the mixer's noise; they add about 4 dB typical and 8 dB at the worst case, and the as-built decimator, not the analog chain, makes the large figure (I1, I14)."
+    answered_by: "brd-05 (IFA-02)"
+    options: "Accept the analog chain's 4 dB (typical) and fix the decimator (I1, I14), which is the large term; a lower impedance IF network trades noise for gain and headroom and is not re-evaluated here. The choice is the user's"
     status: corrected
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+      - {model: "analysis/if_adc/models/noise.py", row: "ifa02_rx1_nf_100k_as_built"}
+      - {model: "analysis/if_adc/models/noise.py", row: "ifa02_rx1_nf_100k_ideal"}
+      - {model: "analysis/if_adc/models/noise.py", row: "ifa02_rx1_nf_band_firmware_share"}
+      - {model: "analysis/if_adc/models/noise.py", row: "ifa02_converter_noise"}
+      - {model: "analysis/if_adc/models/noise.py", row: "ifa02_jitter_snr"}
+      - {netlist: "U45"}
+      - {netlist: "R31"}
+      - {netlist: "R39"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 2}
+      - {datasheet: "adi-lt6232-datasheet", page: 3}
   - id: I4
     board: 2-RX
     severity: C
@@ -1137,11 +1163,26 @@ findings:
   - id: N3
     board: 2-RX
     severity: B
-    what: "The as-built IF band and data path are below the new requirement: analog IF -3 dB at 879 kHz, 2 MSPS out, a data path that moves 8.89 MB/s at most"
-    evidence: "REQ-02 (2 MHz, goal 3 MHz), REQ-03 (5 MSPS, 20 MB/s); rf-01 IF model; analysis/11_board_1rx/data_path.py. ana-04 steps 1 and 5 restate the analog part with the netlist's own source impedance (the rf-01 corner of 879 kHz was a different model): the -3 dB corners are 15.5 kHz and 1.26 MHz typical; the gain is 15.7 dB at 100 kHz (15.3 to 16.4 over the corners), 14.0 dB at 1 MHz, 8.1 dB at 2 MHz (7.2 to 9.7) and 1.1 dB at 3 MHz (-0.2 to 3.0). Against the 2 dB peak-to-peak flatness of REQ-02 the response over 20 kHz to 2 MHz is 7.9 dB typical and 8.4 dB at the low corner (2 MHz is 7.6 to 8.1 dB below the peak), so the analog band is short of 2 MHz; the shape can be equalised in firmware, the corner spread (2.6 dB at 2 MHz) cannot. The output rate is 2 MSPS as built (Nyquist 1.0 MHz) against 5 required; at 5 MSPS the Nyquist frequency is 2.5 MHz, 0.5 MHz over the IF band. The host stream is ana-07's. Numbers: analysis/34_if_adc/sim/if_chain.json, headroom.json"
-    answered_by: "brd-05 (IFA-01); earlier: ana-04 (what 2 and 3 MHz take of the analog IF), ana-07 (the FPGA to FT2232H stream)"
-    options: "IF network values (the alias inductors and capacitors set the corner; widening them costs alias rejection, the decimator is the place for that); equalise the analog roll-off in the decimation filter; a faster USB path or a narrower stream (firmware)"
-    status: confirmed
+    what: "The as-built IF band and data path are below REQ-02 and REQ-03: the analog IF is -3 dB at 1.26 MHz typical (0.77 MHz at the worst corner) against the 2 MHz of REQ-02, its gain is flat to +-4.0 dB (+-5.9 dB worst) over 20 kHz to 2 MHz against +-1 dB, and the output rate is 2 MSPS against 5"
+    evidence: "brd-05 steps 2 and 3 (IFA-01, IFA-03; analysis/if_adc/models/if_network.py with sim/if_ac.cir, models/decimator.py; rows ifa01_rx1_flat_2m, ifa01_rx1_gain_100k, ifa01_rx1_corner_hi, ifa03_output_rate, ifa03_if_band_kept). The network from the mixer IF pins (R51 to R54 pull-ups, L12 to L15, C36 and C13, C9, C16, C37 and C38 coupling) through U45's gain stage (R39 and R40 against R31 and R38, feedback pole C39 and C40) to the converter pins is solved nodally (3072 tolerance corners per channel, mixer output resistance swept 120 ohm to open because the sheet gives 240 ohm differential at 200 MHz only) and checked against LTspice with the LT6231 subcircuit of LTC2.lib (U45 is the quad LT6232 of the same die): the typical response is within 0.25 dB of LTspice at 2 MHz. Voltage gain from the mixer's 200 ohm reference to the converter pins: 15.8 dB at 100 kHz (12.8 at the lowest corner), 14.1 dB at 1 MHz (8.9), 7.9 dB at 2 MHz (1.8) and 0.7 dB at 3 MHz (-5.2). The -3 dB corners are 15.1 kHz (worst 17.2) and 1258 kHz typical (worst 769 kHz). Flatness, half the spread of the gain: +-3.96 dB typical and +-5.91 dB at the worst corner over 20 kHz to 2 MHz, +-7.55 and +-9.34 dB to the 3 MHz goal, against the +-1 dB of REQ-02 (spec/limits.yaml if_flatness_db): a Gap in both channels (RX2 is the same to 0.01 dB). The shape can be equalised in firmware; the corner spread (the worst corner is 6.1 dB under the typical at 2 MHz) cannot. The output rate is 2 MSPS as built (decimation 20 of 40 MSPS, spec/firmware/decimator.yaml, firmware cb7f097), so the output Nyquist frequency is 1.0 MHz against the 2 MHz IF band; at 5 MSPS it would be 2.5 MHz, short of the 3 MHz goal. U45 and its passives are read at 25 C sheet values; the local temperature of U45 is 69.2 C vented and 114.8 C in still air against its 85 C rating (thermal T2), and the passives drift under 0.1 dB over that span. The host stream (the data path to the FT2232H) is brd-09's, not evaluated here."
+    answered_by: "brd-05 (IFA-01, IFA-03)"
+    options: "IF network values (the alias inductors and capacitors set the corner; widening them costs alias rejection, which the decimator would then have to supply, finding I1); equalise the analog roll-off in the decimation filter; a faster USB path or a narrower stream (firmware). Sizing any of these is not part of this survey; the choice is the user's"
+    status: corrected
+    fails_at: typical
+    reversible_after_order: false
+    fix_cost: medium
+    sources:
+      - {model: "analysis/if_adc/models/if_network.py", row: "ifa01_rx1_flat_2m"}
+      - {model: "analysis/if_adc/models/if_network.py", row: "ifa01_rx2_flat_2m"}
+      - {model: "analysis/if_adc/models/if_network.py", row: "ifa01_rx1_corner_hi"}
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_output_rate"}
+      - {netlist: "U45"}
+      - {netlist: "L14"}
+      - {netlist: "R39"}
+      - {netlist: "C39"}
+      - {datasheet: "adi-lt6232-datasheet", page: 12}
+      - {datasheet: "adi-adl5802-datasheet", page: 3}
+      - {firmware: "decimator.yaml", line: "27-32"}
   - id: N4
     board: 2-RX
     severity: B
@@ -1340,19 +1381,49 @@ findings:
   - id: I6
     board: 2-RX
     severity: C
-    what: "The LTC2292's sampling-switch on-resistance and the charge on its sampling capacitor at the start of a track phase are on no datasheet, so the settling of the IF amplifier's output into the converter is shown only for an assumed value"
-    evidence: "ana-04 step 1 (adc_input_sim.py, 24 LTspice netlists). Figure 2 of the sheet (adi-ltc2293-2292-2291-datasheet p.16) gives 15 ohm in series, 1 pF and 4 pF, and no switch resistance. At an assumed 10 ohm the residual at the end of the track phase is 0.03 LSB (0.11 LSB if the sampling capacitor starts at reset) and at 200 ohm 0.55 LSB; the common mode (1.48 to 1.63 V against 1.00 to 1.90 V, pages 3 and 4) and the swing do not depend on it. The assumption is the model's; the figures are not a prediction"
-    answered_by: "brd-05 (IFA-05); earlier: lay-03 (bring-up list: a bench reading of the converter's settling with a tone near full scale at 2 MHz)"
-    options: Ask Analog Devices for the switch resistance and charge; or measure the error at 2 MHz at bring-up; or accept (0.55 LSB at 200 ohm is the bound of the sweep)
-    status: open
+    what: "The settling of U45 into the LTC2292's sampling switch leaves 4.8 LSB after the largest step of a full-scale 2 MHz tone (5.6 worst), 7.2 LSB at 3 MHz, a linear memory of 0.76 % of the previous sample that does not depend on the switch resistance, which is on no sheet"
+    evidence: "brd-05 step 6 (IFA-05; analysis/if_adc/models/u45_adc.py with sim/u45_loop.cir and sim/adc_settle.cir, LTspice with the LT6231 subcircuit of LTC2.lib; rows ifa05_settle_2m, ifa05_settle_3m, ifa05_settle_fs, ifa05_memory_phase, ifa05_loop_pm, ifa05_loop_gm, ifa05_cm_high, ifa05_cm_low, ifa05_cm_amp_input). Figure 2 of the sheet (adi-ltc2293-2292-2291-datasheet p16) gives 15 ohm in series with each input, 1 pF at the pin and 4 pF behind the switch while CLK is low: typical values with no minimum or maximum, and the switch's own resistance is on no sheet; no LTC2292 SPICE model is on file. The deck sweeps the switch 0 to 100 ohm on top of the 15 ohm (an assumed range). Settling: the previous sample's charge on the 4 pF is shared into the pin's 100 pF network and recovers through R98 to R100 (49.9 ohm) and U45 during the clock-low time (tl 12.5 ns typical, 11.8 ns minimum); after the largest sample-to-sample step of a full-scale 2 MHz tone (0.313 V) the residual is 4.84 LSB typical and 5.60 worst against half an LSB (0.244 mV), 7.23 and 7.60 LSB at 3 MHz, 31.0 LSB after a full-scale to full-scale step; every run reaches its periodic state. The residual is 0.756 % of the previous sample's step at every step size, a linear memory term (equal in both channels, so not in their match, I11): 0.13 deg and 0.0003 dB on a 2 MHz tone, not distortion unless the switch resistance moves with the signal (no model); it moves by 6 % over the whole 0 to 100 ohm range, so the unknown switch resistance does not decide the result: the pin network and U45 do. If the whole residual were signal-dependent it would be -52 dB of a full-scale 2 MHz tone, against the converter's SFDR of 74 dB minimum (20 MHz); the sheet's SFDR is measured with the sheet's own input network, so that bound is stated, not a prediction. U45's loop into this load: phase margin 76.9 deg typical and 74.9 deg at the least over 3 rails and every sign of the five tolerances (45 deg reference), gain margin 30.5 dB (6 dB reference), unity-gain frequency 18.4 MHz; the model has no gain-bandwidth spread and no supply dependence of its poles, so the corners move the phase margin by two degrees only. Common mode at the converter 1.450 to 1.550 V typical and 1.375 to 1.625 V worst (VCM 1.475 to 1.525 V plus U45's bias current through 10 kohm) against the converter's 1.0 to 1.9 V; U45's input at 1.475 V against its 1.15 to 2.65 V range at 3.3 V: Meets. Corrected: the earlier 0.03 to 0.55 LSB residual rested on an assumed 10 to 200 ohm switch and a different network. The half-LSB limit is a design-review reference, not a sheet figure."
+    answered_by: "brd-05 (IFA-05)"
+    options: "Ask Analog Devices for the switch resistance and charge; or measure the error at 2 MHz at bring-up (a tone near full scale, the output's gain and phase against a lower frequency); or accept (a linear memory of 0.76 %, 0.13 deg at 2 MHz). The choice is the user's"
+    status: corrected
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    next_step: "A bench reading of the converter's settling with a near-full-scale 2 MHz tone at bring-up (the gain and phase against 100 kHz and the third harmonic)."
+    sources:
+      - {model: "analysis/if_adc/models/u45_adc.py", row: "ifa05_settle_2m"}
+      - {model: "analysis/if_adc/models/u45_adc.py", row: "ifa05_settle_3m"}
+      - {model: "analysis/if_adc/models/u45_adc.py", row: "ifa05_memory_phase"}
+      - {model: "analysis/if_adc/models/u45_adc.py", row: "ifa05_loop_pm"}
+      - {model: "analysis/if_adc/models/u45_adc.py", row: "ifa05_cm_high"}
+      - {netlist: "U45"}
+      - {netlist: "R98"}
+      - {netlist: "C166"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 16}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 3}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 4}
+      - {datasheet: "adi-lt6232-datasheet", page: 3}
   - id: I7
     board: 2-RX
-    severity: C
-    what: "Compression ahead of the converter and the steps of the mixer's output level at each ramp start are not in the headroom's single-tone figure, so the levels at the converter are small-signal upper bounds; a static DC offset or LO self-mixing product is blocked by the AC coupling"
-    evidence: "ana-04 step 5 (headroom.py validity paragraph), restated by the ana-04 audit. Headroom is computed from the antenna-port tone through the gain to the mixer output (ana-03's survey cascade) and the IF gain, at a single tone: full scale is reached by -32.6 dBm typical and -40.0 dBm at the highest-gain corner with the local temperature (headroom.json). A static offset or the LO self-mixing product at the mixer output is a DC level: the DC blocks C9, C16, C37, C38 (the 15 kHz high-pass of the IF network) stop it, so it takes none of the converter's 1 V peak (the audit's correction; large_signal.py shows only steps reach the converter). What does take headroom: a change of that level at each ramp start, which is the leakage step of I9, and a stage that compresses before the converter (finding R4, ana-03). The sheet gives no offset or LO feed-through at the IF port in a form that can be added (adi-adl5802-datasheet p.4 gives the 200 ohm reference only). Earlier: -32.3 / -39.3 dBm, and the offset counted against the headroom"
-    answered_by: "brd-05 (IFA-04); earlier: lay-03 (bring-up list: the converter's output with no antenna and the TX off, then with the TX on and a load at the RX port: the mean and the spectrum); ana-03 (R4, compression)"
-    options: "Read the leak spectrum and the level at each ramp start at the converter on the first board; the AC coupling already removes a static offset, the step at the ramp start is I9's"
-    status: open
+    severity: B
+    what: "At the placeholder isolation of 40 dB the TX leakage drives U45 into its rail on every ramp: the peak at the converter pins is the rail, 10.4 dB over full scale typical (11.0 dB worst); the AC coupling does block a static mixer offset"
+    evidence: "brd-05 step 5 (IFA-04; analysis/if_adc/models/headroom.py with sim/leakage_step.cir, LTspice with the LT6231 subcircuit for U45; rows ifa04_headroom_fs, ifa04_lin_peak, ifa04_mean_pin, ifa04_settle_ramps). Each run takes the TX leakage of the rf_chain hand-over (0.2 dBm typical and 17.8 dBm high at the mixer's IF output at the placeholder 40 dB isolation, beat 8.0 and 80.1 kHz) over 100 ramps of the as-built chirp (100 us ramp, 10 us gap, the PA off in the gap) from the DC operating point; the ramp-to-ramp waveform settles within 2 ramps unclipped and 4 clipped, the run is read only after it, and the peaks are constant to under half an LSB over the last ten ramps (the two hard-clipped 80 kHz runs keep a 0.2 to 0.5 mV waveform difference). Result: the last ramp's peak differential voltage at the converter pins has -10.4 dB of headroom to the +-1 V full scale typical and -11.0 dB at the worst of 15 runs: U45 clips at its 3V3A rail, so the pin voltage is the rail, not the signal. The unclipped equivalent (scaled 20 dB per decade from unclipped references at 60 dB isolation, which stay 0.3 V inside U45's rails) is +12.4 dBFS typical and +30.9 dBFS at the worst case. The AC coupling blocks a static offset or LO feed-through: an unclipped run leaves a mean of 0.00 mV at the pins, a clipped asymmetric run up to 121 mV (typical run 2.1 mV) against 1000 mV of full scale. The mixer's 10 dBm output 1 dB point is not applied to the high case (rf_chain's quantity, R4): the unclipped levels are upper bounds. The isolation, the leakage delay and the mixer's IF output resistance are placeholders or unpublished; isolation below the value at which the front end compresses (34.2 dB typical, 51.2 dB high, rf_chain) is scaled one dB per dB, an upper bound. The step at each ramp start, the isolation needed and the false targets are I9's."
+    answered_by: "brd-05 (IFA-04)"
+    options: "The isolation of the user's antennas decides (the converter needs 52 dB typical and 71 dB at the worst case to keep the unclipped peak under full scale, I9); less gain or a lower-gain IF stage costs noise figure; read the leakage level at the converter on the first board with the TX on and the antennas fitted. The choice is the user's"
+    status: corrected
+    fails_at: typical
+    reversible_after_order: false
+    fix_cost: medium
+    next_step: "Measure the leakage at the converter pins at bring-up with the antennas fitted (the isolation), and replace the 40 dB placeholder."
+    sources:
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_headroom_fs"}
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_lin_peak"}
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_mean_pin"}
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_settle_ramps"}
+      - {netlist: "U45"}
+      - {netlist: "R98"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 3}
+      - {datasheet: "adi-lt6232-datasheet", page: 3}
   - id: I8
     board: 2-RX
     severity: B
@@ -1364,36 +1435,93 @@ findings:
   - id: I9
     board: 2-RX
     severity: B
-    what: "At the placeholder isolation of 40 dB the TX leakage step at the start of every ramp reaches +32 dBFS at the converter at the worst case (+17 typical) and no sample of the as-built ramp is free of it; the step, not the steady tone, sets the isolation (about 72 dB, not 58); a 1 square metre target at 10 m is 8.0 dB over full scale at the worst case"
-    evidence: "ana-04 audit (large_signal.py, LTspice with the vendor LT6232 model; restart_options.py, the nodal model, agreeing with LTspice within 0.1 % on the restart peak; sim/large_signal.json, sim/restart_options.json). The as-built chirp (100 us sawtooth ramp, 10 us gap, the PA off in the gap, docs/firmware-asbuilt.md) restarts the leakage each ramp; the 15 kHz high-pass of the DC blocks passes the step at the passband gain. At 40 dB isolation (placeholder) with ana-03's survey cascade (TX 23.6 dBm typical, 32.5 dBm high; receive gain to the mixer output 20.8 dB typical, 27.4 dB high): linear peak +16.5 dBFS typical and +32.0 dBFS worst at the pins (LTspice, three delays); 4 of 200 samples of a ramp clean (under 1 LSB) typical, 0 worst; the firmware discards none (only the first ramp after configuration). The step stays under full scale at 72.5 dB of isolation; the steady tone needs 22.1 dB typical (the corner table's 1.0 ns delay), 41.9 dB at the 10 ns case and 58.5 dB worst (the search over the delays lands on 10 ns). Even at 72.5 dB the restart transient spans 122 (typical) to 159 (worst) of the 200 samples at the pins, 73 to 110 after the firmware's FIR; every sample is clean only at about 128 dB. Steady leakage tone at the target set's chirp: -17.9 dBFS typical at the 1.0 ns delay, +1.9 dBFS at the 10 ns case, +18.5 dBFS worst (10 ns); of the 36.4 dB spread 15.5 dB is ana-03's TX and receive gain, 19.8 dB the delay (ana-03's assumed path) and 1.1 dB this analysis's. Return of a 1 square metre target (18 dBi antennas, 1 ms ramp): headroom 8.4 dB typical and -8.0 dB worst at 10 m, 25.8 and 9.4 dB at 30 m, 46.5 and 30.1 dB at 100 m; with ana-03's typical figures and this analysis's own worst the 10 m headroom is 7.5 dB, with ana-03's worst and the IF chain typical -7.1 dB. The levels and the headroom are conditional on the placeholders (the 40 dB isolation, a 1 square metre target at the 10 m nearest range); the converter's full-scale tolerance is 0.25 dB of uncertainty on each. Hand checks in tests/test_if_adc_survey.py: the step within 0.1 dB, the worst headroom and steady tone within 0.1 dB. Earlier (ana-04 step 5): 2.4 / 18.3 dBFS, 58 dB, 8.0 / -7.8 dB, the steady tone only; the audit's stage 2: 5 of 200 clean samples, the steady tone's typical at 10 ns (1.9 dBFS, 41.9 dB)"
-    answered_by: "brd-05 (IFA-04); earlier: the user sets the isolation (tx_rx_isolation_db), the nearest range and cross-section (adc_headroom_db); firmware (docs/firmware-requirements.md: the samples discarded at each ramp start); lay-03 (bring-up list: the leakage level at the converter with the antennas fitted, OFA/OFB); ana-06 (phase noise on the leakage)"
-    options: "Evaluated in restart_options.py, none applied: isolation of 72.5 dB keeps the step under full scale; firmware discarding the first samples of each ramp (at 72.5 dB: 73 typical, 110 worst after the FIR, costing 2.0 and 3.5 dB of SNR and stretching the as-built range resolution from 0.19 m to 0.30 and 0.42 m; at 40 dB nothing usable is left); the PA kept on through the gap does not help (the step moves to the frequency return: +26 to +35 dBFS linear at the worst case, both readings of the ramp delay); DC blocks a tenth of 10 nF (corner 132 kHz) cut the transient to 8 samples after the FIR but cost 19.9 dB at the lowest as-built beat (2.7 kHz) and do not lower the step; less gain (halving it gives 6.0 dB of headroom for 2.1 dB of worst-case noise figure, options.csv)"
+    what: "At the placeholder isolation of 40 dB the TX leakage steps U45 into its rail at the start of every ramp (3.1 to 3.4 V at the pins against a 1 V full scale), the converter needs 52 dB of isolation typical and 71 dB at the worst case to stay under full scale, and the harmonics of a leakage at full scale are under the noise only because it cannot be larger"
+    evidence: "brd-05 steps 5 and 8 (IFA-04, IFA-08; analysis/if_adc/models/headroom.py, models/harmonics.py; rows ifa04_step, ifa04_lin_peak, ifa04_iso_full_scale, ifa04_settle_ramps, ifa08_harm_u45_snr, ifa08_harm_u8_snr, ifa08_harm_u45_carrier, ifa08_false_range). Same runs as I7 (LTspice, LT6231 for U45, 100 ramps of the as-built chirp from the DC operating point, settled before the peaks are read). Step at each ramp start (the value 1 us after the PA turns on less the value at the end of the gap): 3.10 V typical, 3.44 V at the worst of 15 runs against the 1 V full scale; it depends on the tone's phase at the ramp start (a quarter-cycle phase gives 25 mV, the half-cycle phases 3.1 V) and on how far U45 is pushed. Isolation at which the unclipped peak equals full scale: 52.4 dB typical (typical level, 8 kHz beat, phase 0) and 70.9 dB at the worst case (high level, 80 kHz beat, the least favourable phase, mixer resistance and channel) against the 40 dB placeholder; the unclipped peak is +12.4 and +30.9 dBFS at 40 dB. Harmonics (IFA-08): for a leakage at full scale (the largest it can be without clipping) the larger of the 2nd and 3rd harmonic made in U45 is -23.4 dB over the noise in its bin typical and -13.0 dB worst, in the converter -27.3 and -2.1 dB, against the placeholder detection SNR of 13 dB: under the floor, so no false target appears; the carrier would have to be at 11.0 dBFS (U45, worst) before it did, above full scale. At the placeholder 40 dB U45 clips and no distortion figure applies. A 2nd harmonic would appear at 0.30 m typical and 3.00 m worst on the as-built chirp, twice the leakage's own range. U45's distortion is read from a curve at +-2.5 V, a gain of 2 and 1 kohm (lt6232 p13), not the board's 3.3 V and gain of 10; the converter's from its SFDR (90 dB typical, 74 dB minimum). Levels rest on the placeholders (isolation 40 dB, the leakage delay of 0.3 m typical and 3 m worst, the mixer's IF output resistance). Mandatory depth (PLAN.md): the antennas' isolation, the leakage restart and a clamp or attenuation need the user's data and a depth directive; screened, not closed."
+    answered_by: "brd-05 (IFA-04, IFA-08); mandatory depth (PLAN.md)"
+    options: "The isolation of the antennas (about 52 dB typical, 71 dB at the worst case here); the firmware discarding the first samples of each ramp; a lower-gain IF stage; the PA kept on through the gap does not remove the step (rf_chain). Sizing and comparing these is the depth step's; the choice is the user's"
     status: open
+    fails_at: typical
+    reversible_after_order: false
+    fix_cost: high
+    next_step: "A depth directive repeats the ramp-start step with the user's measured antenna isolation and the mixer's IF output resistance, sizes the isolation or attenuation, and judges the harmonics with U45's distortion at the board's supply and gain."
+    sources:
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_step"}
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_lin_peak"}
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_iso_full_scale"}
+      - {model: "analysis/if_adc/models/harmonics.py", row: "ifa08_harm_u45_snr"}
+      - {model: "analysis/if_adc/models/harmonics.py", row: "ifa08_harm_u8_snr"}
+      - {model: "analysis/if_adc/models/harmonics.py", row: "ifa08_false_range"}
+      - {netlist: "U45"}
+      - {netlist: "R98"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 3}
+      - {datasheet: "adi-lt6232-datasheet", page: 13}
   - id: I10
     board: 2-RX
     severity: C
-    what: "The maximum range requirement is not set, and the placeholder of 1500 m has a beat frequency above the alias limit at the required 1 ms ramp, and the thermal range is 310 to 940 m (as built: 500 m typical, none at the worst case)"
-    evidence: "ana-04 step 3 and the ana-04 audit (ranges.csv, range_model.py, sim/range.json split). Chirp 300 MHz in 1 ms, antennas 18 dBi, 1 square metre target, signal-to-noise 13 dB for detection, losses 3.2 dB (Hann window 1.8, scalloping 1.4; atmosphere and polarisation taken as zero). Band-limited decimator at 5 MSPS: 940 m typical (TX 23.6 dBm), 330 m worst over tolerance (7.8 dBm), 310 m with the local temperature (7.0 dBm, ana-03's survey cascade, which stacks every reflection at its worst phase). The spread is ana-03's: with ana-03's typical figures and this analysis's own worst case the range is 890 m; with ana-03's worst and the IF chain typical 330 m. As built (2 MSPS, the 400 kHz FIR) the band top cuts it to 500 m typical and with this analysis's worst alone; at ana-03's worst no range from the window's bottom (270 m) to its top reaches 13 dB, so none. The FIR's output rounding (finding I14) is not in these floors. Earlier (ana-04 step 3): 960 / 560 / 530 m, as built 500 / 360 / 330 m, at ana-03's earlier TX of 16.1 and 15.3 dBm. The noise figure's 1 dB anchor uncertainty is 5.9 % of the range (18 m at the worst). The 1500 m of the placeholder needs a ramp of 1.5 ms or more to stay under the alias limit. Phase noise on the leakage is not in the floor (ana-06); the TX power is ana-03's (BP-01, finding R16)"
-    answered_by: "brd-05 (IFA-07); earlier: the user sets the range requirement (limit rg_lim in limits.yaml is a placeholder) and the ramp; ana-06 adds phase noise to the floor"
-    options: Set the range and ramp together (a 1.5 ms ramp or more for 1500 m); raise TX power or antenna gain; lower the target's required signal-to-noise
+    what: "The maximum range requirement is not set, and the 1500 m placeholder beats at 3.0 MHz on the planning chirp, over the as-built output Nyquist frequency (the alias limit is 500 m); the thermal-noise range is 478 m typical and 60 m at the worst case as built"
+    evidence: "brd-05 step 8 (IFA-07; analysis/if_adc/models/range.py; rows ifa07_range_thermal, ifa07_range_ideal, ifa07_alias_range, ifa07_snr_at_alias). Planning chirp of spec/targets.yaml (300 MHz in 1 ms, slope 3e11 Hz/s, carrier 5.75 GHz), antennas 18 dBi, TX at the SMA 20.8 dBm typical and 7.0 dBm low (rf_chain), losses 3.18 dB (Hann window: noise bandwidth 1.76 dB, worst scalloping 1.42 dB, computed from the window), a target of 1 m^2 and a detection SNR of 13 dB (the last two are not in spec/targets.yaml: working values of this register, used as placeholders and flagged on the rows); the floor of IFA-02 at the beat frequency over one 1 kHz bin. The range at which the echo falls to the detection SNR, worse channel, as-built decimator: 478 m typical (vented, typical TX power) and 60 m at the worst case (hot, tolerance corner, local temperatures, low TX power). With an ideal brick-wall decimator at the same 2 MSPS: 500 m typical (capped by the alias limit) and 294 m worst; the difference is the firmware's share (I1, I3). The alias limit, the beat frequency of 1 MHz (the as-built output Nyquist frequency) on this slope: 499.7 m; at 5 MSPS (2.5 MHz) 1249 m, at the 2 MHz IF maximum 999 m, so the 1500 m placeholder (a 3.0 MHz beat) is above all three. Echo SNR at the alias limit, as-built floor: 12.1 dB typical and -10.1 dB worst against 13 dB. The planning chirp's leakage beat is 300 Hz to 3 kHz at the antenna delays of 0.3 to 3 m, under the 20 kHz lower IF edge. The antenna gain, the 1500 m range, the cross-section and the detection SNR are the user's link budget and open; rf_chain's TX power is a typical and a hot-corner low figure. Phase noise on the leakage is not in the floor (brd-06)."
+    answered_by: "brd-05 (IFA-07)"
+    options: "Set the range and ramp together (a ramp of 1.5 ms or more for 1500 m at the 2 MHz IF edge, longer at 1 MHz); raise TX power or antenna gain; lower the required detection SNR; the decimator's share is I1. The user sets the requirement"
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    next_step: "The user sets the maximum range, the target cross-section and the detection SNR (spec/targets.yaml); the range rows are then re-read."
+    sources:
+      - {model: "analysis/if_adc/models/range.py", row: "ifa07_range_thermal"}
+      - {model: "analysis/if_adc/models/range.py", row: "ifa07_range_ideal"}
+      - {model: "analysis/if_adc/models/range.py", row: "ifa07_alias_range"}
+      - {model: "analysis/if_adc/models/range.py", row: "ifa07_snr_at_alias"}
+      - {netlist: "U45"}
+      - {netlist: "R98"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 3}
   - id: I11
     board: 2-RX
     severity: C
-    what: "Three figures the IF analysis needs are not on any sheet: U45's gain-bandwidth and noise at 3.3 V over temperature, the inductors' value against current and temperature, and the gain mismatch between the two channels beyond the corner spread"
-    evidence: "ana-04 steps 1 and 2. The analysis finds no gain-bandwidth or noise for the LT6232 at 3.0 to 3.3 V over 0 to 70 C on its sheet (adi-lt6232-datasheet p.3 is the one the model takes) (the U24 rail is 3.14 to 3.54 V, P15, and the amplifier needs 3.0 V or more); the voltage noise (1.1 nV per root hertz typical) is taken at 25 C. L12 to L15 are taken at their tolerance with no current or temperature derating on file (T-series audit, ana-01). Channel gain mismatch is bounded by the corner spread of 1.1 dB at 100 kHz and 2.6 dB at 2 MHz, which covers parts of the same type moving together; independent mixing of parts between channels is not searched. ana-04 audit (large_signal.py, LTspice, 30 random draws of both channels with every part inside its tolerance, each leg alone): phase difference up to 0.7 deg at 100 kHz, 2.5 deg at 1 MHz and 6.2 deg at 2 MHz (standard deviation 2.0 deg there), gain difference up to 0.40 dB; the tied-leg bound (2^11 group corners) is 10.0 deg at 1 MHz and 15.2 deg at 2 MHz. No requirement names a channel phase match: decision needed (is there a phase-match requirement, for the 2-RX board's angle of arrival)"
-    answered_by: "brd-05 (IFA-09); earlier: lay-03 (bring-up list: the two channels' gain and phase at 100 kHz and 2 MHz with one tone split to both inputs; the amplifier's gain at the supply the board gives); the user (whether a channel phase-match requirement exists)"
-    options: A bench gain measurement per channel at two frequencies on the first board; ask Analog Devices for the gain-bandwidth at 3.3 V; a derating curve for L12 to L15 (the inductor vendor); a phase calibration per channel in the host if a match is needed
+    what: "The channel match of RX1 and RX2 and several IF figures rest on tolerances and curves, not on guaranteed sheet values: the phase difference from part tolerances alone reaches 2.7 deg at 100 kHz, 12.8 deg at 1 MHz and 22.2 deg at 2 MHz, and no IF phase-match requirement exists"
+    evidence: "brd-05 steps 7 and 6 (IFA-09, IFA-06; analysis/if_adc/models/matching.py, models/adc_pins.py; rows ifa09_gain_match_100k to ifa09_phase_match_2m, ifa09_u8_gain, ifa09_u8_offset, ifa09_u8_xtalk, ifa09_u45_offset, ifa09_u45_xtalk, ifa06_vcm_cross, ifa06_vcm_load). Gain and phase difference RX1 - RX2 from the tolerance of each of 36 parts (its own sign, the circuit solved for each) and the gain-bandwidth of one channel at the sheet minimum, for the three states of the mixer's unpublished IF output resistance (120 ohm, 240 ohm, open): gain 1.18 dB at 100 kHz, 1.27 dB at 1 MHz, 2.00 dB at 2 MHz; phase 2.7, 12.8 and 22.2 deg. No requirement names an IF gain or phase match: the 2 deg of REQ-13 is for the RF copper at 5.8 GHz, shown as a scale only (a host calibration per channel removes a fixed difference; the tolerance spread is what remains unknown, a decision for the user: is an IF phase match needed for the angle of arrival). The converter's channel gain match is +-0.3 %FS typical (0.026 dB, no maximum on the sheet), offset match +-2 mV typical, crosstalk -110 dB typical at the Nyquist frequency (ltc2292 p2, p3). U45's channel-to-channel DC offset is 1.1 mV typical and 9.6 mV at the sheet maxima against the converter's 12 mV offset error maximum (a scale); the AC coupling leaves a DC noise gain of 1. U45's channel separation is read from a curve (lt6232 p12 G24, gain 1, +-5 V supplies, +-3 dB): -100.0 dB at 1 MHz, -85 dB at 100 kHz, against the converter's -110 dB: conditions differ from the board (gain 10, 3.3 V). The sheet gives no gain-bandwidth or noise for the LT6232 at 3.0 to 3.3 V over temperature (the model has none either: no spread, no supply dependence), no value of the mixer's output resistance at the IF (240 ohm differential at 200 MHz), and no value-against-current curve for the inductors L12 to L15 (taken at tolerance, with their sheet series resistance and self-resonance). Bias: each U45 amplifier's non-inverting input is biased from the other converter channel's VCM output (VCMA feeds U45 C and D, which drive channel B; VCMB feeds A and B, which drive channel A); both pins have the same sheet window (1.475 to 1.525 V, p4), so the pin common modes differ by up to 50 mV; each VCM output drives 2 inputs at at most 20 uA against the sheet's +-1 mA. The references, SENSE straps, MODE divider, clock tie and unconnected pins of IFA-06 agree with the sheet."
+    answered_by: "brd-05 (IFA-09, IFA-06)"
+    options: "A bench gain and phase measurement per channel at two frequencies on the first board; a per-channel phase calibration in the host if a match is needed; ask Analog Devices for U45's gain-bandwidth at 3.3 V; a derating curve for L12 to L15 (the inductor vendor). The user decides whether an IF phase-match requirement exists"
     status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    next_step: "The user states whether an IF phase-match requirement exists; a bench measurement of the two channels' gain and phase at 100 kHz and 2 MHz with one tone split to both inputs on the first board."
+    sources:
+      - {model: "analysis/if_adc/models/matching.py", row: "ifa09_phase_match_2m"}
+      - {model: "analysis/if_adc/models/matching.py", row: "ifa09_gain_match_2m"}
+      - {model: "analysis/if_adc/models/matching.py", row: "ifa09_u45_xtalk"}
+      - {model: "analysis/if_adc/models/matching.py", row: "ifa09_u45_offset"}
+      - {model: "analysis/if_adc/models/adc_pins.py", row: "ifa06_vcm_cross"}
+      - {model: "analysis/if_adc/models/adc_pins.py", row: "ifa06_vcm_load"}
+      - {netlist: "U45"}
+      - {netlist: "L12"}
+      - {netlist: "C216"}
+      - {datasheet: "adi-lt6232-datasheet", page: 12}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 2}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 4}
   # I12 to I14 and T7: the ana-04 audit survey (the converter's inputs under overdrive, OVDD's margin, the FIR's output word, U8 and U39 temperature)
   - id: I12
     board: 2-RX
     severity: B
-    what: "Under overdrive U45 drives the LTC2292's analog inputs to its own 3V3A rail, 3.47 V, 0.23 V above the inputs' absolute maximum of VDD + 0.3 V on the converter's 3V0 rail"
-    evidence: "ana-04 audit (large_signal.py, LTspice with the vendor LT6232 model; sim/large_signal.json, coverage row adc_pins_overdrive). A +18 and a +32 dBFS tone (the steady leakage at the worst case reaches +18.5 dBFS, the ramp-start step +32 dBFS, I9) with 3V3A at its highest (3.487 V, analysis 31) and VCM at its sheet maximum: U45 saturates, the pins follow (no DC current in R97 to R100) to 3.47 V; the limit is 3V0 at its lowest (2.94 V, U39) + 0.3 V = 3.24 V (adi-ltc2293-2292-2291-datasheet p2). The clamp current is small, about 0.2 mA at an assumed 0.6 V diode knee, but no input current is rated on the sheet; recovery to 1 LSB after the burst 51 us (+18) and 70 us (+32). The earlier check (ana-04 step 5) used VDD 2.7 V and judged the pins against 3V3A, the wrong rail"
-    answered_by: "brd-05 (IFA-04); earlier: the user (rails and parts); lay-03 (bring-up list: the pin voltage at the converter with a strong return)"
-    options: "Supply U45 from the converter's 3V0 (its common-mode range at 3.0 V is the open question of I11); series resistance or a clamp at each input; accept the small unrated current with the isolation of I9 that keeps the pins inside full scale"
+    what: "Under overdrive U45 drives the LTC2292's analog inputs to its own 3V3A rail: 0.030 V above the inputs' absolute maximum of VDD + 0.3 V on the converter's 3V0 rail at the placeholder isolation with typical rails and 0.294 V above it at the worst rails"
+    evidence: "brd-05 step 5 (IFA-04; analysis/if_adc/models/headroom.py, LTspice with the LT6231 subcircuit; rows ifa04_pin_overdrive, ifa04_pin_low). With U45 clipped at its 3V3A rail (the leakage at the placeholder 40 dB isolation, I7, I9) the converter pins follow it: the highest pin voltage in the typical run is 3.330 V with the typical rails (3V3A 3.333 V, 3V0 3.0 V; limit 3.30 V); the worst of the 15 runs reaches 3.534 V, 0.294 V over the limit, with 3V3A at its highest (3.538 V, power.yaml, U24 at its tolerance), VCM at 1.525 V and 3V0 at its lowest (2.940 V, limit 3.240 V). Absolute maximum: -0.3 V to VDD + 0.3 V (adi-ltc2293-2292-2291-datasheet p2); the lowest pin voltage in the last ramp is -0.003 V (-0.083 V worst) against -0.3 V: Meets. Clamp current: the pin's excess over VDD across R98 to R100 (49.9 ohm, a zero-volt diode knee, an upper bound) is 6.6 mA typical and 11.9 mA worst, under an eighth of the sheet's 100 mA latch-up figure (p5 note 3); no continuous clamp current is rated and no model of the pin is on file (P24). In the isolation sweep (typical level, typical rails) the pins overdrive at 41 dB and below and do not at 42.5 dB and above. Severity B, not A: the bound current is under an eighth of the latch-up figure and the sheet says the pins are clamped by internal diodes; if a continuous rating appears under that bound this is rerated. The overdrive exists only while the leakage drives U45 into its rail (I7, I9): at typical rails and level below about 42 dB of isolation, at the worst rails and level further up."
+    answered_by: "brd-05 (IFA-04)"
+    options: "Supply U45 from the converter's 3V0 (its common-mode range at 3.0 V is then the open question of I11); series resistance or a clamp at each input; accept the small unrated current with the isolation of I9 that keeps U45 out of its rail. The choice is the user's"
     status: open
+    fails_at: typical
+    reversible_after_order: false
+    fix_cost: medium
+    next_step: "A bench reading of the pin voltage at the converter with the strongest return, and the sheet's continuous clamp-current rating from Analog Devices (P24)."
+    sources:
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_pin_overdrive"}
+      - {model: "analysis/if_adc/models/headroom.py", row: "ifa04_pin_low"}
+      - {netlist: "U45"}
+      - {netlist: "R98"}
+      - {netlist: "R100"}
+      - {netlist: "C166"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 2}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 5}
   - id: I13
     board: 2-RX
     severity: C
@@ -1405,11 +1533,22 @@ findings:
   - id: I14
     board: 2-RX
     severity: C
-    what: "The firmware's FIR keeps the top 16 of its 32 accumulator bits: its output step is 2 converter LSBs, and its rounding noise raises the as-built output floor by 4.2 dB typical and 2.7 dB at the worst case; the word has 30 dB of unused headroom"
-    evidence: "ana-04 audit (survey.py fir_words, sim/survey.json). fir_compiler_0.xci (firmware cb7f097, runs/fnd-01/fw): Coefficient_Width 16 with 11 fractional bits, Data_Width 16, C_ACCUM_PATH_WIDTHS 32, Output_Width 16, convergent rounding; adc.vhd line 99 sign-extends the 12-bit word. The output LSB is 2^16 / 2^11 = 32 input codes; a full-scale sine through the passband gain of 16 is 1024 output codes, 30.1 dB under 32767; the accumulator cannot overflow (24.6 dB headroom). The rounding noise, 32 / 16 / sqrt(12) = 0.58 LSB referred to the input, against the folded floor at the FIR output (0.45 LSB typical, 0.63 LSB worst, mixer, IF stage and converter, noise.json): +4.2 dB typical, +2.7 dB worst. The floors and ranges of noise.py and range_model.py do not include it yet (stage 2 of the audit leaves it stated, not folded in)"
-    answered_by: "brd-05 (IFA-03); earlier: firmware (docs/firmware-requirements.md: the FIR's output width or scaling); ana-04 (the rounding folded into the as-built floor and range)"
-    options: "Output width 20 bits (or a gain-1 design with the output taken lower), so the output step falls under the converter's noise; fold the rounding into the as-built floor if left as built"
+    what: "The firmware's FIR keeps the top 16 of its 32 accumulator bits: its output step is 2 converter LSBs at the passband gain of 16, and its rounding noise (0.58 LSB rms at the converter input) is the largest single source of noise at 100 kHz as built (65 % typical); the word has 30 dB of unused headroom"
+    evidence: "brd-05 steps 3 and 4 (IFA-03, IFA-02; analysis/if_adc/models/decimator.py words(), models/noise.py; rows ifa03_output_step, ifa03_rounding_noise, ifa03_output_headroom, ifa02_rx1_nf_100k_as_built). fir_compiler_0.xci at firmware cb7f097 (spec/firmware/decimator.yaml): Coefficient_Width 16 with 11 fractional bits, Data_Width 16, accumulator 32 bits, Output_Width 16, convergent rounding to even; adc.vhd line 99 sign-extends the 12-bit word. The .xci gives the widths and the rounding, not which accumulator bits are kept; the FIR Compiler product guide is not on file, so the top 16 of 32 is an assumption (A-OUTPUT-BITS). On it the output step is 2^16 / 2^11 = 32 accumulator units, 2 converter LSBs at the passband gain of 16 (the response peaks at 24.1 dB); convergent rounding adds 0.58 LSB rms at the converter input (32 / 16 / sqrt 12), against the converter's own 0.35 LSB rms typical. A full-scale sine reaches 1026 of 32768 output codes: 30.1 dB of the word unused; the accumulator has 24.6 dB of headroom against the sum of the coefficient magnitudes, so it cannot overflow. In the board noise of IFA-02 the rounding is 65 % of the noise at 100 kHz typical (58 % worst case): removing it would lower the as-built floor there by 4.6 dB typical and 3.8 dB worst. The floors and ranges of IFA-02 and IFA-07 include it."
+    answered_by: "brd-05 (IFA-03)"
+    options: "An output width of 20 bits, or a gain-1 design with the output taken lower, so the output step falls under the converter's noise; the FIR Compiler guide settles which bits the core keeps. The firmware change is the user's"
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    next_step: "Read which accumulator bits the FIR Compiler core outputs (its product guide) or capture a record at bring-up with no signal and read the output noise in codes."
+    sources:
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_output_step"}
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_rounding_noise"}
+      - {model: "analysis/if_adc/models/decimator.py", row: "ifa03_output_headroom"}
+      - {model: "analysis/if_adc/models/noise.py", row: "ifa02_rx1_nf_100k_as_built"}
+      - {firmware: "decimator.yaml", line: "97-113"}
+      - {firmware: "digital_io/adc.vhd", line: 99}
   # P33 to P35: ana-05 step 9 (the tune line, the ADC and IF-amplifier supplies, what the supply-noise analysis cannot show)
   - id: P33
     board: 2-RX

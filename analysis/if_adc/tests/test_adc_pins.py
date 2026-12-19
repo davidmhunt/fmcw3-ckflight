@@ -27,7 +27,7 @@ def test_hand_arithmetic_of_the_converter_pins():
     hi = 10.1 / (4.7 * 0.99 + 10.1)                      # 1 % resistors, the high side
     assert _row("ifa06_mode")["worst"] == pytest.approx(hi, abs=1e-6)
     # the strap: SENSE at VDD is +-1 V (p12)
-    assert _row("ifa06_sense")["typ"] == 1.0 and _row("ifa06_sense")["status"] == "Meets"
+    assert _row("ifa06_sense")["typ"] == 1.0 and _row("ifa06_sense")["out_of_range"] == "" and _row("ifa06_sense")["finding"] == ""   # a strap check has no limit: it passes when no finding is raised
     # OVDD 3.366 V against 3.6 V (p5): 234 mV; VDD 2.94 to 3.06 V inside 2.7 to 3.4 V
     assert _row("ifa06_ovdd")["margin"] == pytest.approx(3.6 - 3.366, abs=1e-6)
     assert _row("ifa06_vdd")["status"] == "Meets"
@@ -42,7 +42,7 @@ def test_hand_arithmetic_of_the_converter_pins():
     nets = json.loads((ROOT / "analysis/if_adc/sim/survey.json").read_text())
     assert "I11" == nets["rows"]["ifa06_vcm_cross"]["finding"]
     for rid in ("ifa06_refs", "ifa06_clk_mux", "ifa06_nc_gnd"):
-        assert _row(rid)["status"] == "Meets"
+        assert _row(rid)["out_of_range"] == "" and _row(rid)["finding"] == ""
 
 
 def test_model_reads_the_netlist():
