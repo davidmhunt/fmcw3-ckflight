@@ -67,7 +67,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R5
-    out_of_range: "VCO maximum output not published: the high case uses the typical value (R17)"
+    out_of_range: "VCO maximum output not published: the high case uses the typical value (R17); no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)"
   - id: splitter
     answers: [RFC-01]
     what: "Star splitter R9, R11, R12 (3 x 16.9 ohm, 1 %): transmission to the TX leg, all legs matched"
@@ -98,6 +98,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R10
+    out_of_range: "pin impedance unpublished (R10); no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)"
   - id: pll_rfin_max
     answers: [RFC-01]
     what: "Incident level at U1 RFINA (the PLL arm), highest case: 0 dBm maximum"
@@ -113,6 +114,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R5
+    out_of_range: "pin impedance unpublished (R10); no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)"
   - id: tx_power_pa_out
     answers: [RFC-03]
     what: "Power at the PA U14 output plane (before the coupler Z1): typical and lowest case"
@@ -146,7 +148,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R16
-    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate; no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)"
   - id: pa_drive
     answers: [RFC-02]
     what: "Drive at the PA U14 RF input against the +5 dBm absolute maximum"
@@ -162,6 +164,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R1
+    out_of_range: "the highest case uses the VCO's typical level: the HMC431LP4 publishes no maximum output (R17); no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)"
   - id: pa_pin9
     answers: [RFC-02]
     what: "PA U14 pin 9 (VCC3, third stage): the net it sits on, from the netlist"
@@ -252,7 +255,7 @@ rows:
     finding: R11
   - id: if_pullup_v
     answers: [RFC-06]
-    what: "IF open-collector pins' DC level through R51 to R54 (49.9 ohm to 5VF) at 45 mA a leg (A-IF), against the 4.75 V supply the sheet asks"
+    what: "IF open-collector pins' DC level through R51 to R54 (49.9 ohm to 5VF) at an upper-bound 45 mA a leg (A-IF), against the 4.75 V DC bias minimum of Table 1 (p3)"
     kind: interface
     parts: [R51, R52, R53, R54]
     nets: ["/mixer/IF1+", "/mixer/IF1-", "/mixer/IF2+", "/mixer/IF2-"]
@@ -262,14 +265,14 @@ rows:
       typ: {data: sim/survey.json#rows.if_pullup_v.typ}
       worst: {data: sim/survey.json#rows.if_pullup_v.worst}
       corner: {data: sim/survey.json#rows.if_pullup_v.corner}
-    limit: {data: sim/survey.json#rows.if_pullup_v.limit, type: min, kind: "adi-adl5802-datasheet p3 Table 1 Supply Voltage 4.75 V min (the open-collector outputs must sit at the supply, p26 chokes) [table]"}
+    limit: {data: sim/survey.json#rows.if_pullup_v.limit, type: min, kind: "adi-adl5802-datasheet p3 Table 1 OUTPUT INTERFACE, DC Bias Voltage (externally generated) 4.75 min / VS typ / 5.25 max V (the open-collector outputs are biased from outside, p26 Figure 72) [table]"}
     unit: "V"
     digits: 3
     finding: R8
-    out_of_range: "the leg current is an assumption (A-IF); the sheet gives no supply current for resistor pull-ups"
+    out_of_range: "the leg current is an upper bound (A-IF: the choke rating); the sheet publishes no per-leg output bias current"
   - id: pullup_power_vented
     answers: [RFC-06]
-    what: "Power in R51 to R54 at 45 mA a leg against the 0402 rating derated to the local temperature, typical vented case"
+    what: "Power in R51 to R54 at an upper-bound 45 mA a leg against the 0402 rating derated to the local temperature, typical vented case"
     kind: part
     also: {parts: [R51, R52, R53, R54]}
     method: calculated
@@ -282,10 +285,10 @@ rows:
     unit: "mW"
     digits: 1
     finding: T6
-    out_of_range: "current is assumption A-IF"
+    out_of_range: "current is the upper bound A-IF (choke rating, p26), not a published bias current; the row is an upper bound"
   - id: pullup_power_hot
     answers: [RFC-06]
-    what: "Power in R51 to R54 at 45 mA a leg against the 0402 rating derated to the local temperature, hot corner"
+    what: "Power in R51 to R54 at an upper-bound 45 mA a leg against the 0402 rating derated to the local temperature, hot corner"
     kind: part
     also: {parts: [R51, R52, R53, R54]}
     method: calculated
@@ -298,7 +301,7 @@ rows:
     unit: "mW"
     digits: 1
     finding: T6
-    out_of_range: "current is assumption A-IF"
+    out_of_range: "current is the upper bound A-IF (choke rating, p26), not a published bias current; the row is an upper bound"
   - id: r302_power_vented
     answers: [RFC-06]
     what: "Power in R302 (27 ohm) at the assumed first-stage current against its rating at the local temperature, typical vented case"
@@ -345,7 +348,7 @@ rows:
     unit: "dB"
     digits: 2
     finding: R24
-    out_of_range: "LNA, TRF37A73 beyond its figures, ADL5802 and the DC blocks are behavioural (no vendor file); the 0.5 pF shunt is scored against a 50 ohm LNA input (R24)"
+    out_of_range: "no vendor S-parameter file for the SKY65404-31 U11/U16 (their Table 4 figures include the 0.5 pF input shunt C48/C57, p2 and p5 Figure 10), the TRF37A73 beyond its S2P, the ADL5802 U29 (its 5500 MHz gain includes the baluns U27/U28 and PCB loss, p4 footnote 16) or the DC blocks: behavioural from the sheets (R24)"
   - id: rx1_nf
     answers: [RFC-05]
     what: "RX1 noise figure from the SMA to the mixer output, typical vented case and highest case"
@@ -360,9 +363,10 @@ rows:
     unit: "dB"
     digits: 2
     finding: R12
+    out_of_range: "no vendor S-parameter file for U11/U16, U9/U13 (beyond their S2P), U29 or the DC blocks (R24); mixer NF typical (Table 1) and Figure 57 disagree by 4.7 dB at VSET 4.8 V (R12)"
   - id: rx1_match
     answers: [RFC-05]
-    what: "RX1 return loss at the SMA with the 0.5 pF shunt and the LNA at an unknown phase"
+    what: "RX1 return loss at the SMA: layout line and the LNA with its 0.5 pF shunt (specified match, Table 4)"
     kind: part
     also: {parts: [P1, C48, U11, U9, U27]}
     method: calculated
@@ -375,6 +379,7 @@ rows:
     unit: "dB"
     digits: 2
     finding: R24
+    out_of_range: "no vendor S-parameter file for U11/U16 (R24): the match is the sheet's own Table 4 S11 through the board's line"
   - id: rx2_gain
     answers: [RFC-05]
     what: "RX2 gain from the SMA to the mixer output (power conversion), typical vented case 5.8 GHz and lowest case"
@@ -389,7 +394,7 @@ rows:
     unit: "dB"
     digits: 2
     finding: R24
-    out_of_range: "LNA, TRF37A73 beyond its figures, ADL5802 and the DC blocks are behavioural (no vendor file); the 0.5 pF shunt is scored against a 50 ohm LNA input (R24)"
+    out_of_range: "no vendor S-parameter file for the SKY65404-31 U11/U16 (their Table 4 figures include the 0.5 pF input shunt C48/C57, p2 and p5 Figure 10), the TRF37A73 beyond its S2P, the ADL5802 U29 (its 5500 MHz gain includes the baluns U27/U28 and PCB loss, p4 footnote 16) or the DC blocks: behavioural from the sheets (R24)"
   - id: rx2_nf
     answers: [RFC-05]
     what: "RX2 noise figure from the SMA to the mixer output, typical vented case and highest case"
@@ -404,9 +409,10 @@ rows:
     unit: "dB"
     digits: 2
     finding: R12
+    out_of_range: "no vendor S-parameter file for U11/U16, U9/U13 (beyond their S2P), U29 or the DC blocks (R24); mixer NF typical (Table 1) and Figure 57 disagree by 4.7 dB at VSET 4.8 V (R12)"
   - id: rx2_match
     answers: [RFC-05]
-    what: "RX2 return loss at the SMA with the 0.5 pF shunt and the LNA at an unknown phase"
+    what: "RX2 return loss at the SMA: layout line and the LNA with its 0.5 pF shunt (specified match, Table 4)"
     kind: part
     also: {parts: [P2, C57, U16, U13, U28]}
     method: calculated
@@ -419,6 +425,7 @@ rows:
     unit: "dB"
     digits: 2
     finding: R24
+    out_of_range: "no vendor S-parameter file for U11/U16 (R24): the match is the sheet's own Table 4 S11 through the board's line"
   - id: mixer_gain_nf
     answers: [RFC-05]
     what: "Mixer U29 SSB noise figure at VSET 4.8 V and over the 2 to 5 V VSET span (p18 and p19, curves read from the rendered pages)"
@@ -433,7 +440,7 @@ rows:
     unit: "dB"
     digits: 2
     finding: R12
-    out_of_range: "VSET voltage on the board unknown (R11)"
+    out_of_range: "VSET voltage on the board unknown (R11); no vendor S-parameter file for U29 (behavioural, R24); Table 1 and Figure 57 disagree on the NF at VSET 4.8 V"
   - id: gain_block_supply
     answers: [RFC-05]
     what: "TRF37A73 U9 and U13 supply at the pin against the 3.0 V minimum"
@@ -474,10 +481,11 @@ rows:
       typ: {data: sim/survey.json#rows.rx_isolation.typ}
       worst: {data: sim/survey.json#rows.rx_isolation.worst}
       corner: {data: sim/survey.json#rows.rx_isolation.corner}
+    limit: {data: sim/survey.json#rows.rx_isolation.limit, type: min, role: reference, kind: "no requirement sets an RX-to-RX isolation (spec/targets.yaml has none; REQ-12 fixes only the pitch): the reference is the ADL5802's own typical 33 dBc, adi-adl5802-datasheet p4 5500 MHz column (the sheet gives 45, 42, 39, 33 dBc at 900, 2500, 3500, 5500 MHz)"}
     unit: "dB"
     digits: 2
     finding: R24
-    out_of_range: "typical only; no requirement sets an RX-to-RX isolation"
+    out_of_range: "typical only; no requirement sets an RX-to-RX isolation; no vendor S-parameter file for U29 (R24)"
   - id: lo_level_low
     answers: [RFC-04]
     what: "LO level at U29's LO pins, lowest case over the TX-load corner (VSWR 2 at any phase), coupler from the EM run"
@@ -495,6 +503,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R18
+    out_of_range: "no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24); PA low case from sheet minima"
   - id: lo_level_high
     answers: [RFC-04]
     what: "LO level at U29's LO pins, highest case over the TX-load corner, coupler from the EM run"
@@ -510,7 +519,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R18
-    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate; no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)"
   - id: leak_lna_in
     answers: [RFC-07]
     what: "TX leakage at the LNA input (U11, U16)"
@@ -538,7 +547,7 @@ rows:
       typ: {data: sim/survey.json#rows.leak_gb_out.typ}
       worst: {data: sim/survey.json#rows.leak_gb_out.worst}
       corner: {data: sim/survey.json#rows.leak_gb_out.corner}
-    limit: {data: sim/survey.json#rows.leak_gb_out.limit, type: max, kind: "ti-trf37a73-datasheet p6 Figure 4 OP1dB vs frequency, 85 C curve at 5.8 GHz, +-0.3 dB [curve]"}
+    limit: {data: sim/survey.json#rows.leak_gb_out.limit, type: max, kind: "ti-trf37a73-datasheet p6 Figure 4 OP1dB vs frequency, 85 C curve, band minimum over 5.6 to 5.9 GHz: 9.0 dBm at 5.8 GHz falling to 8.5 dBm at 5.9 GHz (page rendered at 200 dpi), +-0.3 dB [curve]"}
     unit: "dBm"
     digits: 2
     finding: R4
@@ -637,7 +646,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "mixer IIP3 is typical only (no minimum) and the board's VSET is unknown (R11): the worst case reads the VSET 2 V point of p18 Figure 57, 15 dBm, a curve reading"
+    out_of_range: "no vendor S-parameter file for U11, U9, U29 (R24); mixer IIP3 is typical only (no minimum) and the board's VSET is unknown (R11): the worst case reads the VSET 2 V point of p18 Figure 57, 15 dBm, a curve reading"
   - id: im3_leak
     answers: [RFC-09]
     what: "Third-order product of the leakage and a strong target (A-TARGET: 100 m2 at 50 m) referred to the SMA, against the receiver noise floor over the 2 MHz IF band"
@@ -732,7 +741,7 @@ rows:
     finding: R14
   - id: stab_u14
     answers: [RFC-10]
-    what: "PA U14 stability from its S-parameter file: Rollett K and mu over the REQ-01 band (worst is the file's minimum mu over 10 MHz to 8.5 GHz)"
+    what: "PA U14 stability from its S-parameter file: Rollett K and mu at every file point of the REQ-01 band (5.6 to 5.9 GHz, 31 points), the worst of K and mu"
     kind: part
     also: {parts: [U14]}
     method: calculated
@@ -741,11 +750,11 @@ rows:
       typ: {data: sim/survey.json#rows.stab_u14.typ}
       worst: {data: sim/survey.json#rows.stab_u14.worst}
       corner: {data: sim/survey.json#rows.stab_u14.corner}
-    limit: {data: sim/survey.json#rows.stab_u14.limit, type: min, kind: "unconditional stability, K > 1 and mu > 1 (Rollett)"}
+    limit: {data: sim/survey.json#rows.stab_u14.limit, type: min, kind: "qorvo-qpa9501-datasheet p2 Electrical Specifications, Stability: Pout +28 dBm, VSWR 6:1, all phases, all non-harmonically related outputs < -50 dBc/100 kHz; K > 1 and mu > 1 (Rollett, unconditional stability) is the stricter file test of that guarantee"}
     unit: "factor"
     digits: 3
     finding: R24
-    out_of_range: "the file is a 25 C measurement and stops at 8.5 GHz; out of band the file shows mu below 1 (the sheet p2 gives <-50 dBc non-harmonic outputs at 6:1 VSWR, 28 dBm)"
+    out_of_range: "the file is a 25 C measurement and stops at 8.5 GHz; 6 of 850 points are below 1, all at 30 to 120 MHz (|S22| up to 1.005, above 0 dB, at the file's DC-blocked low-frequency calibration edge: a file artefact, none in band); the sheet p2 guarantees stability at VSWR 6:1 all phases"
   - id: stab_u11
     answers: [RFC-10]
     what: "U11 (SKY65404-31) stability factor: no S-parameter file on disk (R24)"
@@ -792,7 +801,7 @@ rows:
     finding: R24
   - id: harm2_sma
     answers: [RFC-12]
-    what: "Second harmonic (11.6 GHz) of the VCO at the PA-output plane: VCO -15 dBc, star, pad 2.98 dB, DC block, PA gain taken at the file's last point 8.5 GHz as a ceiling (the PA's own harmonic is unpublished)"
+    what: "Second harmonic (11.6 GHz) of the VCO at the PA-output plane, a ceiling: VCO -15 dBc typical (no maximum published), star 1 % low, pad at its 2.5 dB minimum, no DC block loss, PA gain taken at the file's last point 8.5 GHz (the PA's own harmonic is unpublished)"
     kind: part
     also: {parts: [U10, U12, U14]}
     method: calculated
@@ -801,10 +810,11 @@ rows:
       typ: {data: sim/survey.json#rows.harm2_sma.typ}
       worst: {data: sim/survey.json#rows.harm2_sma.worst}
       corner: {data: sim/survey.json#rows.harm2_sma.corner}
+    limit: {data: sim/survey.json#rows.harm2_sma.limit, type: max, role: reference, kind: "FCC 47 CFR 15.249(a) (spec/regulatory.md): harmonics 500 uV/m at 3 m = (E d)^2/30 = -41.2 dBm EIRP, read at 0 dBi; reference only, the binding emission check is brd-10"}
     unit: "dBm"
     digits: 2
     finding: R9
-    out_of_range: "the QPA9501's own harmonic is not published (R17); the PA's gain at 11.6 GHz is not on file; Z1 and U15 above the band are not on file"
+    out_of_range: "the VCO's harmonic level and output level are typical only (no maximum is published, so 'ceiling' holds only under that assumption); no vendor S-parameter file for U10, U12 or U15; the QPA9501's own harmonic is not published (R17); the PA's gain at 11.6 GHz is not on file; Z1 and U15 above the band are not on file"
   - id: harm3_sma
     answers: [RFC-12]
     what: "Third harmonic (17.4 GHz) at the SMA: VCO -30 dBc typical; the chain at 17.4 GHz is not on file"
@@ -812,7 +822,7 @@ rows:
     also: {parts: [U10]}
     method: not evaluated
     evaluation: survey.py
-    reason: "17.4 GHz is beyond the pad's 5 to 15 GHz range and the PA file's 8.5 GHz end: no loss or gain is on file; the VCO's own 3rd at its output is -28.0 dBm"
+    reason: "the PA's gain at 17.4 GHz is not on file (its S-parameter file ends at 8.5 GHz); the pad is covered (YAT-3A+ p2 tabulates 15 to 18 GHz: 2.5 to 3.8 dB); the VCO's own 3rd at its output is -28.0 dBm"
     unit: "dBm"
     digits: 2
     finding: R9

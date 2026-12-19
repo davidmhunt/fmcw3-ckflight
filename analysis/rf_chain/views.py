@@ -36,6 +36,8 @@ def _env_cpl(k):
 
 def _lo_more(k, lim):
     m = lim - k["mesh_envelope"]["worst"]["lo_high_dbm"]
+    if m < 0:
+        return f". Highest case {-m:.2f} dB ABOVE the +{lim:.0f} dBm maximum ({PSAT}, R17): outside the sheet's LO range"
     return (f". Highest case {m:.1f} dB below the +{lim:.0f} dBm maximum: {PSAT} (R17); {m:.1f} dB more PA output (Psat above P1dB, how far is unpublished) would reach it"
             + (", a 1 to 2 dB change" if m <= 2.0 else ""))
 
@@ -44,8 +46,17 @@ def _lo_note(k):
     r = k["mesh_envelope"]["range"]
     ok = k['em']['settled'] and all(x['settled'] for x in k['em']['settled'].values())
     return (f"Z1 from the {k['em']['mesh']} EM mesh" + ("" if ok else f", not shown settled (coupling envelope {_env_cpl(k)})") +
-            f"; balun U26 loss {k['lo']['balun']['typ']:.2f} dB from the Johanson .s3p at 5.8 GHz with the layout legs (as receive.py), {k['lo']['balun']['worst']:.2f} dB in the lowest case (sheet maximum {k['lo']['balun']['sheet_max']:.1f} dB, johanson-5400bl15b050-datasheet p1)"
+            "; LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, "
+            "johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; "
+            f"pad U3 6 dB, +{k['lo']['pad_tol_db']:.1f} dB in the lowest case and -{k['lo']['pad_tol_db']:.1f} dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port"
             f"; typical LO {r['lo_typ_dbm'][0]:.2f} to {r['lo_typ_dbm'][1]:.2f} dBm over the meshes; lowest case {r['lo_low_dbm'][0]:.2f} to {r['lo_low_dbm'][1]:.2f}, highest case {r['lo_high_dbm'][0]:.2f} to {r['lo_high_dbm'][1]:.2f} dBm; the worst case reads the envelope")
+
+NOFILE = ("no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)")
+
+# RFC-12 reference: FCC 47 CFR 15.249(a) harmonics 500 uV/m at 3 m (spec/regulatory.md) as an EIRP, (E d)^2 / 30; the binding check is brd-10 (the conducted level at an antenna of unknown gain)
+HARM_LIMIT_DBM = 10 * math.log10(((500e-6 * 3.0) ** 2 / 30.0) / 1e-3)
+HARM_KIND = "FCC 47 CFR 15.249(a) (spec/regulatory.md): harmonics 500 uV/m at 3 m = (E d)^2/30 = -41.2 dBm EIRP, read at 0 dBi; reference only, the binding emission check is brd-10"
+
 
 def _r(x, n: int = 9):
     return None if x is None else float(f"{float(x):.{n}g}")
@@ -106,7 +117,7 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     v = q["vco_split"]
     add("vco_level", "RFC-01", "VCO U10 level delivered into the star splitter (sheet 50 ohm level, return loss 6 dB at an unknown phase)", "dBm",
         v["nominal_vented_5p8"], v["corner_min"]["value"], "lowest case: " + _corner(v["corner_min"]) + f"; highest {v['corner_max']['value']:.2f} dBm (maximum output unpublished, typical used, R17)",
-        parts=["U10"], nets=["Net-(U10-RFOUT)"], finding="R5", note=beyond_pa, ood="VCO maximum output not published: the high case uses the typical value (R17)")
+        parts=["U10"], nets=["Net-(U10-RFOUT)"], finding="R5", note=beyond_pa, ood="VCO maximum output not published: the high case uses the typical value (R17); " + NOFILE)
     s_lo, s_hi = C.db(C.star3(16.9 * 1.01)[1, 0]), C.db(C.star3(16.9 * 0.99)[1, 0])
     add("splitter", "RFC-01", "Star splitter R9, R11, R12 (3 x 16.9 ohm, 1 %): transmission to the TX leg, all legs matched", "dB",
         C.db(C.star3(16.9)[1, 0]), min(s_lo, s_hi), "all three resistors at +1 %", parts=["R9", "R11", "R12"], finding="R5",
@@ -114,10 +125,10 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     p = q["pll_pin"]
     add("pll_rfin_min", "RFC-01", "Incident level at U1 RFINA (the PLL arm), lowest case: -10 dBm minimum", "dBm", p["nominal_vented_5p8"], p["corner_min"]["value"],
         _corner(p["corner_min"]), parts=["U1", "C11"], nets=["Net-(C11-Pad1)", "Net-(U1-RFINA)", "Net-(U1-RFINB)"], limit=K.PLL_IN["min"].value, ltype="min",
-        kind=K.PLL_IN["min"].src, finding="R10", note="The pin impedance is unpublished (R10): the reflection is searched at magnitude 1, so this is a bound.")
+        kind=K.PLL_IN["min"].src, finding="R10", note="The pin impedance is unpublished (R10): the reflection is searched at magnitude 1, so this is a bound.", ood="pin impedance unpublished (R10); " + NOFILE)
     add("pll_rfin_max", "RFC-01", "Incident level at U1 RFINA (the PLL arm), highest case: 0 dBm maximum", "dBm", p["nominal_vented_5p8"], p["corner_max"]["value"],
         _corner(p["corner_max"]), also={"parts": ["U1"]}, limit=K.PLL_IN["max"].value, ltype="max", kind=K.PLL_IN["max"].src, finding="R5",
-        note="Incident wave at the pin plane; the sheet's range is the power available to the pin from a 50 ohm source. Pin reflection searched at magnitude 1.")
+        note="Incident wave at the pin plane; the sheet's range is the power available to the pin from a 50 ohm source. Pin reflection searched at magnitude 1.", ood="pin impedance unpublished (R10); " + NOFILE)
     # ---------------------------------------------------------------- RFC-03
     s = q["sma"]
     pa = q["pa_out"]
@@ -136,11 +147,12 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
             _corner(s["corner_min"]) + f"; worst over the {len(env['meshes'])} cached Z1 meshes",
             parts=["U15", "Z1", "R17"], nets=["Net-(U15-Pad1)"], limit=K.REQ04_MIN_DBM, ltype="min", kind="REQ-04 spec/targets.yaml tx_power_dbm 24.4 dBm", finding="R16",
             note=f"Z1 from the {k['em']['mesh']} EM mesh" + ("" if ok else f", not shown settled (no metric meets the 0.3 dB rule; coupling envelope {_env_cpl(k)}); typical {r_['sma_typ_dbm'][0]:.2f} to {r_['sma_typ_dbm'][1]:.2f} dBm over the meshes, lowest case {r_['sma_low_dbm'][0]:.2f} to {r_['sma_low_dbm'][1]:.2f} dBm, highest case {r_['sma_high_dbm'][0]:.2f} to {r_['sma_high_dbm'][1]:.2f} dBm; the lowest and highest cases are the envelope") + f". High case: {PSAT} (R17)",
-            ood=PSAT)
+            ood=PSAT + "; " + NOFILE)
     # ---------------------------------------------------------------- RFC-02
     d = b["drive"]
     add("pa_drive", "RFC-02", "Drive at the PA U14 RF input against the +5 dBm absolute maximum", "dBm", d["typ"], d["corner_max"], f"highest case: {d['corner_max_at']['f_ghz']:.1f} GHz, cold corner, extreme reflections, maximum stage gains",
-        parts=["U14"], limit=d["limit_dbm"], ltype="max", kind=B.RFIN_MAX.src, finding="R1")
+        parts=["U14"], limit=d["limit_dbm"], ltype="max", kind=B.RFIN_MAX.src, finding="R1",
+        ood="the highest case uses the VCO's typical level: the HMC431LP4 publishes no maximum output (R17); " + NOFILE)
     pin9 = b["pin9"]
     add("pa_pin9", "RFC-02", "PA U14 pin 9 (VCC3, third stage): the net it sits on, from the netlist", "state", 0.0 if not pin9["fed_by_supply"] else 1.0, None,
         f"net {pin9['net']} holds only {', '.join(pin9['members'])}; pins 18 and 19 are on {pin9['pin18_19_net'][0]}", parts=["C306", "C307", "R305"], finding="R1",
@@ -168,18 +180,18 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     add("mixer_vset", "RFC-06", "Mixer U29 VSET voltage from R49 2 kohm to 5VF with R50 not fitted", "V", None, None, "", parts=["R49", "R50"], finding="R11", method="not evaluated",
         reason="The ADL5802 sheet gives no VSET pin impedance or open-pin voltage (it plots 2 to 5 V and says a resistor to the supply raises it): the divider cannot be solved, no value is invented")
     ip = b["if_pullup"]
-    add("if_pullup_v", "RFC-06", "IF open-collector pins' DC level through R51 to R54 (49.9 ohm to 5VF) at 45 mA a leg (A-IF), against the 4.75 V supply the sheet asks", "V", ip["v_pin_typ"], ip["v_pin_min"],
+    add("if_pullup_v", "RFC-06", "IF open-collector pins' DC level through R51 to R54 (49.9 ohm to 5VF) at an upper-bound 45 mA a leg (A-IF), against the 4.75 V DC bias minimum of Table 1 (p3)", "V", ip["v_pin_typ"], ip["v_pin_min"],
         f"5VF at its minimum ({ip['vs_min_v']:.2f} V), 45 mA a leg", parts=["R51", "R52", "R53", "R54"], nets=["/mixer/IF1+", "/mixer/IF1-", "/mixer/IF2+", "/mixer/IF2-"], limit=ip["limit_v"], ltype="min",
-        kind=B.IF_VS.src, finding="R8", digits=3, note="A-IF: 45 mA a leg is the sheet's minimum choke current; resistors instead of chokes drop 2.2 V at that current.",
-        ood="the leg current is an assumption (A-IF); the sheet gives no supply current for resistor pull-ups")
+        kind=B.IF_VS.src, finding="R8", digits=3, note="A-IF: 45 mA a leg is the sheet's choke current RATING (p26, 'must be at least 45 mA'), a ceiling on the leg current, not a published bias current; the sheet gives only the total quiescent current (220 typ, 300 mA max, p3; about 0.25 A at VSET 4.8 V, p18 Figure 55). So the drop is an upper bound; resistors instead of chokes drop 2.2 V at that current.",
+        ood="the leg current is an upper bound (A-IF: the choke rating); the sheet publishes no per-leg output bias current")
     pw = b["power"]
     r51 = pw["R51"]
     for case, label in (("vented", "typical vented case"), ("hot", "hot corner")):
         rated = min(pw[r]["rated_mw"][case] for r in ("R51", "R52", "R53", "R54"))
-        add(f"pullup_power_{case}", "RFC-06", f"Power in R51 to R54 at 45 mA a leg against the 0402 rating derated to the local temperature, {label}", "mW", r51["p_mw"], r51["p_mw"],
+        add(f"pullup_power_{case}", "RFC-06", f"Power in R51 to R54 at an upper-bound 45 mA a leg against the 0402 rating derated to the local temperature, {label}", "mW", r51["p_mw"], r51["p_mw"],
             f"local {max(pw[r]['t_c'][case] for r in ('R51','R52','R53','R54')):.0f} C (hottest of the four); still-air headline rating {min(pw[r]['rated_mw']['still'] for r in ('R51','R52','R53','R54')):.1f} mW",
             also={"parts": ["R51", "R52", "R53", "R54"]}, limit=rated, ltype="max", kind=f"{B.RES} p5: 1/16 W to 70 C, derated to 0 at 155 C (figure 1 read as a straight line); the rating at the part's local temperature",
-            finding="T6", digits=1, ood="current is assumption A-IF")
+            finding="T6", digits=1, ood="current is the upper bound A-IF (choke rating, p26), not a published bias current; the row is an upper bound")
     for case, label in (("vented", "typical vented case"), ("hot", "hot corner")):
         r3 = pw["R302"]
         add(f"r302_power_{case}", "RFC-06", f"Power in R302 (27 ohm) at the assumed first-stage current against its rating at the local temperature, {label}", "mW", r3["p_mw"], pw["R302_high"]["p_mw"],
@@ -194,15 +206,17 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         low_nf = ch["worst_f"]
         pre = name.lower()
         add(f"{pre}_gain", "RFC-05", f"{name} gain from the SMA to the mixer output (power conversion), typical vented case 5.8 GHz and lowest case", "dB", tv["gain_db"], low["gain_db"], lc,
-            parts=parts, nets=[], finding="R24", ood="LNA, TRF37A73 beyond its figures, ADL5802 and the DC blocks are behavioural (no vendor file); the 0.5 pF shunt is scored against a 50 ohm LNA input (R24)")
+            parts=parts, nets=[], finding="R24", ood="no vendor S-parameter file for the SKY65404-31 U11/U16 (their Table 4 figures include the 0.5 pF input shunt C48/C57, p2 and p5 Figure 10), the TRF37A73 beyond its S2P, the ADL5802 U29 (its 5500 MHz gain includes the baluns U27/U28 and PCB loss, p4 footnote 16) or the DC blocks: behavioural from the sheets (R24)")
         add(f"{pre}_nf", "RFC-05", f"{name} noise figure from the SMA to the mixer output, typical vented case and highest case", "dB", tv["nf_db"], low_nf["nf_db"],
-            lc.replace(f"{low['f_ghz']:.1f}", f"{low_nf['f_ghz']:.1f}"), also={"parts": parts}, finding="R12", note="Mixer at VSET 4.8 V (R11 open): over the VSET span the mixer's NF is 11.6 to 19.2 dB (p18, p19, read from the rendered curves).")
-        add(f"{pre}_match", "RFC-05", f"{name} return loss at the SMA with the 0.5 pF shunt and the LNA at an unknown phase", "dB", ch["match"]["typ_rl_db"], ch["match"]["worst_rl_db"],
-            "LNA return loss 6 dB (sheet maximum) at the worst phase, worst band point", also={"parts": parts}, limit=6.0, ltype="min", role="reference",
-            kind="the LNA's own worst-case return loss, SKY65404-31 p3 Table 4 (6 dB)", finding="R24", note="Typical: LNA 10 dB, power-averaged over phase. The LNA's S11 is not on file (R24), so the shunt C's effect on the match is a bound.")
+            lc.replace(f"{low['f_ghz']:.1f}", f"{low_nf['f_ghz']:.1f}"), also={"parts": parts}, finding="R12", note=f"Mixer at VSET 4.8 V (R11 open): the typical takes Table 1's 14 dB, the worst the curve (19.2 dB at VSET 5 V). The sheet conflicts with itself: Figure 57 at VSET 4.8 V reads {R.MIX_NF_FIG57_4P8.value:.1f} dB against Table 1's 14 dB at the same condition (stated conflict). Over the VSET span the mixer's NF is 11.6 to 19.2 dB (p18, p19, read from the rendered curves).",
+            ood="no vendor S-parameter file for U11/U16, U9/U13 (beyond their S2P), U29 or the DC blocks (R24); mixer NF typical (Table 1) and Figure 57 disagree by 4.7 dB at VSET 4.8 V (R12)")
+        add(f"{pre}_match", "RFC-05", f"{name} return loss at the SMA: layout line and the LNA with its 0.5 pF shunt (specified match, Table 4)", "dB", ch["match"]["typ_rl_db"], ch["match"]["worst_rl_db"],
+            "LNA return loss 6 dB (sheet maximum, Table 4 S11 -6 dB max, with the 0.5 pF shunt as in Figure 10) behind the layout line, worst band point", also={"parts": parts}, limit=6.0, ltype="min", role="reference",
+            kind="the LNA's own worst-case return loss, SKY65404-31 p3 Table 4 (6 dB)", finding="R24", note="Typical: LNA 10 dB (Table 4 typical S11) through the line. C48/C57 are part of the LNA's specified match (SKY65404-31 p2: 'requires only a shunt capacitor match at the RF input'; p5 Figure 10 C3 = 0.5 pF), so no mismatch stage is added; whether the board's C48 sits where the evaluation board's C3 does is not checked. The LNA's S11 is not on file (R24).",
+        ood="no vendor S-parameter file for U11/U16 (R24): the match is the sheet's own Table 4 S11 through the board's line")
     # ---------------------------------------------------------------- RFC-05 shared parts
     add("mixer_gain_nf", "RFC-05", "Mixer U29 SSB noise figure at VSET 4.8 V and over the 2 to 5 V VSET span (p18 and p19, curves read from the rendered pages)", "dB", R.MIX["nf"][0].value, R.MIX["nf"][2], "VSET span bound (R11): not a case of the board, whose VSET voltage is unknown",
-        parts=["U29"], finding="R12", note=R.MIX["vset_note"], ood="VSET voltage on the board unknown (R11)")
+        parts=["U29"], finding="R12", note=R.MIX["vset_note"] + f". Stated conflict: Table 1 NF 14 dB (p4) against Figure 57 {R.MIX_NF_FIG57_4P8.value:.1f} dB at VSET 4.8 V (p18); typical = table, worst = curve.", ood="VSET voltage on the board unknown (R11); no vendor S-parameter file for U29 (behavioural, R24); Table 1 and Figure 57 disagree on the NF at VSET 4.8 V")
     gb = [x for x in B.IN.rail_at_pin("U9")] + [x for x in B.IN.rail_at_pin("U13")]
     gbmin = min(x["min_v"] for x in gb if x["pin_group"].startswith("VCC"))
     add("gain_block_supply", "RFC-05", "TRF37A73 U9 and U13 supply at the pin against the 3.0 V minimum", "V", sum(x["typ_v"] for x in gb if x["pin_group"].startswith("VCC")) / max(1, len([x for x in gb if x["pin_group"].startswith("VCC")])),
@@ -214,7 +228,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     iso = rx["isolation"]
     add("rx_isolation", "RFC-11", "RX1-RX2 isolation through the shared mixer (RFI1 to RFI2 channel isolation) and the shared LO", "dB", iso["mixer_db"], iso["mixer_db"], "typical only: the sheet gives no minimum",
         also={"parts": ["U29"]}, finding="R24", note=f"LNA reverse isolation {iso['lna_s12_db'][0]:.0f} dB typ ({iso['lna_s12_db'][1]:.0f} dB max) does not couple the two channels. LO-to-RF leakage figures are graphs (not read here).",
-        ood="typical only; no requirement sets an RX-to-RX isolation")
+        limit=iso["mixer_db"], ltype="min", role="reference", kind="no requirement sets an RX-to-RX isolation (spec/targets.yaml has none; REQ-12 fixes only the pitch): the reference is the ADL5802's own typical 33 dBc, adi-adl5802-datasheet p4 5500 MHz column (the sheet gives 45, 42, 39, 33 dBc at 900, 2500, 3500, 5500 MHz)",
+        ood="typical only; no requirement sets an RX-to-RX isolation; no vendor S-parameter file for U29 (R24)")
     # ---------------------------------------------------------------- RFC-04 (LO path)
     lo_parts = ["Z1", "U3", "U26", "R17"]
     lo_nets = ["Net-(U3-Pad2)", "/LO", "Net-(U26-OUTP)", "Net-(U26-OUTN)", "Net-(U29-LOIP)", "Net-(U29-LOIN)", "Net-(R17-Pad2)"]
@@ -223,21 +238,20 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     lo_lines = sum(C.seg(n)["loss_db"] for n in ("/LO", "Net-(U3-Pad2)", "Net-(U26-OUTP)"))
     lo_lim = (K.MIX_LO["min"], K.MIX_LO["max"])
     if lo is None:
-        bal = K.lo_balun_il()
-        ideal = lambda p, il=bal["typ"]: p - 15.0 - K.PAT_ATT["typ"].value - lo_lines - il
+        ideal = lambda p: p - 15.0 - K.PAT_ATT["typ"].value - lo_lines
         add("lo_level_low", "RFC-04", "LO level at U29's LO pins, lowest case: ideal 15 dB Z1 (value field), 6 dB pad U3, /LO line, balun U26; the real coupling, directivity and TX-load corner need the EM run", "dBm",
-            ideal(pa_o["nominal_vented_5p8"]), ideal(pa_o["corner_min"]["value"], bal["worst"]) - K.PAT_ATT["tol"].value, "PA low case, balun at the sheet maximum, pad at +0.3 dB, ideal coupler (no EM result): an arithmetic bound, not a coupler result",
+            ideal(pa_o["nominal_vented_5p8"]), ideal(pa_o["corner_min"]["value"]) - K.PAT_ATT["tol"].value, "PA low case, balun at the sheet maximum, pad at +0.3 dB, ideal coupler (no EM result): an arithmetic bound, not a coupler result",
             parts=lo_parts, nets=lo_nets, limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18", ood="Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)")
         add("lo_level_high", "RFC-04", "LO level at U29's LO pins, highest case: ideal 15 dB Z1, 6 dB pad U3, /LO line, balun U26", "dBm", ideal(pa_o["nominal_vented_5p8"]),
             ideal(pa_o["corner_max"]["value"]) + K.PAT_ATT["tol"].value, "PA high case (held at its typical P1dB: an estimate, Psat unpublished), pad at -0.3 dB, ideal coupler (no EM result)", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
             kind=lo_lim[1].src, finding="R18", ood="Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)")
     else:
         add("lo_level_low", "RFC-04", "LO level at U29's LO pins, lowest case over the TX-load corner (VSWR 2 at any phase), coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
-            k["mesh_envelope"]["worst"]["lo_low_dbm"], f"PA low case, TX load VSWR {lo['low']['vswr']['vswr']:.0f} at the worst phase, worst of the cached Z1 meshes (finest: {lo['low']['vswr']['lo_dbm_min']:.2f} dBm)", parts=lo_parts, nets=lo_nets,
-            limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18", note=_lo_note(k), method="simulated")
+            k["mesh_envelope"]["worst"]["lo_low_dbm"], f"PA low case, pad +0.3 dB, lowest of matched, TX load VSWR {lo['low']['vswr']['vswr']:.0f} at every phase and open, worst of the cached Z1 meshes (finest: {lo['low']['lo_dbm_lo']:.2f} dBm)", parts=lo_parts, nets=lo_nets,
+            limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18", note=_lo_note(k), method="simulated", ood=NOFILE + "; PA low case from sheet minima")
         add("lo_level_high", "RFC-04", "LO level at U29's LO pins, highest case over the TX-load corner, coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
-            k["mesh_envelope"]["worst"]["lo_high_dbm"], f"PA high case, TX load VSWR 2 at the worst phase, worst of the cached Z1 meshes (finest: {lo['high']['vswr']['lo_dbm_max']:.2f} dBm)", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
-            kind=lo_lim[1].src, finding="R18", note=_lo_note(k) + _lo_more(k, lo_lim[1].value), method="simulated", ood=PSAT)
+            k["mesh_envelope"]["worst"]["lo_high_dbm"], f"PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open, worst of the cached Z1 meshes (finest: {lo['high']['lo_dbm_hi']:.2f} dBm; open {lo['high']['open']['lo_dbm']:.2f})", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
+            kind=lo_lim[1].src, finding="R18", note=_lo_note(k) + _lo_more(k, lo_lim[1].value), method="simulated", ood=PSAT + "; " + NOFILE)
     # ---------------------------------------------------------------- RFC-07 and RFC-09
     lv = a["levels"]
     tx = lv["tx"]
@@ -269,7 +283,7 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         f"highest TX power, highest gains, lowest compression points; the first stage to compress is {first}; TX power at the {plane}", parts=["U11", "U16", "U9", "U13", "U29"], limit=iso, ltype="max", role="reference",
         kind="spec/targets.yaml tx_rx_isolation_db 40 dB, status open (the user's antennas); the board reports the isolation it needs", finding="R15", digits=3, ood=(pood + "; " if pood else "") + PSAT)
     add("iip3_cascade", "RFC-09", "Cascade IIP3 referred to the RX SMA (LNA +7/+5 dBm, gain block OIP3 less its gain, mixer 23 dBm typical; the worst case reads the mixer at the VSET span minimum, 15 dBm at 2 V, p18 Figure 57)", "dBm", ch1["iip3_typ_dbm"], min(ch1["iip3_worst_dbm"], ch2["iip3_worst_dbm"]),
-        "LNA IIP3 minimum, gain block at 85 C and -40 C gain, highest gains ahead of the mixer, mixer IIP3 at VSET 2 V (the span minimum, R11)", parts=["U11", "U9", "U29"], finding="R4", ood="mixer IIP3 is typical only (no minimum) and the board's VSET is unknown (R11): the worst case reads the VSET 2 V point of p18 Figure 57, 15 dBm, a curve reading")
+        "LNA IIP3 minimum, gain block at 85 C and -40 C gain, highest gains ahead of the mixer, mixer IIP3 at VSET 2 V (the span minimum, R11)", parts=["U11", "U9", "U29"], finding="R4", ood="no vendor S-parameter file for U11, U9, U29 (R24); mixer IIP3 is typical only (no minimum) and the board's VSET is unknown (R11): the worst case reads the VSET 2 V point of p18 Figure 57, 15 dBm, a curve reading")
     add("im3_leak", "RFC-09", "Third-order product of the leakage and a strong target (A-TARGET: 100 m2 at 50 m) referred to the SMA, against the receiver noise floor over the 2 MHz IF band", "dBm", ch1["im3_typ_dbm"],
         max(ch1["im3_worst_dbm"], ch2["im3_worst_dbm"]), f"2 P(leak) + P(target) - 2 IIP3 (mixer IIP3 at the VSET span minimum); highest TX power; target {ch1['target_dbm']:.1f} dBm at the SMA; {isoc}", also={"parts": ["U11", "U9", "U29"]},
         limit=ch1["floor_typ_dbm"], ltype="max", kind="kTB over REQ-02 IF band 2 MHz plus the channel's typical NF (receive.py); the formula assumes no stage is compressed, which the worst case is (leak_gb_out)", finding="R4",
@@ -291,18 +305,21 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     # ---------------------------------------------------------------- RFC-10
     sb = a["stability"]
     u = sb["U14"]
-    add("stab_u14", "RFC-10", "PA U14 stability from its S-parameter file: Rollett K and mu over the REQ-01 band (worst is the file's minimum mu over 10 MHz to 8.5 GHz)", "factor", min(u["k_band_min"], u["mu_band_min"]), u["mu_min"],
-        f"band points 5.6 to 5.9 GHz: K {u['k_band_min']:.2f}, mu {u['mu_band_min']:.2f}; out of band mu is {u['mu_min']:.2f} at {u['mu_min_f_ghz']:.2f} GHz ({u['unstable_points']} of {u['points']} file points below 1)", parts=["U14"], limit=1.0, ltype="min",
-        kind="unconditional stability, K > 1 and mu > 1 (Rollett)", finding="R24", digits=3, method="calculated", ood="the file is a 25 C measurement and stops at 8.5 GHz; out of band the file shows mu below 1 (the sheet p2 gives <-50 dBc non-harmonic outputs at 6:1 VSWR, 28 dBm)",
-        note="Matching the file's own source and load at its measurement is not the board's: K and mu are about the part, with the board's source and load unknown (R24).")
+    add("stab_u14", "RFC-10", "PA U14 stability from its S-parameter file: Rollett K and mu at every file point of the REQ-01 band (5.6 to 5.9 GHz, 31 points), the worst of K and mu", "factor", min(u["k_5p8"], u["mu_5p8"]), min(u["k_band_min"], u["mu_band_min"]),
+        f"in-band minimum over {u['band_points']} file points: K {u['k_band_min']:.2f} at {u['k_band_min_f_ghz']:.2f} GHz, mu {u['mu_band_min']:.2f} at {u['mu_band_min_f_ghz']:.2f} GHz; typical column is 5.8 GHz", parts=["U14"], limit=1.0, ltype="min",
+        kind="qorvo-qpa9501-datasheet p2 Electrical Specifications, Stability: Pout +28 dBm, VSWR 6:1, all phases, all non-harmonically related outputs < -50 dBc/100 kHz; K > 1 and mu > 1 (Rollett, unconditional stability) is the stricter file test of that guarantee",
+        finding="R24", digits=3, method="calculated",
+        ood=f"the file is a 25 C measurement and stops at 8.5 GHz; {u['unstable_points']} of {u['points']} points are below 1, all at {u['unstable_f_ghz'][0]*1e3:.0f} to {u['unstable_f_ghz'][1]*1e3:.0f} MHz (|S22| up to {u['s22_max_unstable']:.3f}, above 0 dB, at the file's DC-blocked low-frequency calibration edge: a file artefact, none in band); the sheet p2 guarantees stability at VSWR 6:1 all phases",
+        note="K and mu are about the part with the file's own reference terminations; the board's source and load are not the file's (R24). Out-of-band points below 1 are a measurement artefact, covered by the sheet's guarantee.")
     for r, nm in sb["no_file"].items():
         add(f"stab_{r.lower()}", "RFC-10", f"{r} ({nm}) stability factor: no S-parameter file on disk (R24)", "factor", None, None, "", parts=[r], finding="R24", method="not evaluated",
             reason=f"The {nm} sheet prints magnitude graphs of S11, S22, S12 and S21 only; the phase a stability factor needs is not published and no vendor file is on file: no value is invented")
     # ---------------------------------------------------------------- RFC-12
     hm = a["harmonics"]
-    add("harm2_sma", "RFC-12", "Second harmonic (11.6 GHz) of the VCO at the PA-output plane: VCO -15 dBc, star, pad 2.98 dB, DC block, PA gain taken at the file's last point 8.5 GHz as a ceiling (the PA's own harmonic is unpublished)", "dBm",
+    add("harm2_sma", "RFC-12", "Second harmonic (11.6 GHz) of the VCO at the PA-output plane, a ceiling: VCO -15 dBc typical (no maximum published), star 1 % low, pad at its 2.5 dB minimum, no DC block loss, PA gain taken at the file's last point 8.5 GHz (the PA's own harmonic is unpublished)", "dBm",
         hm["h2"]["dbm_ceiling"], hm["h2"]["dbm_ceiling"], f"ceiling for the VCO-sourced part, {hm['h2']['dbc_ceiling']:.1f} dBc under the typical PA-output fundamental; Z1 and U15 above the band are not on file (0 dB loss taken)",
-        parts=["U10", "U12", "U14"], finding="R9", method="calculated", ood="the QPA9501's own harmonic is not published (R17); the PA's gain at 11.6 GHz is not on file; Z1 and U15 above the band are not on file",
+        parts=["U10", "U12", "U14"], finding="R9", method="calculated", limit=HARM_LIMIT_DBM, ltype="max", role="reference", kind=HARM_KIND,
+        ood="the VCO's harmonic level and output level are typical only (no maximum is published, so 'ceiling' holds only under that assumption); no vendor S-parameter file for U10, U12 or U15; the QPA9501's own harmonic is not published (R17); the PA's gain at 11.6 GHz is not on file; Z1 and U15 above the band are not on file",
         note=f"{hm['h2']['src']}; VCO 2nd at its output {hm['h2']['vco_dbm']:.1f} dBm. Emission limits: brd-10.")
     add("harm3_sma", "RFC-12", "Third harmonic (17.4 GHz) at the SMA: VCO -30 dBc typical; the chain at 17.4 GHz is not on file", "dBm", None, None, "", parts=["U10"], finding="R9", method="not evaluated",
         reason=hm["h3"]["missing"] + f"; the VCO's own 3rd at its output is {hm['h3']['vco_dbm']:.1f} dBm")

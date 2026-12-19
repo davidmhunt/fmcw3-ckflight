@@ -15,7 +15,6 @@ if str(ROOT) not in sys.path:
 
 from analysis.rf_chain.tests import _hand as H  # noqa: E402
 
-SHUNT_LOSS = 10 * math.log10(1 + (math.pi * 5.8e9 * 0.5e-12 * 50) ** 2)      # 0.5 pF shunt in 50 ohm: |y/2|^2 with y = 2 pi f C Z0
 
 
 def _s2p_rows() -> list[list[float]]:
@@ -41,11 +40,11 @@ def _sma_high() -> float:
 
 @pytest.mark.handcheck("RFC-04")
 def test_rfc04_lo_level_by_hand_without_the_em_cache():
-    """Ideal 15 dB Z1 (its value field '15dB COUPLER'), the 6 dB pad U3 (PAT1220 p1), the /LO, pad and balun-leg lines (layout.yaml) and the balun's 0.825 dB (the Johanson file's 0.73 dB power sum plus about 0.1 dB of the layout legs; 1.0 dB, the sheet maximum, in the lowest case):
+    """Ideal 15 dB Z1 (its value field '15dB COUPLER'), the 6 dB pad U3 (PAT1220 p1), the /LO, pad and balun-leg lines (layout.yaml) and NO balun loss (ADL5802 p4 footnote 16: the transformers' loss is inside the mixer's figures; the LO level is read at the balun's unbalanced input):
     the LO level at U29 with the PA's typical output; with the EM cache the coupler's real coupling replaces the 15 dB."""
     r = H.rows()
     lines = sum(H.layout_loss(n) for n in ("/LO", "Net-(U3-Pad2)", "Net-(U26-OUTP)"))
-    ideal = r["tx_power_pa_out"]["typ"] - 15.0 - 6.0 - lines - 0.825
+    ideal = r["tx_power_pa_out"]["typ"] - 15.0 - 6.0 - lines
     got = r["lo_level_low"]["typ"]
     em = H.survey()["em"]
     if em is None:
@@ -55,8 +54,9 @@ def test_rfc04_lo_level_by_hand_without_the_em_cache():
         # the EM coupling replaces the ideal -15 dB: with the TX port matched the LO is the PA power + the coupling - pad - lines - balun, and the coupling
         # at 5.8 GHz lies inside the band's envelope over the cached meshes (the survey's own range, not settled); 0.3 dB for the pad/line mismatch
         lo_c, hi_c = em["settled"]["coupling_db"]["range_db"]
-        base = r["tx_power_pa_out"]["typ"] - 6.0 - lines - 0.825
-        assert base + lo_c - 0.3 <= got <= base + hi_c + 0.3, (got, base + lo_c, base + hi_c)
+        base = r["tx_power_pa_out"]["typ"] - 6.0 - lines
+        # Z1 is driven by the INCIDENT wave, which is the delivered PA power plus its reflection loss, 0 to 0.6 dB here
+        assert base + lo_c - 0.3 <= got <= base + hi_c + 0.3 + 0.6, (got, base + lo_c, base + hi_c)
         assert got < ideal - 2.0                                  # the real coupling is weaker than the part's nominal 15 dB by about 3 dB
         assert "not shown settled" in r["lo_level_low"]["note"] or all(x["settled"] for x in em["settled"].values())
     assert r["lo_level_low"]["worst"] < r["lo_level_low"]["typ"] and r["lo_level_high"]["worst"] < 10.0 + 3.0
@@ -65,17 +65,17 @@ def test_rfc04_lo_level_by_hand_without_the_em_cache():
 
 @pytest.mark.handcheck("RFC-07")
 def test_rfc07_leakage_levels_and_needed_isolation_by_hand():
-    """Leakage at the LNA input = TX power - 40 dB - (0.5 pF shunt mismatch + the layout line); the isolation the gain block needs at the highest case =
-    +33 dBm (PA P1dB, QPA9501 p2) + (shunt line, LNA 16 dB max, line) + 11.2 dB (TRF37A73 Fig 2, -40 C) - 9.2 dBm OP1dB (Fig 4, 85 C)."""
+    """Leakage at the LNA input = TX power - 40 dB - the layout line (the 0.5 pF shunt is part of the LNA's specified match); the isolation the gain block needs at the highest case =
+    +33 dBm (PA P1dB, QPA9501 p2) + (shunt line, LNA 16 dB max, line) + 11.2 dB (TRF37A73 Fig 2, -40 C) - 8.5 dBm OP1dB (Fig 4, 85 C curve, band minimum at 5.9 GHz)."""
     r = H.rows()
-    g0 = -(SHUNT_LOSS + H.layout_loss("Net-(U11-RF_IN)"))
+    g0 = -H.layout_loss("Net-(U11-RF_IN)")                   # the 0.5 pF shunt is inside the LNA sheet figures (SKY65404-31 p2, p5 Figure 10)
     # the TX power is the SMA power when the EM result exists (Z1's through loss), else the PA-output plane (an upper bound)
     p_typ = r["tx_power_sma"]["typ"] if r["tx_power_sma"]["typ"] is not None else r["tx_power_pa_out"]["typ"]
     typ = p_typ - 40.0 + g0
     assert abs(r["leak_lna_in"]["typ"] - typ) < 0.1, (r["leak_lna_in"]["typ"], typ)
     g_lna_gb = 16.0 - H.layout_loss("Net-(U11-RF_OUT)") - H.layout_loss("Net-(U9-RFIN)") - 0.1       # line + DC block (assumed 0.1 dB)
     p_high = _sma_high() if r["tx_power_sma"]["typ"] is not None else 33.0           # the PA's P1dB (QPA9501 p2), less Z1's through loss at the SMA
-    need = p_high + g0 + g_lna_gb + 11.2 - 9.2
+    need = p_high + g0 + g_lna_gb + 11.2 - 8.5
     assert abs(r["isolation_required"]["worst"] - need) < 0.3, (r["isolation_required"]["worst"], need)
     assert r["isolation_required"]["limit"] == 40.0 and r["isolation_required"]["status"].startswith("Above reference")
     # the beat: slope 800 MHz / 100 us = 8e12 Hz/s, 3 m at c
@@ -101,11 +101,11 @@ def test_rfc09_cascade_iip3_by_hand():
     """1/IIP3 = sum(G_before / IIP3_i) in mW: LNA +7 dBm (SKY65404-31 p3), gain block OIP3 19.9 dBm less its 10.19 dB gain (TRF37A73 Fig 6), mixer +23 dBm
     (ADL5802 p4), and +15 dBm at VSET 2 V in the worst case (p18 Figure 57), with the stage gains of the typical receive chain; the leakage and a target then give 2 P_leak + P_target - 2 IIP3 for the third-order product."""
     r = H.rows()
-    g0 = -(SHUNT_LOSS + H.layout_loss("Net-(U11-RF_IN)"))
+    g0 = -H.layout_loss("Net-(U11-RF_IN)")                   # the 0.5 pF shunt is inside the LNA sheet figures (SKY65404-31 p2, p5 Figure 10)
     g_lna, g_gb = 13.0, 10.19
     g_to_gb = g0 + g_lna - H.layout_loss("Net-(U11-RF_OUT)") - H.layout_loss("Net-(U9-RFIN)") - 0.1
     inv = 10 ** (g0 / 10) / 10 ** 0.7 + 10 ** (g_to_gb / 10) / 10 ** ((19.9 - g_gb) / 10)
-    g_to_mix = g_to_gb + g_gb - 0.38 - 0.87 - 0.1 + 0.0                                  # line + DC block, balun and legs (file), DC block
+    g_to_mix = g_to_gb + g_gb - 0.38 - 0.1 - 0.1 + 0.0                                  # line + DC block, the legs' own extra loss (the balun's is in the mixer gain, p4 footnote 16), DC block
     inv += 10 ** (g_to_mix / 10) / 10 ** 2.3
     iip3 = -10 * math.log10(inv)
     assert abs(r["iip3_cascade"]["typ"] - iip3) < 0.6, (r["iip3_cascade"]["typ"], iip3)
@@ -125,19 +125,20 @@ def test_rfc10_stability_factor_of_the_pa_file_by_hand():
             mus.append(min((1 - abs(s11) ** 2) / (abs(s22 - d * np.conj(s11)) + abs(s12 * s21)), (1 - abs(s22) ** 2) / (abs(s11 - d * np.conj(s22)) + abs(s12 * s21))))
     assert ks and min(ks) > 1 and min(mus) > 1
     r = H.rows()
-    assert abs(r["stab_u14"]["typ"] - min(min(ks), min(mus))) < 0.3, (r["stab_u14"]["typ"], min(ks), min(mus))
+    assert len(ks) == 31 and abs(r["stab_u14"]["worst"] - min(min(ks), min(mus))) < 0.01, (r["stab_u14"]["worst"], min(ks), min(mus))
+    assert r["stab_u14"]["limit"] == 1.0 and r["stab_u14"]["typ"] >= r["stab_u14"]["worst"] and r["stab_u14"]["status"] == "Meets"
     for u in ("u11", "u16", "u9", "u13"):
         assert r[f"stab_{u}"]["method"] == "not evaluated" and r[f"stab_{u}"]["typ"] is None
 
 
 @pytest.mark.handcheck("RFC-12")
 def test_rfc12_second_harmonic_ceiling_by_hand():
-    """VCO 2 dBm - 15 dBc (HMC431LP4 p1), star -6.05 dB, pad 2.98 dB (YAT-3A+ p2), DC block 0.1 dB, the PA-input line, and the PA file's S21 at its last point
+    """VCO 2 dBm - 15 dBc (HMC431LP4 p1, typical only), star at 1 % low resistance, pad 2.5 dB minimum (YAT-3A+ p2), no DC block loss, the PA-input line, and the PA file's S21 at its last point
     (8.5 GHz) as a ceiling for 11.6 GHz; the third harmonic and the PA's own harmonics are flagged, not valued."""
     last = _s2p_rows()[-1]
     s21_db = 20 * math.log10(abs(_s(last)[2]))
     assert abs(last[0] - 8.5e9) < 1e6
-    ceiling = 2.0 - 15.0 + H.star_s21_db(16.9) - 2.98 - 0.1 - H.layout_loss("Net-(U14-RFIN)") + s21_db
+    ceiling = 2.0 - 15.0 + H.star_s21_db(16.9 * 0.99) - 2.5 - H.layout_loss("Net-(U14-RFIN)") + s21_db
     r = H.rows()
     assert abs(r["harm2_sma"]["typ"] - ceiling) < 0.1, (r["harm2_sma"]["typ"], ceiling)
     assert r["harm3_sma"]["method"] == "not evaluated" and r["harm_pa_own"]["method"] == "not evaluated"
