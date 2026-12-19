@@ -569,21 +569,21 @@ evaluations:
     what: "Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included"
     how: "arithmetic"
     method: calculation
-    findings: []
+    findings: [SP3]
   - id: SPR-02
     domain: spurs
     directive: brd-10
     what: "Level of each in-band spur against the limit"
     how: "published hand-overs only"
     method: calculation
-    findings: []
+    findings: [SP1, SP2, SP4]
   - id: SPR-03
     domain: spurs
     directive: brd-10
     what: "TX harmonics against the cited emission text"
     how: "level from `rf_chain`"
     method: calculation
-    findings: [R9]
+    findings: [R9, SP5, SP6]
 
   # ---- bringup (brd-12) ----
   - id: BRU-01

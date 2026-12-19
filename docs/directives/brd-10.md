@@ -17,9 +17,9 @@ Consumes: `power`, `clocks`, `rf_chain`, `if_adc`, `supply_noise`. Requirements:
 
 | Id | Evaluation | Screening method | Least method | Findings |
 |---|---|---|---|---|
-| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | - |
-| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | - |
-| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9 |
+| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | SP3 |
+| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | SP1, SP2, SP4 |
+| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9, SP5, SP6 |
 <!-- evaluations:end -->
 
 ## Steps

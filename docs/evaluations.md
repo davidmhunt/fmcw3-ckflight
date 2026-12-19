@@ -246,9 +246,9 @@ Frequency plan of every clock and switching source against the IF and RF bands, 
 
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
-| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | - | done |
-| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | - | flagged |
-| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9 (severity B) | flagged |
+| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | SP3 (severity C) | done |
+| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | SP1 (severity C), SP2 (severity C), SP4 (severity C) | flagged |
+| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9 (severity B), SP5 (severity C), SP6 (severity B) | flagged |
 
 ## bringup (brd-12)
 
