@@ -1,0 +1,102 @@
+directive: brd-05
+date: 2026-12-19
+auditor: verifier
+evaluations:
+  IFA-01:
+    checked: "IF network gain, corners and flatness by an independent nodal solve from the netlist (R51/52 49.9 ohm 1 %, L14/15 2.2 uH, C36 2.2 nF, C37/38 10 nF, R31/38 1 k, R39/40 10 k with 5 pF, R98/100 49.9 ohm, C166-168 100 pF; R_out 240 ohm; GBW 195 MHz): gain 15.79 / 14.07 / 7.91 / 0.74 dB at 100 kHz, 1, 2, 3 MHz; corners 15.14 kHz and 1258 kHz; flatness 3.959 dB typical and 5.758 dB worst over 20 kHz to 2 MHz by an exhaustive 2^9 x 3 x 2 corner search (after the 49.9 ohm parts were read as 1 %, gap r1n-1); probe stubs JP5 to JP12 0.573 pF by parallel plate (L1-L2 prepreg 0.0994 mm, er 4.1). Finding N3."
+    result: finding
+  IFA-02:
+    checked: "Board noise figure by an own adjoint noise solve and DFT noise folding: 6.26 / 35.71 / 29.45 dB (ideal, as built, firmware share) at 100 kHz before the round-1 fixes, shares 38/31/13/11 %, rounding 62 % of the as-built noise; converter noise 0.382 LSB (transition noise 0.25, LTC2292 p2, against SNR 71.4 dB at -1 dBFS, p3, gap r1n-2); jitter SNR 117.27 dB from clocks.yaml; floor rows against the open rx_noise_floor_max_dbm judged at R(f) of 100 kHz = 49.97 m: limit -129.7716 dBm/Hz (radar equation, 7.0 dBm low TX, 18 dBi, 1 m2, 13 dB, Hann 3.185 dB, 1 ms bin), margins 8.30 / 2.52 dB as built and 37.83 / 32.26 dB ideal (gap r2-1); band rows carry no limit. Caveat noted: rf_chain receive.py is a plain Friis cascade with the SSB mixer NF, so the 2.01 dB front end is probably about 3 dB optimistic (about +1.4 dB on the ideal figures, under 0.2 dB as built); it is outside brd-05, carried as a caveat on the IFA-02 and IFA-07 rows. Finding I3."
+    result: finding
+  IFA-03:
+    checked: "Own DFT of fir_hpf_400khz_gain16.coe quantised to 11 fractional bits (121 taps): alias rejection -0.0056 dB, high-pass corner 535.4 kHz, ripple 10.888 dB, folded-noise penalty 31.77 dB at 100 kHz (sum of the 20 images), rounding noise 0.5765 LSB, output headroom 30.09 dB (passband gain 16.02); output step 2^16 accumulator units of 2^-11 = 32 converter codes at unity gain = 2.00 converter LSB at gain 16 (label corrected, gap r1n-6, r2-4); .xci lines at cb7f097 re-read against decimator.yaml (sha256 matches). Findings I1, I14."
+    result: finding
+  IFA-04:
+    checked: "Leakage over 100 ramps: pin overdrive 3.328 - 3.30 = 0.028 V typical and 3.534 - 3.24 = 0.294 V worst, clamp bound 11.9 mA against the 100 mA latch-up note (p5 Note 3); headroom -10.4 dB (rail limited about 3.3 V differential); unclipped peak +12.35 dBFS and isolation for full scale 52.35 dB = 40 + 12.35; settle_ramps worst now 100 as a lower bound (two hard-clipped 80 kHz runs never meet the half-LSB criterion, two 400-ramp repeats added, gap r1n-3); the worst step rests on the peak-constancy fallback; rails read from power.yaml (r1n-4); typed rout 120 replaced by the hand-over value (r2-2, r3-2). Findings I7, I9, I12; I7 and I9 not-A reasons recorded (r1s-5)."
+    result: finding
+  IFA-05:
+    checked: "Loop phase margin 76.9 / 75.7 degrees and unity-gain 18.4 MHz re-run in LTspice (76.9 degrees / 18.2 MHz; 33 MHz and 87 degrees without converter load; not independent of the vendor model); common mode 1.525 + 10 uA x 10 k + 0.35 mV = 1.625 V; track-phase settling 5.15 / 7.69 LSB at 2 / 3 MHz against an ideal-driver bound 3.9 / 5.8 LSB (ratio about 1.32, U45 output impedance), 15 ohm switch from LTC2292 p16 Fig 2, stabiliser-on track time 12.5 ns from p21 and p5 (gap r1n-5). Finding I6."
+    result: finding
+  IFA-06:
+    checked: "Netlist read for VDD 2.94 to 3.06 V and OVDD 3.234 to 3.366 V against LTC2292 p5; MODE 10/14.7 = 0.6803 of VDD (stabiliser on); SENSE straps; VCMA to U45 pins 12, 14 (to AINB) and VCMB to pins 3, 5 (to AINA); VCM load 20 uA; REF networks C217-221 and C19-23; CLK/MUX ties; NC pins 24/25/41/42 open; clock and OE/SHDN levels 3.366 V against 3.24 V. Findings I11, I13, IO1, N4."
+    result: finding
+  IFA-07:
+    checked: "Range 478 m typical (474 m after round 1) with the as-built decimator: SNR 13.1 dB at 478 m from the published floor curve; alias limit c x 1 MHz / (2 x 3e11) = 499.65 m; SNR at the alias limit 12.2 dB (12.08 claimed); placeholders (1 m2, 13 dB, 1500 m) and the rf_chain noise-figure caveat on the rows; IFA-07 card now has the if00_chain circuit picture. Finding I10."
+    result: finding
+  IFA-08:
+    checked: "Harmonic references read from LT6232 p13 G33 (R_L = 1 k, about -83 / -86 dBc at 30 to 100 kHz against the -80 / -85 dBc used, conservative); leakage beat 8.0 kHz typical and 80 kHz worst of the as-built chirp; clipped-waveform harmonics not simulated (stated on the rows). Finding I9."
+    result: finding
+  IFA-09:
+    checked: "RX1 minus RX2 match by an independent solve: 100 kHz 0.530 dB + 0.004 dB (gain-bandwidth) = 0.534 dB and 1.770 + 0.325 = 2.095 degrees with the 49.9 ohm parts at 1 % (7th code F, Uniroyal sheet p2 sections 2.3 and 2.4.3; the first run used 5 %, gap r1n-1); 1 MHz 0.976 + 0.134 dB and 8.19 + 3.02 degrees, 2 MHz 1.52 + 0.41 dB and 15.90 + 4.75 degrees; U45 channel separation read from LT6232 p12 G24 (about -104 dB at 1 MHz against -100 claimed); 2 degree reference is REQ-13's RF figure. Finding I11."
+    result: finding
+reviews:
+  - reviewer: verifier-steps
+    focus: steps
+    round: 1
+    sampled:
+      - {row: ifa02_rx1_floor_100k_as_built, claimed: "no limit on any of the 24 IFA-02 rows", rederived: "confirmed: no limit; the open spec/limits.yaml rx_noise_floor_max_dbm should be named (gap r1s-1)", source: "analysis/if_adc/coverage.yaml lines 447 to 785; spec/limits.yaml line 250"}
+      - {row: ifa01_probe_stubs, claimed: "JP5 to JP12 bridged jumpers to probe pads not covered or excluded", rederived: "eight stubs on the IF and ADC nets confirmed from the exported netlist (gap r1s-2)", source: "kicad-cli netlist export traced from /mixer/IF* to U8; if_ac.cir line 6"}
+      - {row: ifa04_settle_ramps, claimed: "settling criterion half LSB for 3 ramps, 5 tau of run left, peak constant over the last 10 ramps", rederived: "criterion present in the row note and test_headroom.py; holds in all 37 runs", source: "analysis/if_adc/tests/test_headroom.py; sim/leakage"}
+      - {row: ifa05_settle_2m, claimed: "15 ohm Fig 2 resistance fixed, switch resistance swept 0 to 100 ohm on top", rederived: "u45_adc.py RON_SW_SWEEP; the 0 ohm point covers Fig 2 being the switch itself", source: "ltc2292 p16 Fig 2; analysis/if_adc/models/u45_adc.py line 37"}
+      - {row: ifa03_alias_rejection, claimed: "-0.006 dB from the quantised .coe, fir20 absent", rederived: "response is a direct DFT of fir_hpf_400khz_gain16.coe; limit 17.59 dB min", source: "spec/firmware/decimator.yaml (sha256 5cbf09ea matches the fetched .xci at cb7f097)"}
+  - reviewer: verifier-numbers
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: ifa01_rx1_gain_100k, claimed: "15.79 / 14.07 / 7.91 / 0.74 dB at 100 kHz, 1, 2, 3 MHz", rederived: "15.79 / 14.06 / 7.89 / 0.71 dB", source: "own nodal solve from netlist values, R_out 240 ohm, GBW 195 MHz (LT6232 p12 G18, about 192 read)"}
+      - {row: ifa01_rx1_corner_lo, claimed: "15.14 kHz lower, 1258 kHz upper", rederived: "15.14 / 1255 kHz", source: "own nodal solve"}
+      - {row: ifa01_rx1_flat_2m, claimed: "3.96 / 7.55 dB", rederived: "3.96 / 7.55 dB", source: "own nodal solve"}
+      - {row: ifa03_hp_corner, claimed: "535.4 kHz, ripple 10.89 dB, alias -0.0056 dB", rederived: "535.4 kHz, 10.888 dB, -0.0056 dB", source: "own DFT of fir_hpf_400khz_gain16.coe, 121 taps, round(c x 2^11) / 2^11"}
+      - {row: ifa03_output_step, claimed: "32 LSB in converter codes", rederived: "32 accumulator units = 2.0 converter LSB (label gap r1n-6)", source: "DFT; spec/firmware/decimator.yaml"}
+      - {row: ifa02_rx1_nf_100k_firmware_share, claimed: "6.26 / 35.71 / 29.45 dB", rederived: "6.23 / 35.69 / 29.46 dB; rounding 65 % of the noise", source: "own adjoint noise solve and DFT folding; rf_chain hand-over 19.324 dB and 2.01 dB; thermal hand-over temperatures"}
+      - {row: ifa02_converter_noise, claimed: "0.347 LSB", rederived: "arithmetic agrees but below the floor sqrt(1/12 + 0.25^2) = 0.382 LSB (gap r1n-2)", source: "ltc2293-2292-2291 p2 transition noise 0.25 LSB, p3 SNR 71.4 dB"}
+      - {row: ifa04_settle_ramps, claimed: "worst 4 ramps", rederived: "high_80k and high_80k_phi90 never meet the half-LSB criterion (gap r1n-3)", source: "analysis/if_adc/models/headroom.py line 339"}
+      - {row: ifa04_pin_overdrive, claimed: "0.0295 / 0.294 V", rederived: "3.328 - 3.30 = 0.028 V; 3.534 - 3.24 = 0.294 V", source: "power.yaml rails; ltc2292 p2 absolute maximum, p5 Note 3"}
+      - {row: ifa09_gain_match_100k, claimed: "1.18 dB gain and 2.73 degrees phase", rederived: "0.53 dB and about 1.9 degrees with the sheet's 1 % pull-ups (gap r1n-1)", source: "Uniroyal 0402WGF499JTCE sheet sections 2.3 and 2.4"}
+      - {row: ifa07_alias_range, claimed: "499.65 m", rederived: "c x 1 MHz / (2 x 3e11) = 499.65 m; SNR 13.1 dB at 478 m from the floor curve", source: "if_adc.yaml floor_curve; radar equation"}
+  - reviewer: verifier-round2
+    focus: numbers
+    round: 2
+    rechecked: [r1s-1, r1s-2, r1s-3, r1s-4, r1s-5, r1n-1, r1n-2, r1n-3, r1n-4, r1n-5]
+    sampled:
+      - {row: ifa09_gain_match_100k, claimed: "0.534 dB", rederived: "0.530 + 0.004 = 0.534 dB", source: "independent nodal solve from netlist values; Uniroyal p2 section 2.3 (+-1 %)"}
+      - {row: ifa09_phase_match_100k, claimed: "2.096 degrees", rederived: "1.770 + 0.325 = 2.095 degrees", source: "same solve"}
+      - {row: ifa01_rx1_flat_2m, claimed: "3.959 / 5.758 dB", rederived: "3.959 / 5.758 dB by an exhaustive corner search (2^9 x 3 R_out x 2 GBW)", source: "netlist values, if_passives.py tolerances, LT6232 GBW x 0.514"}
+      - {row: ifa02_converter_noise, claimed: "0.382 / 0.427 LSB", rederived: "0.3819 / 0.428 LSB", source: "LTC2292 p2 transition noise 0.25 LSB, p3 SNR 71.4 / 69.6 dB at -1 dBFS"}
+      - {row: ifa01_probe_stubs, claimed: "0.573 pF", rederived: "8.854e-12 x 4.1 x 1.57e-6 / 99.4e-6 = 0.573 pF", source: "kicad/fmcw3.kicad_pcb footprints U2 and JP5; stackup.yaml L1-L2 0.0994 mm, er 4.1"}
+      - {row: ifa02_rx1_floor_100k_as_built, claimed: "limit -188.87 dBm/Hz (1500 m)", rederived: "-188.86 dBm/Hz at 1500 m but -129.8 dBm/Hz at the row's 50 m beat (new gap r2-1; the flags reverse)", source: "spec/limits.yaml formula, spec/targets.yaml, rf_chain TX low 7.0 dBm"}
+      - {row: ifa05_settle_2m, claimed: "5.15 / 7.69 LSB", rederived: "ideal-driver lower bound 3.9 / 5.8 LSB (consistent, ratio 1.32)", source: "LTC2292 p5, p16 Fig 2, p21"}
+  - reviewer: verifier-round3
+    focus: numbers
+    round: 2
+    rechecked: [r2-1, r2-2, r2-3]
+    sampled:
+      - {row: ifa02_rx1_floor_100k_as_built, claimed: "typ -138.07, worst -132.29, limit -129.77, margin 2.52 dB", rederived: "limit -129.7716, margins 8.30 and 2.52 dB", source: "radar equation at R(100 kHz) = 49.97 m, Pt low 6.993 dBm (rf_chain.yaml), 18 dBi, 1 m2, 13 dB, Hann 3.185 dB, 1 ms"}
+      - {row: ifa02_rx1_floor_100k_ideal, claimed: "-167.60 / -162.03 against -129.77", rederived: "margins 37.83 and 32.26 dB", source: "same limit"}
+      - {row: ifa03_output_step, claimed: "32 conv. codes, 2.00 LSB at gain 16", rederived: "2^16 x 2^-11 = 32; 32 / 16 = 2.00", source: "spec/firmware/decimator.yaml widths; decimator.py line 133"}
+  - reviewer: verifier-round4
+    focus: numbers
+    round: 2
+    rechecked: [r3-1, r3-2]
+    sampled:
+      - {row: ifa02_rx1_floor_100k_as_built, claimed: "typ -138.07, worst -132.29, limit -129.77 dBm/Hz, margin 2.52 dB", rederived: "8.30 dB under typical, 2.52 dB under worst; R(100 kHz) = 50.0 m; 40 log10(1500/50) = 59.08 dB above the 1500 m figure, allowed density falls 40 dB per decade", source: "sim/survey.json; radar equation; spec/findings.yaml I3"}
+      - {row: ifa02_rx1_floor_100k_ideal, claimed: "typ -167.60, worst -162.03, limit -129.77 dBm/Hz", rederived: "37.8 and 32.3 dB under", source: "sim/survey.json; models/noise.py"}
+gaps:
+  - {id: r1s-1, class: evidence, found_by: verifier-steps, fixed_in: ed58faf, note: "IFA-02 rows had no limit; the floor rows now cite the open rx_noise_floor_max_dbm as a reference limit (reworked in round 2, r2-1)"}
+  - {id: r1s-2, class: evidence, found_by: verifier-steps, fixed_in: ed58faf, note: "probe pads JP5 to JP12 were neither covered nor excluded; new row ifa01_probe_stubs and card ifa01_stubs (0.573 pF per stub against 5 pF)"}
+  - {id: r1s-3, class: source, found_by: verifier-steps, fixed_in: a9ec8a9, note: "mixer R_out 240 ohm and ADC clock 40 MHz typed in the models; now read from the rf_chain and clocks hand-overs through inputs.py (rails in 06e91ba)"}
+  - {id: r1s-4, class: evidence, found_by: verifier-steps, fixed_in: ed58faf, note: "IFA-07 card had no circuit picture; if00_chain.png added beside the range chart"}
+  - {id: r1s-5, class: rating, found_by: verifier-steps, fixed_in: 31414ac, note: "I7 and I9 (B) carried no check against A; each now has a Severity B, not A reason (placeholder isolation, nothing damaged, remedy before rework)"}
+  - {id: r1s-6, class: cosmetic, found_by: verifier-steps, fixed_in: a9ec8a9, note: "spec/firmware/decimator.yaml header overstated its match with docs/firmware-asbuilt.md section 3 (lines 15, 18, 21, 31, 32, 35 to 43 only); header reworded"}
+  - {id: r1n-1, class: source, found_by: verifier-numbers, fixed_in: bf4dfcf, note: "49.9 ohm 0402WGF499JTCE read as 5 %: 7th code F is 1 %, the J is the x10^-1 multiplier (Uniroyal p2 sections 2.3, 2.4.3); R0402_499_TOL = 0.01; IFA-09 gain match 1.18 -> 0.53 dB, phase 2.73 -> 2.10 degrees at 100 kHz"}
+  - {id: r1n-2, class: number, found_by: verifier-numbers, fixed_in: 5905109, note: "converter noise 0.347 LSB was below quantisation plus transition noise sqrt(1/12 + 0.25^2) = 0.382 LSB; now the larger of the two"}
+  - {id: r1n-3, class: number, found_by: verifier-numbers, fixed_in: 06e91ba, note: "ifa04_settle_ramps worst 4 took only the runs that settled; now 100 as a lower bound, high_80k and high_80k_phi90 named, two 400-ramp repeats added"}
+  - {id: r1n-4, class: source, found_by: verifier-numbers, fixed_in: 06e91ba, note: "rails, R_out and FS_ADC typed in the models; now read from power.yaml, rf_chain and clocks (a9ec8a9, 5905109, b8d37ff); V_5VF 5.0 left typed in the deck and flagged"}
+  - {id: r1n-5, class: source, found_by: verifier-numbers, fixed_in: b8d37ff, note: "TL_MIN_NS 11.8 ns is the stabiliser-off figure; MODE strap turns it on, track time now 12.5 ns (p21, p5); 3 MHz worst corner added"}
+  - {id: r1n-6, class: cosmetic, found_by: verifier-numbers, fixed_in: 6a6b5f3, note: "ifa03_output_step said 32 converter codes; 32 accumulator units = 2 converter LSB at gain 16 (runs/brd-05/notes.md, wording reworked again in r2-4)"}
+  - {id: r2-1, class: number, found_by: verifier-round2, fixed_in: 3e18aff, note: "floor rows judged at the 1500 m density (-188.9 dBm/Hz) instead of the range of their beat; at 50 m the 100 kHz limit is -129.77 dBm/Hz and the verdict reverses to Below reference floor; band rows carry no limit (survey text in 644ed74)"}
+  - {id: r2-2, class: source, found_by: verifier-round2, fixed_in: 6f603bb, note: "headroom.py rout120 cases typed 120.0 instead of N.R_OUT_STATES[0] from the hand-over"}
+  - {id: r2-3, class: evidence, found_by: verifier-round2, fixed_in: 644ed74, note: "I3 what sentence said the floor was above the reference even with an ideal decimator, resting on the wrong range of r2-1"}
+  - {id: r2-4, class: cosmetic, found_by: verifier-round2, fixed_in: 3e18aff, note: "ifa03_output_step label made precise: 32 converter codes at unity coefficient gain (2^16 x 2^-11), 2.00 LSB at gain 16 (runs/brd-05/notes.md)"}
+  - {id: r3-1, class: number, found_by: verifier-round3, fixed_in: 9010671, note: "I3 evidence said 15 dB above the 1500 m figure (it is 59.1 dB = 40 log10(30)) and that the allowed density rises with f (it falls 40 dB per decade); same wrong word in the views.py band-row note, fixed in 9ae86bb with the survey rebuilt"}
+  - {id: r3-2, class: source, found_by: verifier-round3, fixed_in: ef28ec9, note: "u45_adc.py rout120 loop job still typed 120.0; now R_OUT_STATES[0] from the hand-over"}
