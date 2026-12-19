@@ -9,8 +9,8 @@ Three results, all from the netlist's own parts (`models/if_network.py`) with U4
       The Middlebrook injection assumes the output impedance of the amplifier is small against the feedback network (49.9 ohm and U45's closed-loop output impedance
       against 10 kohm + 5 pF), which holds; the other leg's loop stays closed.
   track-phase settling (`sim/adc_settle.cir`, `sim/adc_settle.py`): the converter's input circuit with a clocked switch: the sampling capacitors are charged to the previous
-      sample (a differential step of `dv` from the pin's final value) while CLK is high, connected through 15 ohm + the switch to the pins while CLK is low (tL, 12.5 ns
-      typical, 11.8 ns minimum, ltc2292 p5), and the differential voltage left on them when the switch opens is the settling residual, in converter LSBs. It is linear in `dv`
+      sample (a differential step of `dv` from the pin's final value) while CLK is high, connected through 15 ohm + the switch to the pins while CLK is low (the track time of the stabilizer-on mode the MODE strap selects, 12.5 ns: half a 40 MHz period, the
+      stabilizer holds a constant 50 % internal duty cycle, ltc2292 p21; the 11.8 ns minimum of ltc2292 p5 is for the stabilizer OFF and does not apply, the 5 ns on-minimum is the least input low time accepted), and the differential voltage left on them when the switch opens is the settling residual, in converter LSBs. It is linear in `dv`
       (a memory term: a gain and phase error of a tone, `kappa * (1 - exp(-j w T))`, not distortion, unless the switch resistance moves with the signal, which is unknown).
   common mode at the converter (datasheet arithmetic): the converter's VCM output +-25 mV (p4), U45's input bias current through the 10 kohm feedback resistor and its offset
       voltage, each against the converter's input common-mode range 1.0 to 1.9 V (p3); the differential DC offset from bias-current and offset-voltage match.
@@ -34,9 +34,11 @@ SETTLE_DIR = HERE.parent / "sim" / "adc_settle"
 LSB_V = 2 * ADC.VIN_MAX_V / 2 ** ADC.RESOLUTION_BITS
 R_SERIES = ADC.RON_OHM                      # ltc2292 p16 Figure 2: 15 ohm in series with each input (typical, no tolerance on the figure)
 C_PAR_F, C_SAMPLE_F = ADC.CPARASITIC_PF * 1e-12, ADC.CSAMPLE_PF * 1e-12
+TL_TRACK_NS = ADC.DCS_INTERNAL_DUTY / IN.adc_clock()["adc_sample_rate_hz"] * 1e9   # ns, track time with the duty cycle stabilizer ON (the board: MODE at 2/3 VDD): half a 40 MHz period, 12.5 ns (ltc2292 p5 typ, p21)
 RON_SW_SWEEP = (0.0, 15.0, 30.0, 60.0, 100.0)      # ohm, the switch's own resistance on top of the 15 ohm: no sheet value, range assumed and flagged
 LOOP_CLASSES = ("Rin", "Rfb", "Cfb", "Radc", "Cadc")   # tolerance classes that move the loop (the rest sit ahead of the summing node)
-RAILS_3V3A = (3.14, 3.333, 3.538)           # power.yaml rail_voltage_at_pin for U45 V+: min, typ, max
+_V45 = IN.rail_v("U45", "3V3A")
+RAILS_3V3A = (_V45["min"], _V45["typ"], _V45["max"])    # power.yaml rail_voltage_at_pin for U45 V+: min, typ, max
 PM_LIMIT_DEG = 45.0                          # a stability reference: 45 degrees is the usual lowest phase margin of a design review (no spec for it)
 SETTLE_TOL_LSB = 0.5
 SETTLE_CYCLES = 60
@@ -95,7 +97,7 @@ def load_lines(info: dict[str, Any], state: str, ron_sw: float) -> list[str]:
 
 # --------------------------------------------------------------------------------------------------------------------- loop gain jobs
 def loop_specs() -> list[dict[str, Any]]:
-    base = {"channel": "RX1", "signs": {c: 0 for c in LOOP_CLASSES}, "rout": 240.0, "v3v3a": 3.333, "mode": "dm", "state": "track", "ron_sw": 0.0}
+    base = {"channel": "RX1", "signs": {c: 0 for c in LOOP_CLASSES}, "rout": N.R_OUT_SHEET, "v3v3a": RAILS_3V3A[1], "mode": "dm", "state": "track", "ron_sw": 0.0}
     out = [{**base, "name": "typ", "curve": True}]
     out += [{**base, "name": "cm", "mode": "cm", "curve": True}, {**base, "name": "hold", "state": "hold"}, {**base, "name": "ron100", "ron_sw": 100.0},
             {**base, "name": "rout120", "rout": 120.0}, {**base, "name": "rout_open", "rout": "open"}]
@@ -147,16 +149,15 @@ def loop_jobs() -> list[dict[str, Any]]:
 def settle_specs() -> list[dict[str, Any]]:
     fs = IN.adc_clock()["adc_sample_rate_hz"]
     tone_step = lambda f: 2 * ADC.VIN_MAX_V * math.sin(math.pi * f / fs)  # noqa: E731  largest sample-to-sample change of a full-scale tone
-    base = {"channel": "RX1", "signs": {c: 0 for c in LOOP_CLASSES}, "rout": 240.0, "v3v3a": 3.333, "ron_sw": 15.0, "tl_ns": ADC.TL_TYP_NS, "dv": tone_step(2e6), "fs": fs}
+    base = {"channel": "RX1", "signs": {c: 0 for c in LOOP_CLASSES}, "rout": N.R_OUT_SHEET, "v3v3a": RAILS_3V3A[1], "ron_sw": 15.0, "tl_ns": TL_TRACK_NS, "dv": tone_step(2e6), "fs": fs}
     out = [{**base, "name": "typ_2m"}]
     out += [{**base, "name": f"ron{r:g}_fs", "ron_sw": r, "dv": 2 * ADC.VIN_MAX_V} for r in RON_SW_SWEEP]
     out += [{**base, "name": "dv_3m", "dv": tone_step(3e6)}, {**base, "name": "dv_1v", "dv": 1.0}, {**base, "name": "dv_fs", "dv": 2 * ADC.VIN_MAX_V}]
-    out += [{**base, "name": "tl_min", "tl_ns": ADC.TL_MIN_NS}, {**base, "name": "tl_min_ron100", "tl_ns": ADC.TL_MIN_NS, "ron_sw": 100.0},
-            {**base, "name": "tl_min_3m", "tl_ns": ADC.TL_MIN_NS, "dv": tone_step(3e6)}]
     slow = {c: (1 if c in ("Radc", "Cadc", "Rfb", "Cfb") else -1) for c in LOOP_CLASSES}      # series resistor and the pin capacitors at their high tolerance, the amplifier's gain highest
-    out += [{**base, "name": "corner", "signs": slow, "tl_ns": ADC.TL_MIN_NS, "v3v3a": 3.14, "ron_sw": 100.0},
-            {**base, "name": "corner_typ_ron", "signs": slow, "tl_ns": ADC.TL_MIN_NS, "v3v3a": 3.14},
-            {**base, "name": "rail_low", "v3v3a": 3.14}, {**base, "name": "rail_high", "v3v3a": 3.538}]
+    out += [{**base, "name": "corner", "signs": slow, "tl_ns": TL_TRACK_NS, "v3v3a": RAILS_3V3A[0], "ron_sw": 100.0},
+            {**base, "name": "corner_3m", "signs": slow, "tl_ns": TL_TRACK_NS, "v3v3a": RAILS_3V3A[0], "ron_sw": 100.0, "dv": tone_step(3e6)},
+            {**base, "name": "corner_typ_ron", "signs": slow, "tl_ns": TL_TRACK_NS, "v3v3a": RAILS_3V3A[0]},
+            {**base, "name": "rail_low", "v3v3a": RAILS_3V3A[0]}, {**base, "name": "rail_high", "v3v3a": RAILS_3V3A[2]}]
     return out
 
 
@@ -273,6 +274,6 @@ def settle_summary(a: dict[str, Any]) -> dict[str, Any]:
     fs_name, fs_worst = max(((k, r) for k, r in S.items() if abs(r["spec"]["dv"] - 2 * ADC.VIN_MAX_V) < 1e-9), key=lambda kv: res_lsb(kv[1]))
     d3 = S["dv_3m"]
     return {"typ": t2m, "typ_lsb": res_lsb(t2m), "worst_name": worst_name, "worst": worst, "worst_lsb": res_lsb(worst), "fs_typ_lsb": res_lsb(S["dv_fs"]), "fs_worst_name": fs_name, "fs_worst": fs_worst, "fs_worst_lsb": res_lsb(fs_worst),
-            "dv_3m_lsb": res_lsb(d3), "dv_3m_worst_lsb": res_lsb(S["tl_min_3m"]), "ron_sweep": {r: res_lsb(S[f"ron{r:g}_fs"]) for r in RON_SW_SWEEP}, "all_steady": all(r["steady"] for r in S.values()),
+            "dv_3m_lsb": res_lsb(d3), "dv_3m_worst_lsb": res_lsb(S["corner_3m"]), "worst_3m_spec": S["corner_3m"]["spec"], "ron_sweep": {r: res_lsb(S[f"ron{r:g}_fs"]) for r in RON_SW_SWEEP}, "all_steady": all(r["steady"] for r in S.values()),
             "kappa_typ": abs(t2m["residual_v"][-1]) / t2m["spec"]["dv"], "kappa_fs": abs(S["dv_fs"]["residual_v"][-1]) / S["dv_fs"]["spec"]["dv"], "kappa_1v": abs(S["dv_1v"]["residual_v"][-1]) / S["dv_1v"]["spec"]["dv"],
             "dv_typ": t2m["spec"]["dv"], "dv_3m": d3["spec"]["dv"]}
