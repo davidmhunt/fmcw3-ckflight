@@ -3,7 +3,7 @@
 owner: rf_chain
 schema_version: 1
 producer: analysis/rf_chain/publish.py
-producer_hash: 6f4d34bfc90f74b58baedc08c61c45d2710e947dffc1003ae702a3ac39e29ceb
+producer_hash: 9f6544213ef4fc853fff91997b385d2c40aa9b353f4056fec208b0fb8a6c30ad
 placeholder: true
 consumes:
 - layout

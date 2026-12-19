@@ -488,7 +488,7 @@ rows:
     out_of_range: "typical only; no requirement sets an RX-to-RX isolation; no vendor S-parameter file for U29 (R24)"
   - id: lo_level_low
     answers: [RFC-04]
-    what: "LO level at U29's LO pins, lowest case over the TX-load corner (VSWR 2 at any phase), coupler from the EM run"
+    what: "LO level at U26's unbalanced input (the mixer's LO reference), lowest case over the TX-load corner (VSWR 2 or open, any phase) and the PA's S22 re-reflection, coupler from the EM run"
     kind: interface
     parts: [U3, U26]
     nets: ["Net-(U3-Pad2)", "/LO", "Net-(U26-OUTP)", "Net-(U26-OUTN)", "Net-(U29-LOIP)", "Net-(U29-LOIN)", "Net-(R17-Pad2)"]
@@ -506,7 +506,7 @@ rows:
     out_of_range: "no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24); PA low case from sheet minima"
   - id: lo_level_high
     answers: [RFC-04]
-    what: "LO level at U29's LO pins, highest case over the TX-load corner, coupler from the EM run"
+    what: "LO level at U26's unbalanced input (the mixer's LO reference), highest case over the TX-load corner (VSWR 2 or open, any phase) and the PA's S22 re-reflection, coupler from the EM run"
     kind: part
     also: {parts: [Z1, U3, U26, R17]}
     method: simulated
@@ -750,11 +750,11 @@ rows:
       typ: {data: sim/survey.json#rows.stab_u14.typ}
       worst: {data: sim/survey.json#rows.stab_u14.worst}
       corner: {data: sim/survey.json#rows.stab_u14.corner}
-    limit: {data: sim/survey.json#rows.stab_u14.limit, type: min, kind: "qorvo-qpa9501-datasheet p2 Electrical Specifications, Stability: Pout +28 dBm, VSWR 6:1, all phases, all non-harmonically related outputs < -50 dBc/100 kHz; K > 1 and mu > 1 (Rollett, unconditional stability) is the stricter file test of that guarantee"}
+    limit: {data: sim/survey.json#rows.stab_u14.limit, type: min, kind: "qorvo-qpa9501-datasheet p2 Electrical Specifications, Stability: Pout +28 dBm, VSWR 6:1, all phases, all non-harmonically related outputs < -50 dBc/100 kHz; the sheet's stability test is a large-signal spurious-output test (its Note 1: specifications are not guaranteed over all conditions); Rollett K > 1 and mu > 1 (unconditional stability) is the criterion applied to the file, a small-signal test of the part with the file's terminations"}
     unit: "factor"
     digits: 3
     finding: R24
-    out_of_range: "the file is a 25 C measurement and stops at 8.5 GHz; 6 of 850 points are below 1, all at 30 to 120 MHz (|S22| up to 1.005, above 0 dB, at the file's DC-blocked low-frequency calibration edge: a file artefact, none in band); the sheet p2 guarantees stability at VSWR 6:1 all phases"
+    out_of_range: "the file is a 25 C measurement and stops at 8.5 GHz; 6 of 850 points are below 1, all at 30 to 120 MHz (|S22| up to 1.005, above 0 dB, at the file's DC-blocked low-frequency calibration edge: a file artefact, none in band); the sheet's p2 stability test (a spurious-output test at Pout +28 dBm, VSWR 6:1, all phases) is a different, large-signal criterion"
   - id: stab_u11
     answers: [RFC-10]
     what: "U11 (SKY65404-31) stability factor: no S-parameter file on disk (R24)"

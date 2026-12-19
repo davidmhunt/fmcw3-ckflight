@@ -397,7 +397,7 @@ cards:
       stab_u16: "{data: sim/survey.json#rows.stab_u16.note}"
       stab_u9: "{data: sim/survey.json#rows.stab_u9.note}"
       stab_u13: "{data: sim/survey.json#rows.stab_u13.note}"
-    changes: "U14 is stable at every in-band file point (K and mu above 1); the six points below one at 30 to 120 MHz are a calibration-edge artefact of the file, and the sheet guarantees stability at VSWR 6:1, all phases (p2) (R24, C). The four other stages have no vendor file, so their stability is not evaluated."
+    changes: "U14 is stable at every in-band file point (K and mu above 1); the six points below one at 30 to 120 MHz are a calibration-edge artefact of the file, and the sheet's own stability test (p2: a large-signal spurious-output test at VSWR 6:1, all phases, a different criterion) does not cover them (R24, C). The four other stages have no vendor file, so their stability is not evaluated."
     literal: ["30 to 120 MHz"]
     next_step: "R24: vendor S-parameter files for U11, U16, U9 and U13."
     row_next_steps:

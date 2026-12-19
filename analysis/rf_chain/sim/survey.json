@@ -90,79 +90,160 @@
       "f_ghz": 5.8,
       "p_pa_out_dbm": 21.430831402278827,
       "matched": {
-        "lo_dbm": -3.655141069283953,
+        "lo_dbm": -3.613241069283953,
         "tx_dbm": 20.944980179796815
       },
       "open": {
-        "lo_dbm": -2.6269584849527634,
-        "tx_dbm": -270.0
+        "lo_dbm": -2.5850584849527634,
+        "tx_dbm": -270.0,
+        "lo_dbm_min": -5.755741562575021,
+        "lo_dbm_max": -0.787235342628519,
+        "tx_dbm_min": -270.0,
+        "tx_dbm_max": -132.51541212270166
       },
       "vswr": {
         "vswr": 2.0,
-        "lo_dbm_min": -4.418098665144529,
-        "lo_dbm_max": -2.8192847961615293,
+        "lo_dbm_min": -4.376198665144529,
+        "lo_dbm_max": -2.7773847961615292,
         "tx_dbm_min": 19.610448659971983,
         "tx_dbm_max": 21.342682000560757
       },
       "terms": {
         "pad_db": 6.0,
-        "line_db": 0.8665,
+        "line_db": 0.8246,
         "balun_il_db": 0.0
       },
-      "lo_dbm_lo": -4.418098665144529,
-      "lo_dbm_hi": -2.6269584849527634
+      "pa_s22": {
+        "gamma_src": 0.3676857087588689,
+        "matched": {
+          "lo_dbm_min": -4.516869052480046,
+          "lo_dbm_max": -2.6045820953077508,
+          "tx_dbm_min": 20.04135219660072,
+          "tx_dbm_max": 21.953639153773015
+        },
+        "vswr": {
+          "lo_dbm_min": -6.005399036133087,
+          "lo_dbm_max": -1.812855179111576,
+          "tx_dbm_min": 17.95973854516422,
+          "tx_dbm_max": 21.974587809205136
+        },
+        "open": {
+          "lo_dbm_min": -8.44622924250984,
+          "lo_dbm_max": 3.066594145953669,
+          "tx_dbm_min": -270.0,
+          "tx_dbm_max": -128.65813932517003
+        }
+      },
+      "lo_dbm_lo_fixed_a1": -5.755741562575021,
+      "lo_dbm_hi_fixed_a1": -0.787235342628519,
+      "lo_dbm_lo": -8.44622924250984,
+      "lo_dbm_hi": 3.066594145953669
     },
     "low": {
       "f_ghz": 5.8,
       "p_pa_out_dbm": 7.836819836986855,
       "matched": {
-        "lo_dbm": -17.549152634575922,
+        "lo_dbm": -17.507252634575924,
         "tx_dbm": 7.350968614504843
       },
       "open": {
-        "lo_dbm": -16.52097005024473,
-        "tx_dbm": -270.0
+        "lo_dbm": -16.479070050244733,
+        "tx_dbm": -270.0,
+        "lo_dbm_min": -19.64975312786699,
+        "lo_dbm_max": -14.681246907920489,
+        "tx_dbm_min": -270.0,
+        "tx_dbm_max": -146.10942368799363
       },
       "vswr": {
         "vswr": 2.0,
-        "lo_dbm_min": -18.312110230436495,
-        "lo_dbm_max": -16.713296361453498,
+        "lo_dbm_min": -18.270210230436497,
+        "lo_dbm_max": -16.6713963614535,
         "tx_dbm_min": 6.016437094680011,
-        "tx_dbm_max": 7.748670435268785
+        "tx_dbm_max": 7.748670435268787
       },
       "terms": {
         "pad_db": 6.3,
-        "line_db": 0.8665,
+        "line_db": 0.8246,
         "balun_il_db": 0.0
       },
-      "lo_dbm_lo": -18.312110230436495,
-      "lo_dbm_hi": -16.52097005024473
+      "pa_s22": {
+        "gamma_src": 0.3676857087588689,
+        "matched": {
+          "lo_dbm_min": -18.410880617772015,
+          "lo_dbm_max": -16.49859366059972,
+          "tx_dbm_min": 6.447340631308752,
+          "tx_dbm_max": 8.359627588481047
+        },
+        "vswr": {
+          "lo_dbm_min": -19.899410601425057,
+          "lo_dbm_max": -15.706866744403545,
+          "tx_dbm_min": 4.36572697987225,
+          "tx_dbm_max": 8.380576243913167
+        },
+        "open": {
+          "lo_dbm_min": -22.34024080780181,
+          "lo_dbm_max": -10.827417419338303,
+          "tx_dbm_min": -270.0,
+          "tx_dbm_max": -142.252150890462
+        }
+      },
+      "lo_dbm_lo_fixed_a1": -19.64975312786699,
+      "lo_dbm_hi_fixed_a1": -14.681246907920489,
+      "lo_dbm_lo": -22.34024080780181,
+      "lo_dbm_hi": -10.827417419338303
     },
     "high": {
       "f_ghz": 5.8,
       "p_pa_out_dbm": 33.41810553540197,
       "matched": {
-        "lo_dbm": 8.63213306383919,
+        "lo_dbm": 8.67403306383919,
         "tx_dbm": 32.93225431291995
       },
       "open": {
-        "lo_dbm": 9.66031564817038,
-        "tx_dbm": -270.0
+        "lo_dbm": 9.70221564817038,
+        "tx_dbm": -270.0,
+        "lo_dbm_min": 6.531532570548122,
+        "lo_dbm_max": 11.500038790494624,
+        "tx_dbm_min": -270.0,
+        "tx_dbm_max": -120.52813798957851
       },
       "vswr": {
         "vswr": 2.0,
-        "lo_dbm_min": 7.869175467978616,
-        "lo_dbm_max": 9.467989336961613,
+        "lo_dbm_min": 7.911075467978616,
+        "lo_dbm_max": 9.509889336961614,
         "tx_dbm_min": 31.597722793095127,
         "tx_dbm_max": 33.3299561336839
       },
       "terms": {
         "pad_db": 5.7,
-        "line_db": 0.8665,
+        "line_db": 0.8246,
         "balun_il_db": 0.0
       },
-      "lo_dbm_lo": 7.869175467978616,
-      "lo_dbm_hi": 9.66031564817038
+      "pa_s22": {
+        "gamma_src": 0.3676857087588689,
+        "matched": {
+          "lo_dbm_min": 7.770405080643098,
+          "lo_dbm_max": 9.682692037815393,
+          "tx_dbm_min": 32.02862632972386,
+          "tx_dbm_max": 33.94091328689616
+        },
+        "vswr": {
+          "lo_dbm_min": 6.281875096990055,
+          "lo_dbm_max": 10.474418954011568,
+          "tx_dbm_min": 29.94701267828736,
+          "tx_dbm_max": 33.961861942328284
+        },
+        "open": {
+          "lo_dbm_min": 3.841044890613305,
+          "lo_dbm_max": 15.35386827907681,
+          "tx_dbm_min": -270.0,
+          "tx_dbm_max": -116.67086519204689
+        }
+      },
+      "lo_dbm_lo_fixed_a1": 6.531532570548122,
+      "lo_dbm_hi_fixed_a1": 11.500038790494624,
+      "lo_dbm_lo": 3.841044890613305,
+      "lo_dbm_hi": 15.35386827907681
     },
     "mesh": "finest",
     "lo_range_dbm": [
@@ -331,14 +412,14 @@
     "pa_vcc1": {
       "id": "pa_vcc1",
       "typ": 4.325,
-      "worst": 3.619967,
-      "corner": "supply at its minimum (4.70 V) and 40 mA in R302; typical 25 mA, low 10 mA are placeholders",
+      "worst": 3.565967,
+      "corner": "supply at its minimum (4.70 V) and 40 mA in R302 at +5 % (0402WGF270JTCE, J = 5 %); typical 25 mA, low 10 mA are placeholders",
       "unit": "V",
       "limit": 3.15,
       "limit_type": "min",
       "limit_role": "limit",
       "limit_kind": "qorvo-qpa9501-datasheet p2 Recommended Operating Conditions: VCC1, VCC2, VCC3 min +3.15 V [table]",
-      "margin": 0.469967,
+      "margin": 0.415967,
       "status": "Meets",
       "needs_depth": true,
       "finding": "R21",
@@ -532,7 +613,7 @@
       "status": "Information",
       "needs_depth": true,
       "finding": "R24",
-      "note": "",
+      "note": "Gain conditions: The ADL5802 conversion gain and NF (adi-adl5802-datasheet p4 footnote 16) include the 4:1 IF transformer TC4-1W+ into a 200 ohm differential load; this board fits no IF transformer, and the pull-ups R51 to R54 (49.9 ohm to 5VF) set the IF load. The sheet's gain therefore includes a transformer loss this board does not have, so the RX gain here is conservative by that loss (not published separately), while the load condition differs from the sheet's (pull-up load against 200 ohm) and its effect on gain and NF is unpublished (R12)",
       "out_of_range": "no vendor S-parameter file for the SKY65404-31 U11/U16 (their Table 4 figures include the 0.5 pF input shunt C48/C57, p2 and p5 Figure 10), the TRF37A73 beyond its S2P, the ADL5802 U29 (its 5500 MHz gain includes the baluns U27/U28 and PCB loss, p4 footnote 16) or the DC blocks: behavioural from the sheets (R24)",
       "reason": "",
       "method": "calculated"
@@ -589,7 +670,7 @@
       "status": "Information",
       "needs_depth": true,
       "finding": "R24",
-      "note": "",
+      "note": "Gain conditions: The ADL5802 conversion gain and NF (adi-adl5802-datasheet p4 footnote 16) include the 4:1 IF transformer TC4-1W+ into a 200 ohm differential load; this board fits no IF transformer, and the pull-ups R51 to R54 (49.9 ohm to 5VF) set the IF load. The sheet's gain therefore includes a transformer loss this board does not have, so the RX gain here is conservative by that loss (not published separately), while the load condition differs from the sheet's (pull-up load against 200 ohm) and its effect on gain and NF is unpublished (R12)",
       "out_of_range": "no vendor S-parameter file for the SKY65404-31 U11/U16 (their Table 4 figures include the 0.5 pF input shunt C48/C57, p2 and p5 Figure 10), the TRF37A73 beyond its S2P, the ADL5802 U29 (its 5500 MHz gain includes the baluns U27/U28 and PCB loss, p4 footnote 16) or the DC blocks: behavioural from the sheets (R24)",
       "reason": "",
       "method": "calculated"
@@ -646,7 +727,7 @@
       "status": "Information",
       "needs_depth": true,
       "finding": "R12",
-      "note": "limits re-read from the datasheet PDF: gain Figures 54 and 55 (p18), NF Figure 57 (p18) and Figure 61 (p19), +-0.3 dB; source_kind curve. Stated conflict: Table 1 NF 14 dB (p4) against Figure 57 18.7 dB at VSET 4.8 V (p18); typical = table, worst = curve.",
+      "note": "limits re-read from the datasheet PDF: gain Figures 54 and 55 (p18), NF Figure 57 (p18) and Figure 61 (p19), +-0.3 dB; source_kind curve. Stated conflict: Table 1 NF 14 dB (p4) against Figure 57 18.7 dB at VSET 4.8 V (p18); typical = table, worst = curve. The ADL5802 conversion gain and NF (adi-adl5802-datasheet p4 footnote 16) include the 4:1 IF transformer TC4-1W+ into a 200 ohm differential load; this board fits no IF transformer, and the pull-ups R51 to R54 (49.9 ohm to 5VF) set the IF load. The sheet's gain therefore includes a transformer loss this board does not have, so the RX gain here is conservative by that loss (not published separately), while the load condition differs from the sheet's (pull-up load against 200 ohm) and its effect on gain and NF is unpublished (R12)",
       "out_of_range": "VSET voltage on the board unknown (R11); no vendor S-parameter file for U29 (behavioural, R24); Table 1 and Figure 57 disagree on the NF at VSET 4.8 V",
       "reason": "",
       "method": "calculated"
@@ -710,38 +791,38 @@
     },
     "lo_level_low": {
       "id": "lo_level_low",
-      "typ": -3.65514107,
-      "worst": -18.9910601,
-      "corner": "PA low case, pad +0.3 dB, lowest of matched, TX load VSWR 2 at every phase and open, worst of the cached Z1 meshes (finest: -18.31 dBm)",
+      "typ": -3.61324107,
+      "worst": -23.8039812,
+      "corner": "PA low case, pad +0.3 dB, lowest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's S22 (|S22| 0.37) re-reflecting at any phase; worst of the cached Z1 meshes (finest: -22.34 dBm; with a1 held fixed, no S22: -19.65)",
       "unit": "dBm",
       "limit": -10.0,
       "limit_type": "min",
       "limit_role": "limit",
       "limit_kind": "adi-adl5802-datasheet p3 Table 1 LO Power -10 dBm min [table]",
-      "margin": -8.99106014,
+      "margin": -13.8039812,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R18",
-      "note": "Z1 from the finest EM mesh, not shown settled (coupling envelope -18.7 to -17.8 dB, directivity 8.7 to 12.4 dB); LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; pad U3 6 dB, +0.3 dB in the lowest case and -0.3 dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port; typical LO -4.10 to -3.30 dBm over the meshes; lowest case -18.99 to -17.88, highest case 9.19 to 10.39 dBm; the worst case reads the envelope",
+      "note": "Z1 from the finest EM mesh, not shown settled (coupling envelope -18.7 to -17.8 dB, directivity 8.7 to 12.4 dB); LO level compared at U26's unbalanced input: the balun loss is inside the mixer's specified figures (adi-adl5802-datasheet p4 footnote 16 and p18 header, johanson-5400bl15b0050001e-datasheet p1) and is not subtracted (assumption: the sheet names no separate LO reference plane); the PA incident wave (not the delivered power) drives Z1; pad U3 6 dB, +0.3 dB in the lowest case and -0.3 dB in the highest (susumu PAT1220 p1); worst = lowest or highest of matched, VSWR 2 at every phase and open TX port at every phase, each with and without the PA's S22 re-reflection (|S22| 0.37 at 5.8 GHz, qpa9501.s2p, source phase unknown, searched); the S22 term is a two-port estimate that holds the PA's source wave fixed and ignores the PA's own nonlinearity under a changed load; typical LO -4.05 to -3.26 dBm over the meshes; lowest case -23.80 to -21.73, highest case 15.26 to 15.35 dBm; the worst case reads the envelope",
       "out_of_range": "no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24); PA low case from sheet minima",
       "reason": "",
       "method": "simulated"
     },
     "lo_level_high": {
       "id": "lo_level_high",
-      "typ": -3.65514107,
-      "worst": 10.3877418,
-      "corner": "PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open, worst of the cached Z1 meshes (finest: 9.66 dBm; open 9.66)",
+      "typ": -3.61324107,
+      "worst": 15.3538683,
+      "corner": "PA high case, pad -0.3 dB, highest of matched, TX load VSWR 2 at every phase and open at every phase, with the PA's S22 (|S22| 0.37) re-reflecting at any phase; worst of the cached Z1 meshes (finest: 15.35 dBm; with a1 held fixed, no S22: 11.50, open at its worst phase 11.50)",
       "unit": "dBm",
       "limit": 10.0,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "adi-adl5802-datasheet p3 Table 1 LO Power +10 dBm max [table]",
-      "margin": -0.387741822,
+      "margin": -5.35386828,
       "status": "Gap",
       "needs_depth": true,
       "finding": "R18",
-      "note": "Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case 9.19 to 10.39 dBm over the meshes. Highest case 0.39 dB ABOVE the +10 dBm maximum (PA output beyond P1dB unpublished (Psat), the high case is an estimate, R17): outside the sheet's LO range",
+      "note": "Same Z1 mesh, incident-wave, pad and U26-input basis as lo_level_low (see that row); highest case 15.26 to 15.35 dBm over the meshes. Highest case 5.35 dB ABOVE the +10 dBm maximum (PA output beyond P1dB unpublished (Psat), the high case is an estimate, R17): outside the sheet's LO range",
       "out_of_range": "PA output beyond P1dB unpublished (Psat), the high case is an estimate; no vendor S-parameter file for U10 (VCO), U12 (pad), U15 (SMA), U3 (pad), Z1 (printed coupler, EM model) or the DC blocks: those stages are behavioural from their sheets or assumed (R24)",
       "reason": "",
       "method": "simulated"
@@ -1021,13 +1102,13 @@
       "limit": 1.0,
       "limit_type": "min",
       "limit_role": "limit",
-      "limit_kind": "qorvo-qpa9501-datasheet p2 Electrical Specifications, Stability: Pout +28 dBm, VSWR 6:1, all phases, all non-harmonically related outputs < -50 dBc/100 kHz; K > 1 and mu > 1 (Rollett, unconditional stability) is the stricter file test of that guarantee",
+      "limit_kind": "qorvo-qpa9501-datasheet p2 Electrical Specifications, Stability: Pout +28 dBm, VSWR 6:1, all phases, all non-harmonically related outputs < -50 dBc/100 kHz; the sheet's stability test is a large-signal spurious-output test (its Note 1: specifications are not guaranteed over all conditions); Rollett K > 1 and mu > 1 (unconditional stability) is the criterion applied to the file, a small-signal test of the part with the file's terminations",
       "margin": 0.645883611,
       "status": "Meets",
       "needs_depth": true,
       "finding": "R24",
-      "note": "K and mu are about the part with the file's own reference terminations; the board's source and load are not the file's (R24). Out-of-band points below 1 are a measurement artefact, covered by the sheet's guarantee.",
-      "out_of_range": "the file is a 25 C measurement and stops at 8.5 GHz; 6 of 850 points are below 1, all at 30 to 120 MHz (|S22| up to 1.005, above 0 dB, at the file's DC-blocked low-frequency calibration edge: a file artefact, none in band); the sheet p2 guarantees stability at VSWR 6:1 all phases",
+      "note": "K and mu are about the part with the file's own reference terminations; the board's source and load are not the file's (R24). Out-of-band points below 1 are a measurement artefact, not covered by the sheet's large-signal stability test, which is a different criterion.",
+      "out_of_range": "the file is a 25 C measurement and stops at 8.5 GHz; 6 of 850 points are below 1, all at 30 to 120 MHz (|S22| up to 1.005, above 0 dB, at the file's DC-blocked low-frequency calibration edge: a file artefact, none in band); the sheet's p2 stability test (a spurious-output test at Pout +28 dBm, VSWR 6:1, all phases) is a different, large-signal criterion",
       "reason": "",
       "method": "calculated"
     },
@@ -1121,7 +1202,7 @@
       "status": "Above reference floor",
       "needs_depth": true,
       "finding": "R9",
-      "note": "adi-hmc431lp4-datasheet p1 Electrical Specifications Harmonics 2nd -15 dBc typ (no min, no max) [table]; VCO 2nd at its output -13.0 dBm. Emission limits: brd-10.",
+      "note": "adi-hmc431lp4-datasheet p1 Electrical Specifications Harmonics 2nd -15 dBc typ (no min, no max) [table]; VCO 2nd at its output -13.0 dBm. Emission limits: brd-10. The status word 'Above reference floor' is the shared tools' name for a level over a MAXIMUM reference (-41.25 dBm here); the tools have no 'above reference maximum' word, so it reads: over the reference maximum.",
       "out_of_range": "the VCO's harmonic level and output level are typical only (no maximum is published, so 'ceiling' holds only under that assumption); no vendor S-parameter file for U10, U12 or U15; the QPA9501's own harmonic is not published (R17); the PA's gain at 11.6 GHz is not on file; Z1 and U15 above the band are not on file",
       "reason": "",
       "method": "calculated"
