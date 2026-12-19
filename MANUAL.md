@@ -153,6 +153,11 @@ cross-domain contracts in `analysis/_shared/handover/<owner>.yaml`, and render e
   Shared `--set NAME=VALUE` CLI override helper used by domain `run.py` drivers (e.g.
   `./run uv run python analysis/power/run.py --set R47=17.5k` or `--set L5..L7=4.7u`). Changes one
   input (netlist value, limit ID, or target key) for a single run without touching tracked files.
+- **Datasheet-plot digitisers of `supply_noise` (`mutool`):**
+  `./run --native python3 analysis/supply_noise/sim/digitise.py --write` (regulator supply-rejection curves, writes `sim/curves.json`) and
+  `./run --native python3 analysis/supply_noise/sim/digitise_sens.py --write` (gain-against-supply curves, writes `sim/sens.json`).
+  They need `mutool` (MuPDF, `apt install mupdf-tools`), which the `fmcw3-tools` image does not carry, so they run `--native`; the
+  committed JSON files are what the domain build and its tests read, so the tools are re-run only when a sheet or a figure changes.
 - **Findings register (`tools/render_findings.py`):**
   Edit `spec/findings.yaml`, then run `./run uv run python tools/render_findings.py` to regenerate
   [`docs/findings.md`](docs/findings.md). Flags: `--check` (fails when stale), `--list-legacy-paths`
