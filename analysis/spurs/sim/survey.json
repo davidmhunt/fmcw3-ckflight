@@ -1,0 +1,6192 @@
+{
+  "directive": "brd-10",
+  "domain": "spurs",
+  "harmonics": {
+    "etsi_fund_eirp_dbm": 13.98,
+    "fcc_15247_b3_dbm": 30.0,
+    "fcc_15247_b4_dbm": 18.0,
+    "fcc_15247_dbc_peak": -20.0,
+    "fcc_15247_dbc_rms": -30.0,
+    "fcc_15249_fund_eirp_dbm": -1.25,
+    "fcc_harmonic_eirp_avg_dbm": -41.25,
+    "fcc_harmonic_eirp_peak_dbm": -21.25,
+    "h2_dbc": -52.504,
+    "h2_pa_plane_dbm": -31.466,
+    "missing": [
+      {
+        "id": "tx_harm2_at_sma",
+        "text": "missing: Z1 and U15 above the band are not on file"
+      },
+      {
+        "id": "tx_harm3_17p4ghz",
+        "note": "17.4 GHz is not in a 15.205(a) restricted band; its limit would be the 15.247(d) dBc rule or the 15.249 harmonic limit",
+        "text": "missing: the PA's gain at 17.4 GHz is not on file (its S-parameter file ends at 8.5 GHz); the pad is covered (YAT-3A+ p2 tabulates 15 to 18 GHz: 2.5 to 3.8 dB)"
+      },
+      {
+        "id": "pa_own_harmonics",
+        "text": "missing: missing: the QPA9501 sheet gives no harmonic output (R17)"
+      }
+    ],
+    "restricted_band_2f0": true,
+    "restricted_band_3f0": false,
+    "rows": [
+      {
+        "applies_note": "If this rule applies: out-of-band power at least 20 dB (peak) or 30 dB (RMS averaging) below the in-band 100 kHz maximum; not the binding limit at this frequency, see the next row",
+        "assumption": "VCO-sourced 2*f0 ceiling at the PA output plane (-31.47 dBm, -52.50 dBc); PA own harmonics and Z1/U15 loss above 8.5 GHz are not published",
+        "frequency_ghz": 11.6,
+        "id": "spr03_fcc_15247_2f0",
+        "level_value": -52.5,
+        "level_worst_value": -52.5,
+        "limit_peak_value": -20.0,
+        "limit_value": -30.0,
+        "margin": 22.5,
+        "margin_worst": 22.5,
+        "restricted_band": true,
+        "rule": "FCC 47 CFR 15.247(d), in-band rule (5725-5850 MHz, digital modulation)",
+        "status_if_applies": "Below the limit by 22.50 dB",
+        "unit": "dBc"
+      },
+      {
+        "applies_note": "If this rule applies: 11.6 GHz lies in the restricted band 10.6-12.7 GHz of 15.205(a), so the emission must also meet 15.209(a): 500 uV/m at 3 m (-41.25 dBm EIRP), average detector above 1000 MHz (15.209(d), 15.205(b))",
+        "assumption": "VCO-sourced 2*f0 ceiling at the PA output plane (-31.47 dBm, -52.50 dBc); PA own harmonics and Z1/U15 loss above 8.5 GHz are not published; antenna gain at the harmonic assumed 0 dBi",
+        "frequency_ghz": 11.6,
+        "id": "spr03_fcc_15247_2f0_restricted",
+        "level_value": -31.47,
+        "level_worst_value": -31.47,
+        "limit_peak_value": null,
+        "limit_value": -41.25,
+        "margin": -9.78,
+        "margin_worst": -9.78,
+        "restricted_band": true,
+        "rule": "FCC 47 CFR 15.247(d) last sentence via 15.205(a), 15.209(a) (500 uV/m at 3 m, average detector above 1 GHz)",
+        "status_if_applies": "Above the limit by 9.78 dB",
+        "unit": "dBm EIRP"
+      },
+      {
+        "applies_note": "If this rule applies: harmonic field strength at most 500 uV/m average at 3 m (-41.25 dBm EIRP; peak at most -21.25 dBm, 15.249(e))",
+        "assumption": "VCO-sourced 2*f0 ceiling at the PA output plane (-31.47 dBm, -52.50 dBc); PA own harmonics and Z1/U15 loss above 8.5 GHz are not published; antenna gain at the harmonic assumed 0 dBi",
+        "frequency_ghz": 11.6,
+        "id": "spr03_fcc_15249_2f0_0dbi",
+        "level_value": -31.47,
+        "level_worst_value": -31.47,
+        "limit_peak_value": -21.25,
+        "limit_value": -41.25,
+        "margin": -9.78,
+        "margin_worst": -9.78,
+        "restricted_band": true,
+        "rule": "FCC 47 CFR 15.249(a),(c) (5725-5875 MHz, harmonics 500 uV/m at 3 m)",
+        "status_if_applies": "Above the limit by 9.78 dB",
+        "unit": "dBm EIRP"
+      },
+      {
+        "applies_note": "If this rule applies: as the row above with the fundamental's placeholder antenna gain at the harmonic",
+        "assumption": "VCO-sourced 2*f0 ceiling at the PA output plane (-31.47 dBm, -52.50 dBc); PA own harmonics and Z1/U15 loss above 8.5 GHz are not published; antenna gain at the harmonic assumed 18 dBi (the fundamental's placeholder)",
+        "frequency_ghz": 11.6,
+        "id": "spr03_fcc_15249_2f0_18dbi",
+        "level_value": -13.47,
+        "level_worst_value": -13.47,
+        "limit_peak_value": -21.25,
+        "limit_value": -41.25,
+        "margin": -27.78,
+        "margin_worst": -27.78,
+        "restricted_band": true,
+        "rule": "FCC 47 CFR 15.249(a),(c) (5725-5875 MHz, harmonics 500 uV/m at 3 m), placeholder gain",
+        "status_if_applies": "Above the limit by 27.78 dB",
+        "unit": "dBm EIRP"
+      },
+      {
+        "applies_note": "If this rule applies: fundamental field strength at most 50 mV/m at 3 m (-1.25 dBm EIRP)",
+        "assumption": "TX at SMA U15 typ 20.77 dBm (high corner 32.83 dBm) plus the 18 dBi placeholder antenna gain; 0 dB loss after the SMA",
+        "frequency_ghz": 5.8,
+        "id": "spr03_fcc_15249_fund",
+        "level_value": 38.77,
+        "level_worst_value": 50.83,
+        "limit_peak_value": null,
+        "limit_value": -1.25,
+        "margin": -40.02,
+        "margin_worst": -52.08,
+        "restricted_band": false,
+        "rule": "FCC 47 CFR 15.249(a),(c) (5725-5875 MHz, fundamental 50 mV/m at 3 m)",
+        "status_if_applies": "Above the limit by 52.08 dB",
+        "unit": "dBm EIRP"
+      },
+      {
+        "applies_note": "If this rule applies: conducted output power at most 1 W (30.0 dBm) with antennas of at most 6 dBi",
+        "assumption": "TX at SMA U15 typ 20.77 dBm, high corner 32.83 dBm (rf_chain, an estimate: PA held at its typical P1dB)",
+        "frequency_ghz": 5.8,
+        "id": "spr03_fcc_15247_b3",
+        "level_value": 20.77,
+        "level_worst_value": 32.83,
+        "limit_peak_value": null,
+        "limit_value": 30.0,
+        "margin": 9.23,
+        "margin_worst": -2.83,
+        "restricted_band": false,
+        "rule": "FCC 47 CFR 15.247(b)(3) (5725-5850 MHz, digital modulation, 1 W conducted)",
+        "status_if_applies": "Above the limit by 2.83 dB",
+        "unit": "dBm conducted"
+      },
+      {
+        "applies_note": "If this rule applies and the system is not fixed point-to-point in 5725-5850 MHz (15.247(c)(1)(ii) removes the reduction): conducted limit 30.0 dBm less (18 - 6) dB = 18.0 dBm",
+        "assumption": "18 dBi placeholder antenna gain (spec/targets.yaml antenna_gain_dbi, open); TX at SMA U15 as above",
+        "frequency_ghz": 5.8,
+        "id": "spr03_fcc_15247_b4",
+        "level_value": 20.77,
+        "level_worst_value": 32.83,
+        "limit_peak_value": null,
+        "limit_value": 18.0,
+        "margin": -2.77,
+        "margin_worst": -14.83,
+        "restricted_band": false,
+        "rule": "FCC 47 CFR 15.247(b)(4) (conducted limit reduced by the antenna gain above 6 dBi)",
+        "status_if_applies": "Above the limit by 14.83 dB",
+        "unit": "dBm conducted"
+      },
+      {
+        "applies_note": "If this rule applies: fundamental at most 25 mW (13.98 dBm) EIRP; the spurious-emission limits are not quoted in spec/regulatory.md",
+        "assumption": "TX at SMA U15 typ 20.77 dBm (high 32.83) plus the 18 dBi placeholder antenna gain",
+        "frequency_ghz": 5.8,
+        "id": "spr03_etsi_300440_fund",
+        "level_value": 38.77,
+        "level_worst_value": 50.83,
+        "limit_peak_value": null,
+        "limit_value": 13.98,
+        "margin": -24.79,
+        "margin_worst": -36.85,
+        "restricted_band": false,
+        "rule": "ETSI EN 300 440 V2.1.1 Table 2 (5725-5875 MHz, 25 mW EIRP)",
+        "status_if_applies": "Above the limit by 36.85 dB",
+        "unit": "dBm EIRP"
+      }
+    ]
+  },
+  "levels": {
+    "leakage": {
+      "beat_typ_hz": 8005.5,
+      "beat_worst_hz": 80055.4,
+      "handled_by": "if_adc (overload of the receive chain) and supply_noise R3 (the leakage the supply spurs ride on); the level is the wanted-path leakage, not a spur",
+      "high_dbm": -7.319,
+      "id": "tx_rx_leakage_beat",
+      "isolation_db": 40.0,
+      "isolation_status": "placeholder (spec/targets.yaml tx_rx_isolation_db, open: the user's antennas)",
+      "typ_dbm": -19.296
+    },
+    "limit_basis": {
+      "band_average_ideal_reference_dbm": -127.33,
+      "band_average_reference_dbm": -104.32,
+      "formula": "bin floor(f_fold) = if_adc floor_curve_dbm_hz(f_fold) + 10*log10(1/T)",
+      "kt0_dbm_hz": -173.975,
+      "nf_as_built_band_db": 29.66,
+      "nf_ideal_band_db": 6.65,
+      "published_floor_vs_curve_max_gap_db": 0.004882165591169496,
+      "ramp_s": 0.0001,
+      "status": "open (spec/limits.yaml spur_limit_dbm)"
+    },
+    "published": [
+      {
+        "band_ref_margin_typ_db": 4.740000000000009,
+        "band_ref_margin_worst_db": -75.30999999999999,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 80055.0,
+        "floor_published_dbm": -97.24,
+        "id": "tune_line_buck",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -97.24,
+        "limit_worst_from_curve_dbm": -97.2382259279446,
+        "margin_typ_db": -6.199633895856266,
+        "margin_worst_db": -68.22999999999999,
+        "mechanism": "buck tone through U21, U7 and the tune line as a VCO spur",
+        "over_at_typ": true,
+        "over_at_worst": true,
+        "placeholder": true,
+        "rail": "12 V ladder (/power/12V) through U21 to the 10 V tune rail (/10V) and U7's output",
+        "through_tx": true,
+        "tx_dbc_typ": -45.98,
+        "tx_dbc_worst": -24.43,
+        "typ_dbm": -109.06,
+        "upstream_finding": "P33",
+        "worst_dbm": -29.01
+      },
+      {
+        "band_ref_margin_typ_db": -13.0,
+        "band_ref_margin_worst_db": -84.27,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 80055.0,
+        "floor_published_dbm": -97.24,
+        "id": "tune_line_buck_20mhz",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -97.24,
+        "limit_worst_from_curve_dbm": -97.2382259279446,
+        "margin_typ_db": -23.939633895856275,
+        "margin_worst_db": -77.19,
+        "mechanism": "buck tone through U21, U7 and the tune line as a VCO spur, 20 MHz PFD special case (not the board as built)",
+        "over_at_typ": true,
+        "over_at_worst": true,
+        "placeholder": true,
+        "rail": "12 V ladder (/power/12V) through U21 to the 10 V tune rail (/10V) and U7's output",
+        "through_tx": true,
+        "tx_dbc_typ": -28.24,
+        "tx_dbc_worst": -15.46,
+        "typ_dbm": -91.32,
+        "upstream_finding": "P33",
+        "worst_dbm": -20.05
+      },
+      {
+        "band_ref_margin_typ_db": 110.75,
+        "band_ref_margin_worst_db": 51.610000000000014,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 869945.0,
+        "floor_published_dbm": -115.32,
+        "id": "vco_pushing",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -115.32,
+        "limit_worst_from_curve_dbm": -115.32482577879568,
+        "margin_typ_db": 99.81036610414372,
+        "margin_worst_db": 40.610000000000014,
+        "mechanism": "VCO pushing (HMC431)",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "3V0 (/3V0) via FB3 at U10 pin 20",
+        "through_tx": true,
+        "tx_dbc_typ": -151.99,
+        "tx_dbc_worst": -124.28,
+        "typ_dbm": -215.07,
+        "upstream_finding": "P42",
+        "worst_dbm": -155.93
+      },
+      {
+        "band_ref_margin_typ_db": 96.61000000000001,
+        "band_ref_margin_worst_db": 63.69,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 869945.0,
+        "floor_published_dbm": -115.32,
+        "id": "pa_am",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -115.32,
+        "limit_worst_from_curve_dbm": -115.32482577879568,
+        "margin_typ_db": 85.67036610414374,
+        "margin_worst_db": 52.69,
+        "mechanism": "PA gain against VCC",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "5V (/5V) via FB4 at U14 pins 18,19; VCC1 (pin 20) behind R302 on the same 5V rail: 5V (/5V) via R302, FB4 at U14 pin 20",
+        "through_tx": true,
+        "tx_dbc_typ": -181.05,
+        "tx_dbc_worst": -160.83,
+        "typ_dbm": -200.93,
+        "upstream_finding": "P42",
+        "worst_dbm": -168.01
+      },
+      {
+        "band_ref_margin_typ_db": 139.01000000000002,
+        "band_ref_margin_worst_db": 91.85,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 869945.0,
+        "floor_published_dbm": -115.32,
+        "id": "mixer_am",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -115.32,
+        "limit_worst_from_curve_dbm": -115.32482577879568,
+        "margin_typ_db": 128.07036610414374,
+        "margin_worst_db": 80.85,
+        "mechanism": "mixer gain against VCC",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "5V (/5V) via FB13 at U29 pins 6,13,24",
+        "through_tx": false,
+        "tx_dbc_typ": -223.45,
+        "tx_dbc_worst": -188.99,
+        "typ_dbm": -243.33,
+        "upstream_finding": "SN3",
+        "worst_dbm": -196.17
+      },
+      {
+        "band_ref_margin_typ_db": 56.150000000000006,
+        "band_ref_margin_worst_db": 29.97,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 830055.0,
+        "floor_published_dbm": -115.35,
+        "id": "gain_blocks_am",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -115.35,
+        "limit_worst_from_curve_dbm": -115.35488216559116,
+        "margin_typ_db": 45.21036610414373,
+        "margin_worst_db": 18.939999999999998,
+        "mechanism": "TRF37A73 gain against VCC (U9; U13 is the same part and rail)",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "3V0 (/3V0) via FB5 at U9 pin 1",
+        "through_tx": true,
+        "tx_dbc_typ": -140.59,
+        "tx_dbc_worst": -126.78,
+        "typ_dbm": -160.47,
+        "upstream_finding": "SN3",
+        "worst_dbm": -134.29
+      },
+      {
+        "band_ref_margin_typ_db": 57.56999999999999,
+        "band_ref_margin_worst_db": 10.240000000000009,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 869945.0,
+        "floor_published_dbm": -115.32,
+        "id": "lna_am",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -115.32,
+        "limit_worst_from_curve_dbm": -115.32482577879568,
+        "margin_typ_db": 46.63036610414372,
+        "margin_worst_db": -0.7599999999999909,
+        "mechanism": "LNA gain against VCC (U11; U16 is the same part and rail)",
+        "over_at_typ": false,
+        "over_at_worst": true,
+        "placeholder": true,
+        "rail": "3V0 (/3V0) via L2, FB6 at U11 pin 6",
+        "through_tx": false,
+        "tx_dbc_typ": -142.01,
+        "tx_dbc_worst": -107.38,
+        "typ_dbm": -161.89,
+        "upstream_finding": "P42",
+        "worst_dbm": -114.56
+      },
+      {
+        "band_ref_margin_typ_db": 172.62,
+        "band_ref_margin_worst_db": 42.22,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 869945.0,
+        "floor_published_dbm": -115.32,
+        "id": "y2_ref_fm",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -115.32,
+        "limit_worst_from_curve_dbm": -115.32482577879568,
+        "margin_typ_db": 161.68036610414373,
+        "margin_worst_db": 31.22,
+        "mechanism": "Y2 supply ripple as frequency modulation of the 40 MHz reference, reference spur on the TX",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "3V3D (/3V3D) via FB1 at Y2 pin 4",
+        "through_tx": true,
+        "tx_dbc_typ": -213.86,
+        "tx_dbc_worst": -114.89,
+        "typ_dbm": -276.94,
+        "upstream_finding": "P5",
+        "worst_dbm": -146.54
+      },
+      {
+        "band_ref_margin_typ_db": 99.91,
+        "band_ref_margin_worst_db": 42.22,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 869945.0,
+        "floor_published_dbm": -115.32,
+        "id": "u6_ref_fm",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -115.32,
+        "limit_worst_from_curve_dbm": -115.32482577879568,
+        "margin_typ_db": 88.97036610414372,
+        "margin_worst_db": 31.22,
+        "mechanism": "U6 supply ripple as jitter on the PLL reference (CLK1)",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "3V3D (/3V3D) via FB1 at U6 pin 5",
+        "through_tx": true,
+        "tx_dbc_typ": -141.15,
+        "tx_dbc_worst": -114.89,
+        "typ_dbm": -204.23,
+        "upstream_finding": "P5",
+        "worst_dbm": -146.54
+      },
+      {
+        "band_ref_margin_typ_db": 173.67000000000002,
+        "band_ref_margin_worst_db": 120.73000000000002,
+        "f_typ_hz": 908006.0,
+        "f_worst_hz": 869945.0,
+        "floor_published_dbm": -115.32,
+        "id": "u6_adc_jitter",
+        "limit_typ_dbm": -115.25963389585627,
+        "limit_worst_dbm": -115.32,
+        "limit_worst_from_curve_dbm": -115.32482577879568,
+        "margin_typ_db": 162.73036610414374,
+        "margin_worst_db": 109.73000000000002,
+        "mechanism": "U6 supply ripple as jitter on the ADC clock (CLK2), aliased by the decimator",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "3V3D (/3V3D) via FB1 at U6 pin 5",
+        "through_tx": false,
+        "tx_dbc_typ": null,
+        "tx_dbc_worst": null,
+        "typ_dbm": -277.99,
+        "upstream_finding": "P5",
+        "worst_dbm": -225.05
+      },
+      {
+        "band_ref_margin_typ_db": 59.20000000000002,
+        "band_ref_margin_worst_db": -34.86,
+        "f_typ_hz": 144369.0,
+        "f_worst_hz": 234601.0,
+        "floor_published_dbm": -104.9,
+        "id": "load_y2",
+        "limit_typ_dbm": -100.41555996965681,
+        "limit_worst_dbm": -104.9,
+        "limit_worst_from_curve_dbm": -104.89853741640704,
+        "margin_typ_db": 63.1044400303432,
+        "margin_worst_db": -35.44000000000001,
+        "mechanism": "FPGA current edge on 3V3D (assumed) onto Y2's reference",
+        "over_at_typ": false,
+        "over_at_worst": true,
+        "placeholder": true,
+        "rail": "3V3D (/3V3D) via FB1 at Y2 pin 4, lines at the chirp repetition rate",
+        "through_tx": true,
+        "tx_dbc_typ": -69.01,
+        "tx_dbc_worst": -22.03,
+        "typ_dbm": -163.52,
+        "upstream_finding": "P5",
+        "worst_dbm": -69.46
+      },
+      {
+        "band_ref_margin_typ_db": 4.6200000000000045,
+        "band_ref_margin_worst_db": -34.86,
+        "f_typ_hz": 144369.0,
+        "f_worst_hz": 234601.0,
+        "floor_published_dbm": -104.9,
+        "id": "load_u6",
+        "limit_typ_dbm": -100.41555996965681,
+        "limit_worst_dbm": -104.9,
+        "limit_worst_from_curve_dbm": -104.89853741640704,
+        "margin_typ_db": 8.524440030343186,
+        "margin_worst_db": -35.44000000000001,
+        "mechanism": "FPGA current edge on 3V3D (assumed) onto U6's reference",
+        "over_at_typ": false,
+        "over_at_worst": true,
+        "placeholder": true,
+        "rail": "3V3D (/3V3D) via FB1 at U6 pin 5, lines at the chirp repetition rate",
+        "through_tx": true,
+        "tx_dbc_typ": -28.37,
+        "tx_dbc_worst": -22.03,
+        "typ_dbm": -108.94,
+        "upstream_finding": "P5",
+        "worst_dbm": -69.46
+      },
+      {
+        "band_ref_margin_typ_db": 93.77000000000001,
+        "band_ref_margin_worst_db": 53.5,
+        "f_typ_hz": 900000.0,
+        "f_worst_hz": 80000.0,
+        "floor_published_dbm": -97.24,
+        "id": "u45",
+        "limit_typ_dbm": -115.28,
+        "limit_worst_dbm": -97.24,
+        "limit_worst_from_curve_dbm": -97.23565621773628,
+        "margin_typ_db": 82.81,
+        "margin_worst_db": 60.58,
+        "mechanism": "buck tone at the converter or its IF amplifier, through the decimator's fold",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "3V3A (/3V3A) at U45 pin 4",
+        "through_tx": false,
+        "tx_dbc_typ": null,
+        "tx_dbc_worst": null,
+        "typ_dbm": -198.09,
+        "upstream_finding": "I8",
+        "worst_dbm": -157.82
+      },
+      {
+        "band_ref_margin_typ_db": 43.56,
+        "band_ref_margin_worst_db": 11.060000000000002,
+        "f_typ_hz": 900000.0,
+        "f_worst_hz": 310000.0,
+        "floor_published_dbm": -107.96,
+        "id": "u8_vdd",
+        "limit_typ_dbm": -115.28,
+        "limit_worst_dbm": -107.96,
+        "limit_worst_from_curve_dbm": -107.95676733157026,
+        "margin_typ_db": 32.599999999999994,
+        "margin_worst_db": 7.420000000000002,
+        "mechanism": "buck tone at the converter or its IF amplifier, through the decimator's fold",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "ADC_3V0 (/fpga/adc/3V0) at U8 pins 7,10,18,63",
+        "through_tx": false,
+        "tx_dbc_typ": null,
+        "tx_dbc_worst": null,
+        "typ_dbm": -147.88,
+        "upstream_finding": "I8",
+        "worst_dbm": -115.38
+      },
+      {
+        "band_ref_margin_typ_db": 46.420000000000016,
+        "band_ref_margin_worst_db": 26.170000000000016,
+        "f_typ_hz": 900000.0,
+        "f_worst_hz": 750000.0,
+        "floor_published_dbm": -115.26,
+        "id": "u8_ovdd",
+        "limit_typ_dbm": -115.28,
+        "limit_worst_dbm": -115.26,
+        "limit_worst_from_curve_dbm": -115.26294806522847,
+        "margin_typ_db": 35.46000000000001,
+        "margin_worst_db": 15.230000000000004,
+        "mechanism": "buck tone at the converter or its IF amplifier, through the decimator's fold",
+        "over_at_typ": false,
+        "over_at_worst": false,
+        "placeholder": true,
+        "rail": "3V3D (/3V3D) at U8 pins 32,49",
+        "through_tx": false,
+        "tx_dbc_typ": null,
+        "tx_dbc_worst": null,
+        "typ_dbm": -150.74,
+        "upstream_finding": "I8",
+        "worst_dbm": -130.49
+      },
+      {
+        "band_ref_margin_typ_db": 3.8600000000000136,
+        "band_ref_margin_worst_db": -9.11,
+        "f_typ_hz": 54545.0,
+        "f_worst_hz": 63636.0,
+        "floor_published_dbm": -96.38,
+        "id": "pa_keying",
+        "limit_typ_dbm": -95.90231493035165,
+        "limit_worst_dbm": -96.38,
+        "limit_worst_from_curve_dbm": -96.37998591201912,
+        "margin_typ_db": 12.277685069648356,
+        "margin_worst_db": -1.1700000000000017,
+        "mechanism": "chirp-rate PA enable keying on 5V6 and 5 V into the mixer's 5VF, through the IF pull-up mismatch (A-CM); harmonic = multiple of the chirp repetition rate",
+        "over_at_typ": false,
+        "over_at_worst": true,
+        "placeholder": true,
+        "rail": "5V (/5V) via FB13 at U29 pins 6,13,24; the step is taken from 5V6 (U19) through U22 (5V)",
+        "through_tx": false,
+        "tx_dbc_typ": null,
+        "tx_dbc_worst": null,
+        "typ_dbm": -108.18,
+        "upstream_finding": "P35",
+        "worst_dbm": -95.21
+      }
+    ],
+    "summary": {
+      "over_at_typ_count": 2,
+      "over_at_typ_ids": [
+        "tune_line_buck",
+        "tune_line_buck_20mhz"
+      ],
+      "over_at_worst_count": 6,
+      "over_at_worst_ids": [
+        "tune_line_buck",
+        "tune_line_buck_20mhz",
+        "lna_am",
+        "load_y2",
+        "load_u6",
+        "pa_keying"
+      ],
+      "published_count": 16,
+      "unpublished_count": 2
+    },
+    "unpublished": [
+      {
+        "id": "clk_digital_spur_levels",
+        "item": "Conducted/radiated coupling levels of clocks (Y2 40 MHz, U6 40 MHz, FPGA 40/100 MHz, USB Y1 12 MHz / FT2232H 60 MHz & 480 MHz) into IF/RF",
+        "note": "Frequencies and folding are computed in SPR-01; coupling levels are not published in any hand-over and are flagged in SPR-02.",
+        "owner": "none (not in clocks, rf_chain, if_adc, or supply_noise)",
+        "status": "not published"
+      },
+      {
+        "id": "pll_pfd_and_ib_spur_levels",
+        "item": "ADF4158 PFD (40 MHz / 20 MHz) and integer-boundary spur levels",
+        "note": "clocks.yaml: no sheet level; needs the leakage and a measured spectrum (brd-10 and Step 5). Only the -90 dBc reference feedthrough bound is on the ADF4158 sheet.",
+        "owner": "clocks (missing_quantities.pll_spur_levels_pfd_and_integer_boundary)",
+        "status": "not published"
+      }
+    ]
+  },
+  "not_published": [
+    {
+      "id": "clk_digital_spur_levels",
+      "item": "Conducted/radiated coupling levels of clocks (Y2 40 MHz, U6 40 MHz, FPGA 40/100 MHz, USB Y1 12 MHz / FT2232H 60 MHz & 480 MHz) into IF/RF",
+      "note": "Frequencies and folding are computed in SPR-01; coupling levels are not published in any hand-over and are flagged in SPR-02.",
+      "owner": "none (not in clocks, rf_chain, if_adc, or supply_noise)",
+      "status": "not published"
+    },
+    {
+      "id": "pll_pfd_and_ib_spur_levels",
+      "item": "ADF4158 PFD (40 MHz / 20 MHz) and integer-boundary spur levels",
+      "note": "clocks.yaml: no sheet level; needs the leakage and a measured spectrum (brd-10 and Step 5). Only the -90 dBc reference feedthrough bound is on the ADF4158 sheet.",
+      "owner": "clocks (missing_quantities.pll_spur_levels_pfd_and_integer_boundary)",
+      "status": "not published"
+    },
+    {
+      "id": "tx_harm2_at_sma",
+      "item": "TX 2nd harmonic (11.6 GHz) level at the TX SMA connector U15",
+      "note": "rf_chain.yaml: missing: Z1 and U15 above the band are not on file. Only the VCO-sourced ceiling at the PA output plane (-31.466 dBm) is published.",
+      "owner": "rf_chain (tx_harmonics.at_sma)",
+      "status": "not published"
+    },
+    {
+      "id": "tx_harm3_17p4ghz",
+      "item": "TX 3rd harmonic (17.4 GHz) level",
+      "note": "rf_chain.yaml: missing: the PA's gain at 17.4 GHz is not on file (its S-parameter file ends at 8.5 GHz); the pad is covered (YAT-3A+ p2 tabulates 15 to 18 GHz: 2.5 to 3.8 dB)",
+      "owner": "rf_chain (tx_harmonics.third_17p4ghz)",
+      "status": "not published"
+    },
+    {
+      "id": "pa_own_harmonics",
+      "item": "QPA9501 PA own harmonic generation",
+      "note": "rf_chain.yaml: missing: missing: the QPA9501 sheet gives no harmonic output (R17)",
+      "owner": "rf_chain (tx_harmonics.pa_own_harmonics)",
+      "status": "not published"
+    },
+    {
+      "id": "harmonic_antenna_gain",
+      "item": "TX antenna gain at harmonic frequencies (11.6 GHz, 17.4 GHz)",
+      "note": "Required to convert conducted harmonic dBm to 3 m field strength (FCC 15.249) or EIRP; stated as an explicit assumption in SPR-03.",
+      "owner": "open (spec/targets.yaml antenna_gain_dbi is 18 dBi placeholder at fundamental only)",
+      "status": "not published"
+    },
+    {
+      "id": "spur_limit_dbm_set",
+      "item": "User-confirmed spur criterion (spur_limit_dbm)",
+      "note": "Formula kT0 + NF + 10*log10(1/T) evaluated on published board_noise_figure and as-built ramp time in SPR-02.",
+      "owner": "spec/limits.yaml (spur_limit_dbm, status: open)",
+      "status": "open"
+    }
+  ],
+  "plan": {
+    "adc_fs_hz": 40000000.0,
+    "async_drift_ppm": {
+      "sum": 60.7,
+      "y1": 55.0,
+      "y2_year10": 5.7
+    },
+    "chirp_asbuilt_hz": [
+      5200000000.0,
+      6000020000.0
+    ],
+    "chirp_planning_hz": [
+      5600000000.0,
+      5899980000.0
+    ],
+    "chirp_req_hz": [
+      5600000000.0,
+      5900000000.0
+    ],
+    "decim_nyquist_hz": 1000000.0,
+    "decim_out_hz": 2000000.0,
+    "decim_rate": 20,
+    "excluded": [
+      {
+        "id": "mmcm_vco",
+        "reason": "its frequency is not in any hand-over (clocks.yaml lists only the 40 MHz and 100 MHz outputs); the outputs are in the plan",
+        "source": "U30 MMCM VCO (clk_wiz_0, inside the FPGA)"
+      },
+      {
+        "id": "adc_data_bus",
+        "reason": "data-dependent switching, not a line spectrum; its repetition is the 40 MHz ADC clock, whose harmonics are in the plan",
+        "source": "ADC U8 data bus to U30 (12 bit, channel A on the rising and B on the falling edge)"
+      },
+      {
+        "id": "usb_fifo_bus",
+        "reason": "data-dependent switching, not a line spectrum; its repetition is the 60 MHz CLKOUT, whose harmonics are in the plan",
+        "source": "FT2232H U33 FIFO data and control bus (FT245 synchronous mode assumed)"
+      },
+      {
+        "id": "adf4158_spi",
+        "reason": "register-write bursts, not a steady clock; its rate is not in any hand-over",
+        "source": "ADF4158 U1 programming interface (SPI clock from U30)"
+      },
+      {
+        "id": "fpga_config_clock",
+        "reason": "used to load the bitstream; its rate is not in any hand-over",
+        "source": "U30 configuration clock (CCLK, fpga_config sheet)"
+      }
+    ],
+    "if_band_hz": [
+      20000,
+      2000000
+    ],
+    "if_stretch_hz": 3000000,
+    "ism_band_hz": [
+      5725000000.0,
+      5875000000.0
+    ],
+    "pfd_crossings": {
+      "main": 21,
+      "special": 41
+    },
+    "sources": [
+      {
+        "category": "buck",
+        "chirp_mix_if": false,
+        "f_fold_worst_hz": 1101500.0,
+        "f_max_hz": 1250000.0,
+        "f_min_hz": 950000.0,
+        "f_nom_hz": 1100000.0,
+        "folds_in_range": true,
+        "harmonics_if": [
+          {
+            "adc_alias_typ_hz": 1100000.0,
+            "dec_alias_typ_hz": 900000.0,
+            "f_max_hz": 1250000.0,
+            "f_min_hz": 950000.0,
+            "f_typ_hz": 1100000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 1
+          },
+          {
+            "adc_alias_typ_hz": 2200000.0,
+            "dec_alias_typ_hz": 200000.0,
+            "f_max_hz": 2500000.0,
+            "f_min_hz": 1900000.0,
+            "f_typ_hz": 2200000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 2
+          },
+          {
+            "adc_alias_typ_hz": 3300000.0,
+            "dec_alias_typ_hz": 700000.0,
+            "f_max_hz": 3750000.0,
+            "f_min_hz": 2850000.0,
+            "f_typ_hz": 3300000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": true,
+            "n": 3
+          },
+          {
+            "adc_alias_typ_hz": 4400000.0,
+            "dec_alias_typ_hz": 400000.0,
+            "f_max_hz": 5000000.0,
+            "f_min_hz": 3800000.0,
+            "f_typ_hz": 4400000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 4
+          },
+          {
+            "adc_alias_typ_hz": 5500000.0,
+            "dec_alias_typ_hz": 500000.0,
+            "f_max_hz": 6250000.0,
+            "f_min_hz": 4750000.0,
+            "f_typ_hz": 5500000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5
+          },
+          {
+            "adc_alias_typ_hz": 6600000.0,
+            "dec_alias_typ_hz": 600000.0,
+            "f_max_hz": 7500000.0,
+            "f_min_hz": 5700000.0,
+            "f_typ_hz": 6600000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 6
+          },
+          {
+            "adc_alias_typ_hz": 7700000.0,
+            "dec_alias_typ_hz": 300000.0,
+            "f_max_hz": 8750000.0,
+            "f_min_hz": 6650000.0,
+            "f_typ_hz": 7700000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 7
+          },
+          {
+            "adc_alias_typ_hz": 8800000.0,
+            "dec_alias_typ_hz": 800000.0,
+            "f_max_hz": 10000000.0,
+            "f_min_hz": 7600000.0,
+            "f_typ_hz": 8800000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 8
+          },
+          {
+            "adc_alias_typ_hz": 9900000.0,
+            "dec_alias_typ_hz": 100000.0,
+            "f_max_hz": 11250000.0,
+            "f_min_hz": 8550000.0,
+            "f_typ_hz": 9900000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 9
+          },
+          {
+            "adc_alias_typ_hz": 11000000.0,
+            "dec_alias_typ_hz": 1000000.0,
+            "f_max_hz": 12500000.0,
+            "f_min_hz": 9500000.0,
+            "f_typ_hz": 11000000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 10
+          }
+        ],
+        "harmonics_in_dec_1m": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_dec_1m_typ": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_if_2m": [
+          1,
+          2
+        ],
+        "harmonics_in_if_3m": [
+          1,
+          2,
+          3
+        ],
+        "id": "buck_u17",
+        "max_order_if": 10,
+        "name": "Buck U17 (1V0, L5)",
+        "note": "Spread 950.00 kHz to 1.250 MHz; folds back in the board input range to 1.101 MHz.",
+        "rf_2x_hits": [],
+        "rf_ism_hits": [],
+        "rf_ism_reason": "no harmonic order of a 1 MHz switching tone is judged in RF here: its sidebands on the carrier are the VCO-spur path of supply_noise",
+        "verdict": "in band (IF band): level judged in SPR-02 (supply_noise tone_spurs tune_line_buck, tune_line_buck_20mhz, u45, u8_ovdd, u8_vdd)"
+      },
+      {
+        "category": "buck",
+        "chirp_mix_if": false,
+        "f_fold_worst_hz": 1250000.0,
+        "f_max_hz": 1250000.0,
+        "f_min_hz": 950000.0,
+        "f_nom_hz": 1100000.0,
+        "folds_in_range": false,
+        "harmonics_if": [
+          {
+            "adc_alias_typ_hz": 1100000.0,
+            "dec_alias_typ_hz": 900000.0,
+            "f_max_hz": 1250000.0,
+            "f_min_hz": 950000.0,
+            "f_typ_hz": 1100000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 1
+          },
+          {
+            "adc_alias_typ_hz": 2200000.0,
+            "dec_alias_typ_hz": 200000.0,
+            "f_max_hz": 2500000.0,
+            "f_min_hz": 1900000.0,
+            "f_typ_hz": 2200000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 2
+          },
+          {
+            "adc_alias_typ_hz": 3300000.0,
+            "dec_alias_typ_hz": 700000.0,
+            "f_max_hz": 3750000.0,
+            "f_min_hz": 2850000.0,
+            "f_typ_hz": 3300000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": true,
+            "n": 3
+          },
+          {
+            "adc_alias_typ_hz": 4400000.0,
+            "dec_alias_typ_hz": 400000.0,
+            "f_max_hz": 5000000.0,
+            "f_min_hz": 3800000.0,
+            "f_typ_hz": 4400000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 4
+          },
+          {
+            "adc_alias_typ_hz": 5500000.0,
+            "dec_alias_typ_hz": 500000.0,
+            "f_max_hz": 6250000.0,
+            "f_min_hz": 4750000.0,
+            "f_typ_hz": 5500000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5
+          },
+          {
+            "adc_alias_typ_hz": 6600000.0,
+            "dec_alias_typ_hz": 600000.0,
+            "f_max_hz": 7500000.0,
+            "f_min_hz": 5700000.0,
+            "f_typ_hz": 6600000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 6
+          },
+          {
+            "adc_alias_typ_hz": 7700000.0,
+            "dec_alias_typ_hz": 300000.0,
+            "f_max_hz": 8750000.0,
+            "f_min_hz": 6650000.0,
+            "f_typ_hz": 7700000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 7
+          },
+          {
+            "adc_alias_typ_hz": 8800000.0,
+            "dec_alias_typ_hz": 800000.0,
+            "f_max_hz": 10000000.0,
+            "f_min_hz": 7600000.0,
+            "f_typ_hz": 8800000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 8
+          },
+          {
+            "adc_alias_typ_hz": 9900000.0,
+            "dec_alias_typ_hz": 100000.0,
+            "f_max_hz": 11250000.0,
+            "f_min_hz": 8550000.0,
+            "f_typ_hz": 9900000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 9
+          },
+          {
+            "adc_alias_typ_hz": 11000000.0,
+            "dec_alias_typ_hz": 1000000.0,
+            "f_max_hz": 12500000.0,
+            "f_min_hz": 9500000.0,
+            "f_typ_hz": 11000000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 10
+          }
+        ],
+        "harmonics_in_dec_1m": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_dec_1m_typ": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_if_2m": [
+          1,
+          2
+        ],
+        "harmonics_in_if_3m": [
+          1,
+          2,
+          3
+        ],
+        "id": "buck_u18",
+        "max_order_if": 10,
+        "name": "Buck U18 (3V8, L6)",
+        "note": "Spread 950.00 kHz to 1.250 MHz; does not fold back in the board input range of power.yaml.",
+        "rf_2x_hits": [],
+        "rf_ism_hits": [],
+        "rf_ism_reason": "no harmonic order of a 1 MHz switching tone is judged in RF here: its sidebands on the carrier are the VCO-spur path of supply_noise",
+        "verdict": "in band (IF band): level judged in SPR-02 (supply_noise tone_spurs tune_line_buck, tune_line_buck_20mhz, u45, u8_ovdd, u8_vdd)"
+      },
+      {
+        "category": "buck",
+        "chirp_mix_if": false,
+        "f_fold_worst_hz": 1250000.0,
+        "f_max_hz": 1250000.0,
+        "f_min_hz": 950000.0,
+        "f_nom_hz": 1100000.0,
+        "folds_in_range": false,
+        "harmonics_if": [
+          {
+            "adc_alias_typ_hz": 1100000.0,
+            "dec_alias_typ_hz": 900000.0,
+            "f_max_hz": 1250000.0,
+            "f_min_hz": 950000.0,
+            "f_typ_hz": 1100000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 1
+          },
+          {
+            "adc_alias_typ_hz": 2200000.0,
+            "dec_alias_typ_hz": 200000.0,
+            "f_max_hz": 2500000.0,
+            "f_min_hz": 1900000.0,
+            "f_typ_hz": 2200000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 2
+          },
+          {
+            "adc_alias_typ_hz": 3300000.0,
+            "dec_alias_typ_hz": 700000.0,
+            "f_max_hz": 3750000.0,
+            "f_min_hz": 2850000.0,
+            "f_typ_hz": 3300000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": true,
+            "n": 3
+          },
+          {
+            "adc_alias_typ_hz": 4400000.0,
+            "dec_alias_typ_hz": 400000.0,
+            "f_max_hz": 5000000.0,
+            "f_min_hz": 3800000.0,
+            "f_typ_hz": 4400000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 4
+          },
+          {
+            "adc_alias_typ_hz": 5500000.0,
+            "dec_alias_typ_hz": 500000.0,
+            "f_max_hz": 6250000.0,
+            "f_min_hz": 4750000.0,
+            "f_typ_hz": 5500000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5
+          },
+          {
+            "adc_alias_typ_hz": 6600000.0,
+            "dec_alias_typ_hz": 600000.0,
+            "f_max_hz": 7500000.0,
+            "f_min_hz": 5700000.0,
+            "f_typ_hz": 6600000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 6
+          },
+          {
+            "adc_alias_typ_hz": 7700000.0,
+            "dec_alias_typ_hz": 300000.0,
+            "f_max_hz": 8750000.0,
+            "f_min_hz": 6650000.0,
+            "f_typ_hz": 7700000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 7
+          },
+          {
+            "adc_alias_typ_hz": 8800000.0,
+            "dec_alias_typ_hz": 800000.0,
+            "f_max_hz": 10000000.0,
+            "f_min_hz": 7600000.0,
+            "f_typ_hz": 8800000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 8
+          },
+          {
+            "adc_alias_typ_hz": 9900000.0,
+            "dec_alias_typ_hz": 100000.0,
+            "f_max_hz": 11250000.0,
+            "f_min_hz": 8550000.0,
+            "f_typ_hz": 9900000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 9
+          },
+          {
+            "adc_alias_typ_hz": 11000000.0,
+            "dec_alias_typ_hz": 1000000.0,
+            "f_max_hz": 12500000.0,
+            "f_min_hz": 9500000.0,
+            "f_typ_hz": 11000000.0,
+            "in_dec_1m": true,
+            "in_dec_1m_typ": true,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 10
+          }
+        ],
+        "harmonics_in_dec_1m": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_dec_1m_typ": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_if_2m": [
+          1,
+          2
+        ],
+        "harmonics_in_if_3m": [
+          1,
+          2,
+          3
+        ],
+        "id": "buck_u19",
+        "max_order_if": 10,
+        "name": "Buck U19 (5V6, L7)",
+        "note": "Spread 950.00 kHz to 1.250 MHz; does not fold back in the board input range of power.yaml.",
+        "rf_2x_hits": [],
+        "rf_ism_hits": [],
+        "rf_ism_reason": "no harmonic order of a 1 MHz switching tone is judged in RF here: its sidebands on the carrier are the VCO-spur path of supply_noise",
+        "verdict": "in band (IF band): level judged in SPR-02 (supply_noise tone_spurs tune_line_buck, tune_line_buck_20mhz, u45, u8_ovdd, u8_vdd)"
+      },
+      {
+        "category": "buck_beat",
+        "chirp_mix_if": false,
+        "f_max_hz": 300000.0,
+        "f_min_hz": 0.0,
+        "f_nom_hz": 0.0,
+        "folds_in_range": false,
+        "harmonics_if": [
+          {
+            "adc_alias_typ_hz": 0.0,
+            "dec_alias_typ_hz": 0.0,
+            "f_max_hz": 300000.0,
+            "f_min_hz": 0.0,
+            "f_typ_hz": 0.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 1
+          }
+        ],
+        "harmonics_in_dec_1m": [
+          1
+        ],
+        "harmonics_in_if_2m": [
+          1
+        ],
+        "harmonics_in_if_3m": [
+          1
+        ],
+        "id": "buck_beat",
+        "max_order_if": 1,
+        "name": "Buck-to-buck beat |f_sw,i - f_sw,j| (U17/U18/U19)",
+        "note": "Independent LMR51420 oscillators span 950.00 kHz to 1.250 MHz; the difference beat spans 0 to 300.00 kHz, directly in the IF band.",
+        "rf_2x_hits": [],
+        "rf_ism_hits": [],
+        "rf_ism_reason": "a difference frequency of the switching tones, at most the spread; no RF content",
+        "verdict": "in band (IF band): level not published by any hand-over, flagged (SP3)"
+      },
+      {
+        "category": "clock",
+        "chirp_mix_if": true,
+        "drift_in_if": [],
+        "f_max_hz": 40000000.0,
+        "f_min_hz": 40000000.0,
+        "f_nom_hz": 40000000.0,
+        "harmonics_if": [
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 40000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 1,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 80000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 2,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 120000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 3,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 160000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 4,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 200000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 240000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 6,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 280000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 7,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 320000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 8,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 360000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 9,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 400000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 10,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          }
+        ],
+        "harmonics_in_dec_1m": [],
+        "harmonics_in_if_2m": [],
+        "harmonics_in_if_3m": [],
+        "id": "y2_u6_fpga_40m",
+        "max_order_if": 10,
+        "name": "Y2 TCXO / U6 CLK0-2 / FPGA / ADC 40 MHz",
+        "note": "Synchronous to the ADC clock: every harmonic aliases to DC at the ADC and the decimator. Harmonics n=144..146 lie in the ISM band.",
+        "rf_2x_hits": [
+          {
+            "f_hz": 10400000000.0,
+            "n": 260
+          },
+          {
+            "f_hz": 10440000000.0,
+            "n": 261
+          },
+          {
+            "f_hz": 10480000000.0,
+            "n": 262
+          },
+          {
+            "f_hz": 10520000000.0,
+            "n": 263
+          },
+          {
+            "f_hz": 10560000000.0,
+            "n": 264
+          },
+          {
+            "f_hz": 10600000000.0,
+            "n": 265
+          },
+          {
+            "f_hz": 10640000000.0,
+            "n": 266
+          },
+          {
+            "f_hz": 10680000000.0,
+            "n": 267
+          },
+          {
+            "f_hz": 10720000000.0,
+            "n": 268
+          },
+          {
+            "f_hz": 10760000000.0,
+            "n": 269
+          },
+          {
+            "f_hz": 10800000000.0,
+            "n": 270
+          },
+          {
+            "f_hz": 10840000000.0,
+            "n": 271
+          },
+          {
+            "f_hz": 10880000000.0,
+            "n": 272
+          },
+          {
+            "f_hz": 10920000000.0,
+            "n": 273
+          },
+          {
+            "f_hz": 10960000000.0,
+            "n": 274
+          },
+          {
+            "f_hz": 11000000000.0,
+            "n": 275
+          },
+          {
+            "f_hz": 11040000000.0,
+            "n": 276
+          },
+          {
+            "f_hz": 11080000000.0,
+            "n": 277
+          },
+          {
+            "f_hz": 11120000000.0,
+            "n": 278
+          },
+          {
+            "f_hz": 11160000000.0,
+            "n": 279
+          },
+          {
+            "f_hz": 11200000000.0,
+            "n": 280
+          },
+          {
+            "f_hz": 11240000000.0,
+            "n": 281
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 282
+          },
+          {
+            "f_hz": 11320000000.0,
+            "n": 283
+          },
+          {
+            "f_hz": 11360000000.0,
+            "n": 284
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 285
+          },
+          {
+            "f_hz": 11440000000.0,
+            "n": 286
+          },
+          {
+            "f_hz": 11480000000.0,
+            "n": 287
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 288
+          },
+          {
+            "f_hz": 11560000000.0,
+            "n": 289
+          },
+          {
+            "f_hz": 11600000000.0,
+            "n": 290
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 291
+          },
+          {
+            "f_hz": 11680000000.0,
+            "n": 292
+          },
+          {
+            "f_hz": 11720000000.0,
+            "n": 293
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 294
+          },
+          {
+            "f_hz": 11800000000.0,
+            "n": 295
+          },
+          {
+            "f_hz": 11840000000.0,
+            "n": 296
+          },
+          {
+            "f_hz": 11880000000.0,
+            "n": 297
+          },
+          {
+            "f_hz": 11920000000.0,
+            "n": 298
+          },
+          {
+            "f_hz": 11960000000.0,
+            "n": 299
+          },
+          {
+            "f_hz": 12000000000.0,
+            "n": 300
+          }
+        ],
+        "rf_2x_planning_hits": [
+          {
+            "f_hz": 11200000000.0,
+            "n": 280
+          },
+          {
+            "f_hz": 11240000000.0,
+            "n": 281
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 282
+          },
+          {
+            "f_hz": 11320000000.0,
+            "n": 283
+          },
+          {
+            "f_hz": 11360000000.0,
+            "n": 284
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 285
+          },
+          {
+            "f_hz": 11440000000.0,
+            "n": 286
+          },
+          {
+            "f_hz": 11480000000.0,
+            "n": 287
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 288
+          },
+          {
+            "f_hz": 11560000000.0,
+            "n": 289
+          },
+          {
+            "f_hz": 11600000000.0,
+            "n": 290
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 291
+          },
+          {
+            "f_hz": 11680000000.0,
+            "n": 292
+          },
+          {
+            "f_hz": 11720000000.0,
+            "n": 293
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 294
+          }
+        ],
+        "rf_chirp_asbuilt_hits": [
+          {
+            "f_hz": 5200000000.0,
+            "n": 130
+          },
+          {
+            "f_hz": 5240000000.0,
+            "n": 131
+          },
+          {
+            "f_hz": 5280000000.0,
+            "n": 132
+          },
+          {
+            "f_hz": 5320000000.0,
+            "n": 133
+          },
+          {
+            "f_hz": 5360000000.0,
+            "n": 134
+          },
+          {
+            "f_hz": 5400000000.0,
+            "n": 135
+          },
+          {
+            "f_hz": 5440000000.0,
+            "n": 136
+          },
+          {
+            "f_hz": 5480000000.0,
+            "n": 137
+          },
+          {
+            "f_hz": 5520000000.0,
+            "n": 138
+          },
+          {
+            "f_hz": 5560000000.0,
+            "n": 139
+          },
+          {
+            "f_hz": 5600000000.0,
+            "n": 140
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 141
+          },
+          {
+            "f_hz": 5680000000.0,
+            "n": 142
+          },
+          {
+            "f_hz": 5720000000.0,
+            "n": 143
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 144
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 145
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 146
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 147
+          },
+          {
+            "f_hz": 5920000000.0,
+            "n": 148
+          },
+          {
+            "f_hz": 5960000000.0,
+            "n": 149
+          },
+          {
+            "f_hz": 6000000000.0,
+            "n": 150
+          }
+        ],
+        "rf_chirp_planning_hits": [
+          {
+            "f_hz": 5600000000.0,
+            "n": 140
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 141
+          },
+          {
+            "f_hz": 5680000000.0,
+            "n": 142
+          },
+          {
+            "f_hz": 5720000000.0,
+            "n": 143
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 144
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 145
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 146
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 147
+          }
+        ],
+        "rf_ism_hits": [
+          {
+            "f_hz": 5760000000.0,
+            "n": 144
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 145
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 146
+          }
+        ],
+        "synchronous_to_y2": true,
+        "verdict": "in band (ISM band, twice the chirp band): level not published by any hand-over, flagged (SP3)"
+      },
+      {
+        "category": "fpga",
+        "chirp_mix_if": true,
+        "drift_in_if": [],
+        "f_max_hz": 100000000.0,
+        "f_min_hz": 100000000.0,
+        "f_nom_hz": 100000000.0,
+        "harmonics_if": [
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 100000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 1,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 200000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 2,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 300000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 3,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 400000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 4,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 500000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 600000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 6,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 700000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 7,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 800000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 8,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 900000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 9,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 1000000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 10,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          }
+        ],
+        "harmonics_in_dec_1m": [],
+        "harmonics_in_if_2m": [],
+        "harmonics_in_if_3m": [],
+        "id": "fpga_microblaze_100m",
+        "max_order_if": 10,
+        "name": "FPGA MicroBlaze clock (100 MHz)",
+        "note": "Synchronous to Y2 (MMCM): aliases to the ADC Nyquist at 40 MSPS and to DC at the decimator output. Harmonics n=58..58 lie in the ISM band.",
+        "rf_2x_hits": [
+          {
+            "f_hz": 10400000000.0,
+            "n": 104
+          },
+          {
+            "f_hz": 10500000000.0,
+            "n": 105
+          },
+          {
+            "f_hz": 10600000000.0,
+            "n": 106
+          },
+          {
+            "f_hz": 10700000000.0,
+            "n": 107
+          },
+          {
+            "f_hz": 10800000000.0,
+            "n": 108
+          },
+          {
+            "f_hz": 10900000000.0,
+            "n": 109
+          },
+          {
+            "f_hz": 11000000000.0,
+            "n": 110
+          },
+          {
+            "f_hz": 11100000000.0,
+            "n": 111
+          },
+          {
+            "f_hz": 11200000000.0,
+            "n": 112
+          },
+          {
+            "f_hz": 11300000000.0,
+            "n": 113
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 114
+          },
+          {
+            "f_hz": 11500000000.0,
+            "n": 115
+          },
+          {
+            "f_hz": 11600000000.0,
+            "n": 116
+          },
+          {
+            "f_hz": 11700000000.0,
+            "n": 117
+          },
+          {
+            "f_hz": 11800000000.0,
+            "n": 118
+          },
+          {
+            "f_hz": 11900000000.0,
+            "n": 119
+          },
+          {
+            "f_hz": 12000000000.0,
+            "n": 120
+          }
+        ],
+        "rf_2x_planning_hits": [
+          {
+            "f_hz": 11200000000.0,
+            "n": 112
+          },
+          {
+            "f_hz": 11300000000.0,
+            "n": 113
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 114
+          },
+          {
+            "f_hz": 11500000000.0,
+            "n": 115
+          },
+          {
+            "f_hz": 11600000000.0,
+            "n": 116
+          },
+          {
+            "f_hz": 11700000000.0,
+            "n": 117
+          }
+        ],
+        "rf_chirp_asbuilt_hits": [
+          {
+            "f_hz": 5200000000.0,
+            "n": 52
+          },
+          {
+            "f_hz": 5300000000.0,
+            "n": 53
+          },
+          {
+            "f_hz": 5400000000.0,
+            "n": 54
+          },
+          {
+            "f_hz": 5500000000.0,
+            "n": 55
+          },
+          {
+            "f_hz": 5600000000.0,
+            "n": 56
+          },
+          {
+            "f_hz": 5700000000.0,
+            "n": 57
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 58
+          },
+          {
+            "f_hz": 5900000000.0,
+            "n": 59
+          },
+          {
+            "f_hz": 6000000000.0,
+            "n": 60
+          }
+        ],
+        "rf_chirp_planning_hits": [
+          {
+            "f_hz": 5600000000.0,
+            "n": 56
+          },
+          {
+            "f_hz": 5700000000.0,
+            "n": 57
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 58
+          }
+        ],
+        "rf_ism_hits": [
+          {
+            "f_hz": 5800000000.0,
+            "n": 58
+          }
+        ],
+        "synchronous_to_y2": true,
+        "verdict": "in band (ISM band, twice the chirp band): level not published by any hand-over, flagged (SP3)"
+      },
+      {
+        "category": "usb",
+        "chirp_mix_if": true,
+        "drift_in_if": [],
+        "f_max_hz": 12000000.0,
+        "f_min_hz": 12000000.0,
+        "f_nom_hz": 12000000.0,
+        "harmonics_if": [
+          {
+            "adc_alias_hz": 12000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 728.4,
+            "f_hz": 12000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 1,
+            "req5m_alias_hz": 2000000.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 16000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 1456.8,
+            "f_hz": 24000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 2,
+            "req5m_alias_hz": 1000000.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 4000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 2185.2,
+            "f_hz": 36000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 3,
+            "req5m_alias_hz": 1000000.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 8000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 2913.6,
+            "f_hz": 48000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 4,
+            "req5m_alias_hz": 2000000.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 3642.0,
+            "f_hz": 60000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 8000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 4370.4,
+            "f_hz": 72000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 6,
+            "req5m_alias_hz": 2000000.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 4000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 5098.8,
+            "f_hz": 84000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 7,
+            "req5m_alias_hz": 1000000.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 16000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 5827.2,
+            "f_hz": 96000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 8,
+            "req5m_alias_hz": 1000000.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 12000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 6555.6,
+            "f_hz": 108000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 9,
+            "req5m_alias_hz": 2000000.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 7284.0,
+            "f_hz": 120000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 10,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          }
+        ],
+        "harmonics_in_dec_1m": [],
+        "harmonics_in_if_2m": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9
+        ],
+        "harmonics_in_if_3m": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9
+        ],
+        "id": "usb_y1_12m",
+        "max_order_if": 10,
+        "name": "USB crystal Y1 (12 MHz)",
+        "note": "Asynchronous to Y2 (Y1 55 ppm + Y2 5.7 ppm): harmonics that alias to DC drift by up to the ppm sum times the harmonic. Harmonics n=478..489 lie in the ISM band.",
+        "rf_2x_hits": [
+          {
+            "f_hz": 10404000000.0,
+            "n": 867
+          },
+          {
+            "f_hz": 10416000000.0,
+            "n": 868
+          },
+          {
+            "f_hz": 10428000000.0,
+            "n": 869
+          },
+          {
+            "f_hz": 10440000000.0,
+            "n": 870
+          },
+          {
+            "f_hz": 10452000000.0,
+            "n": 871
+          },
+          {
+            "f_hz": 10464000000.0,
+            "n": 872
+          },
+          {
+            "f_hz": 10476000000.0,
+            "n": 873
+          },
+          {
+            "f_hz": 10488000000.0,
+            "n": 874
+          },
+          {
+            "f_hz": 10500000000.0,
+            "n": 875
+          },
+          {
+            "f_hz": 10512000000.0,
+            "n": 876
+          },
+          {
+            "f_hz": 10524000000.0,
+            "n": 877
+          },
+          {
+            "f_hz": 10536000000.0,
+            "n": 878
+          },
+          {
+            "f_hz": 10548000000.0,
+            "n": 879
+          },
+          {
+            "f_hz": 10560000000.0,
+            "n": 880
+          },
+          {
+            "f_hz": 10572000000.0,
+            "n": 881
+          },
+          {
+            "f_hz": 10584000000.0,
+            "n": 882
+          },
+          {
+            "f_hz": 10596000000.0,
+            "n": 883
+          },
+          {
+            "f_hz": 10608000000.0,
+            "n": 884
+          },
+          {
+            "f_hz": 10620000000.0,
+            "n": 885
+          },
+          {
+            "f_hz": 10632000000.0,
+            "n": 886
+          },
+          {
+            "f_hz": 10644000000.0,
+            "n": 887
+          },
+          {
+            "f_hz": 10656000000.0,
+            "n": 888
+          },
+          {
+            "f_hz": 10668000000.0,
+            "n": 889
+          },
+          {
+            "f_hz": 10680000000.0,
+            "n": 890
+          },
+          {
+            "f_hz": 10692000000.0,
+            "n": 891
+          },
+          {
+            "f_hz": 10704000000.0,
+            "n": 892
+          },
+          {
+            "f_hz": 10716000000.0,
+            "n": 893
+          },
+          {
+            "f_hz": 10728000000.0,
+            "n": 894
+          },
+          {
+            "f_hz": 10740000000.0,
+            "n": 895
+          },
+          {
+            "f_hz": 10752000000.0,
+            "n": 896
+          },
+          {
+            "f_hz": 10764000000.0,
+            "n": 897
+          },
+          {
+            "f_hz": 10776000000.0,
+            "n": 898
+          },
+          {
+            "f_hz": 10788000000.0,
+            "n": 899
+          },
+          {
+            "f_hz": 10800000000.0,
+            "n": 900
+          },
+          {
+            "f_hz": 10812000000.0,
+            "n": 901
+          },
+          {
+            "f_hz": 10824000000.0,
+            "n": 902
+          },
+          {
+            "f_hz": 10836000000.0,
+            "n": 903
+          },
+          {
+            "f_hz": 10848000000.0,
+            "n": 904
+          },
+          {
+            "f_hz": 10860000000.0,
+            "n": 905
+          },
+          {
+            "f_hz": 10872000000.0,
+            "n": 906
+          },
+          {
+            "f_hz": 10884000000.0,
+            "n": 907
+          },
+          {
+            "f_hz": 10896000000.0,
+            "n": 908
+          },
+          {
+            "f_hz": 10908000000.0,
+            "n": 909
+          },
+          {
+            "f_hz": 10920000000.0,
+            "n": 910
+          },
+          {
+            "f_hz": 10932000000.0,
+            "n": 911
+          },
+          {
+            "f_hz": 10944000000.0,
+            "n": 912
+          },
+          {
+            "f_hz": 10956000000.0,
+            "n": 913
+          },
+          {
+            "f_hz": 10968000000.0,
+            "n": 914
+          },
+          {
+            "f_hz": 10980000000.0,
+            "n": 915
+          },
+          {
+            "f_hz": 10992000000.0,
+            "n": 916
+          },
+          {
+            "f_hz": 11004000000.0,
+            "n": 917
+          },
+          {
+            "f_hz": 11016000000.0,
+            "n": 918
+          },
+          {
+            "f_hz": 11028000000.0,
+            "n": 919
+          },
+          {
+            "f_hz": 11040000000.0,
+            "n": 920
+          },
+          {
+            "f_hz": 11052000000.0,
+            "n": 921
+          },
+          {
+            "f_hz": 11064000000.0,
+            "n": 922
+          },
+          {
+            "f_hz": 11076000000.0,
+            "n": 923
+          },
+          {
+            "f_hz": 11088000000.0,
+            "n": 924
+          },
+          {
+            "f_hz": 11100000000.0,
+            "n": 925
+          },
+          {
+            "f_hz": 11112000000.0,
+            "n": 926
+          },
+          {
+            "f_hz": 11124000000.0,
+            "n": 927
+          },
+          {
+            "f_hz": 11136000000.0,
+            "n": 928
+          },
+          {
+            "f_hz": 11148000000.0,
+            "n": 929
+          },
+          {
+            "f_hz": 11160000000.0,
+            "n": 930
+          },
+          {
+            "f_hz": 11172000000.0,
+            "n": 931
+          },
+          {
+            "f_hz": 11184000000.0,
+            "n": 932
+          },
+          {
+            "f_hz": 11196000000.0,
+            "n": 933
+          },
+          {
+            "f_hz": 11208000000.0,
+            "n": 934
+          },
+          {
+            "f_hz": 11220000000.0,
+            "n": 935
+          },
+          {
+            "f_hz": 11232000000.0,
+            "n": 936
+          },
+          {
+            "f_hz": 11244000000.0,
+            "n": 937
+          },
+          {
+            "f_hz": 11256000000.0,
+            "n": 938
+          },
+          {
+            "f_hz": 11268000000.0,
+            "n": 939
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 940
+          },
+          {
+            "f_hz": 11292000000.0,
+            "n": 941
+          },
+          {
+            "f_hz": 11304000000.0,
+            "n": 942
+          },
+          {
+            "f_hz": 11316000000.0,
+            "n": 943
+          },
+          {
+            "f_hz": 11328000000.0,
+            "n": 944
+          },
+          {
+            "f_hz": 11340000000.0,
+            "n": 945
+          },
+          {
+            "f_hz": 11352000000.0,
+            "n": 946
+          },
+          {
+            "f_hz": 11364000000.0,
+            "n": 947
+          },
+          {
+            "f_hz": 11376000000.0,
+            "n": 948
+          },
+          {
+            "f_hz": 11388000000.0,
+            "n": 949
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 950
+          },
+          {
+            "f_hz": 11412000000.0,
+            "n": 951
+          },
+          {
+            "f_hz": 11424000000.0,
+            "n": 952
+          },
+          {
+            "f_hz": 11436000000.0,
+            "n": 953
+          },
+          {
+            "f_hz": 11448000000.0,
+            "n": 954
+          },
+          {
+            "f_hz": 11460000000.0,
+            "n": 955
+          },
+          {
+            "f_hz": 11472000000.0,
+            "n": 956
+          },
+          {
+            "f_hz": 11484000000.0,
+            "n": 957
+          },
+          {
+            "f_hz": 11496000000.0,
+            "n": 958
+          },
+          {
+            "f_hz": 11508000000.0,
+            "n": 959
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 960
+          },
+          {
+            "f_hz": 11532000000.0,
+            "n": 961
+          },
+          {
+            "f_hz": 11544000000.0,
+            "n": 962
+          },
+          {
+            "f_hz": 11556000000.0,
+            "n": 963
+          },
+          {
+            "f_hz": 11568000000.0,
+            "n": 964
+          },
+          {
+            "f_hz": 11580000000.0,
+            "n": 965
+          },
+          {
+            "f_hz": 11592000000.0,
+            "n": 966
+          },
+          {
+            "f_hz": 11604000000.0,
+            "n": 967
+          },
+          {
+            "f_hz": 11616000000.0,
+            "n": 968
+          },
+          {
+            "f_hz": 11628000000.0,
+            "n": 969
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 970
+          },
+          {
+            "f_hz": 11652000000.0,
+            "n": 971
+          },
+          {
+            "f_hz": 11664000000.0,
+            "n": 972
+          },
+          {
+            "f_hz": 11676000000.0,
+            "n": 973
+          },
+          {
+            "f_hz": 11688000000.0,
+            "n": 974
+          },
+          {
+            "f_hz": 11700000000.0,
+            "n": 975
+          },
+          {
+            "f_hz": 11712000000.0,
+            "n": 976
+          },
+          {
+            "f_hz": 11724000000.0,
+            "n": 977
+          },
+          {
+            "f_hz": 11736000000.0,
+            "n": 978
+          },
+          {
+            "f_hz": 11748000000.0,
+            "n": 979
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 980
+          },
+          {
+            "f_hz": 11772000000.0,
+            "n": 981
+          },
+          {
+            "f_hz": 11784000000.0,
+            "n": 982
+          },
+          {
+            "f_hz": 11796000000.0,
+            "n": 983
+          },
+          {
+            "f_hz": 11808000000.0,
+            "n": 984
+          },
+          {
+            "f_hz": 11820000000.0,
+            "n": 985
+          },
+          {
+            "f_hz": 11832000000.0,
+            "n": 986
+          },
+          {
+            "f_hz": 11844000000.0,
+            "n": 987
+          },
+          {
+            "f_hz": 11856000000.0,
+            "n": 988
+          },
+          {
+            "f_hz": 11868000000.0,
+            "n": 989
+          },
+          {
+            "f_hz": 11880000000.0,
+            "n": 990
+          },
+          {
+            "f_hz": 11892000000.0,
+            "n": 991
+          },
+          {
+            "f_hz": 11904000000.0,
+            "n": 992
+          },
+          {
+            "f_hz": 11916000000.0,
+            "n": 993
+          },
+          {
+            "f_hz": 11928000000.0,
+            "n": 994
+          },
+          {
+            "f_hz": 11940000000.0,
+            "n": 995
+          },
+          {
+            "f_hz": 11952000000.0,
+            "n": 996
+          },
+          {
+            "f_hz": 11964000000.0,
+            "n": 997
+          },
+          {
+            "f_hz": 11976000000.0,
+            "n": 998
+          },
+          {
+            "f_hz": 11988000000.0,
+            "n": 999
+          },
+          {
+            "f_hz": 12000000000.0,
+            "n": 1000
+          }
+        ],
+        "rf_2x_planning_hits": [
+          {
+            "f_hz": 11208000000.0,
+            "n": 934
+          },
+          {
+            "f_hz": 11220000000.0,
+            "n": 935
+          },
+          {
+            "f_hz": 11232000000.0,
+            "n": 936
+          },
+          {
+            "f_hz": 11244000000.0,
+            "n": 937
+          },
+          {
+            "f_hz": 11256000000.0,
+            "n": 938
+          },
+          {
+            "f_hz": 11268000000.0,
+            "n": 939
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 940
+          },
+          {
+            "f_hz": 11292000000.0,
+            "n": 941
+          },
+          {
+            "f_hz": 11304000000.0,
+            "n": 942
+          },
+          {
+            "f_hz": 11316000000.0,
+            "n": 943
+          },
+          {
+            "f_hz": 11328000000.0,
+            "n": 944
+          },
+          {
+            "f_hz": 11340000000.0,
+            "n": 945
+          },
+          {
+            "f_hz": 11352000000.0,
+            "n": 946
+          },
+          {
+            "f_hz": 11364000000.0,
+            "n": 947
+          },
+          {
+            "f_hz": 11376000000.0,
+            "n": 948
+          },
+          {
+            "f_hz": 11388000000.0,
+            "n": 949
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 950
+          },
+          {
+            "f_hz": 11412000000.0,
+            "n": 951
+          },
+          {
+            "f_hz": 11424000000.0,
+            "n": 952
+          },
+          {
+            "f_hz": 11436000000.0,
+            "n": 953
+          },
+          {
+            "f_hz": 11448000000.0,
+            "n": 954
+          },
+          {
+            "f_hz": 11460000000.0,
+            "n": 955
+          },
+          {
+            "f_hz": 11472000000.0,
+            "n": 956
+          },
+          {
+            "f_hz": 11484000000.0,
+            "n": 957
+          },
+          {
+            "f_hz": 11496000000.0,
+            "n": 958
+          },
+          {
+            "f_hz": 11508000000.0,
+            "n": 959
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 960
+          },
+          {
+            "f_hz": 11532000000.0,
+            "n": 961
+          },
+          {
+            "f_hz": 11544000000.0,
+            "n": 962
+          },
+          {
+            "f_hz": 11556000000.0,
+            "n": 963
+          },
+          {
+            "f_hz": 11568000000.0,
+            "n": 964
+          },
+          {
+            "f_hz": 11580000000.0,
+            "n": 965
+          },
+          {
+            "f_hz": 11592000000.0,
+            "n": 966
+          },
+          {
+            "f_hz": 11604000000.0,
+            "n": 967
+          },
+          {
+            "f_hz": 11616000000.0,
+            "n": 968
+          },
+          {
+            "f_hz": 11628000000.0,
+            "n": 969
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 970
+          },
+          {
+            "f_hz": 11652000000.0,
+            "n": 971
+          },
+          {
+            "f_hz": 11664000000.0,
+            "n": 972
+          },
+          {
+            "f_hz": 11676000000.0,
+            "n": 973
+          },
+          {
+            "f_hz": 11688000000.0,
+            "n": 974
+          },
+          {
+            "f_hz": 11700000000.0,
+            "n": 975
+          },
+          {
+            "f_hz": 11712000000.0,
+            "n": 976
+          },
+          {
+            "f_hz": 11724000000.0,
+            "n": 977
+          },
+          {
+            "f_hz": 11736000000.0,
+            "n": 978
+          },
+          {
+            "f_hz": 11748000000.0,
+            "n": 979
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 980
+          },
+          {
+            "f_hz": 11772000000.0,
+            "n": 981
+          },
+          {
+            "f_hz": 11784000000.0,
+            "n": 982
+          },
+          {
+            "f_hz": 11796000000.0,
+            "n": 983
+          }
+        ],
+        "rf_chirp_asbuilt_hits": [
+          {
+            "f_hz": 5208000000.0,
+            "n": 434
+          },
+          {
+            "f_hz": 5220000000.0,
+            "n": 435
+          },
+          {
+            "f_hz": 5232000000.0,
+            "n": 436
+          },
+          {
+            "f_hz": 5244000000.0,
+            "n": 437
+          },
+          {
+            "f_hz": 5256000000.0,
+            "n": 438
+          },
+          {
+            "f_hz": 5268000000.0,
+            "n": 439
+          },
+          {
+            "f_hz": 5280000000.0,
+            "n": 440
+          },
+          {
+            "f_hz": 5292000000.0,
+            "n": 441
+          },
+          {
+            "f_hz": 5304000000.0,
+            "n": 442
+          },
+          {
+            "f_hz": 5316000000.0,
+            "n": 443
+          },
+          {
+            "f_hz": 5328000000.0,
+            "n": 444
+          },
+          {
+            "f_hz": 5340000000.0,
+            "n": 445
+          },
+          {
+            "f_hz": 5352000000.0,
+            "n": 446
+          },
+          {
+            "f_hz": 5364000000.0,
+            "n": 447
+          },
+          {
+            "f_hz": 5376000000.0,
+            "n": 448
+          },
+          {
+            "f_hz": 5388000000.0,
+            "n": 449
+          },
+          {
+            "f_hz": 5400000000.0,
+            "n": 450
+          },
+          {
+            "f_hz": 5412000000.0,
+            "n": 451
+          },
+          {
+            "f_hz": 5424000000.0,
+            "n": 452
+          },
+          {
+            "f_hz": 5436000000.0,
+            "n": 453
+          },
+          {
+            "f_hz": 5448000000.0,
+            "n": 454
+          },
+          {
+            "f_hz": 5460000000.0,
+            "n": 455
+          },
+          {
+            "f_hz": 5472000000.0,
+            "n": 456
+          },
+          {
+            "f_hz": 5484000000.0,
+            "n": 457
+          },
+          {
+            "f_hz": 5496000000.0,
+            "n": 458
+          },
+          {
+            "f_hz": 5508000000.0,
+            "n": 459
+          },
+          {
+            "f_hz": 5520000000.0,
+            "n": 460
+          },
+          {
+            "f_hz": 5532000000.0,
+            "n": 461
+          },
+          {
+            "f_hz": 5544000000.0,
+            "n": 462
+          },
+          {
+            "f_hz": 5556000000.0,
+            "n": 463
+          },
+          {
+            "f_hz": 5568000000.0,
+            "n": 464
+          },
+          {
+            "f_hz": 5580000000.0,
+            "n": 465
+          },
+          {
+            "f_hz": 5592000000.0,
+            "n": 466
+          },
+          {
+            "f_hz": 5604000000.0,
+            "n": 467
+          },
+          {
+            "f_hz": 5616000000.0,
+            "n": 468
+          },
+          {
+            "f_hz": 5628000000.0,
+            "n": 469
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 470
+          },
+          {
+            "f_hz": 5652000000.0,
+            "n": 471
+          },
+          {
+            "f_hz": 5664000000.0,
+            "n": 472
+          },
+          {
+            "f_hz": 5676000000.0,
+            "n": 473
+          },
+          {
+            "f_hz": 5688000000.0,
+            "n": 474
+          },
+          {
+            "f_hz": 5700000000.0,
+            "n": 475
+          },
+          {
+            "f_hz": 5712000000.0,
+            "n": 476
+          },
+          {
+            "f_hz": 5724000000.0,
+            "n": 477
+          },
+          {
+            "f_hz": 5736000000.0,
+            "n": 478
+          },
+          {
+            "f_hz": 5748000000.0,
+            "n": 479
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 480
+          },
+          {
+            "f_hz": 5772000000.0,
+            "n": 481
+          },
+          {
+            "f_hz": 5784000000.0,
+            "n": 482
+          },
+          {
+            "f_hz": 5796000000.0,
+            "n": 483
+          },
+          {
+            "f_hz": 5808000000.0,
+            "n": 484
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 485
+          },
+          {
+            "f_hz": 5832000000.0,
+            "n": 486
+          },
+          {
+            "f_hz": 5844000000.0,
+            "n": 487
+          },
+          {
+            "f_hz": 5856000000.0,
+            "n": 488
+          },
+          {
+            "f_hz": 5868000000.0,
+            "n": 489
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 490
+          },
+          {
+            "f_hz": 5892000000.0,
+            "n": 491
+          },
+          {
+            "f_hz": 5904000000.0,
+            "n": 492
+          },
+          {
+            "f_hz": 5916000000.0,
+            "n": 493
+          },
+          {
+            "f_hz": 5928000000.0,
+            "n": 494
+          },
+          {
+            "f_hz": 5940000000.0,
+            "n": 495
+          },
+          {
+            "f_hz": 5952000000.0,
+            "n": 496
+          },
+          {
+            "f_hz": 5964000000.0,
+            "n": 497
+          },
+          {
+            "f_hz": 5976000000.0,
+            "n": 498
+          },
+          {
+            "f_hz": 5988000000.0,
+            "n": 499
+          },
+          {
+            "f_hz": 6000000000.0,
+            "n": 500
+          }
+        ],
+        "rf_chirp_planning_hits": [
+          {
+            "f_hz": 5604000000.0,
+            "n": 467
+          },
+          {
+            "f_hz": 5616000000.0,
+            "n": 468
+          },
+          {
+            "f_hz": 5628000000.0,
+            "n": 469
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 470
+          },
+          {
+            "f_hz": 5652000000.0,
+            "n": 471
+          },
+          {
+            "f_hz": 5664000000.0,
+            "n": 472
+          },
+          {
+            "f_hz": 5676000000.0,
+            "n": 473
+          },
+          {
+            "f_hz": 5688000000.0,
+            "n": 474
+          },
+          {
+            "f_hz": 5700000000.0,
+            "n": 475
+          },
+          {
+            "f_hz": 5712000000.0,
+            "n": 476
+          },
+          {
+            "f_hz": 5724000000.0,
+            "n": 477
+          },
+          {
+            "f_hz": 5736000000.0,
+            "n": 478
+          },
+          {
+            "f_hz": 5748000000.0,
+            "n": 479
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 480
+          },
+          {
+            "f_hz": 5772000000.0,
+            "n": 481
+          },
+          {
+            "f_hz": 5784000000.0,
+            "n": 482
+          },
+          {
+            "f_hz": 5796000000.0,
+            "n": 483
+          },
+          {
+            "f_hz": 5808000000.0,
+            "n": 484
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 485
+          },
+          {
+            "f_hz": 5832000000.0,
+            "n": 486
+          },
+          {
+            "f_hz": 5844000000.0,
+            "n": 487
+          },
+          {
+            "f_hz": 5856000000.0,
+            "n": 488
+          },
+          {
+            "f_hz": 5868000000.0,
+            "n": 489
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 490
+          },
+          {
+            "f_hz": 5892000000.0,
+            "n": 491
+          }
+        ],
+        "rf_ism_hits": [
+          {
+            "f_hz": 5736000000.0,
+            "n": 478
+          },
+          {
+            "f_hz": 5748000000.0,
+            "n": 479
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 480
+          },
+          {
+            "f_hz": 5772000000.0,
+            "n": 481
+          },
+          {
+            "f_hz": 5784000000.0,
+            "n": 482
+          },
+          {
+            "f_hz": 5796000000.0,
+            "n": 483
+          },
+          {
+            "f_hz": 5808000000.0,
+            "n": 484
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 485
+          },
+          {
+            "f_hz": 5832000000.0,
+            "n": 486
+          },
+          {
+            "f_hz": 5844000000.0,
+            "n": 487
+          },
+          {
+            "f_hz": 5856000000.0,
+            "n": 488
+          },
+          {
+            "f_hz": 5868000000.0,
+            "n": 489
+          }
+        ],
+        "synchronous_to_y2": false,
+        "verdict": "in band (ISM band, twice the chirp band): level not published by any hand-over, flagged (SP3)"
+      },
+      {
+        "category": "usb",
+        "chirp_mix_if": true,
+        "drift_in_if": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "f_max_hz": 60000000.0,
+        "f_min_hz": 60000000.0,
+        "f_nom_hz": 60000000.0,
+        "harmonics_if": [
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 3642.0,
+            "f_hz": 60000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 1,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 7284.0,
+            "f_hz": 120000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 2,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 10926.0,
+            "f_hz": 180000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 3,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 14568.0,
+            "f_hz": 240000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 4,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 18210.0,
+            "f_hz": 300000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 21852.0,
+            "f_hz": 360000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 6,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 25494.0,
+            "f_hz": 420000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 7,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 29136.0,
+            "f_hz": 480000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 8,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 32778.0,
+            "f_hz": 540000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 9,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 36420.0,
+            "f_hz": 600000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 10,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          }
+        ],
+        "harmonics_in_dec_1m": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_if_2m": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_if_3m": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "id": "ft2232h_clkout_60m",
+        "max_order_if": 10,
+        "name": "FT2232H CLKOUT (60 MHz, FIFO mode assumed)",
+        "note": "Asynchronous to Y2: a harmonic n*60 MHz is a multiple of the 2 MHz output rate, so it aliases to DC and drifts by the ppm sum times n*60 MHz. Harmonics n=6..10 land at 21.85 kHz to 36.42 kHz inside the IF band. Harmonics n=96..97 lie in the ISM band.",
+        "rf_2x_hits": [
+          {
+            "f_hz": 10440000000.0,
+            "n": 174
+          },
+          {
+            "f_hz": 10500000000.0,
+            "n": 175
+          },
+          {
+            "f_hz": 10560000000.0,
+            "n": 176
+          },
+          {
+            "f_hz": 10620000000.0,
+            "n": 177
+          },
+          {
+            "f_hz": 10680000000.0,
+            "n": 178
+          },
+          {
+            "f_hz": 10740000000.0,
+            "n": 179
+          },
+          {
+            "f_hz": 10800000000.0,
+            "n": 180
+          },
+          {
+            "f_hz": 10860000000.0,
+            "n": 181
+          },
+          {
+            "f_hz": 10920000000.0,
+            "n": 182
+          },
+          {
+            "f_hz": 10980000000.0,
+            "n": 183
+          },
+          {
+            "f_hz": 11040000000.0,
+            "n": 184
+          },
+          {
+            "f_hz": 11100000000.0,
+            "n": 185
+          },
+          {
+            "f_hz": 11160000000.0,
+            "n": 186
+          },
+          {
+            "f_hz": 11220000000.0,
+            "n": 187
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 188
+          },
+          {
+            "f_hz": 11340000000.0,
+            "n": 189
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 190
+          },
+          {
+            "f_hz": 11460000000.0,
+            "n": 191
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 192
+          },
+          {
+            "f_hz": 11580000000.0,
+            "n": 193
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 194
+          },
+          {
+            "f_hz": 11700000000.0,
+            "n": 195
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 196
+          },
+          {
+            "f_hz": 11820000000.0,
+            "n": 197
+          },
+          {
+            "f_hz": 11880000000.0,
+            "n": 198
+          },
+          {
+            "f_hz": 11940000000.0,
+            "n": 199
+          },
+          {
+            "f_hz": 12000000000.0,
+            "n": 200
+          }
+        ],
+        "rf_2x_planning_hits": [
+          {
+            "f_hz": 11220000000.0,
+            "n": 187
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 188
+          },
+          {
+            "f_hz": 11340000000.0,
+            "n": 189
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 190
+          },
+          {
+            "f_hz": 11460000000.0,
+            "n": 191
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 192
+          },
+          {
+            "f_hz": 11580000000.0,
+            "n": 193
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 194
+          },
+          {
+            "f_hz": 11700000000.0,
+            "n": 195
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 196
+          }
+        ],
+        "rf_chirp_asbuilt_hits": [
+          {
+            "f_hz": 5220000000.0,
+            "n": 87
+          },
+          {
+            "f_hz": 5280000000.0,
+            "n": 88
+          },
+          {
+            "f_hz": 5340000000.0,
+            "n": 89
+          },
+          {
+            "f_hz": 5400000000.0,
+            "n": 90
+          },
+          {
+            "f_hz": 5460000000.0,
+            "n": 91
+          },
+          {
+            "f_hz": 5520000000.0,
+            "n": 92
+          },
+          {
+            "f_hz": 5580000000.0,
+            "n": 93
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 94
+          },
+          {
+            "f_hz": 5700000000.0,
+            "n": 95
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 96
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 97
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 98
+          },
+          {
+            "f_hz": 5940000000.0,
+            "n": 99
+          },
+          {
+            "f_hz": 6000000000.0,
+            "n": 100
+          }
+        ],
+        "rf_chirp_planning_hits": [
+          {
+            "f_hz": 5640000000.0,
+            "n": 94
+          },
+          {
+            "f_hz": 5700000000.0,
+            "n": 95
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 96
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 97
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 98
+          }
+        ],
+        "rf_ism_hits": [
+          {
+            "f_hz": 5760000000.0,
+            "n": 96
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 97
+          }
+        ],
+        "synchronous_to_y2": false,
+        "verdict": "in band (IF band, ISM band, twice the chirp band): level not published by any hand-over, flagged (SP3)"
+      },
+      {
+        "category": "usb",
+        "chirp_mix_if": true,
+        "drift_in_if": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "f_max_hz": 480000000.0,
+        "f_min_hz": 480000000.0,
+        "f_nom_hz": 480000000.0,
+        "harmonics_if": [
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 29136.0,
+            "f_hz": 480000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 1,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 58272.0,
+            "f_hz": 960000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 2,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 87408.0,
+            "f_hz": 1440000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 3,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 116544.0,
+            "f_hz": 1920000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 4,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 145680.0,
+            "f_hz": 2400000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 5,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 174816.0,
+            "f_hz": 2880000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 6,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 203952.0,
+            "f_hz": 3360000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 7,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 233088.0,
+            "f_hz": 3840000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 8,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 262224.0,
+            "f_hz": 4320000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 9,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 291360.0,
+            "f_hz": 4800000000.0,
+            "in_dec_1m": true,
+            "in_if_2m": true,
+            "in_if_3m": true,
+            "n": 10,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          }
+        ],
+        "harmonics_in_dec_1m": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_if_2m": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "harmonics_in_if_3m": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "id": "ft2232h_pll_480m",
+        "max_order_if": 10,
+        "name": "FT2232H internal USB HS PLL (480 MHz)",
+        "note": "Asynchronous to Y2: the 480 MHz PLL is a multiple of 2 MHz, so it aliases to DC and drifts by the ppm sum times 480 MHz. Harmonics n=1..10 land at 29.14 kHz to 291.36 kHz inside the IF band. Harmonics n=12..12 lie in the ISM band.",
+        "rf_2x_hits": [
+          {
+            "f_hz": 10560000000.0,
+            "n": 22
+          },
+          {
+            "f_hz": 11040000000.0,
+            "n": 23
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 24
+          },
+          {
+            "f_hz": 12000000000.0,
+            "n": 25
+          }
+        ],
+        "rf_2x_planning_hits": [
+          {
+            "f_hz": 11520000000.0,
+            "n": 24
+          }
+        ],
+        "rf_chirp_asbuilt_hits": [
+          {
+            "f_hz": 5280000000.0,
+            "n": 11
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 12
+          }
+        ],
+        "rf_chirp_planning_hits": [
+          {
+            "f_hz": 5760000000.0,
+            "n": 12
+          }
+        ],
+        "rf_ism_hits": [
+          {
+            "f_hz": 5760000000.0,
+            "n": 12
+          }
+        ],
+        "synchronous_to_y2": false,
+        "verdict": "in band (IF band, ISM band, twice the chirp band): level not published by any hand-over, flagged (SP3)"
+      },
+      {
+        "category": "pfd",
+        "chirp_mix_if": true,
+        "drift_in_if": [],
+        "f_max_hz": 40000000.0,
+        "f_min_hz": 40000000.0,
+        "f_nom_hz": 40000000.0,
+        "harmonics_if": [
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 40000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 1,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 80000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 2,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 120000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 3,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 160000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 4,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 200000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 240000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 6,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 280000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 7,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 320000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 8,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 360000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 9,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 400000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 10,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          }
+        ],
+        "harmonics_in_dec_1m": [],
+        "harmonics_in_if_2m": [],
+        "harmonics_in_if_3m": [],
+        "id": "pfd_main_40m",
+        "max_order_if": 10,
+        "name": "ADF4158 PFD main (40 MHz, as built, R=1)",
+        "note": "Same frequency as Y2 (REFIN = PFD); mixes with the chirp at integer boundaries: 21 crossings of the as-built sweep (clocks.yaml chirp_timing). Harmonics n=144..146 lie in the ISM band.",
+        "rf_2x_hits": [
+          {
+            "f_hz": 10400000000.0,
+            "n": 260
+          },
+          {
+            "f_hz": 10440000000.0,
+            "n": 261
+          },
+          {
+            "f_hz": 10480000000.0,
+            "n": 262
+          },
+          {
+            "f_hz": 10520000000.0,
+            "n": 263
+          },
+          {
+            "f_hz": 10560000000.0,
+            "n": 264
+          },
+          {
+            "f_hz": 10600000000.0,
+            "n": 265
+          },
+          {
+            "f_hz": 10640000000.0,
+            "n": 266
+          },
+          {
+            "f_hz": 10680000000.0,
+            "n": 267
+          },
+          {
+            "f_hz": 10720000000.0,
+            "n": 268
+          },
+          {
+            "f_hz": 10760000000.0,
+            "n": 269
+          },
+          {
+            "f_hz": 10800000000.0,
+            "n": 270
+          },
+          {
+            "f_hz": 10840000000.0,
+            "n": 271
+          },
+          {
+            "f_hz": 10880000000.0,
+            "n": 272
+          },
+          {
+            "f_hz": 10920000000.0,
+            "n": 273
+          },
+          {
+            "f_hz": 10960000000.0,
+            "n": 274
+          },
+          {
+            "f_hz": 11000000000.0,
+            "n": 275
+          },
+          {
+            "f_hz": 11040000000.0,
+            "n": 276
+          },
+          {
+            "f_hz": 11080000000.0,
+            "n": 277
+          },
+          {
+            "f_hz": 11120000000.0,
+            "n": 278
+          },
+          {
+            "f_hz": 11160000000.0,
+            "n": 279
+          },
+          {
+            "f_hz": 11200000000.0,
+            "n": 280
+          },
+          {
+            "f_hz": 11240000000.0,
+            "n": 281
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 282
+          },
+          {
+            "f_hz": 11320000000.0,
+            "n": 283
+          },
+          {
+            "f_hz": 11360000000.0,
+            "n": 284
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 285
+          },
+          {
+            "f_hz": 11440000000.0,
+            "n": 286
+          },
+          {
+            "f_hz": 11480000000.0,
+            "n": 287
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 288
+          },
+          {
+            "f_hz": 11560000000.0,
+            "n": 289
+          },
+          {
+            "f_hz": 11600000000.0,
+            "n": 290
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 291
+          },
+          {
+            "f_hz": 11680000000.0,
+            "n": 292
+          },
+          {
+            "f_hz": 11720000000.0,
+            "n": 293
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 294
+          },
+          {
+            "f_hz": 11800000000.0,
+            "n": 295
+          },
+          {
+            "f_hz": 11840000000.0,
+            "n": 296
+          },
+          {
+            "f_hz": 11880000000.0,
+            "n": 297
+          },
+          {
+            "f_hz": 11920000000.0,
+            "n": 298
+          },
+          {
+            "f_hz": 11960000000.0,
+            "n": 299
+          },
+          {
+            "f_hz": 12000000000.0,
+            "n": 300
+          }
+        ],
+        "rf_2x_planning_hits": [
+          {
+            "f_hz": 11200000000.0,
+            "n": 280
+          },
+          {
+            "f_hz": 11240000000.0,
+            "n": 281
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 282
+          },
+          {
+            "f_hz": 11320000000.0,
+            "n": 283
+          },
+          {
+            "f_hz": 11360000000.0,
+            "n": 284
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 285
+          },
+          {
+            "f_hz": 11440000000.0,
+            "n": 286
+          },
+          {
+            "f_hz": 11480000000.0,
+            "n": 287
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 288
+          },
+          {
+            "f_hz": 11560000000.0,
+            "n": 289
+          },
+          {
+            "f_hz": 11600000000.0,
+            "n": 290
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 291
+          },
+          {
+            "f_hz": 11680000000.0,
+            "n": 292
+          },
+          {
+            "f_hz": 11720000000.0,
+            "n": 293
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 294
+          }
+        ],
+        "rf_chirp_asbuilt_hits": [
+          {
+            "f_hz": 5200000000.0,
+            "n": 130
+          },
+          {
+            "f_hz": 5240000000.0,
+            "n": 131
+          },
+          {
+            "f_hz": 5280000000.0,
+            "n": 132
+          },
+          {
+            "f_hz": 5320000000.0,
+            "n": 133
+          },
+          {
+            "f_hz": 5360000000.0,
+            "n": 134
+          },
+          {
+            "f_hz": 5400000000.0,
+            "n": 135
+          },
+          {
+            "f_hz": 5440000000.0,
+            "n": 136
+          },
+          {
+            "f_hz": 5480000000.0,
+            "n": 137
+          },
+          {
+            "f_hz": 5520000000.0,
+            "n": 138
+          },
+          {
+            "f_hz": 5560000000.0,
+            "n": 139
+          },
+          {
+            "f_hz": 5600000000.0,
+            "n": 140
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 141
+          },
+          {
+            "f_hz": 5680000000.0,
+            "n": 142
+          },
+          {
+            "f_hz": 5720000000.0,
+            "n": 143
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 144
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 145
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 146
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 147
+          },
+          {
+            "f_hz": 5920000000.0,
+            "n": 148
+          },
+          {
+            "f_hz": 5960000000.0,
+            "n": 149
+          },
+          {
+            "f_hz": 6000000000.0,
+            "n": 150
+          }
+        ],
+        "rf_chirp_planning_hits": [
+          {
+            "f_hz": 5600000000.0,
+            "n": 140
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 141
+          },
+          {
+            "f_hz": 5680000000.0,
+            "n": 142
+          },
+          {
+            "f_hz": 5720000000.0,
+            "n": 143
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 144
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 145
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 146
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 147
+          }
+        ],
+        "rf_ism_hits": [
+          {
+            "f_hz": 5760000000.0,
+            "n": 144
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 145
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 146
+          }
+        ],
+        "synchronous_to_y2": true,
+        "verdict": "in band (ISM band, twice the chirp band): level not published by any hand-over, flagged (SP3)"
+      },
+      {
+        "category": "pfd",
+        "chirp_mix_if": true,
+        "drift_in_if": [],
+        "f_max_hz": 20000000.0,
+        "f_min_hz": 20000000.0,
+        "f_nom_hz": 20000000.0,
+        "harmonics_if": [
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 20000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 1,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 40000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 2,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 60000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 3,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 80000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 4,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 100000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 5,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 120000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 6,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 140000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 7,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 160000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 8,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          },
+          {
+            "adc_alias_hz": 20000000.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 180000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 9,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 4000000.0
+          },
+          {
+            "adc_alias_hz": 0.0,
+            "dec_alias_hz": 0.0,
+            "drift_hz": 0.0,
+            "f_hz": 200000000.0,
+            "in_dec_1m": false,
+            "in_if_2m": false,
+            "in_if_3m": false,
+            "n": 10,
+            "req5m_alias_hz": 0.0,
+            "req8m_alias_hz": 0.0
+          }
+        ],
+        "harmonics_in_dec_1m": [],
+        "harmonics_in_if_2m": [],
+        "harmonics_in_if_3m": [],
+        "id": "pfd_special_20m",
+        "max_order_if": 10,
+        "name": "ADF4158 PFD special (20 MHz, R=2)",
+        "note": "Special case, not the board as built; 41 integer-boundary crossings of the sweep in clocks.yaml. Harmonics n=287..293 lie in the ISM band.",
+        "rf_2x_hits": [
+          {
+            "f_hz": 10400000000.0,
+            "n": 520
+          },
+          {
+            "f_hz": 10420000000.0,
+            "n": 521
+          },
+          {
+            "f_hz": 10440000000.0,
+            "n": 522
+          },
+          {
+            "f_hz": 10460000000.0,
+            "n": 523
+          },
+          {
+            "f_hz": 10480000000.0,
+            "n": 524
+          },
+          {
+            "f_hz": 10500000000.0,
+            "n": 525
+          },
+          {
+            "f_hz": 10520000000.0,
+            "n": 526
+          },
+          {
+            "f_hz": 10540000000.0,
+            "n": 527
+          },
+          {
+            "f_hz": 10560000000.0,
+            "n": 528
+          },
+          {
+            "f_hz": 10580000000.0,
+            "n": 529
+          },
+          {
+            "f_hz": 10600000000.0,
+            "n": 530
+          },
+          {
+            "f_hz": 10620000000.0,
+            "n": 531
+          },
+          {
+            "f_hz": 10640000000.0,
+            "n": 532
+          },
+          {
+            "f_hz": 10660000000.0,
+            "n": 533
+          },
+          {
+            "f_hz": 10680000000.0,
+            "n": 534
+          },
+          {
+            "f_hz": 10700000000.0,
+            "n": 535
+          },
+          {
+            "f_hz": 10720000000.0,
+            "n": 536
+          },
+          {
+            "f_hz": 10740000000.0,
+            "n": 537
+          },
+          {
+            "f_hz": 10760000000.0,
+            "n": 538
+          },
+          {
+            "f_hz": 10780000000.0,
+            "n": 539
+          },
+          {
+            "f_hz": 10800000000.0,
+            "n": 540
+          },
+          {
+            "f_hz": 10820000000.0,
+            "n": 541
+          },
+          {
+            "f_hz": 10840000000.0,
+            "n": 542
+          },
+          {
+            "f_hz": 10860000000.0,
+            "n": 543
+          },
+          {
+            "f_hz": 10880000000.0,
+            "n": 544
+          },
+          {
+            "f_hz": 10900000000.0,
+            "n": 545
+          },
+          {
+            "f_hz": 10920000000.0,
+            "n": 546
+          },
+          {
+            "f_hz": 10940000000.0,
+            "n": 547
+          },
+          {
+            "f_hz": 10960000000.0,
+            "n": 548
+          },
+          {
+            "f_hz": 10980000000.0,
+            "n": 549
+          },
+          {
+            "f_hz": 11000000000.0,
+            "n": 550
+          },
+          {
+            "f_hz": 11020000000.0,
+            "n": 551
+          },
+          {
+            "f_hz": 11040000000.0,
+            "n": 552
+          },
+          {
+            "f_hz": 11060000000.0,
+            "n": 553
+          },
+          {
+            "f_hz": 11080000000.0,
+            "n": 554
+          },
+          {
+            "f_hz": 11100000000.0,
+            "n": 555
+          },
+          {
+            "f_hz": 11120000000.0,
+            "n": 556
+          },
+          {
+            "f_hz": 11140000000.0,
+            "n": 557
+          },
+          {
+            "f_hz": 11160000000.0,
+            "n": 558
+          },
+          {
+            "f_hz": 11180000000.0,
+            "n": 559
+          },
+          {
+            "f_hz": 11200000000.0,
+            "n": 560
+          },
+          {
+            "f_hz": 11220000000.0,
+            "n": 561
+          },
+          {
+            "f_hz": 11240000000.0,
+            "n": 562
+          },
+          {
+            "f_hz": 11260000000.0,
+            "n": 563
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 564
+          },
+          {
+            "f_hz": 11300000000.0,
+            "n": 565
+          },
+          {
+            "f_hz": 11320000000.0,
+            "n": 566
+          },
+          {
+            "f_hz": 11340000000.0,
+            "n": 567
+          },
+          {
+            "f_hz": 11360000000.0,
+            "n": 568
+          },
+          {
+            "f_hz": 11380000000.0,
+            "n": 569
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 570
+          },
+          {
+            "f_hz": 11420000000.0,
+            "n": 571
+          },
+          {
+            "f_hz": 11440000000.0,
+            "n": 572
+          },
+          {
+            "f_hz": 11460000000.0,
+            "n": 573
+          },
+          {
+            "f_hz": 11480000000.0,
+            "n": 574
+          },
+          {
+            "f_hz": 11500000000.0,
+            "n": 575
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 576
+          },
+          {
+            "f_hz": 11540000000.0,
+            "n": 577
+          },
+          {
+            "f_hz": 11560000000.0,
+            "n": 578
+          },
+          {
+            "f_hz": 11580000000.0,
+            "n": 579
+          },
+          {
+            "f_hz": 11600000000.0,
+            "n": 580
+          },
+          {
+            "f_hz": 11620000000.0,
+            "n": 581
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 582
+          },
+          {
+            "f_hz": 11660000000.0,
+            "n": 583
+          },
+          {
+            "f_hz": 11680000000.0,
+            "n": 584
+          },
+          {
+            "f_hz": 11700000000.0,
+            "n": 585
+          },
+          {
+            "f_hz": 11720000000.0,
+            "n": 586
+          },
+          {
+            "f_hz": 11740000000.0,
+            "n": 587
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 588
+          },
+          {
+            "f_hz": 11780000000.0,
+            "n": 589
+          },
+          {
+            "f_hz": 11800000000.0,
+            "n": 590
+          },
+          {
+            "f_hz": 11820000000.0,
+            "n": 591
+          },
+          {
+            "f_hz": 11840000000.0,
+            "n": 592
+          },
+          {
+            "f_hz": 11860000000.0,
+            "n": 593
+          },
+          {
+            "f_hz": 11880000000.0,
+            "n": 594
+          },
+          {
+            "f_hz": 11900000000.0,
+            "n": 595
+          },
+          {
+            "f_hz": 11920000000.0,
+            "n": 596
+          },
+          {
+            "f_hz": 11940000000.0,
+            "n": 597
+          },
+          {
+            "f_hz": 11960000000.0,
+            "n": 598
+          },
+          {
+            "f_hz": 11980000000.0,
+            "n": 599
+          },
+          {
+            "f_hz": 12000000000.0,
+            "n": 600
+          }
+        ],
+        "rf_2x_planning_hits": [
+          {
+            "f_hz": 11200000000.0,
+            "n": 560
+          },
+          {
+            "f_hz": 11220000000.0,
+            "n": 561
+          },
+          {
+            "f_hz": 11240000000.0,
+            "n": 562
+          },
+          {
+            "f_hz": 11260000000.0,
+            "n": 563
+          },
+          {
+            "f_hz": 11280000000.0,
+            "n": 564
+          },
+          {
+            "f_hz": 11300000000.0,
+            "n": 565
+          },
+          {
+            "f_hz": 11320000000.0,
+            "n": 566
+          },
+          {
+            "f_hz": 11340000000.0,
+            "n": 567
+          },
+          {
+            "f_hz": 11360000000.0,
+            "n": 568
+          },
+          {
+            "f_hz": 11380000000.0,
+            "n": 569
+          },
+          {
+            "f_hz": 11400000000.0,
+            "n": 570
+          },
+          {
+            "f_hz": 11420000000.0,
+            "n": 571
+          },
+          {
+            "f_hz": 11440000000.0,
+            "n": 572
+          },
+          {
+            "f_hz": 11460000000.0,
+            "n": 573
+          },
+          {
+            "f_hz": 11480000000.0,
+            "n": 574
+          },
+          {
+            "f_hz": 11500000000.0,
+            "n": 575
+          },
+          {
+            "f_hz": 11520000000.0,
+            "n": 576
+          },
+          {
+            "f_hz": 11540000000.0,
+            "n": 577
+          },
+          {
+            "f_hz": 11560000000.0,
+            "n": 578
+          },
+          {
+            "f_hz": 11580000000.0,
+            "n": 579
+          },
+          {
+            "f_hz": 11600000000.0,
+            "n": 580
+          },
+          {
+            "f_hz": 11620000000.0,
+            "n": 581
+          },
+          {
+            "f_hz": 11640000000.0,
+            "n": 582
+          },
+          {
+            "f_hz": 11660000000.0,
+            "n": 583
+          },
+          {
+            "f_hz": 11680000000.0,
+            "n": 584
+          },
+          {
+            "f_hz": 11700000000.0,
+            "n": 585
+          },
+          {
+            "f_hz": 11720000000.0,
+            "n": 586
+          },
+          {
+            "f_hz": 11740000000.0,
+            "n": 587
+          },
+          {
+            "f_hz": 11760000000.0,
+            "n": 588
+          },
+          {
+            "f_hz": 11780000000.0,
+            "n": 589
+          }
+        ],
+        "rf_chirp_asbuilt_hits": [
+          {
+            "f_hz": 5200000000.0,
+            "n": 260
+          },
+          {
+            "f_hz": 5220000000.0,
+            "n": 261
+          },
+          {
+            "f_hz": 5240000000.0,
+            "n": 262
+          },
+          {
+            "f_hz": 5260000000.0,
+            "n": 263
+          },
+          {
+            "f_hz": 5280000000.0,
+            "n": 264
+          },
+          {
+            "f_hz": 5300000000.0,
+            "n": 265
+          },
+          {
+            "f_hz": 5320000000.0,
+            "n": 266
+          },
+          {
+            "f_hz": 5340000000.0,
+            "n": 267
+          },
+          {
+            "f_hz": 5360000000.0,
+            "n": 268
+          },
+          {
+            "f_hz": 5380000000.0,
+            "n": 269
+          },
+          {
+            "f_hz": 5400000000.0,
+            "n": 270
+          },
+          {
+            "f_hz": 5420000000.0,
+            "n": 271
+          },
+          {
+            "f_hz": 5440000000.0,
+            "n": 272
+          },
+          {
+            "f_hz": 5460000000.0,
+            "n": 273
+          },
+          {
+            "f_hz": 5480000000.0,
+            "n": 274
+          },
+          {
+            "f_hz": 5500000000.0,
+            "n": 275
+          },
+          {
+            "f_hz": 5520000000.0,
+            "n": 276
+          },
+          {
+            "f_hz": 5540000000.0,
+            "n": 277
+          },
+          {
+            "f_hz": 5560000000.0,
+            "n": 278
+          },
+          {
+            "f_hz": 5580000000.0,
+            "n": 279
+          },
+          {
+            "f_hz": 5600000000.0,
+            "n": 280
+          },
+          {
+            "f_hz": 5620000000.0,
+            "n": 281
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 282
+          },
+          {
+            "f_hz": 5660000000.0,
+            "n": 283
+          },
+          {
+            "f_hz": 5680000000.0,
+            "n": 284
+          },
+          {
+            "f_hz": 5700000000.0,
+            "n": 285
+          },
+          {
+            "f_hz": 5720000000.0,
+            "n": 286
+          },
+          {
+            "f_hz": 5740000000.0,
+            "n": 287
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 288
+          },
+          {
+            "f_hz": 5780000000.0,
+            "n": 289
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 290
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 291
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 292
+          },
+          {
+            "f_hz": 5860000000.0,
+            "n": 293
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 294
+          },
+          {
+            "f_hz": 5900000000.0,
+            "n": 295
+          },
+          {
+            "f_hz": 5920000000.0,
+            "n": 296
+          },
+          {
+            "f_hz": 5940000000.0,
+            "n": 297
+          },
+          {
+            "f_hz": 5960000000.0,
+            "n": 298
+          },
+          {
+            "f_hz": 5980000000.0,
+            "n": 299
+          },
+          {
+            "f_hz": 6000000000.0,
+            "n": 300
+          }
+        ],
+        "rf_chirp_planning_hits": [
+          {
+            "f_hz": 5600000000.0,
+            "n": 280
+          },
+          {
+            "f_hz": 5620000000.0,
+            "n": 281
+          },
+          {
+            "f_hz": 5640000000.0,
+            "n": 282
+          },
+          {
+            "f_hz": 5660000000.0,
+            "n": 283
+          },
+          {
+            "f_hz": 5680000000.0,
+            "n": 284
+          },
+          {
+            "f_hz": 5700000000.0,
+            "n": 285
+          },
+          {
+            "f_hz": 5720000000.0,
+            "n": 286
+          },
+          {
+            "f_hz": 5740000000.0,
+            "n": 287
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 288
+          },
+          {
+            "f_hz": 5780000000.0,
+            "n": 289
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 290
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 291
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 292
+          },
+          {
+            "f_hz": 5860000000.0,
+            "n": 293
+          },
+          {
+            "f_hz": 5880000000.0,
+            "n": 294
+          }
+        ],
+        "rf_ism_hits": [
+          {
+            "f_hz": 5740000000.0,
+            "n": 287
+          },
+          {
+            "f_hz": 5760000000.0,
+            "n": 288
+          },
+          {
+            "f_hz": 5780000000.0,
+            "n": 289
+          },
+          {
+            "f_hz": 5800000000.0,
+            "n": 290
+          },
+          {
+            "f_hz": 5820000000.0,
+            "n": 291
+          },
+          {
+            "f_hz": 5840000000.0,
+            "n": 292
+          },
+          {
+            "f_hz": 5860000000.0,
+            "n": 293
+          }
+        ],
+        "synchronous_to_y2": true,
+        "verdict": "in band (ISM band, twice the chirp band): level not published by any hand-over, flagged (SP3)"
+      },
+      {
+        "category": "prf",
+        "chirp_mix_if": false,
+        "f_max_hz": 9090.91,
+        "f_min_hz": 9090.91,
+        "f_nom_hz": 9090.91,
+        "harmonics_in_dec_1m": [
+          3,
+          109
+        ],
+        "harmonics_in_if_2m": [
+          3,
+          219
+        ],
+        "harmonics_in_if_3m": [
+          3,
+          329
+        ],
+        "id": "prf_asbuilt",
+        "max_order_if": 329,
+        "name": "Chirp PRF as built (9090.91 Hz)",
+        "note": "PRF 9090.91 Hz; harmonics k=3..219 fall in the IF band (k=3..109 in the decimated passband, k=3..329 to the 3 MHz goal).",
+        "rf_2x_hits": [],
+        "rf_ism_hits": [],
+        "rf_ism_reason": "a baseband repetition rate (PA keying, 3V3D load edges), no RF content",
+        "verdict": "in band (IF band): level judged in SPR-02 (supply_noise tone_spurs load_u6, load_y2, pa_keying)"
+      },
+      {
+        "category": "prf",
+        "chirp_mix_if": false,
+        "f_max_hz": 3846.15,
+        "f_min_hz": 3846.15,
+        "f_nom_hz": 3846.15,
+        "harmonics_in_dec_1m": [
+          6,
+          260
+        ],
+        "harmonics_in_if_2m": [
+          6,
+          520
+        ],
+        "harmonics_in_if_3m": [
+          6,
+          780
+        ],
+        "id": "prf_host250",
+        "max_order_if": 780,
+        "name": "Chirp PRF host250 (3846.15 Hz)",
+        "note": "PRF 3846.15 Hz; harmonics k=6..520 fall in the IF band (k=6..260 in the decimated passband, k=6..780 to the 3 MHz goal).",
+        "rf_2x_hits": [],
+        "rf_ism_hits": [],
+        "rf_ism_reason": "a baseband repetition rate (PA keying, 3V3D load edges), no RF content",
+        "verdict": "in band (IF band): level judged in SPR-02 (supply_noise tone_spurs load_u6, load_y2, pa_keying)"
+      },
+      {
+        "category": "prf",
+        "chirp_mix_if": false,
+        "f_max_hz": 990.099,
+        "f_min_hz": 990.099,
+        "f_nom_hz": 990.099,
+        "harmonics_in_dec_1m": [
+          21,
+          1010
+        ],
+        "harmonics_in_if_2m": [
+          21,
+          2020
+        ],
+        "harmonics_in_if_3m": [
+          21,
+          3030
+        ],
+        "id": "prf_planning",
+        "max_order_if": 3030,
+        "name": "Chirp PRF planning (990.10 Hz)",
+        "note": "PRF 990.10 Hz; harmonics k=21..2020 fall in the IF band (k=21..1010 in the decimated passband, k=21..3030 to the 3 MHz goal).",
+        "rf_2x_hits": [],
+        "rf_ism_hits": [],
+        "rf_ism_reason": "a baseband repetition rate (PA keying, 3V3D load edges), no RF content",
+        "verdict": "in band (IF band): level judged in SPR-02 (supply_noise tone_spurs load_u6, load_y2, pa_keying)"
+      },
+      {
+        "category": "leakage",
+        "chirp_mix_if": false,
+        "f_max_hz": 80055.4,
+        "f_min_hz": 8005.5,
+        "f_nom_hz": 8005.5,
+        "harmonics_in_dec_1m": [
+          1
+        ],
+        "harmonics_in_if_2m": [
+          1
+        ],
+        "harmonics_in_if_3m": [
+          1
+        ],
+        "id": "tx_rx_leakage_beat",
+        "max_order_if": 1,
+        "name": "TX-to-RX leakage beat (as-built chirp)",
+        "note": "Typ 8005.5 Hz (below the 20.00 kHz IF minimum); worst 80055.4 Hz (inside the decimated passband); the path lengths are assumptions of rf_chain.",
+        "rf_2x_hits": [],
+        "rf_ism_hits": [],
+        "rf_ism_reason": "a beat frequency of the delayed chirp, no RF content",
+        "verdict": "in band (IF band): level judged in SPR-02 (rf_chain tx_rx_leakage level_at_lna_input_dbm, wanted-path leakage)"
+      }
+    ],
+    "summary": {
+      "buck_dec_hits": 30,
+      "buck_dec_hits_typ": 30,
+      "buck_if_2m_hits": 6,
+      "buck_if_3m_hits": 9,
+      "in_2x_chirp": 7,
+      "in_if_or_chirp_mix": 15,
+      "in_ism_rf": 7,
+      "ism_hits_distinct_frequencies": 17,
+      "ism_hits_total": 29,
+      "rf_2x_hits_distinct_frequencies": 188,
+      "rf_2x_hits_total": 345,
+      "total_sources": 15
+    }
+  },
+  "rows": {
+    "spr01_bucks_if": {
+      "corner": "typ: nominal harmonics of the three bucks folding into the decimated passband; worst: the same with the spread; the beat spans 0 to 300.0 kHz. Band (criterion, no numeric limit): REQ-02 IF band 20 kHz to 2 MHz (goal 3 MHz) of spec/targets.yaml, as-built decimated passband 20 kHz to 1 MHz (spec/firmware/decimator.yaml, clocks adc_output_rate); a coincidence is not a failure, its level is judged in SPR-02 or flagged",
+      "finding": "P33",
+      "id": "spr01_bucks_if",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "calculated",
+      "needs_depth": false,
+      "note": "6 bucks-harmonic spreads overlap the 2 MHz IF band directly and 9 the 3 MHz goal band; every buck source is in band, the spur levels are published by supply_noise and judged in SPR-02.",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 30.0,
+      "unit": "hits",
+      "uses_handover": [
+        "power.buck_operating_point",
+        "supply_noise.tone_spurs"
+      ],
+      "worst": 30.0
+    },
+    "spr01_clocks_usb_if": {
+      "corner": "typ: synchronous 40/100 MHz and nominal USB harmonics alias to DC; worst: asynchronous harmonics drift 21.9 kHz to 291.4 kHz (Y1 55 ppm + Y2 5.7 ppm) inside the band. Band (criterion, no numeric limit): REQ-02 IF band 20 kHz to 2 MHz (goal 3 MHz) of spec/targets.yaml, as-built decimated passband 20 kHz to 1 MHz (spec/firmware/decimator.yaml, clocks adc_output_rate); a coincidence is not a failure, its level is judged in SPR-02 or flagged",
+      "finding": "SP3",
+      "id": "spr01_clocks_usb_if",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "calculated",
+      "needs_depth": false,
+      "note": "Drifting harmonics: FT2232H CLKOUT (60 MHz, FIFO mode assumed) n=6..10; FT2232H internal USB HS PLL (480 MHz) n=1..10. Level not published by any hand-over (SP3).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 0.0,
+      "unit": "hits",
+      "uses_handover": [
+        "clocks.clock_frequencies",
+        "clocks.reference_accuracy"
+      ],
+      "worst": 15.0
+    },
+    "spr01_leakage_beat": {
+      "corner": "typ: shortest assumed path, below the IF band; worst: longest assumed path, inside the decimated passband (rf_chain path_m_assumed). Band (criterion, no numeric limit): REQ-02 IF band 20 kHz to 2 MHz (goal 3 MHz) of spec/targets.yaml, as-built decimated passband 20 kHz to 1 MHz (spec/firmware/decimator.yaml, clocks adc_output_rate); a coincidence is not a failure, its level is judged in SPR-02 or flagged",
+      "finding": "R3",
+      "id": "spr01_leakage_beat",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "calculated",
+      "needs_depth": false,
+      "note": "The wanted-path leakage: its level is published by rf_chain and handled by if_adc (overload) and supply_noise (R3); see spr02_leakage_beat.",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 0.0,
+      "unit": "hits",
+      "uses_handover": [
+        "rf_chain.tx_rx_leakage"
+      ],
+      "worst": 1.0
+    },
+    "spr01_pfd_crossings": {
+      "corner": "the PFD harmonics alias to DC (21 integer-boundary crossings of the sweep at 40 MHz, 41 at 20 MHz, clocks pll_spur_positions). Band (criterion, no numeric limit): REQ-02 IF band 20 kHz to 2 MHz (goal 3 MHz) of spec/targets.yaml, as-built decimated passband 20 kHz to 1 MHz (spec/firmware/decimator.yaml, clocks adc_output_rate); a coincidence is not a failure, its level is judged in SPR-02 or flagged",
+      "finding": "SP3",
+      "id": "spr01_pfd_crossings",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "calculated",
+      "needs_depth": false,
+      "note": "The crossings dwell inside the loop bandwidth; the level of the PFD and integer-boundary spurs is not published (clocks.yaml gives only a -90 dBc reference-feedthrough bound).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 0.0,
+      "unit": "hits",
+      "uses_handover": [
+        "clocks.pfd_rate",
+        "clocks.pll_spur_positions"
+      ],
+      "worst": 0.0
+    },
+    "spr01_prf_if": {
+      "corner": "typ: k=3..109 in the decimated passband; worst: k=3..329 to the 3 MHz goal (REQ-02 band: k up to 219). Band (criterion, no numeric limit): REQ-02 IF band 20 kHz to 2 MHz (goal 3 MHz) of spec/targets.yaml, as-built decimated passband 20 kHz to 1 MHz (spec/firmware/decimator.yaml, clocks adc_output_rate); a coincidence is not a failure, its level is judged in SPR-02 or flagged",
+      "finding": "P35",
+      "id": "spr01_prf_if",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "calculated",
+      "needs_depth": false,
+      "note": "The levels of the strongest lines are published by supply_noise (load_u6, load_y2, pa_keying) and judged in SPR-02.",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 107.0,
+      "unit": "hits",
+      "uses_handover": [
+        "clocks.chirp_timing",
+        "supply_noise.tone_spurs"
+      ],
+      "worst": 327.0
+    },
+    "spr01_rf_2x_chirp": {
+      "corner": "typ: distinct frequencies; worst: harmonics counted per source. Band (criterion, no numeric limit): twice the as-built chirp band 10.4 to 12.0 GHz (clocks chirp_timing); a coincidence is not a failure, its level is not published (flagged)",
+      "finding": "SP3",
+      "id": "spr01_rf_2x_chirp",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "calculated",
+      "needs_depth": false,
+      "note": "Y2 TCXO / U6 CLK0-2 / FPGA / ADC 40 MHz: 41; FPGA MicroBlaze clock (100 MHz): 17; USB crystal Y1 (12 MHz): 134; FT2232H CLKOUT (60 MHz, FIFO mode assumed): 27; FT2232H internal USB HS PLL (480 MHz): 4; ADF4158 PFD main (40 MHz, as built, R=1): 41; ADF4158 PFD special (20 MHz, R=2): 81. Their level at the TX 2nd harmonic is not published.",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 188.0,
+      "unit": "hits",
+      "uses_handover": [
+        "clocks.clock_frequencies",
+        "clocks.chirp_timing"
+      ],
+      "worst": 345.0
+    },
+    "spr01_rf_ism": {
+      "corner": "typ: distinct frequencies; worst: harmonics counted per source (Y2 and the 40 MHz PFD are the same frequencies, and the 20 MHz PFD's even harmonics are 40 MHz harmonics). Band (criterion, no numeric limit): ISM band 5.725 to 5.875 GHz (spec/regulatory.md: ETSI EN 300 440 Table 1, FCC 15.249(a)); a harmonic there mixes with the sweeping LO into the IF band; a coincidence is not a failure, its level is not published (flagged)",
+      "finding": "SP3",
+      "id": "spr01_rf_ism",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "calculated",
+      "needs_depth": false,
+      "note": "Y2 TCXO / U6 CLK0-2 / FPGA / ADC 40 MHz: n=144..146 (3); FPGA MicroBlaze clock (100 MHz): n=58..58 (1); USB crystal Y1 (12 MHz): n=478..489 (12); FT2232H CLKOUT (60 MHz, FIFO mode assumed): n=96..97 (2); FT2232H internal USB HS PLL (480 MHz): n=12..12 (1); ADF4158 PFD main (40 MHz, as built, R=1): n=144..146 (3); ADF4158 PFD special (20 MHz, R=2): n=287..293 (7). Bucks, PRF, beat and leakage have no RF content (reasons in the plan).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Information",
+      "typ": 17.0,
+      "unit": "hits",
+      "uses_handover": [
+        "clocks.clock_frequencies",
+        "clocks.chirp_timing"
+      ],
+      "worst": 29.0
+    },
+    "spr02_clocks_usb_unpublished": {
+      "corner": "not published in any hand-over",
+      "finding": "SP3",
+      "id": "spr02_clocks_usb_unpublished",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "not evaluated",
+      "needs_depth": true,
+      "note": "Frequencies and aliasing are in SPR-01; no hand-over publishes a coupling level (listed as not published, never estimated).",
+      "out_of_range": "not published",
+      "placeholder": true,
+      "reason": "",
+      "status": "Not published",
+      "typ": null,
+      "unit": "dBm",
+      "uses_handover": [
+        "clocks.clock_frequencies",
+        "supply_noise.tone_spurs"
+      ],
+      "worst": null
+    },
+    "spr02_leakage_beat": {
+      "corner": "typ -19.296 dBm at 8.0 kHz; high corner -7.319 dBm at 80.1 kHz (40 dB isolation, placeholder)",
+      "finding": "R3",
+      "id": "spr02_leakage_beat",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "calculated",
+      "needs_depth": false,
+      "note": "Not compared with the spur limit: it is the signal path's own leakage. Handled by if_adc (overload of the receive chain) and supply_noise R3 (the leakage the supply spurs ride on); the level is the wanted-path leakage, not a spur; owner findings R3, R4 (rf_chain), I7 and I9 (if_adc).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Wanted-path leakage, not compared with the spur limit",
+      "typ": -19.3,
+      "unit": "dBm",
+      "uses_handover": [
+        "rf_chain.tx_rx_leakage"
+      ],
+      "worst": -7.32
+    },
+    "spr02_lna_am": {
+      "corner": "typ at 908.0 kHz: floor -115.26 dBm, margin +46.63 dB; worst at 869.9 kHz: floor -115.32 dBm, margin -0.76 dB (supply_noise.yaml lna_am)",
+      "finding": "P42",
+      "id": "spr02_lna_am",
+      "limit": -115.32,
+      "limit_hi": null,
+      "limit_kind": "REQ-11 spur_limit_dbm (open, spec/limits.yaml; formula kT0 + NF + 10 log10(1/T)): the board floor in one range bin of T = 100 us, if_adc floor_curve_dbm_hz read at the spur's own folded frequency; band-average reference -104.32 dBm",
+      "limit_role": "reference",
+      "limit_typ": -115.26,
+      "limit_type": "max",
+      "margin": -0.76,
+      "margin_typ": 46.63,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Level published by supply_noise.yaml (its finding P42); limit evaluated per row at the fold, the worst-corner floor is supply_noise's published bin_floor_dbm.",
+      "out_of_range": "",
+      "over_at_typ": false,
+      "over_at_worst": true,
+      "placeholder": true,
+      "reason": "",
+      "status": "Above reference floor",
+      "typ": -161.89,
+      "unit": "dBm",
+      "uses_handover": [
+        "supply_noise.tone_spurs",
+        "if_adc.board_noise_figure",
+        "clocks.chirp_timing"
+      ],
+      "worst": -114.56
+    },
+    "spr02_load_u6": {
+      "corner": "typ at 144.4 kHz: floor -100.42 dBm, margin +8.52 dB; worst at 234.6 kHz: floor -104.90 dBm, margin -35.44 dB (supply_noise.yaml load_u6)",
+      "finding": "SP2",
+      "id": "spr02_load_u6",
+      "limit": -104.9,
+      "limit_hi": null,
+      "limit_kind": "REQ-11 spur_limit_dbm (open, spec/limits.yaml; formula kT0 + NF + 10 log10(1/T)): the board floor in one range bin of T = 100 us, if_adc floor_curve_dbm_hz read at the spur's own folded frequency; band-average reference -104.32 dBm",
+      "limit_role": "reference",
+      "limit_typ": -100.42,
+      "limit_type": "max",
+      "margin": -35.44,
+      "margin_typ": 8.52,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Level published by supply_noise.yaml (its finding P5); limit evaluated per row at the fold, the worst-corner floor is supply_noise's published bin_floor_dbm.",
+      "out_of_range": "",
+      "over_at_typ": false,
+      "over_at_worst": true,
+      "placeholder": true,
+      "reason": "",
+      "status": "Above reference floor",
+      "typ": -108.94,
+      "unit": "dBm",
+      "uses_handover": [
+        "supply_noise.tone_spurs",
+        "if_adc.board_noise_figure",
+        "clocks.chirp_timing"
+      ],
+      "worst": -69.46
+    },
+    "spr02_load_y2": {
+      "corner": "typ at 144.4 kHz: floor -100.42 dBm, margin +63.10 dB; worst at 234.6 kHz: floor -104.90 dBm, margin -35.44 dB (supply_noise.yaml load_y2)",
+      "finding": "SP2",
+      "id": "spr02_load_y2",
+      "limit": -104.9,
+      "limit_hi": null,
+      "limit_kind": "REQ-11 spur_limit_dbm (open, spec/limits.yaml; formula kT0 + NF + 10 log10(1/T)): the board floor in one range bin of T = 100 us, if_adc floor_curve_dbm_hz read at the spur's own folded frequency; band-average reference -104.32 dBm",
+      "limit_role": "reference",
+      "limit_typ": -100.42,
+      "limit_type": "max",
+      "margin": -35.44,
+      "margin_typ": 63.1,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Level published by supply_noise.yaml (its finding P5); limit evaluated per row at the fold, the worst-corner floor is supply_noise's published bin_floor_dbm.",
+      "out_of_range": "",
+      "over_at_typ": false,
+      "over_at_worst": true,
+      "placeholder": true,
+      "reason": "",
+      "status": "Above reference floor",
+      "typ": -163.52,
+      "unit": "dBm",
+      "uses_handover": [
+        "supply_noise.tone_spurs",
+        "if_adc.board_noise_figure",
+        "clocks.chirp_timing"
+      ],
+      "worst": -69.46
+    },
+    "spr02_other_supply_spurs": {
+      "corner": "least typical margin: u8_vdd (+32.60 dB at 900.0 kHz); least worst margin: u8_vdd (+7.42 dB, floor -107.96 dBm at 310.0 kHz)",
+      "finding": "SP4",
+      "id": "spr02_other_supply_spurs",
+      "limit": -107.96,
+      "limit_hi": null,
+      "limit_kind": "REQ-11 spur_limit_dbm (open, spec/limits.yaml; formula kT0 + NF + 10 log10(1/T)): the board floor in one range bin of T = 100 us, if_adc floor_curve_dbm_hz read at the spur's own folded frequency; band-average reference -104.32 dBm",
+      "limit_role": "reference",
+      "limit_typ": -115.28,
+      "limit_type": "max",
+      "margin": 7.42,
+      "margin_typ": 32.6,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "All 10 are below their own floor at both corners (smallest margin 7.42 dB); flagged SP4 because spur_limit_dbm is open.",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "status": "Below reference floor",
+      "typ": -147.88,
+      "unit": "dBm",
+      "uses_handover": [
+        "supply_noise.tone_spurs",
+        "if_adc.board_noise_figure"
+      ],
+      "worst": -115.38
+    },
+    "spr02_pa_keying": {
+      "corner": "typ at 54.5 kHz: floor -95.90 dBm, margin +12.28 dB; worst at 63.6 kHz: floor -96.38 dBm, margin -1.17 dB (supply_noise.yaml pa_keying)",
+      "finding": "SP2",
+      "id": "spr02_pa_keying",
+      "limit": -96.38,
+      "limit_hi": null,
+      "limit_kind": "REQ-11 spur_limit_dbm (open, spec/limits.yaml; formula kT0 + NF + 10 log10(1/T)): the board floor in one range bin of T = 100 us, if_adc floor_curve_dbm_hz read at the spur's own folded frequency; band-average reference -104.32 dBm",
+      "limit_role": "reference",
+      "limit_typ": -95.9,
+      "limit_type": "max",
+      "margin": -1.17,
+      "margin_typ": 12.28,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Level published by supply_noise.yaml (its finding P35); limit evaluated per row at the fold, the worst-corner floor is supply_noise's published bin_floor_dbm.",
+      "out_of_range": "",
+      "over_at_typ": false,
+      "over_at_worst": true,
+      "placeholder": true,
+      "reason": "",
+      "status": "Above reference floor",
+      "typ": -108.18,
+      "unit": "dBm",
+      "uses_handover": [
+        "supply_noise.tone_spurs",
+        "if_adc.board_noise_figure",
+        "clocks.chirp_timing"
+      ],
+      "worst": -95.21
+    },
+    "spr02_pfd_ib_unpublished": {
+      "corner": "not published in clocks.yaml (only a reference-feedthrough bound)",
+      "finding": "SP3",
+      "id": "spr02_pfd_ib_unpublished",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "not evaluated",
+      "needs_depth": true,
+      "note": "clocks.yaml missing_quantities.pll_spur_levels_pfd_and_integer_boundary: needs a measured leakage and spectrum.",
+      "out_of_range": "not published",
+      "placeholder": true,
+      "reason": "",
+      "status": "Not published",
+      "typ": null,
+      "unit": "dBm",
+      "uses_handover": [
+        "clocks.pll_spur_positions"
+      ],
+      "worst": null
+    },
+    "spr02_tune_line_20m": {
+      "corner": "typ at 908.0 kHz: floor -115.26 dBm, margin -23.94 dB; worst at 80.1 kHz: floor -97.24 dBm, margin -77.19 dB (supply_noise.yaml tune_line_buck_20mhz)",
+      "finding": "SP1",
+      "id": "spr02_tune_line_20m",
+      "limit": -97.24,
+      "limit_hi": null,
+      "limit_kind": "REQ-11 spur_limit_dbm (open, spec/limits.yaml; formula kT0 + NF + 10 log10(1/T)): the board floor in one range bin of T = 100 us, if_adc floor_curve_dbm_hz read at the spur's own folded frequency; band-average reference -104.32 dBm",
+      "limit_role": "reference",
+      "limit_typ": -115.26,
+      "limit_type": "max",
+      "margin": -77.19,
+      "margin_typ": -23.94,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Level published by supply_noise.yaml (its finding P33); limit evaluated per row at the fold, the worst-corner floor is supply_noise's published bin_floor_dbm.",
+      "out_of_range": "",
+      "over_at_typ": true,
+      "over_at_worst": true,
+      "placeholder": true,
+      "reason": "",
+      "status": "Above reference floor",
+      "typ": -91.32,
+      "unit": "dBm",
+      "uses_handover": [
+        "supply_noise.tone_spurs",
+        "if_adc.board_noise_figure",
+        "clocks.chirp_timing"
+      ],
+      "worst": -20.05
+    },
+    "spr02_tune_line_40m": {
+      "corner": "typ at 908.0 kHz: floor -115.26 dBm, margin -6.20 dB; worst at 80.1 kHz: floor -97.24 dBm, margin -68.23 dB (supply_noise.yaml tune_line_buck)",
+      "finding": "P33",
+      "id": "spr02_tune_line_40m",
+      "limit": -97.24,
+      "limit_hi": null,
+      "limit_kind": "REQ-11 spur_limit_dbm (open, spec/limits.yaml; formula kT0 + NF + 10 log10(1/T)): the board floor in one range bin of T = 100 us, if_adc floor_curve_dbm_hz read at the spur's own folded frequency; band-average reference -104.32 dBm",
+      "limit_role": "reference",
+      "limit_typ": -115.26,
+      "limit_type": "max",
+      "margin": -68.23,
+      "margin_typ": -6.2,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Level published by supply_noise.yaml (its finding P33); limit evaluated per row at the fold, the worst-corner floor is supply_noise's published bin_floor_dbm.",
+      "out_of_range": "",
+      "over_at_typ": true,
+      "over_at_worst": true,
+      "placeholder": true,
+      "reason": "",
+      "status": "Above reference floor",
+      "typ": -109.06,
+      "unit": "dBm",
+      "uses_handover": [
+        "supply_noise.tone_spurs",
+        "if_adc.board_noise_figure",
+        "clocks.chirp_timing"
+      ],
+      "worst": -29.01
+    },
+    "spr03_etsi_300440_fund": {
+      "corner": "TX at SMA U15 typ 20.77 dBm (high 32.83) plus the 18 dBi placeholder antenna gain",
+      "finding": "SP6",
+      "id": "spr03_etsi_300440_fund",
+      "limit": 13.98,
+      "limit_hi": null,
+      "limit_kind": "ETSI EN 300 440 V2.1.1 Table 2 (5725-5875 MHz, 25 mW EIRP); If this rule applies: fundamental at most 25 mW (13.98 dBm) EIRP; the spurious-emission limits are not quoted in spec/regulatory.md",
+      "limit_peak": null,
+      "limit_role": "reference",
+      "limit_type": "max",
+      "margin": -36.85,
+      "margin_typ": -24.79,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Above the limit by 36.85 dB; which rule applies is the user's position (brd-11).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "restricted_band": false,
+      "status": "Above reference floor",
+      "typ": 38.77,
+      "unit": "dBm EIRP",
+      "uses_handover": [
+        "rf_chain.tx_harmonics",
+        "rf_chain.tx_power"
+      ],
+      "worst": 50.83
+    },
+    "spr03_fcc_15247_2f0": {
+      "corner": "VCO-sourced 2*f0 ceiling at the PA output plane (-31.47 dBm, -52.50 dBc); PA own harmonics and Z1/U15 loss above 8.5 GHz are not published",
+      "finding": "R9",
+      "id": "spr03_fcc_15247_2f0",
+      "limit": -30.0,
+      "limit_hi": null,
+      "limit_kind": "FCC 47 CFR 15.247(d), in-band rule (5725-5850 MHz, digital modulation); If this rule applies: out-of-band power at least 20 dB (peak) or 30 dB (RMS averaging) below the in-band 100 kHz maximum; not the binding limit at this frequency, see the next row",
+      "limit_peak": -20.0,
+      "limit_role": "reference",
+      "limit_type": "max",
+      "margin": 22.5,
+      "margin_typ": 22.5,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Below the limit by 22.50 dB; which rule applies is the user's position (brd-11).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "restricted_band": true,
+      "status": "Below reference floor",
+      "typ": -52.5,
+      "unit": "dBc",
+      "uses_handover": [
+        "rf_chain.tx_harmonics",
+        "rf_chain.tx_power"
+      ],
+      "worst": -52.5
+    },
+    "spr03_fcc_15247_2f0_restricted": {
+      "corner": "VCO-sourced 2*f0 ceiling at the PA output plane (-31.47 dBm, -52.50 dBc); PA own harmonics and Z1/U15 loss above 8.5 GHz are not published; antenna gain at the harmonic assumed 0 dBi",
+      "finding": "R9",
+      "id": "spr03_fcc_15247_2f0_restricted",
+      "limit": -41.25,
+      "limit_hi": null,
+      "limit_kind": "FCC 47 CFR 15.247(d) last sentence via 15.205(a), 15.209(a) (500 uV/m at 3 m, average detector above 1 GHz); If this rule applies: 11.6 GHz lies in the restricted band 10.6-12.7 GHz of 15.205(a), so the emission must also meet 15.209(a): 500 uV/m at 3 m (-41.25 dBm EIRP), average detector above 1000 MHz (15.209(d), 15.205(b))",
+      "limit_peak": null,
+      "limit_role": "reference",
+      "limit_type": "max",
+      "margin": -9.78,
+      "margin_typ": -9.78,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Above the limit by 9.78 dB; which rule applies is the user's position (brd-11).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "restricted_band": true,
+      "status": "Above reference floor",
+      "typ": -31.47,
+      "unit": "dBm EIRP",
+      "uses_handover": [
+        "rf_chain.tx_harmonics",
+        "rf_chain.tx_power"
+      ],
+      "worst": -31.47
+    },
+    "spr03_fcc_15247_b3": {
+      "corner": "TX at SMA U15 typ 20.77 dBm, high corner 32.83 dBm (rf_chain, an estimate: PA held at its typical P1dB)",
+      "finding": "SP6",
+      "id": "spr03_fcc_15247_b3",
+      "limit": 30.0,
+      "limit_hi": null,
+      "limit_kind": "FCC 47 CFR 15.247(b)(3) (5725-5850 MHz, digital modulation, 1 W conducted); If this rule applies: conducted output power at most 1 W (30.0 dBm) with antennas of at most 6 dBi",
+      "limit_peak": null,
+      "limit_role": "reference",
+      "limit_type": "max",
+      "margin": -2.83,
+      "margin_typ": 9.23,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Above the limit by 2.83 dB; which rule applies is the user's position (brd-11).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "restricted_band": false,
+      "status": "Above reference floor",
+      "typ": 20.77,
+      "unit": "dBm conducted",
+      "uses_handover": [
+        "rf_chain.tx_harmonics",
+        "rf_chain.tx_power"
+      ],
+      "worst": 32.83
+    },
+    "spr03_fcc_15247_b4": {
+      "corner": "18 dBi placeholder antenna gain (spec/targets.yaml antenna_gain_dbi, open); TX at SMA U15 as above",
+      "finding": "SP6",
+      "id": "spr03_fcc_15247_b4",
+      "limit": 18.0,
+      "limit_hi": null,
+      "limit_kind": "FCC 47 CFR 15.247(b)(4) (conducted limit reduced by the antenna gain above 6 dBi); If this rule applies and the system is not fixed point-to-point in 5725-5850 MHz (15.247(c)(1)(ii) removes the reduction): conducted limit 30.0 dBm less (18 - 6) dB = 18.0 dBm",
+      "limit_peak": null,
+      "limit_role": "reference",
+      "limit_type": "max",
+      "margin": -14.83,
+      "margin_typ": -2.77,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Above the limit by 14.83 dB; which rule applies is the user's position (brd-11).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "restricted_band": false,
+      "status": "Above reference floor",
+      "typ": 20.77,
+      "unit": "dBm conducted",
+      "uses_handover": [
+        "rf_chain.tx_harmonics",
+        "rf_chain.tx_power"
+      ],
+      "worst": 32.83
+    },
+    "spr03_fcc_15249_2f0_0dbi": {
+      "corner": "VCO-sourced 2*f0 ceiling at the PA output plane (-31.47 dBm, -52.50 dBc); PA own harmonics and Z1/U15 loss above 8.5 GHz are not published; antenna gain at the harmonic assumed 0 dBi",
+      "finding": "R9",
+      "id": "spr03_fcc_15249_2f0_0dbi",
+      "limit": -41.25,
+      "limit_hi": null,
+      "limit_kind": "FCC 47 CFR 15.249(a),(c) (5725-5875 MHz, harmonics 500 uV/m at 3 m); If this rule applies: harmonic field strength at most 500 uV/m average at 3 m (-41.25 dBm EIRP; peak at most -21.25 dBm, 15.249(e))",
+      "limit_peak": -21.25,
+      "limit_role": "reference",
+      "limit_type": "max",
+      "margin": -9.78,
+      "margin_typ": -9.78,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Above the limit by 9.78 dB; which rule applies is the user's position (brd-11).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "restricted_band": true,
+      "status": "Above reference floor",
+      "typ": -31.47,
+      "unit": "dBm EIRP",
+      "uses_handover": [
+        "rf_chain.tx_harmonics",
+        "rf_chain.tx_power"
+      ],
+      "worst": -31.47
+    },
+    "spr03_fcc_15249_2f0_18dbi": {
+      "corner": "VCO-sourced 2*f0 ceiling at the PA output plane (-31.47 dBm, -52.50 dBc); PA own harmonics and Z1/U15 loss above 8.5 GHz are not published; antenna gain at the harmonic assumed 18 dBi (the fundamental's placeholder)",
+      "finding": "R9",
+      "id": "spr03_fcc_15249_2f0_18dbi",
+      "limit": -41.25,
+      "limit_hi": null,
+      "limit_kind": "FCC 47 CFR 15.249(a),(c) (5725-5875 MHz, harmonics 500 uV/m at 3 m), placeholder gain; If this rule applies: as the row above with the fundamental's placeholder antenna gain at the harmonic",
+      "limit_peak": -21.25,
+      "limit_role": "reference",
+      "limit_type": "max",
+      "margin": -27.78,
+      "margin_typ": -27.78,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Above the limit by 27.78 dB; which rule applies is the user's position (brd-11).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "restricted_band": true,
+      "status": "Above reference floor",
+      "typ": -13.47,
+      "unit": "dBm EIRP",
+      "uses_handover": [
+        "rf_chain.tx_harmonics",
+        "rf_chain.tx_power"
+      ],
+      "worst": -13.47
+    },
+    "spr03_fcc_15249_fund": {
+      "corner": "TX at SMA U15 typ 20.77 dBm (high corner 32.83 dBm) plus the 18 dBi placeholder antenna gain; 0 dB loss after the SMA",
+      "finding": "SP6",
+      "id": "spr03_fcc_15249_fund",
+      "limit": -1.25,
+      "limit_hi": null,
+      "limit_kind": "FCC 47 CFR 15.249(a),(c) (5725-5875 MHz, fundamental 50 mV/m at 3 m); If this rule applies: fundamental field strength at most 50 mV/m at 3 m (-1.25 dBm EIRP)",
+      "limit_peak": null,
+      "limit_role": "reference",
+      "limit_type": "max",
+      "margin": -52.08,
+      "margin_typ": -40.02,
+      "method": "calculated",
+      "needs_depth": true,
+      "note": "Above the limit by 52.08 dB; which rule applies is the user's position (brd-11).",
+      "out_of_range": "",
+      "placeholder": true,
+      "reason": "",
+      "restricted_band": false,
+      "status": "Above reference floor",
+      "typ": 38.77,
+      "unit": "dBm EIRP",
+      "uses_handover": [
+        "rf_chain.tx_harmonics",
+        "rf_chain.tx_power"
+      ],
+      "worst": 50.83
+    },
+    "spr03_harm3_and_pa_unpublished": {
+      "corner": "not published in rf_chain.yaml",
+      "finding": "SP5",
+      "id": "spr03_harm3_and_pa_unpublished",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "not evaluated",
+      "needs_depth": true,
+      "note": "tx_harm2_at_sma: missing: Z1 and U15 above the band are not on file; tx_harm3_17p4ghz: 17.4 GHz is not in a 15.205(a) restricted band; its limit would be the 15.247(d) dBc rule or the 15.249 harmonic limit; pa_own_harmonics: missing: missing: the QPA9501 sheet gives no harmonic output (R17)",
+      "out_of_range": "not published",
+      "placeholder": true,
+      "reason": "",
+      "status": "Not published",
+      "typ": null,
+      "unit": "dBm",
+      "uses_handover": [
+        "rf_chain.tx_harmonics"
+      ],
+      "worst": null
+    }
+  }
+}

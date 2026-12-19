@@ -1,0 +1,24 @@
+# Freshness manifest for analysis/spurs/ (PLAN.md Rules 2 & 4).
+# Lists every output under `data:` and every exact shared/spec input under `inputs:`.
+data:
+  - sim/survey.json
+  - ../_shared/handover/spurs.yaml
+inputs:
+  - publish.py
+  - survey.py
+  - views.py
+  - inputs.py
+  - diagrams.py
+  - run.py
+  - models/*.py
+  - ../_shared/handover/power.yaml
+  - ../_shared/handover/clocks.yaml
+  - ../_shared/handover/rf_chain.yaml
+  - ../_shared/handover/if_adc.yaml
+  - ../_shared/handover/supply_noise.yaml
+  - ../../spec/limits.yaml
+  - ../../spec/targets.yaml
+  - ../../spec/regulatory.md
+  - ../../spec/firmware/decimator.yaml
+check: uv run python analysis/spurs/run.py --check
+rerun: uv run python analysis/spurs/run.py

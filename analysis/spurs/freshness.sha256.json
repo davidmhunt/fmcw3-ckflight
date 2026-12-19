@@ -1,0 +1,23 @@
+{
+ "inputs": {
+  "analysis/_shared/handover/clocks.yaml": "a7b77cfcd977ed09105fe10091948b226381821afeec44c411b49a2ca1011cb7",
+  "analysis/_shared/handover/if_adc.yaml": "db2c6465c37905e97a184b8b928fd93049422ece1c6e91012dc13b9bd2c88398",
+  "analysis/_shared/handover/power.yaml": "943f3a0a27e2ff9d55a5c6a282cecdd4c35ee778d21ff9f659a222298f5c0b51",
+  "analysis/_shared/handover/rf_chain.yaml": "b2f7eb5c7ecfa378e1d7bf54c7c3acc4d4c30d3ed0adb4519f50cc09c1ccd41e",
+  "analysis/_shared/handover/supply_noise.yaml": "b7791180586a7c17e7bfe27496426aa01e70421f8c18b57cc06a38a693f42c48",
+  "analysis/spurs/diagrams.py": "1192eb252f6627df6027e58d0e304ef081c15df61f890ff45d8eb27a1d7d714e",
+  "analysis/spurs/inputs.py": "47f15261349613d5b2d4a48cbe35fa41c23513d0606066578778df4c3723deb1",
+  "analysis/spurs/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "analysis/spurs/models/harmonics.py": "b48c15464b25e2e11cb6b74c6dd2cbf540f3f3722f162097f829b24c5f1eb7e7",
+  "analysis/spurs/models/levels.py": "237572421296d116490aad1af967ab52b64ef51722aa0dd8d9de8dc1c32043c5",
+  "analysis/spurs/models/plan.py": "7f5150a69b9dbeb87704d90b3eee4c9d373bfc79d6a45e97a890b89cdb0cc1cc",
+  "analysis/spurs/publish.py": "25d80419e4aa16fb80306e1a6d7c7b9e5471766196755684a33a90d326ef6149",
+  "analysis/spurs/run.py": "c440fd477aeff57218f245c13001071c8f6a81db7f4ef6efcc577686645a0da0",
+  "analysis/spurs/survey.py": "f8a5fbfc6b06b504c879243b89f255e73ae883a27d764e00c3ed04207b60e658",
+  "analysis/spurs/views.py": "b25cb4aa544c906b381b6c503186c8791012b9f70c43c0e9585c73ae508e7686",
+  "spec/firmware/decimator.yaml": "3003541b2e593fb449f296a53e5ab14f4970d278c5caff0119ca4cd51185cab8",
+  "spec/limits.yaml": "6ff46b5772347d6f8ee728ac767bc03b7e8c8c86cf6a9ab2801ce2a221f6bf65",
+  "spec/regulatory.md": "9d400536d0bddf315c948e852e541fe247c02ca2719768558883084355c77619",
+  "spec/targets.yaml": "2c904f15d43e0fda6e011f789b6b3c5b39906307db2583cb5e8ad906d317be7b"
+ }
+}

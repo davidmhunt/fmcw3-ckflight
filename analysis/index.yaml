@@ -64,9 +64,12 @@ domains:
   flagged: 15
   placeholder: false
 - name: spurs
-  stage: empty
+  stage: breadth
   directive: brd-10
   handover: analysis/_shared/handover/spurs.yaml
+  rows: 26
+  flagged: 18
+  placeholder: true
 - name: bringup
   stage: empty
   directive: brd-12

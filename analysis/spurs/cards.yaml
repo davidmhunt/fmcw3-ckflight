@@ -1,0 +1,276 @@
+# Spurs cards (brd-10): SPR-01 to SPR-03. Rendered exclusively through tools/cardkit/ (PLAN.md Rule 10).
+# Numbers come from sim/survey.json through templates; figures come from diagrams.py (build/fig, gitignored).
+analysis: analysis/spurs
+title: '2-RX Spurs: Frequency Plan, In-Band Spur Levels and TX Harmonics'
+subtitle: 'Prepared by: David Hunt'
+slice_only: false
+board: kicad
+names:
+- U1
+- U6
+- U7
+- U8
+- U9
+- U10
+- U11
+- U13
+- U14
+- U15
+- U16
+- U17
+- U18
+- U19
+- U21
+- U29
+- U30
+- U33
+- U45
+- Y1
+- Y2
+- Z1
+- REQ-01
+- REQ-02
+- REQ-03
+- REQ-11
+- SPR-01
+- SPR-02
+- SPR-03
+- R9
+- R16
+- R17
+- SP1
+- SP2
+- SP3
+- SP4
+- SP5
+- SP6
+- R3
+- R4
+- P42
+- P5
+- P33
+- P35
+overview:
+  scope: >-
+    Places every periodic source of the 2-RX board (bucks U17-U19, TCXO Y2, clock buffer U6, FPGA U30,
+    ADC U8, USB Y1/U33, ADF4158 U1 PFD, chirp PRF, and TX-RX leakage) against the REQ-02 IF band (with
+    stretch goal and decimated Nyquist), the ISM band, and twice the chirp band, with a verdict per source (SPR-01);
+    judges every in-band coincidence by its published hand-over level against the open spur_limit_dbm, evaluated per row
+    at the spur's own folded frequency (SPR-02); and checks the TX 2nd harmonic and the fundamental against each cited
+    text row by row, including the restricted-band rule of 15.205 and 15.209 (SPR-03).
+  findings_summary: >-
+    Severity B: R9 (2*f0 over the harmonic limit of every applicable text, no filter), SP6 (fundamental over the ETSI,
+    15.249 and 15.247(b)(4) limits at the placeholder gain, if those rules apply), and the owner findings P33 (tune-line
+    spur over its floor at typical) and P42 (LNA, over at worst). Severity C: SP1 (the special-case PFD), SP2 (load-edge and
+    PA-keying lines over at worst only), SP3 (unpublished clock, USB and PFD levels), SP4 (open spur_limit_dbm), SP5
+    (unpublished 3rd harmonic and PA own harmonics).
+short_labels:
+  spr01_bucks_if: 'Bucks U17-U19 & beat vs IF'
+  spr01_clocks_usb_if: 'Clocks & USB (alias + drift)'
+  spr01_pfd_crossings: 'ADF4158 PFD vs IF'
+  spr01_rf_ism: 'Harmonics in ISM band'
+  spr01_rf_2x_chirp: 'Harmonics in 2x chirp band'
+  spr01_prf_if: 'Chirp PRF lines vs IF'
+  spr01_leakage_beat: 'TX-RX leakage beat'
+  spr02_tune_line_20m: 'Tune-line buck (special PFD)'
+  spr02_tune_line_40m: 'Tune-line buck (as-built PFD)'
+  spr02_lna_am: 'LNA AM from buck tone'
+  spr02_load_u6: '3V3D load edge on U6 CLK1'
+  spr02_load_y2: '3V3D load edge on Y2 TCXO'
+  spr02_pa_keying: 'PA keying into mixer 5VF'
+  spr02_other_supply_spurs: 'Other supply-tone spurs'
+  spr02_leakage_beat: 'Leakage level (not a spur)'
+  spr02_clocks_usb_unpublished: 'Clock/USB/buck-beat levels'
+  spr02_pfd_ib_unpublished: 'PFD & IB spur levels'
+  spr03_fcc_15247_2f0: '2*f0 vs 15.247(d) dBc'
+  spr03_fcc_15247_2f0_restricted: '2*f0 vs 15.247(d), 15.209'
+  spr03_fcc_15249_2f0_0dbi: '2*f0 vs 15.249 (isotropic)'
+  spr03_fcc_15249_2f0_18dbi: '2*f0 vs 15.249 (placeholder gain)'
+  spr03_fcc_15249_fund: 'Fund vs 15.249'
+  spr03_fcc_15247_b3: 'Fund vs 15.247(b)(3)'
+  spr03_fcc_15247_b4: 'Fund vs 15.247(b)(4)'
+  spr03_etsi_300440_fund: 'Fund vs ETSI EN 300 440'
+  spr03_harm3_and_pa_unpublished: '3*f0 & PA own harmonics'
+groups:
+- name: 'SPR-01: Frequency plan'
+  rows: &id_spr01
+  - spr01_bucks_if
+  - spr01_clocks_usb_if
+  - spr01_pfd_crossings
+  - spr01_rf_ism
+  - spr01_rf_2x_chirp
+  - spr01_prf_if
+  - spr01_leakage_beat
+- name: 'SPR-02: Flagged spurs'
+  rows: &id_spr02_a
+  - spr02_tune_line_20m
+  - spr02_tune_line_40m
+  - spr02_lna_am
+  - spr02_load_u6
+  - spr02_load_y2
+  - spr02_pa_keying
+- name: 'SPR-02: Other, unpublished'
+  rows: &id_spr02_b
+  - spr02_other_supply_spurs
+  - spr02_leakage_beat
+  - spr02_clocks_usb_unpublished
+  - spr02_pfd_ib_unpublished
+- name: 'SPR-03: TX harmonics'
+  rows: &id_spr03
+  - spr03_fcc_15247_2f0
+  - spr03_fcc_15247_2f0_restricted
+  - spr03_fcc_15249_2f0_0dbi
+  - spr03_fcc_15249_2f0_18dbi
+  - spr03_harm3_and_pa_unpublished
+- name: 'SPR-03: TX fundamental'
+  rows: &id_spr03_f
+  - spr03_fcc_15249_fund
+  - spr03_fcc_15247_b3
+  - spr03_fcc_15247_b4
+  - spr03_etsi_300440_fund
+cards:
+- id: spr01_plan
+  kind: survey
+  short: 'SPR-01: Frequency plan'
+  title: 'SPR-01: Frequency Plan of Every Periodic Source vs IF, Decimator, ISM and 2x Chirp Bands'
+  question: Which periodic sources, harmonics, aliases (40 MSPS ADC then the decimator), and chirp-mixing products land in the IF band, the ISM band or twice the chirp band, and what judges each?
+  model: 'models/plan.py consuming power.yaml, clocks.yaml, rf_chain.yaml, supply_noise.yaml, spec/targets.yaml and spec/firmware/decimator.yaml.'
+  rows: *id_spr01
+  literal:
+  - 40 MSPS
+  - 20 kHz
+  - 2 MHz
+  - 3 MHz
+  - 60 MHz
+  visual:
+    type: image
+    file: build/fig/spr01_frequency_plan.png
+  visual_note: 'Top: IF and decimated band with buck spread, inter-buck beat, USB PLL drift, leakage beat and PRF comb. Bottom: chirp and ISM bands with the clock, USB and FPGA harmonics. Excluded sources are listed in the hand-over frequency_plan.'
+  equations:
+  - f_{\mathrm{alias}} = \min(f \;\mathrm{mod}\; f_s,\; f_s - (f \;\mathrm{mod}\; f_s))
+  changes: >-
+    Every row counts coincidences with a band (named with its source on the row); a coincidence is not a failure, its level is judged in SPR-02. The three bucks put {row: spr01_bucks_if.worst} harmonics into the decimated passband (levels published by supply_noise, judged in SPR-02).
+    Asynchronous USB harmonics drift {row: spr01_clocks_usb_if.worst} lines into the IF band (FT2232H 60 MHz harmonics included); their level is not published (SP3).
+    Clock, USB, FPGA and PFD harmonics make {row: spr01_rf_ism.worst} hits at {row: spr01_rf_ism.typ} distinct frequencies in the ISM band and
+    {row: spr01_rf_2x_chirp.worst} hits at {row: spr01_rf_2x_chirp.typ} distinct frequencies in twice the chirp band (levels not published, SP3).
+  next_step: 'Levels of the unpublished clock, USB, and PFD/integer-boundary coincidences are flagged in SPR-02 (SP3).'
+  row_next_steps:
+    spr01_bucks_if: 'P33 (B, owner supply_noise): levels judged in SPR-02.'
+    spr01_clocks_usb_if: 'SP3 (C): measure the IF spectrum with USB streaming.'
+    spr01_pfd_crossings: 'SP3 (C): PFD and integer-boundary levels are not published.'
+    spr01_rf_ism: 'SP3 (C): measure the RF spectrum in the ISM band.'
+    spr01_rf_2x_chirp: 'SP3 (C): levels in twice the chirp band are not published.'
+    spr01_prf_if: 'P35 (C, owner supply_noise): lines judged in SPR-02.'
+    spr01_leakage_beat: 'R3 (B, owner): the leakage is the wanted path.'
+- id: spr02_levels_flagged
+  kind: survey
+  short: 'SPR-02: Over-floor spurs'
+  title: 'SPR-02: Supply-Tone Spurs Over the Bin Floor at Their Own Fold'
+  question: Which published in-band spurs exceed the range-bin floor at their folded frequency, at typical or at worst-case corners?
+  model: 'models/levels.py reading supply_noise.yaml tone_spurs against if_adc.yaml board_noise_figure floor_curve_dbm_hz at each fold plus 10 log10(1/T) of clocks.yaml chirp_timing.'
+  rows: *id_spr02_a
+  literal:
+  - 40 MHz
+  - 20 MHz
+  - 6.2 dB
+  visual:
+    type: image
+    file: build/fig/spr02_spur_levels.png
+  visual_note: 'Published levels (typical circle, worst diamond) against the bin floor at the typical (bar) and worst (cross) fold of each row.'
+  equations:
+  - P_{\mathrm{spur,lim}}(f) = N_{\mathrm{floor}}(f) + 10\log_{10}(1/T)
+  changes: >-
+    With the 40 MHz PFD as built the tune-line spur is over its floor at typical (level {row: spr02_tune_line_40m.typ} dBm, owner finding P33, B).
+    The 20 MHz special case is over at typical too ({row: spr02_tune_line_20m.typ} dBm, SP1). The LNA AM ({row: spr02_lna_am.worst} dBm against {row: spr02_lna_am.limit} dBm, P42),
+    the load-edge lines ({row: spr02_load_u6.worst} dBm, floor {row: spr02_load_u6.limit} dBm) and the PA-keying line ({row: spr02_pa_keying.worst} dBm, floor {row: spr02_pa_keying.limit} dBm) are over at the worst corner only (SP2, C).
+  next_step: 'P33 (B): filtering at U7 is the owner finding''s option. SP2 (C): bench-check the load-edge and keying lines.'
+  row_next_steps:
+    spr02_tune_line_20m: 'SP1 (C): keep the 40 MHz PFD; it would carry P33''s B if 20 MHz is adopted.'
+    spr02_tune_line_40m: 'P33 (B, owner supply_noise): see its options.'
+    spr02_lna_am: 'P42 (C, owner supply_noise): measure the LNA gain against VCC.'
+    spr02_load_u6: 'SP2 (C): bench-check 3V3D load-edge spurs on U6 (P5).'
+    spr02_load_y2: 'SP2 (C): bench-check 3V3D load-edge spurs on Y2 (P5).'
+    spr02_pa_keying: 'SP2 (C): bench-check PA-keying spurs in 5VF (P35).'
+- id: spr02_levels_other
+  kind: survey
+  short: 'SPR-02: Other & unpublished'
+  title: 'SPR-02: Remaining Mechanisms, the Leakage Beat and Unpublished Levels'
+  question: Do the remaining supply-tone mechanisms stay below their floors, what level does the wanted-path leakage have, and which coincidences have no published level?
+  model: 'models/levels.py reading supply_noise.yaml, rf_chain.yaml tx_rx_leakage and not_published() from inputs.py.'
+  rows: *id_spr02_b
+  literal:
+  - 3V0
+  visual:
+    type: image
+    file: build/fig/spr02_spur_levels.png
+  visual_note: 'The same chart: the rows under their floors are the remaining mechanisms.'
+  equations:
+  - P_{\mathrm{spur,lim}}(f) = N_{\mathrm{floor}}(f) + 10\log_{10}(1/T)
+  changes: >-
+    The remaining mechanisms stay under their own floors (worst margin {row: spr02_other_supply_spurs.margin} dB; flagged SP4 because spur_limit_dbm is open).
+    The leakage level ({row: spr02_leakage_beat.typ} dBm typical, {row: spr02_leakage_beat.worst} dBm high corner) is the wanted path, not a spur: it is not compared with the spur limit and is handled by the overload findings (R4, I7, I9) and R3.
+    Clock/USB/buck-beat coupling and PFD/integer-boundary spur levels are not published in any hand-over and are never estimated here (SP3).
+  next_step: 'SP3 (C): measure IF/RF spurs on first board; SP4 (C): user confirms spur_limit_dbm at design review (brd-11).'
+  row_next_steps:
+    spr02_other_supply_spurs: 'SP4 (C): user confirms spur_limit_dbm at design review (brd-11).'
+    spr02_leakage_beat: 'R3, R4 (rf_chain), I7, I9 (if_adc): the owners handle the leakage level.'
+    spr02_clocks_usb_unpublished: 'SP3 (C): measure IF/RF clock and USB spurs on first board.'
+    spr02_pfd_ib_unpublished: 'SP3 (C): measure ADF4158 PFD and integer-boundary spurs on first board.'
+- id: spr03_harmonics
+  kind: survey
+  short: 'SPR-03: TX 2nd harmonic'
+  title: 'SPR-03: TX 2nd Harmonic Against Each Cited Regulatory Text'
+  question: How does the VCO-sourced 2nd harmonic ceiling compare with FCC 15.247(d), the restricted-band rule (15.205, 15.209) and FCC 15.249, row by row if that rule applies?
+  model: 'models/harmonics.py consuming rf_chain.yaml tx_harmonics against spec/regulatory.md and spec/regulatory-restricted-bands.md.'
+  rows: *id_spr03
+  literal:
+  - 0 dBi
+  - 15.247
+  - 15.249
+  - 10.6-12.7 GHz
+  - 17.4 GHz
+  - 11.6 GHz
+  visual:
+    type: image
+    file: build/fig/spr03_tx_harmonics.png
+  visual_note: 'Margin to the limit of each row at typical and at the high corner (negative is over); the fundamental rows are on the next card.'
+  equations:
+  - \mathrm{EIRP} = \frac{(E \cdot d)^2}{30}
+  changes: >-
+    The in-band 15.247(d) dBc rule is met ({row: spr03_fcc_15247_2f0.margin} dB), but 2*f0 lies in the restricted band 10.6-12.7 GHz, so 15.247(d) sends it to 15.209(a):
+    the ceiling ({row: spr03_fcc_15247_2f0_restricted.typ} dBm EIRP at 0 dBi) is over {row: spr03_fcc_15247_2f0_restricted.limit} dBm by {row: spr03_fcc_15247_2f0_restricted.margin} dB (negative margin).
+    The 15.249 harmonic row is the same limit; at the placeholder gain the ceiling is {row: spr03_fcc_15249_2f0_18dbi.typ} dBm. R9 (B). The 3rd harmonic (17.4 GHz, not in a restricted band) and the PA's own harmonics are not published (SP5).
+  next_step: 'R9 (B): the user sets the regulatory position (brd-11); measure TX harmonics at U15 (R17) before adding a filter.'
+  row_next_steps:
+    spr03_fcc_15247_2f0: 'R9 (B): not the binding limit at 11.6 GHz.'
+    spr03_fcc_15247_2f0_restricted: 'R9 (B): user sets regulatory position (brd-11); measure at U15 (R17).'
+    spr03_fcc_15249_2f0_0dbi: 'R9 (B): user sets regulatory position (brd-11); measure at U15 (R17).'
+    spr03_fcc_15249_2f0_18dbi: 'R9 (B): user sets regulatory position (brd-11); measure at U15 (R17).'
+    spr03_harm3_and_pa_unpublished: 'SP5 (C): measure the 3rd harmonic and PA own harmonics at U15 on the first board (R17).'
+- id: spr03_fundamental
+  kind: survey
+  short: 'SPR-03: TX fundamental'
+  title: 'SPR-03: TX Fundamental Against Each Cited Regulatory Text'
+  question: How does the fundamental at the SMA compare with FCC 15.249(a), FCC 15.247(b)(3) and (b)(4) and ETSI EN 300 440 at the 18 dBi placeholder gain, if that rule applies?
+  model: 'models/harmonics.py consuming rf_chain.yaml tx_power against spec/regulatory.md.'
+  rows: *id_spr03_f
+  literal:
+  - 18 dBi
+  - 25 mW
+  - 50 mV/m
+  - 1 W
+  visual:
+    type: image
+    file: build/fig/spr03_tx_harmonics.png
+  visual_note: 'The lower rows of the chart.'
+  equations:
+  - \mathrm{EIRP} = P_{\mathrm{SMA}} + G_{\mathrm{ant}}
+  changes: >-
+    At the placeholder gain the fundamental ({row: spr03_fcc_15249_fund.typ} dBm EIRP) is over the 15.249 limit ({row: spr03_fcc_15249_fund.limit} dBm) and the ETSI limit ({row: spr03_etsi_300440_fund.limit} dBm).
+    The conducted power is under the 1 W limit at typical ({row: spr03_fcc_15247_b3.typ} dBm) and over it at the high corner ({row: spr03_fcc_15247_b3.worst} dBm), and over the gain-reduced limit of 15.247(b)(4) ({row: spr03_fcc_15247_b4.limit} dBm) unless the system is fixed point-to-point (SP6).
+  next_step: 'SP6 (B): the user sets the regulatory position and the antenna (brd-11).'
+  row_next_steps:
+    spr03_fcc_15249_fund: 'SP6 (B): if 15.249 applies.'
+    spr03_fcc_15247_b3: 'SP6 (B): if 15.247 applies.'
+    spr03_fcc_15247_b4: 'SP6 (B): if 15.247 applies and the system is not fixed point-to-point.'
+    spr03_etsi_300440_fund: 'SP6 (B): if EN 300 440 applies.'

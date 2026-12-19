@@ -48,10 +48,10 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `if_adc` | brd-05 | 9 | 0 | 0 | 9 | 0 |
 | `supply_noise` | brd-06 | 8 | 0 | 0 | 8 | 0 |
 | `sequencing` | brd-03 | 7 | 0 | 1 | 6 | 0 |
-| `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
+| `spurs` | brd-10 | 3 | 0 | 1 | 2 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 12 | 9 | 65 | 0 |
+| All | | 86 | 9 | 10 | 67 | 0 |
 
 ## power (brd-01)
 
@@ -240,15 +240,15 @@ Power-up and power-down order, supervisor margins, cross-rail drive and the tabl
 Frequency plan of every clock and switching source against the IF and RF bands, in-band spur levels and TX harmonics.
 
 - Directive: brd-10. Requirements: REQ-01, REQ-11.
-- Reads: `power`, `clocks`, `rf_chain`, `if_adc`, `supply_noise`. Publishes: nothing.
+- Reads: `power`, `clocks`, `rf_chain`, `if_adc`, `supply_noise`. Publishes: hand-over `analysis/_shared/handover/spurs.yaml`.
 - Report: `reports/cards/spurs/spurs_cards.pdf` (built, not committed).
 - Audit: not audited yet.
 
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
-| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | - | planned |
-| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | - | planned |
-| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9 (severity C) | planned |
+| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | - | done |
+| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | - | flagged |
+| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9 (severity B) | flagged |
 
 ## bringup (brd-12)
 

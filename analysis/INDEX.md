@@ -15,6 +15,6 @@ and renders through `tools/cardkit/`.
 | `layout` | breadth | `brd-07` | 71 (22 flagged) | `layout.yaml` |
 | `clocks` | breadth | `brd-08` | 63 (22 flagged) | `clocks.yaml` (placeholder) |
 | `digital_io` | breadth | `brd-09` | 43 (15 flagged) | `digital_io.yaml` |
-| `spurs` | empty | `brd-10` | — | `spurs.yaml` (not yet published) |
+| `spurs` | breadth | `brd-10` | 26 (18 flagged) | `spurs.yaml` (placeholder) |
 | `bringup` | empty | `brd-12` | — | — |
 | `system` | empty | `brd-11` | — | — |

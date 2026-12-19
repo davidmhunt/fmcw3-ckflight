@@ -878,29 +878,47 @@ findings:
       - {model: "analysis/rf_chain/models/bias.py", row: "if_pullup_v"}
   - id: R9
     board: 2-RX
-    severity: C
-    what: No harmonic filter at the TX output
-    evidence: >-
-      ana-03 step 6 (tx.py). The VCO's second and third harmonics are -15 and -30 dBc typical (adi-hmc431lp4-datasheet p1; no
-      minimum or maximum), -13 and -28 dBm at its +2 dBm output. The QPA9501 datasheet has no harmonic row and no gain above 7.8 GHz
-      (its curve, p5, has fallen to 0 dB there at 25 C and is still falling), and the splitter, DC block and coupler have no data above the band, so
-      what can be given is a ceiling for the VCO-sourced part (brd-04 rf_chain row harm2_sma, review round 1): -31.5 dBm at the PA-output plane
-      (-52.6 dBc under the typical fundamental) at 2 f0 = 11.6 GHz, with the pad at its 2.5 dB minimum, the star 1 % low, no DC block loss and the PA's gain
-      at its file's last point (8.5 GHz), the VCO harmonic and level typical (the sheet publishes no maximum, so this is a ceiling only under that assumption);
-      the third harmonic at 17.4 GHz is not valued (the PA's gain there is not on file; the pad is, YAT-3A+ p2 gives 2.5 to 3.8 dB over 15 to 18 GHz). Against
-      FCC 15.249(a) harmonics (500 uV/m at 3 m, -41.2 dBm EIRP at 0 dBi, a reference; brd-10 owns the check) the 2 f0 ceiling is 9.8 dB above. If the harmonic met the stages as the fundamental does the answer would be the VCO's own -15 dBc (the limiting case, not the
-      board). Unpublished and so not in any number: the PA's own harmonic generation (the sibling TQP5525 sheet gives -45 dBm/MHz for a modulated signal at
-      22 to 27.5 dBm output, qorvo-tqp5525-datasheet p3: a different part, not applied), the PA's gain at the harmonic, the passives' loss
-      there. A filter after Z1 would need, for a candidate limit of -50 dBc, 8 dB at 11.2 GHz for the VCO part alone (an ideal Chebyshev of order 3
-      with a cutoff of 6.2 GHz), 18 dB for -60 dBc (order 4); nothing for -40 dBc or looser. The project has no harmonic limit (the regulatory position is open, REQ list),
-      so these are what-if values, not requirements. Any passband loss comes off the TX power, which has no margin (R16)
-    answered_by: "brd-10 (SPR-03); earlier: ana-03 (levels at the SMA, step 6), ana-08 (against the emission text), then the user's decision; R17 names the measurement"
-    options: >-
-      No filter (the VCO-sourced ceiling needs none for a limit of -40 dBc or looser; the PA's own harmonics are not known); a filter footprint
-      between Z1 pad 2 and U15 pad 1 (net Net-(U15-Pad1), only those two pins: the LO coupling is ahead of it and does not change), populated
-      with 0 ohm if unused; its passband loss at 5.6 to 5.9 GHz is a dB off the TX power for each dB, so a part with under 0.5 dB loss is the only kind that does
-      not by itself end the requirement; measure the harmonics at the SMA on the first board before deciding
-    status: corrected
+    severity: B
+    what: 'No harmonic filter at the TX output: the 2nd harmonic ceiling (-31.47 dBm at the PA output plane, VCO-sourced part only) is 9.78 dB over the harmonic limit of every
+      applicable cited text at 0 dBi (FCC 15.249, and FCC 15.247 through 15.209(a)), and 27.78 dB over at the 18 dBi placeholder gain'
+    evidence: 'brd-10 step 4 (SPR-03; analysis/spurs/models/harmonics.py, rows spr03_fcc_15247_2f0, spr03_fcc_15247_2f0_restricted, spr03_fcc_15249_2f0_0dbi, spr03_fcc_15249_2f0_18dbi,
+      spr03_harm3_and_pa_unpublished), consuming rf_chain.yaml tx_harmonics. The VCO-sourced 2nd harmonic ceiling at 11.6 GHz is -31.47 dBm (-52.50 dBc) at the PA output plane
+      (HMC431 -15 dBc typical, adi-hmc431lp4-datasheet p1; PA gain held at the 8.5 GHz file end; Z1/U15 loss above 8.5 GHz and the PA''s own harmonics unpublished). Row by row,
+      each ''if this rule applies'' (which rule applies is the user''s position, brd-11): (1) FCC 15.247(d) in-band rule, -30 dBc RMS (-20 dBc peak): met by 22.50 dB, but 11.6
+      GHz lies in the 15.205(a) restricted band 10.6-12.7 GHz, and the last sentence of 15.247(d) sends restricted-band emissions to 15.209(a) (spec/regulatory-restricted-bands.md;
+      spec/regulatory.md''s excerpt omits that sentence): 500 uV/m at 3 m above 960 MHz, average detector above 1000 MHz (15.209(d), 15.205(b)) = -41.25 dBm EIRP, so the ceiling
+      is 9.78 dB over at 0 dBi and 27.78 dB over at the 18 dBi placeholder. (2) FCC 15.249(a): the same 500 uV/m harmonic limit, the same 9.78 dB over at 0 dBi (peak limit -21.25
+      dBm: 10.22 dB under at 0 dBi, 7.78 dB over at 18 dBi). (3) ETSI EN 300 440: its spurious limits are not quoted in spec/regulatory.md, no row. The 3rd harmonic (17.4 GHz)
+      is not in a restricted band (it lies between 15.35-16.2 and 17.7-21.4 GHz) and is not published (SP5, R17). The fundamental rows are SP6. Severity B by consequence (docs/analysis-rubric.md):
+      the ceiling is over the limit of every applicable cited text at the typical corner with no filter footprint on the board, so the board cannot be certified under FCC 15.247
+      or 15.249 without rework (a filter in the TX line, which costs passband power that has no margin, R16); not A, because the radar works and the rule is the user''s choice
+      (ETSI is not shown to need one); the ceiling is the VCO''s part only and is an upper bound for it, the PA''s own harmonics could add to it.'
+    answered_by: 'brd-10 (SPR-03); earlier: brd-04 (rf_chain), R17 names the measurement'
+    options: Confirm the regulatory rule (user position, brd-11) and measure TX harmonics at U15 on the first board (R17) before adding a filter; any filter between Z1 pad 2
+      and U15 pad 1 needs under 0.5 dB passband loss at 5.6-5.9 GHz so TX power (R16) is not further degraded.
+    status: confirmed
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: medium
+    sources:
+    - model: analysis/spurs/models/harmonics.py
+      row: spr03_fcc_15247_2f0
+    - model: analysis/spurs/models/harmonics.py
+      row: spr03_fcc_15247_2f0_restricted
+    - model: analysis/spurs/models/harmonics.py
+      row: spr03_fcc_15249_2f0_0dbi
+    - netlist: U14
+    - netlist: Z1
+    - netlist: U15
+    - datasheet: adi-hmc431lp4-datasheet
+      page: 1
+    - datasheet: qorvo-qpa9501-datasheet
+      page: 5
+    as_built:
+      state: The firmware drives /PA_EN from U30 T2 (LVCMOS33, pinout.xdc line 61) and sets it high in the ramp state only (control.vhd line 268); TX harmonics are judged with
+        the PA on.
+      firmware: digital_io/pinout.xdc
+      line: 61
   - id: R10
     board: 2-RX
     severity: B
@@ -2523,3 +2541,193 @@ findings:
     - netlist: U51
     - netlist: U50
     - netlist: U51
+  - id: SP1
+    board: 2-RX
+    severity: C
+    what: '20 MHz PFD special case (not the board as built): the tune-line buck spur is 23.94 dB over the bin floor at typical (-91.32 dBm against -115.26 dBm at its 908 kHz
+      fold); it would carry P33''s severity B if 20 MHz is adopted'
+    evidence: 'brd-10 step 3 (SPR-02; analysis/spurs/models/levels.py, row spr02_tune_line_20m), consuming supply_noise.yaml tone_spurs tune_line_buck_20mhz, if_adc.yaml board_noise_figure
+      floor_curve_dbm_hz and clocks.yaml chirp_timing. The limit is the bin floor at the spur''s own fold (the way supply_noise evaluates it): -115.26 dBm at 908.0 kHz (typical)
+      and its published -97.24 dBm at 80.1 kHz (worst). The 20 MHz PFD case (R=2, clocks pfd_rate special) gives -91.32 dBm typical (23.94 dB over) and -20.05 dBm worst (77.19
+      dB over, resting on bound slopes and a held IF gain, see P33). The mechanism and its numbers are supply_noise''s (P33, B at the as-built 40 MHz PFD, 6.20 dB over at typical);
+      this finding only records the special case. Severity C by consequence: the as-built board runs R=1 (40 MHz PFD), so the 20 MHz case is a fallback configuration, not the
+      board as built; if 20 MHz is adopted it fails at typical like P33 and carries P33''s B.'
+    answered_by: brd-10 (SPR-02)
+    options: Keep the 40 MHz PFD, or add the tune-line / 10 V filtering of P33 if the 20 MHz PFD is selected (linked with the PFD rate decision).
+    status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: medium
+    sources:
+    - model: analysis/spurs/models/levels.py
+      row: spr02_tune_line_20m
+    - netlist: U21
+    - netlist: U7
+    - netlist: U10
+    - netlist: U1
+    as_built:
+      state: The firmware programs U1 ADF4158 with R=1 (40 MHz PFD as built, firmware_chirp_registers.csv lines 2-4); 20 MHz PFD (R=2) is a special case.
+      firmware: firmware_chirp_registers.csv
+      line: 2-4
+  - id: SP2
+    board: 2-RX
+    severity: C
+    what: The 3V3D load-edge lines on Y2 and U6 and the PA-keying line on the mixer's 5VF are under their bin floors at typical (8.5, 63.1 and 12.3 dB) and over them at the worst
+      corner only (35.4 dB for the load lines, 1.2 dB for the keying line)
+    evidence: 'brd-10 step 3 (SPR-02; analysis/spurs/models/levels.py, rows spr02_load_u6, spr02_load_y2, spr02_pa_keying), consuming supply_noise.yaml tone_spurs, if_adc.yaml
+      board_noise_figure and clocks.yaml chirp_timing. Each level is judged against the bin floor at its own fold (floor_curve_dbm_hz plus 10 log10(1/T), T = 100 us). Typical:
+      load_u6 -108.94 dBm against -100.42 dBm at 144.4 kHz (8.52 dB under), load_y2 -163.52 dBm (63.10 dB under), pa_keying -108.18 dBm against -95.90 dBm at 54.5 kHz (12.28
+      dB under). Worst: load_u6 and load_y2 -69.46 dBm against -104.90 dBm at 234.6 kHz (35.44 dB over); pa_keying -95.21 dBm against -96.38 dBm at 63.6 kHz (1.17 dB over). The
+      over-floor worst figures rest on the owner''s assumptions (the FPGA current edge, no ESR / 50 mohm, the 5V dropout of P35); their findings are P5 (3V3D loads) and P35 (PA
+      keying), owned by supply_noise. The tune-line buck spur (P33, B) and the LNA AM (P42) are not re-rated here: the as-built tune-line spur is over its floor at typical by
+      6.20 dB, which is P33''s mechanism. Severity C by consequence: over only at worst-case corners that rest on assumptions, typical is under the floor.'
+    answered_by: brd-10 (SPR-02)
+    options: Measure in-band spurs on the first board with the chirp running; if present, address via P5 (3V3D decoupling) and P35 (5V/5VF decoupling); the tune-line spur is
+      P33's.
+    status: open
+    fails_at: worst_case
+    reversible_after_order: true
+    fix_cost: medium
+    sources:
+    - model: analysis/spurs/models/levels.py
+      row: spr02_load_u6
+    - model: analysis/spurs/models/levels.py
+      row: spr02_load_y2
+    - model: analysis/spurs/models/levels.py
+      row: spr02_pa_keying
+    - netlist: U6
+    - netlist: Y2
+    - netlist: U14
+    - netlist: U29
+    as_built:
+      state: The firmware drives /PA_EN from U30 T2 (pinout.xdc line 61) during the ramp and keeps mix_en low (enabled) constantly.
+      firmware: digital_io/pinout.xdc
+      line: 61
+  - id: SP3
+    board: 2-RX
+    severity: C
+    what: Conducted/radiated spur levels of clocks, USB (12/60/480 MHz), FPGA (40/100 MHz), buck-beat, and ADF4158 PFD/integer-boundary spurs are not published in any hand-over
+    evidence: 'brd-10 steps 1-3 (SPR-01, SPR-02; analysis/spurs/models/plan.py, models/levels.py, rows spr01_rf_ism, spr01_rf_2x_chirp, spr01_clocks_usb_if, spr02_clocks_usb_unpublished,
+      spr02_pfd_ib_unpublished). SPR-01 shows: (1) the independent buck oscillators (0.95-1.25 MHz) make a 0-300 kHz difference beat inside the IF band, with no published level;
+      (2) the asynchronous USB sources drift (Y1 55 ppm + Y2 5.7 ppm = 60.7 ppm) into the IF band: the FT2232H 480 MHz PLL harmonic n=1 by 29.1 kHz (the other harmonics of 480
+      MHz further up) and the FT2232H 60 MHz harmonics n=6..10 by 21.9 to 36.4 kHz, 15 lines in all against 20 kHz; the synchronous 40 and 100 MHz sources alias to DC; (3) 29
+      harmonics (17 distinct frequencies; Y2 and the 40 MHz PFD are the same frequencies, and the even harmonics of the 20 MHz PFD are 40 MHz harmonics) of 40 MHz (n=144..146),
+      100 MHz (n=58), 12 MHz (n=478..489), 60 MHz (n=96, 97), 480 MHz (n=12) and the 20 MHz PFD special case (n=287..293) land in the 5.725-5.875 GHz ISM band and mix with the
+      sweeping LO into the IF band, and 345 harmonics (188 distinct) land in twice the as-built chirp band; (4) the ADF4158 PFD makes 21 (40 MHz) or 41 (20 MHz) integer-boundary
+      crossings of the sweep. No hand-over publishes coupling levels for these coincidences (clocks.yaml missing_quantities.pll_spur_levels_pfd_and_integer_boundary; only a -90
+      dBc reference-feedthrough bound on the ADF4158 sheet). The MMCM VCO, the ADC and FIFO data buses, the ADF4158 SPI clock and the FPGA configuration clock are excluded from
+      the plan with their reasons (hand-over spurs.yaml frequency_plan.excluded). Severity C by consequence: unscreened coupling affects receiver sensitivity and ghost targets,
+      not board damage, and nothing is shown over a limit.'
+    answered_by: brd-10 (SPR-01, SPR-02)
+    options: Measure the IF and RF spur spectrum on the first board with USB streaming and the chirp running (R17 / bring-up).
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/spurs/models/plan.py
+      row: spr01_rf_ism
+    - model: analysis/spurs/models/plan.py
+      row: spr01_rf_2x_chirp
+    - model: analysis/spurs/models/plan.py
+      row: spr01_clocks_usb_if
+    - model: analysis/spurs/models/levels.py
+      row: spr02_clocks_usb_unpublished
+    - model: analysis/spurs/models/levels.py
+      row: spr02_pfd_ib_unpublished
+    - netlist: Y1
+    - netlist: U33
+    - netlist: U30
+    - netlist: Y2
+    - netlist: U6
+    - netlist: U1
+    as_built:
+      state: The pinout defines the 40 MHz system clock (pinout.xdc line 2) and the 60 MHz USB clock (line 5); the 100 MHz MicroBlaze clock and the ADF4158 programming are not
+        in these lines (clocks.yaml cites helloworld.c and clk_wiz_0.xci).
+      firmware: digital_io/pinout.xdc
+      line: 2-5
+  - id: SP4
+    board: 2-RX
+    severity: C
+    what: 'spur_limit_dbm is open in spec/limits.yaml: evaluated per row as the bin floor at the spur''s own fold (floor_curve_dbm_hz plus 10 log10(1/T), T = 100 us); the band-average
+      form (-104.32 dBm) is only a reference'
+    evidence: 'brd-10 step 3 (SPR-02; analysis/spurs/models/levels.py, row spr02_other_supply_spurs and all SPR-02 rows). spec/limits.yaml leaves spur_limit_dbm open until the
+      user sets the chirp ramp time T and the spur criterion at design review. Evaluated as supply_noise evaluates it, on the published if_adc floor curve at each row''s fold
+      and the 100 us as-built ramp, the floors run from -115.3 dBm (around 900 kHz) to -95.9 dBm (54 kHz). The band-average form kT0 + band NF 29.66 dB + 40 dB = -104.32 dBm
+      (-127.33 dBm on the ideal NF) is a single number for the whole 20 kHz to 1 MHz band and mis-judges rows at either end (it called the tune-line spur 4.74 dB under at typical,
+      where its floor is 6.20 dB over: P33). The 10 mechanisms not named in a row of their own (vco_pushing, pa_am, mixer_am, gain_blocks_am, y2_ref_fm, u6_ref_fm, u6_adc_jitter,
+      u45, u8_vdd, u8_ovdd) are under their own floors at both corners (smallest margin: u8_vdd at worst, +7.42 dB at 310 kHz). Over their floors are tune_line_buck (P33, B),
+      tune_line_buck_20mhz (SP1), lna_am (P42) and the load and keying lines (SP2). Severity C: the user''s open criterion; no board damage.'
+    answered_by: brd-10 (SPR-02)
+    options: Confirm the chirp ramp time T and the spur criterion at the design review (brd-11 / system).
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/spurs/models/levels.py
+      row: spr02_other_supply_spurs
+    - netlist: U11
+    - netlist: U9
+    - netlist: U45
+    - netlist: U8
+    as_built:
+      state: The firmware runs the LTC2292 U8 at 40 MSPS and decimates by 20 in fir_compiler_0 to 2 MSPS per channel (decimator.yaml).
+      firmware: decimator.yaml
+      line: 28-32
+  - id: SP5
+    board: 2-RX
+    severity: C
+    what: TX 2nd harmonic at SMA (Z1/U15 >8.5 GHz), 3rd harmonic (17.4 GHz), QPA9501 PA own harmonics, and harmonic antenna gain are not published
+    evidence: 'brd-10 steps 1 and 4 (SPR-03; analysis/spurs/models/harmonics.py, row spr03_harm3_and_pa_unpublished), consuming rf_chain.yaml tx_harmonics. rf_chain.yaml lists
+      at_sma (''Z1 and U15 above the band are not on file''), third_17p4ghz (''PA gain ends at 8.5 GHz''), and pa_own_harmonics (''QPA9501 sheet gives no harmonic output'', R17)
+      as missing. Additionally, spec/targets.yaml gives antenna_gain_dbi = 18 dBi placeholder at fundamental only, with no gain at 11.6 or 17.4 GHz. Severity C: missing out-of-band
+      data prevents full regulatory screening without bench measurement (R17). The restricted-band test of SPR-03 (spec/regulatory-restricted-bands.md): 17.4 GHz is not in a
+      15.205(a) restricted band (it lies between 15.35-16.2 and 17.7-21.4 GHz), so its limit would be the 15.247(d) dBc rule or the 15.249 harmonic limit.'
+    answered_by: brd-10 (SPR-03)
+    options: Measure TX 2nd and 3rd harmonics at U15 and antenna harmonic gain on the first board (R17).
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/spurs/models/harmonics.py
+      row: spr03_harm3_and_pa_unpublished
+    - netlist: U14
+    - netlist: Z1
+    - netlist: U15
+    as_built:
+      state: The firmware drives /PA_EN from U30 T2 (pinout.xdc line 61) during the ramp; TX harmonics at U15 are judged with the PA on.
+      firmware: digital_io/pinout.xdc
+      line: 61
+  - id: SP6
+    board: 2-RX
+    severity: B
+    what: 'The fundamental is over the limit of three cited texts at the 18 dBi placeholder antenna gain, if those rules apply: EIRP 38.77 dBm against 13.98 dBm (ETSI EN 300
+      440, 24.79 dB over) and against -1.25 dBm (FCC 15.249, 50 mV/m at 3 m, 40.02 dB over), and conducted power 20.77 dBm against the gain-reduced 18.0 dBm of 15.247(b)(4) (2.77
+      dB over)'
+    evidence: 'brd-10 step 4 (SPR-03; analysis/spurs/models/harmonics.py, rows spr03_fcc_15249_fund, spr03_fcc_15247_b3, spr03_fcc_15247_b4, spr03_etsi_300440_fund), consuming
+      rf_chain.yaml tx_power (SMA U15 20.77 dBm typical, 32.83 dBm high corner) and spec/targets.yaml antenna_gain_dbi (18 dBi, a placeholder: the user''s antenna). Row by row
+      ''if this rule applies'': ETSI EN 300 440 Table 2, 25 mW = 13.98 dBm EIRP: 24.79 dB over at typical (36.85 dB at the high corner). FCC 15.249(a), 50 mV/m at 3 m = -1.25
+      dBm EIRP: 40.02 dB over (52.08 dB at the high corner). FCC 15.247(b)(3), 1 W = 30 dBm conducted: 9.23 dB under at typical, 2.83 dB over at the high corner (an estimate:
+      the PA held at its typical P1dB). FCC 15.247(b)(4): the conducted limit falls by the gain above 6 dBi, 30 - (18 - 6) = 18.0 dBm: 2.77 dB over at typical and 14.83 dB at
+      the high corner, except for fixed point-to-point operation in 5725-5850 MHz (15.247(c)(1)(ii), spec/regulatory-restricted-bands.md), which keeps the 1 W. Which rule applies
+      is the user''s position (brd-11). Severity B by consequence: if the user takes one of these rules the board cannot operate under it at the as-built power and gain without
+      a change (less power, less gain, or a fixed point-to-point declaration); not A, because the board works and the gain is a placeholder.'
+    answered_by: brd-10 (SPR-03); the user's regulatory position and antenna (brd-11)
+    options: The user states the regulatory position and the antenna gain (brd-11); then confirm the rows that apply, or change TX power or antenna gain, or declare fixed point-to-point
+      use under 15.247(c)(1)(ii). Not sized or evaluated here.
+    status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/spurs/models/harmonics.py
+      row: spr03_fcc_15249_fund
+    - model: analysis/spurs/models/harmonics.py
+      row: spr03_fcc_15247_b3
+    - model: analysis/spurs/models/harmonics.py
+      row: spr03_fcc_15247_b4
+    - model: analysis/spurs/models/harmonics.py
+      row: spr03_etsi_300440_fund
+    - netlist: U15
