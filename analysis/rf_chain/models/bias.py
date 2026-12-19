@@ -6,8 +6,10 @@ Inputs are read, not recomputed: the rail at each pin from `power.yaml`, the loc
 Named assumptions (each on its flagged row, never silent):
   A-STAGE1  the QPA9501 sheet gives the total current only (Icq 250 to 450 mA, Icc 450 to 650 mA), not the first-stage current in R302.
             The first stage of a three-stage PA module is taken as 10 mA (low), 25 mA (typical) and 40 mA (high): a placeholder.
-  A-IF      the mixer's IF open-collector current per leg is the 45 mA minimum the ADL5802 sheet asks of its pull-up chokes (p26, applications);
-            the sheet gives no supply-current figure for resistor pull-ups.
+  A-IF      the mixer's IF open-collector current per leg is taken as 45 mA: the ADL5802 sheet (p26) says the pull-up chokes' "current handling capability ...
+            must be at least 45 mA", a DC current RATING of the choke, i.e. a ceiling on the leg current and not a published value. The sheet gives no per-leg
+            output bias current: Table 1 has only the total quiescent current (220 typ, 300 mA max, p3), and Figure 55 (p18) the total IPOS against VSET (about
+            0.25 A at 4.8 V), which cover the LO amplifier and bias as well and so cannot tighten the per-leg figure. 45 mA is an UPPER BOUND (review round 1 A8).
 Resistor power: the 0402 thick-film part is rated 62.5 mW (1/16 W) at an ambient up to 70 C and derated beyond (dk-0402wgf270jtce p5, figure 1)
 to zero at its 155 C operating limit: the figure is read as a straight line (`rated_mw`). It is applied at the part's LOCAL temperature
 (`thermal.yaml`), in the typical vented case and in the hot corner, never at a nominal 70 C.
@@ -38,8 +40,8 @@ XADC_IN = C.Ds(1.0, XIL, 57, "XADC ADC Input Ranges, unipolar operation 0 to 1 V
 # Table 65 (p57) 'Maximum External Channel Input Ranges' -0.1 V to VCCADC (1.8 V) is for adjacent channels not to be corrupted. Above 1 V the reading clips, nothing is damaged below 3.85 V.
 XADC_ABSMAX = C.Ds(3.85, XIL, 2, "Table 1 Absolute Maximum Ratings: I/O input voltage -0.4 V to VCCO + 0.55 V, VCCO 3.3 V (the XADC auxiliary pins are I/O pins)")
 LVCMOS_VOL, LVCMOS_VOH_DROP = C.Ds(0.4, XIL, 9, "LVCMOS33 VOL max 0.4 V"), C.Ds(0.4, XIL, 9, "LVCMOS33 VOH min VCCO - 0.4 V")
-IF_VS = C.Ds(4.75, ADL, 3, "Table 1 Supply Voltage 4.75 V min (the open-collector outputs must sit at the supply, p26 chokes)")
-IF_LEG_A = C.Ds(0.045, ADL, 26, "applications, IF output chokes: at least 45 mA per leg (A-IF)")
+IF_VS = C.Ds(4.75, ADL, 3, "Table 1 OUTPUT INTERFACE, DC Bias Voltage (externally generated) 4.75 min / VS typ / 5.25 max V (the open-collector outputs are biased from outside, p26 Figure 72)")
+IF_LEG_A = C.Ds(0.045, ADL, 26, "applications, Figure 72 text: the pull-up chokes' current handling capability 'must be at least 45 mA', a choke rating and so a ceiling on the leg current, not a published bias current (A-IF, upper bound)")
 STAGE1_MA = {"low": 10.0, "typ": 25.0, "high": 40.0}                          # A-STAGE1
 R_RATED_MW, R_RATED_T, R_ZERO_T = 62.5, 70.0, 155.0
 
