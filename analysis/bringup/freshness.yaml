@@ -1,0 +1,24 @@
+# Freshness manifest for analysis/bringup/ (PLAN.md Rules 2 & 4).
+# Lists every output under `data:` and every exact shared/spec input under `inputs:` (no wildcards on _shared/ or spec/).
+# bringup publishes no hand-over; it reads four (power, sequencing, clocks, digital_io), the netlist and the board file (read-only).
+data:
+  - sim/survey.json
+inputs:
+  - survey.py
+  - views.py
+  - inputs.py
+  - run.py
+  - models/*.py
+  - ../_shared/netlist.py
+  - ../_shared/board.py
+  - ../_shared/board_geometry.py
+  - ../_shared/rf_nets.yaml
+  - ../_shared/handover/power.yaml
+  - ../_shared/handover/sequencing.yaml
+  - ../_shared/handover/clocks.yaml
+  - ../_shared/handover/digital_io.yaml
+  - ../../kicad/fmcw3.kicad_pcb
+  - ../../kicad/*.kicad_sch
+  - ../../tools/whatif.py
+check: uv run python analysis/bringup/run.py --check
+rerun: uv run python analysis/bringup/run.py

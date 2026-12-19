@@ -1,0 +1,211 @@
+"""Rows and coverage of `analysis/bringup/` (`brd-12`: BRU-01 to BRU-04).
+
+Every number comes from `models/` (and so from the four hand-overs, the netlist and the board file); the human-facing text of each
+`coverage.yaml` row is formatted here from a result. `coverage_yaml()` writes `coverage.yaml` from the rows' META.
+
+Finding rules of the rows (a flagged row carries a finding, PLAN.md Rule 9), in this order:
+  BU3  the board file is behind the schematic for this net (a part not placed, or the board's connectivity differs)
+  BU1  a rail with no dedicated test point in the board file (the test point PLAN.md Rule 9 asks for is missing: out of range)
+  BU2  a net reachable only at an IC or connector pad, or with no ground pad within the screening distance of its probe pad
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+import yaml
+
+from analysis.bringup import inputs as IN
+
+CLASS_WORD = {"rail": "Rail", "supply": "Filtered or input supply", "power_good": "Power-good", "enable": "Enable", "reset": "Reset", "config": "Configuration", "clock": "Clock"}
+REACH_KIND = ("screening distance of this analysis: PLAN.md Rule 9 asks for a ground pad nearby and gives no distance; the user sets it "
+              "(what-if ground_reach_mm=); not a hand-over value")
+
+
+def slug(net: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "_", net.lower()).strip("_")
+    return s or "net"
+
+
+def _r(x: Any, n: int = 2) -> float | None:
+    return None if x is None else round(float(x), n)
+
+
+class Rows:
+    """Collects `sim/survey.json` rows and `coverage.yaml` META for one build."""
+
+    def __init__(self) -> None:
+        self.rows: dict[str, dict[str, Any]] = {}
+        self.meta: list[dict[str, Any]] = []
+
+    def add(self, rid: str, ev: str, what: str, unit: str, typ: float | None, worst: float | None, corner: str, *, kind: str = "net",
+            nets: list[str] | None = None, parts: list[str] | None = None, also: dict[str, Any] | None = None, limit: float | None = None,
+            ltype: str = "max", lkind: str = "", finding: str = "", digits: int = 2, method: str = "calculated", info: str = "",
+            note: str = "", uses: list[str] | None = None, ood: str = "", flag: str = "", extra: dict[str, Any] | None = None) -> None:
+        worst_val = typ if worst is None else worst
+        margin = None
+        status = info or "Information"
+        needs_depth = False
+        if limit is not None and worst_val is not None:
+            margin = round(limit - worst_val if ltype == "max" else worst_val - limit, 2)
+            if margin < 0:
+                status, needs_depth = "Gap", True
+            elif limit != 0 and abs(margin / limit) < 0.1:
+                status, needs_depth = "Marginal", True
+            else:
+                status = "Meets"
+        if flag:
+            status, needs_depth = ("Marginal" if status in ("Meets", "Information") else status), True
+        if ood:
+            needs_depth = True
+            status = "Gap" if status in ("Meets", "Information", "Marginal") else status
+        if needs_depth and not finding:
+            raise ValueError(f"{rid}: flagged row must carry a finding")
+        uses_list = list(uses or [])
+        placeholder = any(IN.handover_placeholder(u.split(".")[0], u.split(".")[1]) for u in uses_list)
+        self.rows[rid] = {
+            "id": rid, "typ": _r(typ, digits), "worst": _r(worst_val, digits), "corner": corner, "unit": unit,
+            "limit": _r(limit, digits), "limit_hi": None, "limit_type": ltype if limit is not None else "", "limit_role": "limit" if limit is not None else "",
+            "limit_kind": lkind if limit is not None else "", "margin": _r(margin, digits), "status": status, "needs_depth": needs_depth,
+            "finding": finding, "note": note, "out_of_range": ood, "reason": flag, "method": method, "uses_handover": uses_list,
+            "placeholder": placeholder, **(extra or {}),
+        }
+        self.meta.append({
+            "id": rid, "answers": [ev], "what": what, "kind": kind, "nets": list(nets or []), "parts": list(parts or []), "also": also or {},
+            "unit": unit, "digits": digits, "limit_type": ltype if limit is not None else "", "limit_kind": lkind if limit is not None else "",
+            "finding": finding, "method": method, "info": info, "out_of_range": ood, "has_result": typ is not None, "note": note,
+        })
+
+
+# ------------------------------------------------------------------------------------------------------------------ BRU-01
+def _net_finding(a: dict[str, Any], reach: float) -> tuple[str, str, str]:
+    """(finding, out_of_range text, flag text) for one net of the access table."""
+    best = a["best"]
+    ood = flag = ""
+    finding = ""
+    if a["board_differs"]:
+        ood = "the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)"
+        finding = "BU3"
+    elif best is None:
+        ood = ("no geometry yet: " + ", ".join(a["missing_parts"]) if a["missing_parts"] else "no pad on an outer layer of the board file reaches this net")
+        finding = "BU3" if a["missing_parts"] else "BU2"
+    if a["tp_required"] and not a["dedicated_tp"]:
+        ood = ood or "PLAN.md Rule 9: the board file has no dedicated test point on this rail"
+        finding = finding or "BU1"
+    if best is not None and not ood:
+        if best["ground_mm"] is None or best["ground_mm"] > 0.9 * reach:     # beyond the criterion, or inside the 10 % margin band of Rule 9
+            finding = "BU2"
+        elif best["rank"] == 3:
+            ood = "only an IC, ESD-array or connector pad reaches this net: no passive, header or test pad to probe (access rule of this analysis)"
+            finding = "BU2"
+    return finding, ood, flag
+
+
+def _access_text(a: dict[str, Any]) -> str:
+    b = a["best"]
+    if b is None:
+        return "no pad on an outer layer"
+    from analysis.bringup.models.access import RANK_NAMES
+    return (f"{RANK_NAMES[b['rank']]} {b['ref']}.{b['pad']} at ({b['x']:.2f}, {b['y']:.2f}) mm, {'both sides' if b['side'] == 'F+B' else b['side'] + '.Cu'}; "
+            f"nearest ground pad {b['ground']} at {b['ground_mm']} mm" if b["ground"] else f"{b['ref']}.{b['pad']}, no ground pad on the same side")
+
+
+def bru01(r: Rows, acc: dict[str, dict[str, Any]], gaps: dict[str, Any], forbidden: dict[str, str], reach: float) -> dict[str, Any]:
+    used: set[str] = set()
+    n_rule = 0
+    for net, a in sorted(acc.items(), key=lambda kv: (list(CLASS_WORD).index(kv[1]["cls"]), kv[0])):
+        rid = f"bru01_{slug(net)}"
+        while rid in used:
+            rid += "_x"
+        used.add(rid)
+        finding, ood, flag = _net_finding(a, reach)
+        b = a["best"]
+        if a["forbidden"]:
+            n_rule += 1
+            ood = ood or f"PLAN.md section 5: this net is {a['forbidden']}"
+            finding = finding or "BU2"
+        what = f"{CLASS_WORD[a['cls']]} {net}: probe pad and nearest ground pad ({a['rule']})"
+        corner = _access_text(a)
+        notes = []
+        if a["missing_parts"]:
+            notes.append("no geometry yet for " + ", ".join(a["missing_parts"]))
+        if a["tp_required"] and not a["dedicated_tp"] and b is not None:
+            notes.append(f"the rail is probed today at {b['ref']}.{b['pad']}")
+        if a["rf_part_pad"]:
+            notes.append("the pad belongs to an RF-chain part (rf_nets.yaml parts): a caution, the net itself is not an RF net")
+        if b is not None:
+            notes.append(f"pad {b['w']} x {b['h']} mm; {a['pads_reachable']} of {a['pins']} pins reachable on an outer layer")
+        r.add(rid, "BRU-01", what, "mm", None if b is None else b["ground_mm"], None if b is None else b["ground_mm"], corner, kind="rail" if a["cls"] in ("rail", "supply") else "net",
+              nets=[net], limit=reach, lkind=REACH_KIND, finding=finding, ood=ood, flag=flag, note="; ".join(notes) or "",
+              extra={"net": net, "cls": a["cls"], "rule": a["rule"], "access": b, "dedicated_tp": a["dedicated_tp"], "board_differs": a["board_differs"],
+                     "missing_parts": a["missing_parts"], "forbidden": a["forbidden"], "pads_reachable": a["pads_reachable"], "pins": a["pins"]})
+    ng = gaps["no_geometry"]
+    r.add("bru01_no_geometry", "BRU-01", "Parts of the schematic with no footprint in the board file (no geometry yet)", "parts", float(len(ng)), float(len(ng)),
+          "parts " + ", ".join(ng) + f"; footprints with a pad missing for a connected pin: {', '.join(f'{k} (pins {', '.join(v)})' for k, v in gaps['pins_without_pad'].items())}; footprint with no part in the schematic: {', '.join(gaps['extra_footprints'])}",
+          kind="part", parts=ng, limit=0.0, lkind="none: a part with no footprint has no probe access to state", digits=0, finding="BU3",
+          note="Their nets are rows above; a part not placed cannot be probed, and the row of a net with a missing part names it.",
+          extra={"parts": ng, "pins_without_pad": gaps["pins_without_pad"], "extra_footprints": gaps["extra_footprints"]})
+    return {"rule_breaking_nets": n_rule}
+
+
+def counts(acc: dict[str, dict[str, Any]], gaps: dict[str, Any], rows: dict[str, dict[str, Any]], excluded: list[dict[str, str]], reach: float) -> dict[str, Any]:
+    by_cls: dict[str, int] = {}
+    for a in acc.values():
+        by_cls[a["cls"]] = by_cls.get(a["cls"], 0) + 1
+    rails = [a for a in acc.values() if a["cls"] == "rail"]
+    return {
+        "nets_covered": len(acc), "nets_excluded": len(excluded), "by_class": by_cls, "rails": len(rails),
+        "rails_without_dedicated_tp": sum(1 for a in rails if not a["dedicated_tp"]),
+        "dedicated_test_points_in_board": sum(1 for a in acc.values() if a["dedicated_tp"]),
+        "nets_with_no_reachable_pad": sum(1 for a in acc.values() if a["best"] is None),
+        "nets_ic_pad_only": sum(1 for a in acc.values() if a["best"] and a["best"]["rank"] == 3),
+        "nets_ground_beyond_reach": sum(1 for a in acc.values() if a["best"] and (a["best"]["ground_mm"] is None or a["best"]["ground_mm"] > reach)),
+        "nets_board_differs": sum(1 for a in acc.values() if a["board_differs"]),
+        "rule_breaking_pads": sum(1 for a in acc.values() if a["forbidden"]),
+        "parts_no_geometry": len(gaps["no_geometry"]), "reach_mm": reach,
+    }
+
+
+# ------------------------------------------------------------------------------------------------------------------ coverage
+def coverage_yaml(meta: list[dict[str, Any]], subject: dict[str, Any]) -> str:
+    """Render `coverage.yaml` from the rows' META and the subject (selected nets, excluded nets, parts)."""
+    nets = sorted(set(subject["nets"]) | {x["net"] for x in subject["excluded"]})
+    parts = sorted(subject["parts"])
+    doc: dict[str, Any] = {
+        "survey": "normal", "kicad": "kicad",
+        "subject": {
+            "title": "Probe access and first power-up of the 2-RX board: every rail, enable, power-good, clock, reset and configuration net, the three rail-isolation options and the staged power-up",
+            "parts": [{"ref": "(" + "|".join(re.escape(p) for p in parts) + ")"}],
+            "nets": [{"net": "(" + "|".join(re.escape(n) for n in nets) + ")"}],
+        },
+        "excluded": [{"nets": [x["net"]], "reason": x["reason"]} for x in subject["excluded"]],
+        "rows": [],
+    }
+    for m in meta:
+        rid = m["id"]
+        row: dict[str, Any] = {"id": rid, "answers": m["answers"], "what": m["what"], "kind": m["kind"]}
+        if m["parts"]:
+            row["parts"] = m["parts"]
+        if m["nets"]:
+            row["nets"] = m["nets"]
+        if m["also"]:
+            row["also"] = m["also"]
+        row["method"] = m["method"]
+        row["evaluation"] = "survey.py"
+        if m["has_result"]:
+            row["result"] = {"typ": {"data": f"sim/survey.json#rows.{rid}.typ"}, "worst": {"data": f"sim/survey.json#rows.{rid}.worst"},
+                             "corner": {"data": f"sim/survey.json#rows.{rid}.corner"}}
+        if m["limit_type"]:
+            row["limit"] = {"data": f"sim/survey.json#rows.{rid}.limit", "type": m["limit_type"], "kind": m["limit_kind"]}
+        row["unit"] = m["unit"]
+        row["digits"] = m["digits"]
+        if m["finding"]:
+            row["finding"] = m["finding"]
+        if m["out_of_range"]:
+            row["out_of_range"] = m["out_of_range"]
+        if m["note"]:
+            row["note"] = m["note"]
+        doc["rows"].append(row)
+    header = ("# Netlist-driven coverage of the bringup domain (brd-12): BRU-01 to BRU-04.\n"
+              "# Generated by `survey.py --coverage` from views.py; a test keeps the two equal. Numbers come from sim/survey.json.\n")
+    return header + yaml.safe_dump(doc, sort_keys=False, width=140, allow_unicode=True)
