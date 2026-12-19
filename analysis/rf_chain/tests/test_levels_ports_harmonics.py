@@ -173,7 +173,7 @@ def test_rfc08_esd_ratings_and_dc_return_by_hand():
 @pytest.mark.handcheck("RFC-09")
 def test_rfc09_cascade_iip3_by_hand():
     """1/IIP3 = sum(G_before / IIP3_i) in mW: LNA +7 dBm (SKY65404-31 p3), gain block OIP3 19.9 dBm less its 10.19 dB gain (TRF37A73 Fig 6), mixer +23 dBm
-    (ADL5802 p4), and +15 dBm at VSET 2 V in the worst case (p18 Figure 57), with the stage gains of the typical receive chain; the leakage and a target then give 2 P_leak + P_target - 2 IIP3 for the third-order product."""
+    (ADL5802 p4), and +15 dBm at VSET 2 V less 3.2 dB of 5.9 GHz roll-off (p18 Figures 57 and 56) in the worst case, with the stage gains of the typical receive chain; the leakage and a target then give 2 P_leak + P_target - 2 IIP3 for the third-order product."""
     r = H.rows()
     g0 = -H.layout_loss("Net-(U11-RF_IN)")                   # the 0.5 pF shunt is inside the LNA sheet figures (SKY65404-31 p2, p5 Figure 10)
     g_lna, g_gb = 13.0, 10.19

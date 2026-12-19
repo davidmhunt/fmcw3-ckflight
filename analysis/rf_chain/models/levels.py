@@ -39,6 +39,11 @@ MIX_IIP3 = C.Ds(23.0, ADL, 4, "Table 1 Input Third Order Intercept 23 dBm, fRF =
 # source_kind: curve. ADL5802 PDF p18 Figure 57 (Input IP3 vs VSET, left axis; the figure is measured at the sheet's Figure 54 to 59 conditions, VSET swept): 15.0 dBm at VSET 2 V (the lowest of the 2 to 5 V span), 23 dBm at 5 V,
 # page rendered at 300 dpi, +-0.5 dB. The board's VSET voltage is unknown (R11), so the worst case reads the span minimum, as gain and NF do.
 MIX_IIP3_SPAN_MIN = C.Ds(15.0, ADL, 18, "Figure 57 Input IP3 vs VSET, value at VSET 2 V (lowest of the 2 to 5 V span), +-0.5 dB", "curve")
+# Figure 57 is at 5500 MHz (the Table 1 column). Figure 56 (same page, IP3 vs RF frequency, VSET 4.8 V) falls above 5.5 GHz: at 5500 MHz the +25 C curve reads 22.7 dBm; at 5900 MHz
+# the -40 C curve reads about 19.5 dBm (the lowest), the +25 C and +85 C curves about 21 dBm. The worst case (band edge 5.9 GHz, coldest) takes the 3.2 dB between the 25 C value at 5.5 GHz and the
+# lowest curve at 5.9 GHz, +-0.5 dB (page rendered at 200 dpi and read). It assumes the roll-off is the same at VSET 2 V as at 4.8 V (the sheet gives no frequency curve at 2 V).
+MIX_IIP3_ROLL_DB = C.Ds(3.2, ADL, 18, "Figure 56 Input IP3 vs RF frequency: 25 C at 5500 MHz 22.7 dBm to the -40 C curve at 5900 MHz 19.5 dBm, +-0.5 dB", "curve")
+MIX_IIP3_WORST = MIX_IIP3_SPAN_MIN.value - MIX_IIP3_ROLL_DB.value
 MIX_IIP2 = C.Ds(35.0, ADL, 4, "Table 1 Input Second Order Intercept 35 dBm, fRF = 5500 MHz column (typical only)")
 MIX_ABSMAX = C.Ds(20.0, ADL, 5, "Table 2 Absolute Maximum Ratings: RF Input Power 20 dBm")
 DELAY_M = {"typ": 0.3, "worst": 3.0}                    # A-DELAY, metres of free-space path
@@ -110,7 +115,7 @@ def analyse(cas: dict, rx: dict) -> dict[str, Any]:
         ip3_typ = casc_iip3([(LNA_IIP3["typ"].value, typ["g"][0]),
                              (GB_OIP3["typ"].value - typ["g"][3], typ["g"][0] + typ["g"][1] + typ["g"][2]),
                              (MIX_IIP3.value, typ["g_to_mix_in"])])
-        ip3_w = casc_iip3([(LNA_IIP3["min"].value, hi["g"][0]), (GB_OIP3["min"].value - hi["g"][3], hi["g"][0] + hi["g"][1] + hi["g"][2]), (MIX_IIP3_SPAN_MIN.value, hi["g_to_mix_in"])])
+        ip3_w = casc_iip3([(LNA_IIP3["min"].value, hi["g"][0]), (GB_OIP3["min"].value - hi["g"][3], hi["g"][0] + hi["g"][1] + hi["g"][2]), (MIX_IIP3_WORST, hi["g_to_mix_in"])])
         ip2_typ, ip2_w = MIX_IIP2.value - typ["g_to_mix_in"], MIX_IIP2.value - hi["g_to_mix_in"]
         tgt = radar_target_dbm(tx["typ"], ant)
         nf_t, nf_w = rx["channels"][name]["typ"]["vented"]["nf_db"], rx["channels"][name]["worst"]["nf_db"]
