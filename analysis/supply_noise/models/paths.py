@@ -320,6 +320,13 @@ def gain_shift_db(f_spur_hz: float, f_fold_hz: float, corner: str) -> float:
     return best + _interp_db(dec["frequency_hz"], dec["gain_db"], f_spur_hz)[0] - _interp_db(dec["frequency_hz"], dec["gain_db"], f_fold_hz)[0]
 
 
+def if_table_exceeded(f_spur_hz: float, f_fold_hz: float) -> bool:
+    """True when the spur's frequency or its fold is outside the IF gain table of if_adc (1 kHz to 3 MHz): `gain_shift_db` then holds the table's end value (round 2 G4); the gain of the amplifier
+    chain falls at the table's end (typical 14.1 dB at 1 MHz to 0.7 dB at 3 MHz), so the hold gives more gain than the part has: an overestimate of the spur, not a bound proven from the sheet."""
+    g = IN.if_gain("RX1")["frequency_hz"]
+    return not (g[0] <= f_spur_hz <= g[-1] and g[0] <= f_fold_hz <= g[-1])
+
+
 def bin_floor_dbm(f_fold_hz: float, corner: str = "typ", ch: str = "RX1") -> float:
     """The reference: the board floor at the antenna port (if_adc board_noise_figure, as built) in one beat bin of the as-built ramp, 10 log10(1/T) with T the ramp time."""
     nf = IN.board_nf(ch)
