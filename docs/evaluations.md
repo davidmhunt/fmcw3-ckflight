@@ -44,14 +44,14 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `thermal` | brd-02 | 3 | 0 | 0 | 3 | 0 |
 | `clocks` | brd-08 | 9 | 0 | 2 | 7 | 0 |
 | `digital_io` | brd-09 | 7 | 0 | 1 | 6 | 0 |
-| `rf_chain` | brd-04 | 12 | 12 | 0 | 0 | 0 |
+| `rf_chain` | brd-04 | 12 | 0 | 0 | 12 | 0 |
 | `if_adc` | brd-05 | 9 | 9 | 0 | 0 | 0 |
 | `supply_noise` | brd-06 | 8 | 8 | 0 | 0 | 0 |
 | `sequencing` | brd-03 | 7 | 7 | 0 | 0 | 0 |
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 48 | 8 | 30 | 0 |
+| All | | 86 | 36 | 8 | 42 | 0 |
 
 ## power (brd-01)
 
@@ -156,24 +156,24 @@ FPGA pin assignments and levels, ADC bus timing, configuration and boot, USB, SD
 TX, LO and RX signal path: levels, match, gain, noise figure, leakage, linearity, stability and harmonics.
 
 - Directive: brd-04. Requirements: REQ-01, REQ-04.
-- Reads: `power`, `layout`, `thermal`. Publishes: `analysis/_shared/rf_nets.yaml`.
+- Reads: `power`, `layout`, `thermal`. Publishes: hand-over `analysis/_shared/handover/rf_chain.yaml`, `analysis/_shared/rf_nets.yaml`.
 - Report: `reports/cards/rf_chain/rf_chain_cards.pdf` (built, not committed).
 - Audit: not audited yet.
 
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
-| RFC-01 | VCO level, star splitter and the PLL arm | S-parameter cascade | calculation | R5† (severity B), R10 (severity B) | planned |
-| RFC-02 | PA: drive, pin 9, first-stage feed, supply, enable, detector | datasheet, DC bias | calculation | R1 (severity B), R21 (severity C), R22 (severity C) | planned |
-| RFC-03 | TX power at the SMA over band and temperature | cascade with corners | calculation | R16 (severity B), R17 (severity C), N7 (severity B) | planned |
-| RFC-04 | Coupler Z1, LO path and LO level at the mixer, with the TX load as a corner | cascade on one coupler EM run made in this domain | simulation | R6 (severity B), R18 (severity B), R19 (severity B), R23 (severity C) | planned |
-| RFC-05 | RX1 and RX2: match, gain and noise figure to the mixer output | cascade | calculation | R12 (severity C), R13 (severity C), R24 (severity C) | planned |
-| RFC-06 | Mixer bias, VSET, IF pull-ups and their resistor power | DC solve | calculation | R8 (severity C), R11 (severity B), T6 (severity C) | planned |
-| RFC-07 | TX leakage, compression and the isolation the receiver needs | level plan | calculation | R4† (severity B), R15† (severity C) | planned |
-| RFC-08 | ESD and DC return at the antenna ports | datasheet check | datasheet | R14 (severity B) | planned |
-| RFC-09 | Linearity, IIP3 and IIP2, with leakage and strong targets | cascade | calculation | - | planned |
-| RFC-10 | Stability of the LNAs, gain blocks and PA | stability factor where a file exists, else flagged | calculation | - | planned |
-| RFC-11 | RX1-RX2 isolation through the shared mixer and LO | datasheet, cascade | calculation | - | planned |
-| RFC-12 | TX harmonic levels at the SMA, second and third | datasheet harmonics of the VCO, gain block and PA through the chain; flagged where no sheet gives one | calculation | - | planned |
+| RFC-01 | VCO level, star splitter and the PLL arm | S-parameter cascade | calculation | R5† (severity B), R10 (severity B) | flagged |
+| RFC-02 | PA: drive, pin 9, first-stage feed, supply, enable, detector | datasheet, DC bias | calculation | R1 (severity B), R21 (severity C), R22 (severity C) | flagged |
+| RFC-03 | TX power at the SMA over band and temperature | cascade with corners | calculation | R16 (severity B), R17 (severity C), N7 (severity B) | flagged |
+| RFC-04 | Coupler Z1, LO path and LO level at the mixer, with the TX load as a corner | cascade on one coupler EM run made in this domain | simulation | R6 (severity B), R18 (severity C), R19 (severity C), R23 (severity C) | flagged |
+| RFC-05 | RX1 and RX2: match, gain and noise figure to the mixer output | cascade | calculation | R12 (severity C), R13 (severity B), R24 (severity C) | flagged |
+| RFC-06 | Mixer bias, VSET, IF pull-ups and their resistor power | DC solve | calculation | R8 (severity B), R11 (severity B), T6 (severity B) | flagged |
+| RFC-07 | TX leakage, compression and the isolation the receiver needs | level plan | calculation | R4† (severity B), R15† (severity C) | flagged |
+| RFC-08 | ESD and DC return at the antenna ports | datasheet check | datasheet | R14 (severity B) | flagged |
+| RFC-09 | Linearity, IIP3 and IIP2, with leakage and strong targets | cascade | calculation | - | flagged |
+| RFC-10 | Stability of the LNAs, gain blocks and PA | stability factor where a file exists, else flagged | calculation | - | flagged |
+| RFC-11 | RX1-RX2 isolation through the shared mixer and LO | datasheet, cascade | calculation | - | flagged |
+| RFC-12 | TX harmonic levels at the SMA, second and third | datasheet harmonics of the VCO, gain block and PA through the chain; flagged where no sheet gives one | calculation | - | flagged |
 
 ## if_adc (brd-05)
 

@@ -32,6 +32,11 @@ def test_rfc03_tx_path_to_the_pa_output_by_hand():
     sma = H.rows()["tx_power_sma"]
     if sma["typ"] is not None:
         assert sma["typ"] < bound + 0.5
+        # and not below the PA plane by more than Z1's largest through loss over the meshes (0.55 dB, survey em range) + the two lines + 1 dB for the PA's reflection
+        em = H.survey()["em"]["settled"]["through_loss_db"]["range_db"]
+        lines_out = H.layout_loss("Net-(U14-RFOUT)") + H.layout_loss("Net-(U15-Pad1)")
+        assert sma["typ"] > p_pa_out - em[1] - lines_out - 1.0, (sma["typ"], p_pa_out, em, lines_out)
+        assert sma["limit"] == 24.4 and sma["status"] == "Gap" and "not shown settled" in sma["note"]
     else:
         assert "EM run not cached" in sma["reason"]
 

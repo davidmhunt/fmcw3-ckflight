@@ -56,7 +56,8 @@ def quantities(a: dict) -> dict:
     qs = k["quantities"]
     sma = qs.get("sma")
     pa = qs["pa_out"]
-    q["tx_power"] = {"value": {"at_sma": {"typ_dbm": _r(sma["nominal_vented_5p8"]), "high_dbm": _r(sma["corner_max"]["value"]), "low_dbm": _r(sma["corner_min"]["value"])} if sma else "missing: EM run not cached (Z1 through loss)",
+    q["tx_power"] = {"value": {"at_sma": {"typ_dbm": _r(k["mesh_envelope"]["worst"]["sma_typ_dbm"]), "high_dbm": _r(k["mesh_envelope"]["worst"]["sma_high_dbm"]), "low_dbm": _r(k["mesh_envelope"]["worst"]["sma_low_dbm"]),
+                                           "note": f"Z1 EM result, the {k['em']['mesh']} mesh, not settled by the 0.3 dB rule: every value is the worst over the cached meshes (typical: the lowest; finest-mesh typical {_r(sma['nominal_vented_5p8'])} dBm)"} if sma else "missing: EM run not cached (Z1 through loss)",
                                "at_pa_output_plane": {"typ_dbm": _r(pa["nominal_vented_5p8"]), "high_dbm": _r(pa["corner_max"]["value"]), "low_dbm": _r(pa["corner_min"]["value"]),
                                                       "note": "before the coupler Z1: an upper bound of the SMA power"},
                                "req04_min_dbm": K.REQ04_MIN_DBM, "typ_case": "typical vented, 5.8 GHz, nominal parts", "high_case": "cold corner, maximum stage gains, capped at the PA's P1dB (+33 dBm)",

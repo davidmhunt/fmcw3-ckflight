@@ -19,9 +19,12 @@ domains:
   directive: brd-03
   handover: analysis/_shared/handover/sequencing.yaml
 - name: rf_chain
-  stage: empty
+  stage: breadth
   directive: brd-04
   handover: analysis/_shared/handover/rf_chain.yaml
+  rows: 52
+  flagged: 34
+  placeholder: false
 - name: if_adc
   stage: empty
   directive: brd-05

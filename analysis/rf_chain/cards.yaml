@@ -200,44 +200,44 @@ cards:
     short: "RFC-03: TX Power"
     title: "RFC-03: TX Power at the PA Output and at the SMA, Against REQ-04"
     question: "What power leaves the PA U14 and reaches the TX SMA U15, against REQ-04 of 24.4 dBm, over band and temperature?"
-    model: "models/cascade.py: VCO through the splitter, the pad U12 and the DC block into the QPA9501 S-parameter file, then the Z1 coupler through path from the EM model in sim/em. Where the EM run is not cached the SMA power is not evaluated and no value is invented."
+    model: "models/cascade.py: VCO through the splitter, the pad U12 and the DC block into the QPA9501 S-parameter file, then the Z1 coupler through path from the EM model in sim/em. The Z1 result is the finest cached mesh and is not settled, so the worst case reads the envelope over the meshes."
     rows: [tx_power_pa_out, tx_power_sma]
     visual:
       type: image
       file: build/fig/rfc03_tx_levels.png
-    visual_note: "Level plan from the VCO to the PA: dark is the typical spread, light the all-extremes corner. The SMA column is empty while the coupler EM run is not cached (EM run not cached); it fills from the EM result with no change to this card."
+    visual_note: "Level plan from the VCO to the PA: dark is the typical spread, light the all-extremes corner. The SMA column is the finest Z1 mesh; the lowest case is the worst over the three cached meshes (not settled)."
     equations:
       - 'P_{\mathrm{SMA}} = \left|S_{21,Z1}\right|^2 P_{\mathrm{PA}}'
       - 'P_{\mathrm{SMA}} \ge 24.4\,\mathrm{dBm}\ (\mathrm{REQ}\text{-}04)'
     row_lead:
       tx_power_pa_out: "{data: sim/survey.json#rows.tx_power_pa_out.note}"
-      tx_power_sma: "{data: sim/survey.json#rows.tx_power_sma.reason}"
-    changes: "The PA output plane sits below REQ-04 before any coupler loss, and the PA gain curves stop at 85 C while the local temperature is beyond it (N7, B; T9, P9). The SMA row is judged from the Z1 EM result and reads EM run not cached until that result exists (R16, B): it is never guessed."
-    next_step: "R16, N7: the Z1 EM result closes the SMA row; the gain above 85 C stays flagged."
+      tx_power_sma: "{data: sim/survey.json#rows.tx_power_sma.note}"
+    changes: "The PA output plane sits below REQ-04 before any coupler loss, and the PA gain curves stop at 85 C while the local temperature is beyond it (N7, B; T9, P9). The SMA row uses the Z1 EM result (not settled, envelope over the meshes in the worst case) and is below REQ-04 at typical as well as at the lowest corner (R16, B): the shortfall is the PA chain, not the coupler."
+    next_step: "R16: the user decides how the requirement is met; N7: the gain above 85 C stays flagged; R19: the Z1 mesh is not settled."
     row_next_steps:
-      tx_power_sma: "Cache the Z1 EM run, then read the row (R16)."
+      tx_power_sma: "The user decides how REQ-04 is met (R16); the Z1 mesh is not settled (R19)."
   - id: rfc04_lo_level
     kind: survey
     literal: ["-10 to +10 dBm", "15 dB"]
     short: "RFC-04: LO Level"
     title: "RFC-04: LO Power at the Mixer U29 Through Z1, the Pad U3 and the Balun U26"
     question: "What LO power reaches U29, against its window of -10 to +10 dBm?"
-    model: "models/cascade.py lo_level: PA output through the coupler coupled port, the pad U3, the line and the balun. With no cached EM result the coupler is the part value (15 dB), so the rows are an arithmetic bound; the EM coupled-port value replaces it when cached. U3, U26 and the mixer LO port have no vendor file (R24)."
+    model: "models/cascade.py lo_level: PA output through the coupler coupled port, the pad U3, the line and the balun. The coupled-port value is the Z1 EM result (finest mesh, not settled; the worst case reads the envelope over the meshes), weaker than the part value of 15 dB, with the TX-load corner (VSWR 2 at any phase) solved on the same four-port result. U3, U26 and the mixer LO port have no vendor file (R24)."
     rows: [lo_level_low, lo_level_high]
     visual:
       type: image
       file: build/fig/rfc04_lo_level.png
-    visual_note: "LO power at U29 at the two ends of the PA output range, typical and corner, against the mixer window (green). Without the EM result the coupler is ideal, so the rows are a bound (R18)."
+    visual_note: "LO power at U29 at the two ends of the PA output range, typical and corner, against the mixer window (green). The coupler is the Z1 EM result, not settled, so the worst case reads the envelope over the meshes (R19, R18)."
     equations:
       - 'P_{\mathrm{LO}} = P_{\mathrm{PA}} - C_{Z1} - L_{\mathrm{pad}} - L_{\mathrm{line}} - L_{\mathrm{balun}}'
     row_lead:
       lo_level_low: "{data: sim/survey.json#rows.lo_level_low.note}"
       lo_level_high: "{data: sim/survey.json#rows.lo_level_high.note}"
-    changes: "The window is judged at both ends of the PA output spread, which is wide (R18, B). The rows use the Z1 EM coupled-port result when it is cached and the ideal part value otherwise; the model line of the row says which. No coupler value is invented here."
-    next_step: "R18: the Z1 EM run, then the user decides the value of the pad U3."
+    changes: "The window is judged at both ends of the PA output spread, which is wide (R18, B). The typical level is inside the window; the lowest corner is under the minimum (R6) and the TX-load corner moves the level only a little (R18, C). The rows use the Z1 EM coupled-port result (not settled, R19)."
+    next_step: "R6: the user decides the pad U3 with R16 in view; R19: the Z1 mesh is not settled."
     row_next_steps:
-      lo_level_low: "EM run of Z1, then the pad value (R18, user)."
-      lo_level_high: "EM run of Z1, then the pad value (R18, user)."
+      lo_level_low: "The user decides the pad U3 with R16 in view (R6)."
+      lo_level_high: "The user decides the pad U3 with R16 in view (R6)."
   - id: rfc05_receive
     kind: survey
     literal: ["3.0 V", "0.1 dB"]
@@ -305,7 +305,7 @@ cards:
     short: "RFC-07: TX Leakage"
     title: "RFC-07: TX-to-RX Leakage Levels, Compression, Isolation Needed and Beat"
     question: "With the 40 dB placeholder isolation, does the TX leakage keep every receive stage below its compression point and absolute maximum, and does its beat fall inside the IF band?"
-    model: "models/levels.py: TX power at the SMA, the placeholder isolation (spec/targets.yaml, open: the user's antennas), then each stage's gain to the level at its input, against its 1 dB point and absolute maximum; the leakage delay is assumed (A-DELAY). Where the EM run is not cached the TX power is the PA output bound."
+    model: "models/levels.py: TX power at the SMA, the placeholder isolation (spec/targets.yaml, open: the user's antennas), then each stage's gain to the level at its input, against its 1 dB point and absolute maximum; the leakage delay is assumed (A-DELAY). The TX power is the SMA power from the Z1 EM result."
     rows: [leak_lna_in, leak_gb_out, leak_mixer_in, leak_lna_absmax, pa_off_leak, leak_beat, isolation_required]
     visual:
       type: image

@@ -78,7 +78,7 @@ def gam_from_vswr(v: float) -> float:
 
 
 # ---------------------------------------------------------------------------------------------------- the EM coupler
-def z1_cache() -> dict | None:
+def z1_cache(mesh: str | None = None) -> dict | None:
     """{'S': {f_ghz: 4x4}, 'mesh': 'finest'|'fine'|'coarse', 'settled': ...} from the EM cache, or None (the row then says 'EM run not cached')."""
     try:
         from analysis.rf_chain.sim import coupler_z1 as Z
@@ -87,7 +87,7 @@ def z1_cache() -> dict | None:
         return None
     if not res:
         return None
-    mesh, r = Z.best(res)
+    mesh, r = (mesh, res[mesh]) if mesh else Z.best(res)
     S = Z.s_matrix(r)
     f = np.array(r["f_hz"]) / 1e9
     out = {g: np.array([[np.interp(g, f, S[:, i, j].real) + 1j * np.interp(g, f, S[:, i, j].imag) for j in range(4)] for i in range(4)]) for g in C.BAND_GHZ}
@@ -215,7 +215,32 @@ def analyse() -> dict[str, Any]:
     out["pa_tamb_max_c"] = PA_TAMB_MAX.value
     out["req04_min_dbm"] = REQ04_MIN_DBM
     out["lo"] = lo_level(z1, out["quantities"]["pa_out"])
+    out["mesh_envelope"] = mesh_envelope(z1, out)
     return out
+
+
+def mesh_envelope(z1: dict | None, base: dict) -> dict | None:
+    """The SMA power (typical, lowest case, highest case) and the LO level (typical, low case at the worst TX-load phase, high case at the worst phase)
+    on every cached mesh, and their envelope. The EM result is not shown settled, so the worst case reads the whole envelope, not only the finest mesh."""
+    if z1 is None:
+        return None
+    meshes = {}
+    for m in z1["module"].results():
+        zm = z1 if m == z1["mesh"] else z1_cache(m)
+        if zm is None:
+            continue
+        if m == z1["mesh"]:
+            sma, lo = base["quantities"]["sma"], base["lo"]
+        else:
+            sma = {"nominal_vented_5p8": evaluate("typ", "vented", "match", "min", f_list=(5.8,), z1=zm, qty="sma")["value"],
+                   "corner_min": evaluate("min", "hot", "ext", "min", z1=zm, qty="sma"), "corner_max": evaluate("max", "cold", "ext", "max", z1=zm, qty="sma")}
+            lo = lo_level(zm, base["quantities"]["pa_out"])
+        meshes[m] = {"sma_typ_dbm": sma["nominal_vented_5p8"], "sma_low_dbm": sma["corner_min"]["value"], "sma_high_dbm": sma["corner_max"]["value"],
+                     "lo_typ_dbm": lo["typ"]["matched"]["lo_dbm"], "lo_low_dbm": lo["low"]["vswr"]["lo_dbm_min"], "lo_high_dbm": lo["high"]["vswr"]["lo_dbm_max"],
+                     "lo_low_open_dbm": lo["low"]["open"]["lo_dbm"], "lo_high_open_dbm": lo["high"]["open"]["lo_dbm"]}
+    keys = {"sma_typ_dbm": min, "sma_low_dbm": min, "sma_high_dbm": max, "lo_typ_dbm": min, "lo_low_dbm": min, "lo_high_dbm": max}
+    env = {k: [min(v[k] for v in meshes.values()), max(v[k] for v in meshes.values())] for k in keys}
+    return {"meshes": meshes, "range": env, "worst": {k: f(v[k] for v in meshes.values()) for k, f in keys.items()}}
 
 
 def lo_level(z1: dict | None, pa_out: dict) -> dict | None:

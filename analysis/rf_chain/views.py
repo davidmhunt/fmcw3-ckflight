@@ -27,6 +27,18 @@ BEYOND = ("Local temperatures are beyond the range the sheets characterise (ther
           "each table is read at the edge of its range, never extrapolated. ")
 
 
+
+def _env_cpl(k):
+    c = k["em"]["settled"]["coupling_db"]["range_db"]
+    return f"{c[0]:.1f} to {c[1]:.1f} dB, directivity {k['em']['settled']['directivity_db']['range_db'][0]:.1f} to {k['em']['settled']['directivity_db']['range_db'][1]:.1f} dB"
+
+
+def _lo_note(k):
+    r = k["mesh_envelope"]["range"]
+    ok = k['em']['settled'] and all(x['settled'] for x in k['em']['settled'].values())
+    return (f"Z1 from the {k['em']['mesh']} EM mesh" + ("" if ok else f", not shown settled (coupling envelope {_env_cpl(k)})") +
+            f"; typical LO {r['lo_typ_dbm'][0]:.2f} to {r['lo_typ_dbm'][1]:.2f} dBm over the meshes; lowest case {r['lo_low_dbm'][0]:.2f} to {r['lo_low_dbm'][1]:.2f}, highest case {r['lo_high_dbm'][0]:.2f} to {r['lo_high_dbm'][1]:.2f} dBm; the worst case reads the envelope")
+
 def _r(x, n: int = 9):
     return None if x is None else float(f"{float(x):.{n}g}")
 
@@ -109,9 +121,13 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         add("tx_power_sma", "RFC-03", "TX power at the SMA U15 over band and temperature against REQ-04", "dBm", None, None, "", parts=["U15", "Z1", "R17"], nets=["Net-(U15-Pad1)"],
             limit=K.REQ04_MIN_DBM, ltype="min", kind="REQ-04 spec/targets.yaml tx_power_dbm 24.4 dBm", finding="R16", method="not evaluated", reason=NOEM)
     else:
-        add("tx_power_sma", "RFC-03", "TX power at the SMA U15 over band and temperature against REQ-04", "dBm", s["nominal_vented_5p8"], s["corner_min"]["value"], _corner(s["corner_min"]),
+        env = k["mesh_envelope"]
+        ok = k['em']['settled'] and all(x['settled'] for x in k['em']['settled'].values())
+        r_ = env["range"]
+        add("tx_power_sma", "RFC-03", "TX power at the SMA U15 over band and temperature against REQ-04", "dBm", s["nominal_vented_5p8"], env["worst"]["sma_low_dbm"],
+            _corner(s["corner_min"]) + f"; worst over the {len(env['meshes'])} cached Z1 meshes",
             parts=["U15", "Z1", "R17"], nets=["Net-(U15-Pad1)"], limit=K.REQ04_MIN_DBM, ltype="min", kind="REQ-04 spec/targets.yaml tx_power_dbm 24.4 dBm", finding="R16",
-            note=f"Z1 from the {k['em']['mesh']} EM mesh" + ("" if (k['em']['settled'] and all(x['settled'] for x in k['em']['settled'].values())) else ", not shown settled"))
+            note=f"Z1 from the {k['em']['mesh']} EM mesh" + ("" if ok else f", not shown settled (no metric meets the 0.3 dB rule; coupling envelope {_env_cpl(k)}); typical {r_['sma_typ_dbm'][0]:.2f} to {r_['sma_typ_dbm'][1]:.2f} dBm over the meshes, lowest case {r_['sma_low_dbm'][0]:.2f} to {r_['sma_low_dbm'][1]:.2f} dBm, highest case {r_['sma_high_dbm'][0]:.2f} to {r_['sma_high_dbm'][1]:.2f} dBm; the lowest and highest cases are the envelope"))
     # ---------------------------------------------------------------- RFC-02
     d = b["drive"]
     add("pa_drive", "RFC-02", "Drive at the PA U14 RF input against the +5 dBm absolute maximum", "dBm", d["typ"], d["corner_max"], f"highest case: {d['corner_max_at']['f_ghz']:.1f} GHz, cold corner, extreme reflections, maximum stage gains",
@@ -204,11 +220,11 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
             kind=lo_lim[1].src, finding="R18", ood="Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)")
     else:
         add("lo_level_low", "RFC-04", "LO level at U29's LO pins, lowest case over the TX-load corner (VSWR 2 at any phase), coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
-            lo["low"]["vswr"]["lo_dbm_min"], f"PA low case, TX load VSWR {lo['low']['vswr']['vswr']:.0f} at the worst phase, {lo['mesh']} mesh", parts=lo_parts, nets=lo_nets,
-            limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18")
+            k["mesh_envelope"]["worst"]["lo_low_dbm"], f"PA low case, TX load VSWR {lo['low']['vswr']['vswr']:.0f} at the worst phase, worst of the cached Z1 meshes (finest: {lo['low']['vswr']['lo_dbm_min']:.2f} dBm)", parts=lo_parts, nets=lo_nets,
+            limit=lo_lim[0].value, ltype="min", kind=lo_lim[0].src, finding="R18", note=_lo_note(k), method="simulated")
         add("lo_level_high", "RFC-04", "LO level at U29's LO pins, highest case over the TX-load corner, coupler from the EM run", "dBm", lo["typ"]["matched"]["lo_dbm"],
-            lo["high"]["vswr"]["lo_dbm_max"], f"PA high case, TX load VSWR 2 at the worst phase, {lo['mesh']} mesh", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
-            kind=lo_lim[1].src, finding="R18")
+            k["mesh_envelope"]["worst"]["lo_high_dbm"], f"PA high case, TX load VSWR 2 at the worst phase, worst of the cached Z1 meshes (finest: {lo['high']['vswr']['lo_dbm_max']:.2f} dBm)", also={"parts": lo_parts}, limit=lo_lim[1].value, ltype="max",
+            kind=lo_lim[1].src, finding="R18", note=_lo_note(k), method="simulated")
     # ---------------------------------------------------------------- RFC-07 and RFC-09
     lv = a["levels"]
     tx = lv["tx"]

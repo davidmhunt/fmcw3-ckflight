@@ -32,6 +32,13 @@ def _s(c: list[float]):
     return z(c[1], c[2]), z(c[5], c[6]), z(c[3], c[4]), z(c[7], c[8])      # s11, s12, s21, s22 (file order: 11, 21, 12, 22)
 
 
+def _sma_high() -> float:
+    """Highest SMA power (dBm) published in the hand-over (the model output, read as a number, not recomputed)."""
+    import yaml
+    d = yaml.safe_load((ROOT / "analysis/_shared/handover/rf_chain.yaml").read_text())
+    return float(d["quantities"]["tx_power"]["value"]["at_sma"]["high_dbm"])
+
+
 @pytest.mark.handcheck("RFC-04")
 def test_rfc04_lo_level_by_hand_without_the_em_cache():
     """Ideal 15 dB Z1 (its value field '15dB COUPLER'), the 6 dB pad U3 (PAT1220 p1), the /LO, pad and balun-leg lines (layout.yaml) and the balun's 0.73 dB:
@@ -40,11 +47,18 @@ def test_rfc04_lo_level_by_hand_without_the_em_cache():
     lines = sum(H.layout_loss(n) for n in ("/LO", "Net-(U3-Pad2)", "Net-(U26-OUTP)"))
     ideal = r["tx_power_pa_out"]["typ"] - 15.0 - 6.0 - lines - 0.73
     got = r["lo_level_low"]["typ"]
-    if H.survey()["em"] is None:
+    em = H.survey()["em"]
+    if em is None:
         assert abs(got - ideal) < 0.1, (got, ideal)
         assert "EM run not cached" in r["lo_level_low"]["out_of_range"]
     else:
-        assert abs(got - ideal) < 4.0
+        # the EM coupling replaces the ideal -15 dB: with the TX port matched the LO is the PA power + the coupling - pad - lines - balun, and the coupling
+        # at 5.8 GHz lies inside the band's envelope over the cached meshes (the survey's own range, not settled); 0.3 dB for the pad/line mismatch
+        lo_c, hi_c = em["settled"]["coupling_db"]["range_db"]
+        base = r["tx_power_pa_out"]["typ"] - 6.0 - lines - 0.73
+        assert base + lo_c - 0.3 <= got <= base + hi_c + 0.3, (got, base + lo_c, base + hi_c)
+        assert got < ideal - 2.0                                  # the real coupling is weaker than the part's nominal 15 dB by about 3 dB
+        assert "not shown settled" in r["lo_level_low"]["note"] or all(x["settled"] for x in em["settled"].values())
     assert r["lo_level_low"]["limit"] == -10.0 and r["lo_level_high"]["limit"] == 10.0
 
 
@@ -54,10 +68,13 @@ def test_rfc07_leakage_levels_and_needed_isolation_by_hand():
     +33 dBm (PA P1dB, QPA9501 p2) + (shunt line, LNA 16 dB max, line) + 11.2 dB (TRF37A73 Fig 2, -40 C) - 9.2 dBm OP1dB (Fig 4, 85 C)."""
     r = H.rows()
     g0 = -(SHUNT_LOSS + H.layout_loss("Net-(U11-RF_IN)"))
-    typ = r["tx_power_pa_out"]["typ"] - 40.0 + g0
+    # the TX power is the SMA power when the EM result exists (Z1's through loss), else the PA-output plane (an upper bound)
+    p_typ = r["tx_power_sma"]["typ"] if r["tx_power_sma"]["typ"] is not None else r["tx_power_pa_out"]["typ"]
+    typ = p_typ - 40.0 + g0
     assert abs(r["leak_lna_in"]["typ"] - typ) < 0.1, (r["leak_lna_in"]["typ"], typ)
     g_lna_gb = 16.0 - H.layout_loss("Net-(U11-RF_OUT)") - H.layout_loss("Net-(U9-RFIN)") - 0.1       # line + DC block (assumed 0.1 dB)
-    need = 33.0 + g0 + g_lna_gb + 11.2 - 9.2
+    p_high = _sma_high() if r["tx_power_sma"]["typ"] is not None else 33.0           # the PA's P1dB (QPA9501 p2), less Z1's through loss at the SMA
+    need = p_high + g0 + g_lna_gb + 11.2 - 9.2
     assert abs(r["isolation_required"]["worst"] - need) < 0.3, (r["isolation_required"]["worst"], need)
     assert r["isolation_required"]["limit"] == 40.0 and r["isolation_required"]["status"].startswith("Above reference")
     # the beat: slope 800 MHz / 100 us = 8e12 Hz/s, 3 m at c

@@ -3,7 +3,7 @@
 owner: rf_chain
 schema_version: 1
 producer: analysis/rf_chain/publish.py
-producer_hash: 3c46839ab2f5e5a15463dc9f19733d33572aee746448ea292560e8f101047c43
+producer_hash: e23d25f3dc19443f51cd981a0ae2b65c1e0f07b9836cd4c0f78e5ac24660f752
 placeholder: true
 consumes:
 - layout
@@ -107,11 +107,16 @@ quantities:
     depends_on: *id001
   tx_power:
     value:
-      at_sma: 'missing: EM run not cached (Z1 through loss)'
+      at_sma:
+        typ_dbm: 20.883
+        high_dbm: 32.818
+        low_dbm: 7.293
+        note: 'Z1 EM result, the finest mesh, not settled by the 0.3 dB rule: every value is the worst over the
+          cached meshes (typical: the lowest; finest-mesh typical 20.883 dBm)'
       at_pa_output_plane:
-        typ_dbm: 21.081
+        typ_dbm: 21.09
         high_dbm: 33.0
-        low_dbm: 7.416
+        low_dbm: 7.494
         note: 'before the coupler Z1: an upper bound of the SMA power'
       req04_min_dbm: 24.4
       typ_case: typical vented, 5.8 GHz, nominal parts
@@ -126,7 +131,7 @@ quantities:
     value:
       second_11p6ghz:
         ceiling_dbm_at_pa_output_plane: -32.068
-        ceiling_dbc: -53.149
+        ceiling_dbc: -53.158
         scope: VCO-sourced part only; not the PA's own
       third_17p4ghz: 'missing: 17.4 GHz is beyond the pad''s 5 to 15 GHz range and the PA file''s 8.5 GHz end: no
         loss or gain is on file'
@@ -152,13 +157,13 @@ quantities:
       path_m_assumed:
         typ: 0.3
         worst: 3.0
-      tx_power_plane: 'PA-output plane (EM run not cached: the SMA power is lower by Z1''s through loss)'
+      tx_power_plane: SMA U15
       level_at_lna_input_dbm:
-        typ: -19.873
-        high: -7.954
+        typ: -20.071
+        high: -8.15
       isolation_required_db:
-        typ: 33.648
-        high: 49.88
+        typ: 33.45
+        high: 49.684
     unit: dB, s, Hz, Hz/s, dBm
     case: as-built chirp (800 MHz in 100 us); delay 0.3 m typical, 3 m worst (assumed)
     validity_range: as-built chirp
@@ -169,8 +174,8 @@ quantities:
       source_impedance_ohm_differential: 240.0
       src: adi-adl5802-datasheet p3 Output Impedance, differential, f = 200 MHz, 240 ohm
       leakage_level_dbm:
-        typ: -1.2
-        high: 16.382
+        typ: -1.398
+        high: 16.186
       level_at_input_p1db_dbm: 10.0
       note: level = TX leakage at the mixer's IF output (isolation placeholder), and the output level at the mixer's
         input 1 dB point with the typical gain

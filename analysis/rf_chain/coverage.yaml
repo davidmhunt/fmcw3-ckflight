@@ -51,8 +51,6 @@ excluded:
     reason: "Series DC blocks, chokes, couplers, pads, baluns and terminations: each is a stage of the cascade (loss from a file or an assumed 0.1 dB per DC block, models/cascade.py and receive.py) or sits on the LO path behind the pad, whose level row (RFC-04) is the mixer end of the path"
   - nets: [{net: "(/RF1|/RF2|Net\\-\\(R11\\-Pad2\\)|Net\\-\\(U11\\-RF_IN\\)|Net\\-\\(U11\\-RF_OUT\\)|Net\\-\\(U13\\-RFIN\\)|Net\\-\\(U13\\-RFOUT\\)|Net\\-\\(U16\\-RF_IN\\)|Net\\-\\(U16\\-RF_OUT\\)|Net\\-\\(U27\\-OUTN\\)|Net\\-\\(U27\\-OUTP\\)|Net\\-\\(U28\\-OUTN\\)|Net\\-\\(U28\\-OUTP\\)|Net\\-\\(U29\\-RF1\\+\\)|Net\\-\\(U29\\-RF1\\-\\)|Net\\-\\(U29\\-RF2\\+\\)|Net\\-\\(U29\\-RF2\\-\\)|Net\\-\\(U9\\-RFIN\\)|Net\\-\\(U9\\-RFOUT\\))"}]
     reason: "Interior nets of the cascades (between a DC block and the next stage, or behind a balun leg): their loss is in the stage rows"
-method_changes:
-  RFC-04: "the coupler EM run is not cached for the current board and stackup, so the LO-level rows are an arithmetic bound with an ideal 15 dB coupler (the part's value field), flagged R18; the simulation row replaces them when the cache exists"
 rows:
   - id: vco_level
     answers: [RFC-01]
@@ -138,9 +136,12 @@ rows:
     kind: interface
     parts: [U15, Z1, R17]
     nets: ["Net-(U15-Pad1)"]
-    method: not evaluated
+    method: calculated
     evaluation: survey.py
-    reason: "EM run not cached (sim/em/ has no result for the current board and stackup): the coupler Z1 through loss is not available, no value is invented"
+    result:
+      typ: {data: sim/survey.json#rows.tx_power_sma.typ}
+      worst: {data: sim/survey.json#rows.tx_power_sma.worst}
+      corner: {data: sim/survey.json#rows.tx_power_sma.corner}
     limit: {data: sim/survey.json#rows.tx_power_sma.limit, type: min, kind: "REQ-04 spec/targets.yaml tx_power_dbm 24.4 dBm"}
     unit: "dBm"
     digits: 2
@@ -478,12 +479,12 @@ rows:
     out_of_range: "typical only; no requirement sets an RX-to-RX isolation"
   - id: lo_level_low
     answers: [RFC-04]
-    what: "LO level at U29's LO pins, lowest case: ideal 15 dB Z1 (value field), 6 dB pad U3, /LO line, balun U26; the real coupling, directivity and TX-load corner need the EM run"
+    what: "LO level at U29's LO pins, lowest case over the TX-load corner (VSWR 2 at any phase), coupler from the EM run"
     kind: interface
     parts: [U3, U26]
     nets: ["Net-(U3-Pad2)", "/LO", "Net-(U26-OUTP)", "Net-(U26-OUTN)", "Net-(U29-LOIP)", "Net-(U29-LOIN)", "Net-(R17-Pad2)"]
     also: {parts: [R17, Z1]}
-    method: calculated
+    method: simulated
     evaluation: survey.py
     result:
       typ: {data: sim/survey.json#rows.lo_level_low.typ}
@@ -493,13 +494,12 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R18
-    out_of_range: "Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)"
   - id: lo_level_high
     answers: [RFC-04]
-    what: "LO level at U29's LO pins, highest case: ideal 15 dB Z1, 6 dB pad U3, /LO line, balun U26"
+    what: "LO level at U29's LO pins, highest case over the TX-load corner, coupler from the EM run"
     kind: part
     also: {parts: [Z1, U3, U26, R17]}
-    method: calculated
+    method: simulated
     evaluation: survey.py
     result:
       typ: {data: sim/survey.json#rows.lo_level_high.typ}
@@ -509,7 +509,6 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R18
-    out_of_range: "Z1 coupling and directivity are an ideal 15 dB; EM run not cached (R18)"
   - id: leak_lna_in
     answers: [RFC-07]
     what: "TX leakage at the LNA input (U11, U16)"
@@ -525,7 +524,6 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "TX power is the PA-output plane (an upper bound of the SMA power): EM run not cached"
   - id: leak_gb_out
     answers: [RFC-07]
     what: "Gain block U9, U13 output level with the leakage, against its OP1dB"
@@ -541,7 +539,6 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "TX power is the PA-output plane (an upper bound of the SMA power): EM run not cached"
   - id: leak_mixer_in
     answers: [RFC-07]
     what: "Mixer U29 RF input level with the leakage, against its input 1 dB compression point"
@@ -557,7 +554,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "TX power is the PA-output plane (an upper bound of the SMA power): EM run not cached"
+    out_of_range: "compression point is typical only (no minimum)"
   - id: leak_lna_absmax
     answers: [RFC-07]
     what: "TX leakage at the LNA input against the LNA's absolute maximum RF input power (enabled)"
@@ -573,7 +570,6 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "TX power is the PA-output plane (an upper bound of the SMA power): EM run not cached"
   - id: pa_off_leak
     answers: [RFC-07]
     what: "PA-off (/PA_EN low): VCO signal into the PA at the LNA input, the PA taken as 0 dB through (its disabled-state transmission is unpublished)"
@@ -621,7 +617,6 @@ rows:
     unit: "dB"
     digits: 3
     finding: R15
-    out_of_range: "TX power is the PA-output plane (an upper bound of the SMA power): EM run not cached"
   - id: iip3_cascade
     answers: [RFC-09]
     what: "Cascade IIP3 referred to the RX SMA (LNA +7/+5 dBm, gain block OIP3 less its gain, mixer 23 dBm typical only)"
@@ -652,7 +647,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "TX power is the PA-output plane (an upper bound of the SMA power): EM run not cached"
+    out_of_range: "the worst case compresses the gain block: the product level is a lower bound"
   - id: im2_leak
     answers: [RFC-09]
     what: "Second-order product of the leakage and the strong target referred to the SMA (mixer IIP2 35 dBm typical only; LNA and gain block IIP2 not published)"
@@ -668,7 +663,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "TX power is the PA-output plane (an upper bound of the SMA power): EM run not cached"
+    out_of_range: "IIP2 of the LNA and gain block is not published and the mixer's is typical only: a bound by the mixer alone"
   - id: esd_p1
     answers: [RFC-08]
     what: "ESD rating of the first active pin behind RX1 SMA P1 (U11 SKY65404-31) against the 500 V HBM handling reference; no protection part on the net, DC return: none"
