@@ -26,17 +26,18 @@ def test_rail_values_come_from_the_power_hand_over():
     assert IN.rail_v("12V", "ambient")["max"] == 12.6
 
 
-def test_sense_ripple_bound_is_the_largest_entry_of_the_same_regulator_family_and_tree():
-    p = _q("supply_noise")["pin_ripple"]["value"]["pins"]
+def test_sense_ripple_bound_is_the_output_ripple_of_the_buck_that_makes_the_rail():
+    pw = _q("power")
     b0, b1 = IN.sense_ripple_bound("1V0"), IN.sense_ripple_bound("1V8")
-    # U50 (buck from 12 V): every entry made from 12 V except the 10 V tune rail (u7, tune_line) -> the LNA entries on 3V0
-    assert b0["worst_uv"] == max(v["worst_uv"] for k, v in p.items() if k not in ("u7", "tune_line")) == pytest.approx(25.641)
-    assert b0["entry"] in ("u11", "u16") and b0["rail"] == "3V0"
-    # U51 (LD39200 from 3V8): the entries on the LD39200 outputs 5V, 3V3A, 3V3D -> U1 VP on 5V, not the LP5907 rails
-    ld = ("u1_vp", "u14_vcc2", "u14_vcc1", "u29", "u1_avdd", "u45", "y2", "u6", "u8_ovdd")
-    assert b1["worst_uv"] == max(p[k]["worst_uv"] for k in ld) == pytest.approx(24.934)
-    assert b1["entry"] == "u1_vp" and b1["rail"] == "5V" and b1["regulator"] == "U23"
-    assert not any(k in p for k in ("u50", "u51"))            # the file really has no entry for the supervisors
+
+    def buck(ref):                                                    # dI x (1 / (8 fsw C) + ESR), the minimum derated capacitance and the largest ripple current
+        b, oc = pw["buck_operating_point"]["value"][ref], pw["output_capacitance"]["value"][ref]
+        return b["ripple_max_a"] * (1.0 / (8.0 * b["fsw_typ_khz"] * 1e3 * oc["min_f"]) + oc["esr_typ_ohm"]) * 1e6
+    assert pw["buck_operating_point"]["value"]["U17"]["rail"] == "1V0" and pw["buck_operating_point"]["value"]["U18"]["rail"] == "3V8"
+    assert b0["worst_uv"] == pytest.approx(buck("U17")) == pytest.approx(86.61, abs=0.05) and b0["part"] == "U17" and b0["rail"] == "1V0"
+    assert b1["worst_uv"] == pytest.approx(buck("U18")) == pytest.approx(397.15, abs=0.05) and b1["part"] == "U18" and b1["rail"] == "3V8" and b1["regulator"] == "U23"
+    p = _q("supply_noise")["pin_ripple"]["value"]["pins"]
+    assert not any(k in p for k in ("u50", "u51"))                   # the file really has no entry for the supervisors
 
 
 def test_enable_power_good_and_supervisor_nets_of_the_netlist():

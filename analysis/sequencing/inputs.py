@@ -10,7 +10,7 @@
   fpga_junction()                                       thermal.yaml `fpga_junction` (the TVCCO2VCCAUX limit depends on Tj)
   supervisors() / enable_chain()                        netlist: what U50 and U51 sense, power, and drive; what each regulator's EN, PG and ADJ pins connect to
   cross_rail_nets()                                     netlist: every net that joins pins of two parts whose supply rails differ (series resistors up to 10 kohm and jumpers joined)
-  pin_ripple() / sense_ripple_bound(rail)               supply_noise.yaml `pin_ripple`; the stated bound for the U50 (1V0) and U51 (1V8) sense pins (no entry of their own): the largest entry of the same regulator family and tree
+  pin_ripple() / sense_ripple_bound(rail)               supply_noise.yaml `pin_ripple`; the stated bound for the U50 (1V0) and U51 (1V8) sense pins (no entry of their own): the output ripple of the buck that makes the rail (`buck_output_ripple`, power.yaml)
   adj_networks() / fixed_vout(ref) / direct_loads(rail) netlist and power.yaml: the divider and bypass network on each ADJ or FB pin, the fixed output of U20, U25, U39, the load on a rail with the dividers and pull-ups left to the netlist
   limit(id)                                             spec/limits.yaml through tools/limits.py
   missing()                                             what no hand-over carries
@@ -91,10 +91,10 @@ def output_caps() -> dict:
     return _ho("power")["output_capacitance"]["value"]
 
 
-def direct_loads(rail: str, case: str = "typ") -> float:
-    """Current (A) of the loads of one rail that the power hand-over lists, less the entries the netlist already carries as parts of the deck (the dividers `div_*` and the pull-ups R104, R308)."""
+def direct_loads(rail: str, case: str = "typ", exclude: tuple = ()) -> float:
+    """Current (A) of the loads of one rail that the power hand-over lists, less the entries the netlist already carries as parts of the deck (the dividers `div_*` and the pull-ups R104, R308) and the load ids in `exclude` (the PA's `u14_vcc` when the PA is off)."""
     key = "typ_a" if case == "typ" else "max_a"
-    return sum(x[key] for x in loads(rail) if not x["id"].startswith("div_") and x["id"] not in ("pullup_r104", "pullup_r308"))
+    return sum(x[key] for x in loads(rail) if not x["id"].startswith("div_") and x["id"] not in ("pullup_r104", "pullup_r308") and x["id"] not in exclude)
 
 
 def pin_ripple() -> dict:
@@ -105,26 +105,30 @@ def pin_ripple() -> dict:
 PIN_RIPPLE_RAIL = {"u10": ("U10", "3V0"), "u11": ("U11", "3V0"), "u9": ("U9", "3V0"), "u13": ("U13", "3V0"), "u16": ("U16", "3V0"),
                    "u1_avdd": ("U1", "3V3A"), "u45": ("U45", "3V3A"), "u1_vp": ("U1", "5V"), "u14_vcc2": ("U14", "5V"), "u14_vcc1": ("U14", "5V"), "u29": ("U29", "5V"),
                    "y2": ("Y2", "3V3D"), "u6": ("U6", "3V3D"), "u8_ovdd": ("U8", "3V3D"), "u8_vdd": ("U8", "ADC_3V0"), "u7": ("U7", "10V"), "tune_line": ("U7", "10V")}
-# the rails of the regulators that sit in the same tree as the sense pin, from the netlist (U17 buck from 12 V; U23 LD39200 from 3V8): which published entries stand for each sense pin
-SENSE_TREE = {"1V0": {"regulator": "U17", "family": "the 12 V tree: every rail made from 12 V except the 10 V tune rail (U21, its own LDO, 4.5 mV published at U7, a different regulator and a different load)",
-                      "rails": ("3V0", "3V3A", "5V", "3V3D", "ADC_3V0")},
-              "1V8": {"regulator": "U23", "family": "the LD39200 outputs of the tree (U22 5V, U24 3V3A, U25 3V3D, the same regulator type and the same 3V8 or 5V6 input family as U23); the LP5907 outputs (3V0, ADC_3V0) are another regulator",
-                      "rails": ("3V3A", "5V", "3V3D")}}
+# the buck that makes the ripple at each sense pin, from the netlist: U17 is the 1V0 buck; 1V8 is U23 (LD39200) from 3V8, which is the U18 buck (no credit taken for U23's supply rejection)
+SENSE_SOURCE = {"1V0": {"regulator": "U17", "buck": "U17", "via": "the 1V0 rail itself: the output ripple of U17 (LMR51420, 1V0 on its FB divider R32 R33)"},
+                "1V8": {"regulator": "U23", "buck": "U18", "via": "the 1V8 rail is U23's output (LD39200) from 3V8, which is U18's output: the ripple on 3V8 is taken as the bound, with no credit for U23's supply rejection"}}
+
+
+def buck_output_ripple(ref: str) -> dict:
+    """Output ripple voltage of a buck of the power hand-over: the inductor ripple current dI (power.yaml `buck_operating_point`, smallest / typical / largest) over the output capacitor: dI x (1 / (8 fsw C) + ESR), the capacitance
+    at its minimum (derated, `output_capacitance`) for the worst case and typical for the typical, ESR typical, fsw the typical switching frequency. A calculation from hand-over values, not a measurement."""
+    b = _ho("power")["buck_operating_point"]["value"][ref]
+    oc = output_caps()[ref]
+    f = b["fsw_typ_khz"] * 1e3
+
+    def v(di, c):
+        return di * (1.0 / (8.0 * f * c) + oc["esr_typ_ohm"])
+    return {"rail": b["rail"], "fsw_hz": f, "di_max_a": b["ripple_max_a"], "di_typ_a": b["ripple_typ_a"], "c_min_f": oc["min_f"], "c_typ_f": oc["typ_f"], "esr_ohm": oc["esr_typ_ohm"],
+            "worst_v": v(b["ripple_max_a"], oc["min_f"]), "typ_v": v(b["ripple_typ_a"], oc["typ_f"])}
 
 
 def sense_ripple_bound(rail: str = "1V0") -> dict:
-    """supply_noise.yaml publishes no ripple at the U50 (sense on 1V0) and U51 (sense on 1V8) pins and no entry on those two rails (the FPGA is not in that domain). Bound used per pin: the largest published
-    `worst_uv` of the entries on the rails of `SENSE_TREE[rail]`, i.e. of the same regulator family in the same tree: U50, a buck from 12 V: every rail made from 12 V except the 10 V tune rail; U51, an LD39200 from 3V8:
-    the LD39200 outputs. The entries' own rails are checked against power.yaml. A stated bound, flagged; the entry named is what the row cites."""
-    p = pin_ripple()
-    t = SENSE_TREE[rail]
-    for k, (ref, r) in PIN_RIPPLE_RAIL.items():
-        if k in p and k != "tune_line" and not any(x["rail"] == r for x in rail_at_pin(ref)):
-            raise ValueError(f"pin_ripple entry {k}: {ref} has no pin on {r} in power.yaml")
-    cand = [k for k in p if PIN_RIPPLE_RAIL[k][1] in t["rails"]]
-    k = max(cand, key=lambda k: p[k]["worst_uv"])
-    return {"entry": k, "worst_uv": p[k]["worst_uv"], "typ_uv": p[k]["typ_uv"], "rail": PIN_RIPPLE_RAIL[k][1], "part": PIN_RIPPLE_RAIL[k][0], "regulator": t["regulator"], "family": t["family"],
-            "candidates": sorted(cand), "excluded": sorted(k for k in p if k not in cand)}
+    """supply_noise.yaml publishes no ripple at the U50 (sense on 1V0) and U51 (sense on 1V8) pins and no entry on those two rails (the FPGA is not in that domain). Bound used per pin: the output ripple of the buck that makes the
+    rail the pin is on (`buck_output_ripple`): U17 for 1V0, and for 1V8 (U23, an LDO from 3V8) the ripple of U18 on 3V8 with no credit for the LDO's supply rejection (an upper bound). Calculated from power.yaml values, stated, flagged."""
+    s = SENSE_SOURCE[rail]
+    r = buck_output_ripple(s["buck"])
+    return {"entry": f"buck_operating_point.{s['buck']} (power.yaml) and output_capacitance.{s['buck']}", "worst_uv": r["worst_v"] * 1e6, "typ_uv": r["typ_v"] * 1e6, "rail": r["rail"], "part": s["buck"], "regulator": s["regulator"], "family": s["via"], "detail": r}
 
 
 def fixed_vout(ref: str) -> float:

@@ -67,6 +67,7 @@ TPS_VIN_MIN_V = c("tps7a49_vin_min_v", 3.0, TPS, 5, "6.3 VIN input supply voltag
 
 # ---- TI LP5907MFX-3.0, U20 and U39 (ti-lp5907-datasheet) -------------------------------------------------------------------------------------------------------------------------------------------
 LP = "ti-lp5907-datasheet"
+LP_VIN_MIN_V = c("lp5907_vin_min_v", 2.2, LP, 4, "5.3 Recommended Operating Conditions: VIN input supply voltage min 2.2 V (the electrical characteristics of 5.5 start at VIN = 2.2 V, p5)")
 LP_VIH_V = c("lp5907_vih_v", 1.2, LP, 6, "5.5 VIH high input threshold, VEN rising until the output is enabled, min 1.2 V")
 LP_VIL_V = c("lp5907_vil_v", 0.4, LP, 6, "5.5 VIL low input threshold, VEN falling until the output is disabled, max 0.4 V")
 LP_TON_TYP_S = c("lp5907_ton_typ_s", 80e-6, LP, 6, "5.5 tON turn-on time, from VEN > VIH to VOUT = 95 % of VOUT(NOM), typ 80 us", source_kind="derived")
@@ -81,7 +82,8 @@ LP_RAD_OHM = c("lp5907_rad_ohm", 230.0, LP, 5, "5.5 RAD output automatic dischar
 SUP = "ti-tps3808-datasheet"
 SUP_VIT_G09_V = c("tps3808_vit_g09_v", 0.84, SUP, 3, "Table 4-1: TPS3808G09 threshold voltage VIT 0.84 V")
 SUP_VIT_G18_V = c("tps3808_vit_g18_v", 1.67, SUP, 3, "Table 4-1: TPS3808G18 threshold voltage VIT 1.67 V")
-SUP_VIT_TOL = c("tps3808_vit_tol", 0.015, SUP, 6, "6.5 VIT negative-going input threshold accuracy, VIT <= 3.3 V, -1.5 % min / +1.5 % max (over -40 to 125 C)")
+SUP_VIT_TOL = c("tps3808_vit_tol", 0.015, SUP, 6, "6.5 VIT negative-going input threshold accuracy, VIT <= 3.3 V, -1.5 % min / +1.5 % max (over TJ -40 to 125 C)")
+SUP_VIT_TOL_85 = c("tps3808_vit_tol_85c", 0.0125, SUP, 6, "6.5 VIT negative-going input threshold accuracy, VIT <= 3.3 V, -40 C < TJ < 85 C row: -1.25 % min / +1.25 % max")
 SUP_VHYS_MAX = c("tps3808_vhys_max", 0.025, SUP, 6, "6.5 VHYS hysteresis on VIT, fixed versions, 1 % typ / 2.5 % max of VIT")
 SUP_VHYS_TYP = c("tps3808_vhys_typ", 0.01, SUP, 6, "6.5 VHYS hysteresis on VIT, fixed versions, 1 % typ")
 SUP_TD_MIN_S = c("tps3808_td_min_s", 12e-3, SUP, 7, "6.6 td reset delay time, CT = open, min 12 ms (U50 and U51 leave CT open)", source_kind="derived")
@@ -136,11 +138,16 @@ TLV_IN_CLAMP_MA = c("tlv172_in_clamp_ma", 10.0, TLV, 7, "7.1 signal input pin cu
 VCO = "adi-hmc431lp4-datasheet"
 VCO_VTUNE_MAX_V = c("hmc431_vtune_abs_max_v", 11.0, VCO, 3, "Absolute Maximum Ratings: Vtune 0 to +11 V")
 
-PAQ = "qorvo-tqp5525-datasheet"
-PA_EN_HIGH_MIN_V = c("tqp5525_pa_en_high_min_v", 1.8, PAQ, 2, "Recommended Operating Conditions: Control Voltage - High, min +1.8 V, typ +3 V, max VCC1")
-PA_EN_LOW_MAX_V = c("tqp5525_pa_en_low_max_v", 0.45, PAQ, 2, "Recommended Operating Conditions: Control Voltage - Low, max +0.45 V")
-PA_EN_I_MAX_A = c("tqp5525_pa_en_i_max_a", 100e-6, PAQ, 3, "Control Current - High, PA_EN, max 100 uA (typ 20 uA)")
-PA_DEVICE_ABS_V = c("tqp5525_device_abs_v", 6.0, PAQ, 2, "Absolute Maximum Ratings: Device Voltage VCC1, VCC2, VCC3 up to +6 V (one figure for the supplies, no per-pin rating for PA_EN)")
+PAQ = "qorvo-qpa9501-datasheet"          # U14 is QPA9501TR13 (netlist MPN); the upstream design used the TQP5525
+PA_EN_HIGH_MIN_V = c("qpa9501_pa_en_high_min_v", 1.8, PAQ, 2, "Electrical Specifications, PA Enable Voltage: input voltage for high state min +1.8 V, typ +3.0 V, max VCC1")
+PA_EN_LOW_MAX_V = c("qpa9501_pa_en_low_max_v", 0.45, PAQ, 2, "Electrical Specifications, PA Enable Voltage: input voltage for low state max +0.45 V")
+PA_EN_I_MAX_A = c("qpa9501_pa_en_i_max_a", 100e-6, PAQ, 2, "Electrical Specifications: PA Enable Current max 100 uA")
+PA_DEVICE_ABS_V = c("qpa9501_device_abs_v", 6.0, PAQ, 2, "Absolute Maximum Ratings: Device Voltage +6.0 V (one figure for the device; no per-pin rating for PA_EN)")
+PA_VCC_MIN_V = c("qpa9501_vcc_min_v", 3.15, PAQ, 2, "Recommended Operating Conditions: VCC1, VCC2, VCC3 min +3.15 V (typ +5, max +5.5 V)")
+PA_DET_NOISE_MAX_V = c("qpa9501_det_no_rf_max_v", 0.40, PAQ, 2, "Electrical Specifications, Detector Voltage with no RF: min +0.25, typ +0.35, max +0.40 V")
+PA_TD_MIN_S = c("qpa9501_td_min_s", 1e-6, PAQ, 3, "Timing Diagram p3: Td >= 1 us between the steps of the RF/DC power on/off sequence", source_kind="derived")
+PA_SEQ_RULE = ("qorvo-qpa9501-datasheet p3 Timing Diagram, RF/DC Power On/Off Sequence: 'Apply VCC prior to turning on or pulsing PA enable. Turn off PA enable prior to turning off VCC. "
+               "Turn on PA enable prior to applying RF signal. Turn off RF signal prior to turning off PA enable.' (Td >= 1 us between steps)")
 
 MIX = "adi-adl5802-datasheet"
 MIX_ENBL_ABS_V = c("adl5802_enbl_abs_v", 5.5, MIX, 5, "Table 2 absolute maximum: VSET, ENBL 5.5 V")
