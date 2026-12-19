@@ -86,7 +86,7 @@ def job_specs() -> list[dict[str, Any]]:
     add("typ_80k", beat="worst")
     add("rails_worst", rails="worst")
     add("high_rails_worst", level="high", rails="worst")
-    add("rout120", rout=120.0)
+    add("rout120", rout=N.R_OUT_STATES[0])
     add("rout_open", rout=R_OUT_OPEN)
     add("high_rout_open", level="high", rout=R_OUT_OPEN)
     add("rx2", channel="RX2")
@@ -98,7 +98,7 @@ def job_specs() -> list[dict[str, Any]]:
             if beat == "typ" and phi == 0.0:
                 continue                                           # iso60
             add(f"ref_{tag}_phi{phi:g}", iso_db=REF_ISO_DB, beat=beat, phi_deg=phi)
-        add(f"ref_{tag}_rout120", iso_db=REF_ISO_DB, beat=beat, rout=120.0)
+        add(f"ref_{tag}_rout120", iso_db=REF_ISO_DB, beat=beat, rout=N.R_OUT_STATES[0])
         add(f"ref_{tag}_rout_open", iso_db=REF_ISO_DB, beat=beat, rout=R_OUT_OPEN)
     add("ref_8k_rx2", iso_db=REF_ISO_DB, channel="RX2")
     return specs
