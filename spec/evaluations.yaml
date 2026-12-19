@@ -460,7 +460,7 @@ evaluations:
     what: "Buck ripple through each regulator to every sensitive pin"
     how: "SPICE AC, rejection curves"
     method: simulation
-    findings: [P34]
+    findings: [P34, SN1]
   - id: SNS-02
     domain: supply_noise
     directive: brd-06
@@ -474,7 +474,7 @@ evaluations:
     what: "Ripple as AM and FM on the VCO, PA, gain blocks, LNAs and mixer"
     how: "sensitivity times ripple"
     method: calculation
-    findings: [P42]
+    findings: [P42, SN2, SN3]
   - id: SNS-04
     domain: supply_noise
     directive: brd-06
