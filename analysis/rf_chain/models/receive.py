@@ -12,7 +12,7 @@ Stages without a vendor S-parameter file (SKY65404-31, TRF37A73 beyond its S2P, 
 sheets and flagged (R24). Temperatures: tables are read at the local temperature clamped to the sheet's range (`common.eval_t`); a part beyond
 it is read at the edge and flagged (T9, P9).
 Mixer: conversion gain and noise figure at VSET 4.8 V (Table 1, p4) typical; over the VSET span 2 to 5 V (R11, R12) the figures of p18 and p19
-(read from graphs) give the bounds below. The VSET pin voltage itself is not known (`bias.py`, R11), so the whole span is a bound, not a case.
+(read from the rendered graphs, `MIX_GAIN_DS`, `MIX_NF_DS`) give the bounds below. The VSET pin voltage itself is not known (`bias.py`, R11), so the whole span is a bound, not a case.
 RFC-11: the sheet's RFI1-to-RFI2 channel isolation (typical only, one column); the LNAs' reverse isolation is in the same row's note.
 """
 from __future__ import annotations
@@ -30,13 +30,25 @@ BALUN_FILE = "datasheets/files/johanson/5400bl15b050.s3p"
 LNA = {"gain": (C.Ds(13.0, SKY, 3, "Table 4 (4900-5900 MHz) Gain typ 13 dB"), 11.0, 16.0), "nf": (C.Ds(1.0, SKY, 3, "Table 4 Noise figure typ 1.0 dB"), 0.8, 1.5),
        "rl": (C.Ds(10.0, SKY, 3, "Table 4 Input/output return loss typ -10 dB"), 6.0), "s12": (C.Ds(-26.0, SKY, 3, "Table 4 Reverse isolation S12 typ -26 dB (max -20)"), -20.0)}
 LNA_RANGE_C = (-40.0, 85.0)                         # operating range of the sheet; no gain-against-temperature numbers are used (the min and max columns bound it)
-GB = {"gain_t": {-40.0: 11.2, 25.0: 10.8, 85.0: 10.1}, "gain_typ": C.Ds(10.8, TRF, 6, "Fig. 2 gain vs temperature, 3.3 V, read at 5.8 GHz (+-0.2 dB)"),
-      "nf": (C.Ds(5.7, TRF, 7, "Fig. 7 NF vs frequency, 25 C, 3.3 V, read at 5.8 GHz (+-0.2 dB)"), 5.1, 6.3)}
+# source_kind: curve, TRF37A73 PDF p6 Figure 2 (gain vs frequency, temperature curves, VCC 3.3 V, Pin -10 dBm) and p7 Figure 8 (NF vs frequency, temperature
+# curves, VCC 3.3 V); the pages rendered at 400 dpi and read at 5.8 GHz, +-0.1 dB (gain), +-0.1 dB (NF).
+GB_GAIN_T_DS = {-40.0: C.Ds(11.2, TRF, 6, "Figure 2 gain vs frequency, -40 C curve at 5.8 GHz", "curve"), 25.0: C.Ds(10.7, TRF, 6, "Figure 2, 25 C curve at 5.8 GHz", "curve"),
+                85.0: C.Ds(10.1, TRF, 6, "Figure 2, 85 C curve at 5.8 GHz", "curve")}
+GB_NF_DS = (C.Ds(5.7, TRF, 7, "Figure 8 NF vs frequency, 25 C curve at 5.8 GHz", "curve"), C.Ds(5.2, TRF, 7, "Figure 8, -40 C curve at 5.8 GHz (lowest)", "curve"),
+            C.Ds(6.3, TRF, 7, "Figure 8, 85 C curve at 5.8 GHz (highest)", "curve"))
+GB = {"gain_t": {k: d.value for k, d in GB_GAIN_T_DS.items()}, "gain_typ": GB_GAIN_T_DS[25.0], "nf": (GB_NF_DS[0], GB_NF_DS[1].value, GB_NF_DS[2].value)}
 GB_RANGE_C = (-40.0, 85.0)                          # the graph's temperatures (the part is rated to 125 C, but the gain curve stops at 85 C)
-MIX = {"gain": (C.Ds(-3.0, ADL, 4, "Table 1 Power Conversion Gain -3 dB, 5.8 GHz column, VSET 4.8 V, LO 0 dBm"), -3.5, -0.7),
-       "nf": (C.Ds(14.0, ADL, 4, "Table 1 SSB Noise Figure 14 dB, same column"), 12.6, 19.2),
+# source_kind: curve. ADL5802 PDF p18, pages rendered at 300 dpi: Figure 55 (gain vs VSET, 25 C, 5.8 GHz): -2.55 dB at 2 V, -2.1 dB at 3 V (best), -3.3 dB at 5 V (worst);
+# Figure 54 (gain vs RF frequency, VSET 4.8 V) at 5.8 GHz: -1.35 dB on the -40 C curve (best), -2.85 dB on the 25 C curve, -2.2 dB on the 85 C curve;
+# Figure 57 (NF vs VSET, right axis): 13.5 dB at 2 V (lowest at 25 C), 19.2 dB at 5 V (highest); p19 Figure 61 (NF vs RF frequency, VSET 2 V): 11.6 dB at -40 C.
+MIX_GAIN_DS = {"worst": C.Ds(-3.3, ADL, 18, "Figure 55 gain vs VSET, value at VSET 5 V (lowest of the 2 to 5 V span), +-0.1 dB", "curve"),
+               "best": C.Ds(-1.35, ADL, 18, "Figure 54 gain vs RF frequency, -40 C curve at 5.8 GHz (highest over temperature), +-0.1 dB", "curve")}
+MIX_NF_DS = {"worst": C.Ds(19.2, ADL, 18, "Figure 57 NF vs VSET, right axis, value at VSET 5 V (highest of the span), +-0.3 dB", "curve"),
+             "best": C.Ds(11.6, ADL, 19, "Figure 61 NF vs RF frequency, VSET 2 V, -40 C curve (lowest over temperature), +-0.3 dB", "curve")}
+MIX = {"gain": (C.Ds(-3.0, ADL, 4, "Table 1 Power Conversion Gain -3 dB, 5.8 GHz column, VSET 4.8 V, LO 0 dBm"), MIX_GAIN_DS["worst"].value, MIX_GAIN_DS["best"].value),
+       "nf": (C.Ds(14.0, ADL, 4, "Table 1 SSB Noise Figure 14 dB, same column"), MIX_NF_DS["best"].value, MIX_NF_DS["worst"].value),
        "chan_iso": C.Ds(33.0, ADL, 4, "Table 1 RFI1 to RFI2 Channel Isolation 33 dBc typ, 5.8 GHz column (no minimum)"),
-       "vset_span_v": (2.0, 5.0), "vset_note": "min and max read from Fig. 54, 55 (gain, p18) and Fig. 57 (NF vs VSET, p18) by an earlier reading, +-0.5 dB: to be re-read by the audit"}
+       "vset_span_v": (2.0, 5.0), "vset_note": "limits re-read from the datasheet PDF: gain Figures 54 and 55 (p18), NF Figure 57 (p18) and Figure 61 (p19), +-0.3 dB; source_kind curve"}
 MIX_RANGE_C = (-40.0, 85.0)
 DCB = {"typ": 0.1, "worst": 0.18}                   # dB per block pair, ASSUMED (no file for the 0402 C0G parts)
 LEG_REF_OHM = 25.0                                  # the mixer's RF port, 50 ohm differential, taken as 25 ohm a leg (R23; the Johanson file S22 0.41 shows the legs are not 50 ohm)

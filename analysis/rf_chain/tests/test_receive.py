@@ -39,7 +39,7 @@ def test_rfc05_rx1_gain_and_noise_figure_by_hand():
     assert abs(r[0]["typ"] - gain) < 0.4, (r[0]["typ"], gain)
     assert abs(r[1]["typ"] - nf) < 0.2, (r[1]["typ"], nf)
     assert lines < 1.0
-    # worst case: sheet minimum gains and maximum NFs (11 dB / 1.5 dB, 10.1-0.2 dB / 6.3 dB, -3.5 dB / 19.2 dB): lower gain, higher NF
+    # worst case: sheet minimum gains and maximum NFs (11 dB / 1.5 dB, 10.1-0.2 dB / 6.3 dB, -3.3 dB / 19.2 dB): lower gain, higher NF
     assert r[0]["worst"] < r[0]["typ"] - 2.0 and r[1]["worst"] > r[1]["typ"] + 2.0
     assert H.rows()["rx1_match"]["limit"] == 6.0 and H.rows()["rx1_match"]["worst"] < 6.0
 

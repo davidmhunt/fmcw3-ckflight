@@ -158,12 +158,12 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         add(f"{pre}_gain", "RFC-05", f"{name} gain from the SMA to the mixer output (power conversion), typical vented case 5.8 GHz and lowest case", "dB", tv["gain_db"], low["gain_db"], lc,
             parts=parts, nets=[], finding="R24", ood="LNA, TRF37A73 beyond its figures, ADL5802 and the DC blocks are behavioural (no vendor file); the 0.5 pF shunt is scored against a 50 ohm LNA input (R24)")
         add(f"{pre}_nf", "RFC-05", f"{name} noise figure from the SMA to the mixer output, typical vented case and highest case", "dB", tv["nf_db"], low_nf["nf_db"],
-            lc.replace(f"{low['f_ghz']:.1f}", f"{low_nf['f_ghz']:.1f}"), also={"parts": parts}, finding="R12", note="Mixer at VSET 4.8 V (R11 open): over the VSET span the mixer's NF is 12.6 to 19.2 dB (p18, read).")
+            lc.replace(f"{low['f_ghz']:.1f}", f"{low_nf['f_ghz']:.1f}"), also={"parts": parts}, finding="R12", note="Mixer at VSET 4.8 V (R11 open): over the VSET span the mixer's NF is 11.6 to 19.2 dB (p18, p19, read from the rendered curves).")
         add(f"{pre}_match", "RFC-05", f"{name} return loss at the SMA with the 0.5 pF shunt and the LNA at an unknown phase", "dB", ch["match"]["typ_rl_db"], ch["match"]["worst_rl_db"],
             "LNA return loss 6 dB (sheet maximum) at the worst phase, worst band point", also={"parts": parts}, limit=6.0, ltype="min", role="reference",
             kind="the LNA's own worst-case return loss, SKY65404-31 p3 Table 4 (6 dB)", finding="R24", note="Typical: LNA 10 dB, power-averaged over phase. The LNA's S11 is not on file (R24), so the shunt C's effect on the match is a bound.")
     # ---------------------------------------------------------------- RFC-05 shared parts
-    add("mixer_gain_nf", "RFC-05", "Mixer U29 SSB noise figure at VSET 4.8 V and over the 2 to 5 V VSET span (p18, read)", "dB", R.MIX["nf"][0].value, R.MIX["nf"][2], "VSET span bound (R11): not a case of the board, whose VSET voltage is unknown",
+    add("mixer_gain_nf", "RFC-05", "Mixer U29 SSB noise figure at VSET 4.8 V and over the 2 to 5 V VSET span (p18 and p19, curves read from the rendered pages)", "dB", R.MIX["nf"][0].value, R.MIX["nf"][2], "VSET span bound (R11): not a case of the board, whose VSET voltage is unknown",
         parts=["U29"], finding="R12", note=R.MIX["vset_note"], ood="VSET voltage on the board unknown (R11)")
     gb = [x for x in B.IN.rail_at_pin("U9")] + [x for x in B.IN.rail_at_pin("U13")]
     gbmin = min(x["min_v"] for x in gb if x["pin_group"].startswith("VCC"))

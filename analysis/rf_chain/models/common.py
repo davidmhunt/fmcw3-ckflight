@@ -37,10 +37,11 @@ class Ds:
     doc: str
     page: int
     what: str
+    kind: str = "table"              # `source_kind`: "table" (a printed number) or "curve" (read off a graph of the datasheet PDF, the page rendered)
 
     @property
     def src(self) -> str:
-        return f"{self.doc} p{self.page} {self.what}"
+        return f"{self.doc} p{self.page} {self.what} [{self.kind}]"
 
 
 # ---------------------------------------------------------------------------------------------------- Touchstone

@@ -19,7 +19,7 @@ Three kinds of number, kept apart (the directive's "typical spread" and "all-ext
 
 Thermal: tables are read at the local temperature clamped into the range the sheet characterises (`common.eval_t`); a part beyond it is
 read at the edge and flagged (T9, P9). The vendor PA file is a 25 C measurement; its gain is moved by the datasheet's gain-against-
-temperature curve (read from the graph), so `gain_t` is a graph reading, not a vendor file.
+temperature curve (read from the graph, `PA_GAIN_T_DS`), so `gain_t` is a graph reading, not a vendor file.
 
 The coupler Z1 comes from the EM cache (`sim/coupler_z1.py`, results in `sim/em/`). Without it every quantity that needs Z1 is None
 and the rows say "EM run not cached"; the PA-output plane is still evaluated (Z1 replaced by nothing, the plane is before it).
@@ -42,7 +42,12 @@ FILE_ATT_NOTE = "vendor file 2015 (25 C); datasheet typ 32 dB at 5.8 GHz"
 VCO_P_TYP = C.Ds(2.0, VCO, 1, "Electrical Specifications: Power Output typ +2 dBm (Vcc 3 V, 25 C)")
 VCO_P_MIN = C.Ds(-1.0, VCO, 1, "Electrical Specifications: Power Output min -1 dBm (no maximum is published, R17)")
 VCO_RL = C.Ds(6.0, VCO, 1, "Electrical Specifications: Output Return Loss 6 dB (typ only)")
-VCO_P_T = {-40.0: -0.1, 25.0: 0.0, 85.0: -0.4}                      # dB re 25 C, read from p2 'Output Power vs. Tuning Voltage' near 5.8 GHz, +-0.3 dB
+# source_kind: curve. HMC431LP4 PDF p2 (printed 11-85), 'Output Power vs. Tuning Voltage, Vcc=+3V', page rendered and read at Vtune 3 to 4 V (5.8 GHz is at
+# about 3.8 V, the frequency graph above it): 25 C 2.5 dBm, 85 C 2.35 to 2.45 dBm, -40 C overlies the 25 C line. Delta re 25 C, +-0.2 dB.
+VCO_P_T_DS = {-40.0: C.Ds(0.0, VCO, 2, "Output Power vs. Tuning Voltage, -40 C dotted line on the 25 C line at Vtune 3-4 V, delta re 25 C, +-0.2 dB", "curve"),
+              25.0: C.Ds(0.0, VCO, 2, "Output Power vs. Tuning Voltage, 25 C solid line about +2.5 dBm (reference)", "curve"),
+              85.0: C.Ds(-0.2, VCO, 2, "Output Power vs. Tuning Voltage, 85 C dashed line 0.1 to 0.2 dB below the 25 C line at Vtune 3-4 V, +-0.2 dB", "curve")}
+VCO_P_T = {k: d.value for k, d in VCO_P_T_DS.items()}
 VCO_T_RANGE = (-40.0, 85.0)                                          # p2 graph temperatures
 PAD_ATT = {"typ": C.Ds(2.98, PAD, 2, "Electrical Specifications 5-15 GHz: attenuation typ 2.98 dB"), "gmin": C.Ds(3.5, PAD, 2, "attenuation max 3.5 dB (lowest gain)"),
            "gmax": C.Ds(2.5, PAD, 2, "attenuation min 2.5 dB (highest gain)")}
@@ -50,7 +55,11 @@ PAD_VSWR = {"typ": C.Ds(1.2, PAD, 2, "VSWR 5-15 GHz typ 1.20"), "max": C.Ds(1.7,
 PAD_T_RANGE = (-40.0, 85.0)                                           # Mini-Circuits rating (p1 operating temperature)
 PA_GAIN_TYP, PA_GAIN_MIN, PA_GAIN_MAX = (C.Ds(32.0, PA, 2, "Small Signal Gain at 5800 MHz typ 32 dB"), C.Ds(29.5, PA, 2, "Small Signal Gain at 5800 MHz min 29.5 dB"),
                                          C.Ds(36.0, PA, 2, "Small Signal Gain at 5800 MHz max 36 dB"))
-PA_GAIN_T = {-40.0: 33.7, 25.0: 31.5, 85.0: 29.0}                     # dB, read from p5 'Wideband Gain vs. Frequency' at 5.8 GHz (+-0.3 dB); the curves stop at 85 C
+# source_kind: curve. QPA9501 PDF p5 'Wideband Gain vs. Frequency' (VCC 5.0 V, PA_EN 3.0 V), page rendered at 400 dpi, read at 5.8 GHz, +-0.2 dB; the curves stop at 85 C.
+PA_GAIN_T_DS = {-40.0: C.Ds(33.9, PA, 5, "Wideband Gain vs. Frequency, -40 C (blue dotted) at 5.8 GHz, +-0.2 dB", "curve"),
+                25.0: C.Ds(31.6, PA, 5, "Wideband Gain vs. Frequency, +25 C (black) at 5.8 GHz, +-0.2 dB", "curve"),
+                85.0: C.Ds(29.1, PA, 5, "Wideband Gain vs. Frequency, +85 C (red dashed) at 5.8 GHz, +-0.2 dB", "curve")}
+PA_GAIN_T = {k: d.value for k, d in PA_GAIN_T_DS.items()}
 PA_T_RANGE = (-40.0, 85.0)
 PA_P1DB = {"typ": C.Ds(33.0, PA, 2, "P1dB at 5800 MHz typ +33 dBm"), "min": C.Ds(29.5, PA, 2, "P1dB at 5800 MHz min +29.5 dBm")}
 PA_TAMB_MAX = C.Ds(105.0, PA, 2, "Recommended Operating Conditions: TAMB max +105 C")

@@ -94,7 +94,7 @@ rows:
       typ: {data: sim/survey.json#rows.pll_rfin_min.typ}
       worst: {data: sim/survey.json#rows.pll_rfin_min.worst}
       corner: {data: sim/survey.json#rows.pll_rfin_min.corner}
-    limit: {data: sim/survey.json#rows.pll_rfin_min.limit, type: min, kind: "adi-adf4158-datasheet p4 Table 1 RF Input Frequency (RFIN) 0.5 to 6.1 GHz: -10 dBm minimum"}
+    limit: {data: sim/survey.json#rows.pll_rfin_min.limit, type: min, kind: "adi-adf4158-datasheet p4 Table 1 RF Input Frequency (RFIN) 0.5 to 6.1 GHz: -10 dBm minimum [table]"}
     unit: "dBm"
     digits: 2
     finding: R10
@@ -109,7 +109,7 @@ rows:
       typ: {data: sim/survey.json#rows.pll_rfin_max.typ}
       worst: {data: sim/survey.json#rows.pll_rfin_max.worst}
       corner: {data: sim/survey.json#rows.pll_rfin_max.corner}
-    limit: {data: sim/survey.json#rows.pll_rfin_max.limit, type: max, kind: "adi-adf4158-datasheet p4 Table 1: 0 dBm maximum"}
+    limit: {data: sim/survey.json#rows.pll_rfin_max.limit, type: max, kind: "adi-adf4158-datasheet p4 Table 1: 0 dBm maximum [table]"}
     unit: "dBm"
     digits: 2
     finding: R5
@@ -154,7 +154,7 @@ rows:
       typ: {data: sim/survey.json#rows.pa_drive.typ}
       worst: {data: sim/survey.json#rows.pa_drive.worst}
       corner: {data: sim/survey.json#rows.pa_drive.corner}
-    limit: {data: sim/survey.json#rows.pa_drive.limit, type: max, kind: "qorvo-qpa9501-datasheet p2 Absolute Maximum Ratings: RF Input Power, CW, 50 ohm, 25 C +5 dBm"}
+    limit: {data: sim/survey.json#rows.pa_drive.limit, type: max, kind: "qorvo-qpa9501-datasheet p2 Absolute Maximum Ratings: RF Input Power, CW, 50 ohm, 25 C +5 dBm [table]"}
     unit: "dBm"
     digits: 2
     finding: R1
@@ -184,7 +184,7 @@ rows:
       typ: {data: sim/survey.json#rows.pa_vcc1.typ}
       worst: {data: sim/survey.json#rows.pa_vcc1.worst}
       corner: {data: sim/survey.json#rows.pa_vcc1.corner}
-    limit: {data: sim/survey.json#rows.pa_vcc1.limit, type: min, kind: "qorvo-qpa9501-datasheet p2 Recommended Operating Conditions: VCC1, VCC2, VCC3 min +3.15 V"}
+    limit: {data: sim/survey.json#rows.pa_vcc1.limit, type: min, kind: "qorvo-qpa9501-datasheet p2 Recommended Operating Conditions: VCC1, VCC2, VCC3 min +3.15 V [table]"}
     unit: "V"
     digits: 3
     finding: R21
@@ -200,7 +200,7 @@ rows:
       typ: {data: sim/survey.json#rows.pa_supply_max.typ}
       worst: {data: sim/survey.json#rows.pa_supply_max.worst}
       corner: {data: sim/survey.json#rows.pa_supply_max.corner}
-    limit: {data: sim/survey.json#rows.pa_supply_max.limit, type: max, kind: "qorvo-qpa9501-datasheet p2 Recommended Operating Conditions: VCC1, VCC2, VCC3 max +5.5 V"}
+    limit: {data: sim/survey.json#rows.pa_supply_max.limit, type: max, kind: "qorvo-qpa9501-datasheet p2 Recommended Operating Conditions: VCC1, VCC2, VCC3 max +5.5 V [table]"}
     unit: "V"
     digits: 3
     finding: R21
@@ -215,7 +215,7 @@ rows:
       typ: {data: sim/survey.json#rows.pa_enable.typ}
       worst: {data: sim/survey.json#rows.pa_enable.worst}
       corner: {data: sim/survey.json#rows.pa_enable.corner}
-    limit: {data: sim/survey.json#rows.pa_enable.limit, type: min, kind: "qorvo-qpa9501-datasheet p2 PA Enable Voltage, high state min +1.8 V; amd-ds181-artix7-datasheet p9 LVCMOS33 VOH min VCCO - 0.4 V"}
+    limit: {data: sim/survey.json#rows.pa_enable.limit, type: min, kind: "qorvo-qpa9501-datasheet p2 PA Enable Voltage, high state min +1.8 V [table]; amd-ds181-artix7-datasheet p9 LVCMOS33 VOH min VCCO - 0.4 V [table]"}
     unit: "V"
     digits: 3
     finding: R22
@@ -230,7 +230,7 @@ rows:
       typ: {data: sim/survey.json#rows.pa_detector.typ}
       worst: {data: sim/survey.json#rows.pa_detector.worst}
       corner: {data: sim/survey.json#rows.pa_detector.corner}
-    limit: {data: sim/survey.json#rows.pa_detector.limit, type: max, kind: "amd-ds181-artix7-datasheet p57 XADC ADC Input Ranges, unipolar operation 0 to 1 V"}
+    limit: {data: sim/survey.json#rows.pa_detector.limit, type: max, kind: "amd-ds181-artix7-datasheet p57 XADC ADC Input Ranges, unipolar operation 0 to 1 V [table]"}
     unit: "V"
     digits: 3
     finding: R22
@@ -258,7 +258,7 @@ rows:
       typ: {data: sim/survey.json#rows.if_pullup_v.typ}
       worst: {data: sim/survey.json#rows.if_pullup_v.worst}
       corner: {data: sim/survey.json#rows.if_pullup_v.corner}
-    limit: {data: sim/survey.json#rows.if_pullup_v.limit, type: min, kind: "adi-adl5802-datasheet p4 Table 1 Supply Voltage 4.75 V min (the open-collector outputs must sit at the supply, p26 chokes)"}
+    limit: {data: sim/survey.json#rows.if_pullup_v.limit, type: min, kind: "adi-adl5802-datasheet p4 Table 1 Supply Voltage 4.75 V min (the open-collector outputs must sit at the supply, p26 chokes) [table]"}
     unit: "V"
     digits: 3
     finding: R8
@@ -417,7 +417,7 @@ rows:
     finding: R24
   - id: mixer_gain_nf
     answers: [RFC-05]
-    what: "Mixer U29 SSB noise figure at VSET 4.8 V and over the 2 to 5 V VSET span (p18, read)"
+    what: "Mixer U29 SSB noise figure at VSET 4.8 V and over the 2 to 5 V VSET span (p18 and p19, curves read from the rendered pages)"
     kind: part
     parts: [U29]
     method: calculated
