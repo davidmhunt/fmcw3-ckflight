@@ -592,28 +592,28 @@ evaluations:
     what: "Probe access per rail, enable, clock, reset and configuration signal"
     how: "netlist and board file"
     method: datasheet
-    findings: []
+    findings: [BU1, BU2, BU3]
   - id: BRU-02
     domain: bringup
     directive: brd-12
     what: "The three rail-isolation options named in `PLAN.md`, stated side by side"
     how: "option table, none applied"
     method: datasheet
-    findings: []
+    findings: [BU4, BU5, BU6]
   - id: BRU-03
     domain: bringup
     directive: brd-12
     what: "Staged first power-up: order, expected voltages, supply current limits"
     how: "generated from hand-overs"
     method: datasheet
-    findings: []
+    findings: [BU7, BU8]
   - id: BRU-04
     domain: bringup
     directive: brd-12
     what: "RF access, and the bench measurements the findings already ask for"
     how: "findings register"
     method: datasheet
-    findings: []
+    findings: [BU9, BU10]
 
   # ---- system (brd-11) ----
   - id: SYS-01

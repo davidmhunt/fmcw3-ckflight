@@ -20,10 +20,10 @@ Consumes: `power`, `sequencing`, `clocks`, `digital_io`. Requirements: nothing. 
 
 | Id | Evaluation | Screening method | Least method | Findings |
 |---|---|---|---|---|
-| BRU-01 | Probe access per rail, enable, clock, reset and configuration signal | netlist and board file | datasheet | - |
-| BRU-02 | The three rail-isolation options named in `PLAN.md`, stated side by side | option table, none applied | datasheet | - |
-| BRU-03 | Staged first power-up: order, expected voltages, supply current limits | generated from hand-overs | datasheet | - |
-| BRU-04 | RF access, and the bench measurements the findings already ask for | findings register | datasheet | - |
+| BRU-01 | Probe access per rail, enable, clock, reset and configuration signal | netlist and board file | datasheet | BU1, BU2, BU3 |
+| BRU-02 | The three rail-isolation options named in `PLAN.md`, stated side by side | option table, none applied | datasheet | BU4, BU5, BU6 |
+| BRU-03 | Staged first power-up: order, expected voltages, supply current limits | generated from hand-overs | datasheet | BU7, BU8 |
+| BRU-04 | RF access, and the bench measurements the findings already ask for | findings register | datasheet | BU9, BU10 |
 <!-- evaluations:end -->
 
 ## Steps

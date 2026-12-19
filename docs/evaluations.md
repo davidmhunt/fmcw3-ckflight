@@ -49,9 +49,9 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `supply_noise` | brd-06 | 8 | 0 | 0 | 8 | 0 |
 | `sequencing` | brd-03 | 7 | 0 | 1 | 6 | 0 |
 | `spurs` | brd-10 | 3 | 0 | 1 | 2 | 0 |
-| `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
+| `bringup` | brd-12 | 4 | 0 | 0 | 4 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 9 | 10 | 67 | 0 |
+| All | | 86 | 5 | 10 | 71 | 0 |
 
 ## power (brd-01)
 
@@ -261,10 +261,10 @@ Probe access, rail isolation options, staged first power-up and bench measuremen
 
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
-| BRU-01 | Probe access per rail, enable, clock, reset and configuration signal | netlist and board file | datasheet | - | planned |
-| BRU-02 | The three rail-isolation options named in `PLAN.md`, stated side by side | option table, none applied | datasheet | - | planned |
-| BRU-03 | Staged first power-up: order, expected voltages, supply current limits | generated from hand-overs | datasheet | - | planned |
-| BRU-04 | RF access, and the bench measurements the findings already ask for | findings register | datasheet | - | planned |
+| BRU-01 | Probe access per rail, enable, clock, reset and configuration signal | netlist and board file | datasheet | BU1 (severity C), BU2 (severity C), BU3 (severity C) | flagged |
+| BRU-02 | The three rail-isolation options named in `PLAN.md`, stated side by side | option table, none applied | datasheet | BU4 (severity B), BU5 (severity B), BU6 (severity B) | flagged |
+| BRU-03 | Staged first power-up: order, expected voltages, supply current limits | generated from hand-overs | datasheet | BU7 (severity B), BU8 (severity C) | flagged |
+| BRU-04 | RF access, and the bench measurements the findings already ask for | findings register | datasheet | BU9 (severity B), BU10 (severity C) | flagged |
 
 ## system (brd-11)
 
