@@ -34,8 +34,8 @@ EXCLUDED_PINS = {
     ("U29", "4"): "IF1- open-collector output: the pull-up R52 from 5VF is the path of the PA keying lines, modelled in sns04_if (A-CM), not a supply pin",
     ("U29", "15"): "IF2- open-collector output: the pull-up R53 from 5VF, same path as channel 1 (sns04_if), not a supply pin",
     ("U29", "16"): "IF2+ open-collector output: the pull-up R54 from 5VF, same path as channel 1 (sns04_if), not a supply pin",
-    ("U29", "12"): "VSET, the gain-set input, fed from 5VF through R49: the ADL5802 sheet gives the gain against VPOS at a fixed VSET (Figure 8, VSET 4 V) and none against VSET, so ripple on VSET is not evaluated separately (the "
-                   "mixer's gain against supply, sns03_mixer_am, is the VPOS figure); a bench reading settles it",
+    ("U29", "12"): "VSET, the gain-set input, fed from 5VF through R49 (2 kohm; R50 is DNP, so no divider and no capacitor): the ripple of 5VF reaches VSET one to one and moves the gain through the sheet's gain against VSET "
+                   "(adi-adl5802-datasheet p7 Figure 5 and p12 Figure 29); it is covered as a gain row, sns03_mixer_vset_am (the pin draws control current only and has no supply path of its own)",
     ("U8", "19"): "SENSEB, the full-scale select of the LTC2292 (ltc2292 p12), tied to the ADC 3V0 rail through R20: a static configuration level, no supply path of its own (the converter's supply rejection is not on file, 0 dB credit)",
     ("U8", "60"): "MODE, the output-format select of the LTC2292, tied to the ADC 3V0 rail through R91: a static configuration level, no supply path of its own",
     ("U8", "62"): "SENSEA, the full-scale select of the LTC2292, tied to the ADC 3V0 rail through R93: a static configuration level, no supply path of its own",

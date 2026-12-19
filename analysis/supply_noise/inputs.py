@@ -99,6 +99,29 @@ def rail_load(rail: str) -> dict:
     return {"typ_a": r["typ_a"], "max_a": r["max_a"], "max_without_assumptions_a": r["max_without_assumptions_a"]}
 
 
+def load_item(item_id: str) -> dict:
+    """One load of power.yaml `rail_load_current.loads` by id (U29's VPOS feed is `u29_vpos`): typical and maximum current, A."""
+    for r in _ho("power")["rail_load_current"]["value"]["loads"]:
+        if r["id"] == item_id:
+            return {"ref": r["ref"], "rail": r["rail"], "typ_a": float(r["typ_a"]), "max_a": float(r["max_a"])}
+    raise KeyError(item_id)
+
+
+def bead_dcr_ohm() -> dict:
+    """DC resistance of the BLM18PG181SN1D beads (FB13 in the mixer's supply): the sheet's 0.09 ohm initial maximum (typical case; the sheet gives no typical) and 0.18 ohm after testing (worst), the
+    values power.yaml uses for FB13 (`_shared/parts/passives.py`, murata BLM18PG sheet p1)."""
+    from analysis._shared.parts import passives as PS
+    return {"typ": float(PS.BLM18PG_DCR_INIT_MAX_OHM), "worst": float(PS.BLM18PG_DCR_POST_MAX_OHM)}
+
+
+def regulator_input_a(ref: str) -> dict:
+    """power.yaml `rail_load_current.regulator_inputs`: the total current a regulator draws from its input rail (typical and maximum, A), the PA's step included (U22: 0.842 A typical, 1.074 A maximum)."""
+    for r in _ho("power")["rail_load_current"]["value"]["regulator_inputs"]:
+        if r["ref"] == ref:
+            return {"typ_a": float(r["typ_a"]), "max_a": float(r["max_a"]), "rail_in": r["rail_in"], "rail_out": r["rail_out"]}
+    raise KeyError(ref)
+
+
 def rail_at_pin(ref: str) -> list[dict]:
     return [dict(r) for r in _ho("power")["rail_voltage_at_pin"]["value"] if r["part"] == ref]
 
