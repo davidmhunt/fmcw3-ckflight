@@ -1,4 +1,4 @@
-"""brd-04 step 11: the figure module draws its PNGs non-empty (a file check; card contents and layout are not tested, cards.yaml is not read)."""
+"""brd-04 step 11: the figure module draws its PNGs non-empty (a file check only; card contents and layout are not tested here)."""
 from __future__ import annotations
 
 import sys
