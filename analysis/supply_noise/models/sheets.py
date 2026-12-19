@@ -47,6 +47,11 @@ PL133_ADD_JITTER_S = c("pl133_additive_jitter_s", 70e-15, PL133, 4, "Additive Ph
 QPA = "qorvo-qpa9501-datasheet"
 QPA_VCC_MIN_V = c("qpa9501_vcc_min_v", 3.15, QPA, 2, "Recommended Operating Conditions: VCC1, VCC2, VCC3 minimum +3.15 V (typical +5 V, maximum +5.5 V)", source_kind="table")
 
+# ADL5802 supply minimum (the binding limit of the 5V node behind FB13 under the PA enable step, round 2 G2): Table 1 Supply Voltage 4.75 to 5.25 V (PDF page 3).
+ADL5802_VPOS_MIN_V = c("adl5802_vpos_min_v", 4.75, "adi-adl5802-datasheet", 3, "Table 1: Supply Voltage (VPOS) 4.75 V minimum, 5.25 V maximum", source_kind="table")
+# ADF4158 charge-pump supply VP: Table 1 conditions "VP = AVDD to 5.5 V" (PDF page 4), AVDD of the board 3.3 V on 3V3A.
+ADF4158_VP_MIN_V = c("adf4158_vp_min_v", 3.3, "adi-adf4158-datasheet", 4, "Table 1 conditions: VP = AVDD to 5.5 V, with AVDD at the board's 3.3 V (3V3A)", source_kind="derived")
+
 # Noise density of the regulators at the kHz to MHz offsets, read from the plots (uV per root Hz).
 TPS = "ti-tps7a49-datasheet"
 TPS_NOISE = c("tps7a49_noise_density", ((1e3, 0.082), (1e4, 0.080), (2e4, 0.087), (3e4, 0.055), (5e4, 0.030), (1e5, 0.011)), TPS, 11,
@@ -89,6 +94,19 @@ def adl5802_db_per_v() -> dict:
     typ = abs(c25[2][1] - c25[0][1]) / (c25[2][0] - c25[0][0])
     worst = max(abs(k[i + 1][1] - k[i][1]) / (k[i + 1][0] - k[i][0]) for k in cv.values() for i in range(2))
     return {"typ": typ, "worst": worst, "sheet": SENS["adl5802"]["sheet"], "page": SENS["adl5802"]["page"], "figure": SENS["adl5802"]["figure"], "range_v": [4.75, 5.25]}
+
+
+VSET_V_AT_5VF = 1.0           # R49 (2 kohm) from 5VF to the VSET pin with R50 (DNP) not fitted and no capacitor on the net: the VSET pin follows 5VF's ripple one to one (the sheet gives no VSET input impedance: no RC credit)
+
+
+def adl5802_vset_db_per_v() -> dict:
+    """Conversion gain change against VSET of the ADL5802 (Figure 5 p7, 900 and 1900 MHz, and Figure 29 p12, 2.5 GHz balun; VSET 2 to 5 V), per volt of ripple on 5VF (`VSET_V_AT_5VF`, 1 on this board):
+    typical = the largest slope of the last segment (4.5 to 5 V, where the board's VSET = 5VF less the drop of R49 sits) over the three curves; bound = the steepest segment of any of them over 2 to 5 V."""
+    cv = SENS["adl5802"]["vset"]["curves"]
+    seg = lambda k, i: abs(k[i + 1][1] - k[i][1]) / (k[i + 1][0] - k[i][0])  # noqa: E731
+    typ = max(seg(k, len(k) - 2) for k in cv.values())
+    worst = max(seg(k, i) for k in cv.values() for i in range(len(k) - 1))
+    return {"typ": typ * VSET_V_AT_5VF, "worst": worst * VSET_V_AT_5VF, "sheet": SENS["adl5802"]["vset"]["sheet"], "page": 7, "figure": "Figures 5 (p7) and 29 (p12), gain against VSET, 2 to 5 V", "range_v": [2.0, 5.0]}
 
 
 def proportional_db_per_v(v_rail: float) -> float:

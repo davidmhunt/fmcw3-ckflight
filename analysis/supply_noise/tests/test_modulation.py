@@ -169,3 +169,28 @@ def test_noise_decks_are_stored_and_the_load_lines_follow_the_pulse_train():
     k1 = lt["tones"][0]
     assert k1["f_hz"] == pytest.approx(IN.chirp()["main"]["repetition_hz"]) and k1["v_rail"] == pytest.approx(1.84e-3, rel=0.03)
     assert 0 < k1["transfer"] <= 1.05 and lt["tones"][-1]["f_hz"] <= 3e6
+
+
+def test_mixer_gain_moves_with_vset_through_r49():
+    """Round 2 G3: R49 (2 kohm) feeds VSET from 5VF with R50 DNP, so the 5VF ripple reaches VSET one to one; the slope is read from the sheet's Figure 5 (p7) and Figure 29 (p12), whose vertices stored in
+    sens.json are re-read here: typical = the largest last-segment slope (4.5 to 5 V), bound = the steepest segment. Hand arithmetic: Figure 29 falls from -0.625 dB at 2.0 V to -0.521 at 2.5 V, 0.208 dB/V."""
+    import json
+    cv = json.loads((ROOT / "analysis/supply_noise/sim/sens.json").read_text())["adl5802"]["vset"]["curves"]
+    assert len(cv["fig29_2p5ghz"]) == 7 and cv["fig29_2p5ghz"][0] == [1.999, -0.625] and cv["fig5_1900mhz"][-1] == [5.001, 1.401]
+    assert abs(cv["fig29_2p5ghz"][1][1] - cv["fig29_2p5ghz"][0][1]) / 0.5 == pytest.approx(0.208, abs=0.001)
+    assert abs(cv["fig5_1900mhz"][-1][1] - cv["fig5_1900mhz"][-2][1]) / 0.5 == pytest.approx(0.052, abs=0.001)
+    from analysis.supply_noise.models import sheets as SH
+    s = SH.adl5802_vset_db_per_v()
+    assert s["typ"] == pytest.approx(0.052, abs=0.002) and s["worst"] == pytest.approx(0.208, abs=0.003)
+    rows = json.loads((ROOT / "analysis/supply_noise/sim/survey.json").read_text())["rows"]
+    assert rows["sns03_mixer_vset_am"]["finding"] == "SN3" and rows["sns03_mixer_vset_am"]["margin"] > 10
+
+
+def test_spurs_past_the_if_gain_table_say_so():
+    """Round 2 G4: the if_adc IF gain table ends at 3 MHz; a spur at 10 MHz holds its last value and its row carries the out-of-range text; a spur at 1 MHz does not."""
+    from analysis.supply_noise.models import paths as PA
+    assert PA.if_table_exceeded(10e6, 80e3) and not PA.if_table_exceeded(1.1e6, 908e3)
+    import json
+    rows = json.loads((ROOT / "analysis/supply_noise/sim/survey.json").read_text())["rows"]
+    for rid in ("sns02_leak_spur", "sns02_leak_spur_20mhz"):
+        assert "3 MHz" in rows[rid]["out_of_range"] and "3 MHz" in rows[rid]["corner"]

@@ -73,7 +73,7 @@ def modulation_analysis(a: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {"am": {}, "vco": {}, "clock": {}, "load": {}}
     for c in ("typ", "worst"):
         out["vco"][c] = MO.vco_fm(rip, c)
-        for part, keys in (("U14", ["U14:18,19", "U14:20"]), ("U9", ["U9:1"]), ("U13", ["U13:1"]), ("U11", ["U11:6"]), ("U16", ["U16:6"]), ("U29", ["U29:6,13,24"])):
+        for part, keys in (("U14", ["U14:18,19", "U14:20"]), ("U9", ["U9:1"]), ("U13", ["U13:1"]), ("U11", ["U11:6"]), ("U16", ["U16:6"]), ("U29", ["U29:6,13,24"]), ("U29V", ["U29:6,13,24"]), ("U29T", ["U29:6,13,24"])):
             out["am"].setdefault(part, {})[c] = MO.am_stage(rip, keys, part, c)
         out["clock"][c] = MO.clock_effects(MO.pin_tones(rip, "Y2:4", c), c)
         res = MO.transfer(c, groups)

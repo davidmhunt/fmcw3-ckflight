@@ -66,7 +66,7 @@ def leak_path(dbc_leak: float, f_hz: float, corner: str) -> dict[str, Any] | Non
             continue
         p = p_leak + dbc_leak + PA.gain_shift_db(f_sp, fold, corner)
         floor = PA.bin_floor_dbm(fold, "typ")
-        r = {"f_spur_hz": f_sp, "f_fold_hz": fold, "p_ant_dbm": p, "floor_dbm": floor, "margin_db": floor - p, "p_leak_dbm": p_leak, "beat_hz": f_b}
+        r = {"f_spur_hz": f_sp, "f_fold_hz": fold, "p_ant_dbm": p, "floor_dbm": floor, "margin_db": floor - p, "p_leak_dbm": p_leak, "beat_hz": f_b, "if_table_exceeded": PA.if_table_exceeded(f_sp, fold)}
         if best is None or r["margin_db"] < best["margin_db"]:
             best = r
     return best
@@ -123,12 +123,18 @@ def vco_fm(ripple: dict, corner: str) -> dict[str, Any]:
 
 def gain_sens(part: str, corner: str) -> dict[str, Any]:
     """dB per volt of the stage gain at its supply pin and the way it was found."""
-    v = {"U14": IN.rail_v("5V")["nom"], "U9": IN.rail_v("3V0")["nom"], "U13": IN.rail_v("3V0")["nom"], "U11": IN.rail_v("3V0")["nom"], "U16": IN.rail_v("3V0")["nom"], "U29": IN.rail_v("5V")["nom"]}[part]
+    v = {"U14": IN.rail_v("5V")["nom"], "U9": IN.rail_v("3V0")["nom"], "U13": IN.rail_v("3V0")["nom"], "U11": IN.rail_v("3V0")["nom"], "U16": IN.rail_v("3V0")["nom"], "U29": IN.rail_v("5V")["nom"], "U29V": IN.rail_v("5V")["nom"], "U29T": IN.rail_v("5V")["nom"]}[part]
     if part in ("U9", "U13"):
         s = SH.trf37a73_db_per_v(5800.0)
         return {"db_per_v": s[corner], "kind": "sheet", "page": s["page"], "figure": s["figure"], "v_rail": v}
     if part == "U29":
         s = SH.adl5802_db_per_v()
+        return {"db_per_v": s[corner], "kind": "sheet", "page": s["page"], "figure": s["figure"], "v_rail": v}
+    if part in ("U29V", "U29T"):                  # VSET (R49 off 5VF, round 2 G3) alone, and VPOS and VSET together: the two swings of one 5VF ripple, added (coherent, the bound)
+        s = SH.adl5802_vset_db_per_v()
+        if part == "U29T":
+            s0 = SH.adl5802_db_per_v()
+            s = {**s, "typ": s["typ"] + s0["typ"], "worst": s["worst"] + s0["worst"]}
         return {"db_per_v": s[corner], "kind": "sheet", "page": s["page"], "figure": s["figure"], "v_rail": v}
     return {"db_per_v": SH.proportional_db_per_v(v), "kind": "bound", "page": None, "figure": "no gain against supply in the sheet: gain proportional to the supply (8.686 / V dB per volt)", "v_rail": v}
 
