@@ -1,0 +1,41 @@
+# Freshness manifest for analysis/sequencing/ (PLAN.md Rules 2 & 4).
+# Lists every output under `data:` and every exact shared/spec input under `inputs:` (no wildcards on _shared/ or spec/).
+data:
+  - sim/survey.json
+  - ../_shared/handover/sequencing.yaml
+inputs:
+  - publish.py
+  - diagrams.py
+  - survey.py
+  - views.py
+  - inputs.py
+  - parts_seq.py
+  - run.py
+  - models/*.py
+  - sim/digitise.py
+  - sim/tran.py
+  - sim/powerup.py
+  - sim/powerup.cir
+  - sim/powerup
+  - sim/removal.py
+  - sim/removal.cir
+  - sim/removal
+  - sim/dip.py
+  - sim/dip.cir
+  - sim/dip
+  - ../_shared/sim/cache.py
+  - ../_shared/sim/spice/runner.py
+  - ../_shared/sim/spice/regulators_seq.lib
+  - ../_shared/parts/lmr51420.py
+  - ../_shared/parts/ld39200.py
+  - ../_shared/parts/lp5907.py
+  - ../_shared/parts/tps7a49.py
+  - ../_shared/netlist.py
+  - ../_shared/handover/power.yaml
+  - ../_shared/handover/thermal.yaml
+  - ../_shared/handover/supply_noise.yaml
+  - ../../spec/limits.yaml
+  - ../../spec/targets.yaml
+  - ../../kicad/*.kicad_sch
+check: uv run python analysis/sequencing/run.py --check
+rerun: uv run python analysis/sequencing/run.py

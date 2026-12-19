@@ -47,11 +47,11 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `rf_chain` | brd-04 | 12 | 0 | 0 | 12 | 0 |
 | `if_adc` | brd-05 | 9 | 0 | 0 | 9 | 0 |
 | `supply_noise` | brd-06 | 8 | 0 | 0 | 8 | 0 |
-| `sequencing` | brd-03 | 7 | 7 | 0 | 0 | 0 |
+| `sequencing` | brd-03 | 7 | 0 | 1 | 6 | 0 |
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 19 | 8 | 59 | 0 |
+| All | | 86 | 12 | 9 | 65 | 0 |
 
 ## power (brd-01)
 
@@ -221,19 +221,19 @@ How regulator and clock-supply ripple and noise reach the VCO, PA, RF stages, IF
 Power-up and power-down order, supervisor margins, cross-rail drive and the table of safe powered states.
 
 - Directive: brd-03. Requirements: REQ-06.
-- Reads: `power`, `thermal`, `supply_noise`. Publishes: nothing.
+- Reads: `power`, `thermal`, `supply_noise`. Publishes: hand-over `analysis/_shared/handover/sequencing.yaml`.
 - Report: `reports/cards/sequencing/sequencing_cards.pdf` (built, not committed).
 - Audit: not audited yet.
 
 | Id | Evaluation | How | Method | Findings | Status |
 |---|---|---|---|---|---|
-| SEQ-01 | Power-up ramps, overshoot and order of the FPGA and ADC rails | compact SPICE transient | simulation | P3 (severity B), P23 (severity C), N6 (severity B) | planned |
-| SEQ-02 | Supervisor release margins, U50 and U51 | corner arithmetic | calculation | P26 (severity B) | planned |
-| SEQ-03 | 12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground | compact SPICE transient | simulation | P25 (severity C), P27 (severity C), P39 (severity C) | planned |
-| SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | level difference over time | calculation | P24 (severity C), P29 (severity C), P32 (severity C), P37 (severity C), P38 (severity C), P40 (severity C), P41 (severity C), N5 (severity B) | planned |
-| SEQ-05 | USB plugged in with 12 V off | back-power path | calculation | P28 (severity C) | planned |
-| SEQ-06 | Short 12 V dip, and off-on into charged rails | compact SPICE transient | simulation | - | planned |
-| SEQ-07 | Table of safe powered states, for `bringup` | from rows 1 to 6 | datasheet | - | planned |
+| SEQ-01 | Power-up ramps, overshoot and order of the FPGA and ADC rails | compact SPICE transient | simulation | P3 (severity B), P23 (severity B), N6 (severity B) | flagged |
+| SEQ-02 | Supervisor release margins, U50 and U51 | corner arithmetic | calculation | P26 (severity B) | flagged |
+| SEQ-03 | 12 V removal: rail order, reverse voltage on regulators, ADJ pins below ground | compact SPICE transient | simulation | P25 (severity C), P27 (severity B), P39 (severity B) | flagged |
+| SEQ-04 | Pins driven from another rail: PLL, ADC, PA, mixer, tune amplifier, op-amp | level difference over time | calculation | P24 (severity B), P29 (severity B), P32 (severity C), P37 (severity B), P38 (severity A), P40 (severity B), P41 (severity B), N5 (severity B) | flagged |
+| SEQ-05 | USB plugged in with 12 V off | back-power path | calculation | P28 (severity B) | flagged |
+| SEQ-06 | Short 12 V dip, and off-on into charged rails | compact SPICE transient | simulation | - | flagged |
+| SEQ-07 | Table of safe powered states, for `bringup` | from rows 1 to 6 | datasheet | - | done |
 
 ## spurs (brd-10)
 

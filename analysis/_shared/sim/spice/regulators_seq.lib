@@ -1,0 +1,114 @@
+* ============================================================================
+* Regulator and supervisor start-up, enable, UVLO, current-limit and discharge blocks for power-up and power-down transients (ngspice-44 syntax).
+* Location: analysis/_shared/sim/spice/regulators_seq.lib   Regime: large-signal behaviour over milliseconds, from zero volts (the start from zero is the phenomenon).
+* Consumed by: analysis/sequencing/ (sim/powerup.py, SEQ-01; sim/removal.py, SEQ-03; later sim/dip.cir).
+*
+* No vendor model is used. Every block is built from the datasheet's curves and timing; the numbers are not in this file: the deck builder passes them as PARAMS from
+* analysis/sequencing/parts_seq.py (each constant there names its sheet and PDF page), the hand-overs and the netlist. What each block stands for:
+*
+*   SEQ_SCHMITT in out gnd PARAMS: VR VF      comparator with hysteresis: out = 1 V once in > VR, back to 0 V when in < VF (a voltage-controlled switch; VR >= VF).
+*     Stands for the UVLO of the LMR51420 (ti-lmr51420-datasheet p5, 7.5: VIN UVLO rising 3.89 V typ, 4.5 V max; falling 3.35 V min, 3.58 V typ), the EN thresholds of the
+*     LD39200 (st-ld39200-datasheet p7: low 0.5 V max, high 1.2 V min) and the TPS7A4901 (ti-tps7a49-datasheet p6), and the sense and reset-delay comparators of the TPS3808.
+*
+*   RAMP_REF en ref gnd PARAMS: V T          reference that rises linearly from 0 to V in T when en = 1 V, and falls to 0 V within about 1 us when en = 0 (the soft-start
+*     counter is reset when the device is disabled). Stands for the LMR51420 internal soft start (p5 7.5 tSS 3.2 / 4.0 / 5.4 ms; p14 8.3.7: "slowly ramping up the internal
+*     reference voltage when the device is first enabled or powered up") and the TPS7A4901 NR/SS soft start (ti-tps7a49-datasheet p12, 8.3.2 Equation 1, tSS = 1.4 ms/nF x CNR/SS).
+*
+*   EXP_REF en ref gnd PARAMS: V TAU         reference that rises exponentially to V with time constant TAU when en = 1 V (RC), to 0 V when en = 0. Stands for the
+*     LD39200 and LP5907 internal start: the sheet's Figure 23 (st-ld39200-datasheet p13, no Cbyp) is first order with EN-to-90 % = 172 us, TAU = t90 / ln 10; the LP5907 turn-on
+*     (ti-lp5907-datasheet p6, 5.5 tON 80 us typ, 150 us max, to 95 % of VOUT) TAU = tON / ln 20.
+*
+*   BUCK_SEQ vin out fb gnd PARAMS: ...     synchronous buck, input UVLO, soft-start reference on the FB pin (the deck's own divider closes the loop), 98 % duty limit (p1), peak current limit when charging
+*     (ILIM) and the FPWM negative limit when discharging (ISINK), output as a controlled current source into the output node (the capacitance and the load are the deck's own parts).
+*     The input current is the output power over the input voltage and the efficiency ETA. No switching, no ripple (those are supply_noise's), and NO start-up overshoot
+*     mechanism: the sheet gives none (the model's start is monotonic by construction).
+*
+*   LDO_SEQ / LDO_SEQ_RAMP vin en out fb gnd PARAMS: ...   error amplifier holds `fb` at the reference; the pass element is a current source limited by ILIM (short-circuit, p7 Table 5
+*     ISC 3.5 A typ for the LD39200) and by the dropout resistance RDO (the pass element cannot pass more than (VIN - VOUT) / RDO: dropout and input below output). The feedback
+*     network (top and bottom resistor and the bypass capacitor across the top one) is NOT in the block: the deck puts the board's own R and C parts around the `fb` pin, so the slow
+*     start the bypass capacitor gives (time constant Rtop x Cbyp) comes from the circuit, not from a fitted curve. EN low: the pass element is off and a small current ISINK
+*     (st-ld39200-datasheet p9 6.5: "a few uA") discharges the output; the LP5907's 230 ohm automatic discharge (p5, 5.5 RAD) is a separate RDIS.
+*     LDO_SEQ_RAMP differs in the reference only (RAMP_REF in place of EXP_REF).
+*
+*   SUP_SEQ vdd sense rst gnd PARAMS: ...    TPS3808 supervisor: open-drain RESET (ROL to ground) released TD after SENSE rises through VREL = VIT x (1 + tolerance) x (1 + hysteresis);
+*     asserted when SENSE falls below VFALL = VIT x (1 +- tolerance) (ti-tps3808-datasheet p6 6.5 VIT, VHYS; p7 6.6 td with CT open: 12 / 20 / 28 ms); no pull-down below VPOR (0.8 V max,
+*     RESET undefined below it), no delay counting below VDD 1.7 V (the operating range).
+*
+*   REV_PATH a k gnd imon PARAMS: IS RS     a diode from `a` to `k` (silicon junction, N = 1) with series resistance RS; `imon` carries its current in amperes as a voltage. Stands for each path that a datasheet does not
+*     show and the removal deck must still bound (SEQ-03, every use is an ASSUMED path, flagged on its row): the body diode from OUT to IN of a pass device, or of the high-side switch through the inductor
+*     (a = OUT, k = IN), and the input clamp of an ADJ pin to ground (a = GND, k = ADJ). IS and RS are the deck's parameters (their range is stated there, as a forward drop at 10 mA); none is a sheet
+*     value. It is NOT used for the LD39200 outputs, whose sheet states that the reverse current is blocked (st-ld39200-datasheet p9, 6.5).
+*
+*   PG_SEQ out pg gnd PARAMS: VR VF ROL      open-drain power-good: low until out > VR (0.92 x VOUT rising), low again below VF (0.80 x VOUT falling), st-ld39200-datasheet p7 Table 5.
+* ============================================================================
+
+.subckt SEQ_SCHMITT in out gnd PARAMS: VR=1 VF=0.5
+.model SWH SW(Vt={(VR+VF)/2} Vh={max((VR-VF)/2,1m)} Ron=0.01 Roff=1e9)
+Vone one gnd 1
+S1 one out in gnd SWH
+Rp out gnd 1k
+.ends SEQ_SCHMITT
+
+.subckt RAMP_REF en ref gnd PARAMS: V=1 T=1m
+Cr ref gnd 1n
+Bq gnd ref I = 1n*( (v(en) > 0.5) ? min(V/T, 1e6*(V - v(ref))) : -1e6*v(ref) )
+.ends RAMP_REF
+
+.subckt EXP_REF en ref gnd PARAMS: V=1 TAU=1m
+Bs rfin gnd V = v(en)*V
+Rr rfin ref 1k
+Cr ref gnd {TAU/1k}
+.ends EXP_REF
+
+.subckt BUCK_SEQ vin out fb gnd PARAMS: VFB=0.6 UR=3.89 UF=3.58 TSS=4m ILIM=2.7 ISINK=1 DMAX=0.98 ETA=0.9 GM=1e4
+Xuv vin en gnd SEQ_SCHMITT PARAMS: VR={UR} VF={UF}
+Xrf en ref gnd RAMP_REF PARAMS: V={VFB} T={TSS}
+Bilr ilr gnd V = v(en)*max(-ISINK, min(ILIM, min(GM*(v(ref) - v(fb)), GM*(DMAX*v(vin) - v(out)))))
+Ril ilr il 1
+Cil il gnd 1u
+Bo gnd out I = v(il)
+Bin vin gnd I = max(v(il),0)*max(v(out),0)/(max(v(vin),0.5)*ETA)
+.ends BUCK_SEQ
+
+.subckt LDO_PASS vin enx ref out fb gnd PARAMS: ILIM=3.5 RDO=0.125 GM=1e4 ISINK=3u RDIS=1e9
+Bilr ilr gnd V = v(enx)*max(0, min(ILIM, min(GM*(v(ref) - v(fb)), max(0, v(vin) - v(out))/RDO)))
+Ril ilr il 1
+Cil il gnd 1u
+Bo gnd out I = v(il)
+Bin vin gnd I = v(il)
+Bsk out gnd I = (1 - v(enx))*(ISINK*tanh(max(v(out),0)/0.05) + max(v(out),0)/RDIS)
+.ends LDO_PASS
+
+.subckt LDO_SEQ vin en out fb gnd PARAMS: VREF=0.5 TAU=73u ENR=1.2 ENF=0.5 ILIM=3.5 RDO=0.125 GM=1e4 ISINK=3u RDIS=1e9
+Xen en enx gnd SEQ_SCHMITT PARAMS: VR={ENR} VF={ENF}
+Xrf enx ref gnd EXP_REF PARAMS: V={VREF} TAU={TAU}
+Xp vin enx ref out fb gnd LDO_PASS PARAMS: ILIM={ILIM} RDO={RDO} GM={GM} ISINK={ISINK} RDIS={RDIS}
+.ends LDO_SEQ
+
+.subckt LDO_SEQ_RAMP vin en out fb gnd PARAMS: VREF=1.185 TSS=14m ENR=2.1 ENF=0.4 ILIM=0.309 RDO=2 GM=1e4 ISINK=3u RDIS=1e9
+Xen en enx gnd SEQ_SCHMITT PARAMS: VR={ENR} VF={ENF}
+Xrf enx ref gnd RAMP_REF PARAMS: V={VREF} T={TSS}
+Xp vin enx ref out fb gnd LDO_PASS PARAMS: ILIM={ILIM} RDO={RDO} GM={GM} ISINK={ISINK} RDIS={RDIS}
+.ends LDO_SEQ_RAMP
+
+.subckt SUP_SEQ vdd sense rst gnd PARAMS: VREL=1 VFALL=0.9 TD=20m ROL=400 VPOR=0.8 VDDMIN=1.7
+Xs sense oks gnd SEQ_SCHMITT PARAMS: VR={VREL} VF={VFALL}
+Xp vdd okp gnd SEQ_SCHMITT PARAMS: VR={VDDMIN} VF={VPOR}
+Xa vdd act gnd SEQ_SCHMITT PARAMS: VR={VPOR+0.01} VF={VPOR}
+Cd cd gnd 1n
+Bcd gnd cd I = 1n*( (v(oks) > 0.5 && v(okp) > 0.5) ? min(1/TD, 1e6*(1.2 - v(cd))) : -1e6*v(cd) )
+Xr cd rel gnd SEQ_SCHMITT PARAMS: VR=1 VF=0.5
+Bpd rst gnd I = v(rst)/ROL*v(act)*(1 - v(rel))
+.ends SUP_SEQ
+
+.subckt PG_SEQ out pg gnd PARAMS: VR=1 VF=0.8 ROL=67
+Xg out good gnd SEQ_SCHMITT PARAMS: VR={VR} VF={VF}
+Bpd pg gnd I = v(pg)/ROL*(1 - v(good))
+.ends PG_SEQ
+
+.subckt REV_PATH a k gnd imon PARAMS: IS=5.7e-12 RS=0.3
+.model DREV D(IS={IS} N=1 RS={RS})
+Vsn a ad 0
+D1 ad k DREV
+Bm imon gnd V = i(Vsn)
+.ends REV_PATH

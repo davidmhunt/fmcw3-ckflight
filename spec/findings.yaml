@@ -69,22 +69,36 @@ findings:
   - id: P3
     board: 2-RX
     severity: B
-    what: The adjustable LD39200 regulators start in tens of milliseconds, not the 0.1 to 0.3 ms of the accepted power-up report
-    evidence: "ana-02 audit survey (2026-12-12; analysis/32_sequencing coverage row rail_1v8, sim/survey.json t7_1v8), the record, at the parts' rated temperature (the local typical board; R45 and R46 inside their rating): the 1V8 ramp, 1 % to 90 % of nominal as DS181 Table 7 reads it, is 11.3 (a bound) to 59.2 ms against the FPGA's 0.2 to 50 ms (a specification), 18 % over at the slow end; 43.2 ms typical and 57.3 ms worst at 0 to 70 C ambient; 60.8 ms only on the local-worst board, where the dividers sit above their 155 C rating (clamped), so that figure is not the headline. Read to 90 % of the rail's own final value the worst is 49.1 ms (10 % to 90 %). ana-02 step 7 confirms it; the ana-02 audit (2026-12-09) corrects its numbers. C96, C97, C99 (470 nF, OUT to ADJ) follow the datasheet's Figure 24 (40 ms per division), not Figure 23 (200 us) that rx1-05 fitted. The audit searches every sign combination of the divider, VADJ, IADJ and C97 (145 to 517 nF: tolerance, a bounded DC-bias loss for the 0402 part, which has no curve on file, and the local temperature): by hand the 1V8 rail of U23 reaches 90 % at 11.3 / 42.9 / 58.7 ms (fast / typical / slow, the rated-temperature board; 56.8 ms slow with the ambient only); the model reproduces the datasheet figure (90 % at 56.65 ms against 56.67 ms read from it). The first pass gave 35.0 to 52.0 ms and 4 % over. U22 and U24 reach 90 % in 2.3 to 27.7 ms (no limit applies to their rails). Options of step 5: C97 at 100 nF gives 2.4 to 13.0 ms (inside), simulated on powerup.py's corner set, whose dividers sit at the local-worst temperature (above their rating), so it bounds the rated-temperature board of the 59.2 ms above (by hand on that board C97 at 100 nF reaches 90 % in 2.4 to 12.5 ms; sim/options.json hand_by_case; 2026-12-13 audit A6: the two case sets are labelled); C96 and C99 at 100 nF change nothing for the FPGA, which only 1V8 feeds"
-    answered_by: "brd-03 (SEQ-01); earlier: ana-02 (start-up modelled with the bypass capacitors; step 5 options, step 7 ends it, the audit corrects the numbers); the user chooses at ana-09 (decision needed)"
-    options: "C97 to 100 nF (alone; C96 and C99 give no sequencing benefit); the noise corner of 1V8 moves from 6.8 Hz to 32 Hz, to be checked in the noise analysis; or accept 18 % over at the slow end. C97 does not move the final 1V8 value, so it does not change the U51 margin (P26)"
+    what: The adjustable LD39200 U23 makes 1V8 in 25 to 52 ms, 3.9 % over the FPGA's 50 ms maximum ramp time at the slowest corner (the 0.1 to 0.3 ms of the accepted power-up report does not apply to the adjustable regulators)
+    evidence: 'brd-03 step 2 (SEQ-01; models/powerup.py with analysis/_shared/sim/spice/regulators_seq.lib, rows seq01_ramp_max_1v8, seq01_ramp_min_1v8, seq01_tau_u23; twelve corners from all rails at 0 V, the start from zero being the phenomenon). The 1V8 ramp from 1 % to 90 % of its own final value (amd-ds181-artix7-datasheet p9 Table 7 reads GND to 90 % and gives no other start point): 46.7 ms typical, 51.9 ms at the slowest corner (12 V minimum, every start-up timing, UVLO, resistor, capacitor, load and supervisor value at its slow side) against 0.2 to 50 ms, so 1.94 ms (3.9 %) over; the fastest corner gives 25.0 ms. Read from 10 % to 90 % and scaled to 0 to 100 % the typical is 58.3 ms and the worst 64.9 ms, so the margin depends on the reading of the start point, which the sheet leaves open. Cause: C96, C97 and C99 (470 nF, OUT to ADJ) slow the adjustable LD39200s; the time constant of R45 with C97 is 23.5 ms typical and 26.1 ms on the slow side (row seq01_tau_u23); U22 (5V) and U24 (3V3A) reach 90 % in 18.7 and 18.9 ms typical (20.8 and 21.0 ms worst) and no limit applies to their rails. Model limits: the LD39200 has no ST model on file (P36), so the regulator is built from its datasheet curves (st-ld39200-datasheet p13 Figures 23 and 24, typical only, the 40 ms per division Figure 24 for the adjustable part), and the regulator and its spread are the model''s, not the sheet''s. Severity B: outside the datasheet''s ramp limit at the worst corner; the sheet states no failure for a slow ramp and no damage path is shown, which is the check against A.'
+    answered_by: brd-03 (SEQ-01); the user chooses the remedy (decision needed)
+    options: C97 to 100 nF (alone; C96 and C99 feed no FPGA rail), which moves the noise corner of 1V8 up, to be checked in the supply-noise analysis; or accept 3.9 % over at the slowest corner and measure the 1V8 ramp on the first board. The effect of a smaller C97 is not simulated in this domain (comparing changes is out of scope); C97 does not move the final 1V8 value, so it does not change the U51 margin (P26)
     status: confirmed
+    fails_at: worst_case
+    reversible_after_order: true
+    fix_cost: low
     decision:
-      question: Reduce C97 from 470 nF to 100 nF so 1V8 ramp stays inside the 50 ms Artix-7 Table 7 limit?
-      recommendation: 'Options: C97 to 100 nF (alone; C96 and C99 give no sequencing benefit), which moves the noise corner of 1V8 up, to be checked in the noise analysis; or accept the ramp over the limit at the slow end. Recommended: change C97 to 100 nF (brings 1V8 ramp to {data: analysis/32_sequencing/sim/facts.json#opt_c97_ramp_1v8_lo_ms.value:.1f}–{data: analysis/32_sequencing/sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms; check 1V8 noise corner shift in 35_supply_noise).'
+      question: Reduce C97 from 470 nF to 100 nF so the 1V8 ramp stays inside the 50 ms Artix-7 Table 7 limit, or accept the small excess at the slowest corner?
+      recommendation: Reduce C97 to 100 nF (C96 and C99 give no sequencing benefit) and check the 1V8 noise corner and the ramp after the change; or accept the ramp over the limit at the slowest corner with a bench scope on 1V8 at first power-up. The ramp limit is a datasheet requirement without a stated failure, so both are defensible.
       gate: before schematic change pass
     proposed_change:
       area: C97 (U23 1V8 bypass)
       change: Reduce C97 from 470 nF to 100 nF.
-      effect: 'Brings 1V8 ramp from {data: analysis/32_sequencing/sim/survey.json#rows.t7_1v8.worst:.1f} ms (Gap, the rated-temperature board) to {data: analysis/32_sequencing/sim/facts.json#opt_c97_ramp_1v8_lo_ms.value:.1f}–{data: analysis/32_sequencing/sim/facts.json#opt_c97_ramp_1v8_hi_ms.value:.1f} ms (inside 50 ms DS181 Table 7 limit; simulated with the dividers at the local-worst temperature, which bounds the rated board).'
+      effect: Shortens the R45 C97 time constant of the 1V8 start-up; the new ramp is to be simulated after the change (not done in brd-03).
       cost: Drop-in 0402 BOM change; zero layout impact.
       owner: User / Schematic
       gate: Before schematic pass
+    sources:
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_ramp_max_1v8
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_tau_u23
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 9
+    - datasheet: st-ld39200-datasheet
+      page: 13
+    - netlist: C97
+    - netlist: U23
   - id: P4
     board: 2-RX
     severity: A
@@ -366,82 +380,175 @@ findings:
       see: P4
   - id: P23
     board: 2-RX
-    severity: C
-    what: The fixed LD39200 U25 makes 3V3D in 0.14 to 0.15 ms, under the FPGA's 0.2 ms minimum ramp time at every corner
-    evidence: "ana-02 step 7; the ana-02 audit (2026-12-09) corrects the numbers. U25 has no ADJ pin, so no bypass capacitor slows its start: its own start-up (the datasheet's Figure 23, 0.18 ms to 90 %, typical only, no spread published) sets the ramp. The current limit binds only briefly at the start: the curve is steepest there and asks 3.7 A of the 69.5 uF rail against 3.4 A available (ISC 3.5 A typical less the load), so the output lags the curve for 0.004 ms (0.03 ms at the largest capacitance) and the 1 % to 90 % time is unchanged (0.141 ms by hand with or without the limit); the 0.012 to 0.074 ms of ISC alone is only an average-current floor. ISC and Figure 23 are typical only: a lower real ISC lengthens the ramp. Ramp, 1 % to 90 %, over the 48 cases 0.143 to 0.149 ms (by hand 0.141 ms) against 0.2 to 50 ms (DS181 Table 7, p.9, a specification); the first pass gave 0.08 to 0.25 ms. 1V0 (2.9 to 4.8 ms) is inside. The sheet states no failure for a fast ramp. A bench scope on 3V3D at first power-up shows the real ramp"
-    answered_by: "brd-03 (SEQ-01); earlier: ana-02 (step 7, audit); lay-03 (a scope capture at bring-up); the user decides at ana-09 (decision needed)"
-    options: "Accept and record it; or an adjustable LD39200 with a bypass capacitor as on U23 (a part change, the user's decision)"
+    severity: B
+    what: The fixed LD39200 U25 makes 3V3D in 0.17 to 0.18 ms, under the FPGA's 0.2 ms minimum ramp time at every corner
+    evidence: 'brd-03 step 2 (SEQ-01; models/powerup.py, rows seq01_ramp_min_3v3d, seq01_ramp_max_3v3d, seq06_ramp_3v3d). U25 has no ADJ pin, so no bypass capacitor slows its start: the regulator''s own start-up sets the ramp (st-ld39200-datasheet p13 Figure 23, 0.18 ms to 90 %, typical only, no spread published; built into the model from the digitised oscillogram, there is no ST model on file, P36). Ramp, 1 % to 90 % of the final value, over the twelve corners 0.170 to 0.175 ms (typical 0.172 ms; slowest at 12 V minimum, 0.175 ms; fastest in the 100 ms plug-in corner, 0.170 ms) against 0.2 to 50 ms (amd-ds181-artix7-datasheet p9 Table 7): 15 % under the minimum; the restart after a 12 V dip is the same (0.172 ms, row seq06_ramp_3v3d, read against the datasheet minimum as a reference for a restart from a nonzero rail). The charging current is about 0.5 A hand estimate (26.7 uF typical output capacitance, power.yaml, times 3.3 V over 0.172 ms), inside the 3.5 A typical short-circuit current (st-ld39200-datasheet p7 Table 5). The ISC and Figure 23 are typical only: a lower real ISC lengthens the ramp. The sheet states no failure for a fast ramp. Severity B: outside a datasheet limit at every corner; no damage path is shown (the current is a seventh of the current limit), which is the check against A.'
+    answered_by: 'brd-03 (SEQ-01); brd-12 (bring-up list: a scope on 3V3D at the first power-up shows the real ramp); the user decides (decision needed)'
+    options: Accept and record it; or an adjustable LD39200 with a bypass capacitor as on U23 (a part change, the user's decision)
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_ramp_min_3v3d
+    - model: analysis/sequencing/models/dip.py
+      row: seq06_ramp_3v3d
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 9
+    - datasheet: st-ld39200-datasheet
+      page: 13
+    - netlist: U25
   - id: P24
     board: 2-RX
-    severity: C
-    what: No LTC2292 pin has a continuous clamp-current rating on file, so no pass limit is set for the clamp current of any pin (analog, CLK, MUX, OE, SHDN)
-    evidence: "ana-02 step 3 and step 7; restated by the ana-02 audit (2026-12-09, item A8), checked against the sheet's text. Note 3 (adi-ltc2293-2292-2291-datasheet p.5): 'When these pin voltages are taken below GND or above VDD, they will be clamped by internal diodes. This product can handle input currents of greater than 100mA below GND or above VDD without latchup.' It is attached to the analog input row of the absolute maximum table (p.2) only, and it is a latch-up test figure: it says the part does not latch up at 100 mA, not that it may carry it; the first pass judged the analog current 'inside' it, which is withdrawn. The sheet gives the diodes no current against voltage, so the runs bracket them with assumed weak, typical and strong diodes, and the size of every over-voltage and clamp current rests on that assumption. As built the analog inputs carry up to 16 mA at power-up and 13.7 mA at 12 V removal, CLK 13 mA and OE and SHDN 0.17 mA at removal; with the BAT54C (N5) the analog current falls under 0.001 mA. The voltage limit (-0.3 V to VDD + 0.3 V, p.2, an absolute maximum) is judged and decides the pin verdict. No source for 10 mA on the LTC2292 was found"
-    answered_by: "brd-03 (SEQ-04); earlier: the user sets the criterion (decision needed; a requirement for limits.yaml); ana-02 reports the current without it, ana-09 takes it"
-    options: "Judge every pin against 10 mA (proposed: the recommended-operating IIN of DS181 Table 2 that the FPGA side of the same signals carries, no LTC2292 source); ask ADI for a continuous clamp rating; or judge the voltage only (as now)"
+    severity: B
+    what: LTC2292 pins driven from 3V3A and 3V3D sit up to 0.70 V (analog) and 1.65 V (CLK) above VDD, past the -0.3 V to VDD + 0.3 V limit, at power-up and at 12 V removal, and no continuous clamp-current rating is on file for any pin
+    evidence: 'brd-03 step 5 (SEQ-04; models/cross_rail.py, rows seq04_adc_analog_up, seq04_adc_analog_down, seq04_adc_dig_up, seq04_adc_dig_down; the level difference of the driver''s rail over ADC_3V0, each driven pin held at its driver''s rail, A-HIGH, from the twelve power-up and 18 removal runs of SEQ-01 and SEQ-03). Limit: adi-ltc2293-2292-2291-datasheet p2, analog input and digital input voltage -0.3 V to VDD + 0.3 V (absolute maximum). Analog inputs (U45 on 3V3A through R100 49.9 ohm): 0.33 V above VDD in the running state of the model (3.33 V on 3.0 V; the real pin sits at the amplifier output near the converter''s common mode, so this is the pessimistic reading), 0.70 V at power-up in the ld_early corner (3V3A leads ADC_3V0, N6) and 0.52 V typical and 1.19 V worst at removal (corner un_typ_ha, the analog rails'' loads stop below their lockout); the credible clamp current is (difference - 0.3 V) / 49.9 ohm = 8.1 mA at power-up and 17.9 mA at removal. Digital inputs and CLK (U30 outputs and U6 CLK2 on 3V3D, no series resistor in the netlist): 0.300 V typical and 0.306 V at the tolerance corner in the running state (at the limit), 0.45 V typical and 1.65 V worst at removal (corner un_typ_hd, the FPGA rails'' loads stop below their lockout and hold their charge); as built the OE and SHDN pins are driven low (enabled) while the radar runs (control.vhd s_adc_oe and s_adc_shdn ''00''), so the pin that toggles at removal is U6''s ADC clock, whose output impedance and drive are not on file. Rating on file: Note 3 (p5), ''input currents of greater than 100 mA below GND or above VDD without latchup'', attached to the analog input row only and a latch-up test figure, not a continuous clamp rating; no rating for the digital pins and none for the current. Severity B: outside an absolute maximum at power-up and removal with no clamp-current rating for the digital pins; the check against A is the credible current: 8 to 18 mA on the analog inputs, an order of magnitude under the 100 mA latch-up figure, and one logic output pad (U6 CLK2) for the clock, whose current is bounded by the pad, not by a supply, and by the charge of the 3V0 rail it flows into (ADC_3V0 output capacitance 2.1 uF typical, 1.65 V gives 3.4 uC); the typical removal exceeds the limit by 0.15 V on the clock (below a diode drop).'
+    answered_by: brd-03 (SEQ-04); a question to ADI for a continuous clamp-current rating; the user decides (decision needed)
+    options: 'Judge every pin against 10 mA (proposed: the recommended-operating IIN of DS181 Table 2 that the FPGA side of the same signals carries, no LTC2292 source); ask ADI for a continuous clamp rating; series resistance on the clock and the converter''s digital inputs (parts, the user''s decision); or judge the voltage only (as here)'
     status: open
+    fails_at: worst_case
+    reversible_after_order: true
+    fix_cost: low
     decision:
-      question: Port the three 1-RX sequencing fixes (F3a CLK divider, F4e BAT54C clamps, 3V0 enable order) to 2-RX?
-      recommendation: 'Port all three fixes; removes steady-state clock over-voltage and brings removal pin overshoot to {expr: -min(data(analysis/32_sequencing/sim/facts.json#port_all_analog_down_margin_v.value), data(analysis/32_sequencing/sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V.'
+      question: Accept the LTC2292 pin excursions at power-up and removal as built, or limit the current with series resistance on the clock and analog paths?
+      recommendation: Ask ADI for a continuous clamp-current rating; if none, a series resistor on the clock line (the one digital pin that toggles) is the single circuit change that bounds the current. The choice is the user's.
       gate: before schematic change pass
-    proposed_change:
-      area: U8 (LTC2292 ADC pins)
-      change: Port 1-RX fixes F3a (CLK divider), F4e (BAT54C clamps to 3V0), and 3V0 enable order.
-      effect: 'Eliminates steady-state clock over-voltage; cuts removal overshoot from {expr: -min(data(analysis/32_sequencing/sim/facts.json#port_none_analog_down_margin_v.value), data(analysis/32_sequencing/sim/facts.json#port_none_clock_down_margin_v.value)):.2f} V to {expr: -min(data(analysis/32_sequencing/sim/facts.json#port_all_analog_down_margin_v.value), data(analysis/32_sequencing/sim/facts.json#port_all_clock_down_margin_v.value)):.2f} V.'
-      cost: +2 BAT54C, +2 resistors, enable re-route.
-      owner: User / Schematic
-      gate: Before schematic pass
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adc_analog_up
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adc_analog_down
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adc_dig_down
+    - datasheet: adi-ltc2293-2292-2291-datasheet
+      page: 2
+    - datasheet: adi-ltc2293-2292-2291-datasheet
+      page: 5
+    - netlist: U8
+    - netlist: R100
+    as_built:
+      state: control.vhd drives adc_oe and adc_shdn from signals initialised to "00" (enabled, low) and top_module.vhd leaves the static assignment commented out, so after configuration only U6's ADC clock is a toggling output into the converter; before configuration the FPGA pins sit at their pull-ups.
+      firmware: digital_io/control.vhd
+      line: 121-122
   - id: P25
     board: 2-RX
     severity: C
-    what: At a sudden loss of 12 V the FPGA rails fall in the wrong order in every case, and no circuit forces the recommended order
-    evidence: "ana-02 step 7; the ana-02 audit (2026-12-09) corrects the numbers. Power-up order 1V0, 1V8, 3V3D holds in 44 of the 44 cases where every rail came up (gaps of at least 23.0 and 12.8 ms; the supervisors U50 and U51 release 12 to 28 ms after the threshold); in the other 4 of the 48 cases 3V3D never comes up, because U51 does not release at the lowest final 1V8 (P26). At removal 1V0 falls first: 1V8 follows it in 48 of 48 cases, by up to 4.2 ms, and 3V3D in 20 of the 44 cases where 3V3D came up, by up to 3.0 ms (a rail that never came up has no fall and is not counted); with the fixes 48 of 48 (4.1 ms) and 20 of 44 (3.0 ms), and 3V3D also falls after 1V8 in 10 of 44; with an adapter's bulk capacitance on 12 V (1000 uF, assumed) the fall is slower and the order is still wrong. DS181 p.8 recommends the reverse order; it is a recommendation to hold the I/Os 3-stated, not an absolute rating. VCCO minus VCCAUX peaks at 1.61 V against 2.625 V (a lifetime requirement of p.8), so the time limit is never reached (the first pass gave 40 cases, 4.9 / 3.6 ms and 1.56 V)"
-    answered_by: "brd-03 (SEQ-03); earlier: ana-02 (step 7, audit); the user decides at ana-09 (decision needed)"
-    options: "Accept: no circuit can hold the order at a sudden 12 V loss; or a hold-up capacitor on 3V3D (a layout and design change, the user's decision)"
+    what: At a sudden loss of 12 V the FPGA rails fall in the wrong order (VCCINT before VCCAUX in 20 of 20 corners, VCCAUX before VCCO in 16 of 20) by 0.25 to 0.45 ms, and no circuit forces the order
+    evidence: 'brd-03 step 4 (SEQ-03; models/removal.py, sim/removal/, rows seq03_order_int, seq03_order_aux, seq03_vcco_aux; 20 corners from the running state: adapter unplugged, adapter switched off at the wall with 100 to 2200 uF (A-ADAPTER, a stated range), resistive, constant-current and lockout-held loads, assumed OUT-to-IN paths). Power-up order 1V0, 1V8, 3V3D holds in every corner (ratio of the 90 % times 17.9 typical, 2.8 at the least, 1.25 for 3V3D after 1V8: SEQ-01 rows seq01_order_aux and seq01_order_vcco; the supervisors release 12 to 28 ms after the threshold). At removal 1V0 falls first: VCCINT falls 0.40 ms before VCCAUX typically (0.25 to 0.45 ms over the 20 corners, wrong in 20 of 20), and VCCAUX falls 0.29 ms before VCCO typically (wrong in 16 of 20; right by 0.36 ms in the fast unplugged corner). DS181 p8 recommends the reverse of the power-on order; it is a recommendation (hold the I/Os 3-stated, keep the current low), not an absolute rating (limit role reference). The lifetime requirement of p8, VCCO minus VCCAUX at most 2.625 V, holds with 1.47 V typical and 1.49 V worst (row seq03_vcco_aux, the largest over the corners). Severity C: a recommendation only, the gaps are under half a millisecond and the 2.625 V requirement is met; no damage path.'
+    answered_by: brd-03 (SEQ-03); the user decides (decision needed)
+    options: 'Accept: no circuit can hold the order at a sudden 12 V loss; or a hold-up capacitor on 3V3D (a layout and design change, the user''s decision)'
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_order_int
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_order_aux
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_vcco_aux
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 8
+    - netlist: U51
   - id: P26
     board: 2-RX
     severity: B
-    what: "U51's highest release level sits only 5.8 mV under the lowest final 1V8 at the local typical temperature (Marginal; IADJ has no published maximum); it passes it, so that 3V3D (VCCO) never comes up, only with the dividers above their rated temperature"
-    evidence: "ana-02 audit survey (2026-12-12; analysis/32_sequencing coverage row u51_release, sim/facts.json u51_margin_*), the headline: the lowest final 1V8 less U51's highest release level (1.737 V) is +17.8 mV at 0 to 70 C ambient, +5.8 mV at the local typical temperature (1.743 V; the rated range of R45 and R46 holds) and -3.5 mV only on the local-worst board, where the dividers' raw local temperature (about 161 C) is above their 155 C rating and is clamped: that case is reported, not the headline. The uncertainty is the IADJ term, 4.9 mV at its typical 100 nA (already taken in the headline, in the direction that lowers 1V8), with no maximum on the sheet, so the margin is not bounded. The tree model's 1V8 at the removal (150 ms) is lower, 1.732 V, because it is still rising there (0.38 mV/ms; tau R45 C97 is 25 ms): a truncated transient, not a steady state; its extrapolated asymptote, 1.741 V, is the hand value less the model's reference scale and loop error (2.1 mV), so the hand value is the number of record (sim/survey.json rows.u51_release.tree; 2026-12-13 audit A2). ana-02 audit (2026-12-09). U51 (TPS3808G18) releases U25 at up to 1.67 V x 1.015 x 1.025 = 1.737 V (ti-tps3808-datasheet p.3, p.6: VIT +-1.5 %, VHYS 2.5 % maximum). The lowest final 1V8 is taken over every sign combination of R45, R46, VADJ and IADJ (100 nA taken; the sheet gives no maximum); with IADJ at 0 the margins are +10.7 mV at the rated temperature, +22.7 mV at 0 to 70 C ambient and +1.3 mV on the local-worst board. On the typical board (every part at its nominal value, 25 C, IADJ 0) the final 1V8 is 1.834 V and the margin +96.8 mV. In the tree model 3V3D never comes up in 4 of the 48 cases, all of them on the local-worst board (as built and with the fixes), so none is a headline. Re-centring 1V8 lower (an option of P16) shrinks this margin further. ana-05 audit (2026-12-13; analysis/35_supply_noise row sup_u51): in operation the lowest 1V8 at U51's sense, less 25 uV of ripple and an 8.6 mV load-step bound, stays 30 mV above the highest falling threshold (1.695 V; 39 mV from DC alone): the noise does not move this release margin"
-    answered_by: "brd-03 (SEQ-02); earlier: ana-02 (audit: timing.u51_margin, sim/facts.json); the user decides at ana-09 (decision needed), together with P16"
-    options: "Raise the 1V8 set point a little (it then presses P16's 1.89 V maximum: the two need one choice of divider and tolerance, for example 0.1 % resistors); a supervisor with a lower threshold for U51 (another TPS3808 voltage option or the adjustable version with a divider, a part change); or accept with a bench check of the release on the first boards"
+    what: U51's highest release level sits 3.6 mV above the lowest 1V8 at the parts' rated bound (a unit at that corner never releases U25, so 3V3D never comes up); it passes with 17.8 mV at the ambient minimum
+    evidence: 'brd-03 step 3 (SEQ-02; models/supervisors.py, rows seq02_u51_release, seq02_u51_release_ambient). U51 (TPS3808G18) releases RESET and so enables U25 when 1V8 passes its threshold plus hysteresis: 1.67 V x 1.015 x 1.025 = 1.7374 V at the highest (ti-tps3808-datasheet p6 6.5: VIT +-1.5 %, VHYS 2.5 % maximum; 1.687 V typical). The lowest final 1V8 of U23 (R45, R46, VADJ and IADJ over their tolerance, power.yaml rail minimum) less the ripple bound at U51''s sense pin (24.9 uV, the u1_vp entry of supply_noise, a stated bound because supply_noise publishes none for U51, flagged) is 1.7339 V at the rated-bound corner and 1.7552 V at the ambient minimum: margin -3.6 mV (Gap) and +17.8 mV (Marginal); the typical 1V8 is 1.834 V, +147 mV over the typical release level. IADJ has no published maximum on the LD39200 sheet, so the lowest 1V8 is not bounded. In operation the falling threshold (highest 1.695 V) is 39 to 60 mV under the lowest rail (hold margin), so the supervisor does not drop out. U50 (1V0) has +97 mV (row seq02_u50_release). Rows seq06_release_u51 (14.6 to 52.7 ms after a dip) show the release delay is the sheet''s 12 to 28 ms. Severity B: marginal at the worst-stack corner and outside the sheet''s threshold band there; the consequence at that corner is a unit that stays in reset with 3V3D off, visible at the first power-up; every tolerance, IADJ and the rated-bound temperature have to stack at once, and the typical and the ambient case pass, which is the check against A (a stuck unit would need a divider change, so the user reviews this rating).'
+    answered_by: brd-03 (SEQ-02); the user decides (decision needed), together with P16
+    options: 'Raise the 1V8 set point a little (it then presses P16''s 1.89 V maximum: the two need one choice of divider and tolerance, for example 0.1 % resistors); a supervisor with a lower threshold for U51 (another TPS3808 voltage option or the adjustable version with a divider, a part change); or accept with a bench check of the release on the first boards'
     status: open
+    fails_at: worst_case
+    reversible_after_order: true
+    fix_cost: low
     decision:
-      question: 'Accept U51 release margin ({data: analysis/32_sequencing/sim/facts.json#u51_margin_local_typ_mv.value:+.1f} mV at rated temp, {data: analysis/32_sequencing/sim/facts.json#u51_margin_local_worst_mv.value:+.1f} mV above divider rating) or adjust U23 divider?'
-      recommendation: 'Options (the finding''s own): raise the 1V8 set point a little (it then presses P16''s maximum, so the two need one choice of divider and tolerance, for example tighter-tolerance resistors); use a supervisor with a lower threshold for U51 (another TPS3808 voltage option, or the adjustable version with a divider: a part change); or accept it with a bench check of the release on the first boards. Raising 1V8 slightly or widening the U51 margin removes the risk of a stuck reset; C97 does not change this margin.'
+      question: 'Accept the U51 release margin ({expr: row(seq02_u51_release.margin) * 1000:.1f} mV at the rated-bound corner, {expr: row(seq02_u51_release_ambient.margin) * 1000:.1f} mV at ambient) or adjust the U23 divider?'
+      recommendation: 'Options (the finding''s own): raise the 1V8 set point a little (it then presses P16''s maximum, so the two need one choice of divider and tolerance, for example tighter-tolerance resistors); use a supervisor with a lower threshold for U51; or accept it with a bench check of the release on the first boards. C97 does not change this margin.'
       gate: before schematic change pass
+    sources:
+    - model: analysis/sequencing/models/supervisors.py
+      row: seq02_u51_release
+    - model: analysis/sequencing/models/supervisors.py
+      row: seq02_u51_release_ambient
+    - datasheet: ti-tps3808-datasheet
+      page: 6
+    - netlist: U51
+    - netlist: R45
+    - netlist: R46
   - id: P27
     board: 2-RX
-    severity: C
-    what: "The ADJ pins of U22, U23 and U24 go below their -0.3 V absolute minimum at 12 V removal"
-    evidence: "ana-02 audit (2026-12-09). When the output falls, the bypass capacitor (OUT to ADJ) pulls ADJ below ground: in the model to -0.64 V (U22), -0.57 V (U23, -0.59 V with the power-on currents) and -0.65 V (U24), below -0.3 V for up to 3.8, 10.4 and 4.0 ms, through an assumed protection diode carrying up to 0.55, 0.04 and 0.73 mA (sim/facts.json). The limit is st-ld39200-datasheet p.5 (Table 3, absolute maximum VADJ -0.3 to 2 V); the sheet shows no diode on ADJ, so without one the bound is -(VOUT - 0.5 V): -4.5, -1.3 and -2.8 V"
-    answered_by: "brd-03 (SEQ-03); earlier: ana-02 (audit); a question to ST on the ADJ input; the user decides at ana-09 (decision needed)"
-    options: "Ask ST whether ADJ has a clamp and what current it takes; a small Schottky from GND to each ADJ (a circuit change); or accept as an abs-max excursion at power-off only"
+    severity: B
+    what: At every 12 V removal the ADJ pins of U22, U23 and U24 go below their -0.3 V absolute minimum, to -3.4 V (U22), -1.0 V (U23) and -1.2 V (U24) typically
+    evidence: 'brd-03 step 4 (SEQ-03; models/removal.py, rows seq03_adj_u22, seq03_adj_u23, seq03_adj_u24, seq03_adjclamp_u22 to seq03_adjclamp_u24). When the output falls, the bypass capacitor (470 nF, OUT to ADJ: C96, C97, C99) pulls ADJ below ground. In the sheets-only model (no clamp on ADJ: the sheet shows none) the pin reaches -3.40 V (U22), -1.04 V (U23) and -1.24 V (U24) typically and -3.84, -1.20 and -1.63 V at the worst corners, against -0.3 V (st-ld39200-datasheet p5 Table 3, VADJ -0.3 to 2 V): 3.1, 0.7 and 0.9 V past it, in every removal (the typical corner is the unplugged board with resistive loads). With an assumed clamp (a diode to ground, A-CLAMP, flagged: the sheet gives no clamp and no current rating for ADJ) the pin stops near -0.6 V and the clamp carries 23.6 mA (U22, 24.2 mA worst), 0.7 mA (U23, 3.1 mA worst) and 1.2 mA (U24, 1.9 mA worst). The current is the displacement current of the bypass capacitor (C dV/dt of the falling output, 0.47 uF), not a source of its own: at most the charge 0.47 uF x 3.4 V = 1.6 uC. Severity B: outside an absolute maximum on every removal, with no rating for the clamp current; the check against A is the credible current, bounded by the capacitor''s charge (1.6 uC, about 1 uJ) and the dV/dt of the output, with no supply behind it; no damage path is shown, and the user reviews the rating.'
+    answered_by: brd-03 (SEQ-03); a question to ST on the ADJ input; the user decides (decision needed)
+    options: Ask ST whether ADJ has a clamp and what current it takes; a small Schottky from GND to each ADJ (a circuit change); a smaller bypass capacitor; or accept as an abs-max excursion at power-off only
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
     proposed_change:
-      area: U22–U24 ADJ pins
-      change: Evaluate smaller bypass cap or Schottky clamp from GND to ADJ.
-      effect: 'Prevents ADJ from pulling down to {expr: min(row(u22_adj.worst), row(u23_adj.worst), row(u24_adj.worst)):.2f} V (past -0.3 V abs max) on 12 V removal.'
-      cost: Small BOM/pad addition near U22–U24.
+      area: U22, U23, U24 ADJ pins
+      change: Evaluate a smaller bypass capacitor or a Schottky clamp from GND to each ADJ pin.
+      effect: 'Keeps ADJ from going below -0.3 V ({row: seq03_adj_u22.typ:.1f} V typical on U22) on 12 V removal.'
+      cost: Small BOM/pad addition near U22 to U24.
       owner: User
       gate: Before schematic pass
+    sources:
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_adj_u22
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_adj_u23
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_adj_u24
+    - datasheet: st-ld39200-datasheet
+      page: 5
+    - netlist: U22
+    - netlist: C97
   - id: P28
     board: 2-RX
-    severity: C
-    what: "With USB plugged and 12 V absent, VBUS reaches the FT2232H (U33) through R82, and a back-power path into 3V3D is not excluded by its sheet"
-    evidence: "ana-02 audit (2026-12-09, uncovered.py). R82 4.7k runs from J1 VBUS (/fpga/usb/USB_5V, its only other load) to U33 BCBUS7 with R83 10k to GND: 3.23 to 3.57 V behind 3.20 kohm for VBUS 4.75 to 5.25 V (assumed: the USB specification is not on file). U33 is powered from 3V3D only (VCCIO, VREGIN). Its CBUS pins are 5 V tolerant (ftdi-ft2232h p.47-48, -0.3 to 5.8 V) and the sheet states no clamp to VCCIO, so the path is not shown; if one exists at most 1.1 mA reaches 3V3D, and 3V3D (VCCO, with VCCAUX at 0 V) passes 2.625 V only if all of 3V3D draws under 0.19 to 0.30 mA"
-    answered_by: "brd-03 (SEQ-05); earlier: lay-03 (bring-up: a meter on 3V3D with USB plugged and 12 V off settles it); ana-02 (audit)"
-    options: "Measure at bring-up; if 3V3D rises, take R82 to a point switched by 3V3D or add a series diode (a circuit change, decision needed); or accept"
+    severity: B
+    what: With USB plugged and 12 V absent, VBUS reaches the FT2232H (U33) through R82 and, if the pin has a clamp to VCCIO that the sheet does not show, can lift 3V3D to 3.05 V (3.34 V no-load worst), over the FPGA's 2.625 V VCCO-over-VCCAUX limit for as long as USB stays plugged
+    evidence: 'brd-03 step 6 (SEQ-05; models/usb_backpower.py, rows seq05_vbus_paths, seq05_pin_voc, seq05_inject, seq05_3v3d_level, seq05_dm_dp). The netlist gives one path: J1 VBUS (/fpga/usb/USB_5V, no regulator, no ESD part, no second chip) through R82 4.7k to U33 BCBUS7 with R83 10k to GND. USB 2.0 VBUS 4.75 to 5.25 V (USB 2.0 specification section 7.2.1, a named standard value, not a board measurement): the pin sits at 3.40 V typical and 3.59 V at the corner (VBUS 5.25 V, R82 -1 %, R83 +1 %), under the sheet''s 5.8 V (ftdi-ft2232h-datasheet p47 Table 5.1), but the 5.8 V is stated for pins powered from VCCIO and VCCIO is 0 V here, where the sheet gives no rating (flagged); the divider draws 0.36 mA at most. If the pin has a clamp to VCCIO (the sheet shows none and calls the pin 5 V tolerant, p48, which argues against one; assumed A-CLAMP, 0.45 V at 10 mA, 1 ohm) it injects 0.91 mA typical, 1.0 mA worst into 3V3D, which then sits at 3.05 V typical and 3.34 V worst with no other load (A-SINK, the FT2232H''s own draw would lower it), against 2.625 V (amd-ds181-artix7-datasheet p8: VCCO minus VCCAUX at most 2.625 V for 800 ms at 85 C per power cycle, p9 Table 7); USB can stay plugged indefinitely. Severity B: outside a datasheet limit if the clamp exists, which the sheet argues against; the check against A is that the path rests on an assumed clamp, the current is 1 mA, and any 3V3D load above about 0.2 to 0.3 mA (the FPGA''s and the clock''s leakage) holds the rail under the limit; no damage path is shown, which a meter on 3V3D settles.'
+    answered_by: 'brd-03 (SEQ-05); brd-12 (bring-up list: a meter on 3V3D with USB plugged and 12 V off settles it)'
+    options: Measure at bring-up; if 3V3D rises, take R82 to a point switched by 3V3D or add a series diode (a circuit change, decision needed); or accept
     status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/usb_backpower.py
+      row: seq05_3v3d_level
+    - model: analysis/sequencing/models/usb_backpower.py
+      row: seq05_pin_voc
+    - datasheet: ftdi-ft2232h-datasheet
+      page: 47
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 8
+    - netlist: R82
+    - netlist: R83
   - id: P29
     board: 2-RX
-    severity: C
-    what: "The LTC2292's OVDD (3V3D) stays up while VDD (3V0) falls at 12 V removal, and its sheet gives no rating for OVDD above VDD"
-    evidence: "ana-02 audit (2026-12-09, uncovered.py --runs, 96 cases). OVDD (U8 pins 32, 49 on 3V3D) exceeds VDD (pins 7, 10, 18, 63 on 3V0) at removal by up to 2.33 V, above 0.5 V for up to 4.7 ms, with or without the fixes (worst with U39 able to sink); at power-up VDD leads OVDD by up to 3.0 V until 3V3D comes up; running, OVDD - VDD = 0.29 V, which the recommended range allows (OVDD 0.5 to 3.6 V, p.5, p.22). The absolute maximum table (p.2) is headed 'OVDD = VDD (Notes 1, 2)', so neither direction can be judged against the sheet"
-    answered_by: "brd-03 (SEQ-04); earlier: ana-02 (audit); a question to ADI; the user decides at ana-09 (decision needed)"
-    options: "Ask ADI whether OVDD may exceed VDD while VDD is down; feed OVDD from 3V0 (its outputs then swing 3.0 V, inside the FPGA's LVCMOS33 input levels; a circuit change); or accept"
+    severity: B
+    what: 'The LTC2292''s OVDD (3V3D) stays up while VDD (ADC_3V0) is lower: 0.30 V above it running, 0.45 V typical and 1.65 V worst at 12 V removal, and the sheet gives no rating for OVDD above VDD'
+    evidence: 'brd-03 step 5 (SEQ-04; models/cross_rail.py, rows seq04_adc_ovdd_up, seq04_adc_ovdd_down). OVDD (U8 pins 32, 49 on 3V3D) minus VDD (pins 7, 10, 18, 63 on ADC_3V0): 0.300 V typical and 0.306 V at the tolerance corner in the running state, 0.448 V typical (adapter unplugged, resistive loads) and 1.650 V worst at removal (corner un_typ_hd: the FPGA rails'' loads stop below their lockout and hold 3V3D) with VDD falling through U39. The sheet''s recommended operating range is OVDD 0.5 to 3.6 V (3 V typical), independent of VDD (adi-ltc2293-2292-2291-datasheet p5), so the running 0.30 V is inside it; the absolute maximum table (p2) is headed OVDD = VDD (Notes 1, 2), so the excursion at removal can be judged against neither the table nor a clamp rating: row limit open. The current would flow from the 3V3D rail (U25, 26.7 uF typical) through the converter''s internal OVDD-to-VDD structure, which the sheet does not show; no series resistor in the netlist. Severity B: no rating exists for the state; the check against A is that the typical removal (0.45 V) is below a diode drop (the structure is not forward biased) and the worst corner needs held FPGA loads, with the current limited by the charge of 3V3D (26.7 uF x 1.65 V = 44 uC) and the converter''s own VDD load, for a few milliseconds; the state is not on every power cycle as built (typical stays under 0.6 V).'
+    answered_by: brd-03 (SEQ-04); a question to ADI; the user decides (decision needed)
+    options: Ask ADI whether OVDD may exceed VDD while VDD is down; feed OVDD from 3V0 (its outputs then swing 3.0 V, inside the FPGA's LVCMOS33 input levels; a circuit change); or accept
     status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adc_ovdd_up
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adc_ovdd_down
+    - datasheet: adi-ltc2293-2292-2291-datasheet
+      page: 2
+    - datasheet: adi-ltc2293-2292-2291-datasheet
+      page: 5
+    - netlist: U39
   - id: P30
     board: 2-RX
     severity: C
@@ -489,15 +596,23 @@ findings:
   - id: P32
     board: 2-RX
     severity: C
-    what: "What the ported fixes (N4 to N6) add: diode capacitance and hot leakage on the IF inputs, a softer clock edge, and FPGA rails that now depend on U39"
-    evidence: "ana-02 audit (2026-12-09, uncovered.py). The BAT54C (nexperia-bat54-datasheet p.3: Cd 10 pF at 1 V) moves the differential input pole from 10.49 to 10.16 MHz (49.9 ohm, 100 pF, 4 pF) and its capacitance varies with the signal; its leakage (Fig. 2, typical) through the 49.9 ohm resistors gives about 1 mV at 85 C (2 LSB) and 10 mV at 125 C. It never back-powers U39: 3V0 stays at least 0.3 V inside 3V8 + 0.3 V (LP5907 absolute maximum, 96 cases). The 68 / 680 ohm divider with the diode gives an edge time constant of 0.80 ns against the 5 ns high time. With N6, a fault that pulls 3V0 down turns off 3V3A, 1V8 and 3V3D: a consequence, not a benefit"
-    answered_by: "brd-03 (SEQ-04); earlier: ana-04 (the distortion of the varying capacitance); ana-06 (the clock jitter of the softer edge); the user weighs the 3V0 dependence at ana-09 (decision needed)"
-    options: "Take the fixes and accept the side effects; a lower-capacitance clamp; or leave N6 out (the analog pins then end 0.05 V over at power-up, a diode drop, as with F4e alone, instead of 0.30 V inside)"
-    status: open
-    decision:
-      see: P24
-    proposed_change:
-      see: P24
+    what: 'What the ported fixes (N4 to N6) would add: diode capacitance and hot leakage on the IF inputs, a softer clock edge, and FPGA rails that depend on U39'
+    evidence: 'Judged on the board as built only (brd-03 step 5, SEQ-04, row seq04_p32_asbuilt: netlist search for BAT54 parts, 0 found). The finding concerns the BAT54C clamps (F4e) and the clock divider (F3a) that were ported on paper from the 1-RX and the 3V0 enable order (N6). As built the 2-RX netlist has no BAT54 or BAT54C part, no clock divider on the converter''s CLK pin (U6 CLK2 reaches it directly) and U24 and U23 enable from 3V8, not from 3V0, so none of the side effects (diode capacitance of 10 pF at 1 V, hot leakage, the softer edge, 3V3A, 1V8 and 3V3D depending on U39) exists on the board. Closed as not applicable as built, for the user''s review; if the user decides to add the clamps (P24), the side effects return as part of that decision.'
+    answered_by: 'brd-03 (SEQ-04): closed, not applicable as built (no BAT54 fitted), for the user''s review'
+    options: none needed as built; if clamps are added later, their capacitance, leakage and edge effects are to be evaluated with that change (P24)
+    status: closed
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_p32_asbuilt
+    - netlist: U8
+    - netlist: U39
+    as_built:
+      state: The converter's clock comes straight from U6 CLK2 and nothing in the firmware or constraints touches the (absent) clamps, so no side effect exists on the board; only the firmware's ADC control pins and the clock are live.
+      firmware: digital_io/control.vhd
+      line: 121-122
   - id: R1
     board: 2-RX
     severity: A
@@ -1238,19 +1353,45 @@ findings:
   - id: N5
     board: 2-RX
     severity: B
-    what: F4e, the BAT54C clamps to 3V0 on every LTC2292 pin the FPGA or the IF amplifier can drive while 3V0 is down, is not on the 2-RX once par-20 removes the AD9238 version
-    evidence: "The user's intent, 2026-12-08; board-changes rows D8, D9 (1-RX) and D8 to D12 (par-16, AD9238); at 12 V removal 3V0 falls before 5V6 and 3V3D. Sized and simulated in ana-02 steps 6 and 7 (not applied): D8 to D12 BAT54C (C37704); the analog clamp current falls from 16 mA to under 0.001 mA; with all three fixes the pins end 0.04 V (analog) and 0.05 V (CLK) over at removal, a diode drop, and inside at power-up; the diodes carry up to 36 mA against 200 mA"
-    answered_by: "brd-03 (SEQ-04); earlier: ana-02 (step 6), then ana-09"
-    options: Port as on the 1-RX; series resistance; leave out
-    status: open
+    what: F4e, the BAT54C clamps to 3V0 on every LTC2292 pin the FPGA or the IF amplifier can drive while 3V0 is down, is not on the 2-RX
+    evidence: 'Judged on the board as built only (brd-03 step 5, SEQ-04, row seq04_n5_asbuilt: netlist search for BAT54 parts, 0 found). The 2-RX netlist has no BAT54 or BAT54C part: the clamps of the 1-RX (D8, D9) and the AD9238 version (D8 to D12) are not fitted, so the finding''s subject does not exist on the board as built. The level differences the clamps would have limited are P24 (LTC2292 pins) and P29 (OVDD above VDD), rated there from the new runs. Closed as not applicable as built, for the user''s review; the choice to add clamps is under P24.'
+    answered_by: 'brd-03 (SEQ-04): closed, not applicable as built (no BAT54 fitted), for the user''s review'
+    options: none needed as built; adding clamps or series resistance is the option under P24
+    status: closed
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_n5_asbuilt
+    - netlist: U8
+    - netlist: U39
+    as_built:
+      state: The converter's digital pins are driven by control.vhd from signals initialised low and by U6's clock; there are no clamp diodes on the board for the firmware to interact with.
+      firmware: digital_io/control.vhd
+      line: 121-122
   - id: N6
     board: 2-RX
     severity: B
-    what: The 3V0 enable order (U24 and U23 enabled from 3V0) was a 1-RX change only, so the 2-RX lets 3V3A, 1V8 and 3V3D race the ADC supply
-    evidence: "board-changes row U24, U23 enables from 3V0 (rx1-03); never on the 2-RX; the user's intent, 2026-12-08. Sized and simulated in ana-02 steps 6 and 7 (not applied): R310 10k (C25744) from 3V0 to U24 EN and R308 moved to 3V0; 3V3A starts 0.09 to 0.12 ms after 3V0 passes 0.5 V (as built 1.2 to 0.5 ms before); analog margin at power-up -0.51 V as built, +0.30 V with it; 12 V removal is unchanged (-0.49 V); numbers of the ana-02 audit rerun. A 3V0 fault then also turns off 3V3A, 1V8 and 3V3D (P32)"
-    answered_by: "brd-03 (SEQ-01); earlier: ana-02 (step 6), then ana-09"
-    options: Enable U24 and U23 from 3V0 as on the 1-RX; leave out
-    status: open
+    what: As built, U24 (3V3A) and U23 (1V8) enable from 3V8, not from 3V0, so 3V3A can lead the ADC supply by up to 0.66 ms and drive the LTC2292 analog inputs 0.70 V above its VDD at power-up
+    evidence: 'Judged on the board as built only: the 3V0 enable order was a 1-RX change that the 2-RX does not have (netlist: U24 and U23 enable from their input rail through the enable chain, U39 and U20 from 3V8). brd-03 step 2 and step 5 (SEQ-01 and SEQ-04; rows seq01_lead_3v3a, seq04_adc_analog_up, seq04_adc_analog_down). The lead of 3V3A over ADC_3V0 (U39, LP5907) is set only by the enable thresholds of the parts (LD39200 0.5 to 1.2 V, LP5907 0.4 to 1.2 V, st-ld39200-datasheet p7 Table 5, ti-lp5907-datasheet): typical 3V3A starts 0.13 ms after ADC_3V0, worst (corner ld_early, the LD39200 thresholds at their lowest and the LP5907''s at their highest) 3V3A leads by 0.66 ms, and ld_late leads the other way by 0.92 ms. With the lead, the U45 outputs (LT6232 on 3V3A) reach the LTC2292 analog inputs (VDD ADC_3V0, limit VDD + 0.3 V, adi-ltc2293-2292-2291-datasheet p2) up to 0.70 V above ADC_3V0, 0.40 V past the limit, through R100 49.9 ohm: (0.703 - 0.3) / 49.9 = 8.1 mA bound, against the 100 mA latch-up test figure of Note 3 (p5, a latch-up figure, not a continuous clamp rating). The typical level difference is 0.33 V because the model holds the analog pin at its driver''s rail (A-HIGH) even in the running state, so the time above 0.3 V is the whole run; the real pin sits at the amplifier output near the converter''s common mode, and the part the sequence adds is the 0.37 V beyond the running 0.33 V. Severity B: outside a datasheet limit at the worst corner; the check against A is the credible current, 8 mA, an order of magnitude under the latch-up figure, and it needs both enable thresholds at their extremes at once.'
+    answered_by: 'brd-03 (SEQ-01, SEQ-04); brd-12 (bring-up list: a scope on 3V3A and ADC_3V0 at the first power-up)'
+    options: Enable U24 and U23 from 3V0 as on the 1-RX (a circuit change, the user's decision); or leave as built and accept up to 0.66 ms of lead
+    status: confirmed
+    fails_at: worst_case
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_lead_3v3a
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adc_analog_up
+    - datasheet: adi-ltc2293-2292-2291-datasheet
+      page: 2
+    - datasheet: adi-ltc2293-2292-2291-datasheet
+      page: 5
+    - netlist: U24
+    - netlist: R100
   - id: N7
     board: 2-RX
     severity: B
@@ -1709,44 +1850,120 @@ findings:
   # P37 to P41: the ana-02 audit survey (2026-12-12), every pair of rails the netlist joins judged at power-up and 12 V removal
   - id: P37
     board: 2-RX
-    severity: C
-    what: "At 12 V removal 3V3A falls before 3V3D, so the FPGA (CE, DATA, LE, TXDATA, CLK) and U6 (REFIN) drive the ADF4158 U1 up to 1.06 V above its AVDD, 0.76 V past its VDD + 0.3 V absolute maximum"
-    evidence: "ana-02 audit survey (2026-12-12; analysis/32_sequencing coverage rows i_fpga_adf, i_adf_refin, u6_clocks; survey.py, sim/survey.json rows d3v3d_over_3v3a). The tree model over the survey's 62 cases (typical, eight power corners at 0 to 70 C, the local temperature typical and worst, U39 both ways, a wall-switched adapter, and the 6 cases of the U21 body-diode variant, which do not enter this row): 3V3D minus 3V3A peaks at 1.06 V in the typical case (the worst inside the parts' ratings; 0.95 V with the local-worst board) and stays over 0.3 V for up to 3.7 ms. The limit is adi-adf4158-datasheet p.7 (absolute maximum, digital I/O and REFIN -0.3 V to VDD + 0.3 V). The pins are taken high (the FPGA's pull-ups or a driven output, U6's clock high half the time); their current into U1's input structure is not on the sheet, so only the voltage is judged. At power-up 3V3D comes after 3V3A (0.13 V at most, inside). The same fault class as the LTC2292 pins (N4 to N6)"
-    answered_by: "brd-03 (SEQ-04); earlier: ana-02 audit (survey); a question to Analog Devices on the inputs with AVDD down; the user decides at ana-09 (decision needed)"
-    options: "Series resistors on the five logic inputs and REFIN (limit the clamp current, not the voltage; parts and layout); feed 3V3A so that it falls after 3V3D (a design change, not sized); ask Analog Devices what the inputs take with AVDD down; or accept as an excursion at power-off only. The choice is the user's"
+    severity: B
+    what: At 12 V removal, when the FPGA's rails hold their charge, 3V3A falls before 3V3D and the FPGA (CE, LE, DATA, CLK, TXDATA) and U6 (REFIN) drive the ADF4158 U1 up to 1.65 V above its AVDD, 1.35 V past its VDD + 0.3 V absolute maximum
+    evidence: 'brd-03 step 5 (SEQ-04; models/cross_rail.py, rows seq04_adf_in_up, seq04_adf_in_down, seq04_adf_refin_up, seq04_adf_refin_down). Level difference 3V3D minus 3V3A from the 12 power-up and 18 removal runs, the driven pin held at its driver''s rail (A-HIGH). At power-up the difference stays at or under 0.023 V (3V3D comes after 3V3A): meets the 0.3 V of adi-adf4158-datasheet p7 Table 4 (digital I/O and REFIN -0.3 V to VDD + 0.3 V). At removal the typical case (adapter unplugged, resistive loads) gives 0.0 V, because 3V3D falls with 3V3A; the excursion is 1.65 V in the corner un_typ_hd (the FPGA rails'' loads stop below their lockout and hold their charge, a corner, not the typical state), above 0.3 V for as long as the FPGA rails hold (the model''s 1.4 s run). As built the firmware drives adf_ce high (written 1 after start-up) and adf_le high between writes, adf_txdata low; REFIN is U6 CLK1 toggling through R16 33 ohm. The credible current: the logic outputs have no series resistance in the netlist (the driver''s pad is not rated on file), REFIN has 33 ohm, (1.65 - 0.3) / 33 = 41 mA bound before the driver''s own impedance; the clamp current charges 3V3A (U24 7.1 uF typical) to a diode drop below the driver, so it is bounded by the pad and the charge (7.1 uF x 1.65 V = 12 uC), not by a supply. The ADF4158 sheet gives voltages only (p7), no clamp-current rating. Severity B: outside an absolute maximum in a held-load corner and not at the typical state; the check against A is that the typical removal does not reach the excursion and the current is one logic pad''s, bounded by its drive and the 12 uC; no power cycle as built is shown to reach it.'
+    answered_by: brd-03 (SEQ-04); a question to Analog Devices on the inputs with AVDD down; the user decides (decision needed)
+    options: Series resistors on the five logic inputs and REFIN (limit the clamp current, not the voltage; parts and layout); feed 3V3A so that it falls after 3V3D (a design change, not sized); ask Analog Devices what the inputs take with AVDD down; or accept as an excursion at power-off only. The choice is the user's
     status: open
+    fails_at: worst_case
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adf_in_down
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adf_refin_down
+    - datasheet: adi-adf4158-datasheet
+      page: 7
+    - netlist: /ADF_CE
+    - netlist: R16
+    - netlist: U1
+    as_built:
+      state: adf_ce is written 1 by the MicroBlaze GPIO after start-up and held, adf_le idles high between SPI writes and adf_txdata is the constant 0, so CE and LE are driven high while the radar runs.
+      firmware: digital_io/top_module.vhd
+      line: 393-406
   - id: P38
     board: 2-RX
-    severity: C
-    what: "With a wall-switched adapter, the ADF4158's VP (5V through FB2) falls 0.64 V below its AVDD (3V3A) at 12 V removal, 0.34 V past the sheet's VP-to-VDD -0.3 V"
-    evidence: "ana-02 audit survey (2026-12-12; analysis/32_sequencing coverage row u1_vp; survey.py, sim/survey.json rows d3v3a_over_5v). With the adapter's bulk capacitance left on 12 V (1000 uF, assumed) the slow fall lets 5V (U22) drop before 3V3A (U24): 3V3A minus VP peaks at 0.64 V in the typical case (0.32 V with the local-worst board), over 0.3 V for up to 3.1 ms; with the adapter unplugged (a fast fall) the order holds. The limit is adi-adf4158-datasheet p.7 (absolute maximum VP to VDD -0.3 V to +5.8 V, so VP not below VDD - 0.3 V). The current that flows at that point is not on the sheet"
-    answered_by: "brd-03 (SEQ-04); earlier: ana-02 audit (survey); a question to Analog Devices; the user decides at ana-09 (decision needed), with P37"
-    options: "A Schottky from AVDD to VP (one part, layout); feed 3V3A so that it falls before 5V (a design change); ask Analog Devices; or accept as an excursion at power-off only. The choice is the user's"
+    severity: A
+    severity_reason: Every 12 V removal as built takes the ADF4158's VP 2.05 V below AVDD (the sheet allows 0.3 V) through a path of a ferrite bead and capacitors with no current rating, so the PLL may be damaged; unscreened, rated by the worst credible consequence for the user's review.
+    what: At every 12 V removal the ADF4158's VP (5V through FB2) falls 2.05 V below its AVDD (3V3A) typically (2.52 V worst), 1.75 V past the sheet's VP-to-VDD -0.3 V
+    evidence: 'brd-03 step 5 (SEQ-04; models/cross_rail.py, rows seq04_adf_vp_up, seq04_adf_vp_down; the removal runs of SEQ-03). 5V (U22, loaded by the PA and mixer supplies) falls in 0.39 ms typically while 3V3A (U24, light load) holds for 1.8 ms (rows seq03_fall_5v, seq03_fall_3v3a), so AVDD minus VP peaks at 2.05 V in the typical removal (adapter unplugged, resistive loads) and 2.52 V at the worst corner (wall1000_ci: switched off at the wall, 1000 uF, constant-current loads), over 0.3 V for up to 1.8 ms. Limit: adi-adf4158-datasheet p7 Table 4, VP to VDD -0.3 V to +5.8 V (VP not below VDD by more than 0.3 V). At power-up the difference is 0 V (5V is up before 3V3A): meets. The sheet gives no current rating for the VP-to-VDD structure. The path from 3V3A through the part''s AVDD-to-VP structure into the 5V node has only FB2 in series (BLM18PG181SN1D, DC resistance 0.09 ohm typical, 0.18 ohm maximum, rated 1.5 A, murata-blm18pg181sn1d-datasheet p1) and the capacitors'' ESR: the current is not bounded by the netlist; the charge the 3V3A rail can give is 7.1 uF x 2.05 V = 14.5 uC (19.6 uC worst), about 10 uJ to 14 uJ in a 0.7 V diode, delivered in microseconds, so the peak is limited by FB2 and the diode, amperes in the bound (1.35 V / 0.09 ohm), and no rating exists to compare it with. Severity A by the rule for pins driven beyond their absolute maximum with no rating: the source is a regulator''s output capacitance behind no series resistance (only a ferrite), the state occurs on every removal as built (the typical case), and the part is the PLL without which the board does not work. The check against A is stated rather than passed: the charge and energy are small (10 uJ) but the peak current is not bounded below any damage figure, so the finding stays A until ADI states a rating or a Schottky is added; this rating needs the user''s electrical judgment.'
+    answered_by: brd-03 (SEQ-04); a question to Analog Devices; the user decides (decision needed), with P37
+    options: A Schottky from AVDD to VP (one part, layout); feed 3V3A so that it falls before 5V (a design change); a series resistor in the VP supply (limits the current, not the voltage); ask Analog Devices; or accept as an excursion at power-off only. The choice is the user's
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adf_vp_down
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_fall_5v
+    - datasheet: adi-adf4158-datasheet
+      page: 7
+    - datasheet: murata-blm18pg181sn1d-datasheet
+      page: 1
+    - netlist: FB2
   - id: P39
     board: 2-RX
-    severity: C
-    what: "At 12 V removal the TPS7A4901 U21 holds 10V while its input falls: OUT stays up to 6.57 V above IN against the sheet's OUT-to-IN +0.3 V, and the sheet states no reverse current"
-    evidence: "ana-02 audit survey (2026-12-12; analysis/32_sequencing coverage row u21_reverse; survey.py, sim/survey.json rows d10v_over_12v and u21_body; the model has U21's R306, R307 and C309 since the audit review fix of 2026-12-13). 12 V falls to the bucks' UVLO in a fraction of a millisecond, while 10V (C98 and C21, 2.36 uF typical, 1.66 mA load and the divider's 59 uA) falls with tau = 14 ms: 10V minus 12V peaks at 6.36 V typical, 6.57 V at the worst corner inside the parts' ratings, over 0.3 V for up to 65 ms (the hand RC solution gives 6.49 V). The limit is ti-tps7a49-datasheet p.5 (absolute maximum OUT pin to IN pin -36 to +0.3 V). The sheet states no reverse current and its block diagram (p.12) shows only a 'Pass Device', so the model of record has no reverse path. With an assumed body diode OUT to IN (Is 10 pA, Rs 0.3 ohm, seqdata.U21_BODY) the output is held 0.63 V above the input and the current from 10V into the 12 V node peaks at 113 mA in the typical case (nominal parts, 25 C, adapter unplugged); the charge is largest, 69 uC, in the slow-corner case with the adapter unplugged (0 to 70 C ambient, U17, U18 and the regulators slow); and the current stays over 1 mA longest, 11.3 ms, in the slow-corner case with the adapter switched off at the wall (each maximum from its own case: what really flows depends on a junction the sheet does not show)"
-    answered_by: "brd-03 (SEQ-03); earlier: ana-02 audit (survey); a question to TI (may OUT exceed IN with the input unpowered, and through what); the user decides at ana-09 (decision needed)"
-    options: "A reverse diode from OUT to IN (one small Schottky, layout; the usual remedy where a regulator's output can exceed its input); a bleed on 10V so that it falls with 12 V (costs standing current); ask TI; or accept. The choice is the user's"
+    severity: B
+    what: 'At every 12 V removal the TPS7A4901 U21 holds 10V while its input falls: OUT stays 6.4 V (typical, 6.8 V worst) above IN against the sheet''s OUT-to-IN +0.3 V, and the sheet states no reverse current'
+    evidence: 'brd-03 step 4 (SEQ-03; models/removal.py, rows seq03_oi_u21, seq03_path_u21, seq03_fb_u21, seq03_nrss_u21). 12 V falls to the bucks'' UVLO in a fraction of a millisecond while 10V (C98 and C21, the divider and the tune amplifier''s 1.7 mA) falls with a time constant of about 14 ms: 10V minus 12V peaks at 6.43 V in the typical removal (adapter unplugged, resistive loads) and 6.82 V at the worst corner, against +0.3 V (ti-tps7a49-datasheet p5 6.1, OUT pin to IN pin -36 to +0.3 V absolute maximum): 6.1 to 6.5 V past it. The sheet states no reverse current and its block diagram (p12) shows only a pass device, so the sheets-only model has no reverse path; with an assumed body diode OUT to IN (A-DIODE, flagged: not on the sheet) the current from 10V into the 12 V node is 208 mA typical and 344 mA at the worst corner (row seq03_path_u21), a bound from an assumed diode. The FB pin, held by the 10V divider, stays under the sheet''s FB-to-IN limit of +0.3 V in every corner (FB minus IN peaks at -0.31 V, row seq03_fb_u21: meets). The NR/SS pin discharge (C95) is not on the sheet, so the NR/SS pin to IN limit (+0.3 V, p5) is not evaluated (row seq03_nrss_u21, not evaluated). Severity B: outside an absolute maximum at every removal; the check against A is the stored charge (2.4 uF x 6.4 V = 15 uC shared with the 12 V node''s 11.6 uF, so the nodes meet near 1.2 V) and the current, a few hundred milliamperes for well under a millisecond through a pass-device body diode that the sheet does not show; no damage path is shown, and the user reviews the rating.'
+    answered_by: brd-03 (SEQ-03); a question to TI (may OUT exceed IN with the input unpowered, and through what); the user decides (decision needed)
+    options: A reverse diode from OUT to IN (one small Schottky, layout; the usual remedy where a regulator's output can exceed its input); a bleed on 10V so that it falls with 12 V (costs standing current); ask TI; or accept. The choice is the user's
     status: open
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_oi_u21
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_path_u21
+    - datasheet: ti-tps7a49-datasheet
+      page: 5
+    - datasheet: ti-tps7a49-datasheet
+      page: 12
+    - netlist: U21
   - id: P40
     board: 2-RX
-    severity: C
-    what: "If the ADF4158's MUXOUT drives high before it is programmed, it drives FPGA input K3 up to 3.51 V above VCCO for tens of milliseconds at power-up; the sheet gives no power-on state for MUXOUT"
-    evidence: "ana-02 audit survey (2026-12-12; analysis/32_sequencing coverage row i_adf_muxout; survey.py, sim/survey.json rows d3v3a_over_3v3d). 3V3A is up 5 to 30 ms after 12 V and 3V3D (VCCO of bank 35) only after U51 releases, about 60 to 130 ms: 3V3A minus 3V3D peaks at 3.33 V typical and 3.51 V worst, 2.96 V past DS181's I/O limit VCCO + 0.55 V (amd-ds181-artix7-datasheet p.1, absolute maximum), for up to 123 ms. MUXOUT is set by bits M4 to M1 of register R0 (adi-adf4158-datasheet p.12) and the part is programmed after power-up (p.25); the sheet gives no register default, so the row is judged at the worse state (MUXOUT high, a placeholder in the corner table); low or three-state, nothing is driven"
-    answered_by: "brd-03 (SEQ-04); earlier: lay-03 (bring-up: a scope on MUXOUT, /ADF_MUXOUT, at the first power-up settles it); ana-02 audit (survey); a question to Analog Devices"
-    options: "Measure MUXOUT at power-up; a series resistor into the FPGA pin (limits the current into the pin's clamp; a part and layout); or accept if MUXOUT starts low or three-state. The choice is the user's"
+    severity: B
+    what: If the ADF4158's MUXOUT drives high before it is programmed, it drives FPGA input K3 up to 3.46 V above VCCO for about 0.12 s at power-up (3.33 V typical); the sheet gives no power-on state for MUXOUT
+    evidence: 'brd-03 step 5 (SEQ-04; models/cross_rail.py, rows seq04_adf_muxout_up, seq04_adf_muxout_down). 3V3A is up 5 to 30 ms after 12 V and 3V3D (VCCO of the bank) only after U51 releases, 60 to 130 ms after: 3V3A minus 3V3D peaks at 3.33 V typical and 3.46 V at the tolerance corner (tol_hi), 2.78 V to 2.91 V past DS181''s I/O limit VCCO + 0.55 V (amd-ds181-artix7-datasheet p1 Table 1, absolute maximum -0.4 V to VCCO + 0.55 V), for up to 0.12 s; at removal 0.09 V typical and 2.09 V worst (wall100_fast). MUXOUT is set by bits M4 to M1 of register R0 (adi-adf4158-datasheet p12) and the part is programmed after power-up; the sheet gives no register default, so the row is judged at the worse state (MUXOUT high, an assumed state: low or three-state drives nothing). The pin has a clamp-current rating (amd-ds181-artix7-datasheet p2 Table 2, IIN 10 mA through any pin forward biasing the clamp diode) but the netlist has no series resistor and the output impedance of MUXOUT is not on file (the sheet''s IOH is a 100 uA test current, p4). Severity B: outside an absolute maximum for 0.12 s if the pin drives high, an assumed state; the check against A is that the source is one CMOS output pad (not a supply), a 100 uA class output on the sheet''s test conditions against a 10 mA clamp rating, and the state is not read from the sheet; no power cycle is shown to drive the pin high.'
+    answered_by: 'brd-03 (SEQ-04); brd-12 (bring-up list: a scope on MUXOUT, /ADF_MUXOUT, at the first power-up settles the power-on state); a question to Analog Devices'
+    options: Measure MUXOUT at power-up; a series resistor into the FPGA pin (limits the current into the pin's clamp; a part and layout); or accept if MUXOUT starts low or three-state. The choice is the user's
     status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_adf_muxout_up
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 1
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 2
+    - datasheet: adi-adf4158-datasheet
+      page: 12
+    - netlist: /ADF_MUXOUT
+    - netlist: U1
+    as_built:
+      state: adf_muxout is a plain LVCMOS33 input of the FPGA (K3) that control.vhd samples during the ramp; the firmware does not drive it, and the constraints give it no pull, so it follows MUXOUT.
+      firmware: digital_io/pinout.xdc
+      line: 15
   - id: P41
     board: 2-RX
-    severity: C
-    what: "With a wall-switched adapter PA_EN, driven from 3V3D, stays up to 1.42 V above the PA's supply (5V) at 12 V removal; the TQP5525 gives only a recommended limit (control high at most VCC1) and no absolute maximum for PA_EN"
-    evidence: "ana-02 audit survey (2026-12-12; analysis/32_sequencing coverage rows u14_pa_en, i_pa_en; survey.py, sim/survey.json rows d3v3d_over_5v). 5V falls before 3V3D at removal: 3V3D minus 5V peaks at 1.42 V in the typical case with the adapter left on 12 V (0.64 V with the local-worst board), above 0 V for up to 102 ms, if PA_EN is high (driven by the FPGA while transmitting; at power-up it is low through R300). The limit is qorvo-tqp5525-datasheet p.2 (recommended operating, control voltage high at most VCC1); the sheet has no absolute maximum for PA_EN, so the overstress cannot be judged, only the departure from the recommended range"
-    answered_by: "brd-03 (SEQ-04); earlier: ana-02 audit (survey); a question to Qorvo; the user decides at ana-09 (decision needed), with P30"
-    options: "Ask Qorvo for PA_EN's rating with VCC1 down; a series resistor on PA_EN (limits the current; a part); firmware drops PA_EN on a power-fail signal (none exists today); or accept. The choice is the user's"
+    severity: B
+    what: At 12 V removal PA_EN, driven from 3V3D while the FPGA transmits, stays 2.0 V (typical, 2.5 V worst) above the PA's supply (5V); the TQP5525 gives only a recommended limit (control high at most VCC1) and no absolute maximum for PA_EN
+    evidence: 'brd-03 step 5 (SEQ-04; models/cross_rail.py, rows seq04_pa_en_up, seq04_pa_en_down). 5V falls before 3V3D at removal: 3V3D minus 5V peaks at 2.04 V in the typical removal (adapter unplugged, resistive loads) and 2.51 V at the worst corner (wall1000_ci), if PA_EN is high; at power-up it is low (R300) and the difference is 0 V. Limit: qorvo-tqp5525-datasheet p2, recommended operating, control voltage high at most VCC1; the sheet has no absolute maximum for PA_EN (p3: control current high 100 uA maximum), so only the departure from the recommended range can be judged. No series resistor in the netlist; the driver is a LVCMOS33 pad of the FPGA whose drive is not on file. As built the firmware sets PA_EN high in the ramp state only (control.vhd line 268), so the state occurs when 12 V is removed during a chirp ramp, not on every removal. Severity B: outside the sheet''s recommended range with no absolute maximum or clamp rating; the check against A is that the source is one FPGA output pad (not a supply), the pin is high only during the ramp, and the control current the sheet states is 100 uA, so no damage path is shown; the rating is unscreened and the user may judge otherwise.'
+    answered_by: brd-03 (SEQ-04); a question to Qorvo; the user decides (decision needed), with P30
+    options: Ask Qorvo for PA_EN's rating with VCC1 down; a series resistor on PA_EN (limits the current; a part); firmware drops PA_EN on a power-fail signal (none exists today); or accept. The choice is the user's
     status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_pa_en_down
+    - datasheet: qorvo-tqp5525-datasheet
+      page: 2
+    - netlist: /PA_EN
+    - netlist: U14
+    as_built:
+      state: The firmware drives /PA_EN from U30 T2 (LVCMOS33) and sets it high in the ramp state only (control.vhd line 268); this finding is judged with the PA on, as in the ramp.
+      firmware: digital_io/pinout.xdc
+      line: 61
   # P42: the ana-05 audit survey (2026-12-13), the receive gain blocks' supply AM
   - id: P42
     board: 2-RX
@@ -2129,3 +2346,172 @@ findings:
     - netlist: C49
     - datasheet: murata-blm18pg181sn1d-datasheet
       page: 1
+  - id: SQ1
+    board: 2-RX
+    severity: C
+    what: Start-up overshoot of the regulators is not evidenced - the power-up model has no overshoot mechanism, the LMR51420 and LD39200 sheets give no figure, and the LP5907's 5 % bound is stated outside the board's operating condition
+    evidence: 'brd-03 step 2 (SEQ-01; models/powerup.py with analysis/_shared/sim/spice/regulators_seq.lib, rows seq01_os_1v0, seq01_os_1v8, seq01_os_3v3d, seq01_os_adc_3v0). Every rail of the behavioural model rises monotonically by construction (over the twelve corners the largest simulated overshoot is 0.03 mV on 1V0 and zero on 1V8 and 3V3D: the model''s own loop, not the part''s). ti-lmr51420-datasheet p14 (8.3.7) describes a soft start that ramps the reference and gives no overshoot figure; st-ld39200-datasheet p13 Figures 21 to 24 show no visible overshoot but state no number. The LP5907 (U20, U39; ti-lp5907-datasheet p6, 5.5) states 5 % of VOUT(NOM) on start-up, 1 % with EN, for VIN = VOUT + 1 V to 5.5 V and 0.7 to 10 uF; the board has 3.8 V in for 3.0 V out and about 2 uF on U39 and 7 uF on U20, VIN below that condition, so the 5 % (0.153 V on ADC_3V0, which feeds the LTC2292 VDD, absolute maximum 4 V, adi-ltc2293-2292-2291-datasheet p2) is a bound taken outside its stated range. The headroom from the highest final value to the absolute maximum is 69 mV on VCCINT, 102 mV on VCCAUX, 234 mV on VCCO and 940 mV on ADC_3V0 (amd-ds181-artix7-datasheet p1 Table 1), so an overshoot of a few per cent would not exceed the limits on any of them, but only the headroom, not a measured overshoot, shows it. Severity C: the worst credible consequence is a few tens of millivolts over the final value for a few milliseconds on rails with at least 69 mV of headroom; no damage path is shown.'
+    answered_by: 'brd-03 (SEQ-01); brd-12 (bring-up list: a bench scope on 1V0, 1V8, 3V3D and ADC_3V0 at first power-up settles it)'
+    options: Measure the start-up of 1V0, 1V8, 3V3D and ADC_3V0 on the first board; ask TI for the LMR51420 start-up overshoot and ST for the LD39200 model (P36)
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_os_1v0
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_os_1v8
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_os_3v3d
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_os_adc_3v0
+    - datasheet: ti-lp5907-datasheet
+      page: 6
+    - datasheet: ti-lmr51420-datasheet
+      page: 14
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 1
+    - netlist: U39
+  - id: SQ2
+    board: 2-RX
+    severity: C
+    what: U23 EN rises with 3V8 before U50 can hold it low (U50's RESET is undefined below its VPOR, 0.8 V), so 1V8 can start early and fall back
+    evidence: 'brd-03 step 2 (SEQ-01; models/powerup.py, rows seq01_en_por, seq01_false_start_1v8). U50 pulls RESET low only once its own supply passes VPOR (ti-tps3808-datasheet p6, 0.8 V maximum, with no typical or minimum); below it the pin is undefined and R308 pulls the net to 3V8, so U23 EN follows 3V8 up to 0.80 V (0.800 to 0.806 V over the twelve corners) before RESET takes it low. The LD39200 sheet guarantees a disabled output only for EN under 0.5 V and an enabled one only above 1.2 V (st-ld39200-datasheet p7 Table 5); between them the part may enable. With U23 taken at its lowest enable threshold (corner ld_early, and fast), 1V8 starts at 3V8 = 0.5 to 0.8 V, reaches 0.51 V (0.505 to 0.507 V) and falls back before the real ramp, which starts 14 to 23 ms later (the bypass capacitor C97 keeps part of its charge, so the real ramp then starts faster). 3V8 is below U23''s own 1.25 V minimum input (st-ld39200-datasheet p7) during all of that, so no regulation is claimed; the screen only shows that VCCAUX can see a 0.5 V bump before its ramp. The DS181 sheet states no limit on a rail that rises and falls back below its first volt. Severity C: the worst credible consequence is a half-volt bump on VCCAUX below the FPGA''s power-on-reset level, then the normal ramp; no damage path is shown.'
+    answered_by: brd-03 (SEQ-01); a bench scope on 1V8 and the U23 EN net at first power-up settles it
+    options: Accept; or hold EN low with a pull-down on the U23 EN net (a part addition, the user''s decision, out of scope here)
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_en_por
+    - model: analysis/sequencing/models/powerup.py
+      row: seq01_false_start_1v8
+    - datasheet: ti-tps3808-datasheet
+      page: 6
+    - datasheet: st-ld39200-datasheet
+      page: 7
+    - netlist: Net-(U23-EN)
+    - netlist: R308
+  - id: SQ3
+    board: 2-RX
+    severity: B
+    what: 'At 12 V removal OUT stays above IN on U20 and U39 (LP5907, 0.3 V limit) and on U19, U22 to U25 (LMR51420, LD39200: no OUT-to-IN rating), and the paths the sheets do not show are only assumed'
+    evidence: 'brd-03 step 4 (SEQ-03; models/removal.py with sim/removal/, rows seq03_oi_u17 to seq03_oi_u39, seq03_path_u17 to seq03_path_u39). Sheets-only model (no path from OUT to IN), 22 corners from the running state, loads at low voltage bounded by constant current (fast), resistive (typical) and a load that stops at its undervoltage lockout (the rail keeps its charge; applied to the FPGA rails or to the analog rails in turn). OUT minus IN peaks at 0.75 V on U20 and 0.75 V on U39 (the LP5907 sheet allows VIN + 0.3 V, ti-lp5907-datasheet p4 5.1 note 2; corner wall1000_ha, adapter switched off at the wall, the analog rails'' loads stop at their lockout); with resistive or constant-current loads it stays under 0.16 V. U19 (5V6) is 0.55 V above the 12 V node in the fast corner (un_fast), U22 1.00 V, U23 0.79 V, U24 0.47 V and U25 1.60 V above their inputs when their loads stop (the FPGA''s 3V3D and 1V8, unplugged). The LD39200 sheet states the reverse current is blocked in any condition (st-ld39200-datasheet p9 6.5) and gives no voltage or current figure; the LMR51420 sheet has no OUT-to-IN entry in its absolute maximum table (p4 7.1). The OUT-to-IN paths of U17 to U19, U20 and U39 (the high-side switch with the inductor, the pass device body diode) are not on the sheets: a diode of 0.45 to 0.65 V at 10 mA with 0.1 to 1 ohm (A-DIODE) carries at most 0.004 mA (U19), 0.00004 mA (U20), 0.00003 mA (U39) in the loads the model has; the bound is from the assumed diode, not from a sheet. TI model gap: no TI PSpice model is used (not approved), the LD39200 has no ST model on file (P36). Severity B: the LP5907 limit is exceeded for milliseconds in the held-load corners; the energy is the output capacitance''s (7 uF at 0.75 V) so no damage path is shown, which is the check against A.'
+    answered_by: brd-03 (SEQ-03); a bench scope on 3V0, ADC_3V0 and 3V8 at a 12 V removal settles whether the loads hold the rails up
+    options: Accept; a reverse diode from OUT to IN on U20 and U39 (a part, the user's decision); ask TI whether the LP5907 may see OUT above IN by 0.75 V for milliseconds; ask ST for the LD39200 reverse-current figure
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_oi_u20
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_oi_u39
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_oi_u24
+    - datasheet: ti-lp5907-datasheet
+      page: 4
+    - datasheet: st-ld39200-datasheet
+      page: 9
+    - datasheet: ti-lmr51420-datasheet
+      page: 4
+    - netlist: U20
+  - id: SQ4
+    board: 2-RX
+    severity: C
+    what: After 12 V is removed with the adapter attached (or any rail's load stopping at its lockout) the 12 V node and the 10V tune rail stay at about 3.7 V for minutes
+    evidence: 'brd-03 step 4 (SEQ-03; rows seq03_final, seq03_tail_12v). The bucks stop at their falling UVLO (ti-lmr51420-datasheet p5, 3.58 V typical) and nothing else discharges the 12 V node except U21''s load (the tune amplifier, 1.7 mA) and the 10V divider: after 2 s (1.4 s after the removal) the 12 V node and 10V are at 3.71 V in the worst corner (wall1000_ha), decaying with a first-order time constant of 172 s (fit of the last 20 % of the run, not a simulated value). The unplugged board with resistive or constant-current loads settles under 20 mV inside the run; with an adapter''s 1000 uF to 2200 uF (A-ADAPTER, a stated range, no bleeder assumed) it does not. A real adapter has a bleeder and the bucks'' shutdown current: the model has neither. The 10V rail feeds U7, which drives VTUNE of U10 while U10''s own supply (3V0) is down (SEQ-04, seq04_tune_vcc_down). Severity C: a few volts on a rail with its loads off, no damage path shown.'
+    answered_by: brd-03 (SEQ-03); a bench measurement of the 12 V node a second after a wall switch-off settles it
+    options: Accept; a bleed resistor on 12 V or 10V (a part, the user's decision)
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_final
+    - model: analysis/sequencing/models/removal.py
+      row: seq03_tail_12v
+    - datasheet: ti-lmr51420-datasheet
+      page: 5
+    - netlist: U21
+  - id: SQ5
+    board: 2-RX
+    severity: B
+    what: Pins driven from a rail that is up while the receiving part's supply is down or ramping have no rating on file (U29 ENBL, U10 VTUNE, U45 inputs from U8 VCM, U1 CP into U7), and the charge pump can drive U7's input 1.1 V beyond its 0.5 V rating at power-up
+    evidence: 'brd-03 step 5 (SEQ-04; models/cross_rail.py, rows seq04_mix_enbl_vpos_*, seq04_tune_vcc_*, seq04_adc_vcm_*, seq04_cp_in_*, seq04_mix_enbl_abs_*, seq04_tune_abs_*). Level difference from the stored runs of SEQ-01 (12 corners) and SEQ-03 (sheets-only model), a driven pin sitting at its driver''s rail (A-HIGH). U29 ENBL (adi-adl5802-datasheet p5: 5.5 V against ground, nothing against VPOS): 3V3D is up to 2.5 V above 5V at removal (never above it at power-up). U10 VTUNE (adi-hmc431lp4-datasheet p3: 0 to 11 V, nothing against VCC): the 10V rail is up to 9.3 V above 3V0 at removal and 7.4 V at power-up, and U7 can put up to 10.5 V on the pin (11 V limit, margin 0.49 V, under 10 %). U45 inputs from U8 VCM (adi-lt6232-datasheet p2: input current 40 mA, no voltage rating): 1.9 V at power-up with no series resistor. U1 CP into U7 (ti-tlv172-datasheet p7: (V+) + 0.5 V, 10 mA): 5V is up to 1.1 V above the 10V rail at power-up with no series resistor, so the current into the clamp is not bounded (the charge pump''s own current is not read). No series resistor, no clamp-current rating or no rating against the receiving supply is on file for these pins: each is flagged, not passed. Credible currents (the check against A): U29 ENBL is driven low as built (top_module.vhd mix_en ''0''), so the removal case is not reached after configuration, and 3V3D never exceeds 5V at power-up; U10 VTUNE is driven by U7 through R6 4.7k (netlist), (9.0 V - 0.7 V) / 4.7 kohm = 1.8 mA for the 9.0 V typical removal case; the U45 inputs take the converter''s VCM output (the LT6232 limit is 40 mA, adi-lt6232-datasheet p2; the VCM output''s current capability is not read); U1 CP is a current-source output of at most 5 mA (adi-adf4158-datasheet p8, ICPmax) against the TLV172''s 10 mA clamp rating, and it is off until the PLL is programmed. Severity B: outside the TLV172 voltage limit at power-up in the fast corner, the rest unrated; no credible current reaches a rating on file, which is the check against A.'
+    answered_by: 'brd-03 (SEQ-04); a question to ADI for ENBL and VTUNE ratings with VPOS and VCC down; brd-12 (bring-up list: a bench scope on the U7 input at power-up)'
+    options: Accept; a series resistor on the U7 input, ENBL and the VCM lines (parts, the user's decision); ask ADI
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_cp_in_up
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_tune_vcc_down
+    - model: analysis/sequencing/models/cross_rail.py
+      row: seq04_mix_enbl_vpos_down
+    - datasheet: ti-tlv172-datasheet
+      page: 7
+    - datasheet: adi-adl5802-datasheet
+      page: 5
+    - datasheet: adi-hmc431lp4-datasheet
+      page: 3
+    - netlist: U7
+    - datasheet: adi-adf4158-datasheet
+      page: 8
+    - datasheet: adi-lt6232-datasheet
+      page: 2
+    - netlist: R6
+  - id: SQ6
+    board: 2-RX
+    severity: C
+    what: With USB plugged in and 12 V off, the FT2232H's DP and DM (3.63 V maximum, no supply condition on the sheet) can see the USB data-line high level of 3.6 V, 0.03 V under the rating, with VPHY at 0 V and no rating for the unpowered PHY
+    evidence: 'brd-03 step 6 (SEQ-05; models/usb_backpower.py, row seq05_dm_dp). J1 A6/B6 and A7/B7 reach U33 DP (pin 8) and DM (pin 7) through R81 and R80 (0 ohm each, netlist), with no ESD part and no series resistance. The highest level a USB 2.0 bus puts on a data line is 3.6 V (USB 2.0 section 7.1.1, a named standard value, not on file); the sheet limits DP and DM to -0.5 to +3.63 V (ftdi-ft2232h-datasheet p47 Table 5.1), margin 0.03 V (0.8 %, under the 10 % rule), and says the pins are not 5 V tolerant (p48). The sheet states no rating or leakage for the PHY with VPHY at 0 V. Typical is 0 V: with the PHY unpowered the D+ pull-up is off, the host sees no device and the pair stays low (the host drives the lines only to a device it has detected). Severity C: no damage path is shown, a legal bus level is inside the rating, and the FT2232H is on the board for exactly this port; the check against A is that the level can only appear if the host drives the lines, which an unpowered device does not invite.'
+    answered_by: brd-03 (SEQ-05); a bench check of D+ and D- with USB plugged in and 12 V off settles it
+    options: Accept; ask FTDI whether the unpowered PHY pins tolerate the bus
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/usb_backpower.py
+      row: seq05_dm_dp
+    - datasheet: ftdi-ft2232h-datasheet
+      page: 47
+    - netlist: R80
+    - netlist: R81
+    - netlist: R80
+    - netlist: R81
+  - id: SQ7
+    board: 2-RX
+    severity: C
+    what: A 12 V interruption of 0.1 to 0.3 ms (10 ms behind an adapter's 1000 uF) takes VCCINT or VCCAUX below their data-retention levels, the 12 V return restarts every rail from a nonzero level, and the FPGA's power-on-reset threshold and its ramp rule for such a restart are not on its sheets
+    evidence: 'brd-03 step 7 (SEQ-06; models/dip.py with sim/dip/, 57 runs; rows seq06_cfg_len, seq06_por, seq06_ramp_1v0, seq06_ramp_1v8, seq06_ramp_3v3d). The run starts from the operating point (the 0.1 s before the dip is settled to 0.1 %, inside the power.yaml band) and the final state is settled and back at its pre-dip value in all 57 runs. The 12 V node falls on the 12 V capacitance (11.6 uF, power.yaml) at the bucks'' input power: it reaches the falling UVLO (3.58 V typical, ti-lmr51420-datasheet p5) after 0.137 ms, so a 0.1 ms interruption is ridden through in the typical corner and 0.3 ms is not: VCCINT falls below 0.75 V and VCCAUX below 1.5 V (amd-ds181-artix7-datasheet p3 Table 3 data retention; the sheets give no power-on-reset threshold, so these are a stand-in, A-POR) from 0.3 ms typical and from 0.1 ms in the fast corner (12 V 11.4 V, maximum loads, constant-current loads); behind an adapter with 1000 uF the board rides through up to 3 ms and loses the configuration at 10 ms (A-ADAPTER, a stated assumption). The FPGA is not reset by U50 or U51 (they gate U23 and U25), so it resets itself on its own rails: the last of VCCINT, VCCAUX and VCCO reaches 90 % 53 to 123 ms after the 12 V returns (typical 95 ms, VCCAUX through U23 with the 20 ms delays of both supervisors in series) and TPOR of 10 to 50 ms follows (amd-ds181-artix7-datasheet p58 Table 66), then the configuration is read again: the radar is back 0.1 to 0.2 s after a 0.3 ms glitch. The supervisors re-trigger as the sheet describes: a second 1 ms dip 15 ms or 40 ms after the first re-apply (inside U50''s counting) releases 23.4 ms after the LAST re-apply, the same as a single dip; the earliest release over the 57 runs is 14.6 ms (td 12 ms minimum, ti-tps3808-datasheet p7). 3V3D restarts in 0.173 ms scaled to a ramp from GND (0.2 ms minimum, DS181 p9 Table 7, P23), 1V0 in 2.9 ms and 1V8 in 24.7 ms at the fastest; no rail falls back on its way up (largest fall back 0 mV), and the 3V3D-over-1V8 difference peaks at 1.55 V against 2.625 V. Not on file: the Artix-7 power-on-reset threshold voltages and a ramp requirement for a restart from a nonzero rail (UG470 p80-81 asks only for monotonic ramps within the sheet''s range and warns that dips below VDRINT or VDRI can lose the configuration); the LMR51420 sheet lists start-up with a prebiased output (p1) with no figure, and the model discharges a prebiased output through its FPWM sink, so the restart overshoot rows carry SQ1. Severity C: no rail leaves its absolute maximum in any run and the board recovers to its operating point; the cost is a reconfiguration after any glitch of 0.3 ms or more, which firmware must expect. The check against A: the largest restart overshoot is 150 mV on ADC_3V0 (the LP5907 sheet bound, 5 %, not the model) against 1 V headroom.'
+    answered_by: brd-03 (SEQ-06); a bench dip on the 12 V input with a scope on 1V0, 1V8 and the FPGA's INIT_B and DONE settles the POR threshold and the recovery time
+    options: Accept (firmware reconfigures); a hold-up capacitor or an input ride-through part on 12 V (a part, the user's decision); ask AMD for the power-on-reset thresholds and the ramp rule for a restart from a nonzero rail
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/sequencing/models/dip.py
+      row: seq06_cfg_len
+    - model: analysis/sequencing/models/dip.py
+      row: seq06_por
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 3
+    - datasheet: amd-ds181-artix7-datasheet
+      page: 58
+    - datasheet: amd-ug470-7series-config
+      page: 81
+    - netlist: U50
+    - netlist: U51
+    - netlist: U50
+    - netlist: U51

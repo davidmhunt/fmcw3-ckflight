@@ -15,9 +15,12 @@ domains:
   flagged: 111
   placeholder: false
 - name: sequencing
-  stage: empty
+  stage: breadth
   directive: brd-03
   handover: analysis/_shared/handover/sequencing.yaml
+  rows: 140
+  flagged: 71
+  placeholder: true
 - name: rf_chain
   stage: breadth
   directive: brd-04
