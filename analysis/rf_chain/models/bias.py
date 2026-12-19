@@ -28,9 +28,17 @@ RFIN_MAX = C.Ds(5.0, QPA, 2, "Absolute Maximum Ratings: RF Input Power, CW, 50 o
 EN_VIH, EN_VIL = C.Ds(1.8, QPA, 2, "PA Enable Voltage, high state min +1.8 V"), C.Ds(0.45, QPA, 2, "PA Enable Voltage, low state max +0.45 V")
 DET_NO_RF = (0.25, 0.35, 0.40)
 DET_22 = C.Ds(0.68, QPA, 2, "Detector Voltage at Pout = +22 dBm typ 0.68 V (the only RF point the sheet gives; no minimum, no maximum)")
+# source_kind: curve. QPA9501 PDF p5 'Vdet vs. Output Power' (PA_EN 3.0 V, 25 C, 5855 MHz trace, the highest of the three frequencies), page rendered at 300 dpi and read,
+# +-0.02 V: Pout dBm -> Vdet V. The plot ends at 28 dBm; the sheet's table (p2) gives 0.68 V at 22 dBm, 0.03 V above the curve reading. No temperature or supply dependence is published.
+DET_CURVE_DS = C.Ds(0.98, QPA, 5, "Vdet vs. Output Power, 5855 MHz trace at 28 dBm (the end of the plot), +-0.02 V", "curve")
+DET_CURVE = ((0.0, 0.363), (4.0, 0.372), (8.0, 0.393), (12.0, 0.428), (16.0, 0.488), (20.0, 0.583), (22.0, 0.65), (24.0, 0.74), (26.0, 0.85), (28.0, 0.98))
+DET_PMAX_DBM = 28.0                                                           # last point of the published curve
 XADC_IN = C.Ds(1.0, XIL, 57, "XADC ADC Input Ranges, unipolar operation 0 to 1 V")
+# DS181 gives no absolute maximum for the XADC auxiliary inputs apart from the I/O pin rating: Table 1 (p2) VIN -0.4 V to VCCO + 0.55 V for a HR bank at 3.3 V (3.85 V);
+# Table 65 (p57) 'Maximum External Channel Input Ranges' -0.1 V to VCCADC (1.8 V) is for adjacent channels not to be corrupted. Above 1 V the reading clips, nothing is damaged below 3.85 V.
+XADC_ABSMAX = C.Ds(3.85, XIL, 2, "Table 1 Absolute Maximum Ratings: I/O input voltage -0.4 V to VCCO + 0.55 V, VCCO 3.3 V (the XADC auxiliary pins are I/O pins)")
 LVCMOS_VOL, LVCMOS_VOH_DROP = C.Ds(0.4, XIL, 9, "LVCMOS33 VOL max 0.4 V"), C.Ds(0.4, XIL, 9, "LVCMOS33 VOH min VCCO - 0.4 V")
-IF_VS = C.Ds(4.75, ADL, 4, "Table 1 Supply Voltage 4.75 V min (the open-collector outputs must sit at the supply, p26 chokes)")
+IF_VS = C.Ds(4.75, ADL, 3, "Table 1 Supply Voltage 4.75 V min (the open-collector outputs must sit at the supply, p26 chokes)")
 IF_LEG_A = C.Ds(0.045, ADL, 26, "applications, IF output chokes: at least 45 mA per leg (A-IF)")
 STAGE1_MA = {"low": 10.0, "typ": 25.0, "high": 40.0}                          # A-STAGE1
 R_RATED_MW, R_RATED_T, R_ZERO_T = 62.5, 70.0, 155.0
@@ -47,6 +55,16 @@ def _ohm(nl, ref: str) -> float:
     v = nl.value(ref)
     s = str(v).lower().replace("k", "e3").replace("m", "e6").replace("r", ".")
     return float(s)
+
+
+def det_v(p_dbm: float) -> dict:
+    """Detector voltage from the published curve (piecewise linear between the reading points). Beyond 28 dBm the value is the 28 dBm reading, a floor ("at least"), flagged: never extrapolated."""
+    beyond = p_dbm > DET_PMAX_DBM
+    p = min(max(p_dbm, DET_CURVE[0][0]), DET_PMAX_DBM)
+    for (p0, v0), (p1, v1) in zip(DET_CURVE, DET_CURVE[1:]):
+        if p0 <= p <= p1:
+            return {"v": v0 + (v1 - v0) * (p - p0) / (p1 - p0), "p_dbm": p_dbm, "beyond_curve": beyond}
+    raise ValueError(p_dbm)
 
 
 def analyse() -> dict[str, Any]:
@@ -73,8 +91,11 @@ def analyse() -> dict[str, Any]:
     u30 = [x for x in IN.rail_at_pin("U30") if x["rail"] == "3V3D"]
     out["enable"] = {"vcco_min_v": min((x["min_v"] for x in u30), default=None), "vcco_typ_v": u30[0]["typ_v"] if u30 else None}
     # ---- detector
-    out["detector"] = {"typ_v": DET_22.value, "xadc_limit_v": XADC_IN.value, "no_rf_v": DET_NO_RF, "load_ohm": r["R304"], "series_ohm": r["R18"],
-                       "pa_power_dbm": a["quantities"]["pa_out"]["nominal_vented_5p8"], "pa_power_max_dbm": a["quantities"]["pa_out"]["corner_max"]["value"]}
+    p_typ, p_max = a["quantities"]["pa_out"]["nominal_vented_5p8"], a["quantities"]["pa_out"]["corner_max"]["value"]
+    dt, dw = det_v(p_typ), det_v(p_max)
+    out["detector"] = {"typ_v": dt["v"], "worst_v": dw["v"], "worst_beyond_curve": dw["beyond_curve"], "table_22dbm_v": DET_22.value, "curve_22dbm_v": det_v(22.0)["v"],
+                       "xadc_limit_v": XADC_IN.value, "xadc_absmax_v": XADC_ABSMAX.value, "curve_max_dbm": DET_PMAX_DBM, "curve_max_v": DET_CURVE[-1][1],
+                       "no_rf_v": DET_NO_RF, "load_ohm": r["R304"], "series_ohm": r["R18"], "pa_power_dbm": p_typ, "pa_power_max_dbm": p_max}
     # ---- IF pull-ups and the resistor power (RFC-06)
     v5 = IN.rail_at_pin("U29")[0]
     out["if_pullup"] = {"vs_typ_v": v5["typ_v"], "vs_min_v": v5["min_v"], "i_a": IF_LEG_A.value, "ohm": r["R51"],

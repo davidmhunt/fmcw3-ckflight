@@ -170,11 +170,11 @@ cards:
       pll_rfin_min: "Pin reflection from a vendor figure or the bench (R10)."
   - id: rfc02_pa_bias
     kind: survey
-    literal: ["+5 dBm"]
+    literal: ["+5 dBm", "0 to 28 dBm", "28 dBm"]
     short: "RFC-02: PA Bias and Control"
     title: "RFC-02: PA U14 Drive, Supply, Enable and Detector"
     question: "Is the QPA9501 U14 driven below its absolute maximum, fed inside its supply range, and are its enable and detector levels compatible with the FPGA and the XADC?"
-    model: "models/bias.py: the drive from the cascade, the supply and VCC1 from the netlist resistors, FB4 and the 5V rail, the enable from the FPGA output levels, the detector from the sheet curve into the XADC input range."
+    model: "models/bias.py: the drive from the cascade, the supply and VCC1 from the netlist resistors, FB4 and the 5V rail, the enable from the FPGA output levels, the detector from the sheet's Vdet curve (QPA9501 p5, 0 to 28 dBm, read from the rendered page) at the PA's typical and highest output, into the XADC input range; above 28 dBm the curve is not published and the 28 dBm reading is a floor."
     rows: [pa_drive, pa_pin9, pa_vcc1, pa_supply_max, pa_enable, pa_detector]
     visual:
       type: image
@@ -190,7 +190,7 @@ cards:
       pa_supply_max: "{data: sim/survey.json#rows.pa_supply_max.note}"
       pa_enable: "{data: sim/survey.json#rows.pa_enable.note}"
       pa_detector: "{data: sim/survey.json#rows.pa_detector.note}"
-    changes: "Pin 9 of the PA is not fed by the supply in this netlist while the sheet lists it as VCC3 (R1, B): the user decides. The supply is inside the maximum with little margin at the high 5V rail (R21, C); the enable and detector levels pass (R22, C). The VCC1 split of the supply current is an assumption (A-STAGE1) because the sheet gives only the total."
+    changes: "Pin 9 of the PA is not fed by the supply in this netlist while the sheet lists it as VCC3 (R1, B): the user decides. The supply is inside the maximum with little margin at the high 5V rail (R21, C); the enable level passes; the detector is marginal at the curve's end and the PA's highest output (an estimate, Psat unpublished) is beyond the curve, where the XADC would read full scale (clipped, not damaged; R22, C). The VCC1 split of the supply current is an assumption (A-STAGE1) because the sheet gives only the total."
     next_step: "R1: the user decides whether pin 9 is fed."
     row_next_steps:
       pa_pin9: "Decision for the user: feed pin 9 or keep it open as built (R1)."
@@ -218,11 +218,11 @@ cards:
       tx_power_sma: "The user decides how REQ-04 is met (R16); the Z1 mesh is not settled (R19)."
   - id: rfc04_lo_level
     kind: survey
-    literal: ["-10 to +10 dBm", "15 dB"]
+    literal: ["-10 to +10 dBm", "15 dB", "1.0 dB", "1.8 dB", "+10 dBm"]
     short: "RFC-04: LO Level"
     title: "RFC-04: LO Power at the Mixer U29 Through Z1, the Pad U3 and the Balun U26"
     question: "What LO power reaches U29, against its window of -10 to +10 dBm?"
-    model: "models/cascade.py lo_level: PA output through the coupler coupled port, the pad U3, the line and the balun. The coupled-port value is the Z1 EM result (finest mesh, not settled; the worst case reads the envelope over the meshes), weaker than the part value of 15 dB, with the TX-load corner (VSWR 2 at any phase) solved on the same four-port result. U3, U26 and the mixer LO port have no vendor file (R24)."
+    model: "models/cascade.py lo_level: PA output through the coupler coupled port, the pad U3, the line and the balun. The coupled-port value is the Z1 EM result (finest mesh, not settled; the worst case reads the envelope over the meshes), weaker than the part value of 15 dB, with the TX-load corner (VSWR 2 at any phase) solved on the same four-port result. The balun U26 loss is read from the Johanson .s3p at 5.8 GHz with the layout legs, and the lowest case uses the sheet maximum of 1.0 dB (Johanson 5400BL15B050 p1); U3 and the mixer LO port have no vendor file (R24). The PA output of the high case is an estimate (Psat above P1dB unpublished, R17)."
     rows: [lo_level_low, lo_level_high]
     visual:
       type: image
@@ -233,7 +233,7 @@ cards:
     row_lead:
       lo_level_low: "{data: sim/survey.json#rows.lo_level_low.note}"
       lo_level_high: "{data: sim/survey.json#rows.lo_level_high.note}"
-    changes: "The window is judged at both ends of the PA output spread, which is wide (R18, B). The typical level is inside the window; the lowest corner is under the minimum (R6) and the TX-load corner moves the level only a little (R18, C). The rows use the Z1 EM coupled-port result (not settled, R19)."
+    changes: "The window is judged at both ends of the PA output spread, which is wide (R18, B). The typical level is inside the window; the lowest corner is under the minimum (R6) and the TX-load corner moves the level only a little (R18, C). The rows use the Z1 EM coupled-port result (not settled, R19). The highest case is an estimate (PA output beyond P1dB unpublished, Psat) and sits about 1.8 dB under the +10 dBm maximum, so a little more PA output would reach it (R17)."
     next_step: "R6: the user decides the pad U3 with R16 in view; R19: the Z1 mesh is not settled."
     row_next_steps:
       lo_level_low: "The user decides the pad U3 with R16 in view (R6)."
@@ -355,7 +355,7 @@ cards:
       dc_return_ports: "DC return at the ports (R14, user)."
   - id: rfc09_im
     kind: survey
-    literal: ["50 m", "100 m2"]
+    literal: ["50 m", "100 m2", "15 dBm", "2 V"]
     short: "RFC-09: Intermodulation"
     title: "RFC-09: Cascade IIP3 and the IM3 and IM2 of the Leakage Against the Noise Floor"
     question: "Do the intermodulation products of the TX leakage fall below the noise floor, or do they bury a strong target?"
@@ -372,7 +372,7 @@ cards:
       iip3_cascade: "{data: sim/survey.json#rows.iip3_cascade.note}"
       im3_leak: "{data: sim/survey.json#rows.im3_leak.note}"
       im2_leak: "{data: sim/survey.json#rows.im2_leak.note}"
-    changes: "At the worst case the IM3 and IM2 products of the leakage rise above the noise floor and approach the strong-target echo (R4, B, open). The result rests on the placeholder isolation and the assumed target, so it is a bound and R4 stays open."
+    changes: "At the worst case the IM3 and IM2 products of the leakage rise above the noise floor and approach the strong-target echo (R4, B, open). The result rests on the placeholder isolation and the assumed target, so it is a bound and R4 stays open. The worst case reads the mixer IIP3 at the VSET span minimum (15 dBm at 2 V, ADL5802 p18 Figure 57), as gain and NF do (R11), and the TX power is an estimate (Psat unpublished)."
     next_step: "R4: the user's isolation and target replace the placeholders."
     row_next_steps:
       im3_leak: "Real isolation and target (R4)."

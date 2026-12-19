@@ -33,6 +33,7 @@ import numpy as np
 
 from analysis.rf_chain import inputs as IN
 from analysis.rf_chain.models import common as C
+from analysis.rf_chain.models import receive as RX
 
 VCO, PAD, PA, PAT, ADF = "adi-hmc431lp4-datasheet", "minicircuits-yat-3a-datasheet", "qorvo-qpa9501-datasheet", "pat1220-attenuator-datasheet", "adi-adf4158-datasheet"
 PA_FILE = "datasheets/files/qorvo/qpa9501.s2p"
@@ -61,6 +62,7 @@ PA_GAIN_T_DS = {-40.0: C.Ds(33.9, PA, 5, "Wideband Gain vs. Frequency, -40 C (bl
                 85.0: C.Ds(29.1, PA, 5, "Wideband Gain vs. Frequency, +85 C (red dashed) at 5.8 GHz, +-0.2 dB", "curve")}
 PA_GAIN_T = {k: d.value for k, d in PA_GAIN_T_DS.items()}
 PA_T_RANGE = (-40.0, 85.0)
+# P1dB is the compression point, not saturation: Psat is above it and not published (R17), so a PA output held at P1dB is an ESTIMATE of the high case, not a bound.
 PA_P1DB = {"typ": C.Ds(33.0, PA, 2, "P1dB at 5800 MHz typ +33 dBm"), "min": C.Ds(29.5, PA, 2, "P1dB at 5800 MHz min +29.5 dBm")}
 PA_TAMB_MAX = C.Ds(105.0, PA, 2, "Recommended Operating Conditions: TAMB max +105 C")
 DCB_LOSS = {"typ": 0.1, "worst": 0.2}                                 # dB, ASSUMED (no S-parameter file for the 0402 C0G blocks; R24)
@@ -68,8 +70,21 @@ R_STAR = (16.9, 0.01)                                                 # ohm, tol
 PLL_IN = {"min": C.Ds(-10.0, ADF, 4, "Table 1 RF Input Frequency (RFIN) 0.5 to 6.1 GHz: -10 dBm minimum"), "max": C.Ds(0.0, ADF, 4, "Table 1: 0 dBm maximum")}
 PAT_ATT = {"typ": C.Ds(6.0, PAT, 1, "PAT1220 6 dB"), "tol": C.Ds(0.3, PAT, 1, "attenuation tolerance +-0.3 dB")}
 PAT_VSWR_MAX = C.Ds(1.3, PAT, 1, "VSWR < 1.3")
-MIX_LO = {"min": C.Ds(-10.0, "adi-adl5802-datasheet", 4, "Table 1 LO Power -10 dBm min"), "max": C.Ds(10.0, "adi-adl5802-datasheet", 4, "Table 1 LO Power +10 dBm max"),
-          "typ": C.Ds(0.0, "adi-adl5802-datasheet", 4, "Table 1 LO Power 0 dBm typ")}
+MIX_LO = {"min": C.Ds(-10.0, "adi-adl5802-datasheet", 3, "Table 1 LO Power -10 dBm min"), "max": C.Ds(10.0, "adi-adl5802-datasheet", 3, "Table 1 LO Power +10 dBm max"),
+          "typ": C.Ds(0.0, "adi-adl5802-datasheet", 3, "Table 1 LO Power 0 dBm typ")}
+# LO balun U26 (Johanson 5400BL15B050): typical from the vendor .s3p at 5.8 GHz with the layout legs, as receive.py scores the same part (RX baluns U27, U28);
+# the worst (lowest LO) case uses the larger of that and the sheet maximum.
+BALUN = "johanson-5400bl15b050-datasheet"
+BALUN_IL_MAX = C.Ds(1.0, BALUN, 1, "General Specifications: Insertion Loss 1.0 dB max (4900 to 5900 MHz)")
+BALUN_LO_LEGS = ("Net-(U26-OUTP)", "Net-(U26-OUTN)")
+
+
+def lo_balun_il(f_ghz: float = 5.8) -> dict:
+    """Insertion loss (dB) of the LO balun U26: from the .s3p (`receive.balun_transfer`, layout legs into the mixer's 25 ohm a leg), and the worst (larger) with the sheet maximum."""
+    typ = RX.balun_transfer(f_ghz, BALUN_LO_LEGS)["il_db"]
+    return {"typ": typ, "worst": max(typ, BALUN_IL_MAX.value), "file": RX.BALUN_FILE, "sheet_max": BALUN_IL_MAX.value}
+
+
 REQ04_MIN_DBM = 24.4                                                 # spec/targets.yaml tx_power_dbm (REQ-04)
 
 
@@ -156,7 +171,7 @@ def network(f_ghz: float, lv: dict, z1: dict | None):
         if z1 is not None:
             p_sma_w = abs(b[1, 0] * ajn) ** 2
             cap = C.watts(p1 + 0.0)
-            if p_pa > cap:                                          # compression bound: the PA's output cannot exceed its P1dB (stated bound, R17)
+            if p_pa > cap:                                          # compression ESTIMATE: the output is held at the typical P1dB; Psat is above P1dB and unpublished (R17), so this is not a bound
                 p_sma_w *= cap / p_pa
             sma = C.dbm(p_sma_w)
         return {"vco_split": C.dbm(p_split), "pll_pin": C.dbm(abs(a_pin) ** 2), "pa_out": C.dbm(min(p_pa, C.watts(p1))), "sma": sma, "pa_out_uncapped": C.dbm(p_pa), "pa_in": C.dbm(p_in)}
@@ -250,9 +265,11 @@ def lo_level(z1: dict | None, pa_out: dict) -> dict | None:
     Z = z1["module"]
     line_db = C.seg("/LO")["loss_db"] + C.seg("Net-(U3-Pad2)")["loss_db"] + C.seg("Net-(U26-OUTP)")["loss_db"]
     out = {}
-    for name, p in (("typ", pa_out["nominal_vented_5p8"]), ("low", pa_out["corner_min"]["value"]), ("high", pa_out["corner_max"]["value"])):
+    bal = lo_balun_il(5.8)
+    for name, p, il in (("typ", pa_out["nominal_vented_5p8"], bal["typ"]), ("low", pa_out["corner_min"]["value"], bal["worst"]), ("high", pa_out["corner_max"]["value"], bal["typ"])):
         res = Z.results()[z1["mesh"]]
-        out[name] = Z.lo_cases(res, p, f_ghz=5.8, pad_db=PAT_ATT["typ"].value, line_db=line_db, balun_il_db=0.73)
+        out[name] = Z.lo_cases(res, p, f_ghz=5.8, pad_db=PAT_ATT["typ"].value, line_db=line_db, balun_il_db=il)
+    out["balun"] = bal
     out["mesh"] = z1["mesh"]
     out["lo_range_dbm"] = (MIX_LO["min"].value, MIX_LO["max"].value)
     return out

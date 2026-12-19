@@ -31,7 +31,14 @@ def test_rfc02_pa_supply_pin9_and_detector_by_hand():
     assert nl.byref["U14"]["18"] == nl.byref["U14"]["19"] == nl.byref["FB4"]["2"]
     # detector: 0.68 V at 22 dBm (QPA9501 p2) against the XADC 0 to 1 V unipolar range (DS181 p57); the 27.4 k shunt R304 with R18 0 ohm in series
     assert nl.value("R304") == "27.4k" and float(nl.value("R18")) == 0.0
-    assert H.rows()["pa_detector"]["typ"] == 0.68 and H.rows()["pa_detector"]["limit"] == 1.0
+    assert H.rows()["pa_detector"]["limit"] == 1.0
+    # Vdet vs Pout, QPA9501 p5 (5855 MHz trace read from the rendered page): 0.583 V at 20 dBm, 0.65 V at 22 dBm, 0.98 V at 28 dBm (the plot's end). Typical: the PA's typical
+    # output (tx_power_pa_out typical) between the 20 and 22 dBm points; worst: the highest PA output (33 dBm in the P1dB estimate) is beyond the plot, so the 28 dBm reading, a floor.
+    p_typ = H.rows()["tx_power_pa_out"]["typ"]
+    assert 20.0 < p_typ < 22.0
+    assert abs(H.rows()["pa_detector"]["typ"] - (0.583 + (0.65 - 0.583) * (p_typ - 20.0) / 2.0)) < 0.01
+    assert abs(H.rows()["pa_detector"]["worst"] - 0.98) < 1e-6 and H.rows()["pa_detector"]["out_of_range"]
+    assert H.rows()["pa_detector"]["status"] in ("Marginal", "Gap")
     # supply maximum: 5.318 V against 5.5 V is 3.3 % margin (under 10 %: flagged)
     assert abs(H.rows()["pa_supply_max"]["margin"] - (5.5 - 5.317923)) < 0.01
 

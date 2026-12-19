@@ -3,7 +3,7 @@
 owner: rf_chain
 schema_version: 1
 producer: analysis/rf_chain/publish.py
-producer_hash: e23d25f3dc19443f51cd981a0ae2b65c1e0f07b9836cd4c0f78e5ac24660f752
+producer_hash: e42347aefda0ab1a3857cacd6d0d4144277ad56b112afd81656acf251a0427cc
 placeholder: true
 consumes:
 - layout
@@ -120,7 +120,8 @@ quantities:
         note: 'before the coupler Z1: an upper bound of the SMA power'
       req04_min_dbm: 24.4
       typ_case: typical vented, 5.8 GHz, nominal parts
-      high_case: cold corner, maximum stage gains, capped at the PA's P1dB (+33 dBm)
+      high_case: cold corner, maximum stage gains, PA output held at its typical P1dB (+33 dBm) as an estimate (Psat
+        unpublished)
       low_case: hot corner, sheet-minimum gains, extreme reflections at the worst phase
     unit: dBm
     case: typ, high and low per the keys

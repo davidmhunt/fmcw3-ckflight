@@ -146,6 +146,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R16
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
   - id: pa_drive
     answers: [RFC-02]
     what: "Drive at the PA U14 RF input against the +5 dBm absolute maximum"
@@ -224,7 +225,7 @@ rows:
     finding: R22
   - id: pa_detector
     answers: [RFC-02]
-    what: "Detector output at the XADC input (U30 C7) against its 1 V full scale; the sheet gives 0.68 V only at 22 dBm"
+    what: "Detector output at the XADC input (U30 C7) against its 1 V full scale: the sheet's Vdet curve (p5, 0 to 28 dBm) read at the PA's typical output and at its highest output"
     kind: part
     parts: [R304, C305, R18]
     method: calculated
@@ -237,7 +238,7 @@ rows:
     unit: "V"
     digits: 3
     finding: R22
-    out_of_range: "the detector is characterised only at 22 dBm; the PA's output is above it (R22): the real voltage is not published"
+    out_of_range: "the highest PA output (33.0 dBm) is beyond the published curve (28 dBm): the voltage there is not published and is at least 0.98 V; PA output beyond P1dB unpublished (Psat), the high case is an estimate"
   - id: mixer_vset
     answers: [RFC-06]
     what: "Mixer U29 VSET voltage from R49 2 kohm to 5VF with R50 not fitted"
@@ -261,7 +262,7 @@ rows:
       typ: {data: sim/survey.json#rows.if_pullup_v.typ}
       worst: {data: sim/survey.json#rows.if_pullup_v.worst}
       corner: {data: sim/survey.json#rows.if_pullup_v.corner}
-    limit: {data: sim/survey.json#rows.if_pullup_v.limit, type: min, kind: "adi-adl5802-datasheet p4 Table 1 Supply Voltage 4.75 V min (the open-collector outputs must sit at the supply, p26 chokes) [table]"}
+    limit: {data: sim/survey.json#rows.if_pullup_v.limit, type: min, kind: "adi-adl5802-datasheet p3 Table 1 Supply Voltage 4.75 V min (the open-collector outputs must sit at the supply, p26 chokes) [table]"}
     unit: "V"
     digits: 3
     finding: R8
@@ -490,7 +491,7 @@ rows:
       typ: {data: sim/survey.json#rows.lo_level_low.typ}
       worst: {data: sim/survey.json#rows.lo_level_low.worst}
       corner: {data: sim/survey.json#rows.lo_level_low.corner}
-    limit: {data: sim/survey.json#rows.lo_level_low.limit, type: min, kind: "adi-adl5802-datasheet p4 Table 1 LO Power -10 dBm min [table]"}
+    limit: {data: sim/survey.json#rows.lo_level_low.limit, type: min, kind: "adi-adl5802-datasheet p3 Table 1 LO Power -10 dBm min [table]"}
     unit: "dBm"
     digits: 2
     finding: R18
@@ -505,10 +506,11 @@ rows:
       typ: {data: sim/survey.json#rows.lo_level_high.typ}
       worst: {data: sim/survey.json#rows.lo_level_high.worst}
       corner: {data: sim/survey.json#rows.lo_level_high.corner}
-    limit: {data: sim/survey.json#rows.lo_level_high.limit, type: max, kind: "adi-adl5802-datasheet p4 Table 1 LO Power +10 dBm max [table]"}
+    limit: {data: sim/survey.json#rows.lo_level_high.limit, type: max, kind: "adi-adl5802-datasheet p3 Table 1 LO Power +10 dBm max [table]"}
     unit: "dBm"
     digits: 2
     finding: R18
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
   - id: leak_lna_in
     answers: [RFC-07]
     what: "TX leakage at the LNA input (U11, U16)"
@@ -524,6 +526,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
   - id: leak_gb_out
     answers: [RFC-07]
     what: "Gain block U9, U13 output level with the leakage, against its OP1dB"
@@ -539,6 +542,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
   - id: leak_mixer_in
     answers: [RFC-07]
     what: "Mixer U29 RF input level with the leakage, against its input 1 dB compression point"
@@ -554,7 +558,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "compression point is typical only (no minimum)"
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate; compression point is typical only (no minimum)"
   - id: leak_lna_absmax
     answers: [RFC-07]
     what: "TX leakage at the LNA input against the LNA's absolute maximum RF input power (enabled)"
@@ -570,6 +574,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
   - id: pa_off_leak
     answers: [RFC-07]
     what: "PA-off (/PA_EN low): VCO signal into the PA at the LNA input, the PA taken as 0 dB through (its disabled-state transmission is unpublished)"
@@ -617,9 +622,10 @@ rows:
     unit: "dB"
     digits: 3
     finding: R15
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate"
   - id: iip3_cascade
     answers: [RFC-09]
-    what: "Cascade IIP3 referred to the RX SMA (LNA +7/+5 dBm, gain block OIP3 less its gain, mixer 23 dBm typical only)"
+    what: "Cascade IIP3 referred to the RX SMA (LNA +7/+5 dBm, gain block OIP3 less its gain, mixer 23 dBm typical; the worst case reads the mixer at the VSET span minimum, 15 dBm at 2 V, p18 Figure 57)"
     kind: part
     also: {parts: [U11, U29, U9]}
     method: calculated
@@ -631,7 +637,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "mixer IIP3 is typical only (no minimum)"
+    out_of_range: "mixer IIP3 is typical only (no minimum) and the board's VSET is unknown (R11): the worst case reads the VSET 2 V point of p18 Figure 57, 15 dBm, a curve reading"
   - id: im3_leak
     answers: [RFC-09]
     what: "Third-order product of the leakage and a strong target (A-TARGET: 100 m2 at 50 m) referred to the SMA, against the receiver noise floor over the 2 MHz IF band"
@@ -647,7 +653,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "the worst case compresses the gain block: the product level is a lower bound"
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate; the worst case compresses the gain block: the product level is a lower bound"
   - id: im2_leak
     answers: [RFC-09]
     what: "Second-order product of the leakage and the strong target referred to the SMA (mixer IIP2 35 dBm typical only; LNA and gain block IIP2 not published)"
@@ -663,7 +669,7 @@ rows:
     unit: "dBm"
     digits: 2
     finding: R4
-    out_of_range: "IIP2 of the LNA and gain block is not published and the mixer's is typical only: a bound by the mixer alone"
+    out_of_range: "PA output beyond P1dB unpublished (Psat), the high case is an estimate; IIP2 of the LNA and gain block is not published and the mixer's is typical only: a bound by the mixer alone"
   - id: esd_p1
     answers: [RFC-08]
     what: "ESD rating of the first active pin behind RX1 SMA P1 (U11 SKY65404-31) against the 500 V HBM handling reference; no protection part on the net, DC return: none"

@@ -41,11 +41,11 @@ def _sma_high() -> float:
 
 @pytest.mark.handcheck("RFC-04")
 def test_rfc04_lo_level_by_hand_without_the_em_cache():
-    """Ideal 15 dB Z1 (its value field '15dB COUPLER'), the 6 dB pad U3 (PAT1220 p1), the /LO, pad and balun-leg lines (layout.yaml) and the balun's 0.73 dB:
+    """Ideal 15 dB Z1 (its value field '15dB COUPLER'), the 6 dB pad U3 (PAT1220 p1), the /LO, pad and balun-leg lines (layout.yaml) and the balun's 0.825 dB (the Johanson file's 0.73 dB power sum plus about 0.1 dB of the layout legs; 1.0 dB, the sheet maximum, in the lowest case):
     the LO level at U29 with the PA's typical output; with the EM cache the coupler's real coupling replaces the 15 dB."""
     r = H.rows()
     lines = sum(H.layout_loss(n) for n in ("/LO", "Net-(U3-Pad2)", "Net-(U26-OUTP)"))
-    ideal = r["tx_power_pa_out"]["typ"] - 15.0 - 6.0 - lines - 0.73
+    ideal = r["tx_power_pa_out"]["typ"] - 15.0 - 6.0 - lines - 0.825
     got = r["lo_level_low"]["typ"]
     em = H.survey()["em"]
     if em is None:
@@ -55,10 +55,11 @@ def test_rfc04_lo_level_by_hand_without_the_em_cache():
         # the EM coupling replaces the ideal -15 dB: with the TX port matched the LO is the PA power + the coupling - pad - lines - balun, and the coupling
         # at 5.8 GHz lies inside the band's envelope over the cached meshes (the survey's own range, not settled); 0.3 dB for the pad/line mismatch
         lo_c, hi_c = em["settled"]["coupling_db"]["range_db"]
-        base = r["tx_power_pa_out"]["typ"] - 6.0 - lines - 0.73
+        base = r["tx_power_pa_out"]["typ"] - 6.0 - lines - 0.825
         assert base + lo_c - 0.3 <= got <= base + hi_c + 0.3, (got, base + lo_c, base + hi_c)
         assert got < ideal - 2.0                                  # the real coupling is weaker than the part's nominal 15 dB by about 3 dB
         assert "not shown settled" in r["lo_level_low"]["note"] or all(x["settled"] for x in em["settled"].values())
+    assert r["lo_level_low"]["worst"] < r["lo_level_low"]["typ"] and r["lo_level_high"]["worst"] < 10.0 + 3.0
     assert r["lo_level_low"]["limit"] == -10.0 and r["lo_level_high"]["limit"] == 10.0
 
 
@@ -98,7 +99,7 @@ def test_rfc08_esd_ratings_and_dc_return_by_hand():
 @pytest.mark.handcheck("RFC-09")
 def test_rfc09_cascade_iip3_by_hand():
     """1/IIP3 = sum(G_before / IIP3_i) in mW: LNA +7 dBm (SKY65404-31 p3), gain block OIP3 19.9 dBm less its 10.19 dB gain (TRF37A73 Fig 6), mixer +23 dBm
-    (ADL5802 p4), with the stage gains of the typical receive chain; the leakage and a target then give 2 P_leak + P_target - 2 IIP3 for the third-order product."""
+    (ADL5802 p4), and +15 dBm at VSET 2 V in the worst case (p18 Figure 57), with the stage gains of the typical receive chain; the leakage and a target then give 2 P_leak + P_target - 2 IIP3 for the third-order product."""
     r = H.rows()
     g0 = -(SHUNT_LOSS + H.layout_loss("Net-(U11-RF_IN)"))
     g_lna, g_gb = 13.0, 10.19
@@ -108,6 +109,7 @@ def test_rfc09_cascade_iip3_by_hand():
     inv += 10 ** (g_to_mix / 10) / 10 ** 2.3
     iip3 = -10 * math.log10(inv)
     assert abs(r["iip3_cascade"]["typ"] - iip3) < 0.6, (r["iip3_cascade"]["typ"], iip3)
+    assert r["iip3_cascade"]["worst"] <= iip3 - 3.0                                        # mixer 15 dBm (VSET 2 V) instead of 23 dBm, highest gains ahead of it
     assert r["im3_leak"]["typ"] < r["im3_leak"]["worst"]
 
 
