@@ -97,7 +97,7 @@ def decimator_q(a: dict) -> dict:
         "noise_folding_penalty_db": {k: _r(d[k]["penalty_db"], 2) for k in ("f_100k", "f_300k", "f_900k")},
         "words": {"coefficient_bits": int(v("coefficient_width_bits")), "coefficient_fraction_bits": int(v("coefficient_fractional_bits")), "data_bits": int(v("data_width_bits")),
                   "accumulator_bits": int(v("accumulator_width_bits")), "output_bits": int(v("output_width_bits")), "rounding": v("rounding_mode") if "rounding_mode" in dec else None,
-                  "output_step_in_converter_codes": _r(w["step_input_codes"], 1), "rounding_rms_input_referred_codes": _r(w["rounding_rms_input_referred_codes"], 3),
+                  "output_step_accumulator_units": _r(w["step_input_codes"], 1), "output_step_converter_lsb": _r(1 / w["output_codes_per_input_code"], 2), "rounding_rms_input_referred_codes": _r(w["rounding_rms_input_referred_codes"], 3),
                   "full_scale_output_codes": _r(w["sine_fullscale_output_codes"], 0), "output_headroom_db": _r(w["output_headroom_db"], 1)},
         "ideal_reference": {"2msps_nyquist_hz": d["ideal"]["2msps"]["nyquist_hz"], "5msps_nyquist_hz": d["ideal"]["5msps"]["nyquist_hz"], "folded_gain_db": 0.0},
         "images_included": n["images_included"]}
