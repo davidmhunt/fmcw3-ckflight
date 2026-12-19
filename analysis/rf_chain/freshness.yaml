@@ -1,0 +1,30 @@
+# Freshness manifest for analysis/rf_chain/ (PLAN.md Rules 2 & 4).
+# Lists every output under `data:` and every exact shared/spec/firmware input under `inputs:` (no wildcards on _shared/ or spec/).
+data:
+  - sim/survey.json
+inputs:
+  - survey.py
+  - views.py
+  - inputs.py
+  - rf_nets.py
+  - run.py
+  - models/*.py
+  - sim/coupler_z1.py
+  - ../_shared/netlist.py
+  - ../_shared/board.py
+  - ../_shared/board_geometry.py
+  - ../_shared/sim/cache.py
+  - ../_shared/sim/rf/em.py
+  - ../_shared/stackup.yaml
+  - sim/em/*.json
+  - ../_shared/rf_nets.yaml
+  - ../_shared/handover/power.yaml
+  - ../_shared/handover/thermal.yaml
+  - ../_shared/handover/layout.yaml
+  - ../../spec/chirp.yaml
+  - ../../spec/targets.yaml
+  - ../../kicad/*.kicad_sch
+  - ../../datasheets/files/qorvo/qpa9501.s2p
+  - ../../datasheets/files/johanson/5400bl15b050.s3p
+check: uv run python analysis/rf_chain/run.py --check
+rerun: uv run python analysis/rf_chain/run.py
