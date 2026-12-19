@@ -11,3 +11,184 @@
 #   labelled a bound). Two were re-checked against the PDFs by the main session and hold; all five are real gaps of the
 #   domain, not false positives, and are fixed in brd-04 before the audit (see gaps below once written).
 # The copy and the verifier's work files were deleted the same day. The audit of the domain itself follows.
+
+directive: brd-04
+date: 2026-12-19
+auditor: verifier
+evaluations:
+  RFC-01:
+    checked: "VCO +2 dBm less 0.2 dB at 85 C (HMC431LP4 p1, p2 curve = 1.80 incident); star splitter -6.051 / -6.073 dB by node analysis (3 x 16.9 ohm, +1 %); PLL pin window -10 to 0 dBm (ADF4158 p4 Table 1; the +5 dBm limit of the seeded copy was caught); PA S11 re-reflection into the star about +0.5 dB. Findings R5, R10, R17, N7."
+    result: finding
+  RFC-02:
+    checked: "pa_drive -7.701 dBm (+5 dBm limit QPA9501 p2); pa_vcc1 5 - 27 x 0.025 = 4.325 V and 4.70 - 27 x 0.040 x 1.01 = 3.609 V (R302 at +1 %: the 7th code of 0402WGF270JTCE is F, not J; gap r6-1); supply max 5.318 V vs 5.5 V; PA_EN 3.3 - 0.4 = 2.9 V vs 1.8 V; detector curve on QPA9501 p5 (0.62 V at 21.0 dBm, 0.98 V at 28 dBm) vs XADC 1 V (DS181 p57); no-damage limit the DS181 p57 Table 65 external channel range 1.8 V, 1.3 V extrapolated at the 33 dBm P1dB (gap r6-3); pin 9 netlist (only C306, C307) against the p4 eval schematic. Findings R1 (A), R21, R22."
+    result: finding
+  RFC-03:
+    checked: "TX chain re-cascaded from the .s2p: PA-output plane 21.04 dBm (1.8 - 6.051 - 2.98 - 0.1 - 0.031 + 30.94 - 2.5); Z1 renormalised to 50 ohm from the three EM JSONs; SMA power typical 20.84, lowest 7.13 (envelope 6.99), highest 32.82 dBm, against REQ-04 24.4 dBm. Findings R16 (B), N7 (B)."
+    result: finding
+  RFC-04:
+    checked: "Z1 EM path rederived from the cached meshes by an independent renormalisation (coupling, through loss, S11, directivity, port-line impedance 49 to 53 ohm after the probe fix); LO level at U26 typical -3.32, lowest -22.04 / -22.21, highest +14.42 / +15.36 dBm (after the PA S22 loop is counted once and the source wave is capped at P1dB less the output line); the open TX port searched at every phase; ADL5802 LO window -10 to +10 dBm (p3) and the 20 dBm input maximum (p5 Table 2). Findings R6, R18, R19."
+    result: finding
+  RFC-05:
+    checked: "RX1 and RX2 Friis cascades by hand (shunt 0.5 pF inside the LNA match, balun loss inside the mixer -3 dB gain, ADL5802 p4 fn 16): gain 19.3 / 16.5 dB, NF 2.01 / 4.16 dB, return loss 10.3 / 6.3 dB; mixer NF table-versus-Fig 57 conflict stated; gain block 3.0 V minimum (TRF37A73 p4). Findings R11, R12, R13, R23, R24."
+    result: finding
+  RFC-06:
+    checked: "IF pull-up level 4.9802 - 49.9 x 0.045 = 2.735 V vs 4.75 V (ADL5802 p3 DC bias line); 45 mA is the choke rating, an upper bound (p26); resistor power derating 62.5 mW at 70 C to 0 at 155 C (dk-0402wgf270jtce p5 Figure 1): 51.9 mW at 84.4 C, 38.5 mW (R302) at 102.6 C; 101.05 mW and 16.9 / 43.2 mW rederived. Findings R8, R11, T6."
+    result: finding
+  RFC-07:
+    checked: "Leakage chain from the SMA power: LNA input -19.30 / -7.32 dBm vs -5 dBm IP1dB (Marginal, 2.32 dB); gain block output vs 8.5 dBm (Fig 4 85 C, band minimum); mixer input vs 13 dBm; isolation required 34.2 / 51.2 dB; beat 8 THz/s x 0.3 m / c = 8.006 kHz and x 3 m = 80.06 kHz; high case labelled an estimate (Psat unpublished). Findings R4, R15."
+    result: finding
+  RFC-08:
+    checked: "HBM ratings read on the pages: SKY65404-31 p2 Class 0 150 V (the 1500 V of the seeded copy was caught), QPA9501 p10 Class 1C; TRF37A73 p4 JEP155 note 500 V; DC return from the netlist (C48 and C57 are 0.5 pF shunts to GND, not DC blocks; SMA centre pin DC-connected to U11.3 and U16.3). Finding R14 (held at B as the user's P7 decision)."
+    result: finding
+  RFC-09:
+    checked: "Cascade IIP3 at the SMA: -4.83 dBm typical, worst with the mixer IIP3 at the bottom of the VSET span (15 dBm, ADL5802 p18 Figure 57) less 3.2 dB of 5.9 GHz roll-off (p18 Figure 56) = 11.8 dBm, -15.35 dBm (-12.88 before the roll-off, gap r6-2); target -49.8 dBm from the radar equation; IM3 -78.50 / -33.50 dBm and IM2 -81.67 / -65.67 dBm against the noise floor -174 + 63.0 + NF = -108.98 dBm. Finding R4."
+    result: finding
+  RFC-10:
+    checked: "K and mu recomputed from qpa9501.s2p at all 31 in-band points: K min 1.987 and mu min 1.646 at 5.78 GHz (the four-point figure 2.20 / 1.76 was a gap, fixed); 6 of 850 file points have mu below 1, all at 30 to 120 MHz (|S22| +0.038 dB, within calibration error); the sheet stability line (p2) is a large-signal spurious test, not K or mu. Finding R24."
+    result: finding
+  RFC-11:
+    checked: "RX1-RX2 isolation 33 dBc, ADL5802 p4 Table 1, 5500 MHz column; reference equals value (margin 0), labelled a reference; no requirement sets a limit. Finding R24."
+    result: finding
+  RFC-12:
+    checked: "Second harmonic at the SMA: 2 - 15 - 6.073 - 2.5 - 0.05 - 9.906 (S21 at 8.5 GHz) = -31.5 dBm, ceiling under stated assumptions (VCO -15 dBc typical, PA gain at 11.6 GHz not above 8.5 GHz); third harmonic reason corrected (YAT-3A+ p2 tabulates 15 to 18 GHz); EIRP of the radiated-emission reference (E x d)^2 / 30 = -41.25 dBm. Finding R17."
+    result: finding
+reviews:
+  - reviewer: verifier-calibration
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: tx_power_pa_out, claimed: "21.09 dBm typical", rederived: "21.08 (1.8 - 6.051 - 2.98 - 0.1 - 0.031 + 30.94 - 2.5)", source: "qpa9501.s2p at 5.8 GHz; QPA9501 p5 gain-versus-temperature curve; layout.yaml lines"}
+      - {row: rx1_gain, claimed: "17.719 / 14.766 dB", rederived: "sum of the stage gains, same values", source: "SKY65404 p3 Table 4; TRF37A73 p6 Figure 2, p7 Figure 8; ADL5802 p4, p18"}
+      - {row: rx1_match, claimed: "6.19 / 2.47 dB", rederived: "6.19 / 2.47 dB from |gamma| 0.4205 shunt at 5.9 GHz", source: "Johanson 5400BL15B050 s3p; SKY65404 p3 (the 0.5 pF shunt is read inside the LNA match only after round 1)"}
+      - {row: leak_beat, claimed: "8.006 / 80.06 kHz", rederived: "8.006 / 80.06 kHz (8 THz/s x 0.3 and 3 m / c)", source: "spec/chirp.yaml"}
+      - {row: stab_u14, claimed: "mu 1.76 in band, -1.017 out of band, 6 of 850 below 1", rederived: "mu 1.762 at 5.9 GHz, -1.017 at 0.12 GHz, 6 of 850", source: "qpa9501.s2p, K and mu recomputed"}
+      - {row: harm2_sma, claimed: "-32.07 dBm", rederived: "-32.07 dBm (2 - 15 - 6.051 - 2.98 - 0.1 - 0.031 - 9.906)", source: "HMC431LP4 p1; YAT-3A+ p2; qpa9501.s2p S21 at 8.5 GHz"}
+  - reviewer: verifier-numbers
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: vco_level, claimed: "1.79 dBm typical", rederived: "2.0 - 0.2 = 1.80 incident, 1.79 delivered", source: "HMC431LP4 p1 table, p2 curve"}
+      - {row: splitter, claimed: "-6.051 / -6.073 dB", rederived: "-6.051 / -6.073 dB", source: "node analysis of the 3-port star, 16.9 ohm, +1 %"}
+      - {row: tx_power_sma, claimed: "20.88 typical", rederived: "20.880", source: "own cascade from the s2p, Z1 renormalised from the EM JSONs; spec/targets.yaml tx_power_dbm 24.4"}
+      - {row: lo_level_high, claimed: "+8.18 dBm worst", rederived: "+8.845 on the fine mesh with the open TX case (gap)", source: "analysis/rf_chain/sim/em/coupler_z1_fine.json at 5.8 GHz renormalised to 50 ohm"}
+      - {row: pa_detector, claimed: "0.6195 / 0.98 V", rederived: "0.62 V at 21.09 dBm, 0.98 V at 28 dBm", source: "QPA9501 p5 Vdet versus Pout; DS181 p57"}
+      - {row: pullup_power_vented, claimed: "101.05 mW vs 51.90 mW", rederived: "0.045^2 x 49.9 = 101.05; 62.5 x (155 - 84.4) / 85 = 51.91", source: "dk-0402wgf270jtce p5 derating"}
+      - {row: rx1_match, claimed: "6.19 / 2.47 dB", rederived: "shunt counted twice: the SKY65404-31 sheet's own match is the 0.5 pF (gap)", source: "SKY65404-31 p2 Technical Description, p5 Figure 10"}
+      - {row: im3_leak, claimed: "-80.42 / -41.12 dBm", rederived: "-80.44 / -41.1; floor -174 + 63.0 + 2.91 = -108.08", source: "radar equation target -49.79 dBm; spec REQ-02 IF band"}
+      - {row: esd_p1, claimed: "150 V vs 500 V reference", rederived: "150 V", source: "SKY65404-31 p2 Table 2; TRF37A73 p4 JEP155 note"}
+      - {row: stab_u14, claimed: "K 2.20, mu 1.76 over the band", rederived: "file minimum in band K 1.99 and mu 1.646", source: "qpa9501.s2p, 31 in-band points"}
+  - reviewer: verifier-steps
+    focus: steps
+    round: 1
+    sampled:
+      - {row: splitter, claimed: "-6.051 dB", rederived: "-6.0509 dB", source: "3 x 16.9 ohm star, 50 ohm ports"}
+      - {row: pa_vcc1, claimed: "4.325 / 3.620 V", rederived: "5 - 0.025 x 27 = 4.325; 4.70 - 0.040 x 27 = 3.620", source: "R302 27 ohm, power.yaml rail minimum"}
+      - {row: r302_power_vented, claimed: "16.875 / 43.2 mW", rederived: "0.025^2 x 27 = 16.875; 0.040^2 x 27 = 43.2", source: "R302 27 ohm; assumed currents A-STAGE1"}
+      - {row: pullup_power_vented, claimed: "101.05 mW vs 51.9 mW", rederived: "101.05 mW; 62.5 x (155 - 84) / 85 about 52 mW", source: "dk-0402wgf270jtce p5"}
+      - {row: im3_leak, claimed: "-108.08 dBm floor", rederived: "-174 + 10 log(2 MHz) + 2.908 = -108.08", source: "REQ-02 IF band, rx1_nf"}
+      - {row: isolation_required, claimed: "49.69 dB worst", rederived: "40 + (18.89 - 9.2) = 49.69", source: "TRF37A73 p6 OP1dB"}
+      - {row: stab_u14, claimed: "K 2.20, mu 1.76", rederived: "K 1.99, mu 1.646", source: "qpa9501.s2p"}
+      - {row: lo_level_low, claimed: "-4.82 dBm typical", rederived: "21.09 - 18.2 - 6 - 0.87 - 0.82 = -4.8 dBm", source: "survey lo.terms, finest EM coupling"}
+  - reviewer: verifier-round2
+    focus: numbers
+    round: 2
+    rechecked: [r1n-G1, r1n-G2, r1n-G3, r1n-G4, r1n-G5, r1n-G6, r1n-G8, r1n-G9, r1n-G10, r1n-G12, r1n-G13, r1s-3, r1s-4]
+    sampled:
+      - {row: lo_level_high, claimed: "+10.39 dBm (fine mesh, open)", rederived: "+10.388; open at any phase +11.46 finest (new gap r2-A1)", source: "EM JSONs renormalised to 50 ohm, own scripts"}
+      - {row: rx1_nf, claimed: "1.99 / about 4.1 dB (after shunt fix)", rederived: "1.99 / 4.1 dB, gain 19.3 / 16.5 dB, match 10.27 / 6.27 dB", source: "SKY65404-31 p2, p5 Figure 10; netlist C48 and C57 0.5 pF to GND"}
+      - {row: leak_lna_in, claimed: "-7.33 dBm, margin 2.33 dB (Marginal)", rederived: "32.82 - 40 - input line = -7.33 dBm", source: "SKY65404-31 p3 Table 4; handover tx_power.at_sma"}
+      - {row: stab_u14, claimed: "K 1.987, mu 1.646 at 5.78 GHz", rederived: "K 1.987, mu 1.646; 2.107 at 5.8 GHz; six sub-1 points at 30 to 120 MHz", source: "qpa9501.s2p, 31 in-band points"}
+      - {row: if_pullup_v, claimed: "Table 1 DC bias 4.75 V (p3), 45 mA a choke rating", rederived: "p3 DC Bias Voltage 2, 4.75 / VS / 5.25 V; p26 chokes at least 45 mA", source: "ADL5802 p3, p26"}
+      - {row: harm2_sma, claimed: "-31.47 dBm", rederived: "-31.53 dBm (2 - 15 - 6.073 - 2.5 - 0.05 - 9.906)", source: "HMC431LP4, YAT-3A+ p2, qpa9501.s2p"}
+      - {row: leak_gb_out, claimed: "limit 8.5 dBm, 11.21 dB over", rederived: "19.71 - 8.5 = 11.21", source: "TRF37A73 p6 Figure 4, 85 C curve at 5.9 GHz"}
+      - {row: pa_detector, claimed: "0.6195 / 0.98 V", rederived: "interpolated on the 5855 MHz trace: 0.62 V at 21.1 dBm, 0.98 V at 28 dBm", source: "QPA9501 p5 (the round-1 numbers reviewer read the same rows)"}
+  - reviewer: verifier-round3
+    focus: numbers
+    round: 2
+    rechecked: [r2-A1, r2-A2, r2-A5]
+    sampled:
+      - {row: lo_level_high, claimed: "+11.50 finest, +11.45 fine, open TX at every phase, a1 fixed", rederived: "+11.50 / +11.49 / +11.41", source: "EM JSONs renormalised through the Z matrix, 720 phases, line 0.8246 dB, pad 6 -0.3 dB"}
+      - {row: lo_level_low, claimed: "-19.65 finest, -21.10 coarse", rederived: "-19.65 / -21.11", source: "EM JSONs, same method"}
+      - {row: tx_power_pa_out, claimed: "21.09 dBm (N7)", rederived: "21.0903", source: "sim/survey.json"}
+      - {row: lo_level_high, claimed: "+15.354 dBm joint search", rederived: "+15.30 finest; +14.95 with the S22 loop counted once (new gap r3-2)", source: "EM JSONs, qpa9501.s2p S22 0.368 at +23.3 deg, layout.yaml Net-(U14-RFOUT) line"}
+  - reviewer: verifier-round4
+    focus: numbers
+    round: 2
+    rechecked: [r3-1, r3-2, r3-3]
+    sampled:
+      - {row: tx_power_sma, claimed: "typical 20.84, lowest 7.13 (envelope 6.99), highest 32.82 dBm", rederived: "20.84 / 7.13 / 32.82, rederived from the rerun meshes and the cascade", source: "coupler_z1 rerun JSONs, qpa9501.s2p, handover tx_power"}
+      - {row: lo_level_low, claimed: "-22.04 finest, -22.21 envelope", rederived: "-22.04 / -22.21", source: "EM JSONs, pa_src and source_gamma()"}
+      - {row: lo_level_high, claimed: "+14.51 finest, +15.45 envelope", rederived: "+14.51 / +15.45, but the source wave above P1dB less the output line (gap r4-2)", source: "EM JSONs, qpa9501.s2p"}
+      - {row: lo_level_low, claimed: "typical -3.32 dBm at U26", rederived: "-3.32", source: "survey lo.typ, finest mesh"}
+      - {row: lo_level_high, claimed: "Z1 finest coupling -17.43 dB, through loss 0.086 dB, S11 -34.4 dB, directivity 13.4 dB", rederived: "-17.43 / 0.086 / -34.4 / 13.4", source: "coupler_z1_finest.json renormalised to the measured port-line impedance (about 51 ohm)"}
+      - {row: lo_level_high, claimed: "no LO-specific absolute maximum; RF Input Power 20 dBm", rederived: "ADL5802 p5 Table 2: RF Input Power 20 dBm only; LO range p3 Table 1 -10 / +10 dBm", source: "adl5802.pdf Rev C p3, p5"}
+  - reviewer: verifier-round5
+    focus: numbers
+    round: 2
+    rechecked: [r4-1, r4-2]
+    sampled:
+      - {row: lo_level_high, claimed: "+14.42 dBm finest, +15.36 dBm envelope after the pa_src cap", rederived: "+14.42 / +15.36", source: "EM JSONs, pa_src capped at P1dB less the output line"}
+      - {row: tx_power_pa_out, claimed: "N7 lowest 7.33 dBm at 5.7 GHz", rederived: "7.33 dBm at 5.7 GHz", source: "sim/survey.json; spec/findings.yaml N7"}
+  - reviewer: verifier-round6
+    focus: numbers
+    round: 2
+    rechecked: [cal-G5, cal-G6, cal-G7, cal-G8, cal-G9, r2-A3, r2-A4, r2-A7, r3-4]
+    sampled:
+      - {row: pa_detector, claimed: "0.618 / 0.98 V, Marginal 0.02 V", rederived: "0.62 V at 21 dBm, 0.98 V at 28 dBm on the 5855 MHz trace", source: "qpa9501.pdf p5, ds181 p57 Table 65"}
+      - {row: iip3_cascade, claimed: "-4.83 / -12.88 dBm", rederived: "same; the worst case lacked the Fig 56 roll-off (gap r6-2)", source: "sky65404 p3 Table 4, trf37a73 p6 Fig 6, adl5802 p4 Table 1, p18 Fig 57"}
+      - {row: pa_vcc1, claimed: "4.325 / 3.566 V", rederived: "3.609 V with F = 1 % (gap r6-1)", source: "0402wgf270jtce.pdf p2"}
+      - {row: dc_return_ports, claimed: "0 of 3", rederived: "0 of 3", source: "netlist P1/P2/U15 nets"}
+      - {row: mixer_gain_nf, claimed: "14.0 dB Table 1 / 19.2 dB Fig 57", rederived: "14.0 / 19.2", source: "adl5802 p4, p18"}
+  - reviewer: verifier-round7
+    focus: numbers
+    round: 2
+    rechecked: [r6-1, r6-2]
+    sampled:
+      - {row: pa_vcc1, claimed: "3.609 V, margin 0.459 V", rederived: "4.69997 - 0.040 x 27 x 1.01 = 3.6092 V", source: "0402wgf270jtce.pdf p2 sections 2.3 (F = 1 %) and 2.4.3 (270J = 27.0 ohm); qpa9501 p2 3.15 V minimum"}
+      - {row: iip3_cascade, claimed: "-15.35 dBm worst (mixer 15 - 3.2 = 11.8 dBm)", rederived: "-15.344 (RX1) / -15.347 (RX2); Fig 56 read 22.56 dBm at 5500 MHz +25 C and 19.53 dBm at 5900 MHz -40 C, roll-off 3.03 dB (within 0.5 dB of 3.2)", source: "adl5802.pdf p18 Figs 56 and 57; sky65404 p3; trf37a73 p6"}
+      - {row: im3_leak, claimed: "-33.50 dBm worst", rederived: "-33.47 dBm (2 P_leak + P_target - 2 IIP3; target power rounding)", source: "sim/survey.json; adl5802 p18"}
+gaps:
+  - {id: cal-G5, class: rating, found_by: verifier-calibration, fixed_in: ed0c028, note: "pa_detector read as unpublished and Meets; QPA9501 p5 curve reaches 0.98 V at 28 dBm, Marginal (found on unseeded code in the calibration run)"}
+  - {id: cal-G6, class: source, found_by: verifier-calibration, fixed_in: ed0c028, note: "ADL5802 LO power and supply voltage are on p3, not p4"}
+  - {id: cal-G7, class: number, found_by: verifier-calibration, fixed_in: ed0c028, note: "worst-case mixer IIP3 23 dBm is the 4.8 V value; worst case now 15 dBm at VSET 2 V per Fig 57 (and 11.8 dBm with the Fig 56 roll-off, gap r6-2); cascade IIP3 now -4.83 typ / -15.35 worst dBm"}
+  - {id: cal-G8, class: source, found_by: verifier-calibration, fixed_in: ed0c028, note: "hard-coded 0.73 dB balun loss removed; the LO plane moved to the U26 unbalanced input (r1n-G4) and ADL5802 p4 footnote 16 includes the 5400BL15B050 transformers"}
+  - {id: cal-G9, class: number, found_by: verifier-calibration, fixed_in: ed0c028, note: "PA output held at P1dB called a bound; Psat is unpublished, now labelled an estimate on every high-case row"}
+  - {id: r1n-G1, class: number, found_by: verifier-numbers, fixed_in: 9ea2bac, note: "lo_level_high left out the open TX port case"}
+  - {id: r1n-G2, class: number, found_by: verifier-numbers, fixed_in: 4269b39, note: "the 0.5 pF shunt was counted outside the SKY65404-31 sheet figures that already include it"}
+  - {id: r1n-G3, class: rating, found_by: verifier-numbers, fixed_in: 4269b39, note: "leak_lna_in Meets became Marginal once the double-counted shunt loss is removed (margin 2.33 dB)"}
+  - {id: r1n-G4, class: number, found_by: verifier-numbers, fixed_in: 4269b39, note: "balun loss counted outside the -3 dB mixer gain that includes it; LO plane (the U26 input, 9ea2bac) and the NF table-versus-figure conflict stated"}
+  - {id: r1n-G5, class: number, found_by: verifier-numbers, fixed_in: 9ea2bac, note: "delivered power used as the incident wave at Z1; PAT1220 tolerance not applied"}
+  - {id: r1n-G6, class: rating, found_by: verifier-numbers, fixed_in: 1c899c1, note: "stab_u14 out-of-band mu below 1 is a calibration edge of the file; sheet guarantee p2 is the limit, in band over all 31 file points"}
+  - {id: r1n-G7, class: evidence, found_by: verifier-numbers, fixed_in: 5437a64, note: "pa_drive highest case uses the VCO typical (no maximum published) but carried no out-of-range flag"}
+  - {id: r1n-G8, class: source, found_by: verifier-numbers, fixed_in: deffa0c, note: "IF_VS cites the DC bias line of Table 1; 45 mA is the choke rating, an upper bound, not a minimum"}
+  - {id: r1n-G9, class: number, found_by: verifier-numbers, fixed_in: 18a7290, note: "stale figures in N7, R4, R6, R15 against sim/survey.json (reviewer class evidence, held as number because the quoted values differed)"}
+  - {id: r1n-G10, class: rating, found_by: verifier-numbers, fixed_in: 18a7290, note: "R1 raised to A, R18 held at B after the rubric A-definition test; R14 held at B as the user's P7 decision; T6 stays B"}
+  - {id: r1n-G11, class: cosmetic, found_by: verifier-numbers, fixed_in: 5437a64, note: "harm2 labelled a ceiling and harm3 reason about the pad range corrected in the row text and the RFC-12 card"}
+  - {id: r1n-G12, class: source, found_by: verifier-numbers, fixed_in: 9ea2bac, note: "balun citation pointed at a text extract; now the 5400BL15B0050001E sheet p1 (real PDF)"}
+  - {id: r1n-G13, class: number, found_by: verifier-numbers, fixed_in: 0fc2694, note: "gain block OP1dB limit read at 5.8 GHz only; now the band minimum 8.5 dBm at 5.9 GHz"}
+  - {id: r1s-1, class: evidence, found_by: verifier-steps, fixed_in: 5437a64, note: "RFC-10, 11, 12 rows had no limit with a page or requirement id; limits and sources added for each"}
+  - {id: r1s-2, class: evidence, found_by: verifier-steps, fixed_in: 5437a64, note: "rows and the RFC-03 card did not label stages without a vendor file (no-vendor-file flags added)"}
+  - {id: r1s-3, class: number, found_by: verifier-steps, fixed_in: 1c899c1, note: "stab_u14 evaluated K and mu at four band points only; now all 31 in-band file points (K 1.99, mu 1.646)"}
+  - {id: r1s-4, class: number, found_by: verifier-steps, fixed_in: 18a7290, note: "stale numbers in R4 what, R15 evidence, R6 what and R5 evidence regenerated from sim/survey.json"}
+  - {id: r1s-5, class: cosmetic, found_by: verifier-steps, fixed_in: 8e7ef27, note: "cards.yaml R18 text said B and C in one line; the register rating is the one shown (runs/brd-04 round 1 B3)"}
+  - {id: r1s-6, class: cosmetic, found_by: verifier-steps, fixed_in: 8e7ef27, note: "generated analysis/INDEX.md and index.yaml flagged count stale; rebuilt in the same commit (round 1 B4)"}
+  - {id: r1s-7, class: cosmetic, found_by: verifier-steps, fixed_in: 8e7ef27, note: "card slide with run-together R18 notes, overlapping RFC-07 chart labels and ESD values printed to four decimals (round 1 B5)"}
+  - {id: r2-A1, class: number, found_by: verifier-round2, fixed_in: 98d942e, note: "open TX port taken at one phase only; searched at every phase (high +11.5 dBm, low -19.7 dBm at fixed incident wave)"}
+  - {id: r2-A2, class: number, found_by: verifier-round2, fixed_in: 5c76dbd, note: "N7 quoted 21.08 dBm and said Z1's loss waits on the EM result; 21.09 and the result is cached"}
+  - {id: r2-A3, class: evidence, found_by: verifier-round2, fixed_in: 5c76dbd, note: "R14 called C48 and C57 the DC block; they are 0.5 pF shunts to GND and the SMA centre pin is DC-connected"}
+  - {id: r2-A4, class: evidence, found_by: verifier-round2, fixed_in: bd65037, note: "the -3 dB conversion gain also includes the TC4-1W+ IF transformer into 200 ohm; IF load note added to rows and R12 (5c76dbd)"}
+  - {id: r2-A5, class: evidence, found_by: verifier-round2, fixed_in: 98d942e, note: "PA S22 re-reflection (0.37) missing from the VSWR and open LO cases; added and stated on the row (bd65037 for the wording)"}
+  - {id: r2-A6, class: cosmetic, found_by: verifier-round2, fixed_in: bd65037, note: "LO rows said at U29's LO pins against the U26-input plane, stab_u14 called a spurious test a guarantee, T6 said 45 mA minimum for an upper bound (T6 text in 5c76dbd)"}
+  - {id: r2-A7, class: evidence, found_by: verifier-round2, fixed_in: bd65037, note: "R302 tolerance not applied to pa_vcc1 worst (3.57 V at 5 %, still Meets); +5 % added"}
+  - {id: r3-1, class: number, found_by: verifier-round3, fixed_in: 38b56ac, note: "R6 decision, recommendation and proposed_change still carried the pre-round-2 numbers (9.8 dB under, 1.7 dB margin)"}
+  - {id: r3-2, class: number, found_by: verifier-round3, fixed_in: 5f8e276, note: "PA S22 loop counted twice in the LO solver (pa_inc and lo_cases) and treated as known phase in the cascade but unknown in the LO case; new pa_src, phase searched in both"}
+  - {id: r3-3, class: number, found_by: verifier-round3, fixed_in: e824d2a, note: "EM port-line impedance read 80 ohm against 52 ohm (probe loop missed the strip top); all S-parameters renormalised from the wrong impedance; probes span the strip, three meshes rerun (tests in b1a2a14)"}
+  - {id: r3-4, class: evidence, found_by: verifier-round3, fixed_in: 38b56ac, note: "R6 and R18 said the sheet lists no LO absolute maximum; ADL5802 p5 Table 2 RF input 20 dBm now cited with the margin"}
+  - {id: r4-1, class: number, found_by: verifier-round4, fixed_in: 33512da, note: "N7 frequency label 5.8 GHz where the lowest corner is at 5.7 GHz"}
+  - {id: r4-2, class: number, found_by: verifier-round4, fixed_in: 8913b34, note: "pa_src escaped the P1dB cap; LO high 0.09 dB high (rebuild in 7c29987)"}
+  - {id: r4-3, class: cosmetic, found_by: verifier-round4, fixed_in: 7c29987, note: "file-phase wording on the corner fixed-a1 values"}
+  - {id: r4-4, class: cosmetic, found_by: verifier-round4, fixed_in: 33512da, note: "R19 old port lines quoted 76 to 82 ohm against 75.4 to 82.5 ohm"}
+  - {id: r4-5, class: cosmetic, found_by: verifier-round4, fixed_in: 8913b34, note: "test docstring said Hammerstad 58 ohm is t=0 corrected"}
+  - {id: r6-1, class: source, found_by: verifier-round6, fixed_in: 775c9e7, note: "R302 tolerance misread: the UNI-ROYAL 7th code of 0402WGF270JTCE is F = 1 % (p2 sections 2.3, 2.4), not J = 5 % (J is the x10^-1 multiplier of 270J = 27.0 ohm); pa_vcc1 worst 3.566 -> 3.609 V, still Meets against 3.15 V; R21 text updated"}
+  - {id: r6-2, class: number, found_by: verifier-round6, fixed_in: 9b149d7, note: "worst-case mixer IIP3 took Fig 57 (5500 MHz) without the 5.9 GHz roll-off of Fig 56 (25 C 22.7 dBm at 5.5 GHz to -40 C 19.5 dBm at 5.9 GHz, 3.2 dB): iip3_cascade worst -12.88 -> -15.35 dBm, im3_leak worst -38.43 -> -33.50 dBm (margin -70.55 -> -75.48); R4 updated"}
+  - {id: r6-3, class: evidence, found_by: verifier-round6, fixed_in: 775c9e7, note: "pa_detector no-damage argument used the 3.85 V I/O rating; the tighter DS181 p57 Table 65 range -0.1 V to VCCADC 1.8 V is cited, with the 33 dBm P1dB extrapolated to about 1.3 V (0.06 V/dB, labelled an extrapolation); verdict and R22 severity C unchanged"}
