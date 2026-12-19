@@ -355,7 +355,8 @@ def _cross_rail(R: Rows, p: dict[str, Any]) -> None:
     n = p["counts"]
     base = (f"level difference over time from the stored ngspice runs of SEQ-01 ({n['up']} corners from zero volts) and SEQ-03 (the 12 V removal, sheets-only model, {n['down']} corners: {n['down_pa_on']} with the PA on and {n['down_pa_off']} with the PA off, _pa0), maximum of the full run; " + p["assumption"])
     ph_txt = {"up": "power-up (SEQ-01: 12 V rises, 0.1 to 100 ms)", "down": "12 V removal (SEQ-03: from the running state, adapter unplugged or switched off at the wall; the PA on and the PA off)"}
-    ph_corner = {"up": lambda k: f"{k}: {__import__('analysis.sequencing.models.powerup', fromlist=['CORNERS']).CORNERS[k]['note']}", "down": lambda k: f"{k}: {__import__('analysis.sequencing.models.removal', fromlist=['CORNERS']).CORNERS[k]['note']}"}
+    ph_corner = {"up": lambda k: (f"{k}: the running state at the rated-bound rails (static): driver rail at the highest and receiver rail at the lowest value of the power hand-over's rated-bound band, the worst set of the SEQ-07 states table" if k == CR.RATED_BOUND
+                                  else f"{k}: {__import__('analysis.sequencing.models.powerup', fromlist=['CORNERS']).CORNERS[k]['note']}"), "down": lambda k: f"{k}: {__import__('analysis.sequencing.models.removal', fromlist=['CORNERS']).CORNERS[k]['note']}"}
     for c in CR.CHECKS:
         d = p["checks"][c["id"]]
         rr = {k: v for k, v in d["series_r"].items() if v > 0}
@@ -375,15 +376,18 @@ def _cross_rail(R: Rows, p: dict[str, Any]) -> None:
             gate_txt = ""
             if ph == "up" and d.get("gate") and "raw" in q:
                 g, rw = d["gate"], q["raw"]
-                gate_txt = (f"; IN RANGE: the value is the largest over the instants where 3V8 is at or above {g['level']:g} V (the minimum input of {', '.join(g['regs'])}: LD39200 {P.LD_VIN_OP_MIN_V:g} V, st-ld39200-datasheet p7; LP5907 {P.LP_VIN_MIN_V:g} V, ti-lp5907-datasheet p4 5.3), "
-                            f"{q['worst']:.3f} V in corner {q['corner']} with 3V8 at {q['gate_v_at_max']:.2f} V")
+                tr = q.get("transient") or {"worst": q["worst"], "corner": q["corner"], "gate_v_at_max": q["gate_v_at_max"]}
+                gate_txt = (f"; IN RANGE: the power-up run value is the largest over the instants where 3V8 is at or above {g['level']:g} V (the minimum input of {', '.join(g['regs'])}: LD39200 {P.LD_VIN_OP_MIN_V:g} V, st-ld39200-datasheet p7; LP5907 {P.LP_VIN_MIN_V:g} V, ti-lp5907-datasheet p4 5.3), "
+                            f"{tr['worst']:.3f} V in corner {tr['corner']} with 3V8 at {tr['gate_v_at_max']:.2f} V")
                 if rw["worst"] > max(q["worst"], 0.0) + 1e-6:
                     ood += (f"; BELOW THE SPECIFIED RANGE: over the whole run the difference reaches {rw['worst']:.3f} V (corner {rw['corner']}) with 3V8 at {rw['v3v8_at_max']:.2f} V, below the regulators' minimum input, where the enable thresholds and the start are not specified "
                             "(the behavioural model's value, not a sheet value; the raw value is not used for the verdict)")
+            if ph == "up" and "static" in q:
+                gate_txt += (f"; running state at the rated-bound rails (the states table's worst set, power.yaml rated-bound band): {q['static']:.3f} V" + (f", the largest of the two and the value of this row (the run maximum is {q['transient']['worst']:.3f} V, corner {q['transient']['corner']})" if "transient" in q else ", not above the run maximum"))
             cur = ""
             if over and rr:
                 cur = "; bound on the current into the clamp: (" + f"{q['worst']:.2f} - {lim:g}) V / {min(rr.values()):g} ohm = {(q['worst'] - lim) / min(rr.values()) * 1e3:.1f} mA" + (f" against the rating {c['clamp_ma']:g} mA ({c.get('clamp_src', '')})" if c["clamp_ma"] else "")
-            tov = f"; time above the limit in the worst corner {q['t_over_max'] * 1e3:.2f} ms" if q.get("t_over_max") and over else ""
+            tov = f"; time above the limit in the run corner with the longest time ({q['t_over_corner']}) {q['t_over_max'] * 1e3:.2f} ms" if q.get("t_over_max") and over else ""
             pa_txt = ""
             if ph == "down":
                 pp = d["pa"]

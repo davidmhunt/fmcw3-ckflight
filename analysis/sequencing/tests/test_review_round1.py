@@ -91,21 +91,28 @@ def test_the_pa_state_is_stated_on_every_removal_row_and_the_pa_off_result_is_pu
 
 
 # ---- N4: in-range value and the flagged raw value --------------------------------------------------------------------------------------------------------------------------------
-def test_analog_pin_in_range_value_is_the_running_difference_and_the_raw_value_is_flagged():
+def test_analog_pin_worst_is_the_running_state_at_the_rated_bound_rails_and_the_raw_value_is_flagged():
     r = ROWS["seq04_adc_analog_up"]
     assert r["typ"] == pytest.approx(_v("3V3A")["nom_v"] - _v("ADC_3V0")["nom_v"], abs=1e-3)               # 3.3333 - 3.0 V
-    assert 0.39 < r["worst"] < 0.40 and "tol_hi" in r["corner"]                                          # in range: the tolerance corner; the 0.70 V of ld_early is below the regulators' minimum input
-    assert "BELOW THE SPECIFIED RANGE" in r["out_of_range"] and "0.703" in r["out_of_range"]
+    hi, lo = _v("3V3A", "rated_bound")["max_v"], _v("ADC_3V0", "rated_bound")["min_v"]
+    assert r["worst"] == pytest.approx(hi - lo, abs=1e-3) and 0.59 < r["worst"] < 0.60                      # one worst figure: the rated-bound running state, the worst set of the states table
+    assert r["corner"].startswith("rated_bound") and "states table" in r["corner"]
+    assert "BELOW THE SPECIFIED RANGE" in r["out_of_range"] and "0.703" in r["out_of_range"]               # the 0.70 V of ld_early is below the regulators' minimum input
+    cov = (HERE / "coverage.yaml").read_text()
+    assert "0.398 V in corner tol_hi" in cov                                                               # the in-range run maximum stays stated beside it
     lead = ROWS["seq01_lead_3v3a"]
     assert "minimum input" in lead["out_of_range"] and "ti-lp5907-datasheet p4" in lead["out_of_range"] and lead["finding"] == "N6"
+    d = ROWS["seq04_adc_dig_up"]
+    assert d["worst"] == pytest.approx(_v("3V3D", "rated_bound")["max_v"] - _v("ADC_3V0", "rated_bound")["min_v"], abs=1e-3) and 0.42 < d["worst"] < 0.43
 
 
-def test_the_credible_current_of_the_analog_pin_uses_the_in_range_value():
+def test_the_credible_current_of_the_analog_pin_uses_the_worst_running_state():
     r100 = 49.9
     worst = ROWS["seq04_adc_analog_up"]["worst"]
-    assert (worst - 0.3) / r100 * 1e3 == pytest.approx(1.97, abs=0.05)                                    # 2 mA at the in-range worst, not the 8.1 mA of the 0.70 V reading
+    assert (worst - 0.3) / r100 * 1e3 == pytest.approx(5.97, abs=0.05)                                    # 6.0 mA at the rated-bound running state through R100
+    assert (0.3984 - 0.3) / r100 * 1e3 == pytest.approx(1.97, abs=0.05)                                   # the 2 mA of the in-range run maximum alone, no longer the worst
     raw = 0.7033
-    assert (raw - 0.3) / r100 * 1e3 == pytest.approx(8.1, abs=0.05)                                       # the reading below the regulators' minimum input that is no longer used
+    assert (raw - 0.3) / r100 * 1e3 == pytest.approx(8.1, abs=0.05)                                       # the reading below the regulators' minimum input that is not used
 
 
 # ---- N5 and P26 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------

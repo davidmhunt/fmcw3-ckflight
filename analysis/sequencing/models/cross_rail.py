@@ -21,10 +21,12 @@ import numpy as np
 from analysis.sequencing import inputs as IN
 from analysis.sequencing import parts_seq as P
 
-ABS_MAX_RULE = ("Rule for an absolute-maximum excursion on a power cycle as built (applied to P27, P38, P39, P41 and SQ5): A when (1) the excursion happens as built on every power cycle (not a corner, not a state the firmware can avoid), AND (2) a credible current flows into the pin "
-                "through a path that is a structure of the part itself (the pin-to-supply structure the rating describes) or a path on the sheets, from a source able to supply it (a regulator output with its capacitors and the loads that draw back from it, not a single logic pad "
-                "or a capacitor's own small charge), AND (3) no rating on file covers that current (or the current exceeds a stated rating); the finding then names the current path and its magnitude from the runs. B when the current is bounded below any damage figure "
-                "(the source is one logic pad, or only a capacitor's charge of a few microcoulomb) or the path is only assumed (not on any sheet) and the bound is small, or the excursion happens only in a state the firmware can avoid; the finding states the check against A in the same words.")
+ABS_MAX_RULE = ("Rule for an absolute-maximum excursion on a power cycle as built (applied to P27, P38, P39, P41 and SQ5): the state rated is the worst FORESEEABLE state of the board as built, stated together with the milder one; handling a user does (12 V removed while the radar transmits, the PA on) is foreseeable, "
+                "so a state is excluded only when no handling leads to it. A when (1) the excursion happens as built in a foreseeable power cycle (every removal, or removal with the PA on), AND (2) a credible current flows into the pin through a path that is a structure of the part itself implied by a datasheet rating "
+                "(a pin-to-supply structure such as 'VP to VDD' or 'OUT to IN') or a path on the sheets, from a source able to supply it (a regulator output with its capacitors and the loads that draw back from it; a bound from the loads' demand is stated as a bound, not as a measured structure current), "
+                "not one logic pad and not a capacitor's own charge of a few microcoulomb, AND (3) no rating on file covers that current (or the current exceeds a stated rating); the finding then names the current path and its magnitude from the runs. "
+                "B when the current is bounded below any damage figure (the source is one logic pad, or only a capacitor's charge of a few microcoulomb) or no rating implies the path and the sheets do not show it and the bound is small; the finding states the check against A in the same words.")
+RATED_BOUND = "rated_bound"          # the `corner` of a row whose worst is the running state at the rated-bound rails (`static_level`)
 A_HIGH = "A-HIGH: a driven pin sits at its driver's supply rail (the worst state; the sheets give no power-on state of the driver pins); a pin that is low or tri-stated adds no level difference"
 LTC_NOTE3 = "adi-ltc2293-2292-2291-datasheet p5 Note 3: the diodes can handle input currents of more than 100 mA without latch-up (a latch-up figure, not a continuous clamp rating)"
 
@@ -65,11 +67,20 @@ CHECKS: list[dict[str, Any]] = [
     dict(id="tune_abs", kind="abs", drv="10V", rcv=None, nets=["Net-(U10-VTUNE)"], parts=["U10", "U7"], limit=P.VCO_VTUNE_MAX_V, clamp_ma=None, up="", down="",
          what="U7 output (10V rail, rail-to-rail at most the 10V rail) onto U10 VTUNE", src="adi-hmc431lp4-datasheet p3 Absolute Maximum Ratings: Vtune 0 to +11 V", no_clamp="the sheet gives no current rating for VTUNE"),
     dict(id="tune_vcc", kind="unrated", drv="10V", rcv="3V0", nets=["Net-(U10-VTUNE)"], parts=["U10", "U7"], limit=None, clamp_ma=None, up="SQ5", down="SQ5",
+         only_rcv_off=True,
          what="U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down", src="adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC", no_clamp="no rating for VTUNE with VCC down on the sheet"),
     dict(id="cp_in", kind="over", drv="5V", rcv="10V", nets=["Net-(U1-CP)"], parts=["U1", "U7"], limit=P.TLV_IN_OVER_V, clamp_ma=P.TLV_IN_CLAMP_MA, up="", down="",
          what="U1 CP (charge pump, VP 5V) onto the U7 input (TLV172, V+ 10V), no series resistor", src="ti-tlv172-datasheet p7 7.1: common-mode (V-) - 0.5 V to (V+) + 0.5 V", clamp_src="ti-tlv172-datasheet p7 7.1: input current -10 to +10 mA, transients beyond the voltage rating limited to 10 mA", no_clamp=""),
 ]
 BY_ID = {c["id"]: c for c in CHECKS}
+
+
+def static_level(check: dict) -> float | None:
+    """The running state at the rated-bound rails, the worst set of the states table (`models/states.py` `static_checks`, case `worst`): driver rail at the highest and receiver rail at the lowest value of the power hand-over's rated-bound band. A level difference
+    of a driven pin that stays for as long as the board runs, so it is a worst case of the check beside the tolerance corners of the runs; only the checks of kind `over` (a limit above the receiving rail) have one."""
+    if check["kind"] != "over":
+        return None
+    return IN.rail_v(check["drv"], "rated_bound")["max"] - IN.rail_v(check["rcv"], "rated_bound")["min"]
 
 
 def gate_of(check: dict) -> dict | None:
@@ -312,6 +323,12 @@ def analyse() -> dict:
             tmax = up[raw["corner"]]["stats"]["pairs"][f"{node[c['drv']]}-{node[c['rcv']]}"]["t_max"]
             ph["raw"] = {"typ": raw["typ"], "worst": raw["worst"], "corner": raw["corner"], "t_over_max": raw["t_over_max"], "v3v8_at_max": float(np.interp(tmax, t, np.array(up[raw["corner"]]["v"][node["3V8"]]))), "t_max_s": tmax}
             ph["gate_v_at_max"] = gm[ph["corner"]]["gate_v"]
+        stat = static_level(c)
+        if stat is not None:
+            ph["static"] = stat
+            if stat > ph["worst"]:          # one worst figure per quantity: the running state at the rated-bound rails is the same set as the states table's `worst`; the run maximum stays as `transient`
+                ph["transient"] = {"worst": ph["worst"], "corner": ph["corner"], "gate_v_at_max": ph.get("gate_v_at_max")}
+                ph["worst"], ph["corner"] = stat, RATED_BOUND
         d["phases"]["up"] = ph
         names = [k for k in down if c.get("pa", "any") in ("any", RM.CORNERS[k]["pa"])]
         m_dn = {k: _stat(down[k], c, node) for k in names}
