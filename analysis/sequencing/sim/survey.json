@@ -10,7 +10,7 @@
   ],
   "summary": {
     "total_rows": 143,
-    "flagged_rows": 75,
+    "flagged_rows": 74,
     "by_status": {
       "Above reference minimum": 6,
       "Below reference minimum": 3,
@@ -2715,28 +2715,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -2838,14 +2838,13 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs",
       "evidence": [
         "seq03_final",
         "seq03_oi_u18",
         "seq03_oi_u20",
         "seq03_oi_u21",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -3223,28 +3222,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -3361,7 +3360,7 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs",
       "evidence": [
         "seq03_adj_u22",
         "seq03_final",
@@ -3371,7 +3370,6 @@
         "seq03_oi_u21",
         "seq03_oi_u22",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -4822,28 +4820,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -4978,7 +4976,6 @@
         "seq04_adf_muxout_up",
         "seq04_adf_vp_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -5362,28 +5359,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -5520,7 +5517,7 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
       "evidence": [
         "seq03_adj_u22",
         "seq03_adj_u24",
@@ -5535,7 +5532,6 @@
         "seq04_adc_analog_up",
         "seq04_adf_muxout_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -6954,28 +6950,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -7097,7 +7093,7 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs",
       "evidence": [
         "seq03_final",
         "seq03_oi_u17",
@@ -7105,7 +7101,6 @@
         "seq03_oi_u20",
         "seq03_oi_u21",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -7487,28 +7482,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -7645,7 +7640,7 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs",
       "evidence": [
         "seq03_adj_u22",
         "seq03_final",
@@ -7656,7 +7651,6 @@
         "seq03_oi_u21",
         "seq03_oi_u22",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -9161,28 +9155,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -9338,7 +9332,6 @@
         "seq04_adf_muxout_up",
         "seq04_adf_vp_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -9726,28 +9719,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -9980,7 +9973,7 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
       "evidence": [
         "seq01_final_10v",
         "seq01_final_1v0",
@@ -10011,7 +10004,6 @@
         "seq04_adc_analog_up",
         "seq04_adf_muxout_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -11493,28 +11485,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -11656,7 +11648,7 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs",
       "evidence": [
         "seq03_adj_u23",
         "seq03_final",
@@ -11666,7 +11658,6 @@
         "seq03_oi_u21",
         "seq03_oi_u23",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -12050,28 +12041,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -12228,7 +12219,7 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): tune_abs",
       "evidence": [
         "seq03_adj_u22",
         "seq03_adj_u23",
@@ -12241,7 +12232,6 @@
         "seq03_oi_u22",
         "seq03_oi_u23",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -13796,28 +13786,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -13995,7 +13985,6 @@
         "seq04_adf_muxout_up",
         "seq04_adf_vp_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -14385,28 +14374,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -14704,7 +14693,7 @@
         "verdict": "not screened"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog, tune_abs",
       "evidence": [
         "seq01_en_por",
         "seq01_final_10v",
@@ -14746,7 +14735,6 @@
         "seq04_adc_analog_up",
         "seq04_adf_muxout_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_3v3d_level",
         "seq05_dm_dp",
         "seq05_inject",
@@ -16318,28 +16306,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -16522,7 +16510,6 @@
         "seq04_mix_enbl_vpos_up",
         "seq04_pa_en_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_dm_dp",
         "seq05_pin_voc",
         "seq06_cfg_len",
@@ -16914,28 +16901,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -17134,7 +17121,6 @@
         "seq04_adf_refin_up",
         "seq04_mix_enbl_abs_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_dm_dp",
         "seq05_pin_voc",
         "seq06_cfg_len",
@@ -18771,28 +18757,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -19001,7 +18987,6 @@
         "seq04_mix_enbl_vpos_up",
         "seq04_pa_en_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_dm_dp",
         "seq05_pin_voc",
         "seq06_cfg_len",
@@ -19396,28 +19381,28 @@
             "row": "seq04_tune_vcc_up",
             "drv": "10V",
             "rcv": "3V0",
-            "diff_v": 7.828513000000001,
-            "diff_typ_v": 7.0729500000000005,
+            "diff_v": 0.0,
+            "diff_typ_v": 0.0,
             "limit_v": null,
             "kind": "unrated",
             "src": "adi-hmc431lp4-datasheet p3: Vtune 0 to +11 V only; no rating of VTUNE against VCC",
             "what": "U7 output (up to the 10V rail) onto U10 VTUNE while U10's VCC (3V0, through FB3) is down",
             "typ": {
-              "diff_v": 7.0729500000000005,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
             "worst": {
-              "diff_v": 7.828513000000001,
-              "status": "No limit",
+              "diff_v": 0.0,
+              "status": "Not applicable",
               "margin_v": null,
-              "verdict": "not screened",
-              "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+              "verdict": "safe",
+              "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
             },
-            "verdict": "not screened",
-            "why": "a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet"
+            "verdict": "safe",
+            "why": "3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its own limit is the check tune_abs)"
           },
           {
             "id": "cp_in",
@@ -19765,7 +19750,7 @@
         "verdict": "safe"
       },
       "verdict": "not screened",
-      "verdict_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs, tune_vcc",
+      "verdict_why": "not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs",
       "evidence": [
         "seq01_en_por",
         "seq01_final_10v",
@@ -19822,7 +19807,6 @@
         "seq04_adf_refin_up",
         "seq04_mix_enbl_abs_up",
         "seq04_tune_abs_up",
-        "seq04_tune_vcc_up",
         "seq05_dm_dp",
         "seq05_pin_voc",
         "seq06_cfg_len",
@@ -21901,15 +21885,15 @@
     "seq04_adf_in_up": {
       "id": "seq04_adf_in_up",
       "typ": -0.03326759,
-      "worst": 0.02281222,
-      "corner": "fast: 12 V maximum, 0.1 ms plug-in, every start-up value at its fast side",
+      "worst": 0.226,
+      "corner": "rated_bound: the running state at the rated-bound rails (static): driver rail at the highest and receiver rail at the lowest value of the power hand-over's rated-bound band, the worst set of the SEQ-07 states table",
       "unit": "V",
       "limit": 0.3,
       "limit_hi": null,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "adi-adf4158-datasheet p7 Table 4: digital I/O voltage to GND, -0.3 V to VDD + 0.3 V",
-      "margin": 0.27718778,
+      "margin": 0.074,
       "status": "Meets",
       "needs_depth": true,
       "finding": "P37",
@@ -21949,15 +21933,15 @@
     "seq04_adf_refin_up": {
       "id": "seq04_adf_refin_up",
       "typ": -0.03326759,
-      "worst": 0.02281222,
-      "corner": "fast: 12 V maximum, 0.1 ms plug-in, every start-up value at its fast side",
+      "worst": 0.226,
+      "corner": "rated_bound: the running state at the rated-bound rails (static): driver rail at the highest and receiver rail at the lowest value of the power hand-over's rated-bound band, the worst set of the SEQ-07 states table",
       "unit": "V",
       "limit": 0.3,
       "limit_hi": null,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "adi-adf4158-datasheet p7 Table 4: digital I/O voltage and REFIN to GND, -0.3 V to VDD + 0.3 V",
-      "margin": 0.27718778,
+      "margin": 0.074,
       "status": "Meets",
       "needs_depth": true,
       "finding": "P37",
@@ -22093,15 +22077,15 @@
     "seq04_adc_dig_up": {
       "id": "seq04_adc_dig_up",
       "typ": 0.2999915,
-      "worst": 0.30599133,
-      "corner": "tol_hi: final values at their highest: references at their sheet maximum, dividers 1 % to raise the output",
+      "worst": 0.426,
+      "corner": "rated_bound: the running state at the rated-bound rails (static): driver rail at the highest and receiver rail at the lowest value of the power hand-over's rated-bound band, the worst set of the SEQ-07 states table",
       "unit": "V",
       "limit": 0.3,
       "limit_hi": null,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "adi-ltc2293-2292-2291-datasheet p2 Absolute Maximum Ratings: digital input voltage, -0.3 V to VDD + 0.3 V",
-      "margin": -0.00599133,
+      "margin": -0.126,
       "status": "Gap",
       "needs_depth": true,
       "finding": "P24",
@@ -22189,15 +22173,15 @@
     "seq04_adc_analog_up": {
       "id": "seq04_adc_analog_up",
       "typ": 0.33331399,
-      "worst": 0.39836268,
-      "corner": "tol_hi: final values at their highest: references at their sheet maximum, dividers 1 % to raise the output",
+      "worst": 0.597965,
+      "corner": "rated_bound: the running state at the rated-bound rails (static): driver rail at the highest and receiver rail at the lowest value of the power hand-over's rated-bound band, the worst set of the SEQ-07 states table",
       "unit": "V",
       "limit": 0.3,
       "limit_hi": null,
       "limit_type": "max",
       "limit_role": "limit",
       "limit_kind": "adi-ltc2293-2292-2291-datasheet p2 Absolute Maximum Ratings: analog input voltage (Note 3), -0.3 V to VDD + 0.3 V",
-      "margin": -0.09836268,
+      "margin": -0.297965,
       "status": "Gap",
       "needs_depth": true,
       "finding": "P24",
@@ -23189,14 +23173,14 @@
       "worst": 0.0,
       "corner": "worst rails: driver at the highest, receiver at the lowest rail of the rated-bound band (power.yaml rail_setpoints)",
       "unit": "states",
-      "limit": 0.0,
+      "limit": 0.5,
       "limit_hi": null,
       "limit_type": "max",
       "limit_role": "limit",
-      "limit_kind": "REQ-06 (spec/limits.yaml has no entry for a state count) and the directive's rule for SEQ-07 (docs/directives/brd-03.md Step 8: every state judged, none safe by default): a state the board reaches from 12 V alone must not be unsafe, so the limit is 0 states; a state is unsafe only for a limit exceeded with no clamp-current rating on file (models/states.py)",
-      "margin": 0.0,
+      "limit_kind": "REQ-06 (spec/limits.yaml has no entry for a state count) and the directive's rule for SEQ-07 (docs/directives/brd-03.md Step 8: every state judged, none safe by default): a state the board reaches from 12 V alone must not be unsafe, so none is allowed: the limit is written as 0.5 states (a count must stay under half a state) so that the row has a margin in percent like every row, and a zero limit would flag it for a deep dive that has nothing to add; a state is unsafe only for a limit exceeded with no clamp-current rating on file (models/states.py)",
+      "margin": 0.5,
       "status": "Meets",
-      "needs_depth": true,
+      "needs_depth": false,
       "finding": "",
       "note": "",
       "out_of_range": "",

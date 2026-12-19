@@ -3,7 +3,7 @@
 owner: sequencing
 schema_version: 1
 producer: analysis/sequencing/publish.py
-producer_hash: 00b632b10d264cfcc1a90a225aaf59c7a020f2fc2640c2002321f3f198f2a167
+producer_hash: 3e2b25d4c7c8c28cca2b650afe0ccbb07bc1bd98e0f2063003f36017b942c5cc
 placeholder: true
 consumes:
 - power
@@ -1724,14 +1724,16 @@ quantities:
       rows:
         seq04_adf_in_up:
           typ: -0.0333
-          worst: 0.0228
+          worst: 0.226
           unit: V
-          worst_corner: 'fast: 12 V maximum, 0.1 ms plug-in, every start-up value at its fast side'
+          worst_corner: 'rated_bound: the running state at the rated-bound rails (static): driver rail at the highest
+            and receiver rail at the lowest value of the power hand-over''s rated-bound band, the worst set of the
+            SEQ-07 states table'
           limit: 0.3
           limit_type: max
           limit_role: limit
           limit_source: 'adi-adf4158-datasheet p7 Table 4: digital I/O voltage to GND, -0.3 V to VDD + 0.3 V'
-          margin: 0.2772
+          margin: 0.074
           status: Meets
           finding: P37
           flagged: true
@@ -1761,15 +1763,17 @@ quantities:
           note: null
         seq04_adf_refin_up:
           typ: -0.0333
-          worst: 0.0228
+          worst: 0.226
           unit: V
-          worst_corner: 'fast: 12 V maximum, 0.1 ms plug-in, every start-up value at its fast side'
+          worst_corner: 'rated_bound: the running state at the rated-bound rails (static): driver rail at the highest
+            and receiver rail at the lowest value of the power hand-over''s rated-bound band, the worst set of the
+            SEQ-07 states table'
           limit: 0.3
           limit_type: max
           limit_role: limit
           limit_source: 'adi-adf4158-datasheet p7 Table 4: digital I/O voltage and REFIN to GND, -0.3 V to VDD +
             0.3 V'
-          margin: 0.2772
+          margin: 0.074
           status: Meets
           finding: P37
           flagged: true
@@ -1877,16 +1881,17 @@ quantities:
           note: null
         seq04_adc_dig_up:
           typ: 0.3
-          worst: 0.306
+          worst: 0.426
           unit: V
-          worst_corner: 'tol_hi: final values at their highest: references at their sheet maximum, dividers 1 %
-            to raise the output'
+          worst_corner: 'rated_bound: the running state at the rated-bound rails (static): driver rail at the highest
+            and receiver rail at the lowest value of the power hand-over''s rated-bound band, the worst set of the
+            SEQ-07 states table'
           limit: 0.3
           limit_type: max
           limit_role: limit
           limit_source: 'adi-ltc2293-2292-2291-datasheet p2 Absolute Maximum Ratings: digital input voltage, -0.3
             V to VDD + 0.3 V'
-          margin: -0.006
+          margin: -0.126
           status: Gap
           finding: P24
           flagged: true
@@ -1959,16 +1964,17 @@ quantities:
           note: null
         seq04_adc_analog_up:
           typ: 0.3333
-          worst: 0.3984
+          worst: 0.598
           unit: V
-          worst_corner: 'tol_hi: final values at their highest: references at their sheet maximum, dividers 1 %
-            to raise the output'
+          worst_corner: 'rated_bound: the running state at the rated-bound rails (static): driver rail at the highest
+            and receiver rail at the lowest value of the power hand-over''s rated-bound band, the worst set of the
+            SEQ-07 states table'
           limit: 0.3
           limit_type: max
           limit_role: limit
           limit_source: 'adi-ltc2293-2292-2291-datasheet p2 Absolute Maximum Ratings: analog input voltage (Note
             3), -0.3 V to VDD + 0.3 V'
-          margin: -0.0984
+          margin: -0.298
           status: Gap
           finding: P24
           flagged: true
@@ -3122,7 +3128,7 @@ quantities:
         D0R:
           name: no digital side; RF side
           verdict: not screened
-          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc'
+          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs'
           reached_by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
             bring-up option, not reachable by 12 V alone)
           built_by_12v_alone: false
@@ -3148,7 +3154,6 @@ quantities:
           - seq03_oi_u20
           - seq03_oi_u21
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -3298,13 +3303,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -3378,7 +3384,7 @@ quantities:
         D0RP:
           name: no digital side; RF side, PA and mixer supplies
           verdict: not screened
-          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc'
+          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs'
           reached_by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
             bring-up option, not reachable by 12 V alone)
           built_by_12v_alone: false
@@ -3408,7 +3414,6 @@ quantities:
           - seq03_oi_u21
           - seq03_oi_u22
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -3558,13 +3563,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -4260,7 +4266,6 @@ quantities:
           - seq04_adf_muxout_up
           - seq04_adf_vp_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -4421,13 +4426,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -4521,7 +4527,7 @@ quantities:
           name: no digital side; analogue side, RF side, PA and mixer supplies
           verdict: not screened
           verdict_why: 'not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog,
-            tune_abs, tune_vcc'
+            tune_abs'
           reached_by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
             bring-up option, not reachable by 12 V alone)
           built_by_12v_alone: false
@@ -4557,7 +4563,6 @@ quantities:
           - seq04_adc_analog_up
           - seq04_adf_muxout_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -4715,13 +4720,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -5370,7 +5376,7 @@ quantities:
         D1R:
           name: digital side to 1V0; RF side
           verdict: not screened
-          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc'
+          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs'
           reached_by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
             bring-up option, not reachable by 12 V alone)
           built_by_12v_alone: false
@@ -5398,7 +5404,6 @@ quantities:
           - seq03_oi_u20
           - seq03_oi_u21
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -5551,13 +5556,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -5649,7 +5655,7 @@ quantities:
         D1RP:
           name: digital side to 1V0; RF side, PA and mixer supplies
           verdict: not screened
-          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc'
+          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs'
           reached_by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
             bring-up option, not reachable by 12 V alone)
           built_by_12v_alone: false
@@ -5681,7 +5687,6 @@ quantities:
           - seq03_oi_u21
           - seq03_oi_u22
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -5834,13 +5839,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -6602,7 +6608,6 @@ quantities:
           - seq04_adf_muxout_up
           - seq04_adf_vp_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -6766,13 +6771,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -6884,7 +6890,7 @@ quantities:
           name: digital side to 1V0; analogue side, RF side, PA and mixer supplies
           verdict: not screened
           verdict_why: 'not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog,
-            tune_abs, tune_vcc'
+            tune_abs'
           reached_by: 'as built: 12 V on with the U23 EN net held low'
           built_by_12v_alone: true
           depth: 1
@@ -6936,7 +6942,6 @@ quantities:
           - seq04_adc_analog_up
           - seq04_adf_muxout_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -7121,13 +7126,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -7877,7 +7883,7 @@ quantities:
         D2R:
           name: digital side to 1V8; RF side
           verdict: not screened
-          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc'
+          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs'
           reached_by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
             bring-up option, not reachable by 12 V alone)
           built_by_12v_alone: false
@@ -7907,7 +7913,6 @@ quantities:
           - seq03_oi_u21
           - seq03_oi_u23
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -8062,13 +8067,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -8179,7 +8185,7 @@ quantities:
         D2RP:
           name: digital side to 1V8; RF side, PA and mixer supplies
           verdict: not screened
-          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs, tune_vcc'
+          verdict_why: 'not screened (typical rails not screened, worst rails not screened): tune_abs'
           reached_by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
             bring-up option, not reachable by 12 V alone)
           built_by_12v_alone: false
@@ -8213,7 +8219,6 @@ quantities:
           - seq03_oi_u22
           - seq03_oi_u23
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -8368,13 +8373,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -9203,7 +9209,6 @@ quantities:
           - seq04_adf_muxout_up
           - seq04_adf_vp_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -9369,13 +9374,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -9506,7 +9512,7 @@ quantities:
           name: digital side to 1V8; analogue side, RF side, PA and mixer supplies
           verdict: not screened
           verdict_why: 'not screened (typical rails not screened, worst rails not screened): adf_muxout, adc_analog,
-            tune_abs, tune_vcc'
+            tune_abs'
           reached_by: 'as built: 12 V on with the U25 EN (U23 power-good) net held low'
           built_by_12v_alone: true
           depth: 2
@@ -9569,7 +9575,6 @@ quantities:
           - seq04_adc_analog_up
           - seq04_adf_muxout_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_3v3d_level
           - seq05_dm_dp
           - seq05_inject
@@ -9759,13 +9764,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -10682,7 +10688,6 @@ quantities:
           - seq04_mix_enbl_vpos_up
           - seq04_pa_en_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_dm_dp
           - seq05_pin_voc
           - seq06_cfg_len
@@ -10854,13 +10859,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -11027,7 +11033,6 @@ quantities:
           - seq04_adf_refin_up
           - seq04_mix_enbl_abs_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_dm_dp
           - seq05_pin_voc
           - seq06_cfg_len
@@ -11196,13 +11201,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -12114,7 +12120,6 @@ quantities:
           - seq04_mix_enbl_vpos_up
           - seq04_pa_en_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_dm_dp
           - seq05_pin_voc
           - seq06_cfg_len
@@ -12288,13 +12293,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
@@ -12438,7 +12444,7 @@ quantities:
           name: digital side complete; analogue side, RF side, PA and mixer supplies
           verdict: not screened
           verdict_why: 'not screened (typical rails not screened, worst rails not screened): adc_dig, adc_ovdd,
-            adc_analog, tune_abs, tune_vcc'
+            adc_analog, tune_abs'
           reached_by: 'as built: 12 V on, nothing held (the normal state)'
           built_by_12v_alone: true
           depth: 3
@@ -12516,7 +12522,6 @@ quantities:
           - seq04_adf_refin_up
           - seq04_mix_enbl_abs_up
           - seq04_tune_abs_up
-          - seq04_tune_vcc_up
           - seq05_dm_dp
           - seq05_pin_voc
           - seq06_cfg_len
@@ -12714,13 +12719,14 @@ quantities:
                 row: seq04_tune_vcc_up
                 driver_rail: 10V
                 receiver_rail: 3V0
-                level_difference_v: 7.8285
-                level_difference_typ_v: 7.073
+                level_difference_v: 0.0
+                level_difference_typ_v: 0.0
                 limit_v: null
-                verdict: not screened
-                verdict_typ: not screened
-                verdict_worst: not screened
-                why: 'a level difference with no rating on file: no rating for VTUNE with VCC down on the sheet'
+                verdict: safe
+                verdict_typ: safe
+                verdict_worst: safe
+                why: '3V0 is up: the check is VTUNE with 3V0 down; with it up the pin is in normal operation (its
+                  own limit is the check tune_abs)'
               - id: cp_in
                 row: seq04_cp_in_up
                 driver_rail: 5V
