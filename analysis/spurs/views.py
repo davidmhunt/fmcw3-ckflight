@@ -57,7 +57,7 @@ class Rows:
             margin = round((worst_val - limit) if ltype == "min" else (limit - worst_val), 2)
             if role == "reference":
                 status = "Above reference floor" if margin < 0 else "Below reference floor"
-                needs_depth = margin < 0 or bool(finding)
+                needs_depth = margin < 0  # as tools/coverage.py: a reference flags only on its wrong side
             else:
                 if margin < 0:
                     status = "Gap"

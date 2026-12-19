@@ -68,7 +68,7 @@ domains:
   directive: brd-10
   handover: analysis/_shared/handover/spurs.yaml
   rows: 26
-  flagged: 18
+  flagged: 16
   placeholder: true
 - name: bringup
   stage: empty

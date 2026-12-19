@@ -3,7 +3,7 @@
 owner: spurs
 schema_version: 1
 producer: analysis/spurs/publish.py
-producer_hash: 7bc0a15800fae44f7510be53e65667016927d6174e6d1d28a55d1a1c39f8174b
+producer_hash: e494e5263f139729b14e0fa099030f41568ee24eace7da127adbe5a346bdb6ce
 placeholder: true
 consumes:
 - clocks

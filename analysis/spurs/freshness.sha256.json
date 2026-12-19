@@ -14,7 +14,7 @@
   "analysis/spurs/publish.py": "25d80419e4aa16fb80306e1a6d7c7b9e5471766196755684a33a90d326ef6149",
   "analysis/spurs/run.py": "c440fd477aeff57218f245c13001071c8f6a81db7f4ef6efcc577686645a0da0",
   "analysis/spurs/survey.py": "f8a5fbfc6b06b504c879243b89f255e73ae883a27d764e00c3ed04207b60e658",
-  "analysis/spurs/views.py": "b25cb4aa544c906b381b6c503186c8791012b9f70c43c0e9585c73ae508e7686",
+  "analysis/spurs/views.py": "00acb4bbafd1d2018f8bb769d49538c27fcb9d561b1f90a9e520e7c2e764a344",
   "spec/firmware/decimator.yaml": "3003541b2e593fb449f296a53e5ab14f4970d278c5caff0119ca4cd51185cab8",
   "spec/limits.yaml": "6ff46b5772347d6f8ee728ac767bc03b7e8c8c86cf6a9ab2801ce2a221f6bf65",
   "spec/regulatory.md": "9d400536d0bddf315c948e852e541fe247c02ca2719768558883084355c77619",
