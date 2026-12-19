@@ -78,6 +78,19 @@ class Rows:
         })
 
 
+    def split_parts(self, parts: list[str]) -> tuple[list[str], list[str]]:
+        """(parts no earlier row names: this row's members, parts an earlier row names: `also`); a part is a member of one row (tools/coverage.py)."""
+        claimed = {p for m in self.meta for p in m["parts"]}
+        return [p for p in parts if p not in claimed], [p for p in parts if p in claimed]
+
+
+def _also(also: dict[str, Any] | None, parts: list[str]) -> dict[str, Any] | None:
+    d = {k: v for k, v in (also or {}).items() if v}
+    if parts:
+        d["parts"] = parts
+    return d or None
+
+
 # ------------------------------------------------------------------------------------------------------------------ BRU-01
 def _net_finding(a: dict[str, Any], reach: float) -> tuple[str, str, str]:
     """(finding, out_of_range text, flag text) for one net of the access table."""
@@ -199,13 +212,13 @@ def bru02(r: Rows, iso: dict[str, Any]) -> None:
                      "states": o["states"], "counts": c, "gaps": o["gaps"], "forbidden_by_rule": o["forbidden_by_rule"], "close_together_violations": ct})
 
 
-def counts(acc: dict[str, dict[str, Any]], gaps: dict[str, Any], rows: dict[str, dict[str, Any]], excluded: list[dict[str, str]], reach: float) -> dict[str, Any]:
+def counts(acc: dict[str, dict[str, Any]], gaps: dict[str, Any], rows: dict[str, dict[str, Any]], excluded: list[dict[str, str]], reach: float, n_extra_nets: int = 0) -> dict[str, Any]:
     by_cls: dict[str, int] = {}
     for a in acc.values():
         by_cls[a["cls"]] = by_cls.get(a["cls"], 0) + 1
     rails = [a for a in acc.values() if a["cls"] == "rail"]
     return {
-        "nets_covered": len(acc), "nets_excluded": len(excluded), "by_class": by_cls, "rails": len(rails),
+        "nets_covered": len(acc), "nets_in_rows": len(acc) + n_extra_nets, "nets_excluded": len(excluded), "by_class": by_cls, "rails": len(rails),
         "rails_without_dedicated_tp": sum(1 for a in rails if not a["dedicated_tp"]),
         "dedicated_test_points_in_board": sum(1 for a in acc.values() if a["dedicated_tp"]),
         "nets_with_no_reachable_pad": sum(1 for a in acc.values() if a["best"] is None),
@@ -251,10 +264,12 @@ def bru03(r: Rows, stg: dict[str, Any]) -> None:
     for st in stg["stages"]:
         c = st["current"]
         safe = st["seq_verdict"] == "safe"
+        mem, rest = r.split_parts(sorted({t["source"] for t in st["test_points"]} | {st["supply"]["source"]}))
         fid = "" if safe else (STAGE_FINDING_BUILT if st["built_by_12v_alone"] else STAGE_FINDING_OTHER)
         r.add(f"bru03_stage_{st['id'].lower()}", "BRU-03", f"Stage {st['id']} ({st['state']}): supply current limit at 12 V, expected rail voltages, sequencing verdict", "A",
               c["typ_a"], c["limit_a"], f"typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state {st['state']}: {st['seq_verdict']}",
-              kind="interface", also={"nets": [t["net"] for t in st["test_points"]]}, limit=c["goal_a"], lkind="power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+              kind="interface", also=_also({"nets": [t["net"] for t in st["test_points"]]}, rest),
+              parts=mem, limit=c["goal_a"], lkind="power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
               method="datasheet", digits=3, finding=fid, flag="" if safe else f"sequencing judged this powered state {st['seq_verdict']}, not safe", note=stage_text(st),
               uses=["power.rail_setpoints", "power.rail_load_current", "sequencing.safe_powered_states"],
               extra={"stage": st["id"], "state": st["state"], "seq_verdict": st["seq_verdict"]})
@@ -278,15 +293,60 @@ def bru03(r: Rows, stg: dict[str, Any]) -> None:
           also={"nets": [s["net"] for s in sigs if s["net"]]}, method="datasheet", digits=0, info="Information",
           note="; ".join(f"{s['signal']} {s['polarity']}: {s['state_during_config']}" for s in sigs), uses=["digital_io.enable_reset_pg_polarity"])
     g = stg["gaps"]
-    r.add("bru03_gaps", "BRU-03", "Values the procedure needs that no hand-over publishes", "values", float(len(g)), float(len(g)), "; ".join(x["what"] for x in g), kind="interface",
+    r.add("bru03_gaps", "BRU-03", "Values the procedure needs that no hand-over publishes", "values", float(len(g)), float(len(g)), "; ".join(x["what"] for x in g), kind="interface", also={"nets": stg["regulator_nets"]},
           limit=0.0, lkind="a value no hand-over publishes is a gap in the procedure (brd-12 step 4), not a number computed here", method="datasheet", digits=0, finding=GAP_FINDING,
           note="; ".join(f"{x['what']}: {x['why']}" for x in g), extra={"gaps": g})
+
+
+# ------------------------------------------------------------------------------------------------------------------ BRU-04
+RF_TAP_FINDING, MEASURE_FINDING = "BU9", "BU10"
+RF_TAP_KIND = "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs"
+
+
+def bru04(r: Rows, bench: dict[str, Any]) -> None:
+    used: set[str] = set()
+    for p in bench["rf_points"]:
+        rid = f"bru04_rf_{slug(p['net'])}"
+        while rid in used:
+            rid += "_x"
+        used.add(rid)
+        n = float(len(p["connectors"]))
+        short = 0.0 if n else 1.0
+        p["row"] = rid
+        r.add(rid, "BRU-04", f"RF reading point {p['net']} ({p['chain']} chain, position {p['order']}): taps missing on the net in the board file (a connector footprint on it is access)", "taps missing", short, short,
+              "; ".join(p["why"]), kind="net", nets=[p["net"]], limit=None if n else 0.0, ltype="max", lkind=RF_TAP_KIND, finding="" if n else RF_TAP_FINDING, method="datasheet", digits=0,
+              info="Access today" if n else "",
+              note=("access today through " + ", ".join(p["connectors"]) if n else "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)")
+              + (f"; asked for by {', '.join(p['findings'])}" if p["findings"] else ""), extra={"net": p["net"], "chain": p["chain"], "order": p["order"], "why": p["why"],
+                                                                                              "connectors": p["connectors"], "findings": p["findings"]})
+    ex = bench["rf_excluded"]
+    r.add("bru04_rf_balanced", "BRU-04", "Balanced RF nets of the LO and receive chains: no u.FL tap (a single tap cannot read a pair)", "nets", float(len(ex)), float(len(ex)),
+          "read at the single-ended net before each balun", kind="net", nets=[e["net"] for e in ex], method="datasheet", digits=0, info="Information",
+          note="; ".join(f"{e['net']} ({e['chain']} {e['order']})" for e in ex), extra={"excluded": ex})
+    owned: set[str] = set()
+    for m in bench["measurements"]:
+        rid = f"bru04_meas_{m['id'].lower()}"
+        other = sorted({t["net"] for t in m["targets"] if t["kind"] == "other"} - owned)
+        owned |= set(other)
+        rest = sorted({t["net"] for t in m["targets"]} - set(other))
+        mem, prest = r.split_parts(m["parts"])
+        nw = float(m["n_without"])
+        stated = m["access_today"] not in ("not stated", "not surveyed")
+        fid = (RF_TAP_FINDING if m["rf"] else MEASURE_FINDING) if (nw > 0 or not stated) else ""
+        tgt = "; ".join(f"{t['net']} ({t['how']}): {'access' if t['access'] else 'no access' if t['access'] is False else 'not screened'}, {t['detail']}" for t in m["targets"])
+        r.add(rid, "BRU-04", f"Bench measurement asked by finding {m['id']} ({m['severity']}): nets it names that the board file gives no access to today", "nets", nw, nw,
+              f"instrument: {', '.join(m['instruments'])}; access today: {m['access_today']} ({m['n_access']} of {m['n_targets']} nets)", kind="interface", nets=other, parts=mem, also=_also({"nets": rest}, prest),
+              limit=0.0 if (nw > 0 or not stated) else None, lkind="a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)", finding=fid,
+              info="" if (nw > 0 or not stated) else "Access today",
+              flag="" if stated else "the finding names no net the survey can screen: the measurement point is not stated", method="datasheet", digits=0,
+              note=f"asks: {' '.join(m['ask'])} Targets: {tgt or 'none named'}", extra={"finding_id": m["id"], "instruments": m["instruments"], "access_today": m["access_today"],
+                                                                                    "n_targets": m["n_targets"], "n_access": m["n_access"], "n_without": m["n_without"]})
 
 
 # ------------------------------------------------------------------------------------------------------------------ coverage
 def coverage_yaml(meta: list[dict[str, Any]], subject: dict[str, Any]) -> str:
     """Render `coverage.yaml` from the rows' META and the subject (selected nets, excluded nets, parts)."""
-    nets = sorted(set(subject["nets"]) | {x["net"] for x in subject["excluded"]})
+    nets = sorted(set(subject["nets"]) | set(subject.get("extra_nets", [])) | {x["net"] for x in subject["excluded"]})
     parts = sorted(subject["parts"])
     doc: dict[str, Any] = {
         "survey": "normal", "kicad": "kicad",

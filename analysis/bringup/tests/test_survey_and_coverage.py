@@ -34,7 +34,7 @@ def test_every_net_of_the_subject_is_one_row_or_excluded():
     row_nets = [n for m in meta for n in m["nets"]]
     assert len(row_nets) == len(set(row_nets))
     assert set(row_nets) | {x["net"] for x in subject["excluded"]} == set(subject["nets"]) | {x["net"] for x in subject["excluded"]}
-    assert doc["counts"]["nets_covered"] == len(row_nets) == len(subject["nets"])
+    assert doc["counts"]["nets_in_rows"] == len(row_nets) == len(subject["nets"]) and doc["counts"]["nets_covered"] <= len(row_nets)
 
 
 def test_no_handover_is_published_for_bringup():

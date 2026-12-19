@@ -9,6 +9,7 @@
   clock_frequencies() / probe_levels()                   clocks.yaml `clock_frequencies`, `probe_levels`
   netlist()                                              analysis/_shared/netlist.py (kicad-cli export of kicad/fmcw3.kicad_sch)
   board_pads() / board_footprints()                      kicad/fmcw3.kicad_pcb read as text, never written: every pad with net, position, side
+  findings()                                             spec/findings.yaml (read for the bench measurements the open findings ask for)
   rf_net_names()                                         analysis/_shared/rf_nets.yaml (the RF and IF nets of rf_chain)
   ground_reach_mm()                                      the screening distance for "a ground pad nearby" (what-if `ground_reach_mm=`)
 
@@ -131,6 +132,12 @@ def rf_net_names() -> dict[str, dict[str, Any]]:
 
 def rf_chain_parts() -> set[str]:
     return set(_load(RF_NETS)["parts"])
+
+
+# ----------------------------------------------------------------------------------------------------------------------- findings register
+def findings() -> list[dict[str, Any]]:
+    """spec/findings.yaml: the register read for the bench measurements the open findings ask for (never written)."""
+    return [dict(f) for f in _load(ROOT / "spec" / "findings.yaml")["findings"]]
 
 
 # ----------------------------------------------------------------------------------------------------------------------- board file

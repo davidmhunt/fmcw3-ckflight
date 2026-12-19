@@ -2996,3 +2996,130 @@ findings:
     - netlist: Net-(U23-PG)
     - netlist: Net-(U11-V_ENABLE)
     - netlist: Net-(U16-V_ENABLE)
+  - id: BU9
+    board: 2-RX
+    severity: B
+    what: 'The board file has no u.FL tap on 13 of the 16 RF reading points of the TX, LO and receive chains: only the TX output (U15) and the two receive inputs (P1, P2) are connectors, so the PA,
+      the LO drive and every stage of both receive chains cannot be read on the bench'
+    evidence: 'brd-12 step 5 (BRU-04; models/bench.py, the 18 rows with finding BU9). The 16 reading points are the single-ended RF nets of rf_nets.yaml that touch a powered IC (VCO U10, PA U14, LNAs U11 and U16,
+      gain blocks U9 and U13), the three connector nets, the last single-ended net before each balun (/LO, /RF1, /RF2) and Net-(U1-RFINA), which R5 and R10 name. The board file has 3 connector
+      footprints (CONSMA003.062: P1, P2, U15) and no u.FL footprint, so 3 points have access today (Net-(U15-Pad1), Net-(U11-RF_IN), Net-(U16-RF_IN)) and 13 do not: Net-(U10-RFOUT), Net-(U14-RFIN),
+      Net-(U14-RFOUT), /LO, Net-(U11-RF_OUT), Net-(U9-RFIN), Net-(U9-RFOUT), /RF1, Net-(U16-RF_OUT), Net-(U13-RFIN), Net-(U13-RFOUT), /RF2, Net-(U1-RFINA). 5 open findings ask for a bench reading at
+      one of them (R5, R6, R10, R18, R23: the LO level at the mixer, the RFINA reflection, the TX power with and without the LO). 12 balanced nets of the LO and receive chains cannot take a tap and
+      are read at the single-ended net before the balun. PLAN.md section 5 allows RF access by u.FL taps only. Severity B: the worst credible consequence is that the LO drive of the mixer, the PA
+      input and the receive gain are never read on the first board, so the findings R5, R6, R10, R18 and R23 stay unscreened and an over-driven PA input or LO is found by its effect (damage or a
+      raised noise floor) rather than by reading it.'
+    answered_by: brd-12 (BRU-04)
+    options: 'Add a u.FL tap (a 0 ohm series element or a coupler pad, not a test pad on the trace) at the points the user needs, in the layout pass; which points, the footprint and the loss of each tap
+      are the user''s (Schematic Change List #1, Step 6). Not placed here.'
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: medium
+    sources:
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r10
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r18
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r23
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r5
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r6
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_lo
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u10_rfout
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u11_rf_out
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u13_rfin
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u13_rfout
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u14_rfin
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u14_rfout
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u16_rf_out
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u1_rfina
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u9_rfin
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_net_u9_rfout
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_rf1
+    - model: analysis/bringup/models/bench.py
+      row: bru04_rf_rf2
+    - netlist: Net-(U10-RFOUT)
+    - netlist: /LO
+    - netlist: Net-(U14-RFOUT)
+    - netlist: Net-(U1-RFINA)
+  - id: BU10
+    board: 2-RX
+    severity: C
+    what: 'Of the 39 bench measurements that open findings ask for, 11 can be taken at a pad of the board today, 10 name at least one net the board gives no access to, and 18 name no net the survey can screen'
+    evidence: 'brd-12 step 5 (BRU-04; models/bench.py, the 23 rows with finding BU10 and the 5 with BU9). The 39 are the open findings outside this domain whose answered_by or options text asks for a bench,
+      bring-up or other measurement. With access to every net they name (11): P23, P28, SN1, SN2, SN3, SQ1, SQ7 (rails with a passive pad within the screening distance of a ground pad) and R17, R24, SP3,
+      SP5 (the TX SMA). Without access to at least one net they name (10): R5, R6, R10, R18, R23 (RF nets, BU9), P40 (/ADF_MUXOUT, an IC pad only, BU2), SQ2 (the U23 EN net, behind BU3), SQ3 (3V8, which
+      the board file joins differently from the schematic, BU3) and P2 and P18 (each rail: 12V, 3V8 and 10V are behind BU3, the other 8 rails have a pad). 18 name no net, or one outside the access survey
+      (R11 names the VSET net of U29): P22, P26, R4, R11, R12, R15, R19, T6, T10, I11, P36, CK1, CK4, SN5, SQ4, SQ5, SQ6, SP2; the measurement point is the user''s to state. 26 of the 39 name no
+      instrument. Severity C: the findings can still be closed by a measurement taken at a pad the user chooses at the bench; what is unscreened is whether the board gives the access, and no damage path
+      follows from that.'
+    answered_by: brd-12 (BRU-04)
+    options: 'Name the measurement point and instrument in each finding when its disposition is set (Step 5 verify_on_bringup), then add the pads in the layout pass. Not decided here.'
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_ck1
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_ck4
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_i11
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_p18
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_p2
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_p22
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_p26
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_p36
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_p40
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r11
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r12
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r15
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r19
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_r4
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_sn5
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_sp2
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_sq2
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_sq3
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_sq4
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_sq5
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_sq6
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_t10
+    - model: analysis/bringup/models/bench.py
+      row: bru04_meas_t6
+    - netlist: Net-(U23-EN)
+    - netlist: /3V8

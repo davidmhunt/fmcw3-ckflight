@@ -13,6 +13,7 @@ inputs:
   - ../_shared/board.py
   - ../_shared/board_geometry.py
   - ../_shared/rf_nets.yaml
+  - ../../spec/findings.yaml
   - ../_shared/handover/power.yaml
   - ../_shared/handover/sequencing.yaml
   - ../_shared/handover/clocks.yaml

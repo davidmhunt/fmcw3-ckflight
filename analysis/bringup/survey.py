@@ -30,6 +30,7 @@ import whatif  # noqa: E402
 from analysis.bringup import inputs as IN  # noqa: E402
 from analysis.bringup import views  # noqa: E402
 from analysis.bringup.models import access as AC  # noqa: E402
+from analysis.bringup.models import bench as BN  # noqa: E402
 from analysis.bringup.models import isolation as ISO  # noqa: E402
 from analysis.bringup.models import stages as STG  # noqa: E402
 from analysis.bringup.models import states as ST  # noqa: E402
@@ -60,12 +61,18 @@ def analyses() -> dict[str, Any]:
     stg = STG.analyse(nl, seq=IN.safe_powered_states(), setpoints=rs, regs=IN.regulator_inputs(), load_items=IN.load_items(), input_12v=IN.input_12v(), probes=access,
                       clocks=clocks, polarity=IN.polarity_table(), option_states={k: o["states"] for k, o in iso["options"].items()}, fpga_ref=FPGA_REF,
                       fpga_rails=iso["fpga_rails"], regulator_nets=[n for n, x in access.items() if x["cls"] in ("enable", "power_good")])
-    return {"selected": selected, "excluded": excluded, "forbidden": forbidden, "access": access, "gaps": gaps, "reach": reach, "isolation": iso, "stages": stg}
+    bench = BN.analyse(nl, rf_nets=IN.rf_net_names(), pads=pads, access=access, rails=rails, findings=IN.findings(), reach=reach)
+    return {"selected": selected, "excluded": excluded, "forbidden": forbidden, "access": access, "gaps": gaps, "reach": reach, "isolation": iso, "stages": stg, "bench": bench}
 
 
 def subject_of(a: dict[str, Any]) -> dict[str, Any]:
     opt_parts = {p for ps in views.OPTION_MEMBERS.values() for p in ps}
-    return {"nets": sorted(a["access"]), "excluded": a["excluded"], "parts": sorted(set(a["gaps"]["no_geometry"]) | opt_parts)}
+    bn, stg = a["bench"], a["stages"]
+    extra_nets = ({p["net"] for p in bn["rf_points"]} | {e["net"] for e in bn["rf_excluded"]} | {t["net"] for m in bn["measurements"] for t in m["targets"] if t["kind"] == "other"}) - set(a["access"])
+    stage_parts = {t["source"] for st in stg["stages"] for t in st["test_points"]} | {st["supply"]["source"] for st in stg["stages"]}
+    bench_parts = {x for m in bn["measurements"] for x in m["parts"]}
+    return {"nets": sorted(set(a["access"]) | extra_nets), "excluded": a["excluded"],
+            "parts": sorted(set(a["gaps"]["no_geometry"]) | opt_parts | stage_parts | bench_parts)}
 
 
 def build_survey(a: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
@@ -74,11 +81,12 @@ def build_survey(a: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[
     views.bru01(r, a["access"], a["gaps"], a["forbidden"], a["reach"])
     views.bru02(r, a["isolation"])
     views.bru03(r, a["stages"])
+    views.bru04(r, a["bench"])
     doc = {
         "domain": "bringup", "directive": "brd-12", "rows": r.rows,
-        "counts": views.counts(a["access"], a["gaps"], r.rows, a["excluded"], a["reach"]),
+        "counts": views.counts(a["access"], a["gaps"], r.rows, a["excluded"], a["reach"], len(subject_of(a)["nets"]) - len(a["access"])),
         "excluded": a["excluded"], "board_gaps": a["gaps"],
-        "forbidden_nets": sorted(a["forbidden"].items()), "isolation": a["isolation"], "stages": a["stages"],
+        "forbidden_nets": sorted(a["forbidden"].items()), "isolation": a["isolation"], "stages": a["stages"], "bench": a["bench"],
     }
     return doc, r.meta, subject_of(a)
 

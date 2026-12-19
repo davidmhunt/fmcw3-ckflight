@@ -172,7 +172,7 @@ def analyse(nl, *, seq: dict[str, Any], setpoints: dict[str, dict[str, Any]], re
             "id": sid, "state": key, "name": s["name"], "reached_by": s["reached_by"], "reached_field": f"sequencing.safe_powered_states.value.states.{key}.reached_by",
             "built_by_12v_alone": s["built_by_12v_alone"], "rails_on": list(s["rails_on"]), "rails_off": list(s["rails_off"]), "new_rails": new,
             "rails_field": f"sequencing.safe_powered_states.value.states.{key}.rails_on",
-            "supply": {"rail": TWELVE, "typ_v": setpoints[TWELVE]["cases"]["typ"]["nom_v"], "field": f"power.rail_setpoints.value.{TWELVE}.cases.typ.nom_v"},
+            "supply": {"rail": TWELVE, "source": setpoints[TWELVE]["source"], "typ_v": setpoints[TWELVE]["cases"]["typ"]["nom_v"], "field": f"power.rail_setpoints.value.{TWELVE}.cases.typ.nom_v"},
             "test_points": tps, "current": {"terms": terms, "typ_a": round(typ_a, 6), "limit_a": round(max_a, 6), "goal_a": input_12v["goal_a"],
                                             "goal_field": "power.rail_load_current.value.input_12v.goal_a",
                                             "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected"},

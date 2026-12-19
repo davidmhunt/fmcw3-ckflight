@@ -1,4 +1,1916 @@
 {
+  "bench": {
+    "connectors": {
+      "Net-(U11-RF_IN)": [
+        "P1"
+      ],
+      "Net-(U15-Pad1)": [
+        "U15"
+      ],
+      "Net-(U16-RF_IN)": [
+        "P2"
+      ]
+    },
+    "counts": {
+      "connector_footprints": [
+        "P1",
+        "P2",
+        "U15"
+      ],
+      "measurements": 39,
+      "not_stated": 18,
+      "rf_points": 16,
+      "rf_points_with_access": 3,
+      "rf_points_without_access": 13,
+      "with_access": 11,
+      "without_access": 10
+    },
+    "measurements": [
+      {
+        "access_today": "partly",
+        "ask": [
+          "or keep 33 uH and accept, with the bench loop measurement of P18."
+        ],
+        "id": "P2",
+        "inherited_from": [
+          "P18"
+        ],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 8,
+        "n_targets": 11,
+        "n_without": 3,
+        "parts": [],
+        "rf": false,
+        "severity": "B",
+        "sources": [],
+        "targets": [
+          {
+            "access": false,
+            "detail": "no probe pad within the screening distance, or the board file is behind the schematic",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/power/12V"
+          },
+          {
+            "access": true,
+            "detail": "C187.1, ground pad 0.9 mm",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/1V0"
+          },
+          {
+            "access": false,
+            "detail": "no probe pad within the screening distance, or the board file is behind the schematic",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/3V8"
+          },
+          {
+            "access": true,
+            "detail": "R36.1, ground pad 1.17 mm",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/power/5V6"
+          },
+          {
+            "access": false,
+            "detail": "no probe pad within the screening distance, or the board file is behind the schematic",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/10V"
+          },
+          {
+            "access": true,
+            "detail": "FB2.1, ground pad 1.51 mm",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/5V"
+          },
+          {
+            "access": true,
+            "detail": "C190.1, ground pad 0.9 mm",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/1V8"
+          },
+          {
+            "access": true,
+            "detail": "C15.1, ground pad 0.9 mm",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/3V3A"
+          },
+          {
+            "access": true,
+            "detail": "J2.13, ground pad 2.54 mm",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/3V3D"
+          },
+          {
+            "access": true,
+            "detail": "C93.1, ground pad 1.7 mm",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/3V0"
+          },
+          {
+            "access": true,
+            "detail": "C223.1, ground pad 0.9 mm",
+            "how": "each rail, as the finding words it; inherited from finding P18, which this finding's text names",
+            "kind": "probe",
+            "net": "/fpga/adc/3V0"
+          }
+        ],
+        "what": "The buck inductors (33 uH) are far above the datasheet's range for 1.1 MHz"
+      },
+      {
+        "access_today": "partly",
+        "ask": [
+          "mandatory depth (PLAN.md) A bench measurement on each rail with the fitted 33 uH: a load step (10 to 90 % of the rated current at 1 A per microsecond) read as overshoot, settling time and ringing, or a Bode plot (injection through a resistor in the feedback path) for phase margin and crossover;"
+        ],
+        "id": "P18",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 8,
+        "n_targets": 11,
+        "n_without": 3,
+        "parts": [],
+        "rf": false,
+        "severity": "B",
+        "sources": [],
+        "targets": [
+          {
+            "access": false,
+            "detail": "no probe pad within the screening distance, or the board file is behind the schematic",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/power/12V"
+          },
+          {
+            "access": true,
+            "detail": "C187.1, ground pad 0.9 mm",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/1V0"
+          },
+          {
+            "access": false,
+            "detail": "no probe pad within the screening distance, or the board file is behind the schematic",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/3V8"
+          },
+          {
+            "access": true,
+            "detail": "R36.1, ground pad 1.17 mm",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/power/5V6"
+          },
+          {
+            "access": false,
+            "detail": "no probe pad within the screening distance, or the board file is behind the schematic",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/10V"
+          },
+          {
+            "access": true,
+            "detail": "FB2.1, ground pad 1.51 mm",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/5V"
+          },
+          {
+            "access": true,
+            "detail": "C190.1, ground pad 0.9 mm",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/1V8"
+          },
+          {
+            "access": true,
+            "detail": "C15.1, ground pad 0.9 mm",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/3V3A"
+          },
+          {
+            "access": true,
+            "detail": "J2.13, ground pad 2.54 mm",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/3V3D"
+          },
+          {
+            "access": true,
+            "detail": "C93.1, ground pad 1.7 mm",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/3V0"
+          },
+          {
+            "access": true,
+            "detail": "C223.1, ground pad 0.9 mm",
+            "how": "each rail, as the finding words it",
+            "kind": "probe",
+            "net": "/fpga/adc/3V0"
+          }
+        ],
+        "what": "Loop stability of the three bucks with the 33 uH inductors: a behavioural model gives a typical phase margin of 22 to 25 deg against the usual 45 deg, so it is not shown"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "the user measures the adapter's lead Measure the adapter lead's inductance and resistance with an LCR meter at 100 kHz, or the ring of a real plug-in with a scope across C64 (the first peak and the ring period give L and C), then rerun the hot-plug decks with the values."
+        ],
+        "id": "P22",
+        "inherited_from": [],
+        "instruments": [
+          "oscilloscope",
+          "LCR meter",
+          "meter"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "C64",
+          "FB11"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [],
+        "targets": [],
+        "what": "The hot-plug estimate depends on an adapter cable that is not on file: over the assumed cables the peak at C64 runs from 13.6 to 47.2 V with the whole input network and FB11 (12.6 to 47.7 V in the older one-node circuits), and the analysis cannot say where in that range the real one lies"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "brd-12 (bring-up list: a scope on 3V3D at the first power-up shows the real ramp);"
+        ],
+        "id": "P23",
+        "inherited_from": [],
+        "instruments": [
+          "oscilloscope"
+        ],
+        "n_access": 1,
+        "n_targets": 1,
+        "n_without": 0,
+        "parts": [
+          "U25"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "U25"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "J2.13, ground pad 2.54 mm",
+            "how": "rail 3V3D named in the finding",
+            "kind": "probe",
+            "net": "/3V3D"
+          }
+        ],
+        "what": "The fixed LD39200 U25 makes 3V3D in 0.17 to 0.18 ms, under the FPGA's 0.2 ms minimum ramp time at every corner"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "or accept with a bench check of the release on the first boards"
+        ],
+        "id": "P26",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "R45",
+          "R46",
+          "U25",
+          "U51"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "U51",
+          "R45",
+          "R46"
+        ],
+        "targets": [],
+        "what": "U51's highest release level sits 4.0 mV above the lowest 1V8 at the parts' rated bound (a unit at that corner never releases U25, so 3V3D never comes up); it passes with 21.7 mV at the ambient minimum, judged at the sheet's +-1.25 % row"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "brd-12 (bring-up list: a meter on 3V3D with USB plugged and 12 V off settles it) Measure at bring-up;"
+        ],
+        "id": "P28",
+        "inherited_from": [],
+        "instruments": [
+          "meter"
+        ],
+        "n_access": 1,
+        "n_targets": 1,
+        "n_without": 0,
+        "parts": [
+          "R82",
+          "R83",
+          "U33"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "R82",
+          "R83"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "J2.13, ground pad 2.54 mm",
+            "how": "rail 3V3D named in the finding",
+            "kind": "probe",
+            "net": "/3V3D"
+          }
+        ],
+        "what": "With USB plugged and 12 V absent, VBUS reaches the FT2232H (U33) through R82 and, if the pin has a clamp to VCCIO that the sheet does not show, can lift 3V3D to 3.05 V (3.34 V no-load worst), over the FPGA's 2.625 V VCCO-over-VCCAUX limit for as long as USB stays plugged"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "R15 names what the board's bring-up measures Treat the isolation the receiver needs (34.2 dB typical, 51.2 dB at the worst corner, the PA-output plane being an upper bound) as the antenna requirement, or reduce the TX drive (each dB off the PA is a dB of margin);",
+          "as a bring-up rule keep the TX on a rated 50 ohm load before the PA is enabled and never connect an antenna with less than about 35 dB of TX-to-RX attenuation to a powered board;"
+        ],
+        "id": "R4",
+        "inherited_from": [
+          "R15"
+        ],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "U13",
+          "U29",
+          "U9"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "U9",
+          "U13",
+          "U29"
+        ],
+        "targets": [],
+        "what": "Receive overload margin is thin: with the 40 dB isolation placeholder the second gain block and the mixer compress at the highest TX corner, and the receiver needs 34.2 dB typical and 51.2 dB at the worst corner"
+      },
+      {
+        "access_today": "partly",
+        "ask": [
+          "or measure the RFINA reflection and the TX power on the first board (R10)."
+        ],
+        "id": "R5",
+        "inherited_from": [
+          "R10"
+        ],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 1,
+        "n_targets": 2,
+        "n_without": 1,
+        "parts": [
+          "R11",
+          "R12",
+          "R9"
+        ],
+        "rf": true,
+        "severity": "B",
+        "sources": [
+          "R9",
+          "R11",
+          "R12",
+          "Net-(U1-RFINA)"
+        ],
+        "targets": [
+          {
+            "access": false,
+            "detail": "no u.FL or SMA footprint on this net in the board file",
+            "how": "net in the finding's sources",
+            "kind": "rf",
+            "net": "Net-(U1-RFINA)"
+          },
+          {
+            "access": true,
+            "detail": "connector U15",
+            "how": "the SMA named in the finding (the TX output connector); inherited from finding R10, which this finding's text names",
+            "kind": "rf",
+            "net": "Net-(U15-Pad1)"
+          }
+        ],
+        "what": "The splitter arm into the ADF4158 has no termination, so the TX and LO levels carry up to several dB of uncertainty, and the PLL input is 0.83 dB over its 0 dBm maximum at the cold high corner"
+      },
+      {
+        "access_today": "none",
+        "ask": [
+          "brd-04 (RFC-04) Measure the LO at the mixer on the first board with a matched TX load (the reading that settles it) and add no loss to the LO path;"
+        ],
+        "id": "R6",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 1,
+        "n_without": 1,
+        "parts": [
+          "U26",
+          "U29",
+          "U3",
+          "Z1"
+        ],
+        "rf": true,
+        "severity": "B",
+        "sources": [
+          "Z1",
+          "U3",
+          "U26",
+          "U29",
+          "/LO"
+        ],
+        "targets": [
+          {
+            "access": false,
+            "detail": "no u.FL or SMA footprint on this net in the board file",
+            "how": "net in the finding's sources",
+            "kind": "rf",
+            "net": "/LO"
+          }
+        ],
+        "what": "The coupler Z1 sets the mixer LO level dB for dB and its coupling is 2.4 dB weaker than the part's nominal 15 dB: the LO is inside the mixer's range at typical (-3.32 dBm), 12.21 dB under the -10 dBm minimum at the lowest corner (-22.21 dBm) and 5.36 dB over the +10 dBm maximum at the highest (+15.36 dBm, 4.64 dB under the 20 dBm RF-input absolute maximum), the corner values taken with the TX load and the PA's output reflection at any phase (+10.64 dBm and -19.46 dBm with the PA wave held at the fixed incident-wave value (typical: the file's S22 phase; the lowest and highest corners: the S22 phase the cascade searched there))"
+      },
+      {
+        "access_today": "partly",
+        "ask": [
+          "brd-04 (RFC-01) Measure S11 of the RFINA node (network analyser at the C11 pad, board unpowered) or ask ADI for the input model, then rerun the cascade with the measured reflection;",
+          "or measure the TX power at the SMA and the LO level at the mixer on the first board and compare with the bound"
+        ],
+        "id": "R10",
+        "inherited_from": [],
+        "instruments": [
+          "network analyser"
+        ],
+        "n_access": 1,
+        "n_targets": 2,
+        "n_without": 1,
+        "parts": [
+          "C11",
+          "R5"
+        ],
+        "rf": true,
+        "severity": "B",
+        "sources": [
+          "C11",
+          "Net-(U1-RFINA)"
+        ],
+        "targets": [
+          {
+            "access": false,
+            "detail": "no u.FL or SMA footprint on this net in the board file",
+            "how": "net in the finding's sources",
+            "kind": "rf",
+            "net": "Net-(U1-RFINA)"
+          },
+          {
+            "access": true,
+            "detail": "connector U15",
+            "how": "the SMA named in the finding (the TX output connector)",
+            "kind": "rf",
+            "net": "Net-(U15-Pad1)"
+          }
+        ],
+        "what": "The ADF4158 RFIN input impedance at 5.8 GHz is not published, so the splitter bound of R5 cannot be narrowed from the datasheet; the PLL input is 0.31 dB inside its minimum at the worst case"
+      },
+      {
+        "access_today": "not surveyed",
+        "ask": [
+          "brd-04 (RFC-06) Measure the VSET voltage at U29 pin 12 on the first board, then rerun the receive rows with it;"
+        ],
+        "id": "R11",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 1,
+        "n_without": 0,
+        "parts": [
+          "R49",
+          "R50",
+          "U29"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "U29.12",
+          "R49",
+          "R50"
+        ],
+        "targets": [
+          {
+            "access": null,
+            "detail": "net not in the access survey (BRU-01) or the RF nets: access not screened",
+            "how": "pin U29.12 in the finding's sources",
+            "kind": "other",
+            "net": "Net-(U29-VSET)"
+          }
+        ],
+        "what": "The mixer's VSET bias is set by R49 (2 kohm to 5VF) and the datasheet gives no VSET voltage for that resistor, so the mixer's noise figure, gain and compression cannot be pinned to one value"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "measure the receiver noise figure at bring-up"
+        ],
+        "id": "R12",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "U29"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U29"
+        ],
+        "targets": [],
+        "what": "The ADL5802 datasheet's typical noise figure of 14 dB at VSET 4.8 V disagrees with its own Figure 57"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "mandatory depth (PLAN.md) Measure them on the first board (the TX-to-RX isolation with the antennas connected at low drive first, the LO level at the mixer with the PA off, the leakage beat on the ADC), then rerun the levels with the measured values"
+        ],
+        "id": "R15",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "U11",
+          "U14",
+          "U16"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U14",
+          "U11",
+          "U16"
+        ],
+        "targets": [],
+        "what": "The overload figures rest on three quantities the board cannot give, namely the TX-to-RX isolation, the PA's off-state gain and the leakage delay"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "brd-04 (RFC-03, RFC-12) Measure on the first board: a spectrum analyser that reaches 18 GHz at the TX SMA through an attenuator rated for the PA's power, at 5.6, 5.8 and 5.9 GHz, reading the fundamental and the second and third harmonics, with pin 9 as built and fed (R1), and the TX power at 0, 25 and 70 C ambient;"
+        ],
+        "id": "R17",
+        "inherited_from": [],
+        "instruments": [
+          "spectrum analyser"
+        ],
+        "n_access": 1,
+        "n_targets": 1,
+        "n_without": 0,
+        "parts": [
+          "U14"
+        ],
+        "rf": true,
+        "severity": "C",
+        "sources": [
+          "U14"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "connector U15",
+            "how": "the SMA named in the finding (the TX output connector)",
+            "kind": "rf",
+            "net": "Net-(U15-Pad1)"
+          }
+        ],
+        "what": "The TX analysis cannot show the PA's harmonics, the effect of the open pin 9, or the power at temperature above 85 C, and each needs a bench measurement"
+      },
+      {
+        "access_today": "partly",
+        "ask": [
+          "brd-04 (RFC-04) A bring-up rule: read the LO and the receive chain only with a 50 ohm load or the antenna on U15;"
+        ],
+        "id": "R18",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 1,
+        "n_targets": 2,
+        "n_without": 1,
+        "parts": [
+          "U15",
+          "U29",
+          "Z1"
+        ],
+        "rf": true,
+        "severity": "B",
+        "sources": [
+          "Z1",
+          "U15",
+          "U29",
+          "/LO"
+        ],
+        "targets": [
+          {
+            "access": false,
+            "detail": "no u.FL or SMA footprint on this net in the board file",
+            "how": "net in the finding's sources",
+            "kind": "rf",
+            "net": "/LO"
+          },
+          {
+            "access": true,
+            "detail": "connector U15",
+            "how": "connector U15 named in the finding",
+            "kind": "rf",
+            "net": "Net-(U15-Pad1)"
+          }
+        ],
+        "what": "The mixer LO level moves with the load on the TX port through the coupler's finite directivity (about 13.4 dB at 5.75 GHz; 11.0 to 25.1 over the meshes): about 1.3 dB for an antenna of VSWR 2 at any phase, up to +1.7 dB (and down to -2.1 dB) with the SMA open at the worst phase, and with the PA's output reflection at any phase the open port takes the LO to +15.36 dBm at the highest PA corner, 5.36 dB over the +10 dBm operating-range maximum and 4.64 dB under the 20 dBm RF-input absolute maximum"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "brd-04 (RFC-04) Measure Z1 on the first board (network analyser at pads 1 and 3, the others terminated) or read the LO at the mixer with a matched load"
+        ],
+        "id": "R19",
+        "inherited_from": [],
+        "instruments": [
+          "network analyser"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "Z1"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "Z1"
+        ],
+        "targets": [],
+        "what": "The Z1 EM result is not settled by the 0.3 dB mesh rule on any metric (coupling -17.4 dB, envelope -18.6 to -16.8; directivity 11.0 to 25.1 dB), and no vendor file exists for the printed coupler"
+      },
+      {
+        "access_today": "none",
+        "ask": [
+          "or measure the LO level at the mixer on the first board"
+        ],
+        "id": "R23",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 2,
+        "n_without": 2,
+        "parts": [
+          "U26",
+          "U27"
+        ],
+        "rf": true,
+        "severity": "C",
+        "sources": [
+          "Net-(U29-LOIP)",
+          "Net-(U29-RF1+)",
+          "U26",
+          "U27"
+        ],
+        "targets": [
+          {
+            "access": false,
+            "detail": "no u.FL or SMA footprint on this net in the board file",
+            "how": "net in the finding's sources",
+            "kind": "rf",
+            "net": "Net-(U29-LOIP)"
+          },
+          {
+            "access": false,
+            "detail": "no u.FL or SMA footprint on this net in the board file",
+            "how": "net in the finding's sources",
+            "kind": "rf",
+            "net": "Net-(U29-RF1+)"
+          }
+        ],
+        "what": "The balanced LO and RF routes into the mixer are about 29 ohm a leg against a 25 ohm port, which moves the receive gain by about 0.08 dB"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "check the PA out of band on the bench for oscillation (spectrum analyser at the SMA, PA enabled on a 50 ohm load)"
+        ],
+        "id": "R24",
+        "inherited_from": [],
+        "instruments": [
+          "spectrum analyser"
+        ],
+        "n_access": 1,
+        "n_targets": 1,
+        "n_without": 0,
+        "parts": [
+          "U11",
+          "U14",
+          "U16",
+          "U9"
+        ],
+        "rf": true,
+        "severity": "C",
+        "sources": [
+          "U11",
+          "U16",
+          "U9",
+          "U14"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "connector U15",
+            "how": "the SMA named in the finding (the TX output connector)",
+            "kind": "rf",
+            "net": "Net-(U15-Pad1)"
+          }
+        ],
+        "what": "Several RF parts are modelled from their datasheets only because their S-parameter files are not on file, and the PA's file shows an out-of-band stability artifact"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "brd-04 (RFC-06) Measure the two currents on the first board;"
+        ],
+        "id": "T6",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "R302",
+          "R51",
+          "R52",
+          "R53",
+          "R54"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "R51",
+          "R52",
+          "R53",
+          "R54",
+          "R302"
+        ],
+        "targets": [],
+        "what": "The power in R51 to R54 (mixer IF bias, 49.9 ohm) and R302 (PA VCC1, 27 ohm) exceeds their 0402 rating at the local temperature if the assumed currents flow"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "measure the part's temperature on the first board"
+        ],
+        "id": "T10",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "U1",
+          "U11",
+          "U16",
+          "U32",
+          "U33",
+          "U40",
+          "U45",
+          "U6",
+          "U8",
+          "Y2"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [],
+        "targets": [],
+        "what": "Six heat-making parts have no thermal resistance in their sheets (U6, U11, U16, U32, U40, Y2) and four have only theta JA (U1, U8, U33, U45), so their junctions are not known or only bracketed"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "brd-05 (IFA-09, IFA-06) A bench gain and phase measurement per channel at two frequencies on the first board;"
+        ],
+        "id": "I11",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "C216",
+          "L12",
+          "U45"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U45",
+          "L12",
+          "C216"
+        ],
+        "targets": [],
+        "what": "The channel match of RX1 and RX2 and several IF figures rest on tolerances and curves, not on guaranteed sheet values: the phase difference from part tolerances alone reaches 2.1 deg at 100 kHz, 11.2 deg at 1 MHz and 20.6 deg at 2 MHz, and no IF phase-match requirement exists"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "the user fetches ST's model or asks ST ST's simulation model or an FAE statement of the ceramic-ESR range and Figure 20's test condition, or a bench load step on each LD39200 output of the first board (ringing and settling);"
+        ],
+        "id": "P36",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "U22",
+          "U25"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [],
+        "targets": [],
+        "what": "The stability of the LD39200 regulators U22 to U25 with the board's ceramic output capacitors is not shown: the behavioural model cannot decide it"
+      },
+      {
+        "access_today": "none",
+        "ask": [
+          "brd-12 (bring-up list: a scope on MUXOUT, /ADF_MUXOUT, at the first power-up settles the power-on state);",
+          "a question to Analog Devices Measure MUXOUT at power-up;"
+        ],
+        "id": "P40",
+        "inherited_from": [],
+        "instruments": [
+          "oscilloscope"
+        ],
+        "n_access": 0,
+        "n_targets": 1,
+        "n_without": 1,
+        "parts": [
+          "U1"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "/ADF_MUXOUT",
+          "U1"
+        ],
+        "targets": [
+          {
+            "access": false,
+            "detail": "only an IC or connector pad",
+            "how": "net in the finding's sources",
+            "kind": "probe",
+            "net": "/ADF_MUXOUT"
+          }
+        ],
+        "what": "If the ADF4158's MUXOUT drives high before it is programmed, it drives FPGA input K3 up to 3.46 V above VCCO for about 0.12 s at power-up (3.33 V typical); the sheet gives no power-on state for MUXOUT"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "measure the 12 MHz at OSCO at bring-up;"
+        ],
+        "id": "CK1",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "C208",
+          "C209",
+          "Y1"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "Y1",
+          "C208",
+          "C209"
+        ],
+        "targets": [],
+        "what": "Y1 (ABM10-167-12.000MHZ, standard option) can be 55 ppm off 12 MHz against the FT2232H's 30 ppm input limit, and the board has to supply 2.5 pF of stray capacitance"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "brd-08 (CLK-02) A bench check of MUXOUT and the ramp start;"
+        ],
+        "id": "CK4",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "U1"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U1"
+        ],
+        "targets": [],
+        "what": "The firmware enables cycle slip reduction with charge-pump code 14 where the sheet asks for the smallest code, and writes MUXOUT and fast-lock codes the sheet does not list"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "the vendor's rejection data beyond the last point (ST, TI) or a bench reading of the ripple at 5V, 3V3A and 3V3D settles it Ask TI and ST for the rejection beyond 1 MHz (LD39200) and the ST LD39200 model (P36);",
+          "measure the ripple at the 5V, 3V3A and 3V3D pins on the first board"
+        ],
+        "id": "SN1",
+        "inherited_from": [
+          "P36"
+        ],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 3,
+        "n_targets": 3,
+        "n_without": 0,
+        "parts": [
+          "U20",
+          "U21",
+          "U22",
+          "U25",
+          "U39",
+          "U7"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U22",
+          "U21"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "FB2.1, ground pad 1.51 mm",
+            "how": "rail 5V named in the finding",
+            "kind": "probe",
+            "net": "/5V"
+          },
+          {
+            "access": true,
+            "detail": "C15.1, ground pad 0.9 mm",
+            "how": "rail 3V3A named in the finding",
+            "kind": "probe",
+            "net": "/3V3A"
+          },
+          {
+            "access": true,
+            "detail": "J2.13, ground pad 2.54 mm",
+            "how": "rail 3V3D named in the finding",
+            "kind": "probe",
+            "net": "/3V3D"
+          }
+        ],
+        "what": "The regulators' supply rejection curves (U21, U20/U39, U22 to U25, U7) end below the buck harmonics, so the worst-corner tones on the LD39200 rails and the tune line rest on a bound slope, not on a sheet figure"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "brd-06 (SNS-03) Ask Analog Devices for the charge pump's and the phase detector's supply sensitivity, or measure the loop's phase noise and spurs with a tone on 3V3A and 5V at bring-up"
+        ],
+        "id": "SN2",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 2,
+        "n_targets": 2,
+        "n_without": 0,
+        "parts": [
+          "U1"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "/3V3A"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "FB2.1, ground pad 1.51 mm",
+            "how": "rail 5V named in the finding",
+            "kind": "probe",
+            "net": "/5V"
+          },
+          {
+            "access": true,
+            "detail": "C15.1, ground pad 0.9 mm",
+            "how": "rail 3V3A named in the finding",
+            "kind": "probe",
+            "net": "/3V3A"
+          }
+        ],
+        "what": "The PLL U1's sensitivity to ripple on its supplies (3V3A AVDD, DVDD, SDVDD; 5V charge-pump VP) is not evaluated: the ADF4158 sheet gives none"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "brd-06 (SNS-03, SNS-08) Gain of the TRF37A73 and ADL5802 against supply at the board's rail extremes from the vendors, or a bench reading with a tone on the supply (settles it together with the 3V0 rail decision of P17)"
+        ],
+        "id": "SN3",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 1,
+        "n_targets": 1,
+        "n_without": 0,
+        "parts": [
+          "FB13",
+          "R49",
+          "U9"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "FB13",
+          "U9",
+          "R49"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "C93.1, ground pad 1.7 mm",
+            "how": "rail 3V0 named in the finding",
+            "kind": "probe",
+            "net": "/3V0"
+          }
+        ],
+        "what": "The gain-against-supply curves of the mixer (ADL5802 Figure 8) and the gain blocks (TRF37A73 Figure 1) do not cover the board's rails, so the slopes at the rail extremes are bounds, not sheet figures"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "ripple on those pins with the chirp running is the bench check"
+        ],
+        "id": "SN5",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "C49",
+          "FB1",
+          "FB13",
+          "FB6"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "FB1",
+          "FB6",
+          "FB13",
+          "C49"
+        ],
+        "targets": [],
+        "what": "The vendor bead models (valid 1 MHz to 3 GHz) are used below that range at the series resonances of FB1, FB6 and FB13 with their capacitors (59 kHz to 896 kHz), where the damping is not on file: the clock-load, LNA and mixer-supply rows that depend on them are bounds"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "brd-12 (bring-up list: a bench scope on 1V0, 1V8, 3V3D and ADC_3V0 at first power-up settles it) Measure the start-up of 1V0, 1V8, 3V3D and ADC_3V0 on the first board;"
+        ],
+        "id": "SQ1",
+        "inherited_from": [],
+        "instruments": [
+          "oscilloscope"
+        ],
+        "n_access": 4,
+        "n_targets": 4,
+        "n_without": 0,
+        "parts": [
+          "U39"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U39"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "C187.1, ground pad 0.9 mm",
+            "how": "rail 1V0 named in the finding",
+            "kind": "probe",
+            "net": "/1V0"
+          },
+          {
+            "access": true,
+            "detail": "C190.1, ground pad 0.9 mm",
+            "how": "rail 1V8 named in the finding",
+            "kind": "probe",
+            "net": "/1V8"
+          },
+          {
+            "access": true,
+            "detail": "J2.13, ground pad 2.54 mm",
+            "how": "rail 3V3D named in the finding",
+            "kind": "probe",
+            "net": "/3V3D"
+          },
+          {
+            "access": true,
+            "detail": "C223.1, ground pad 0.9 mm",
+            "how": "rail ADC_3V0 named in the finding",
+            "kind": "probe",
+            "net": "/fpga/adc/3V0"
+          }
+        ],
+        "what": "Start-up overshoot of the regulators is not evidenced - the power-up model has no overshoot mechanism, the LMR51420 and LD39200 sheets give no figure, and the LP5907's 5 % bound is stated outside the board's operating condition"
+      },
+      {
+        "access_today": "partly",
+        "ask": [
+          "a bench scope on 1V8 and the U23 EN net at first power-up settles it Accept;",
+          "or hold EN low with a pull-down on the U23 EN net (a part addition, the user''s decision, out of scope here)"
+        ],
+        "id": "SQ2",
+        "inherited_from": [],
+        "instruments": [
+          "oscilloscope"
+        ],
+        "n_access": 1,
+        "n_targets": 2,
+        "n_without": 1,
+        "parts": [
+          "R308",
+          "U23",
+          "U50"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "Net-(U23-EN)",
+          "R308"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "C190.1, ground pad 0.9 mm",
+            "how": "rail 1V8 named in the finding",
+            "kind": "probe",
+            "net": "/1V8"
+          },
+          {
+            "access": false,
+            "detail": "only an IC or connector pad",
+            "how": "net in the finding's sources",
+            "kind": "probe",
+            "net": "Net-(U23-EN)"
+          }
+        ],
+        "what": "U23 EN rises with 3V8 before U50 can hold it low (U50's RESET is undefined below its VPOR, 0.8 V), so 1V8 can start early and fall back"
+      },
+      {
+        "access_today": "partly",
+        "ask": [
+          "a bench scope on 3V0, ADC_3V0 and 3V8 at a 12 V removal settles whether the loads hold the rails up Accept;"
+        ],
+        "id": "SQ3",
+        "inherited_from": [],
+        "instruments": [
+          "oscilloscope"
+        ],
+        "n_access": 2,
+        "n_targets": 3,
+        "n_without": 1,
+        "parts": [
+          "U19",
+          "U20",
+          "U22",
+          "U25",
+          "U39"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "U20"
+        ],
+        "targets": [
+          {
+            "access": false,
+            "detail": "no probe pad within the screening distance, or the board file is behind the schematic",
+            "how": "rail 3V8 named in the finding",
+            "kind": "probe",
+            "net": "/3V8"
+          },
+          {
+            "access": true,
+            "detail": "C93.1, ground pad 1.7 mm",
+            "how": "rail 3V0 named in the finding",
+            "kind": "probe",
+            "net": "/3V0"
+          },
+          {
+            "access": true,
+            "detail": "C223.1, ground pad 0.9 mm",
+            "how": "rail ADC_3V0 named in the finding",
+            "kind": "probe",
+            "net": "/fpga/adc/3V0"
+          }
+        ],
+        "what": "At 12 V removal OUT stays above IN on U20 and U39 (LP5907, 0.3 V limit) and on U19, U22 to U25 (LMR51420, LD39200: no OUT-to-IN rating), and the paths the sheets do not show are only assumed"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "a bench measurement of the 12 V node a second after a wall switch-off settles it Accept;"
+        ],
+        "id": "SQ4",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "U21"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U21"
+        ],
+        "targets": [],
+        "what": "After 12 V is removed with the adapter attached (or any rail's load stopping at its lockout) the 12 V node and the 10V tune rail stay at about 3.7 V for minutes"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "brd-12 (bring-up list: a bench scope on the U7 input at power-up) Accept;"
+        ],
+        "id": "SQ5",
+        "inherited_from": [],
+        "instruments": [
+          "oscilloscope"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "R6",
+          "U1",
+          "U10",
+          "U29",
+          "U45",
+          "U7",
+          "U8"
+        ],
+        "rf": false,
+        "severity": "B",
+        "sources": [
+          "U7",
+          "R6"
+        ],
+        "targets": [],
+        "what": "Pins driven from a rail that is up while the receiving part's supply is down or ramping have no rating on file (U29 ENBL, U10 VTUNE, U45 inputs from U8 VCM, U1 CP into U7), and the charge pump can drive U7's input 1.1 V beyond its 0.5 V rating at power-up"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "a bench check of D+ and D- with USB plugged in and 12 V off settles it Accept;"
+        ],
+        "id": "SQ6",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "R80",
+          "R81"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "R80",
+          "R81",
+          "R80",
+          "R81"
+        ],
+        "targets": [],
+        "what": "With USB plugged in and 12 V off, the FT2232H's DP and DM (3.63 V maximum, no supply condition on the sheet) can see the USB data-line high level of 3.6 V, 0.03 V under the rating, with VPHY at 0 V and no rating for the unpowered PHY"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "a bench dip on the 12 V input with a scope on 1V0, 1V8 and the FPGA's INIT_B and DONE settles the POR threshold and the recovery time Accept (firmware reconfigures);"
+        ],
+        "id": "SQ7",
+        "inherited_from": [],
+        "instruments": [
+          "oscilloscope"
+        ],
+        "n_access": 2,
+        "n_targets": 2,
+        "n_without": 0,
+        "parts": [
+          "U50",
+          "U51"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U50",
+          "U51",
+          "U50",
+          "U51"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "C187.1, ground pad 0.9 mm",
+            "how": "rail 1V0 named in the finding",
+            "kind": "probe",
+            "net": "/1V0"
+          },
+          {
+            "access": true,
+            "detail": "C190.1, ground pad 0.9 mm",
+            "how": "rail 1V8 named in the finding",
+            "kind": "probe",
+            "net": "/1V8"
+          }
+        ],
+        "what": "A 12 V interruption of 0.1 to 0.3 ms (10 ms behind an adapter's 1000 uF) takes VCCINT or VCCAUX below their data-retention levels, the 12 V return restarts every rail from a nonzero level, and the FPGA's power-on-reset threshold and its ramp rule for such a restart are not on its sheets"
+      },
+      {
+        "access_today": "not stated",
+        "ask": [
+          "brd-10 (SPR-02) Measure in-band spurs on the first board with the chirp running;"
+        ],
+        "id": "SP2",
+        "inherited_from": [],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 0,
+        "n_targets": 0,
+        "n_without": 0,
+        "parts": [
+          "U14",
+          "U29",
+          "U6",
+          "Y2"
+        ],
+        "rf": false,
+        "severity": "C",
+        "sources": [
+          "U6",
+          "Y2",
+          "U14",
+          "U29"
+        ],
+        "targets": [],
+        "what": "The 3V3D load-edge lines on Y2 and U6 and the PA-keying line on the mixer's 5VF are under their bin floors at typical (8.5, 63.1 and 12.3 dB) and over them at the worst corner only (35.4 dB for the load lines, 1.2 dB for the keying line)"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "brd-10 (SPR-01, SPR-02) Measure the IF and RF spur spectrum on the first board with USB streaming and the chirp running (R17 / bring-up)."
+        ],
+        "id": "SP3",
+        "inherited_from": [
+          "R17"
+        ],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 1,
+        "n_targets": 1,
+        "n_without": 0,
+        "parts": [
+          "U1",
+          "U30",
+          "U33",
+          "U6",
+          "Y1",
+          "Y2"
+        ],
+        "rf": true,
+        "severity": "C",
+        "sources": [
+          "Y1",
+          "U33",
+          "U30",
+          "Y2",
+          "U6",
+          "U1"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "connector U15",
+            "how": "the SMA named in the finding (the TX output connector); inherited from finding R17, which this finding's text names",
+            "kind": "rf",
+            "net": "Net-(U15-Pad1)"
+          }
+        ],
+        "what": "Conducted/radiated spur levels of clocks, USB (12/60/480 MHz), FPGA (40/100 MHz), buck-beat, and ADF4158 PFD/integer-boundary spurs are not published in any hand-over"
+      },
+      {
+        "access_today": "yes",
+        "ask": [
+          "brd-10 (SPR-03) Measure TX 2nd and 3rd harmonics at U15 and antenna harmonic gain on the first board (R17)."
+        ],
+        "id": "SP5",
+        "inherited_from": [
+          "R17"
+        ],
+        "instruments": [
+          "not named in the finding"
+        ],
+        "n_access": 1,
+        "n_targets": 1,
+        "n_without": 0,
+        "parts": [
+          "U14",
+          "U15",
+          "Z1"
+        ],
+        "rf": true,
+        "severity": "C",
+        "sources": [
+          "U14",
+          "Z1",
+          "U15"
+        ],
+        "targets": [
+          {
+            "access": true,
+            "detail": "connector U15",
+            "how": "connector U15 named in the finding",
+            "kind": "rf",
+            "net": "Net-(U15-Pad1)"
+          }
+        ],
+        "what": "TX 2nd harmonic at SMA (Z1/U15 >8.5 GHz), 3rd harmonic (17.4 GHz), QPA9501 PA own harmonics, and harmonic antenna gain are not published"
+      }
+    ],
+    "powered_ics": [
+      "U1",
+      "U10",
+      "U11",
+      "U13",
+      "U14",
+      "U16",
+      "U17",
+      "U18",
+      "U19",
+      "U20",
+      "U21",
+      "U22",
+      "U23",
+      "U24",
+      "U25",
+      "U29",
+      "U30",
+      "U32",
+      "U33",
+      "U39",
+      "U40",
+      "U45",
+      "U50",
+      "U51",
+      "U6",
+      "U7",
+      "U8",
+      "U9"
+    ],
+    "rf_excluded": [
+      {
+        "chain": "LO",
+        "net": "Net-(U26-OUTP)",
+        "order": 4,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "LO",
+        "net": "Net-(U26-OUTN)",
+        "order": 5,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "LO",
+        "net": "Net-(U29-LOIP)",
+        "order": 6,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "LO",
+        "net": "Net-(U29-LOIN)",
+        "order": 7,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "RX1",
+        "net": "Net-(U27-OUTP)",
+        "order": 6,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "RX1",
+        "net": "Net-(U27-OUTN)",
+        "order": 7,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "RX1",
+        "net": "Net-(U29-RF2+)",
+        "order": 8,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "RX1",
+        "net": "Net-(U29-RF2-)",
+        "order": 9,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "RX2",
+        "net": "Net-(U28-OUTP)",
+        "order": 6,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "RX2",
+        "net": "Net-(U28-OUTN)",
+        "order": 7,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "RX2",
+        "net": "Net-(U29-RF1+)",
+        "order": 8,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      },
+      {
+        "chain": "RX2",
+        "net": "Net-(U29-RF1-)",
+        "order": 9,
+        "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+      }
+    ],
+    "rf_points": [
+      {
+        "access_today": false,
+        "chain": "TX",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U10-RFOUT)",
+        "order": 1,
+        "parts": [
+          "R9.2",
+          "U10.16"
+        ],
+        "row": "bru04_rf_net_u10_rfout",
+        "why": [
+          "(powered) pin of the powered IC U10"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "TX",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U14-RFIN)",
+        "order": 5,
+        "parts": [
+          "C300.2",
+          "U14.3"
+        ],
+        "row": "bru04_rf_net_u14_rfin",
+        "why": [
+          "(powered) pin of the powered IC U14"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "TX",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U14-RFOUT)",
+        "order": 6,
+        "parts": [
+          "U14.13",
+          "Z1.1"
+        ],
+        "row": "bru04_rf_net_u14_rfout",
+        "why": [
+          "(powered) pin of the powered IC U14"
+        ]
+      },
+      {
+        "access_today": true,
+        "chain": "TX",
+        "connectors": [
+          "U15"
+        ],
+        "findings": [
+          "R5",
+          "R10",
+          "R17",
+          "R18",
+          "R24",
+          "SP3",
+          "SP5"
+        ],
+        "net": "Net-(U15-Pad1)",
+        "order": 7,
+        "parts": [
+          "U15.1",
+          "Z1.2"
+        ],
+        "row": "bru04_rf_net_u15_pad1",
+        "why": [
+          "(connector) U15 is a connector footprint on the net",
+          "(finding) named by the measurement of R5, R10, R17, R18, R24, SP3, SP5"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "LO",
+        "connectors": [],
+        "findings": [
+          "R6",
+          "R18"
+        ],
+        "net": "/LO",
+        "order": 3,
+        "parts": [
+          "F1.1",
+          "F2.1",
+          "U26.1",
+          "U3.1"
+        ],
+        "row": "bru04_rf_lo",
+        "why": [
+          "(balun) last single-ended net before the balanced pair Net-(U26-OUTP)",
+          "(finding) named by the measurement of R6, R18"
+        ]
+      },
+      {
+        "access_today": true,
+        "chain": "RX1",
+        "connectors": [
+          "P1"
+        ],
+        "findings": [],
+        "net": "Net-(U11-RF_IN)",
+        "order": 1,
+        "parts": [
+          "C48.1",
+          "P1.1",
+          "U11.3"
+        ],
+        "row": "bru04_rf_net_u11_rf_in",
+        "why": [
+          "(powered) pin of the powered IC U11",
+          "(connector) P1 is a connector footprint on the net"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "RX1",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U11-RF_OUT)",
+        "order": 2,
+        "parts": [
+          "C46.1",
+          "U11.4"
+        ],
+        "row": "bru04_rf_net_u11_rf_out",
+        "why": [
+          "(powered) pin of the powered IC U11"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "RX1",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U9-RFIN)",
+        "order": 3,
+        "parts": [
+          "C46.2",
+          "U9.2"
+        ],
+        "row": "bru04_rf_net_u9_rfin",
+        "why": [
+          "(powered) pin of the powered IC U9"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "RX1",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U9-RFOUT)",
+        "order": 4,
+        "parts": [
+          "C42.1",
+          "L1.1",
+          "U9.7"
+        ],
+        "row": "bru04_rf_net_u9_rfout",
+        "why": [
+          "(powered) pin of the powered IC U9"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "RX1",
+        "connectors": [],
+        "findings": [],
+        "net": "/RF1",
+        "order": 5,
+        "parts": [
+          "C42.2",
+          "U27.1"
+        ],
+        "row": "bru04_rf_rf1",
+        "why": [
+          "(balun) last single-ended net before the balanced pair Net-(U27-OUTP)"
+        ]
+      },
+      {
+        "access_today": true,
+        "chain": "RX2",
+        "connectors": [
+          "P2"
+        ],
+        "findings": [],
+        "net": "Net-(U16-RF_IN)",
+        "order": 1,
+        "parts": [
+          "C57.1",
+          "P2.1",
+          "U16.3"
+        ],
+        "row": "bru04_rf_net_u16_rf_in",
+        "why": [
+          "(powered) pin of the powered IC U16",
+          "(connector) P2 is a connector footprint on the net"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "RX2",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U16-RF_OUT)",
+        "order": 2,
+        "parts": [
+          "C55.1",
+          "U16.4"
+        ],
+        "row": "bru04_rf_net_u16_rf_out",
+        "why": [
+          "(powered) pin of the powered IC U16"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "RX2",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U13-RFIN)",
+        "order": 3,
+        "parts": [
+          "C55.2",
+          "U13.2"
+        ],
+        "row": "bru04_rf_net_u13_rfin",
+        "why": [
+          "(powered) pin of the powered IC U13"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "RX2",
+        "connectors": [],
+        "findings": [],
+        "net": "Net-(U13-RFOUT)",
+        "order": 4,
+        "parts": [
+          "C52.1",
+          "L3.1",
+          "U13.7"
+        ],
+        "row": "bru04_rf_net_u13_rfout",
+        "why": [
+          "(powered) pin of the powered IC U13"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "RX2",
+        "connectors": [],
+        "findings": [],
+        "net": "/RF2",
+        "order": 5,
+        "parts": [
+          "C52.2",
+          "U28.1"
+        ],
+        "row": "bru04_rf_rf2",
+        "why": [
+          "(balun) last single-ended net before the balanced pair Net-(U28-OUTP)"
+        ]
+      },
+      {
+        "access_today": false,
+        "chain": "PLL",
+        "connectors": [],
+        "findings": [
+          "R5",
+          "R10"
+        ],
+        "net": "Net-(U1-RFINA)",
+        "order": 2,
+        "parts": [
+          "C11.2",
+          "U1.5"
+        ],
+        "row": "bru04_rf_net_u1_rfina",
+        "why": [
+          "(powered) pin of the powered IC U1",
+          "(finding) named by the measurement of R5, R10"
+        ]
+      }
+    ]
+  },
   "board_gaps": {
     "extra_footprints": [
       "R19"
@@ -42,6 +1954,7 @@
     "nets_excluded": 7,
     "nets_ground_beyond_reach": 3,
     "nets_ic_pad_only": 17,
+    "nets_in_rows": 107,
     "nets_with_no_reachable_pad": 0,
     "parts_no_geometry": 7,
     "rails": 11,
@@ -5340,6 +7253,1779 @@
         "sequencing.safe_powered_states"
       ],
       "worst": 1.232
+    },
+    "bru04_meas_ck1": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "CK1",
+      "id": "bru04_meas_ck1",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: measure the 12 MHz at OSCO at bring-up; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_ck4": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "CK4",
+      "id": "bru04_meas_ck4",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: brd-08 (CLK-02) A bench check of MUXOUT and the ramp start; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_i11": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "I11",
+      "id": "bru04_meas_i11",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: brd-05 (IFA-09, IFA-06) A bench gain and phase measurement per channel at two frequencies on the first board; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_p18": {
+      "access_today": "partly",
+      "corner": "instrument: not named in the finding; access today: partly (8 of 11 nets)",
+      "finding": "BU10",
+      "finding_id": "P18",
+      "id": "bru04_meas_p18",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -3.0,
+      "method": "datasheet",
+      "n_access": 8,
+      "n_targets": 11,
+      "n_without": 3,
+      "needs_depth": true,
+      "note": "asks: mandatory depth (PLAN.md) A bench measurement on each rail with the fitted 33 uH: a load step (10 to 90 % of the rated current at 1 A per microsecond) read as overshoot, settling time and ringing, or a Bode plot (injection through a resistor in the feedback path) for phase margin and crossover; Targets: /power/12V (each rail, as the finding words it): no access, no probe pad within the screening distance, or the board file is behind the schematic; /1V0 (each rail, as the finding words it): access, C187.1, ground pad 0.9 mm; /3V8 (each rail, as the finding words it): no access, no probe pad within the screening distance, or the board file is behind the schematic; /power/5V6 (each rail, as the finding words it): access, R36.1, ground pad 1.17 mm; /10V (each rail, as the finding words it): no access, no probe pad within the screening distance, or the board file is behind the schematic; /5V (each rail, as the finding words it): access, FB2.1, ground pad 1.51 mm; /1V8 (each rail, as the finding words it): access, C190.1, ground pad 0.9 mm; /3V3A (each rail, as the finding words it): access, C15.1, ground pad 0.9 mm; /3V3D (each rail, as the finding words it): access, J2.13, ground pad 2.54 mm; /3V0 (each rail, as the finding words it): access, C93.1, ground pad 1.7 mm; /fpga/adc/3V0 (each rail, as the finding words it): access, C223.1, ground pad 0.9 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 3.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 3.0
+    },
+    "bru04_meas_p2": {
+      "access_today": "partly",
+      "corner": "instrument: not named in the finding; access today: partly (8 of 11 nets)",
+      "finding": "BU10",
+      "finding_id": "P2",
+      "id": "bru04_meas_p2",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -3.0,
+      "method": "datasheet",
+      "n_access": 8,
+      "n_targets": 11,
+      "n_without": 3,
+      "needs_depth": true,
+      "note": "asks: or keep 33 uH and accept, with the bench loop measurement of P18. Targets: /power/12V (each rail, as the finding words it; inherited from finding P18, which this finding's text names): no access, no probe pad within the screening distance, or the board file is behind the schematic; /1V0 (each rail, as the finding words it; inherited from finding P18, which this finding's text names): access, C187.1, ground pad 0.9 mm; /3V8 (each rail, as the finding words it; inherited from finding P18, which this finding's text names): no access, no probe pad within the screening distance, or the board file is behind the schematic; /power/5V6 (each rail, as the finding words it; inherited from finding P18, which this finding's text names): access, R36.1, ground pad 1.17 mm; /10V (each rail, as the finding words it; inherited from finding P18, which this finding's text names): no access, no probe pad within the screening distance, or the board file is behind the schematic; /5V (each rail, as the finding words it; inherited from finding P18, which this finding's text names): access, FB2.1, ground pad 1.51 mm; /1V8 (each rail, as the finding words it; inherited from finding P18, which this finding's text names): access, C190.1, ground pad 0.9 mm; /3V3A (each rail, as the finding words it; inherited from finding P18, which this finding's text names): access, C15.1, ground pad 0.9 mm; /3V3D (each rail, as the finding words it; inherited from finding P18, which this finding's text names): access, J2.13, ground pad 2.54 mm; /3V0 (each rail, as the finding words it; inherited from finding P18, which this finding's text names): access, C93.1, ground pad 1.7 mm; /fpga/adc/3V0 (each rail, as the finding words it; inherited from finding P18, which this finding's text names): access, C223.1, ground pad 0.9 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 3.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 3.0
+    },
+    "bru04_meas_p22": {
+      "access_today": "not stated",
+      "corner": "instrument: oscilloscope, LCR meter, meter; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "P22",
+      "id": "bru04_meas_p22",
+      "instruments": [
+        "oscilloscope",
+        "LCR meter",
+        "meter"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: the user measures the adapter's lead Measure the adapter lead's inductance and resistance with an LCR meter at 100 kHz, or the ring of a real plug-in with a scope across C64 (the first peak and the ring period give L and C), then rerun the hot-plug decks with the values. Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_p23": {
+      "access_today": "yes",
+      "corner": "instrument: oscilloscope; access today: yes (1 of 1 nets)",
+      "finding": "",
+      "finding_id": "P23",
+      "id": "bru04_meas_p23",
+      "instruments": [
+        "oscilloscope"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 1,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: brd-12 (bring-up list: a scope on 3V3D at the first power-up shows the real ramp); Targets: /3V3D (rail 3V3D named in the finding): access, J2.13, ground pad 2.54 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_p26": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "P26",
+      "id": "bru04_meas_p26",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: or accept with a bench check of the release on the first boards Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_p28": {
+      "access_today": "yes",
+      "corner": "instrument: meter; access today: yes (1 of 1 nets)",
+      "finding": "",
+      "finding_id": "P28",
+      "id": "bru04_meas_p28",
+      "instruments": [
+        "meter"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 1,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: brd-12 (bring-up list: a meter on 3V3D with USB plugged and 12 V off settles it) Measure at bring-up; Targets: /3V3D (rail 3V3D named in the finding): access, J2.13, ground pad 2.54 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_p36": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "P36",
+      "id": "bru04_meas_p36",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: the user fetches ST's model or asks ST ST's simulation model or an FAE statement of the ceramic-ESR range and Figure 20's test condition, or a bench load step on each LD39200 output of the first board (ringing and settling); Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_p40": {
+      "access_today": "none",
+      "corner": "instrument: oscilloscope; access today: none (0 of 1 nets)",
+      "finding": "BU10",
+      "finding_id": "P40",
+      "id": "bru04_meas_p40",
+      "instruments": [
+        "oscilloscope"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 1,
+      "n_without": 1,
+      "needs_depth": true,
+      "note": "asks: brd-12 (bring-up list: a scope on MUXOUT, /ADF_MUXOUT, at the first power-up settles the power-on state); a question to Analog Devices Measure MUXOUT at power-up; Targets: /ADF_MUXOUT (net in the finding's sources): no access, only an IC or connector pad",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 1.0
+    },
+    "bru04_meas_r10": {
+      "access_today": "partly",
+      "corner": "instrument: network analyser; access today: partly (1 of 2 nets)",
+      "finding": "BU9",
+      "finding_id": "R10",
+      "id": "bru04_meas_r10",
+      "instruments": [
+        "network analyser"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 2,
+      "n_without": 1,
+      "needs_depth": true,
+      "note": "asks: brd-04 (RFC-01) Measure S11 of the RFINA node (network analyser at the C11 pad, board unpowered) or ask ADI for the input model, then rerun the cascade with the measured reflection; or measure the TX power at the SMA and the LO level at the mixer on the first board and compare with the bound Targets: Net-(U1-RFINA) (net in the finding's sources): no access, no u.FL or SMA footprint on this net in the board file; Net-(U15-Pad1) (the SMA named in the finding (the TX output connector)): access, connector U15",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 1.0
+    },
+    "bru04_meas_r11": {
+      "access_today": "not surveyed",
+      "corner": "instrument: not named in the finding; access today: not surveyed (0 of 1 nets)",
+      "finding": "BU10",
+      "finding_id": "R11",
+      "id": "bru04_meas_r11",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 1,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: brd-04 (RFC-06) Measure the VSET voltage at U29 pin 12 on the first board, then rerun the receive rows with it; Targets: Net-(U29-VSET) (pin U29.12 in the finding's sources): not screened, net not in the access survey (BRU-01) or the RF nets: access not screened",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_r12": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "R12",
+      "id": "bru04_meas_r12",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: measure the receiver noise figure at bring-up Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_r15": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "R15",
+      "id": "bru04_meas_r15",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: mandatory depth (PLAN.md) Measure them on the first board (the TX-to-RX isolation with the antennas connected at low drive first, the LO level at the mixer with the PA off, the leakage beat on the ADC), then rerun the levels with the measured values Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_r17": {
+      "access_today": "yes",
+      "corner": "instrument: spectrum analyser; access today: yes (1 of 1 nets)",
+      "finding": "",
+      "finding_id": "R17",
+      "id": "bru04_meas_r17",
+      "instruments": [
+        "spectrum analyser"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 1,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: brd-04 (RFC-03, RFC-12) Measure on the first board: a spectrum analyser that reaches 18 GHz at the TX SMA through an attenuator rated for the PA's power, at 5.6, 5.8 and 5.9 GHz, reading the fundamental and the second and third harmonics, with pin 9 as built and fed (R1), and the TX power at 0, 25 and 70 C ambient; Targets: Net-(U15-Pad1) (the SMA named in the finding (the TX output connector)): access, connector U15",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_r18": {
+      "access_today": "partly",
+      "corner": "instrument: not named in the finding; access today: partly (1 of 2 nets)",
+      "finding": "BU9",
+      "finding_id": "R18",
+      "id": "bru04_meas_r18",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 2,
+      "n_without": 1,
+      "needs_depth": true,
+      "note": "asks: brd-04 (RFC-04) A bring-up rule: read the LO and the receive chain only with a 50 ohm load or the antenna on U15; Targets: /LO (net in the finding's sources): no access, no u.FL or SMA footprint on this net in the board file; Net-(U15-Pad1) (connector U15 named in the finding): access, connector U15",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 1.0
+    },
+    "bru04_meas_r19": {
+      "access_today": "not stated",
+      "corner": "instrument: network analyser; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "R19",
+      "id": "bru04_meas_r19",
+      "instruments": [
+        "network analyser"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: brd-04 (RFC-04) Measure Z1 on the first board (network analyser at pads 1 and 3, the others terminated) or read the LO at the mixer with a matched load Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_r23": {
+      "access_today": "none",
+      "corner": "instrument: not named in the finding; access today: none (0 of 2 nets)",
+      "finding": "BU9",
+      "finding_id": "R23",
+      "id": "bru04_meas_r23",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -2.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 2,
+      "n_without": 2,
+      "needs_depth": true,
+      "note": "asks: or measure the LO level at the mixer on the first board Targets: Net-(U29-LOIP) (net in the finding's sources): no access, no u.FL or SMA footprint on this net in the board file; Net-(U29-RF1+) (net in the finding's sources): no access, no u.FL or SMA footprint on this net in the board file",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 2.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 2.0
+    },
+    "bru04_meas_r24": {
+      "access_today": "yes",
+      "corner": "instrument: spectrum analyser; access today: yes (1 of 1 nets)",
+      "finding": "",
+      "finding_id": "R24",
+      "id": "bru04_meas_r24",
+      "instruments": [
+        "spectrum analyser"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 1,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: check the PA out of band on the bench for oscillation (spectrum analyser at the SMA, PA enabled on a 50 ohm load) Targets: Net-(U15-Pad1) (the SMA named in the finding (the TX output connector)): access, connector U15",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_r4": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "R4",
+      "id": "bru04_meas_r4",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: R15 names what the board's bring-up measures Treat the isolation the receiver needs (34.2 dB typical, 51.2 dB at the worst corner, the PA-output plane being an upper bound) as the antenna requirement, or reduce the TX drive (each dB off the PA is a dB of margin); as a bring-up rule keep the TX on a rated 50 ohm load before the PA is enabled and never connect an antenna with less than about 35 dB of TX-to-RX attenuation to a powered board; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_r5": {
+      "access_today": "partly",
+      "corner": "instrument: not named in the finding; access today: partly (1 of 2 nets)",
+      "finding": "BU9",
+      "finding_id": "R5",
+      "id": "bru04_meas_r5",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 2,
+      "n_without": 1,
+      "needs_depth": true,
+      "note": "asks: or measure the RFINA reflection and the TX power on the first board (R10). Targets: Net-(U1-RFINA) (net in the finding's sources): no access, no u.FL or SMA footprint on this net in the board file; Net-(U15-Pad1) (the SMA named in the finding (the TX output connector); inherited from finding R10, which this finding's text names): access, connector U15",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 1.0
+    },
+    "bru04_meas_r6": {
+      "access_today": "none",
+      "corner": "instrument: not named in the finding; access today: none (0 of 1 nets)",
+      "finding": "BU9",
+      "finding_id": "R6",
+      "id": "bru04_meas_r6",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 1,
+      "n_without": 1,
+      "needs_depth": true,
+      "note": "asks: brd-04 (RFC-04) Measure the LO at the mixer on the first board with a matched TX load (the reading that settles it) and add no loss to the LO path; Targets: /LO (net in the finding's sources): no access, no u.FL or SMA footprint on this net in the board file",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 1.0
+    },
+    "bru04_meas_sn1": {
+      "access_today": "yes",
+      "corner": "instrument: not named in the finding; access today: yes (3 of 3 nets)",
+      "finding": "",
+      "finding_id": "SN1",
+      "id": "bru04_meas_sn1",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 3,
+      "n_targets": 3,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: the vendor's rejection data beyond the last point (ST, TI) or a bench reading of the ripple at 5V, 3V3A and 3V3D settles it Ask TI and ST for the rejection beyond 1 MHz (LD39200) and the ST LD39200 model (P36); measure the ripple at the 5V, 3V3A and 3V3D pins on the first board Targets: /5V (rail 5V named in the finding): access, FB2.1, ground pad 1.51 mm; /3V3A (rail 3V3A named in the finding): access, C15.1, ground pad 0.9 mm; /3V3D (rail 3V3D named in the finding): access, J2.13, ground pad 2.54 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sn2": {
+      "access_today": "yes",
+      "corner": "instrument: not named in the finding; access today: yes (2 of 2 nets)",
+      "finding": "",
+      "finding_id": "SN2",
+      "id": "bru04_meas_sn2",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 2,
+      "n_targets": 2,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: brd-06 (SNS-03) Ask Analog Devices for the charge pump's and the phase detector's supply sensitivity, or measure the loop's phase noise and spurs with a tone on 3V3A and 5V at bring-up Targets: /5V (rail 5V named in the finding): access, FB2.1, ground pad 1.51 mm; /3V3A (rail 3V3A named in the finding): access, C15.1, ground pad 0.9 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sn3": {
+      "access_today": "yes",
+      "corner": "instrument: not named in the finding; access today: yes (1 of 1 nets)",
+      "finding": "",
+      "finding_id": "SN3",
+      "id": "bru04_meas_sn3",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 1,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: brd-06 (SNS-03, SNS-08) Gain of the TRF37A73 and ADL5802 against supply at the board's rail extremes from the vendors, or a bench reading with a tone on the supply (settles it together with the 3V0 rail decision of P17) Targets: /3V0 (rail 3V0 named in the finding): access, C93.1, ground pad 1.7 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sn5": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "SN5",
+      "id": "bru04_meas_sn5",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: ripple on those pins with the chirp running is the bench check Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sp2": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "SP2",
+      "id": "bru04_meas_sp2",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: brd-10 (SPR-02) Measure in-band spurs on the first board with the chirp running; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sp3": {
+      "access_today": "yes",
+      "corner": "instrument: not named in the finding; access today: yes (1 of 1 nets)",
+      "finding": "",
+      "finding_id": "SP3",
+      "id": "bru04_meas_sp3",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 1,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: brd-10 (SPR-01, SPR-02) Measure the IF and RF spur spectrum on the first board with USB streaming and the chirp running (R17 / bring-up). Targets: Net-(U15-Pad1) (the SMA named in the finding (the TX output connector); inherited from finding R17, which this finding's text names): access, connector U15",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sp5": {
+      "access_today": "yes",
+      "corner": "instrument: not named in the finding; access today: yes (1 of 1 nets)",
+      "finding": "",
+      "finding_id": "SP5",
+      "id": "bru04_meas_sp5",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 1,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: brd-10 (SPR-03) Measure TX 2nd and 3rd harmonics at U15 and antenna harmonic gain on the first board (R17). Targets: Net-(U15-Pad1) (connector U15 named in the finding): access, connector U15",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sq1": {
+      "access_today": "yes",
+      "corner": "instrument: oscilloscope; access today: yes (4 of 4 nets)",
+      "finding": "",
+      "finding_id": "SQ1",
+      "id": "bru04_meas_sq1",
+      "instruments": [
+        "oscilloscope"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 4,
+      "n_targets": 4,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: brd-12 (bring-up list: a bench scope on 1V0, 1V8, 3V3D and ADC_3V0 at first power-up settles it) Measure the start-up of 1V0, 1V8, 3V3D and ADC_3V0 on the first board; Targets: /1V0 (rail 1V0 named in the finding): access, C187.1, ground pad 0.9 mm; /1V8 (rail 1V8 named in the finding): access, C190.1, ground pad 0.9 mm; /3V3D (rail 3V3D named in the finding): access, J2.13, ground pad 2.54 mm; /fpga/adc/3V0 (rail ADC_3V0 named in the finding): access, C223.1, ground pad 0.9 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sq2": {
+      "access_today": "partly",
+      "corner": "instrument: oscilloscope; access today: partly (1 of 2 nets)",
+      "finding": "BU10",
+      "finding_id": "SQ2",
+      "id": "bru04_meas_sq2",
+      "instruments": [
+        "oscilloscope"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "n_access": 1,
+      "n_targets": 2,
+      "n_without": 1,
+      "needs_depth": true,
+      "note": "asks: a bench scope on 1V8 and the U23 EN net at first power-up settles it Accept; or hold EN low with a pull-down on the U23 EN net (a part addition, the user''s decision, out of scope here) Targets: /1V8 (rail 1V8 named in the finding): access, C190.1, ground pad 0.9 mm; Net-(U23-EN) (net in the finding's sources): no access, only an IC or connector pad",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 1.0
+    },
+    "bru04_meas_sq3": {
+      "access_today": "partly",
+      "corner": "instrument: oscilloscope; access today: partly (2 of 3 nets)",
+      "finding": "BU10",
+      "finding_id": "SQ3",
+      "id": "bru04_meas_sq3",
+      "instruments": [
+        "oscilloscope"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "n_access": 2,
+      "n_targets": 3,
+      "n_without": 1,
+      "needs_depth": true,
+      "note": "asks: a bench scope on 3V0, ADC_3V0 and 3V8 at a 12 V removal settles whether the loads hold the rails up Accept; Targets: /3V8 (rail 3V8 named in the finding): no access, no probe pad within the screening distance, or the board file is behind the schematic; /3V0 (rail 3V0 named in the finding): access, C93.1, ground pad 1.7 mm; /fpga/adc/3V0 (rail ADC_3V0 named in the finding): access, C223.1, ground pad 0.9 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 1.0
+    },
+    "bru04_meas_sq4": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "SQ4",
+      "id": "bru04_meas_sq4",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: a bench measurement of the 12 V node a second after a wall switch-off settles it Accept; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sq5": {
+      "access_today": "not stated",
+      "corner": "instrument: oscilloscope; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "SQ5",
+      "id": "bru04_meas_sq5",
+      "instruments": [
+        "oscilloscope"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: brd-12 (bring-up list: a bench scope on the U7 input at power-up) Accept; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sq6": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "SQ6",
+      "id": "bru04_meas_sq6",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: a bench check of D+ and D- with USB plugged in and 12 V off settles it Accept; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_sq7": {
+      "access_today": "yes",
+      "corner": "instrument: oscilloscope; access today: yes (2 of 2 nets)",
+      "finding": "",
+      "finding_id": "SQ7",
+      "id": "bru04_meas_sq7",
+      "instruments": [
+        "oscilloscope"
+      ],
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "n_access": 2,
+      "n_targets": 2,
+      "n_without": 0,
+      "needs_depth": false,
+      "note": "asks: a bench dip on the 12 V input with a scope on 1V0, 1V8 and the FPGA's INIT_B and DONE settles the POR threshold and the recovery time Accept (firmware reconfigures); Targets: /1V0 (rail 1V0 named in the finding): access, C187.1, ground pad 0.9 mm; /1V8 (rail 1V8 named in the finding): access, C190.1, ground pad 0.9 mm",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_t10": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "T10",
+      "id": "bru04_meas_t10",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: measure the part's temperature on the first board Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_meas_t6": {
+      "access_today": "not stated",
+      "corner": "instrument: not named in the finding; access today: not stated (0 of 0 nets)",
+      "finding": "BU10",
+      "finding_id": "T6",
+      "id": "bru04_meas_t6",
+      "instruments": [
+        "not named in the finding"
+      ],
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": 0.0,
+      "method": "datasheet",
+      "n_access": 0,
+      "n_targets": 0,
+      "n_without": 0,
+      "needs_depth": true,
+      "note": "asks: brd-04 (RFC-06) Measure the two currents on the first board; Targets: none named",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "the finding names no net the survey can screen: the measurement point is not stated",
+      "status": "Marginal",
+      "typ": 0.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 0.0
+    },
+    "bru04_rf_balanced": {
+      "corner": "read at the single-ended net before each balun",
+      "excluded": [
+        {
+          "chain": "LO",
+          "net": "Net-(U26-OUTP)",
+          "order": 4,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "LO",
+          "net": "Net-(U26-OUTN)",
+          "order": 5,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "LO",
+          "net": "Net-(U29-LOIP)",
+          "order": 6,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "LO",
+          "net": "Net-(U29-LOIN)",
+          "order": 7,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "RX1",
+          "net": "Net-(U27-OUTP)",
+          "order": 6,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "RX1",
+          "net": "Net-(U27-OUTN)",
+          "order": 7,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "RX1",
+          "net": "Net-(U29-RF2+)",
+          "order": 8,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "RX1",
+          "net": "Net-(U29-RF2-)",
+          "order": 9,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "RX2",
+          "net": "Net-(U28-OUTP)",
+          "order": 6,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "RX2",
+          "net": "Net-(U28-OUTN)",
+          "order": 7,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "RX2",
+          "net": "Net-(U29-RF1+)",
+          "order": 8,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        },
+        {
+          "chain": "RX2",
+          "net": "Net-(U29-RF1-)",
+          "order": 9,
+          "reason": "balanced pair: a single u.FL tap cannot read it; read at the single-ended net before the balun"
+        }
+      ],
+      "finding": "",
+      "id": "bru04_rf_balanced",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "note": "Net-(U26-OUTP) (LO 4); Net-(U26-OUTN) (LO 5); Net-(U29-LOIP) (LO 6); Net-(U29-LOIN) (LO 7); Net-(U27-OUTP) (RX1 6); Net-(U27-OUTN) (RX1 7); Net-(U29-RF2+) (RX1 8); Net-(U29-RF2-) (RX1 9); Net-(U28-OUTP) (RX2 6); Net-(U28-OUTN) (RX2 7); Net-(U29-RF1+) (RX2 8); Net-(U29-RF1-) (RX2 9)",
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Information",
+      "typ": 12.0,
+      "unit": "nets",
+      "uses_handover": [],
+      "worst": 12.0
+    },
+    "bru04_rf_lo": {
+      "chain": "LO",
+      "connectors": [],
+      "corner": "(balun) last single-ended net before the balanced pair Net-(U26-OUTP); (finding) named by the measurement of R6, R18",
+      "finding": "BU9",
+      "findings": [
+        "R6",
+        "R18"
+      ],
+      "id": "bru04_rf_lo",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "/LO",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1); asked for by R6, R18",
+      "order": 3,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(balun) last single-ended net before the balanced pair Net-(U26-OUTP)",
+        "(finding) named by the measurement of R6, R18"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u10_rfout": {
+      "chain": "TX",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U10",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u10_rfout",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U10-RFOUT)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 1,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U10"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u11_rf_in": {
+      "chain": "RX1",
+      "connectors": [
+        "P1"
+      ],
+      "corner": "(powered) pin of the powered IC U11; (connector) P1 is a connector footprint on the net",
+      "finding": "",
+      "findings": [],
+      "id": "bru04_rf_net_u11_rf_in",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "net": "Net-(U11-RF_IN)",
+      "note": "access today through P1",
+      "order": 1,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U11",
+        "(connector) P1 is a connector footprint on the net"
+      ],
+      "worst": 0.0
+    },
+    "bru04_rf_net_u11_rf_out": {
+      "chain": "RX1",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U11",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u11_rf_out",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U11-RF_OUT)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 2,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U11"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u13_rfin": {
+      "chain": "RX2",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U13",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u13_rfin",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U13-RFIN)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 3,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U13"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u13_rfout": {
+      "chain": "RX2",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U13",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u13_rfout",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U13-RFOUT)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 4,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U13"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u14_rfin": {
+      "chain": "TX",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U14",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u14_rfin",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U14-RFIN)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 5,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U14"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u14_rfout": {
+      "chain": "TX",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U14",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u14_rfout",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U14-RFOUT)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 6,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U14"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u15_pad1": {
+      "chain": "TX",
+      "connectors": [
+        "U15"
+      ],
+      "corner": "(connector) U15 is a connector footprint on the net; (finding) named by the measurement of R5, R10, R17, R18, R24, SP3, SP5",
+      "finding": "",
+      "findings": [
+        "R5",
+        "R10",
+        "R17",
+        "R18",
+        "R24",
+        "SP3",
+        "SP5"
+      ],
+      "id": "bru04_rf_net_u15_pad1",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "net": "Net-(U15-Pad1)",
+      "note": "access today through U15; asked for by R5, R10, R17, R18, R24, SP3, SP5",
+      "order": 7,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(connector) U15 is a connector footprint on the net",
+        "(finding) named by the measurement of R5, R10, R17, R18, R24, SP3, SP5"
+      ],
+      "worst": 0.0
+    },
+    "bru04_rf_net_u16_rf_in": {
+      "chain": "RX2",
+      "connectors": [
+        "P2"
+      ],
+      "corner": "(powered) pin of the powered IC U16; (connector) P2 is a connector footprint on the net",
+      "finding": "",
+      "findings": [],
+      "id": "bru04_rf_net_u16_rf_in",
+      "limit": null,
+      "limit_hi": null,
+      "limit_kind": "",
+      "limit_role": "",
+      "limit_type": "",
+      "margin": null,
+      "method": "datasheet",
+      "needs_depth": false,
+      "net": "Net-(U16-RF_IN)",
+      "note": "access today through P2",
+      "order": 1,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Access today",
+      "typ": 0.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U16",
+        "(connector) P2 is a connector footprint on the net"
+      ],
+      "worst": 0.0
+    },
+    "bru04_rf_net_u16_rf_out": {
+      "chain": "RX2",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U16",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u16_rf_out",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U16-RF_OUT)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 2,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U16"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u1_rfina": {
+      "chain": "PLL",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U1; (finding) named by the measurement of R5, R10",
+      "finding": "BU9",
+      "findings": [
+        "R5",
+        "R10"
+      ],
+      "id": "bru04_rf_net_u1_rfina",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U1-RFINA)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1); asked for by R5, R10",
+      "order": 2,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U1",
+        "(finding) named by the measurement of R5, R10"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u9_rfin": {
+      "chain": "RX1",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U9",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u9_rfin",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U9-RFIN)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 3,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U9"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_net_u9_rfout": {
+      "chain": "RX1",
+      "connectors": [],
+      "corner": "(powered) pin of the powered IC U9",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_net_u9_rfout",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "Net-(U9-RFOUT)",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 4,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(powered) pin of the powered IC U9"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_rf1": {
+      "chain": "RX1",
+      "connectors": [],
+      "corner": "(balun) last single-ended net before the balanced pair Net-(U27-OUTP)",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_rf1",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "/RF1",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 5,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(balun) last single-ended net before the balanced pair Net-(U27-OUTP)"
+      ],
+      "worst": 1.0
+    },
+    "bru04_rf_rf2": {
+      "chain": "RX2",
+      "connectors": [],
+      "corner": "(balun) last single-ended net before the balanced pair Net-(U28-OUTP)",
+      "finding": "BU9",
+      "findings": [],
+      "id": "bru04_rf_rf2",
+      "limit": 0.0,
+      "limit_hi": null,
+      "limit_kind": "PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench reading needs",
+      "limit_role": "limit",
+      "limit_type": "max",
+      "margin": -1.0,
+      "method": "datasheet",
+      "needs_depth": true,
+      "net": "/RF2",
+      "note": "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)",
+      "order": 5,
+      "out_of_range": "",
+      "placeholder": false,
+      "reason": "",
+      "status": "Gap",
+      "typ": 1.0,
+      "unit": "taps missing",
+      "uses_handover": [],
+      "why": [
+        "(balun) last single-ended net before the balanced pair Net-(U28-OUTP)"
+      ],
+      "worst": 1.0
     }
   },
   "stages": {
@@ -5421,6 +9107,7 @@
         "supply": {
           "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
           "rail": "12V",
+          "source": "FB11",
           "typ_v": 12.0
         },
         "test_points": [],
@@ -5485,6 +9172,7 @@
         "supply": {
           "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
           "rail": "12V",
+          "source": "FB11",
           "typ_v": 12.0
         },
         "test_points": [
@@ -5617,6 +9305,7 @@
         "supply": {
           "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
           "rail": "12V",
+          "source": "FB11",
           "typ_v": 12.0
         },
         "test_points": [
@@ -6242,6 +9931,7 @@
         "supply": {
           "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
           "rail": "12V",
+          "source": "FB11",
           "typ_v": 12.0
         },
         "test_points": [
@@ -6344,6 +10034,7 @@
         "supply": {
           "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
           "rail": "12V",
+          "source": "FB11",
           "typ_v": 12.0
         },
         "test_points": [
@@ -6483,6 +10174,7 @@
         "supply": {
           "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
           "rail": "12V",
+          "source": "FB11",
           "typ_v": 12.0
         },
         "test_points": [
@@ -6632,6 +10324,7 @@
         "supply": {
           "field": "power.rail_setpoints.value.12V.cases.typ.nom_v",
           "rail": "12V",
+          "source": "FB11",
           "typ_v": 12.0
         },
         "test_points": [

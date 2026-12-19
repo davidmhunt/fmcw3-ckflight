@@ -6,9 +6,9 @@ subject:
   title: 'Probe access and first power-up of the 2-RX board: every rail, enable, power-good, clock, reset and configuration net, the three rail-isolation
     options and the staged power-up'
   parts:
-  - ref: (C308|C309|CON2|R306|R307|R308|U17|U18|U19|U21|U23|U25|U50|U51)
+  - ref: (C11|C208|C209|C216|C308|C309|C49|C64|CON2|FB1|FB11|FB13|FB6|L12|R11|R12|R302|R306|R307|R308|R45|R46|R49|R5|R50|R51|R52|R53|R54|R6|R80|R81|R82|R83|R9|U1|U10|U11|U13|U14|U15|U16|U17|U18|U19|U20|U21|U22|U23|U24|U25|U26|U27|U29|U3|U30|U32|U33|U39|U40|U45|U50|U51|U6|U7|U8|U9|Y1|Y2|Z1)
   nets:
-  - net: (/10V|/1V0|/1V8|/3V0|/3V3A|/3V3D|/3V8|/5V|/ADC_CLK|/ADF_CE|/ADF_CLK|/ADF_CLK_REF|/ADF_DATA|/ADF_LE|/ADF_MUXOUT|/ADF_TXDATA|/FPGA_CLK|/MIX_ENBL|/PA_EN|/fpga/ADC_OE1|/fpga/ADC_OE2|/fpga/ADC_SHDN1|/fpga/ADC_SHDN2|/fpga/CLKOUT|/fpga/FT_TCK|/fpga/FT_TDI|/fpga/FT_TDO|/fpga/FT_TMS|/fpga/INIT_B|/fpga/M0|/fpga/M1|/fpga/M2|/fpga/PROG_B|/fpga/RESET|/fpga/SD_CLK|/fpga/SPI_CLK|/fpga/SPI_CS|/fpga/SPI_MISO|/fpga/SPI_MOSI|/fpga/TCK|/fpga/TDI|/fpga/TDO|/fpga/TMS|/fpga/adc/3V0|/fpga/usb/EECLK|/fpga/usb/USB_5V|/mixer/5VF|/power/12V|/power/5V6|Net\-\(C49\-Pad1\)|Net\-\(C58\-Pad1\)|Net\-\(C64\-Pad1\)|Net\-\(D2\-K\)|Net\-\(U1\-VP\)|Net\-\(U10\-VCC\)|Net\-\(U11\-VCC\)|Net\-\(U11\-V_ENABLE\)|Net\-\(U13\-VCC\)|Net\-\(U14\-VCC1\)|Net\-\(U14\-VCC2\)|Net\-\(U16\-VCC\)|Net\-\(U16\-V_ENABLE\)|Net\-\(U23\-EN\)|Net\-\(U23\-PG\)|Net\-\(U30C\-IO_L3P_T0_DQS_PUDC_B_14\)|Net\-\(U30D\-IO_L7N_T1_34\)|Net\-\(U33\-BDBUS0\)|Net\-\(U33\-BDBUS1\)|Net\-\(U33\-BDBUS3\)|Net\-\(U33\-OSCI\)|Net\-\(U33\-OSCO\)|Net\-\(U33\-RESET\#\)|Net\-\(U33\-VPHY\)|Net\-\(U33\-VPLL\)|Net\-\(U6\-CLK0\)|Net\-\(U6\-CLK1\)|Net\-\(U6\-CLK2\)|Net\-\(U6\-FIN\)|Net\-\(U6\-VDD\)|Net\-\(U8\-MUX\)|Net\-\(U9\-VCC\)|Net\-\(Y2\-OUT\)|unconnected\-\(U22\-PG\-Pad5\)|unconnected\-\(U24\-PG\-Pad5\)|unconnected\-\(U25\-PG\-Pad4\))
+  - net: (/10V|/1V0|/1V8|/3V0|/3V3A|/3V3D|/3V8|/5V|/ADC_CLK|/ADF_CE|/ADF_CLK|/ADF_CLK_REF|/ADF_DATA|/ADF_LE|/ADF_MUXOUT|/ADF_TXDATA|/FPGA_CLK|/LO|/MIX_ENBL|/PA_EN|/RF1|/RF2|/fpga/ADC_OE1|/fpga/ADC_OE2|/fpga/ADC_SHDN1|/fpga/ADC_SHDN2|/fpga/CLKOUT|/fpga/FT_TCK|/fpga/FT_TDI|/fpga/FT_TDO|/fpga/FT_TMS|/fpga/INIT_B|/fpga/M0|/fpga/M1|/fpga/M2|/fpga/PROG_B|/fpga/RESET|/fpga/SD_CLK|/fpga/SPI_CLK|/fpga/SPI_CS|/fpga/SPI_MISO|/fpga/SPI_MOSI|/fpga/TCK|/fpga/TDI|/fpga/TDO|/fpga/TMS|/fpga/adc/3V0|/fpga/usb/EECLK|/fpga/usb/USB_5V|/mixer/5VF|/power/12V|/power/5V6|Net\-\(C49\-Pad1\)|Net\-\(C58\-Pad1\)|Net\-\(C64\-Pad1\)|Net\-\(D2\-K\)|Net\-\(U1\-RFINA\)|Net\-\(U1\-VP\)|Net\-\(U10\-RFOUT\)|Net\-\(U10\-VCC\)|Net\-\(U11\-RF_IN\)|Net\-\(U11\-RF_OUT\)|Net\-\(U11\-VCC\)|Net\-\(U11\-V_ENABLE\)|Net\-\(U13\-RFIN\)|Net\-\(U13\-RFOUT\)|Net\-\(U13\-VCC\)|Net\-\(U14\-RFIN\)|Net\-\(U14\-RFOUT\)|Net\-\(U14\-VCC1\)|Net\-\(U14\-VCC2\)|Net\-\(U15\-Pad1\)|Net\-\(U16\-RF_IN\)|Net\-\(U16\-RF_OUT\)|Net\-\(U16\-VCC\)|Net\-\(U16\-V_ENABLE\)|Net\-\(U23\-EN\)|Net\-\(U23\-PG\)|Net\-\(U26\-OUTN\)|Net\-\(U26\-OUTP\)|Net\-\(U27\-OUTN\)|Net\-\(U27\-OUTP\)|Net\-\(U28\-OUTN\)|Net\-\(U28\-OUTP\)|Net\-\(U29\-LOIN\)|Net\-\(U29\-LOIP\)|Net\-\(U29\-RF1\+\)|Net\-\(U29\-RF1\-\)|Net\-\(U29\-RF2\+\)|Net\-\(U29\-RF2\-\)|Net\-\(U29\-VSET\)|Net\-\(U30C\-IO_L3P_T0_DQS_PUDC_B_14\)|Net\-\(U30D\-IO_L7N_T1_34\)|Net\-\(U33\-BDBUS0\)|Net\-\(U33\-BDBUS1\)|Net\-\(U33\-BDBUS3\)|Net\-\(U33\-OSCI\)|Net\-\(U33\-OSCO\)|Net\-\(U33\-RESET\#\)|Net\-\(U33\-VPHY\)|Net\-\(U33\-VPLL\)|Net\-\(U6\-CLK0\)|Net\-\(U6\-CLK1\)|Net\-\(U6\-CLK2\)|Net\-\(U6\-FIN\)|Net\-\(U6\-VDD\)|Net\-\(U8\-MUX\)|Net\-\(U9\-RFIN\)|Net\-\(U9\-RFOUT\)|Net\-\(U9\-VCC\)|Net\-\(Y2\-OUT\)|unconnected\-\(U22\-PG\-Pad5\)|unconnected\-\(U24\-PG\-Pad5\)|unconnected\-\(U25\-PG\-Pad4\))
 excluded:
 - nets:
   - /fpga/SD_CLK
@@ -2143,8 +2143,8 @@ rows:
   - BRU-03
   what: 'Stage S0 (off): supply current limit at 12 V, expected rail voltages, sequencing verdict'
   kind: interface
-  also:
-    nets: []
+  parts:
+  - FB11
   method: datasheet
   evaluation: survey.py
   result:
@@ -2176,6 +2176,9 @@ rows:
     nets:
     - /power/12V
     - /1V0
+    parts:
+    - FB11
+    - U17
   method: datasheet
   evaluation: survey.py
   result:
@@ -2205,6 +2208,10 @@ rows:
     nets:
     - /3V8
     - /1V8
+    parts:
+    - FB11
+    - U18
+    - U23
   method: datasheet
   evaluation: survey.py
   result:
@@ -2233,6 +2240,9 @@ rows:
   also:
     nets:
     - /3V3D
+    parts:
+    - FB11
+    - U25
   method: datasheet
   evaluation: survey.py
   result:
@@ -2259,10 +2269,15 @@ rows:
   - BRU-03
   what: 'Stage S4 (D3A): supply current limit at 12 V, expected rail voltages, sequencing verdict'
   kind: interface
+  parts:
+  - U24
+  - U39
   also:
     nets:
     - /3V3A
     - /fpga/adc/3V0
+    parts:
+    - FB11
   method: datasheet
   evaluation: survey.py
   result:
@@ -2289,10 +2304,15 @@ rows:
   - BRU-03
   what: 'Stage S5 (D3AR): supply current limit at 12 V, expected rail voltages, sequencing verdict'
   kind: interface
+  parts:
+  - U20
   also:
     nets:
     - /10V
     - /3V0
+    parts:
+    - FB11
+    - U21
   method: datasheet
   evaluation: survey.py
   result:
@@ -2319,10 +2339,15 @@ rows:
   - BRU-03
   what: 'Stage S6 (D3ARP): supply current limit at 12 V, expected rail voltages, sequencing verdict'
   kind: interface
+  parts:
+  - U22
   also:
     nets:
     - /power/5V6
     - /5V
+    parts:
+    - FB11
+    - U19
   method: datasheet
   evaluation: survey.py
   result:
@@ -2473,6 +2498,19 @@ rows:
   - BRU-03
   what: Values the procedure needs that no hand-over publishes
   kind: interface
+  also:
+    nets:
+    - /ADF_CE
+    - /MIX_ENBL
+    - /PA_EN
+    - /fpga/ADC_OE1
+    - /fpga/ADC_OE2
+    - /fpga/ADC_SHDN1
+    - /fpga/ADC_SHDN2
+    - Net-(U11-V_ENABLE)
+    - Net-(U16-V_ENABLE)
+    - Net-(U23-EN)
+    - Net-(U23-PG)
   method: datasheet
   evaluation: survey.py
   result:
@@ -2496,3 +2534,1567 @@ rows:
     (the held-low state of the U23 EN net and the U25 EN from U23 power-good are named only in sequencing''s reached_by text); expected level
     of a rail that must stay off in a stage: sequencing publishes which rails are off (rails_off) and the charge left after a removal, not a leakage
     level or limit for a probe on an off rail'
+- id: bru04_rf_net_u10_rfout
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U10-RFOUT) (TX chain, position 1): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U10-RFOUT)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u10_rfout.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u10_rfout.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u10_rfout.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u10_rfout.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u14_rfin
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U14-RFIN) (TX chain, position 5): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U14-RFIN)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u14_rfin.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u14_rfin.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u14_rfin.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u14_rfin.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u14_rfout
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U14-RFOUT) (TX chain, position 6): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U14-RFOUT)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u14_rfout.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u14_rfout.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u14_rfout.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u14_rfout.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u15_pad1
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U15-Pad1) (TX chain, position 7): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U15-Pad1)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u15_pad1.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u15_pad1.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u15_pad1.corner
+  unit: taps missing
+  digits: 0
+  note: access today through U15; asked for by R5, R10, R17, R18, R24, SP3, SP5
+- id: bru04_rf_lo
+  answers:
+  - BRU-04
+  what: 'RF reading point /LO (LO chain, position 3): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - /LO
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_lo.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_lo.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_lo.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_lo.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1); asked for by R6,
+    R18'
+- id: bru04_rf_net_u11_rf_in
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U11-RF_IN) (RX1 chain, position 1): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U11-RF_IN)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u11_rf_in.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u11_rf_in.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u11_rf_in.corner
+  unit: taps missing
+  digits: 0
+  note: access today through P1
+- id: bru04_rf_net_u11_rf_out
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U11-RF_OUT) (RX1 chain, position 2): taps missing on the net in the board file (a connector footprint on it is
+    access)'
+  kind: net
+  nets:
+  - Net-(U11-RF_OUT)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u11_rf_out.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u11_rf_out.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u11_rf_out.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u11_rf_out.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u9_rfin
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U9-RFIN) (RX1 chain, position 3): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U9-RFIN)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u9_rfin.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u9_rfin.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u9_rfin.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u9_rfin.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u9_rfout
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U9-RFOUT) (RX1 chain, position 4): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U9-RFOUT)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u9_rfout.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u9_rfout.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u9_rfout.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u9_rfout.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_rf1
+  answers:
+  - BRU-04
+  what: 'RF reading point /RF1 (RX1 chain, position 5): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - /RF1
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_rf1.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_rf1.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_rf1.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_rf1.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u16_rf_in
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U16-RF_IN) (RX2 chain, position 1): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U16-RF_IN)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u16_rf_in.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u16_rf_in.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u16_rf_in.corner
+  unit: taps missing
+  digits: 0
+  note: access today through P2
+- id: bru04_rf_net_u16_rf_out
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U16-RF_OUT) (RX2 chain, position 2): taps missing on the net in the board file (a connector footprint on it is
+    access)'
+  kind: net
+  nets:
+  - Net-(U16-RF_OUT)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u16_rf_out.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u16_rf_out.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u16_rf_out.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u16_rf_out.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u13_rfin
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U13-RFIN) (RX2 chain, position 3): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U13-RFIN)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u13_rfin.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u13_rfin.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u13_rfin.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u13_rfin.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u13_rfout
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U13-RFOUT) (RX2 chain, position 4): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U13-RFOUT)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u13_rfout.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u13_rfout.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u13_rfout.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u13_rfout.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_rf2
+  answers:
+  - BRU-04
+  what: 'RF reading point /RF2 (RX2 chain, position 5): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - /RF2
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_rf2.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_rf2.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_rf2.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_rf2.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1)'
+- id: bru04_rf_net_u1_rfina
+  answers:
+  - BRU-04
+  what: 'RF reading point Net-(U1-RFINA) (PLL chain, position 2): taps missing on the net in the board file (a connector footprint on it is access)'
+  kind: net
+  nets:
+  - Net-(U1-RFINA)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_net_u1_rfina.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_net_u1_rfina.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_net_u1_rfina.corner
+  limit:
+    data: sim/survey.json#rows.bru04_rf_net_u1_rfina.limit
+    type: max
+    kind: 'PLAN.md section 5: RF access is by u.FL taps only (no pad on an RF trace); one connector footprint on the net is the access a bench
+      reading needs'
+  unit: taps missing
+  digits: 0
+  finding: BU9
+  note: 'no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user''s, Schematic Change List #1); asked for by R5,
+    R10'
+- id: bru04_rf_balanced
+  answers:
+  - BRU-04
+  what: 'Balanced RF nets of the LO and receive chains: no u.FL tap (a single tap cannot read a pair)'
+  kind: net
+  nets:
+  - Net-(U26-OUTP)
+  - Net-(U26-OUTN)
+  - Net-(U29-LOIP)
+  - Net-(U29-LOIN)
+  - Net-(U27-OUTP)
+  - Net-(U27-OUTN)
+  - Net-(U29-RF2+)
+  - Net-(U29-RF2-)
+  - Net-(U28-OUTP)
+  - Net-(U28-OUTN)
+  - Net-(U29-RF1+)
+  - Net-(U29-RF1-)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_rf_balanced.typ
+    worst:
+      data: sim/survey.json#rows.bru04_rf_balanced.worst
+    corner:
+      data: sim/survey.json#rows.bru04_rf_balanced.corner
+  unit: nets
+  digits: 0
+  note: Net-(U26-OUTP) (LO 4); Net-(U26-OUTN) (LO 5); Net-(U29-LOIP) (LO 6); Net-(U29-LOIN) (LO 7); Net-(U27-OUTP) (RX1 6); Net-(U27-OUTN) (RX1
+    7); Net-(U29-RF2+) (RX1 8); Net-(U29-RF2-) (RX1 9); Net-(U28-OUTP) (RX2 6); Net-(U28-OUTN) (RX2 7); Net-(U29-RF1+) (RX2 8); Net-(U29-RF1-)
+    (RX2 9)
+- id: bru04_meas_p2
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding P2 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /10V
+    - /1V0
+    - /1V8
+    - /3V0
+    - /3V3A
+    - /3V3D
+    - /3V8
+    - /5V
+    - /fpga/adc/3V0
+    - /power/12V
+    - /power/5V6
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_p2.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_p2.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_p2.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_p2.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: or keep 33 uH and accept, with the bench loop measurement of P18. Targets: /power/12V (each rail, as the finding words it; inherited
+    from finding P18, which this finding''s text names): no access, no probe pad within the screening distance, or the board file is behind the
+    schematic; /1V0 (each rail, as the finding words it; inherited from finding P18, which this finding''s text names): access, C187.1, ground
+    pad 0.9 mm; /3V8 (each rail, as the finding words it; inherited from finding P18, which this finding''s text names): no access, no probe pad
+    within the screening distance, or the board file is behind the schematic; /power/5V6 (each rail, as the finding words it; inherited from finding
+    P18, which this finding''s text names): access, R36.1, ground pad 1.17 mm; /10V (each rail, as the finding words it; inherited from finding
+    P18, which this finding''s text names): no access, no probe pad within the screening distance, or the board file is behind the schematic;
+    /5V (each rail, as the finding words it; inherited from finding P18, which this finding''s text names): access, FB2.1, ground pad 1.51 mm;
+    /1V8 (each rail, as the finding words it; inherited from finding P18, which this finding''s text names): access, C190.1, ground pad 0.9 mm;
+    /3V3A (each rail, as the finding words it; inherited from finding P18, which this finding''s text names): access, C15.1, ground pad 0.9 mm;
+    /3V3D (each rail, as the finding words it; inherited from finding P18, which this finding''s text names): access, J2.13, ground pad 2.54 mm;
+    /3V0 (each rail, as the finding words it; inherited from finding P18, which this finding''s text names): access, C93.1, ground pad 1.7 mm;
+    /fpga/adc/3V0 (each rail, as the finding words it; inherited from finding P18, which this finding''s text names): access, C223.1, ground pad
+    0.9 mm'
+- id: bru04_meas_p18
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding P18 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /10V
+    - /1V0
+    - /1V8
+    - /3V0
+    - /3V3A
+    - /3V3D
+    - /3V8
+    - /5V
+    - /fpga/adc/3V0
+    - /power/12V
+    - /power/5V6
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_p18.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_p18.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_p18.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_p18.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: mandatory depth (PLAN.md) A bench measurement on each rail with the fitted 33 uH: a load step (10 to 90 % of the rated current
+    at 1 A per microsecond) read as overshoot, settling time and ringing, or a Bode plot (injection through a resistor in the feedback path) for
+    phase margin and crossover; Targets: /power/12V (each rail, as the finding words it): no access, no probe pad within the screening distance,
+    or the board file is behind the schematic; /1V0 (each rail, as the finding words it): access, C187.1, ground pad 0.9 mm; /3V8 (each rail,
+    as the finding words it): no access, no probe pad within the screening distance, or the board file is behind the schematic; /power/5V6 (each
+    rail, as the finding words it): access, R36.1, ground pad 1.17 mm; /10V (each rail, as the finding words it): no access, no probe pad within
+    the screening distance, or the board file is behind the schematic; /5V (each rail, as the finding words it): access, FB2.1, ground pad 1.51
+    mm; /1V8 (each rail, as the finding words it): access, C190.1, ground pad 0.9 mm; /3V3A (each rail, as the finding words it): access, C15.1,
+    ground pad 0.9 mm; /3V3D (each rail, as the finding words it): access, J2.13, ground pad 2.54 mm; /3V0 (each rail, as the finding words it):
+    access, C93.1, ground pad 1.7 mm; /fpga/adc/3V0 (each rail, as the finding words it): access, C223.1, ground pad 0.9 mm'
+- id: bru04_meas_p22
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding P22 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - C64
+  also:
+    parts:
+    - FB11
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_p22.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_p22.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_p22.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_p22.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: the user measures the adapter''s lead Measure the adapter lead''s inductance and resistance with an LCR meter at 100 kHz, or the
+    ring of a real plug-in with a scope across C64 (the first peak and the ring period give L and C), then rerun the hot-plug decks with the values.
+    Targets: none named'
+- id: bru04_meas_p23
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding P23 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /3V3D
+    parts:
+    - U25
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_p23.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_p23.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_p23.corner
+  unit: nets
+  digits: 0
+  note: 'asks: brd-12 (bring-up list: a scope on 3V3D at the first power-up shows the real ramp); Targets: /3V3D (rail 3V3D named in the finding):
+    access, J2.13, ground pad 2.54 mm'
+- id: bru04_meas_p26
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding P26 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - R45
+  - R46
+  also:
+    parts:
+    - U25
+    - U51
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_p26.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_p26.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_p26.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_p26.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: or accept with a bench check of the release on the first boards Targets: none named'
+- id: bru04_meas_p28
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding P28 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - R82
+  - R83
+  - U33
+  also:
+    nets:
+    - /3V3D
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_p28.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_p28.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_p28.corner
+  unit: nets
+  digits: 0
+  note: 'asks: brd-12 (bring-up list: a meter on 3V3D with USB plugged and 12 V off settles it) Measure at bring-up; Targets: /3V3D (rail 3V3D
+    named in the finding): access, J2.13, ground pad 2.54 mm'
+- id: bru04_meas_r4
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R4 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - U13
+  - U29
+  - U9
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r4.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r4.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r4.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r4.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: R15 names what the board''s bring-up measures Treat the isolation the receiver needs (34.2 dB typical, 51.2 dB at the worst corner,
+    the PA-output plane being an upper bound) as the antenna requirement, or reduce the TX drive (each dB off the PA is a dB of margin); as a
+    bring-up rule keep the TX on a rated 50 ohm load before the PA is enabled and never connect an antenna with less than about 35 dB of TX-to-RX
+    attenuation to a powered board; Targets: none named'
+- id: bru04_meas_r5
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R5 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - R11
+  - R12
+  - R9
+  also:
+    nets:
+    - Net-(U1-RFINA)
+    - Net-(U15-Pad1)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r5.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r5.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r5.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r5.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU9
+  note: 'asks: or measure the RFINA reflection and the TX power on the first board (R10). Targets: Net-(U1-RFINA) (net in the finding''s sources):
+    no access, no u.FL or SMA footprint on this net in the board file; Net-(U15-Pad1) (the SMA named in the finding (the TX output connector);
+    inherited from finding R10, which this finding''s text names): access, connector U15'
+- id: bru04_meas_r6
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R6 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - U26
+  - U3
+  - Z1
+  also:
+    nets:
+    - /LO
+    parts:
+    - U29
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r6.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r6.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r6.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r6.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU9
+  note: 'asks: brd-04 (RFC-04) Measure the LO at the mixer on the first board with a matched TX load (the reading that settles it) and add no
+    loss to the LO path; Targets: /LO (net in the finding''s sources): no access, no u.FL or SMA footprint on this net in the board file'
+- id: bru04_meas_r10
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R10 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - C11
+  - R5
+  also:
+    nets:
+    - Net-(U1-RFINA)
+    - Net-(U15-Pad1)
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r10.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r10.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r10.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r10.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU9
+  note: 'asks: brd-04 (RFC-01) Measure S11 of the RFINA node (network analyser at the C11 pad, board unpowered) or ask ADI for the input model,
+    then rerun the cascade with the measured reflection; or measure the TX power at the SMA and the LO level at the mixer on the first board and
+    compare with the bound Targets: Net-(U1-RFINA) (net in the finding''s sources): no access, no u.FL or SMA footprint on this net in the board
+    file; Net-(U15-Pad1) (the SMA named in the finding (the TX output connector)): access, connector U15'
+- id: bru04_meas_r11
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R11 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - R49
+  - R50
+  nets:
+  - Net-(U29-VSET)
+  also:
+    parts:
+    - U29
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r11.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r11.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r11.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r11.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: brd-04 (RFC-06) Measure the VSET voltage at U29 pin 12 on the first board, then rerun the receive rows with it; Targets: Net-(U29-VSET)
+    (pin U29.12 in the finding''s sources): not screened, net not in the access survey (BRU-01) or the RF nets: access not screened'
+- id: bru04_meas_r12
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R12 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    parts:
+    - U29
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r12.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r12.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r12.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r12.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: measure the receiver noise figure at bring-up Targets: none named'
+- id: bru04_meas_r15
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R15 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - U11
+  - U14
+  - U16
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r15.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r15.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r15.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r15.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: mandatory depth (PLAN.md) Measure them on the first board (the TX-to-RX isolation with the antennas connected at low drive first,
+    the LO level at the mixer with the PA off, the leakage beat on the ADC), then rerun the levels with the measured values Targets: none named'
+- id: bru04_meas_r17
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R17 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - Net-(U15-Pad1)
+    parts:
+    - U14
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r17.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r17.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r17.corner
+  unit: nets
+  digits: 0
+  note: 'asks: brd-04 (RFC-03, RFC-12) Measure on the first board: a spectrum analyser that reaches 18 GHz at the TX SMA through an attenuator
+    rated for the PA''s power, at 5.6, 5.8 and 5.9 GHz, reading the fundamental and the second and third harmonics, with pin 9 as built and fed
+    (R1), and the TX power at 0, 25 and 70 C ambient; Targets: Net-(U15-Pad1) (the SMA named in the finding (the TX output connector)): access,
+    connector U15'
+- id: bru04_meas_r18
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R18 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - U15
+  also:
+    nets:
+    - /LO
+    - Net-(U15-Pad1)
+    parts:
+    - U29
+    - Z1
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r18.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r18.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r18.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r18.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU9
+  note: 'asks: brd-04 (RFC-04) A bring-up rule: read the LO and the receive chain only with a 50 ohm load or the antenna on U15; Targets: /LO
+    (net in the finding''s sources): no access, no u.FL or SMA footprint on this net in the board file; Net-(U15-Pad1) (connector U15 named in
+    the finding): access, connector U15'
+- id: bru04_meas_r19
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R19 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    parts:
+    - Z1
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r19.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r19.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r19.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r19.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: brd-04 (RFC-04) Measure Z1 on the first board (network analyser at pads 1 and 3, the others terminated) or read the LO at the mixer
+    with a matched load Targets: none named'
+- id: bru04_meas_r23
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R23 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - U27
+  also:
+    nets:
+    - Net-(U29-LOIP)
+    - Net-(U29-RF1+)
+    parts:
+    - U26
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r23.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r23.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r23.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_r23.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU9
+  note: 'asks: or measure the LO level at the mixer on the first board Targets: Net-(U29-LOIP) (net in the finding''s sources): no access, no
+    u.FL or SMA footprint on this net in the board file; Net-(U29-RF1+) (net in the finding''s sources): no access, no u.FL or SMA footprint on
+    this net in the board file'
+- id: bru04_meas_r24
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding R24 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - Net-(U15-Pad1)
+    parts:
+    - U11
+    - U14
+    - U16
+    - U9
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_r24.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_r24.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_r24.corner
+  unit: nets
+  digits: 0
+  note: 'asks: check the PA out of band on the bench for oscillation (spectrum analyser at the SMA, PA enabled on a 50 ohm load) Targets: Net-(U15-Pad1)
+    (the SMA named in the finding (the TX output connector)): access, connector U15'
+- id: bru04_meas_t6
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding T6 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - R302
+  - R51
+  - R52
+  - R53
+  - R54
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_t6.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_t6.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_t6.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_t6.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: brd-04 (RFC-06) Measure the two currents on the first board; Targets: none named'
+- id: bru04_meas_t10
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding T10 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - U1
+  - U32
+  - U40
+  - U45
+  - U6
+  - U8
+  - Y2
+  also:
+    parts:
+    - U11
+    - U16
+    - U33
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_t10.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_t10.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_t10.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_t10.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: measure the part''s temperature on the first board Targets: none named'
+- id: bru04_meas_i11
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding I11 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - C216
+  - L12
+  also:
+    parts:
+    - U45
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_i11.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_i11.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_i11.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_i11.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: brd-05 (IFA-09, IFA-06) A bench gain and phase measurement per channel at two frequencies on the first board; Targets: none named'
+- id: bru04_meas_p36
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding P36 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    parts:
+    - U22
+    - U25
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_p36.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_p36.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_p36.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_p36.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: the user fetches ST''s model or asks ST ST''s simulation model or an FAE statement of the ceramic-ESR range and Figure 20''s test
+    condition, or a bench load step on each LD39200 output of the first board (ringing and settling); Targets: none named'
+- id: bru04_meas_p40
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding P40 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /ADF_MUXOUT
+    parts:
+    - U1
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_p40.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_p40.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_p40.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_p40.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: brd-12 (bring-up list: a scope on MUXOUT, /ADF_MUXOUT, at the first power-up settles the power-on state); a question to Analog
+    Devices Measure MUXOUT at power-up; Targets: /ADF_MUXOUT (net in the finding''s sources): no access, only an IC or connector pad'
+- id: bru04_meas_ck1
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding CK1 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - C208
+  - C209
+  - Y1
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_ck1.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_ck1.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_ck1.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_ck1.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: measure the 12 MHz at OSCO at bring-up; Targets: none named'
+- id: bru04_meas_ck4
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding CK4 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    parts:
+    - U1
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_ck4.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_ck4.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_ck4.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_ck4.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: brd-08 (CLK-02) A bench check of MUXOUT and the ramp start; Targets: none named'
+- id: bru04_meas_sn1
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SN1 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - U7
+  also:
+    nets:
+    - /3V3A
+    - /3V3D
+    - /5V
+    parts:
+    - U20
+    - U21
+    - U22
+    - U25
+    - U39
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sn1.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sn1.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sn1.corner
+  unit: nets
+  digits: 0
+  note: 'asks: the vendor''s rejection data beyond the last point (ST, TI) or a bench reading of the ripple at 5V, 3V3A and 3V3D settles it Ask
+    TI and ST for the rejection beyond 1 MHz (LD39200) and the ST LD39200 model (P36); measure the ripple at the 5V, 3V3A and 3V3D pins on the
+    first board Targets: /5V (rail 5V named in the finding): access, FB2.1, ground pad 1.51 mm; /3V3A (rail 3V3A named in the finding): access,
+    C15.1, ground pad 0.9 mm; /3V3D (rail 3V3D named in the finding): access, J2.13, ground pad 2.54 mm'
+- id: bru04_meas_sn2
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SN2 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /3V3A
+    - /5V
+    parts:
+    - U1
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sn2.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sn2.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sn2.corner
+  unit: nets
+  digits: 0
+  note: 'asks: brd-06 (SNS-03) Ask Analog Devices for the charge pump''s and the phase detector''s supply sensitivity, or measure the loop''s
+    phase noise and spurs with a tone on 3V3A and 5V at bring-up Targets: /5V (rail 5V named in the finding): access, FB2.1, ground pad 1.51 mm;
+    /3V3A (rail 3V3A named in the finding): access, C15.1, ground pad 0.9 mm'
+- id: bru04_meas_sn3
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SN3 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - FB13
+  also:
+    nets:
+    - /3V0
+    parts:
+    - R49
+    - U9
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sn3.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sn3.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sn3.corner
+  unit: nets
+  digits: 0
+  note: 'asks: brd-06 (SNS-03, SNS-08) Gain of the TRF37A73 and ADL5802 against supply at the board''s rail extremes from the vendors, or a bench
+    reading with a tone on the supply (settles it together with the 3V0 rail decision of P17) Targets: /3V0 (rail 3V0 named in the finding): access,
+    C93.1, ground pad 1.7 mm'
+- id: bru04_meas_sn5
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SN5 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - C49
+  - FB1
+  - FB6
+  also:
+    parts:
+    - FB13
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sn5.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sn5.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sn5.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_sn5.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: ripple on those pins with the chirp running is the bench check Targets: none named'
+- id: bru04_meas_sq1
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SQ1 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /1V0
+    - /1V8
+    - /3V3D
+    - /fpga/adc/3V0
+    parts:
+    - U39
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sq1.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sq1.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sq1.corner
+  unit: nets
+  digits: 0
+  note: 'asks: brd-12 (bring-up list: a bench scope on 1V0, 1V8, 3V3D and ADC_3V0 at first power-up settles it) Measure the start-up of 1V0, 1V8,
+    3V3D and ADC_3V0 on the first board; Targets: /1V0 (rail 1V0 named in the finding): access, C187.1, ground pad 0.9 mm; /1V8 (rail 1V8 named
+    in the finding): access, C190.1, ground pad 0.9 mm; /3V3D (rail 3V3D named in the finding): access, J2.13, ground pad 2.54 mm; /fpga/adc/3V0
+    (rail ADC_3V0 named in the finding): access, C223.1, ground pad 0.9 mm'
+- id: bru04_meas_sq2
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SQ2 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /1V8
+    - Net-(U23-EN)
+    parts:
+    - R308
+    - U23
+    - U50
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sq2.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sq2.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sq2.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_sq2.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: a bench scope on 1V8 and the U23 EN net at first power-up settles it Accept; or hold EN low with a pull-down on the U23 EN net
+    (a part addition, the user''''s decision, out of scope here) Targets: /1V8 (rail 1V8 named in the finding): access, C190.1, ground pad 0.9
+    mm; Net-(U23-EN) (net in the finding''s sources): no access, only an IC or connector pad'
+- id: bru04_meas_sq3
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SQ3 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /3V0
+    - /3V8
+    - /fpga/adc/3V0
+    parts:
+    - U19
+    - U20
+    - U22
+    - U25
+    - U39
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sq3.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sq3.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sq3.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_sq3.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: a bench scope on 3V0, ADC_3V0 and 3V8 at a 12 V removal settles whether the loads hold the rails up Accept; Targets: /3V8 (rail
+    3V8 named in the finding): no access, no probe pad within the screening distance, or the board file is behind the schematic; /3V0 (rail 3V0
+    named in the finding): access, C93.1, ground pad 1.7 mm; /fpga/adc/3V0 (rail ADC_3V0 named in the finding): access, C223.1, ground pad 0.9
+    mm'
+- id: bru04_meas_sq4
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SQ4 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    parts:
+    - U21
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sq4.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sq4.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sq4.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_sq4.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: a bench measurement of the 12 V node a second after a wall switch-off settles it Accept; Targets: none named'
+- id: bru04_meas_sq5
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SQ5 (B): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - R6
+  - U10
+  also:
+    parts:
+    - U1
+    - U29
+    - U45
+    - U7
+    - U8
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sq5.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sq5.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sq5.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_sq5.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: brd-12 (bring-up list: a bench scope on the U7 input at power-up) Accept; Targets: none named'
+- id: bru04_meas_sq6
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SQ6 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - R80
+  - R81
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sq6.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sq6.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sq6.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_sq6.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: a bench check of D+ and D- with USB plugged in and 12 V off settles it Accept; Targets: none named'
+- id: bru04_meas_sq7
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SQ7 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - /1V0
+    - /1V8
+    parts:
+    - U50
+    - U51
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sq7.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sq7.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sq7.corner
+  unit: nets
+  digits: 0
+  note: 'asks: a bench dip on the 12 V input with a scope on 1V0, 1V8 and the FPGA''s INIT_B and DONE settles the POR threshold and the recovery
+    time Accept (firmware reconfigures); Targets: /1V0 (rail 1V0 named in the finding): access, C187.1, ground pad 0.9 mm; /1V8 (rail 1V8 named
+    in the finding): access, C190.1, ground pad 0.9 mm'
+- id: bru04_meas_sp2
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SP2 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    parts:
+    - U14
+    - U29
+    - U6
+    - Y2
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sp2.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sp2.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sp2.corner
+  limit:
+    data: sim/survey.json#rows.bru04_meas_sp2.limit
+    type: max
+    kind: a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)
+  unit: nets
+  digits: 0
+  finding: BU10
+  note: 'asks: brd-10 (SPR-02) Measure in-band spurs on the first board with the chirp running; Targets: none named'
+- id: bru04_meas_sp3
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SP3 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  parts:
+  - U30
+  also:
+    nets:
+    - Net-(U15-Pad1)
+    parts:
+    - U1
+    - U33
+    - U6
+    - Y1
+    - Y2
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sp3.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sp3.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sp3.corner
+  unit: nets
+  digits: 0
+  note: 'asks: brd-10 (SPR-01, SPR-02) Measure the IF and RF spur spectrum on the first board with USB streaming and the chirp running (R17 /
+    bring-up). Targets: Net-(U15-Pad1) (the SMA named in the finding (the TX output connector); inherited from finding R17, which this finding''s
+    text names): access, connector U15'
+- id: bru04_meas_sp5
+  answers:
+  - BRU-04
+  what: 'Bench measurement asked by finding SP5 (C): nets it names that the board file gives no access to today'
+  kind: interface
+  also:
+    nets:
+    - Net-(U15-Pad1)
+    parts:
+    - U14
+    - U15
+    - Z1
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru04_meas_sp5.typ
+    worst:
+      data: sim/survey.json#rows.bru04_meas_sp5.worst
+    corner:
+      data: sim/survey.json#rows.bru04_meas_sp5.corner
+  unit: nets
+  digits: 0
+  note: 'asks: brd-10 (SPR-03) Measure TX 2nd and 3rd harmonics at U15 and antenna harmonic gain on the first board (R17). Targets: Net-(U15-Pad1)
+    (connector U15 named in the finding): access, connector U15'
