@@ -46,6 +46,7 @@ OUT_IN = {**PATH_REFS, **LD_OUT_IN}
 DIODE = {"lo": (0.45, 0.1), "hi": (0.65, 1.0)}
 CLAMP = {"lo": (0.45, 1.0), "hi": (0.65, 10.0)}
 NODE, RAILS = PU.NODE, PU.RAILS
+OI_LIMIT_V = P.TPS_OUT_IN_ABS_MAX_V          # the threshold of the stored time-above for OUT minus IN: 0.3 V, the TPS7A4901 p5 figure (the LP5907's note (2) states the same 0.3 V, `P.LP_OUT_IN_ABS_V`); the rows' own limits are the per-part constants of views.py
 FALL_FRAC = 0.10
 A_LOAD = ("A-LOAD: a load's current at low voltage is bounded by `ci` (constant down to half the nominal voltage, then proportional: the fastest discharge), `r` (proportional to the voltage) and `h` (full current above 70 % of the "
           "nominal voltage, none below 50 %: a load that stops at its own undervoltage lockout, the rail keeps its charge: the slowest); `h` is applied to the FPGA rails (hd) or to the analog and RF rails (ha) in turn, not to all at once")
@@ -59,12 +60,12 @@ HOLD_ANALOG = {r: "h" for r in ("3V3A", "5V", "3V0", "ADC_3V0", "10V")}   # the 
 MODELS = {"r": "r", "ci": "ci", "hd": HOLD_DIGITAL, "ha": HOLD_ANALOG}
 
 
-def _c(ad, v12="typ", s=0, caps="typ", load="typ", model="r", paths="none", cad=None, note=""):
-    return dict(ad=ad, v12=v12, tr=T_RAMP, s=s, caps=caps, load=load, sup={-1: "fast", 0: "typ", 1: "slow"}[s], model=model, paths=paths, cad=cad, note=note)
+def _c(ad, v12="typ", s=0, caps="typ", load="typ", model="r", paths="none", cad=None, note="", pa="on"):
+    return dict(ad=ad, v12=v12, tr=T_RAMP, s=s, caps=caps, load=load, sup={-1: "fast", 0: "typ", 1: "slow"}[s], model=model, paths=paths, cad=cad, note=note, pa=pa)
 
 
 # Each corner sets every physical quantity once. s = +1: the slow side (lower UVLO falling threshold, later enable levels, larger R x C, longer soft start), s = -1 the fast side.
-CORNERS: dict[str, dict[str, Any]] = {
+CORNERS_PA_ON: dict[str, dict[str, Any]] = {
     "un_typ_r": _c("U", note="adapter unplugged, typical parts at 12.0 V, resistive loads"),
     "un_typ_ci": _c("U", model="ci", note="adapter unplugged, typical parts at 12.0 V, constant-current loads (the fast discharge)"),
     "un_fast": _c("U", v12="min", s=-1, caps="min", load="max", model="ci", note="adapter unplugged, 12 V minimum, capacitance minimum, maximum loads, constant-current loads, every timing at its fast side"),
@@ -88,8 +89,22 @@ CORNERS: dict[str, dict[str, Any]] = {
     "wall2200_slow_dhi": _c("W", cad=CAD_RANGE[2], v12="max", s=1, caps="max", paths="hi", note="switched off at the wall, 2200 uF, slow corner, assumed paths at their high-drop corner"),
     "wall100_fast_dlo": _c("W", cad=CAD_RANGE[0], v12="min", s=-1, caps="min", load="max", model="ci", paths="lo", note="switched off at the wall, 100 uF, fast corner, assumed paths at their low-drop corner"),
 }
+# PA state. "On": the PA is enabled and draws its full current from 5V (power.yaml `u14_vcc`, A-PA), PA_EN is high: the ramp state of the firmware (control.vhd line 268). "Off" (`_pa0`): idle, PA_EN low, the PA draws only its shutdown
+# current (8 uA, qorvo-qpa9501-datasheet p2, taken as 0) and 5V carries the mixer's current alone. Every corner of the first set is repeated for the second: "every removal" of this analysis is a removal from either state.
+PA_OFF_NOTE = "; PA off (idle: PA_EN low, only the mixer's current on 5V)"
+CORNERS: dict[str, dict[str, Any]] = {**CORNERS_PA_ON, **{f"{k}_pa0": {**v, "pa": "off", "note": v["note"] + PA_OFF_NOTE} for k, v in CORNERS_PA_ON.items()}}
 SHEETS_ONLY = [k for k, v in CORNERS.items() if v["paths"] == "none"]
 WITH_PATHS = [k for k, v in CORNERS.items() if v["paths"] != "none"]
+
+
+def hold_cause(corner: str, rail: str) -> str:
+    """Why a rail does not fall below 10 % in a corner, from the corner's own load model: `own_charge` when the rail's load stops at its undervoltage lockout (style `h`: no load below half the nominal voltage, so nothing discharges the rail and its input is already gone),
+    `node` for the 10V rail (it shares its charge with the 12 V node, which the adapter capacitance or the held loads keep up: row seq03_tail_12v), else `other`."""
+    m = MODELS[CORNERS[corner]["model"]]
+    style = m if isinstance(m, str) else m.get(rail, "r")
+    if rail == "10V":
+        return "node"
+    return "own_charge" if style == "h" else "other"
 
 
 def PU_z(x: float) -> float:
@@ -141,13 +156,18 @@ def probes(name: str) -> list[str]:
 
 def pairs() -> list[tuple]:
     """Probe pairs whose difference the stored result keeps over the full run: OUT minus IN of every regulator (limit 0.3 V where a sheet states it) and the FPGA's VCCO minus VCCAUX."""
-    out = [(NODE[o], NODE[i], 0.3) for o, i in OUT_IN.values()]
+    out = [(NODE[o], NODE[i], OI_LIMIT_V) for o, i in OUT_IN.values()]
     from analysis.sequencing.models import cross_rail as CR
-    return out + [(NODE["3V3D"], NODE["1V8"], P.FP_VCCO2AUX_V), ("fb_U21", "n12", 0.3)] + CR.node_pairs(NODE)
+    return out + [(NODE["3V3D"], NODE["1V8"], P.FP_VCCO2AUX_V), ("fb_U21", "n12", P.TPS_FB_IN_ABS_MAX_V)] + CR.node_pairs(NODE)
+
+
+def both() -> list[tuple]:
+    """Time the PA enable (3V3D, as the FPGA drives it high) is above the PA's low level while 5V (its VCC) is below the PA's minimum VCC: the QPA9501 rule 'turn off PA enable prior to turning off VCC' is not met for that time."""
+    return [(NODE["3V3D"], P.PA_EN_LOW_MAX_V, "above", NODE["5V"], P.PA_VCC_MIN_V, "below")]
 
 
 def jobs() -> list[dict]:
-    return [{"name": nm, "deck": deck(nm), "probes": probes(nm), "t_from": 0.0, "t_stop": T_STOP, "eps_v": EPS_V, "stats_from": T_REM, "meta": f"{nm}|{T_STOP}|{TMAX_S}|{T_REM}|{pairs()}|from{T_REM}", "pairs": pairs(), "windows": [("pre", *PRE)],
+    return [{"name": nm, "deck": deck(nm), "probes": probes(nm), "t_from": 0.0, "t_stop": T_STOP, "eps_v": EPS_V, "stats_from": T_REM, "meta": f"{nm}|{T_STOP}|{TMAX_S}|{T_REM}|{pairs()}|from{T_REM}|{both()}", "pairs": pairs(), "both": both(), "windows": [("pre", *PRE)],
              "over": [(f"fb_{r}", -0.3, "below") for r in ADJ_REFS] + [(f"imon_{r}", 1e-3, "above") for r in PATH_REFS if CORNERS[nm]["paths"] != "none"]} for nm in CORNERS]
 
 
@@ -196,6 +216,7 @@ def analyse_run(res: dict, name: str) -> dict:
         out["out_in"][ref] = {"max": PU_z(pr["max"]), "t_over": pr["t_over"]}
     pf = st["pairs"][f"{NODE['3V3D']}-{NODE['1V8']}"]
     out["vcco_minus_vccaux"] = {"max": pf["max"], "t_over": pf["t_over"]}
+    out["pa_en_vs_vcc_s"] = st["both"][f"{NODE['3V3D']}|{P.PA_EN_LOW_MAX_V}|above&{NODE['5V']}|{P.PA_VCC_MIN_V}|below"]
     out["adj"] = {r: {"min": st["probes"][f"fb_{r}"]["min"], "t_min": st["probes"][f"fb_{r}"]["t_min"] - T_REM, "t_below": st["over"][f"fb_{r}|-0.3|below"], "pre": pre[f"fb_{r}"]["mean"]} for r in ADJ_REFS}
     pf21 = st["pairs"]["fb_U21-n12"]
     out["fb_u21"] = {"pre": pre["fb_U21"]["mean"], "min": st["probes"]["fb_U21"]["min"], "over_in_max": pf21["max"], "t_over": pf21["t_over"]}
@@ -208,6 +229,7 @@ def analyse_run(res: dict, name: str) -> dict:
     if c["paths"] != "none":
         out["path_i"] = {r: {"max": st["probes"][f"imon_{r}"]["max"], "t_over_1ma": st["over"][f"imon_{r}|0.001|above"]} for r in PATH_REFS}
         out["clamp_i"] = {r: {"max": st["probes"][f"imon_cl_{r}"]["max"]} for r in ADJ_REFS}
+    out["held"] = {r: out["rails"][r]["final"] for r in RAILS if abs(out["rails"][r]["final"]) > END_V}
     out["final_max_v"] = max(abs(out["rails"][r]["final"]) for r in RAILS)
     out["final_dev_max_v"] = max(out["rails"][r]["final_dev"] for r in RAILS)
     out["settled"] = bool(out["final_max_v"] <= END_V and out["final_dev_max_v"] <= END_V)
@@ -239,7 +261,7 @@ def summarise(runs: dict) -> dict:
         t10 = {k: v["rails"][r]["t10"] for k, v in runs.items()}
         t10_ok = {k: x for k, x in t10.items() if x is not None}
         S["rails"][r] = {"t10_typ": t10["un_typ_r"], "t10_min": min(t10_ok.values()), "t10_min_corner": min(t10_ok, key=t10_ok.get), "t10_max": max(t10_ok.values()), "t10_max_corner": max(t10_ok, key=t10_ok.get),
-                         "never": sorted(k for k, x in t10.items() if x is None), "restart": sorted(k for k, v in runs.items() if (v["rails"][r]["restart_v"] or 0) > 0.2 * abs(v["rails"][r]["pre"])),
+                         "never": sorted(k for k, x in t10.items() if x is None), "never_cause": {k: hold_cause(k, r) for k, x in t10.items() if x is None}, "restart": sorted(k for k, v in runs.items() if (v["rails"][r]["restart_v"] or 0) > 0.2 * abs(v["rails"][r]["pre"])),
                          "pre_typ": runs["un_typ_r"]["rails"][r]["pre"]}
     # order of the FPGA rails: the recommended order at power-off is the reverse of the power-on order (DS181 p8): VCCO (3V3D), VCCAUX (1V8), VCCINT (1V0)
     def gap(a, b):
@@ -282,5 +304,5 @@ def summarise(runs: dict) -> dict:
     fm = {k: v["final_max_v"] for k, v in runs.items()}
     fd = {k: v["final_dev_max_v"] for k, v in runs.items()}
     S["final"] = {"typ": fm["un_typ_r"], "worst": max(fm.values()), "corner": max(fm, key=fm.get), "dev_worst": max(fd.values()), "dev_corner": max(fd, key=fd.get), "all_settled": all(v["settled"] for v in runs.values()),
-                  "unsettled": sorted(k for k, v in runs.items() if not v["settled"])}
+                  "unsettled": sorted(k for k, v in runs.items() if not v["settled"]), "held": {k: {r: x for r, x in v["held"].items()} for k, v in runs.items() if not v["settled"]}}
     return S

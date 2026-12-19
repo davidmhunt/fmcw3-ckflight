@@ -44,9 +44,16 @@ def test_12v_fall_time_is_bounded_by_the_energy_in_the_input_capacitance():
     typ = ROWS["seq03_t12_5v"]["typ"]
     assert t_min * 1e3 == pytest.approx(0.0865, abs=0.002)
     assert t_min * 1e3 <= typ <= 1.5 * t_min * 1e3                      # the power falls as the rails fall, so the real fall is slower
-    t_wall = 0.5 * 2.2e-3 * (12.0 ** 2 - 5.0 ** 2) / p                  # 2200 uF adapter capacitance (A-ADAPTER, the top of the stated range)
+    t_wall = 0.5 * 2.2e-3 * (12.0 ** 2 - 5.0 ** 2) / p                  # 2200 uF adapter capacitance (A-ADAPTER, the top of the stated range), PA on
     assert t_wall * 1e3 == pytest.approx(16.4, abs=0.2)
-    assert t_wall * 1e3 <= ROWS["seq03_t12_5v"]["worst"] <= 1.5 * t_wall * 1e3
+    # PA off: the PA's 0.621 A on 5V (power.yaml u14_vcc) goes through U22 (LDO, same current in) and U19 (buck, efficiency from its own typical currents): 5.6 V x 0.621 A / eta less on the 12 V side
+    regs = {x["ref"]: x for x in POWER["rail_load_current"]["value"]["regulator_inputs"]}
+    eta19 = _nom("5V6") * POWER["rail_load_current"]["value"]["rails"]["5V6"]["typ_a"] / (12.0 * regs["U19"]["typ_a"])
+    i_pa = next(x["typ_a"] for x in POWER["rail_load_current"]["value"]["loads"] if x["id"] == "u14_vcc")
+    p_off = p - _nom("5V6") * i_pa / eta19
+    t_wall_off = 0.5 * 2.2e-3 * (12.0 ** 2 - 5.0 ** 2) / p_off
+    assert t_wall_off * 1e3 == pytest.approx(30.8, abs=0.3)
+    assert t_wall * 1e3 <= ROWS["seq03_t12_5v"]["worst"] <= 1.5 * t_wall_off * 1e3          # the slowest fall is the PA-off corner with the adapter's 2200 uF, 12 V maximum and maximum capacitance
 
 
 @pytest.mark.handcheck("SEQ-03")
