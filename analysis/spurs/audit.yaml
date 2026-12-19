@@ -1,0 +1,104 @@
+# Not a review gap: after landing, the main session's Verify (tests/test_evaluations.py) found a row under its reference floor
+# flagged for carrying a finding; fixed in 4f004cf ('brd-10 step 7: a row under its reference floor is not flagged ...').
+# brd-10 audit record.
+# The directive was drafted by Antigravity (a different AI system) as a whole lane on lane/brd-10. The reviews read
+# the lane at its HEAD; it was fixed there and landed in the main checkout as the squash fef4e60 (its message has the
+# Lane-step lines mapping each lane sha). The landed content is identical to the lane, plus the post-landing commits
+# 68c129a (SP linking) and 4f004cf (a row under its reference floor is not flagged). The lane branch will be removed,
+# so every gap fixed in the lane has `fixed_in: fef4e60` and the lane sha(s) in the note.
+# Main-session ruling on spur findings, marked for the user's review: a spur over the reference floor at the typical
+# bound is B; over it only at a worst bound that rests on assumptions is C, rated by consequence. Regulatory rows read
+# "if this rule applies". The FCC text comes from the Cornell LII mirror and is to be confirmed against the eCFR.
+# Row ids: where a reviewer named a quantity rather than a row, the closest coverage.yaml id is used (noted per row):
+# "SPR-01 fold chain" -> spr01_bucks_if; "FCC 15.249 limit" -> spr03_fcc_15249_2f0_0dbi; "tune_line 40 MHz" -> spr02_tune_line_40m;
+# "tune_line 20 MHz (SP1)" -> spr02_tune_line_20m; "lna_am" -> spr02_lna_am; "pa_keying" -> spr02_pa_keying.
+directive: brd-10
+date: 2026-12-19
+auditor: verifier
+evaluations:
+  SPR-01:
+    checked: "Frequency plan of every clock and switching source folded into the IF band: bucks fold chain (spr01_bucks_if), USB drift line 26.4 claimed vs 29.1 kHz re-derived with the 60 MHz harmonics in the IF (spr01_clocks_usb_if), ISM and 2x chirp band hits (spr01_rf_ism), PFD crossings, PRF in the IF; each spur judged against the if_adc per-bin floor at its own fold, with the criterion band and source shown on the cards; excluded periodic sources listed with a reason; leakage beat reported, not compared. Gaps N1, N2, N3/S2, N4, N7/S4, N8, S3, S6, S7, S12, r2-1, r3-1, r3-2. Open findings carried."
+    result: finding
+  SPR-02:
+    checked: "In-band spur levels by mechanism: tune line 40 MHz (margin +4.74 dB claimed, -6.20 dB re-derived), tune line 20 MHz (SP1, rated C), LNA AM, PA keying; levels read from the supply_noise hand-over per coincidence, floors per row from if_adc; SP1 fails_at corrected. Gaps N1, N6, S1, S5, S8, S10, r2-2. SP rows carry open findings."
+    result: finding
+  SPR-03:
+    checked: "TX harmonics against regulation, each row read as 'if this rule applies': FCC 15.249 limit and 2f0 at 0 dBi, FCC 15.247 2f0 (claimed meets +22.5 dB, re-derived -9.78 dB through the 15.205/15.209 restricted band), ETSI EN 300 440 fundamental; FCC fundamentals added; quotes in spec/regulatory-restricted-bands.md (Cornell LII mirror, to be confirmed against the eCFR). Gaps N5, N6/S9, S5, S10. Open findings carried."
+    result: finding
+reviews:
+  - reviewer: verifier-numbers
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: spr01_bucks_if, claimed: "buck fold chain as typed in views and plan notes (harmonic numbers 140..147, 57; k 220; 12 MHz buck 3 MHz band fold)", rederived: "fold chain re-derived from the power hand-over switching frequencies and the ADC rate; typed labels and notes disagreed with the computed values (gaps N2, N4); ISM was counted twice (N8)", source: "analysis/spurs plan and views; power hand-over; if_adc sample rate"}
+      - {row: spr01_clocks_usb_if, claimed: "USB drift worst 26.4 kHz", rederived: "29.1 kHz, with the 60 MHz harmonics landing in the IF (gap N3)", source: "clocks hand-over USB clock; own fold arithmetic"}
+      - {row: spr01_rf_ism, claimed: "ISM hits counted per source", rederived: "one ISM hit counted twice (gap N8); band edges from the plan", source: "analysis/spurs plan; spec/targets.yaml band"}
+      - {row: spr01_pfd_crossings, claimed: "PFD crossings per the plan", rederived: "crossings re-derived from the PLL reference and PFD rate, fsw_min cross-check fragile (gap N8)", source: "clocks hand-over; analysis/spurs plan"}
+      - {row: spr01_prf_if, claimed: "PRF line in the IF", rederived: "re-derived from the chirp period of the clocks hand-over, held", source: "clocks hand-over chirp ramp"}
+      - {row: spr02_tune_line_40m, claimed: "margin +4.74 dB", rederived: "-6.20 dB against the per-bin floor (the limit used the band noise figure, not the per-bin floor; gap N1)", source: "if_adc per-bin floor; supply_noise hand-over tone_spurs"}
+      - {row: spr02_lna_am, claimed: "LNA AM spur level", rederived: "level re-derived from the supply_noise tone_spurs entry at its own fold, held", source: "supply_noise hand-over tone_spurs; if_adc"}
+      - {row: spr02_pa_keying, claimed: "PA keying line", rederived: "line re-derived from the supply_noise hand-over, held", source: "supply_noise hand-over tone_spurs; if_adc"}
+      - {row: spr02_tune_line_20m, claimed: "SP1 tune line 20 MHz level and rating B by the margin rule", rederived: "level held; SP1 rating should be C by the ruling, not as built (gap S8)", source: "supply_noise hand-over; main-session ruling"}
+      - {row: spr03_fcc_15249_2f0_0dbi, claimed: "FCC 15.249 limit for 2f0", rederived: "limit as quoted; FCC fundamentals missing from the rows (gap N6)", source: "47 CFR 15.249 via the Cornell LII mirror"}
+      - {row: spr03_fcc_15247_2f0, claimed: "meets, +22.5 dB", rederived: "-9.78 dB: 2f0 falls in a restricted band, so 15.209 applies (gap N5)", source: "47 CFR 15.205, 15.209 via the Cornell LII mirror"}
+      - {row: spr03_etsi_300440_fund, claimed: "ETSI fundamental judged under R9", rederived: "fundamental limit and R9 severity reason re-read; rating reasoning needed rewording (gap N6)", source: "ETSI EN 300 440; spec/findings.yaml R9"}
+  - reviewer: verifier-steps
+    focus: steps
+    round: 1
+    sampled:
+      - {row: spr01_bucks_if, claimed: "SPR-01 carries a limit", rederived: "no limit on the SPR-01 rows (gap S4/N7); buck source tautology and dead code (S7)", source: "analysis/spurs coverage.yaml; directive brd-10 acceptance"}
+      - {row: spr01_clocks_usb_if, claimed: "USB drift 26.4 kHz", rederived: "29.1 kHz (gap S2 = N3)", source: "own fold arithmetic"}
+      - {row: spr01_rf_2x_chirp, claimed: "2x chirp hits reported", rederived: "hits not reported (gap S6); spurs.yaml had null frequencies", source: "analysis/spurs spurs.yaml hand-over"}
+      - {row: spr01_leakage_beat, claimed: "leakage beat compared to the floor", rederived: "level not compared, only reported (gap S5)", source: "directive brd-10 step 3"}
+      - {row: spr01_pfd_crossings, claimed: "typed values correct", rederived: "typed labels in views, harmonics, plan and diagrams disagree with the computed values (gap S3)", source: "views.py and plan.py"}
+      - {row: spr03_fcc_15247_2f0, claimed: "FCC 15.247 judged without the restricted band", rederived: "15.205/15.209 restricted-band rule missing (gap S5 source)", source: "47 CFR 15.205 via the Cornell LII mirror"}
+      - {row: spr03_fcc_15249_fund, claimed: "FCC fundamentals", rederived: "fundamental rows missing and R9 severity reason absent (gap S9)", source: "47 CFR 15.249"}
+      - {row: spr03_harm3_and_pa_unpublished, claimed: "SP3 as-built citation", rederived: "citation did not match the as-built (gap S10)", source: "spec/findings.yaml SP3"}
+  - reviewer: verifier-round2
+    focus: numbers
+    round: 2
+    rechecked: [N1, N2, N3, N4, N5, N6, N7, N8, S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, r2-1, r2-2, r2-3, r2-4]
+    sampled:
+      - {row: spr01_bucks_if, claimed: "fold chain after the round-1 fixes", rederived: "fold chain, per-row floors and levels reproduced; all round-1 gaps held; count rows say 'Above reference floor' wrongly (gap r2-1)", source: "if_adc per-bin floor; analysis/spurs survey.json"}
+      - {row: spr02_tune_line_20m, claimed: "SP1 fails_at", rederived: "fails_at did not match the rating C ruling (gap r2-2)", source: "spec/findings.yaml SP1; survey.json"}
+      - {row: spr01_clocks_usb_if, claimed: "29.1 kHz", rederived: "29.1 kHz held; fixed typed labels 11.6 and 17.4 GHz kept as minor (gap r2-3)", source: "own fold arithmetic"}
+      - {row: spr03_fcc_15247_2f0, claimed: "-9.78 dB via 15.209", rederived: "-9.78 dB held", source: "47 CFR 15.209 via the Cornell LII mirror"}
+      - {row: spr02_tune_line_40m, claimed: "-6.20 dB", rederived: "-6.20 dB held", source: "if_adc per-bin floor; supply_noise hand-over"}
+  - reviewer: verifier-round3
+    focus: numbers
+    round: 2
+    rechecked: [r2-1, r2-2, r2-3, r2-4, r3-1, r3-2, r3-3]
+    sampled:
+      - {row: spr01_bucks_if, claimed: "count rows renamed after 5f467a0", rederived: "renamed, but the band criterion and its source are not on the cards (gap r3-1); stale 'against zero' text in cards.yaml (r3-2)", source: "analysis/spurs cards.yaml; reports/cards/spurs"}
+      - {row: spr02_tune_line_20m, claimed: "SP1 fails_at", rederived: "held", source: "survey.json; spec/findings.yaml SP1"}
+      - {row: spr01_clocks_usb_if, claimed: "typed labels 11.6 and 17.4 GHz", rederived: "accepted as fixed labels (r2-3 acceptable)", source: "analysis/spurs views.py"}
+gaps:
+  # Round 1 fixes: c2f2177 (G1 G2 G3 G8 plan/inputs), 9dc449e (G1 levels), c251424 (G5 harmonics + restricted-band spec),
+  # 85ce861 (G3 publish), 0260664 (G6 findings), cfd9932 (G1 G2 G3 G4 G7 views/survey/cards). All landed as fef4e60.
+  - {id: N1, class: rating, found_by: verifier-numbers, fixed_in: fef4e60, note: "spur limit band used the NF rather than the per-bin floor; tune_line 40 MHz margin +4.74 became -6.20 dB. Lane shas c2f2177, 9dc449e, cfd9932"}
+  - {id: N2, class: number, found_by: verifier-numbers, fixed_in: fef4e60, note: "typed values in views, harmonics, plan and diagrams now read from the computed values (same as S3). Lane shas c2f2177, cfd9932"}
+  - {id: N3, class: number, found_by: verifier-numbers, fixed_in: fef4e60, note: "USB drift 26.4 became 29.1 kHz; 60 MHz harmonics in the IF added (same as S2). Lane sha c2f2177"}
+  - {id: N4, class: number, found_by: verifier-numbers, fixed_in: fef4e60, note: "plan notes 140..147 and 57, k 220, the 12 MHz buck 3 MHz band fold corrected. Lane sha c2f2177"}
+  - {id: N5, class: rating, found_by: verifier-numbers, fixed_in: fef4e60, note: "FCC 15.247 2f0 judged without the 15.205/15.209 restricted band: meets +22.5 dB became -9.78 dB; quotes in spec/regulatory-restricted-bands.md (Cornell LII mirror, to be confirmed against the eCFR). Lane sha c251424"}
+  - {id: N6, class: rating, found_by: verifier-numbers, fixed_in: fef4e60, note: "R9 severity reason, ETSI fundamental under R9 and missing FCC fundamentals (same as S9): R9 to B, new SP6. Lane sha 0260664"}
+  - {id: N7, class: evidence, found_by: verifier-numbers, fixed_in: fef4e60, note: "SPR-01 carried no limit (same as S4); each row now names its reference floor. Lane shas 85ce861, cfd9932"}
+  - {id: N8, class: cosmetic, found_by: verifier-numbers, fixed_in: fef4e60, note: "ISM hit double count and fragile fsw_min cross-check fixed in the plan; raised as a cardkit item in runs/brd-10/notes.md, not a cardkit note proper. Lane sha c2f2177"}
+  - {id: S1, class: evidence, found_by: verifier-steps, fixed_in: fef4e60, note: "no --set smoke test (the step Verify failed); added. Lane sha cfd9932"}
+  - {id: S2, class: number, found_by: verifier-steps, fixed_in: fef4e60, note: "same as N3 (USB drift 29.1 kHz). Lane sha c2f2177"}
+  - {id: S3, class: evidence, found_by: verifier-steps, fixed_in: fef4e60, note: "typed values in views, harmonics, plan and diagrams (same as N2). Lane shas c2f2177, cfd9932"}
+  - {id: S4, class: evidence, found_by: verifier-steps, fixed_in: fef4e60, note: "SPR-01 had no limit (same as N7). Lane shas 85ce861, cfd9932"}
+  - {id: S5, class: source, found_by: verifier-steps, fixed_in: fef4e60, note: "leakage beat level was not compared; now reported against the floor, not compared as a spur. Lane shas 9dc449e, cfd9932"}
+  - {id: S6, class: evidence, found_by: verifier-steps, fixed_in: fef4e60, note: "2x chirp hits unreported and null frequencies in spurs.yaml; now published per coincidence. Lane shas 85ce861, cfd9932"}
+  - {id: S7, class: evidence, found_by: verifier-steps, fixed_in: fef4e60, note: "buck tautology and dead code removed. Lane sha c2f2177"}
+  - {id: S8, class: rating, found_by: verifier-steps, fixed_in: fef4e60, note: "SP1 B by the margin rule became C (not as built). Lane sha 0260664"}
+  - {id: S9, class: rating, found_by: verifier-steps, fixed_in: fef4e60, note: "same as N6 (R9 reason, ETSI and FCC fundamentals). Lane sha 0260664"}
+  - {id: S10, class: evidence, found_by: verifier-steps, fixed_in: fef4e60, note: "SP3 as_built citation corrected. Lane sha 0260664"}
+  - {id: S11, class: cosmetic, found_by: verifier-steps, fixed_in: fef4e60, note: "docs/evaluations.md appears in the lane because it is generated (lane.py allows it); not a cardkit note proper, noted in runs/brd-10/notes.md. Lane commit 10ac51b"}
+  - {id: S12, class: evidence, found_by: verifier-steps, fixed_in: fef4e60, note: "Acceptance 2: excluded periodic sources were not listed with a reason; now in the plan. Lane shas c2f2177, 85ce861"}
+  - {id: r2-1, class: evidence, found_by: verifier-round2, fixed_in: fef4e60, note: "SPR-01 count rows said 'Above reference floor' for a count that was not; reworded. Lane sha 5f467a0"}
+  - {id: r2-2, class: rating, found_by: verifier-round2, fixed_in: fef4e60, note: "SP1 fails_at did not match its rating C; corrected. Lane sha 5f467a0"}
+  - {id: r2-3, class: number, found_by: verifier-round2, fixed_in: fef4e60, note: "minor typed labels; partly fixed in lane sha 5f467a0; the fixed labels 11.6 and 17.4 GHz kept, accepted by round 3"}
+  - {id: r2-4, class: cosmetic, found_by: verifier-round2, fixed_in: fef4e60, note: "cosmetic wording, left as is in 5f467a0 (round 3 held it as acceptable); not a cardkit note proper, recorded in runs/brd-10/notes.md"}
+  - {id: r3-1, class: evidence, found_by: verifier-round3, fixed_in: fef4e60, note: "criterion band and its source were missing from the cards; added as corner text. Lane sha 44619fe"}
+  - {id: r3-2, class: evidence, found_by: verifier-round3, fixed_in: fef4e60, note: "stale 'against zero' text in cards.yaml removed. Lane sha 44619fe"}
+  - {id: r3-3, class: cosmetic, found_by: verifier-round3, fixed_in: fef4e60, note: "duplicate note text; removed by the same change (lane sha 44619fe); no cardkit note needed, recorded in runs/brd-10/notes.md"}
