@@ -200,14 +200,14 @@ evaluations:
     what: "PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words"
     how: "register decode"
     method: datasheet
-    findings: []
+    findings: [CK4]
   - id: CLK-03
     domain: clocks
     directive: brd-08
     what: "VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate"
     how: "loop model"
     method: calculation
-    findings: [N1]
+    findings: [N1, CK2]
   - id: CLK-04
     domain: clocks
     directive: brd-08
@@ -242,14 +242,14 @@ evaluations:
     what: "TCXO accuracy, drift and ageing as a range-scale error"
     how: "arithmetic"
     method: calculation
-    findings: []
+    findings: [CK3]
   - id: CLK-09
     domain: clocks
     directive: brd-08
     what: "USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H"
     how: "datasheet arithmetic"
     method: calculation
-    findings: []
+    findings: [CK1]
 
   # ---- digital_io (brd-09) ----
   - id: DIO-01

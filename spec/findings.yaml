@@ -1471,6 +1471,7 @@ findings:
       - {firmware: "firmware_chirp_registers.csv", line: 2}
       - {netlist: "U1"}
       - {model: "analysis/clocks/models/chirp.py", row: "clk03_flyback_40"}
+    as_built: {state: "The firmware writes R2 = 0x1E40800A (PFD 40 MHz) and the as-built ramp registers; the flyback is judged at that setting, and no board was read back.", firmware: "firmware_chirp_registers.csv", line: 2}
   - id: CK3
     board: 2-RX
     severity: B
@@ -1507,3 +1508,4 @@ findings:
       - {firmware: "firmware_chirp_registers.csv", line: 2}
       - {netlist: "U1"}
       - {model: "analysis/clocks/models/registers.py", row: "clk02_icp_40"}
+    as_built: {state: "The firmware writes R2 = 0x1E40800A with charge-pump code 14 and cycle slip reduction on, and the R4 and R7 words as the code computes them; no board was read back.", firmware: "firmware_chirp_registers.csv", line: 2}

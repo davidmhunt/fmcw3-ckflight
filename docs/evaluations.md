@@ -123,14 +123,14 @@ PLL stability and programming, VCO chirp, clock tree and jitter, TCXO and USB cr
 | Id | Evaluation | How | Method | Findings | Status | Audit |
 |---|---|---|---|---|---|---|
 | CLK-01 | PLL loop stability as fitted, over the tuning-gain range, at the as-built 40 MHz PFD, with 20 MHz as a special case | linear loop model | calculation | R2† (severity B), N2† (severity B) | flagged | finding |
-| CLK-02 | PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words | register decode | datasheet | - | flagged | finding |
-| CLK-03 | VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate | loop model | calculation | N1 (severity B) | flagged | finding |
+| CLK-02 | PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words | register decode | datasheet | CK4 (severity C) | flagged | finding |
+| CLK-03 | VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate | loop model | calculation | N1 (severity B), CK2 (severity C) | flagged | finding |
 | CLK-04 | Intrinsic phase noise at the VCO output | noise budget | calculation | - | flagged | finding |
 | CLK-05 | Clock tree Y2, U6, FPGA, ADC, REFIN as fitted: level and edge at each load | datasheet levels, RC | calculation | N4 (severity B) | flagged | finding |
 | CLK-06 | Clock jitter against ADC signal-to-noise at 2 and 3 MHz | arithmetic | calculation | - | done | pass |
 | CLK-07 | PLL spur positions over the chirp | arithmetic | calculation | - | done | pass |
-| CLK-08 | TCXO accuracy, drift and ageing as a range-scale error | arithmetic | calculation | - | flagged | finding |
-| CLK-09 | USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H | datasheet arithmetic | calculation | - | flagged | finding |
+| CLK-08 | TCXO accuracy, drift and ageing as a range-scale error | arithmetic | calculation | CK3 (severity B) | flagged | finding |
+| CLK-09 | USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H | datasheet arithmetic | calculation | CK1 (severity B) | flagged | finding |
 
 ## digital_io (brd-09)
 

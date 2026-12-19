@@ -21,14 +21,14 @@ Consumes: `power`. Requirements: REQ-01, REQ-08. Creates: `spec/chirp.yaml`.
 | Id | Evaluation | Screening method | Least method | Findings |
 |---|---|---|---|---|
 | CLK-01 | PLL loop stability as fitted, over the tuning-gain range, at the as-built 40 MHz PFD, with 20 MHz as a special case | linear loop model | calculation | R2†, N2† |
-| CLK-02 | PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words | register decode | datasheet | - |
-| CLK-03 | VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate | loop model | calculation | N1 |
+| CLK-02 | PLL programming against the datasheet: PFD limit, cycle-slip bit, charge-pump code, ramp words | register decode | datasheet | CK4 |
+| CLK-03 | VCO tuning over 5.60 to 5.90 GHz; chirp linearity, settling and flyback against the repetition rate | loop model | calculation | N1, CK2 |
 | CLK-04 | Intrinsic phase noise at the VCO output | noise budget | calculation | - |
 | CLK-05 | Clock tree Y2, U6, FPGA, ADC, REFIN as fitted: level and edge at each load | datasheet levels, RC | calculation | N4 |
 | CLK-06 | Clock jitter against ADC signal-to-noise at 2 and 3 MHz | arithmetic | calculation | - |
 | CLK-07 | PLL spur positions over the chirp | arithmetic | calculation | - |
-| CLK-08 | TCXO accuracy, drift and ageing as a range-scale error | arithmetic | calculation | - |
-| CLK-09 | USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H | datasheet arithmetic | calculation | - |
+| CLK-08 | TCXO accuracy, drift and ageing as a range-scale error | arithmetic | calculation | CK3 |
+| CLK-09 | USB crystal Y1: load capacitance, start-up margin, drive level and frequency tolerance at the FT2232H | datasheet arithmetic | calculation | CK1 |
 
 † A finding `PLAN.md` names as mandatory depth: it is screened here, stays flagged and cannot be closed in this step.
 <!-- evaluations:end -->
