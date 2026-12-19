@@ -22,6 +22,24 @@ PIN_SPEC = {
     "U10": ["20"], "U1": ["6", "7", "8", "18", "19", "22"], "U7": ["5"], "U14": ["18", "19", "20"], "U9": ["1"], "U13": ["1"], "U11": ["6"], "U16": ["6"],
     "U29": ["6", "13", "24"], "U45": ["4"], "U8": ["7", "10", "18", "63", "32", "49"], "Y2": ["4"], "U6": ["5"],
 }
+# Pins of a sensitive part that the netlist (or the part's sheet) makes a supply or bias pin and that this analysis does not cover as a supply path, each with its reason (N6, S3).
+# `fed_pins` finds every pin of a part that a regulator rail reaches through a series element (the path of PIN_SPEC) or through one resistor; a test requires that set to be covered
+# (PIN_SPEC) or excluded here, and that an excluded pin is still fed (or, for U14.9, still not fed) as the reason says.
+EXCLUDED_PINS = {
+    ("U14", "9"): "VCC3, the third-stage supply of the QPA9501 (qorvo-qpa9501-datasheet p6): the net Net-(C306-Pad2) holds only U14.9, C306 and C307 and no DC feed, so there is no supply path to analyse; "
+                  "the missing feed is rf_chain finding R1 (the third stage unfed), not a ripple question",
+    ("U11", "1"): "V_ENABLE of the SKY65404: a logic input fed from the LNA's supply net Net-(C49-Pad1) through R22 (100 ohm), drawing the enable current only; it carries the ripple of the LNA's own supply (U11:6 row) behind R22",
+    ("U16", "1"): "V_ENABLE of the SKY65404: a logic input fed from the LNA's supply net Net-(C58-Pad1) through R23 (100 ohm), drawing the enable current only; it carries the ripple of the LNA's own supply (U16:6 row) behind R23",
+    ("U29", "3"): "IF1+ open-collector output: the pull-up R51 from 5VF is the path of the PA keying lines, modelled in sns04_if (A-CM), not a supply pin",
+    ("U29", "4"): "IF1- open-collector output: the pull-up R52 from 5VF is the path of the PA keying lines, modelled in sns04_if (A-CM), not a supply pin",
+    ("U29", "15"): "IF2- open-collector output: the pull-up R53 from 5VF, same path as channel 1 (sns04_if), not a supply pin",
+    ("U29", "16"): "IF2+ open-collector output: the pull-up R54 from 5VF, same path as channel 1 (sns04_if), not a supply pin",
+    ("U29", "12"): "VSET, the gain-set input, fed from 5VF through R49: the ADL5802 sheet gives the gain against VPOS at a fixed VSET (Figure 8, VSET 4 V) and none against VSET, so ripple on VSET is not evaluated separately (the "
+                   "mixer's gain against supply, sns03_mixer_am, is the VPOS figure); a bench reading settles it",
+    ("U8", "19"): "SENSEB, the full-scale select of the LTC2292 (ltc2292 p12), tied to the ADC 3V0 rail through R20: a static configuration level, no supply path of its own (the converter's supply rejection is not on file, 0 dB credit)",
+    ("U8", "60"): "MODE, the output-format select of the LTC2292, tied to the ADC 3V0 rail through R91: a static configuration level, no supply path of its own",
+    ("U8", "62"): "SENSEA, the full-scale select of the LTC2292, tied to the ADC 3V0 rail through R93: a static configuration level, no supply path of its own",
+}
 RAIL_OF_NET_PREFER = ("3V0", "ADC_3V0", "5V", "3V3A", "3V3D", "10V", "3V8", "5V6", "12V", "1V8", "1V0")
 
 
@@ -134,3 +152,31 @@ def _farads(text: str) -> float:
     import re
     m = re.match(r"^\s*([0-9.]+)\s*([pnumkKMG]?)", text)
     return float(m.group(1)) * {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0}[m.group(2)]
+
+
+def fed_pins(nl: Any, part: str, rail_nets: dict[str, str]) -> dict[str, str]:
+    """Every pin of `part` that a regulator rail reaches, derived from the netlist: {pin: 'series' (through series elements or none, the supply paths of `supply_pins`) or 'resistor' (through one
+    resistor, a bias or enable pin)}."""
+    out: dict[str, str] = {}
+    for pin, net in nl.byref[part].items():
+        if net == "GND":
+            continue
+        if walk(nl, net, rail_nets)["rail"]:
+            out[pin] = "series"
+            continue
+        for ref, _ in nl.nets.get(net, []):
+            if ref.startswith("R") and ref != part and any(onet != net and walk(nl, onet, rail_nets)["rail"] for onet in nl.byref[ref].values()):
+                out[pin] = "resistor"
+                break
+    return out
+
+
+def uncovered_pins(nl: Any, rail_nets: dict[str, str]) -> dict[str, list[str]]:
+    """Per sensitive part, the pins a rail reaches that are neither in PIN_SPEC nor in EXCLUDED_PINS (must be empty), and the PIN_SPEC pins no rail reaches (must be empty)."""
+    out: dict[str, list[str]] = {}
+    for part, pins in PIN_SPEC.items():
+        fed = fed_pins(nl, part, rail_nets)
+        bad = sorted(p for p in fed if p not in pins and (part, p) not in EXCLUDED_PINS) + sorted(f"{p} (in PIN_SPEC, not fed)" for p in pins if p not in fed)
+        if bad:
+            out[part] = bad
+    return out
