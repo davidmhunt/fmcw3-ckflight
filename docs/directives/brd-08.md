@@ -1,5 +1,5 @@
 # brd-08: clocks, clock tree, PLL loop, phase noise and chirp
-Status: approved
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -118,3 +118,18 @@ Consumes: `power`. Requirements: REQ-01, REQ-08. Creates: `spec/chirp.yaml`.
 - `ls *`
 
 ## Log
+
+### 2026-12-18
+Commits:
+- 97253de brd-08: clocks drafted in lane/brd-08
+- ac1febe brd-08: CK1 to CK4 owned by CLK-09, CLK-03, CLK-08, CLK-02; CK2 and CK4 carry as_built; generated tables rewritten
+Notes:
+- brd-08 step 10 part B cardkit notes (cosmetic, tools/ not edited):
+- PPTX scope slide: the system figure is centred on the slide, not in its right-hand box, so its white margin covers the right part of the in-scope text (clocks slide 2). The PDF shows it whole.
+- PPTX "what was checked" slides: a card with two pictures (visual and visual2) stacks both small at the left with dead space between them and the equation panel; the "Rows:" line (up to 10 ids) wraps into the top of the first picture.
+- PPTX result slides carry only the table, or only the rows lead for cards with up to three rows; the `changes:` and `next_step:` text appear in the PDF and on the "Flagged gaps" slides only. CLK-07's "no spur limit" is therefore also in the visual_note.
+- PDF: a card often starts at the foot of a page and its figure moves to the next page, leaving half-empty pages (pages 6, 10, 12, 14, 19).
+- A survey row's `note` starts with the model id (for example "loop.py asbuilt@main gm: ..."); as a row_lead it reads as a prefix in the "Flagged gaps" slides. Row notes belong to the models, so they were not rewritten.
+- Overview slides: a group of more than 7 rows overflows the status text of its tiles (limit is 0.5 in per tile), so CLK-01 and CLK-03(b) were split into 40 MHz and 20 MHz groups.
+Verify: pass: analyze --check --breadth-only --strict-numbers clocks PASSED (274 s, tree untouched); pytest 187 passed
+Independent review: two independent read-only reviews (numbers; steps and report), round 2 recheck of every number, rating and source gap; recorded in analysis/clocks/audit.yaml (audit.py --check ok)
