@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-18.** Current state across goals, analyses, purchases, and decisions waiting on you.
+**As of 2026-12-19.** Current state across goals, analyses, purchases, and decisions waiting on you.
 The plan of record (architecture, rules, waves, open engineering decisions, gates) is [`PLAN.md`](PLAN.md);
 live directive state comes from `friday status`; the change record is [`docs/board-changes.md`](docs/board-changes.md);
 part choices and the purchase list are [`docs/par-03-choices.md`](docs/par-03-choices.md).
@@ -77,6 +77,16 @@ No layout work (`Update PCB`, `par-18`) runs before Step 6's first change pass. 
      - **IO3 C, IO5 C.**
      - **P7 B:** you decided this on 2026-12-18.
      - **P30 C:** corrected.
+   - **Wave 3, brd-04 rf_chain** (second verifier calibration 2026-12-19: 4/4 seeded defects found, 0 false positives):
+     - **R1 A:** QPA9501 U14 pin 9 (VCC3) has no DC feed (net {C306.2, C307.2, U14.9}); the PA's third stage is unpowered as built.
+     - **R14 B:** antenna ports have no ESD part and no DC return. Kept at B to match your P7 call; read strictly by the rubric it would be A.
+     - **R16 B, N7 B:** TX power 20.84 dBm typical at the SMA (21.04 at the PA output) against the 24.4 dBm requirement.
+     - **R6 B, R18 B:** the mixer LO level follows Z1 and the TX-port load: -3.3 dBm typical, -22.2 to +15.4 dBm at the corners against -10/+10 dBm (p3); 4.6 dB under the 20 dBm absolute maximum (p5).
+     - **R4 B:** receive overload margin is thin with the 40 dB isolation placeholder (worst cascade IIP3 -15.35 dBm, including a 3.2 dB roll-off read from Fig 56).
+     - **R8 B, R13 B, T6 B (raised from C by the rubric):** IF bias through 49.9 ohm; gain blocks on 2.93-3.0 V below their range; R51-R54 and R302 over their 0402 rating (T6 unscreened).
+     - **R5 B, R10 B, R11 B:** splitter arm into the ADF4158 unterminated, its RFIN impedance unpublished; mixer VSET voltage not given by the sheet.
+     - **C:** R9, R12, R15, R17, R19 (the Z1 EM is not settled over three meshes: coupling -17.4 dB, envelope -18.6 to -16.8 dB, against -15 dB nominal), R21, R22 (the detector reaches 0.98 V against the 1 V XADC range), R23, R24.
+     - **Stand-in models (rows that rest on an assumption, not a vendor model):** A-STAGE1, A-IF (45 mA is the choke rating, an upper bound), A-DELAY, A-TARGET, the 40 dB TX-to-RX isolation placeholder, the PA held at P1dB as an estimate (Psat unpublished), the LO reference plane at the U26 input, the S22 file phase assumed at the PA pins, the Fig 56 IP3 roll-off assumed equal at VSET 2 V, and every stage without a vendor S-parameter file (R24).
 
 ## History
 
