@@ -1772,3 +1772,12 @@ entries:
   sha256: ''
   licence: Microne copyright; not redistributed here
   commit: 'no'
+- id: amd-ug483-7series-pcb
+  kind: datasheet
+  title: AMD 7 Series FPGAs PCB Design Guide UG483 v1.14, May 21, 2019 (U30 decoupling capacitor recommendations)
+  url: https://docs.amd.com/api/khub/documents/6L8DUUei7ZCE78qwQafC3A/content
+  access: direct
+  file: datasheets/files/amd/ug483-7series-pcb.pdf
+  sha256: 682d1477fe9eef88027cae34a574ecaca82bb1d871e8d7ce9c8ba24797e97690
+  licence: AMD copyright; not redistributed here
+  commit: 'no'

@@ -125,12 +125,32 @@ findings:
     status: corrected
   - id: P7
     board: 2-RX
-    severity: C
-    what: No ESD protection on USB
-    evidence: D+, D-, VBUS and CC go straight to the FT2232; inherited
+    severity: B
+    what: No ESD protection on USB (J1), microSD (CON1), or expansion header (J2)
+    evidence: "brd-09 step 7 (DIO-06; analysis/digital_io/models/protection.py, rows dio06_esd_j1, dio06_esd_con1, dio06_esd_j2). Live netlist check: zero TVS or ESD clamp parts sit on J1 (USBDP/USBDM go via 0 ohm R81/R80 straight to U33.8/7; USB_5V via R82/R83 to U33.59; CC1/CC2 via 5.1 kOhm R3/R8 to GND), CON1 (all 7 SD lines straight to U30 Banks 14/15), or J2 (12 GPIOs straight to U30 Banks 15/35). U33 (FT2232H) is rated +-2 kV HBM typ with no IEC 61000-4-2 rating (ftdi-ft2232h-datasheet p.49 Sec. 5.3); U30 (DS181) publishes no ESD rating. Handling-discharge exposure outside the part's rating (severity raised from C to B, then rated A by the rubric's foreseeable-handling rule in the brd-09 round-2 fixes; the user decided B on 2026-12-18: outside a part rating, damage probabilistic, no failure shown)."
     answered_by: "brd-09 (DIO-06); earlier: ana-07"
-    options: One TVS array
-    status: open
+    options: Add a USB-C TVS array on J1 (D+, D-, VBUS, CC1/2) and ESD arrays on CON1/J2 (schematic + layout), or accept for controlled bench/enclosure handling
+    fails_at: unscreened
+    reversible_after_order: false
+    fix_cost: low
+    status: confirmed
+    sources:
+      - {netlist: "J1"}
+      - {netlist: "R80"}
+      - {netlist: "R81"}
+      - {netlist: "U33.7"}
+      - {netlist: "U33.8"}
+      - {netlist: "CON1"}
+      - {netlist: "J2"}
+      - {netlist: "U30.P16"}
+      - {netlist: "U30.C11"}
+      - {datasheet: "ftdi-ft2232h-datasheet", page: 49}
+      - {firmware: "digital_io/pinout.xdc", line: "67-79"}
+      - {firmware: "digital_io/pinout.xdc", line: "83-89"}
+      - {model: "analysis/digital_io/models/protection.py", row: "dio06_esd_j1"}
+      - {model: "analysis/digital_io/models/protection.py", row: "dio06_esd_con1"}
+      - {model: "analysis/digital_io/models/protection.py", row: "dio06_esd_j2"}
+    as_built: {state: "The SD pins are constrained as LVCMOS33 inputs and outputs with no logic behind them, and all twelve J2 pins are commented out of the constraints, so the as-built firmware drives none of these exposed lines and only the USB link (U33, not U30) is live.", firmware: "digital_io/pinout.xdc", line: "67-89"}
   - id: P8
     board: 2-RX
     severity: B
@@ -403,11 +423,35 @@ findings:
   - id: P30
     board: 2-RX
     severity: C
-    what: "With PUDC_B low the FPGA's pull-ups drive the mixer ENBL and the PLL CE high from VCCO-up to the end of configuration, before any LO exists"
-    evidence: "ana-02 audit (2026-12-09). R70 (0 ohm) is fitted and R69 is DNP (parts/final_parts.csv lines 43 and 12; the netlist ties PUDC_B, U30.L15, to GND through R70), so the SelectIO pull-ups are on after power-up and during configuration (UG470 p.22). /MIX_ENBL (U29.7 to U30.J4) and /ADF_CE (U1.13 to U30.R3) have no resistor, so both go high. PA_EN (U30.T2) holds at most 330 uA x R300 1k = 0.33 V (DS181 p.3 pull-up 90 to 330 uA), low. Stated question for ana-07 step 3: does enabling the ADL5802 with no LO and the ADF4158 before its registers are written draw current or stress anything, and should PUDC_B go high (R69 fitted, R70 removed) or pull-downs be added?"
-    answered_by: "brd-09 (DIO-03); earlier: ana-07 (step 3, the overstress of FPGA-driven pins with the configuration pull-ups); ana-02 (audit) hands it over"
-    options: "Swap R69 and R70 (PUDC_B high: the pull-ups off during configuration; check every other pin that relies on them); pull-downs on MIX_ENBL and ADF_CE; or accept (decision needed after ana-07)"
-    status: open
+    what: "With PUDC_B low the FPGA pull-ups drive /ADF_CE (U1) high during configuration, enabling the PLL before SPI initialization (corrected: /MIX_ENBL is active-LOW so pull-up disables mixer bias)"
+    evidence: "brd-09 steps 4 and 10 (DIO-03; analysis/digital_io/models/overstress.py, rows dio03_adf_ce_cfg, dio03_mix_enbl_cfg, dio03_pa_en_cfg; hand check analysis/digital_io/tests/test_dio03_overstress.py). The netlist ties PUDC_B (U30.L15) to GND through R70 (0 ohm; R69 not fitted), so the SelectIO pull-ups are on during configuration (90 to 330 uA at 3.3 V, amd-ds181-artix7-datasheet p.3; amd-ug470-7series-config p.22). Three lines to far-end enables, each with the level it is held at: (1) /ADF_CE (U30.R3 to U1.13) has no resistor on the net and is active-HIGH (adi-adf4158-datasheet p.8; the constraints file says 'high enables', pinout.xdc:10). Held at 3.234 to 3.366 V against VINH 1.4 V, so U1 is enabled until the MicroBlaze writes the GPIO that drives it (top_module.vhd:405-406); it draws 23 to 32 mA from 3V3A with unprogrammed registers (p.4) for the configuration time, 10.2 s typical and 20.4 s worst case at x1 (DIO-04). (2) /MIX_ENBL (U30.J4 to U29.7) is ACTIVE-LOW (adi-adl5802-datasheet p.6 and p.24: pull low to enable), so the pull-up holds the bias DISABLED; the firmware drives it to 0 and so enables it once configured (top_module.vhd:393). This corrects the earlier note, which had the polarity reversed. The ENBL pin takes 5.5 V at most, 2.134 V above the held level. (3) /PA_EN (U30.T2 to U14.5) is active-HIGH with R300 = 1 kOhm to GND, holding 330 uA x 1 kOhm = 0.33 V at most against VIL 0.45 V (qorvo-qpa9501-datasheet p.2): the PA stays OFF, 120 mV inside. D5 and R301 do not conduct below the LED's forward voltage. Consequence: the PLL runs idle for the configuration time and nothing else is switched on; no part is over its absolute maximum and no later step depends on it, so severity C holds. The pins that are over a limit during configuration are U8's OE and SHDN inputs, which is IO1."
+    answered_by: "brd-09 (DIO-03); earlier: ana-07 (step 3)"
+    options: "Add a 10 kOhm pull-down on /ADF_CE, swap R69/R70 (PUDC_B high), or accept (no damage; PLL initializes once configured)"
+    fails_at: typical
+    reversible_after_order: false
+    fix_cost: low
+    status: corrected
+    sources:
+      - {netlist: "/ADF_CE"}
+      - {netlist: "/MIX_ENBL"}
+      - {netlist: "/PA_EN"}
+      - {netlist: "R70"}
+      - {netlist: "R300"}
+      - {netlist: "U30.R3"}
+      - {netlist: "U30.J4"}
+      - {netlist: "U30.T2"}
+      - {datasheet: "adi-adf4158-datasheet", page: 8}
+      - {datasheet: "adi-adl5802-datasheet", page: 24}
+      - {datasheet: "qorvo-qpa9501-datasheet", page: 2}
+      - {datasheet: "amd-ds181-artix7-datasheet", page: 3}
+      - {datasheet: "amd-ug470-7series-config", page: 22}
+      - {firmware: "digital_io/pinout.xdc", line: 10}
+      - {firmware: "digital_io/top_module.vhd", line: 393}
+      - {firmware: "digital_io/top_module.vhd", line: "405-406"}
+      - {model: "analysis/digital_io/models/overstress.py", row: "dio03_adf_ce_cfg"}
+      - {model: "analysis/digital_io/models/overstress.py", row: "dio03_mix_enbl_cfg"}
+      - {model: "analysis/digital_io/models/overstress.py", row: "dio03_pa_en_cfg"}
+    as_built: {state: "The firmware drives mix_en to 0 (enable) as a constant, pa_en from a signal that starts at 0, and adf_ce from MicroBlaze GPIO bit 0 written to 1 after start-up, so after configuration none of the three is enabled early; only the configuration-time pull-ups listed above move them.", firmware: "digital_io/top_module.vhd", line: "393-406"}
   - id: P31
     board: 2-RX
     severity: C
@@ -1436,6 +1480,135 @@ findings:
     answered_by: "brd-01 (PWR-09); the user decides whether a short on these rails needs protection (a fuse or current limit) or is accepted"
     options: "Accept (the sources protect themselves by current limit and hiccup, the rails recover when the short is removed, and the beads are the weakest link); a bench short test of one LD39200 output with a current-limited supply (a measurement, not a part change); or protection on the 5V and 3V3D branches (the user's decision, not compared here)"
     status: confirmed
+  # IO1 to IO6: brd-09 digital_io breadth survey (DIO-01 to DIO-07)
+  - id: IO1
+    board: 2-RX
+    severity: B
+    what: "U30 /3V3D drives U8 (LTC2292, VDD = 3.0 V) digital inputs OE1/2 and SHDN1/2 up to 3.366 V, exceeding VDD + 0.3 V absolute maximum (3.240 V min) by 126 mV"
+    evidence: "brd-09 steps 2 & 4 (DIO-01, DIO-03; analysis/digital_io/models/overstress.py, rows dio01_u8, dio03_u8_din_abs). U8 VDD is /fpga/adc/3V0 (2.940..3.060 V from U39 LP5907, power.yaml) while U30 Banks 34/35 VCCO is /3V3D (3.234..3.366 V from U25). LTC2292 Abs Max for digital inputs CLK/OE/SHDN/MUX/MODE is VDD + 0.3 V (adi-ltc2293-2292-2291-datasheet p.2), giving 3.300 V typ (0 mV margin) and 3.240 V min (-126 mV violation at worst corner). LTC2292 Note 3 (>100 mA without latchup) is attached to the Analog Input Voltage row only, not to Digital Input Voltage, so it gives no protection argument here. B holds on 'outside a datasheet limit': 126 mV over at the worst corner, only while unconfigured and then through a pull-up of at most 330 uA (90..330 uA during config, ds181 p.3). As built, control.vhd:121-122,193-194 holds all four pins at the static value 00 (0 V) after configuration, so the over-voltage is present only while U30 is unconfigured (PUDC_B low via R70 turns the pull-ups on) or if later firmware drives them high."
+    answered_by: "brd-09 (DIO-01, DIO-03)"
+    options: "Add series current-limiting resistors (e.g. 1 kOhm) or voltage dividers on ADC_OE1/2 and ADC_SHDN1/2, or raise U39 to 3.3 V if ADC supply budget allows (schematic change)"
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    status: confirmed
+    sources:
+      - {netlist: "U30.B1"}
+      - {netlist: "U30.B2"}
+      - {netlist: "U8.59"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 2}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 5}
+      - {firmware: "digital_io/control.vhd", line: "121-122"}
+      - {model: "analysis/digital_io/models/pins.py", row: "dio01_u8"}
+      - {model: "analysis/digital_io/models/overstress.py", row: "dio03_u8_din_abs"}
+    as_built: {state: "control.vhd holds ADC_OE1/2 and ADC_SHDN1/2 at the static value 00 after configuration (the toggles are commented out), so U30 drives them to 0 V in the as-built firmware and the 3.366 V level is reached only while U30 is unconfigured with its pull-ups on, or if firmware drives them high.", firmware: "digital_io/control.vhd", line: "193-194"}
+  - id: IO2
+    board: 2-RX
+    severity: B
+    what: "Cross-rail margin between U1 (ADF4158 on 3V3A) and U30 (on 3V3D): U1 MUXOUT exceeds U30 recommended VIN max (3.434 V) by 53 mV ambient (104 mV rated_bound); U30->U1 has 3.4% margin to VDD+0.3 V"
+    evidence: "brd-09 steps 2 & 4 (DIO-01, DIO-03; analysis/digital_io/models/overstress.py, rows dio01_u1, dio03_u1_muxout, dio03_u1_in_abs). U1 AVDD/DVDD is /3V3A (3.186..3.487 V ambient, 3.140..3.538 V rated_bound, power.yaml) while U30 Bank 34/35 VCCO is /3V3D (3.234..3.366 V). U1 MUXOUT (U1.17 -> U30.K3) reaches 3.487 V ambient (3.538 V rated_bound) vs U30 HR I/O recommended VIN max VCCO + 0.20 V = 3.434 V (amd-ds181-artix7-datasheet p.2 Table 2), though within Abs Max VCCO + 0.55 V = 3.784 V (p.1). In the reverse direction U30 3.366 V vs U1 abs max VDD + 0.3 V = 3.486 V ambient (adi-adf4158-datasheet p.7 Table 4) has +119.5 mV (3.4% < 10% Rule 9)."
+    answered_by: "brd-09 (DIO-01, DIO-03)"
+    options: "Tighten 3V3A divider/setpoint (paired with P10/U24) or add a series resistor on /ADF_MUXOUT, or accept (within U30 abs max)"
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    status: confirmed
+    sources:
+      - {netlist: "U30.K3"}
+      - {netlist: "U1.17"}
+      - {datasheet: "amd-ds181-artix7-datasheet", page: 2}
+      - {datasheet: "adi-adf4158-datasheet", page: 7}
+      - {firmware: "digital_io/top_module.vhd", line: 23}
+      - {model: "analysis/digital_io/models/pins.py", row: "dio01_u1"}
+      - {model: "analysis/digital_io/models/overstress.py", row: "dio03_u1_muxout"}
+    as_built: {state: "adf_muxout is an input of the top module (the ramp indicator read back from the ADF4158), so U30.K3 only receives and U1 drives it to the 3V3A level.", firmware: "digital_io/top_module.vhd", line: "23"}
+  - id: IO3
+    board: 2-RX
+    severity: C
+    what: "ADC channel order and edge comments are inverted across netlist and firmware: netlist wires RX2 to U8 AINA and RX1 to AINB, while adc.vhd swaps A/B into fir1/fir2"
+    evidence: "brd-09 step 3 (DIO-02; analysis/digital_io/models/adc_bus.py, row dio02_channel_order). Netlist traces RX2 (/ADC2+,- via R97/R99) to U8 AINA+,- (pins 1,2) and RX1 (/ADC1+,- via R100/R98) to U8 AINB+,- (pins 16,15). In LTC2292 MUX mode (CLKA=CLKB=MUX=/ADC_CLK, adi-ltc2293-2292-2291-datasheet p.14), DA0..11 outputs Ch A (RX2) after CLK rising (sampled on falling edge) and Ch B (RX1) after CLK falling (sampled on rising edge). In spec/firmware/digital_io/adc.vhd:52-66,99-100, rising_edge latches data_a_buffer (actually Ch B = RX1) -> fir2 -> data_b, and falling_edge latches data_b_buffer (actually Ch A = RX2) -> fir1 -> data_a, so the 32-bit USB word (control.vhd:295) places RX2 in bits [31:16] and RX1 in bits [15:0], contradicting comments in adc.vhd:52,60 and top_module.vhd:529. Software/firmware mapping issue; no board rework required."
+    answered_by: "brd-09 (DIO-02)"
+    options: "Document the RX2=high-16b / RX1=low-16b mapping in host software and firmware comments (no schematic change required)"
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    status: confirmed
+    sources:
+      - {netlist: "U8.1"}
+      - {netlist: "U8.16"}
+      - {netlist: "U30.L2"}
+      - {datasheet: "adi-ltc2293-2292-2291-datasheet", page: 14}
+      - {firmware: "digital_io/adc.vhd", line: "52-66"}
+      - {firmware: "digital_io/adc.vhd", line: "99-100"}
+      - {firmware: "digital_io/control.vhd", line: 295}
+      - {model: "analysis/digital_io/models/adc_bus.py", row: "dio02_channel_order"}
+    as_built: {state: "adc.vhd latches the rising-edge sample as data_a_buffer and the falling-edge sample as data_b_buffer, then swaps them into fir2 and fir1, so the USB word carries RX2 in bits 31:16 and RX1 in bits 15:0.", firmware: "digital_io/adc.vhd", line: "99-100"}
+  - id: IO4
+    board: 2-RX
+    severity: B
+    what: "As-built USB firmware state machines cap throughput at 8.89 MB/s, failing REQ-03 (20 MB/s at 5 MSPS, 32 MB/s stretch at 8 MSPS) even though FT2232H hardware supports up to 40 MB/s"
+    evidence: "brd-09 step 6 (DIO-05; analysis/digital_io/models/throughput.py, rows dio05_usb_fw_5msps, dio05_usb_fw_8msps, dio05_usb_hw). U33 (FT2232H Channel A Sync 245 FIFO with 60 MHz CLKOUT wired to U30.D13 MRCC) supports up to 40 MB/s peak and >25 MB/s sustained (ftdi-ft2232h-datasheet p.1, p.26), meeting REQ-03 host_stream_min_mbyte_s (20 MB/s). However, as-built firmware control.vhd:410-468 takes 18 clocks at 40 MHz per 4-byte word (8.89 MB/s) and usb_sync.vhd:306-353 takes 5 clocks at 60 MHz per byte (12.0 MB/s), leaving 8.89 MB/s net (-11.11 MB/s vs 20 MB/s, -23.11 MB/s vs 32 MB/s). Meets as-built 2 MSPS (8.00 MB/s cont / 7.27 MB/s pulsed). The 8 MSPS stretch (32 MB/s) is above the datasheet's 'greater than 25 Mbytes/second' sustained statement (p.26) and rests on the 40 MB/s peak, so it also needs a host that keeps up. Firmware-only fix; no PCB rework."
+    answered_by: "brd-09 (DIO-05)"
+    options: "Pipeline control.vhd and usb_sync.vhd for 1 byte/clock burst writes at 60 MHz (firmware update in docs/firmware-requirements.md; hardware already wired for Sync 245 FIFO)"
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    status: confirmed
+    sources:
+      - {netlist: "U30.D13"}
+      - {netlist: "U33.32"}
+      - {datasheet: "ftdi-ft2232h-datasheet", page: 1}
+      - {datasheet: "ftdi-ft2232h-datasheet", page: 26}
+      - {firmware: "digital_io/control.vhd", line: "410-469"}
+      - {firmware: "digital_io/usb_sync.vhd", line: "307-353"}
+      - {firmware: "digital_io/pinout.xdc", line: "4-5"}
+      - {model: "analysis/digital_io/models/throughput.py", row: "dio05_usb_fw_5msps"}
+      - {model: "analysis/digital_io/models/throughput.py", row: "dio05_usb_fw_8msps"}
+      - {model: "analysis/digital_io/models/throughput.py", row: "dio05_usb_hw"}
+    as_built: {state: "control.vhd moves one 4-byte word per 18 clocks at 40 MHz (8.89 MB/s) and usb_sync.vhd one byte per 5 clocks at 60 MHz (12 MB/s) on the 60 MHz CLKOUT (U30.D13), so the stream is capped at 8.89 MB/s.", firmware: "digital_io/control.vhd", line: "410-469"}
+  - id: IO5
+    board: 2-RX
+    severity: C
+    what: "CON1 microSD 4-bit interface has zero external pull-up resistors and is unimplemented in as-built firmware"
+    evidence: "brd-09 step 6 (DIO-05; analysis/digital_io/models/throughput.py, row dio05_sd_interface). Live netlist shows 0 external pull-up resistors on /fpga/SD_CMD, SD_DAT0..3, and CARD_DETECT (CON1 DM3BT-DSF-PEJS -> U30 Banks 14/15). spec/firmware/digital_io/pinout.xdc:83-89 constrains the pins as LVCMOS33 with no PULLUP attribute, and top_module.vhd:55-58 declares the ports without driving or reading them. The extract of the firmware repo holds no SD HDL, so CON1 is reached only by these ports. The FPGA's own pull-up (90..330 uA at 3.3 V, ds181 p.3) is 10 to 37 kohm, inside the range an SD host needs, so a firmware PULLUP attribute is enough and nothing is lost until SD logging is written. SD card is not required for USB streaming; robustness/feature gap, so severity C stands (consequence: a later SD feature needs a constraint, not a board change)."
+    answered_by: "brd-09 (DIO-05)"
+    options: "Add external 47 kOhm pull-ups on SD_CMD/DAT0..3/CARD_DETECT if SD logging is planned, or enable FPGA internal PULLUP constraints in firmware, or leave unused"
+    fails_at: typical
+    reversible_after_order: true
+    fix_cost: low
+    status: confirmed
+    sources:
+      - {netlist: "CON1"}
+      - {netlist: "/fpga/SD_CMD"}
+      - {netlist: "U30.P16"}
+      - {netlist: "U30.H16"}
+      - {datasheet: "amd-ds181-artix7-datasheet", page: 3}
+      - {firmware: "digital_io/pinout.xdc", line: "83-89"}
+      - {firmware: "digital_io/top_module.vhd", line: "55-58"}
+      - {model: "analysis/digital_io/models/throughput.py", row: "dio05_sd_interface"}
+    as_built: {state: "pinout.xdc constrains SD_DATA[3:0], SD_CMD, SD_CLK and SD_CARD_DETECT as LVCMOS33 with no PULLUP attribute, and top_module.vhd only declares the ports (no SD logic exists in the firmware repo), so the six pins float as inputs and SD_CLK is undriven.", firmware: "digital_io/pinout.xdc", line: "83-89"}
+  - id: IO6
+    board: 2-RX
+    severity: B
+    what: "U30 FPGA decoupling capacitor counts on /1V0 (8 vs 18) and /3V3D (16 vs 26) fall short of Xilinx UG483 Table 2-2 recommendations for XC7A100T FTG256"
+    evidence: "brd-09 step 8 (DIO-07; analysis/digital_io/models/decoupling_count.py, rows dio07_decoup_1v0, dio07_decoup_3v3d). Counting fitted capacitors on the FPGA schematic sheets against UG483 Table 2-2 & Note 3 (amd-ug483-7series-pcb pp.15-16): (1) /1V0 (VCCINT + VCCBRAM) has 8 caps (4x 0.47 uF, 2x 4.7 uF, 1x 47 uF, 1x 100 uF = 147 uF bulk) vs 18 recommended (10x 0.47 uF, 6x 4.7 uF, 1x 100 uF + 1x 330 uF = 430 uF bulk); (2) /3V3D (VCCO Banks 0, 14, 15, 34, 35) has 16 caps on /fpga/fpga_config/ (11x 0.47 uF, 2x 100 nF, 2x 4.7 uF, 1x 47 uF) vs 26 recommended (16x 0.47 uF, 8x 4.7 uF, 2x 47 uF); (3) /1V8 (VCCAUX) meets with 7 caps vs 6 recommended. Two 100 nF parts of the /3V3D 16 are smaller than the guide's 0.47 uF, so counting 0.47 uF parts only the /3V3D total is 14 caps (11 of 16 at 0.47 uF); two 10 uF parts on /1V0 sit on the power sheet and do not change the verdict. Distance to pins is brd-07's. Severity basis: the UG483 Table 2-2 counts are a vendor design-guide recommendation, not a datasheet limit; the user confirmed IO6 at B on 2026-12-18."
+    answered_by: "brd-09 (DIO-07)"
+    options: "Add decoupling capacitors on /1V0 and /3V3D toward UG483 Table 2-2 counts during Change Pass 1 / layout pass, or verify rail noise under load at bring-up"
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    status: confirmed
+    sources:
+      - {netlist: "/1V0"}
+      - {netlist: "/3V3D"}
+      - {netlist: "/1V8"}
+      - {netlist: "C181"}
+      - {netlist: "C196"}
+      - {datasheet: "amd-ug483-7series-pcb", page: 15}
+      - {datasheet: "amd-ug483-7series-pcb", page: 16}
+      - {model: "analysis/digital_io/models/decoupling_count.py", row: "dio07_decoup_1v0"}
+      - {model: "analysis/digital_io/models/decoupling_count.py", row: "dio07_decoup_3v3d"}
+      - {model: "analysis/digital_io/models/decoupling_count.py", row: "dio07_decoup_1v8"}
   # CK1 to CK4: brd-08 clocks survey (CLK-01 to CLK-09)
   - id: CK1
     board: 2-RX

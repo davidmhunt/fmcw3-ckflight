@@ -45,9 +45,12 @@ domains:
   flagged: 22
   placeholder: false
 - name: digital_io
-  stage: empty
+  stage: breadth
   directive: brd-09
   handover: analysis/_shared/handover/digital_io.yaml
+  rows: 43
+  flagged: 15
+  placeholder: false
 - name: spurs
   stage: empty
   directive: brd-10

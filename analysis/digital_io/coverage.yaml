@@ -1,0 +1,629 @@
+# Netlist-driven coverage of the digital_io domain (brd-09): evaluations DIO-01 to DIO-07.
+# Every U30 pin (all 256) is tabulated in sim/survey.json#pins.all_pins and verified against
+# datasheets/files/amd/xc7a100tftg256pkg.txt; the 43 rows below answer DIO-01 through DIO-07.
+survey: normal
+kicad: kicad
+subject:
+  title: U30 (XC7A100T-1FTG256I, all 256 pins) and every digital interface part (U40, U33, U32, U8, U1, U29, U14, U6, CON1, J1, J2, JP1-4, D2, D5, D6, SW1, SW2)
+  parts:
+  - ref: ^(U30|U40|U33|U32|U8|U1|U29|U14|U6|CON1|J1|J2|JP[1-4]|D[256]|SW[12])$
+rows:
+# ---- DIO-01: Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit ----
+- id: dio01_pkg_match
+  answers: [DIO-01]
+  what: All 256 U30 pins checked against xc7a100tftg256pkg.txt, power.yaml VCCO, and pinout.xdc
+  kind: part
+  parts: [U30]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_pkg_match.typ}
+  unit: pins
+  digits: 0
+  note: Exact 256/256 match with xc7a100tftg256pkg.txt (87 signals, 67 power/GND, 102 unconnected); all banks on /3V3D.
+- id: dio01_unconnected
+  answers: [DIO-01]
+  what: Unconnected U30 pins (counted, not judged per brd-09 step 2)
+  kind: part
+  also: {parts: [U30]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_unconnected.typ}
+  unit: pins
+  digits: 0
+  note: Information only; 102 unconnected U30 pins across Banks 0, 14, 15, 34, 35.
+- id: dio01_u8
+  answers: [DIO-01]
+  what: U30 Banks 34/35 to U8 LTC2292 (18 pins; pinout.xdc:18-29) worst applied voltage vs abs max
+  kind: part
+  parts: [U8]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_u8.typ}
+    worst: {data: sim/survey.json#rows.dio01_u8.worst}
+    corner: {data: sim/survey.json#rows.dio01_u8.corner}
+  limit: {data: sim/survey.json#rows.dio01_u8.limit, type: max, kind: "LTC2292 digital input abs max VDD + 0.3 V (adi-ltc2293-2292-2291-datasheet p.2)"}
+  unit: V
+  digits: 3
+  finding: IO1
+- id: dio01_u1
+  answers: [DIO-01]
+  what: U30 Banks 34/35 to U1 ADF4158 (6 pins; pinout.xdc:10-15) MUXOUT voltage vs U30 rec VIN max
+  kind: part
+  parts: [U1]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_u1.typ}
+    worst: {data: sim/survey.json#rows.dio01_u1.worst}
+    corner: {data: sim/survey.json#rows.dio01_u1.corner}
+  limit: {data: sim/survey.json#rows.dio01_u1.limit, type: max, kind: "DS181 HR I/O rec VIN max VCCO + 0.20 V (amd-ds181-artix7-datasheet p.2)"}
+  unit: V
+  digits: 3
+  finding: IO2
+- id: dio01_u33
+  answers: [DIO-01]
+  what: U30 Banks 0/15 to U33 FT2232H (20 pins; pinout.xdc:4-5,41-55) VCCO max vs 5 V tolerant abs max
+  kind: part
+  parts: [U33, U32]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_u33.typ}
+    worst: {data: sim/survey.json#rows.dio01_u33.worst}
+    corner: {data: sim/survey.json#rows.dio01_u33.corner}
+  limit: {data: sim/survey.json#rows.dio01_u33.limit, type: max, kind: "FT2232H Table 5.1 CBUS/DBUS abs max 5.80 V (ftdi-ft2232h-datasheet p.47)"}
+  unit: V
+  digits: 3
+- id: dio01_u40
+  answers: [DIO-01]
+  what: U30 Banks 0/14 to U40 W25Q128JVPIQ (4 SPI pins) VOH min vs W25Q128JV VIH min
+  kind: part
+  parts: [U40]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_u40.typ}
+    worst: {data: sim/survey.json#rows.dio01_u40.worst}
+    corner: {data: sim/survey.json#rows.dio01_u40.corner}
+  limit: {data: sim/survey.json#rows.dio01_u40.limit, type: min, kind: "W25Q128JV Sec. 9.4 VIH min = 0.7 x VCC (winbond-w25q128jv-datasheet p.63)"}
+  unit: V
+  digits: 3
+- id: dio01_u14
+  answers: [DIO-01]
+  what: U30 Banks 34/35 to U14 QPA9501/TQP5525 (PA_EN pinout.xdc:61, DET) VOH min vs PA_EN VIH min
+  kind: part
+  parts: [U14]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_u14.typ}
+    worst: {data: sim/survey.json#rows.dio01_u14.worst}
+    corner: {data: sim/survey.json#rows.dio01_u14.corner}
+  limit: {data: sim/survey.json#rows.dio01_u14.limit, type: min, kind: "QPA9501 PA_EN VIH min = 1.80 V (qorvo-qpa9501-datasheet p.2)"}
+  unit: V
+  digits: 3
+- id: dio01_u29
+  answers: [DIO-01]
+  what: U30 Bank 35 to U29 ADL5802 ENBL (pinout.xdc:64) VCCO max vs ENBL abs max
+  kind: part
+  parts: [U29]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_u29.typ}
+    worst: {data: sim/survey.json#rows.dio01_u29.worst}
+    corner: {data: sim/survey.json#rows.dio01_u29.corner}
+  limit: {data: sim/survey.json#rows.dio01_u29.limit, type: max, kind: "ADL5802 Table 2 Abs Max ENBL 5.50 V (adi-adl5802-datasheet p.5)"}
+  unit: V
+  digits: 3
+- id: dio01_u6
+  answers: [DIO-01]
+  what: U6 PL133-37 to U30 Bank 14 N11 sysclk (pinout.xdc:1-2) VOH min vs LVCMOS33 VIH min
+  kind: part
+  parts: [U6]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio01_u6.typ}
+    worst: {data: sim/survey.json#rows.dio01_u6.worst}
+    corner: {data: sim/survey.json#rows.dio01_u6.corner}
+  limit: {data: sim/survey.json#rows.dio01_u6.limit, type: min, kind: "DS181 Table 8 LVCMOS33 VIH min = 2.00 V (amd-ds181-artix7-datasheet p.9)"}
+  unit: V
+  digits: 3
+
+# ---- DIO-02: ADC bus: levels, setup and hold, channel order ----
+- id: dio02_voh
+  answers: [DIO-02]
+  what: U8 LTC2292 VOH min vs U30 Bank 34/35 LVCMOS33 VIH min
+  kind: part
+  also: {parts: [U8, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio02_voh.typ}
+    worst: {data: sim/survey.json#rows.dio02_voh.worst}
+    corner: {data: sim/survey.json#rows.dio02_voh.corner}
+  limit: {data: sim/survey.json#rows.dio02_voh.limit, type: min, kind: "DS181 Table 8 LVCMOS33 VIH min = 2.00 V (amd-ds181-artix7-datasheet p.9)"}
+  unit: V
+  digits: 2
+- id: dio02_vol
+  answers: [DIO-02]
+  what: U8 LTC2292 VOL max vs U30 Bank 34/35 LVCMOS33 VIL max
+  kind: part
+  also: {parts: [U8, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio02_vol.typ}
+    worst: {data: sim/survey.json#rows.dio02_vol.worst}
+    corner: {data: sim/survey.json#rows.dio02_vol.corner}
+  limit: {data: sim/survey.json#rows.dio02_vol.limit, type: max, kind: "DS181 Table 8 LVCMOS33 VIL max = 0.80 V (amd-ds181-artix7-datasheet p.9)"}
+  unit: V
+  digits: 2
+- id: dio02_setup
+  answers: [DIO-02]
+  what: ADC 40 MHz DDR setup arrival time (tD + TPSMMCMCC + skew) vs half-period 12.50 ns
+  kind: part
+  also: {parts: [U8, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio02_setup.typ}
+    worst: {data: sim/survey.json#rows.dio02_setup.worst}
+    corner: {data: sim/survey.json#rows.dio02_setup.corner}
+  limit: {data: sim/survey.json#rows.dio02_setup.limit, type: max, kind: "40 MHz DDR half-period T/2 = 12.50 ns (LTC2292 p.5; DS181 Table 45 p.46)"}
+  unit: ns
+  digits: 2
+- id: dio02_hold
+  answers: [DIO-02]
+  what: ADC 40 MHz DDR hold available time (tD_min) vs ILOGIC TIOCKD + skew (0.70 ns)
+  kind: part
+  also: {parts: [U8, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio02_hold.typ}
+    worst: {data: sim/survey.json#rows.dio02_hold.worst}
+    corner: {data: sim/survey.json#rows.dio02_hold.corner}
+  limit: {data: sim/survey.json#rows.dio02_hold.limit, type: min, kind: "DS181 Table 21 ILOGIC TIOCKD (0.33 ns, p.23) + TPKGSKEW (0.12 ns, p.49) + 0.25 ns clk skew"}
+  unit: ns
+  digits: 2
+- id: dio02_channel_order
+  answers: [DIO-02]
+  what: ADC channel order consistency between netlist (RX2->AINA, RX1->AINB) and firmware (adc.vhd:52-66,99-100)
+  kind: part
+  also: {parts: [U8, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio02_channel_order.typ}
+    worst: {data: sim/survey.json#rows.dio02_channel_order.worst}
+    corner: {data: sim/survey.json#rows.dio02_channel_order.corner}
+  limit: {data: sim/survey.json#rows.dio02_channel_order.limit, type: min, kind: "LTC2292 MUX timing (adi-ltc2293-2292-2291-datasheet p.14) vs spec/firmware/digital_io/adc.vhd:52-66,99-100"}
+  unit: match
+  digits: 0
+  finding: IO3
+
+# ---- DIO-03: Overstress in steady state and during configuration ----
+- id: dio03_u8_din_abs
+  answers: [DIO-03]
+  what: U8 LTC2292 digital inputs (OE1/2, SHDN1/2) driven by U30 /3V3D vs VDD + 0.3 V abs max
+  kind: part
+  also: {parts: [U8, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio03_u8_din_abs.typ}
+    worst: {data: sim/survey.json#rows.dio03_u8_din_abs.worst}
+    corner: {data: sim/survey.json#rows.dio03_u8_din_abs.corner}
+  limit: {data: sim/survey.json#rows.dio03_u8_din_abs.limit, type: max, kind: "LTC2292 Abs Max Digital Input Voltage VDD + 0.3 V (adi-ltc2293-2292-2291-datasheet p.2)"}
+  unit: V
+  digits: 3
+  finding: IO1
+- id: dio03_u1_muxout
+  answers: [DIO-03]
+  what: U1 ADF4158 MUXOUT (3V3A) to U30.K3 vs U30 HR I/O recommended VIN max
+  kind: part
+  also: {parts: [U1, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio03_u1_muxout.typ}
+    worst: {data: sim/survey.json#rows.dio03_u1_muxout.worst}
+    corner: {data: sim/survey.json#rows.dio03_u1_muxout.corner}
+  limit: {data: sim/survey.json#rows.dio03_u1_muxout.limit, type: max, kind: "DS181 Table 2 Rec Op VIN max = VCCO + 0.20 V (amd-ds181-artix7-datasheet p.2)"}
+  unit: V
+  digits: 3
+  finding: IO2
+- id: dio03_u1_in_abs
+  answers: [DIO-03]
+  what: U30 /3V3D driving U1 ADF4158 SPI/CE inputs vs U1 VDD + 0.3 V abs max (marginal <10%)
+  kind: part
+  also: {parts: [U1, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio03_u1_in_abs.typ}
+    worst: {data: sim/survey.json#rows.dio03_u1_in_abs.worst}
+    corner: {data: sim/survey.json#rows.dio03_u1_in_abs.corner}
+  limit: {data: sim/survey.json#rows.dio03_u1_in_abs.limit, type: max, kind: "ADF4158 Table 4 Abs Max Digital I/O = VDD + 0.3 V (adi-adf4158-datasheet p.7)"}
+  unit: V
+  digits: 3
+  finding: IO2
+- id: dio03_pa_en_cfg
+  answers: [DIO-03]
+  what: /PA_EN voltage during configuration (PUDC_B = GND, IRPU max 330 uA x R300 1 kOhm) vs QPA9501 VIL max
+  kind: part
+  also: {parts: [U14, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio03_pa_en_cfg.typ}
+    worst: {data: sim/survey.json#rows.dio03_pa_en_cfg.worst}
+    corner: {data: sim/survey.json#rows.dio03_pa_en_cfg.corner}
+  limit: {data: sim/survey.json#rows.dio03_pa_en_cfg.limit, type: max, kind: "QPA9501 PA_EN VIL max = 0.45 V (qorvo-qpa9501-datasheet p.2; DS181 IRPU p.3)"}
+  unit: V
+  digits: 3
+- id: dio03_adf_ce_cfg
+  answers: [DIO-03]
+  what: /ADF_CE voltage during configuration (PUDC_B = GND, no pull-down) vs ADF4158 VINL max (P30)
+  kind: part
+  also: {parts: [U1, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio03_adf_ce_cfg.typ}
+    worst: {data: sim/survey.json#rows.dio03_adf_ce_cfg.worst}
+    corner: {data: sim/survey.json#rows.dio03_adf_ce_cfg.corner}
+  limit: {data: sim/survey.json#rows.dio03_adf_ce_cfg.limit, type: max, kind: "ADF4158 Table 1 VINL max = 0.6 V (adi-adf4158-datasheet p.4; UG470 PUDC_B p.22)"}
+  unit: V
+  digits: 3
+  finding: P30
+- id: dio03_mix_enbl_cfg
+  answers: [DIO-03]
+  what: /MIX_ENBL during configuration (PUDC_B = GND -> HIGH disables active-LOW ADL5802 bias; corrects P30)
+  kind: part
+  also: {parts: [U29, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio03_mix_enbl_cfg.typ}
+    worst: {data: sim/survey.json#rows.dio03_mix_enbl_cfg.worst}
+    corner: {data: sim/survey.json#rows.dio03_mix_enbl_cfg.corner}
+  limit: {data: sim/survey.json#rows.dio03_mix_enbl_cfg.limit, type: max, kind: "ADL5802 Table 2 Abs Max ENBL 5.5 V & Table 3 Active-LOW polarity (adi-adl5802-datasheet pp.5-6,24)"}
+  unit: V
+  digits: 3
+- id: dio03_u14_det
+  answers: [DIO-03]
+  what: U14 power detector DET (via R18 0 ohm) to U30.C7 vs U30 rec VIN max
+  kind: part
+  also: {parts: [U14, U30]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio03_u14_det.typ}
+    worst: {data: sim/survey.json#rows.dio03_u14_det.worst}
+    corner: {data: sim/survey.json#rows.dio03_u14_det.corner}
+  limit: {data: sim/survey.json#rows.dio03_u14_det.limit, type: max, kind: "QPA9501 DET: 0.25/0.35/0.40 V no RF, 0.68 V typ at 22 dBm, no maximum (qorvo-qpa9501-datasheet p.2); about 1.0 V from the Vdet-vs-Pout curve (p.5), vs DS181 rec VIN max (p.2)"}
+  unit: V
+  digits: 3
+
+# ---- DIO-04: Boot: mode pins, flash, configuration signals, JTAG through FT2232H ----
+- id: dio04_mode_cfgbvs
+  answers: [DIO-04]
+  what: Mode pins M[2:0] = 001 (Master SPI) and CFGBVS_0 = /3V3D against UG470
+  kind: part
+  also: {parts: [U30]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio04_mode_cfgbvs.typ}
+  unit: pass
+  digits: 0
+  note: Exact match to UG470 Table 2-1 Master SPI (001, p.17) & Table 2-6 CFGBVS=VCCO_0 (p.30).
+- id: dio04_config_pullups
+  answers: [DIO-04]
+  what: Configuration pull-ups PROG_B (R112), INIT_B (R117), SPI_CS (R118) = 4.7 kOhm; DONE D2+R111
+  kind: part
+  also: {parts: [U30]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio04_config_pullups.typ}
+  unit: ohm
+  digits: 0
+  note: Matches UG470 Figs. 2-12/2-14 (4.7 kOhm <= 4.7 kOhm, pp.21,27); DONE relies on internal ~10 kOhm pull-up (p.22).
+- id: dio04_flash_size
+  answers: [DIO-04]
+  what: Flash U40 W25Q128JVPIQ capacity (128 Mbit) vs XC7A100T uncompressed bitstream (29.19 Mbit)
+  kind: part
+  also: {parts: [U40]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio04_flash_size.typ}
+    worst: {data: sim/survey.json#rows.dio04_flash_size.worst}
+    corner: {data: sim/survey.json#rows.dio04_flash_size.corner}
+  limit: {data: sim/survey.json#rows.dio04_flash_size.limit, type: min, kind: "UG470 Table 1-1 XC7A100T uncompressed bitstream 30,606,304 bits (p.10) vs W25Q128JV 128 Mbit (p.5)"}
+  unit: Mbit
+  digits: 2
+- id: dio04_flash_cclk
+  answers: [DIO-04]
+  what: Default Master SPI CCLK (3 MHz +-50%) vs W25Q128JV Fast Read 0Bh max clock (133 MHz)
+  kind: part
+  also: {parts: [U40, U30]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio04_flash_cclk.typ}
+    worst: {data: sim/survey.json#rows.dio04_flash_cclk.worst}
+    corner: {data: sim/survey.json#rows.dio04_flash_cclk.corner}
+  limit: {data: sim/survey.json#rows.dio04_flash_cclk.limit, type: max, kind: "W25Q128JV Sec. 9.6 Fast Read 0Bh FR max 133 MHz (p.65) vs DS181 Table 66 FMCCK_START (p.58)"}
+  unit: MHz
+  digits: 1
+- id: dio04_jtag_path
+  answers: [DIO-04]
+  what: JTAG wiring U33 Ch B MPSSE (BDBUS0..3) through R84/R88/R85 and JP1..JP4 to U30
+  kind: part
+  parts: [JP1, JP2, JP3, JP4]
+  also: {parts: [U33]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio04_jtag_path.typ}
+  unit: signals
+  digits: 0
+  note: Exact 4/4 match to FT2232H Table 3.9 Channel B MPSSE pinout (p.14); mutually exclusive with Ch A Sync FIFO (p.46).
+
+# ---- DIO-05: USB stream rate, SD card and the J2 header ----
+- id: dio05_usb_hw
+  answers: [DIO-05]
+  what: U33 FT2232H Channel A Sync 245 FIFO (CLKOUT 60 MHz -> U30.D13) hardware rate vs REQ-03 20 MB/s
+  kind: part
+  also: {parts: [U33]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio05_usb_hw.typ}
+    worst: {data: sim/survey.json#rows.dio05_usb_hw.worst}
+    corner: {data: sim/survey.json#rows.dio05_usb_hw.corner}
+  limit: {data: sim/survey.json#rows.dio05_usb_hw.limit, type: min, kind: "spec/limits.yaml host_stream_min_mbyte_s (REQ-03 5 MSPS = 20 MB/s) vs FT2232H Sync FIFO (pp.1,26)"}
+  unit: MB/s
+  digits: 2
+- id: dio05_usb_fw_2msps
+  answers: [DIO-05]
+  what: As-built firmware USB ceiling (control.vhd:410-468, usb_sync.vhd:306-353) vs 2 MSPS continuous (8 MB/s)
+  kind: part
+  also: {parts: [U30, U33]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio05_usb_fw_2msps.typ}
+    worst: {data: sim/survey.json#rows.dio05_usb_fw_2msps.worst}
+    corner: {data: sim/survey.json#rows.dio05_usb_fw_2msps.corner}
+  limit: {data: sim/survey.json#rows.dio05_usb_fw_2msps.limit, type: min, kind: "As-built 2 MSPS x 4 B/sample = 8.0 MB/s (docs/firmware-asbuilt.md sec. 5)"}
+  unit: MB/s
+  digits: 2
+- id: dio05_usb_fw_5msps
+  answers: [DIO-05]
+  what: As-built firmware USB ceiling (8.89 MB/s) vs REQ-03 5 MSPS target (20.0 MB/s)
+  kind: part
+  also: {parts: [U30, U33]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio05_usb_fw_5msps.typ}
+    worst: {data: sim/survey.json#rows.dio05_usb_fw_5msps.worst}
+    corner: {data: sim/survey.json#rows.dio05_usb_fw_5msps.corner}
+  limit: {data: sim/survey.json#rows.dio05_usb_fw_5msps.limit, type: min, kind: "spec/limits.yaml host_stream_min_mbyte_s = 20.0 MB/s (REQ-03)"}
+  unit: MB/s
+  digits: 2
+  finding: IO4
+- id: dio05_usb_fw_8msps
+  answers: [DIO-05]
+  what: As-built firmware USB ceiling (8.89 MB/s) vs REQ-03 8 MSPS stretch target (32.0 MB/s)
+  kind: part
+  also: {parts: [U30, U33]}
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio05_usb_fw_8msps.typ}
+    worst: {data: sim/survey.json#rows.dio05_usb_fw_8msps.worst}
+    corner: {data: sim/survey.json#rows.dio05_usb_fw_8msps.corner}
+  limit: {data: sim/survey.json#rows.dio05_usb_fw_8msps.limit, type: min, kind: "spec/limits.yaml host_stream_min_mbyte_s value_goal = 32.0 MB/s (REQ-03 stretch)"}
+  unit: MB/s
+  digits: 2
+  finding: IO4
+- id: dio05_sd_interface
+  answers: [DIO-05]
+  what: CON1 microSD 4-bit interface pull-up resistors (0/6) and firmware implementation (unused)
+  kind: part
+  parts: [CON1]
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio05_sd_interface.typ}
+    worst: {data: sim/survey.json#rows.dio05_sd_interface.worst}
+    corner: {data: sim/survey.json#rows.dio05_sd_interface.corner}
+  limit: {data: sim/survey.json#rows.dio05_sd_interface.limit, type: min, kind: "SD physical layer pull-ups on CMD/DAT0..3/CD; pinout.xdc:83-89 & top_module.vhd:55-58"}
+  unit: pullups
+  digits: 0
+  finding: IO5
+- id: dio05_j2_header
+  answers: [DIO-05]
+  what: J2 2x8 expansion header GPIO count (12 GPIOs on Banks 15/35, commented out in pinout.xdc:67-79)
+  kind: part
+  parts: [J2]
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio05_j2_header.typ}
+  unit: pins
+  digits: 0
+  note: Information only; 12 GPIO pins + 2x /3V3D + 2x GND, currently unused in firmware.
+
+# ---- DIO-06: ESD on USB, SD and J2; digital LEDs and buttons ----
+- id: dio06_esd_j1
+  answers: [DIO-06]
+  what: ESD/TVS protection on J1 USB-C (D+, D-, VBUS, CC1, CC2) ahead of U33 (+-2 kV HBM, P7)
+  kind: part
+  parts: [J1]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio06_esd_j1.typ}
+    worst: {data: sim/survey.json#rows.dio06_esd_j1.worst}
+    corner: {data: sim/survey.json#rows.dio06_esd_j1.corner}
+  limit: {data: sim/survey.json#rows.dio06_esd_j1.limit, type: min, kind: "External connector ESD protection against FT2232H +-2 kV HBM / no IEC 61000-4-2 (ftdi-ft2232h-datasheet p.49)"}
+  unit: pins
+  digits: 0
+  finding: P7
+- id: dio06_esd_con1
+  answers: [DIO-06]
+  what: ESD/TVS protection on CON1 microSD (7 pins) ahead of U30 Banks 14/15 (P7)
+  kind: part
+  also: {parts: [CON1]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio06_esd_con1.typ}
+    worst: {data: sim/survey.json#rows.dio06_esd_con1.worst}
+    corner: {data: sim/survey.json#rows.dio06_esd_con1.corner}
+  limit: {data: sim/survey.json#rows.dio06_esd_con1.limit, type: min, kind: "External microSD connector ESD protection (U30 DS181 lists no ESD rating)"}
+  unit: pins
+  digits: 0
+  finding: P7
+- id: dio06_esd_j2
+  answers: [DIO-06]
+  what: ESD/TVS protection on J2 2x8 header (12 GPIOs) ahead of U30 Banks 15/35 (P7)
+  kind: part
+  also: {parts: [J2]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio06_esd_j2.typ}
+    worst: {data: sim/survey.json#rows.dio06_esd_j2.worst}
+    corner: {data: sim/survey.json#rows.dio06_esd_j2.corner}
+  limit: {data: sim/survey.json#rows.dio06_esd_j2.limit, type: min, kind: "External header ESD protection (U30 DS181 lists no ESD rating)"}
+  unit: pins
+  digits: 0
+  finding: P7
+- id: dio06_led_d6
+  answers: [DIO-06]
+  what: D6 USER_LED (U30.B12 via R109 1 kOhm) current vs 12 mA default drive and KT-0603R 25 mA max
+  kind: part
+  parts: [D6]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio06_led_d6.typ}
+    worst: {data: sim/survey.json#rows.dio06_led_d6.worst}
+    corner: {data: sim/survey.json#rows.dio06_led_d6.corner}
+  limit: {data: sim/survey.json#rows.dio06_led_d6.limit, type: max, kind: "UG471 LVCMOS33 default DRIVE = 12 mA (no DRIVE in pinout.xdc) & KT-0603R IF max 25 mA (kento-kt-0603-led-datasheet p.3)"}
+  unit: mA
+  digits: 2
+- id: dio06_led_d2
+  answers: [DIO-06]
+  what: D2 DONE LED (U30.H10 via R111 1 kOhm) current vs 12 mA default drive and KT-0603R 25 mA max
+  kind: part
+  parts: [D2]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio06_led_d2.typ}
+    worst: {data: sim/survey.json#rows.dio06_led_d2.worst}
+    corner: {data: sim/survey.json#rows.dio06_led_d2.corner}
+  limit: {data: sim/survey.json#rows.dio06_led_d2.limit, type: max, kind: "UG470 p.17 default 12 mA drive & KT-0603R IF max 25 mA (kento-kt-0603-led-datasheet p.3)"}
+  unit: mA
+  digits: 2
+- id: dio06_led_d5
+  answers: [DIO-06]
+  what: D5 PA_EN LED + R300 total load on U30.T2 vs 12 mA default drive
+  kind: part
+  parts: [D5]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio06_led_d5.typ}
+    worst: {data: sim/survey.json#rows.dio06_led_d5.worst}
+    corner: {data: sim/survey.json#rows.dio06_led_d5.corner}
+  limit: {data: sim/survey.json#rows.dio06_led_d5.limit, type: max, kind: "UG471 LVCMOS33 default DRIVE = 12 mA (no DRIVE in pinout.xdc) & KT-0603R IF max 25 mA (kento-kt-0603-led-datasheet p.3)"}
+  unit: mA
+  digits: 2
+- id: dio06_sw1
+  answers: [DIO-06]
+  what: SW1 RESET button (R14 4.7 kOhm to /3V3D) closed current vs B3U-1000P ratings
+  kind: part
+  parts: [SW1]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio06_sw1.typ}
+    worst: {data: sim/survey.json#rows.dio06_sw1.worst}
+    corner: {data: sim/survey.json#rows.dio06_sw1.corner}
+  limit: {data: sim/survey.json#rows.dio06_sw1.limit, type: max, kind: "B3U-1000P max contact rating 50 mA / min applicable 10 uA (dk-b3u-1000p p.1)"}
+  unit: mA
+  digits: 2
+- id: dio06_sw2
+  answers: [DIO-06]
+  what: SW2 PROG_B button (R112 4.7 kOhm to /3V3D) closed current vs B3U-1000P ratings
+  kind: part
+  parts: [SW2]
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio06_sw2.typ}
+    worst: {data: sim/survey.json#rows.dio06_sw2.worst}
+    corner: {data: sim/survey.json#rows.dio06_sw2.corner}
+  limit: {data: sim/survey.json#rows.dio06_sw2.limit, type: max, kind: "B3U-1000P max contact rating 50 mA / min applicable 10 uA (dk-b3u-1000p p.1)"}
+  unit: mA
+  digits: 2
+
+# ---- DIO-07: FPGA decoupling count per rail ----
+- id: dio07_decoup_1v0
+  answers: [DIO-07]
+  what: U30 /1V0 (VCCINT + VCCBRAM) decoupling capacitor count on FPGA sheet vs UG483 Table 2-2
+  kind: part
+  also: {parts: [U30]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio07_decoup_1v0.typ}
+    worst: {data: sim/survey.json#rows.dio07_decoup_1v0.worst}
+    corner: {data: sim/survey.json#rows.dio07_decoup_1v0.corner}
+  limit: {data: sim/survey.json#rows.dio07_decoup_1v0.limit, type: min, kind: "UG483 Table 2-2 XC7A100T FTG256 VCCINT+VCCBRAM = 18 caps (amd-ug483-7series-pcb p.15)"}
+  unit: caps
+  digits: 0
+  finding: IO6
+- id: dio07_decoup_1v8
+  answers: [DIO-07]
+  what: U30 /1V8 (VCCAUX + VCCADC) decoupling capacitor count on FPGA sheet vs UG483 Table 2-2
+  kind: part
+  also: {parts: [U30]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio07_decoup_1v8.typ}
+    worst: {data: sim/survey.json#rows.dio07_decoup_1v8.worst}
+    corner: {data: sim/survey.json#rows.dio07_decoup_1v8.corner}
+  limit: {data: sim/survey.json#rows.dio07_decoup_1v8.limit, type: min, kind: "UG483 Table 2-2 XC7A100T FTG256 VCCAUX = 6 caps (amd-ug483-7series-pcb p.15)"}
+  unit: caps
+  digits: 0
+- id: dio07_decoup_3v3d
+  answers: [DIO-07]
+  what: U30 /3V3D (VCCO Banks 0, 14, 15, 34, 35) decoupling capacitor count on FPGA sheet vs UG483 Table 2-2
+  kind: part
+  also: {parts: [U30]}
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ: {data: sim/survey.json#rows.dio07_decoup_3v3d.typ}
+    worst: {data: sim/survey.json#rows.dio07_decoup_3v3d.worst}
+    corner: {data: sim/survey.json#rows.dio07_decoup_3v3d.corner}
+  limit: {data: sim/survey.json#rows.dio07_decoup_3v3d.limit, type: min, kind: "UG483 Table 2-2 & Note 3 XC7A100T FTG256 VCCO 5 banks = 26 caps (amd-ug483-7series-pcb pp.15-16)"}
+  unit: caps
+  digits: 0
+  finding: IO6

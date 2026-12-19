@@ -1,0 +1,348 @@
+# Digital I/O domain cards (brd-09): DIO-01 to DIO-07. Rendered exclusively through tools/cardkit/ (PLAN.md Rule 10).
+analysis: analysis/digital_io
+title: "2-RX Digital I/O: FPGA Pins, Configuration, USB, SD, and ADC Bus"
+subtitle: "Prepared by: David Hunt"
+slice_only: false
+board: kicad
+names:
+  - 12 V
+  - 5 V
+  - 3V3D
+  - 3V3A
+  - 1V8
+  - 1V0
+  - 5V
+  - 3V0
+  - XC7A100T
+  - LTC2292
+  - ADF4158
+  - ADL5802
+  - QPA9501
+  - TQP5525
+  - FT2232H
+  - W25Q128JV
+  - PL133-37
+  - KT-0603R
+  - B3U-1000P
+  - 40 MHz
+  - 60 MHz
+  - 2 MSPS
+  - 5 MSPS
+  - 8 MSPS
+  - Bank 0
+  - Bank 14
+  - Bank 15
+  - Bank 34
+  - Bank 35
+  - 256
+  - x1
+  - x4
+  - 001
+literal:
+  - 0..70 C
+summary: >-
+  Breadth screen of every pin of U30 (XC7A100T-1FTG256I, all {data: sim/survey.json#summary.u30_pins_total} pins
+  verified against xc7a100tftg256pkg.txt) and every digital interface on the 2-RX board: configuration flash U40,
+  USB/JTAG bridge U33 (FT2232H), microSD CON1, header J2, 40 MHz DDR ADC bus U8, control lines to U1/U29/U14,
+  LEDs D2/D5/D6, buttons SW1/SW2, and FPGA decoupling against UG483. Across {data: sim/survey.json#summary.total_rows}
+  coverage rows, {data: sim/survey.json#summary.flagged_rows} are flagged across eight findings (P7, P30, IO1-IO6;
+  zero Severity A).
+context:
+  in_scope: >-
+    All {data: sim/survey.json#summary.u30_pins_total} pins of U30 (Banks 0, 14, 15, 34, 35, all on /3V3D),
+    far-end digital ICs (U8, U1, U29, U14, U33, U32, U40, U6), connectors (J1, CON1, J2), jumpers (JP1-JP4),
+    LEDs (D2, D5, D6), switches (SW1, SW2), and U30 decoupling capacitor counts; firmware constraints and VHDL
+    extracted byte-for-byte from commit cb7f097 into spec/firmware/digital_io/.
+  out_of_scope: >-
+    Pin swaps, added ESD/pull parts, or firmware edits (findings only); rail-to-rail power-up/down sequencing
+    (brd-03); capacitor placement distance to pins (brd-07); test-point access (brd-12); bus signal-integrity
+    simulation (Step 5).
+  conditions:
+    - "Supply rail voltages consumed from analysis/_shared/handover/power.yaml (ambient 0..70 C headline case, REQ-06 12 V supply tolerance)."
+    - "Firmware constraints and HDL read from frozen commit cb7f097 extracts in spec/firmware/digital_io/."
+    - "ADC timing sum includes {data: sim/survey.json#adc_bus.timing.t_clk_skew_assumption_ns:.2f} ns clock-path skew allowance plus DS181 TPKGSKEW ({data: sim/survey.json#adc_bus.timing.t_pkg_skew_ns:.2f} ns)."
+  system_figure: build/fig/dio00_bank_map.png
+  system_caption: "U30 bank VCCO (/3V3D) and digital interface map across all seven evaluations (DIO-01 to DIO-07)."
+
+short_labels:
+  dio01_pkg_match: U30 pkg match
+  dio01_unconnected: U30 unconnected
+  dio01_u8: U30-U8 levels
+  dio01_u1: U30-U1 levels
+  dio01_u33: U30-U33 levels
+  dio01_u40: U30-U40 levels
+  dio01_u14: U30-U14 levels
+  dio01_u29: U30-U29 levels
+  dio01_u6: U30-U6 levels
+  dio02_voh: ADC VOH vs VIH
+  dio02_vol: ADC VOL vs VIL
+  dio02_setup: ADC DDR setup
+  dio02_hold: ADC DDR hold
+  dio02_channel_order: ADC ch order
+  dio03_u8_din_abs: U8 DIN abs max
+  dio03_u1_muxout: U1 MUXOUT rec
+  dio03_u1_in_abs: U1 DIN abs max
+  dio03_pa_en_cfg: PA_EN config
+  dio03_adf_ce_cfg: ADF_CE config
+  dio03_mix_enbl_cfg: MIX_ENBL config
+  dio03_u14_det: U14 DET to U30
+  dio04_mode_cfgbvs: Mode & CFGBVS
+  dio04_config_pullups: Config pull-ups
+  dio04_flash_size: U40 flash size
+  dio04_flash_cclk: U40 CCLK max
+  dio04_jtag_path: U33-U30 JTAG
+  dio05_usb_hw: USB Sync FIFO hw
+  dio05_usb_fw_2msps: USB FW 2 MSPS
+  dio05_usb_fw_5msps: USB FW 5 MSPS
+  dio05_usb_fw_8msps: USB FW 8 MSPS
+  dio05_sd_interface: CON1 SD pull-ups
+  dio05_j2_header: J2 header GPIOs
+  dio06_esd_j1: ESD J1 USB-C
+  dio06_esd_con1: ESD CON1 SD
+  dio06_esd_j2: ESD J2 header
+  dio06_led_d6: LED D6 USER
+  dio06_led_d2: LED D2 DONE
+  dio06_led_d5: LED D5 PA_EN
+  dio06_sw1: SW1 RESET
+  dio06_sw2: SW2 PROG_B
+  dio07_decoup_1v0: Decoup /1V0
+  dio07_decoup_1v8: Decoup /1V8
+  dio07_decoup_3v3d: Decoup /3V3D
+
+groups:
+  - name: "DIO-01: Pin Map & Flags"
+    rows: [dio01_pkg_match, dio01_unconnected, dio01_u8, dio01_u1]
+  - name: "DIO-01: Passing I/O"
+    rows: [dio01_u33, dio01_u40, dio01_u14, dio01_u29, dio01_u6]
+  - name: "DIO-02: ADC Bus"
+    rows: [dio02_voh, dio02_vol, dio02_setup, dio02_hold, dio02_channel_order]
+  - name: "DIO-03: Overstress"
+    rows: [dio03_u8_din_abs, dio03_u1_muxout, dio03_u1_in_abs, dio03_pa_en_cfg, dio03_adf_ce_cfg, dio03_mix_enbl_cfg, dio03_u14_det]
+  - name: "DIO-04: Boot & JTAG"
+    rows: [dio04_mode_cfgbvs, dio04_config_pullups, dio04_flash_size, dio04_flash_cclk, dio04_jtag_path]
+  - name: "DIO-05: USB, SD & J2"
+    rows: [dio05_usb_hw, dio05_usb_fw_2msps, dio05_usb_fw_5msps, dio05_usb_fw_8msps, dio05_sd_interface, dio05_j2_header]
+  - name: "DIO-06: ESD (P7)"
+    rows: [dio06_esd_j1, dio06_esd_con1, dio06_esd_j2]
+  - name: "DIO-06: LEDs & SW"
+    rows: [dio06_led_d6, dio06_led_d2, dio06_led_d5, dio06_sw1, dio06_sw2]
+  - name: "DIO-07: Decoupling"
+    rows: [dio07_decoup_1v0, dio07_decoup_1v8, dio07_decoup_3v3d]
+
+cards:
+  - id: dio01_pins_flagged
+    kind: survey
+    short: "DIO-01 (a): U30 Pins & Cross-Rail"
+    title: "DIO-01 (a): U30 256-Pin Audit & Cross-Rail Interfaces (U8, U1)"
+    question: "Does every U30 pin match xc7a100tftg256pkg.txt and meet far-end voltage limits?"
+    model: "models/pins.py checks all 256 U30 pins against package file, power.yaml VCCO, pinout.xdc, and far-end datasheets."
+    rows: [dio01_pkg_match, dio01_unconnected, dio01_u8, dio01_u1]
+    visual:
+      type: image
+      file: build/fig/dio01_pin_summary.png
+    visual_note: "Worst-case voltage margins across every active U30 digital interface (ambient 0..70 C, VCCO = /3V3D)."
+    equations:
+      - 'V_{\mathrm{OH,min}} = V_{\mathrm{CCO,min}} - \Delta V_{\mathrm{OH}}'
+      - 'V_{\mathrm{IN,rec,max}} = V_{\mathrm{CCO,min}} + \Delta V_{\mathrm{IN,rec}}'
+    row_lead:
+      dio01_pkg_match: "{data: sim/survey.json#rows.dio01_pkg_match.note}"
+      dio01_unconnected: "{data: sim/survey.json#rows.dio01_unconnected.note}"
+      dio01_u8: "{data: sim/survey.json#rows.dio01_u8.note}"
+      dio01_u1: "{data: sim/survey.json#rows.dio01_u1.note}"
+    changes: "The two Gap rows clear if U8 OE1/2 and SHDN1/2 get series resistors or the ADC supply is raised (IO1), and if the 3V3A set point or a series resistor on /ADF_MUXOUT brings U1 MUXOUT inside the U30 recommended range (IO2). A pin map that disagreed with xc7a100tftg256pkg.txt would also change it; none does."
+    row_next_steps:
+      dio01_u8: "Add series limiting resistors or level shift on U8 OE/SHDN (IO1)."
+      dio01_u1: "Tighten 3V3A setpoint or add series resistor on /ADF_MUXOUT (IO2)."
+
+  - id: dio01_pins_pass
+    kind: survey
+    short: "DIO-01 (b): Passing Interfaces"
+    title: "DIO-01 (b): Same-Rail & High-Tolerance Interfaces (U33, U40, U14, U29, U6)"
+    question: "Do same-rail and 5 V tolerant digital interfaces meet DC thresholds and abs max?"
+    model: "models/pins.py compares DS181 LVCMOS33 levels against U33, U40, U14, U29, and U6 datasheets."
+    rows: [dio01_u33, dio01_u40, dio01_u14, dio01_u29, dio01_u6]
+    visual:
+      type: image
+      file: build/fig/dio00_bank_map.png
+    visual_note: "U30 Bank 0/14/15/34/35 connections to U33, U40, U14, U29, and U6."
+    equations:
+      - 'V_{\mathrm{IH,min}}(\mathrm{U40}) = 0.7 \times V_{\mathrm{CC,max}} < V_{\mathrm{OH,min}}(\mathrm{U30})'
+    row_lead:
+      dio01_u33: "{data: sim/survey.json#rows.dio01_u33.note}"
+      dio01_u40: "{data: sim/survey.json#rows.dio01_u40.note}"
+      dio01_u14: "{data: sim/survey.json#rows.dio01_u14.note}"
+      dio01_u29: "{data: sim/survey.json#rows.dio01_u29.note}"
+      dio01_u6: "{data: sim/survey.json#rows.dio01_u6.note}"
+    changes: "A different U30 VCCO (these banks are on /3V3D) or a far-end part with a higher input threshold would move the margins; at today's wiring all five pass."
+
+  - id: dio02_adc_bus
+    kind: survey
+    short: "DIO-02: 40 MHz DDR ADC Bus"
+    title: "DIO-02: LTC2292 40 MHz DDR ADC Bus — Levels, Timing & Channel Order"
+    question: "Does the 40 MHz DDR ADC bus meet levels, setup/hold, and netlist-to-firmware channel order?"
+    model: "models/adc_bus.py sums LTC2292 tD/tMD against DS181 MMCM/ILOGIC timing and checks adc.vhd against netlist."
+    rows: [dio02_voh, dio02_vol, dio02_setup, dio02_hold, dio02_channel_order]
+    visual:
+      type: image
+      file: build/fig/dio02_adc_timing.png
+    visual_note: "40 MHz DDR LTC2292 MUX-mode capture timing (T/2 = {data: sim/survey.json#adc_bus.half_period_ns:.1f} ns) and margins."
+    equations:
+      - 't_{\mathrm{SU,margin}} = \frac{T}{2} - t_{D,\max} - T_{\mathrm{PSMMCMCC}} - \Delta t_{\mathrm{IOPI}} - t_{\mathrm{skew}}'
+      - 't_{\mathrm{H,margin}} = t_{D,\min} - T_{\mathrm{IOCKD}} - t_{\mathrm{skew}}'
+    row_lead:
+      dio02_voh: "{data: sim/survey.json#rows.dio02_voh.note}"
+      dio02_vol: "{data: sim/survey.json#rows.dio02_vol.note}"
+      dio02_setup: "{data: sim/survey.json#rows.dio02_setup.note}"
+      dio02_hold: "{data: sim/survey.json#rows.dio02_hold.note}"
+      dio02_channel_order: "{data: sim/survey.json#rows.dio02_channel_order.note}"
+    changes: "Both rows rest on a named assumption: DS181 Table 45 is for an input flip-flop in the IOB with an MMCM, but adc.vhd:53-66 captures adc_data in separate rising- and falling-edge fabric registers (no IDDR, no IOB property, no set_input_delay), so the falling-edge register (data_b_buffer, U8 Ch A = RX2) is captured in fabric, which Table 45 does not cover and Vivado does not time; clk_wiz_0 phase and compensation mode are not in the extract. A sourced fabric-path number, an IDDR or IOB property in the firmware, or a different MMCM phase setting would change the rows. The clock-path skew is now the PL133-37 skew ({data: sim/survey.json#adc_bus.timing.t_pl133_skew_ns:.2f} ns, pl133-37 p.3) plus a routed-length trace delta of the ADC clock ({data: sim/survey.json#adc_bus.timing.clk_path_delta_mm:.0f} mm longer). The channel-order flag clears when the host software and the HDL comments use the netlist order (IO3)."
+    next_step: "Document RX2=high-half / RX1=low-half channel mapping in host software and firmware comments (IO3)."
+
+  - id: dio03_overstress
+    kind: survey
+    short: "DIO-03: Overstress & PUDC_B"
+    title: "DIO-03: Steady-State Overstress & PUDC_B = GND Configuration Pull-Ups"
+    question: "Do steady-state levels or PUDC_B=GND pull-ups overstress pins or enable RF stages early?"
+    model: "models/overstress.py checks cross-rail abs max and DS181 IRPU pull-ups on /PA_EN, /MIX_ENBL, and /ADF_CE."
+    rows: [dio03_u8_din_abs, dio03_u1_muxout, dio03_u1_in_abs, dio03_pa_en_cfg, dio03_adf_ce_cfg, dio03_mix_enbl_cfg, dio03_u14_det]
+    visual:
+      type: image
+      file: build/fig/dio03_connections.png
+    visual2:
+      type: image
+      file: build/fig/dio03_overstress.png
+    visual_note: "Applied worst-case voltage vs datasheet limit in steady state and during PUDC_B = GND configuration."
+    equations:
+      - 'V_{\mathrm{PA\_EN,cfg}} = I_{\mathrm{RPU,max}} \cdot R_{300} < V_{\mathrm{IL,max}}(\mathrm{U14})'
+      - 'V_{\mathrm{U8,abs}} = V_{\mathrm{DD,min}} + \Delta V_{\mathrm{abs}} < V_{\mathrm{CCO,max}}'
+    row_lead:
+      dio03_u8_din_abs: "{data: sim/survey.json#rows.dio03_u8_din_abs.note}"
+      dio03_u1_muxout: "{data: sim/survey.json#rows.dio03_u1_muxout.note}"
+      dio03_u1_in_abs: "{data: sim/survey.json#rows.dio03_u1_in_abs.note}"
+      dio03_pa_en_cfg: "{data: sim/survey.json#rows.dio03_pa_en_cfg.note}"
+      dio03_adf_ce_cfg: "{data: sim/survey.json#rows.dio03_adf_ce_cfg.note}"
+      dio03_mix_enbl_cfg: "{data: sim/survey.json#rows.dio03_mix_enbl_cfg.note}"
+      dio03_u14_det: "{data: sim/survey.json#rows.dio03_u14_det.note}"
+    changes: "The U8 and U1 flags clear with the same changes as DIO-01 (IO1, IO2). The enable lines clear only if /ADF_CE gets a pull-down or the firmware drives it before configuration ends (P30); /PA_EN and /MIX_ENBL already hold their safe state."
+    row_next_steps:
+      dio03_u8_din_abs: "Add series limiting resistors on U8 OE1/2 and SHDN1/2 (IO1)."
+      dio03_u1_muxout: "Tighten 3V3A setpoint or add series resistor on /ADF_MUXOUT (IO2)."
+      dio03_u1_in_abs: "Review 3V3A min voltage margin alongside P10/U24 (IO2)."
+      dio03_adf_ce_cfg: "Add pull-down on /ADF_CE or accept early PLL bias (P30)."
+
+  - id: dio04_boot_jtag
+    kind: survey
+    short: "DIO-04: Boot, Flash & JTAG"
+    title: "DIO-04: FPGA Boot Mode, Flash U40 (W25Q128JV) & FT2232H JTAG Path"
+    question: "Do mode straps, config pull-ups, U40 flash, and U33 JTAG wiring meet UG470 and FT2232H?"
+    model: "models/boot.py checks M[2:0], CFGBVS, pull-ups, U40 size/CCLK, and U33 Ch B -> JP1..JP4 -> U30 JTAG."
+    rows: [dio04_mode_cfgbvs, dio04_config_pullups, dio04_flash_size, dio04_flash_cclk, dio04_jtag_path]
+    visual:
+      type: image
+      file: build/fig/dio04_boot_jtag.png
+    visual_note: "Master SPI x1 boot wiring (U40) and Channel B MPSSE JTAG path (U33 -> JP1..JP4 -> U30)."
+    equations:
+      - 'R_{\mathrm{cap}} = \frac{S_{\mathrm{flash}}}{S_{\mathrm{bitstream}}},\quad f_{\mathrm{CCLK,max}} = f_{\mathrm{start}}(1 + \delta) \ll f_{\mathrm{FastRead}}'
+    row_lead:
+      dio04_mode_cfgbvs: "{data: sim/survey.json#rows.dio04_mode_cfgbvs.note}"
+      dio04_config_pullups: "{data: sim/survey.json#rows.dio04_config_pullups.note}"
+      dio04_flash_size: "{data: sim/survey.json#rows.dio04_flash_size.note}"
+      dio04_flash_cclk: "{data: sim/survey.json#rows.dio04_flash_cclk.note}"
+      dio04_jtag_path: "{data: sim/survey.json#rows.dio04_jtag_path.note}"
+    changes: "A larger bitstream, a slower flash, or moving the mode straps would change this; the flash holds {data: sim/survey.json#boot.flash.capacity_ratio:.2f} times the bitstream and the default CCLK is far below the Fast Read limit, so it has wide margin."
+
+  - id: dio05_throughput
+    kind: survey
+    short: "DIO-05: USB, SD & J2 Rate"
+    title: "DIO-05: USB Stream Rate (2/5/8 MSPS), SD Card CON1 & J2 Header"
+    question: "Do U33 hardware and as-built firmware meet REQ-03 stream rates, and are CON1/J2 ready?"
+    model: "models/throughput.py compares FT2232H Sync FIFO and control.vhd/usb_sync.vhd ceilings against REQ-03."
+    rows: [dio05_usb_hw, dio05_usb_fw_2msps, dio05_usb_fw_5msps, dio05_usb_fw_8msps, dio05_sd_interface, dio05_j2_header]
+    visual:
+      type: image
+      file: build/fig/dio05_connections.png
+    visual2:
+      type: image
+      file: build/fig/dio05_throughput.png
+    visual_note: "USB stream demand vs as-built firmware ceiling ({data: sim/survey.json#throughput.usb.fw_max_mbs:.2f} MB/s, IO4) and FT2232H Sync FIFO hardware."
+    equations:
+      - 'R_{\mathrm{ctrl}} = \frac{f_{\mathrm{sys}} \cdot W_{\mathrm{word}}}{N_{\mathrm{ctrl}}},\quad R_{\mathrm{usb}} = \frac{f_{\mathrm{CLKOUT}}}{N_{\mathrm{usb}}}'
+    row_lead:
+      dio05_usb_hw: "{data: sim/survey.json#rows.dio05_usb_hw.note}"
+      dio05_usb_fw_2msps: "{data: sim/survey.json#rows.dio05_usb_fw_2msps.note}"
+      dio05_usb_fw_5msps: "{data: sim/survey.json#rows.dio05_usb_fw_5msps.note}"
+      dio05_usb_fw_8msps: "{data: sim/survey.json#rows.dio05_usb_fw_8msps.note}"
+      dio05_sd_interface: "{data: sim/survey.json#rows.dio05_sd_interface.note}"
+      dio05_j2_header: "{data: sim/survey.json#rows.dio05_j2_header.note}"
+    changes: "The 5 and 8 MSPS Gaps clear with a firmware change in control.vhd and usb_sync.vhd, since the FT2232H wiring supports {row: dio05_usb_hw.typ:.0f} MB/s (IO4); no board change. The SD flag clears when pull-ups are fitted or internal PULLUP constraints are set (IO5)."
+    row_next_steps:
+      dio05_usb_fw_5msps: "Pipeline control.vhd and usb_sync.vhd for burst Sync 245 FIFO writes (IO4)."
+      dio05_usb_fw_8msps: "Pipeline control.vhd and usb_sync.vhd for burst Sync 245 FIFO writes (IO4)."
+      dio05_sd_interface: "Add pull-ups or enable internal PULLUP constraints if SD logging is needed (IO5)."
+
+  - id: dio06_esd
+    kind: survey
+    short: "DIO-06 (a): External ESD (P7)"
+    title: "DIO-06 (a): External ESD Protection on J1 (USB-C), CON1 (SD) & J2 (P7)"
+    question: "What ESD protection sits between external pins (J1, CON1, J2) and U33/U30?"
+    model: "models/protection.py audits every external connector net for TVS/ESD devices against IC ratings."
+    rows: [dio06_esd_j1, dio06_esd_con1, dio06_esd_j2]
+    visual:
+      type: image
+      file: build/fig/dio06_connections.png
+    visual2:
+      type: image
+      file: build/fig/dio06_esd.png
+    visual_note: "External connector ESD audit: zero TVS parts on J1 (to U33), CON1 and J2 (to U30) (P7)."
+    equations:
+      - 'N_{\mathrm{TVS}}(\mathrm{J1, CON1, J2}) = 0'
+    row_lead:
+      dio06_esd_j1: "{data: sim/survey.json#rows.dio06_esd_j1.note}"
+      dio06_esd_con1: "{data: sim/survey.json#rows.dio06_esd_con1.note}"
+      dio06_esd_j2: "{data: sim/survey.json#rows.dio06_esd_j2.note}"
+    changes: "The three Gaps clear when a TVS array is fitted on J1, CON1 and J2. P7 is B (the user decided on 2026-12-18; the rubric's foreseeable-handling rule had put it at A): J1 is hand-plugged, and J1, CON1 and J2 go straight to U33 ({data: sim/survey.json#protection.esd.j1.ic_esd_hbm_kv:.0f} kV HBM, no IEC 61000-4-2 rating) and U30, so a handling discharge is outside the parts' rating; the damage is probabilistic and no failure is shown."
+    next_step: "Add a USB-C TVS array on J1 and ESD arrays on CON1/J2 in Change Pass 1, or accept for controlled bench use (P7)."
+
+  - id: dio06_leds_buttons
+    kind: survey
+    short: "DIO-06 (b): LEDs & Buttons"
+    title: "DIO-06 (b): Digital LEDs (D6, D2, D5) & Tactile Buttons (SW1, SW2)"
+    question: "Are LED currents and switch pull-ups within U30 drive and KT-0603R/B3U-1000P ratings?"
+    model: "models/protection.py computes worst-case currents across VCCO, VF, and 1% resistor corners."
+    rows: [dio06_led_d6, dio06_led_d2, dio06_led_d5, dio06_sw1, dio06_sw2]
+    visual:
+      type: image
+      file: build/fig/dio06_leds.png
+    visual_note: "Worst-case LED and switch currents against U30 default drive and KT-0603R / B3U-1000P ratings."
+    equations:
+      - 'I_{\mathrm{LED,max}} = \frac{V_{\mathrm{CCO,max}} - V_{F,\min}}{R_{\min}} \ll I_{\mathrm{drive,def}}'
+    row_lead:
+      dio06_led_d6: "{data: sim/survey.json#rows.dio06_led_d6.note}"
+      dio06_led_d2: "{data: sim/survey.json#rows.dio06_led_d2.note}"
+      dio06_led_d5: "{data: sim/survey.json#rows.dio06_led_d5.note}"
+      dio06_sw1: "{data: sim/survey.json#rows.dio06_sw1.note}"
+      dio06_sw2: "{data: sim/survey.json#rows.dio06_sw2.note}"
+    changes: "These pass with margin; a smaller LED resistor or a higher-drive pin setting would change them."
+
+  - id: dio07_decoupling
+    kind: survey
+    short: "DIO-07: FPGA Decoupling"
+    title: "DIO-07: U30 FPGA Decoupling Capacitor Counts vs Xilinx UG483 Table 2-2"
+    question: "Do fitted U30 decoupling capacitor counts meet UG483 Table 2-2 for XC7A100T FTG256?"
+    model: "models/decoupling_count.py counts live-netlist FPGA-sheet caps on /1V0, /1V8, and /3V3D vs UG483."
+    rows: [dio07_decoup_1v0, dio07_decoup_1v8, dio07_decoup_3v3d]
+    visual:
+      type: image
+      file: build/fig/dio07_connections.png
+    visual2:
+      type: image
+      file: build/fig/dio07_decoupling.png
+    visual_note: "Fitted FPGA-sheet decoupling capacitors per rail vs UG483 Table 2-2 (XC7A100T FTG256)."
+    equations:
+      - 'N_{\mathrm{fitted}}(r) \ge N_{\mathrm{UG483}}(r)'
+    row_lead:
+      dio07_decoup_1v0: "{data: sim/survey.json#rows.dio07_decoup_1v0.note}"
+      dio07_decoup_1v8: "{data: sim/survey.json#rows.dio07_decoup_1v8.note}"
+      dio07_decoup_3v3d: "{data: sim/survey.json#rows.dio07_decoup_3v3d.note}"
+    changes: "The two Gaps clear when the capacitors are added toward the UG483 Table 2-2 counts (IO6); the shortfall cannot be fixed after the order, and the part count is cheap to correct."
+    next_step: "Add decoupling capacitors on /1V0 and /3V3D toward UG483 Table 2-2 counts in Change Pass 1 / layout pass (IO6)."

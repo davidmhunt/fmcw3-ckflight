@@ -1,0 +1,27 @@
+# Freshness manifest for analysis/digital_io/ (PLAN.md Rules 2 & 4).
+# Lists every output under `data:` and every exact shared/spec/firmware input under `inputs:` (no wildcards on _shared/ or spec/).
+data:
+  - sim/survey.json
+  - ../_shared/handover/digital_io.yaml
+inputs:
+  - survey.py
+  - views.py
+  - diagrams.py
+  - run.py
+  - models/*.py
+  - ../_shared/netlist.py
+  - ../../kicad/fmcw3.kicad_pcb
+  - ../_shared/parts/digital_io_parts.py
+  - ../_shared/handover/power.yaml
+  - ../../datasheets/files/amd/xc7a100tftg256pkg.txt
+  - ../../spec/limits.yaml
+  - ../../spec/firmware/digital_io/pinout.xdc
+  - ../../spec/firmware/digital_io/top_module.vhd
+  - ../../spec/firmware/digital_io/adc.vhd
+  - ../../spec/firmware/digital_io/usb_sync.vhd
+  - ../../spec/firmware/digital_io/control.vhd
+  - ../../kicad/*.kicad_sch
+  - ../../tools/limits.py
+  - ../../tools/handover.py
+check: uv run python analysis/digital_io/run.py --check
+rerun: uv run python analysis/digital_io/run.py

@@ -43,7 +43,7 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `layout` | brd-07 | 9 | 0 | 5 | 4 | 0 |
 | `thermal` | brd-02 | 3 | 0 | 0 | 3 | 0 |
 | `clocks` | brd-08 | 9 | 0 | 2 | 7 | 0 |
-| `digital_io` | brd-09 | 7 | 7 | 0 | 0 | 0 |
+| `digital_io` | brd-09 | 7 | 0 | 1 | 6 | 0 |
 | `rf_chain` | brd-04 | 12 | 12 | 0 | 0 | 0 |
 | `if_adc` | brd-05 | 9 | 9 | 0 | 0 | 0 |
 | `supply_noise` | brd-06 | 8 | 8 | 0 | 0 | 0 |
@@ -51,7 +51,7 @@ Generated from `spec/evaluations.yaml`, each domain's `coverage.yaml` and `audit
 | `spurs` | brd-10 | 3 | 3 | 0 | 0 | 0 |
 | `bringup` | brd-12 | 4 | 4 | 0 | 0 | 0 |
 | `system` | brd-11 | 5 | 5 | 0 | 0 | 0 |
-| All | | 86 | 55 | 7 | 24 | 0 |
+| All | | 86 | 48 | 8 | 30 | 0 |
 
 ## power (brd-01)
 
@@ -137,19 +137,19 @@ PLL stability and programming, VCO chirp, clock tree and jitter, TCXO and USB cr
 FPGA pin assignments and levels, ADC bus timing, configuration and boot, USB, SD, J2, ESD and decoupling.
 
 - Directive: brd-09. Requirements: REQ-03.
-- Reads: `power`. Publishes: nothing.
+- Reads: `power`. Publishes: hand-over `analysis/_shared/handover/digital_io.yaml`.
 - Report: `reports/cards/digital_io/digital_io_cards.pdf` (built, not committed).
-- Audit: not audited yet.
+- Audit: brd-09, 2026-12-18, verifier.
 
-| Id | Evaluation | How | Method | Findings | Status |
-|---|---|---|---|---|---|
-| DIO-01 | Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit | netlist and firmware constraints | datasheet | - | planned |
-| DIO-02 | ADC bus: levels, setup and hold, channel order | timing sum | calculation | - | planned |
-| DIO-03 | Overstress in steady state and during configuration | level against absolute maximum | calculation | P30 (severity C) | planned |
-| DIO-04 | Boot: mode pins, flash, configuration signals, JTAG through the FT2232H | datasheet check | datasheet | - | planned |
-| DIO-05 | USB stream rate, SD card and the J2 header | throughput arithmetic | calculation | - | planned |
-| DIO-06 | ESD on USB, SD and J2; digital LEDs and buttons | datasheet check | datasheet | P7 (severity C) | planned |
-| DIO-07 | FPGA decoupling count per rail | count against the Xilinx guide | datasheet | - | planned |
+| Id | Evaluation | How | Method | Findings | Status | Audit |
+|---|---|---|---|---|---|---|
+| DIO-01 | Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit | netlist and firmware constraints | datasheet | - | flagged | finding |
+| DIO-02 | ADC bus: levels, setup and hold, channel order | timing sum | calculation | - | flagged | finding |
+| DIO-03 | Overstress in steady state and during configuration | level against absolute maximum | calculation | P30 (severity C) | flagged | finding |
+| DIO-04 | Boot: mode pins, flash, configuration signals, JTAG through the FT2232H | datasheet check | datasheet | - | done | pass |
+| DIO-05 | USB stream rate, SD card and the J2 header | throughput arithmetic | calculation | - | flagged | finding |
+| DIO-06 | ESD on USB, SD and J2; digital LEDs and buttons | datasheet check | datasheet | P7 (severity B) | flagged | finding |
+| DIO-07 | FPGA decoupling count per rail | count against the Xilinx guide | datasheet | - | flagged | finding |
 
 ## rf_chain (brd-04)
 

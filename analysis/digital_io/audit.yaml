@@ -1,0 +1,84 @@
+directive: brd-09
+date: 2026-12-18
+auditor: verifier
+evaluations:
+  DIO-01:
+    checked: "Pin table against the netlist and package file (67 power/GND, 102 unconnected, 87 signal; all 256 pins in survey pins.all_pins, package_missing/extra empty); far ends one resistor hop out (only U36, a solder pad on U14 DET, sits outside the subject). U1 MUXOUT -> U30.K3: VOH up to /3V3A max 3.487 V vs DS181 p.2 recommended VIN VCCO+0.20 = 3.434 V (-53 mV), abs max VCCO+0.55 = 3.784 V. U8 VDD /fpga/adc/3V0 min 2.94 V + 0.3 V (LTC2292 p.2) = 3.24 V vs 3.366 V. U14 VOH 3.234-0.4 = 2.834 V vs QPA9501 VIH 1.8 V. Gap: U14 DET threshold was from the TQP5525 sheet; fixed to the fitted QPA9501."
+    result: finding
+  DIO-02:
+    checked: "Setup re-derived: 12.5 - 5.4 (LTC2292 p.5 tD max) - 3.36 (DS181 Table 45 p.46, -1) - 0.66 (TIOPI p.17/18) - 0.12 (TPKGSKEW FTG256 p.49) - 0.25 (PL133-37 p.3 skew) - 0.205 (clock trace delta 29.24 mm at 7.0 ps/mm, routed lengths re-measured from kicad/fmcw3.kicad_pcb) - 0.105 (data flight, longest /fpga/D net 14.9 mm) = 2.401 ns. Hold IOB 0.864 ns, MMCM 1.814 ns. LVCMOS33 at pinout.xdc:18-29, 40 MHz at xdc:2, edge processes adc.vhd:55-64. IOB-capture assumption (DS181 Table 45) stated, falling-edge data_b_buffer named as fabric-captured. Hand check imports no models."
+    result: finding
+  DIO-03:
+    checked: "PUDC_B U30.L15 via R70 0 ohm to GND (R69 DNP); R300 1k with IRPU max 330 uA (DS181 p.3) = 0.33 V vs VIL 0.45 V (QPA9501 p.2); ADF_CE early enable at 3.234-3.366 V; ADL5802 pin 7 'pull high to disable' so MIX_ENBL is active-low (P30 corrected, C). U14 DET basis moved to QPA9501 p.2/p.5 curve (about 1.0 V typical-curve worst). IO1 Note 3 clamp argument removed (Note 3 is on Analog Input Voltage only)."
+    result: finding
+  DIO-04:
+    checked: "Mode 001, pull-ups, bitstream 30,606,304 bits (UG470 p.10 Table 1-1) vs 128 Mbit U40 (4.39x); FMCCK_START 3.00 MHz and FMCCKTOL +-50 % (DS181 Table 66) give 10.2 s typ / 20.4 s worst; XDC sets no BITSTREAM/CONFIG properties; JTAG pin mapping."
+    result: pass
+  DIO-05:
+    checked: "control.vhd:410-468 TX state machine: 18 clocks per 4-byte word at 40 MHz = 8.889 MB/s; usb_sync.vhd:306-353 12 MB/s; need 2 MSPS x 2 ch x 2 B = 8 MB/s; REQ-03 at 20/32 MB/s. Citations added to the 5/8 MSPS rows. U33-U30 connection picture added."
+    result: finding
+  DIO-06:
+    checked: "Netlist: J1, CON1, J2 reach U33 and U30 with no TVS; FT2232H +-2 kV HBM (ds-ft2232h p.49 Sec 5.3), no IEC 61000-4-2 rating. P7 rated A by the rubric's foreseeable-handling rule; the user decided B on 2026-12-18. D6 1.58 mA = (3.366-1.8)/(1k x 0.99); D6/D5 drive limit from the UG471 LVCMOS33 default (no DRIVE in pinout.xdc), D2 (DONE) UG470 p.17."
+    result: finding
+  DIO-07:
+    checked: "UG483 Table 2-2 p.15, XC7A100T FTG256 with Note 3: required /1V0 18, /1V8 6, /3V3D 26; fitted from the netlist 8, 7, 16. IO6 kept at B as the user confirmed on 2026-12-18; basis stated as a vendor design-guide recommendation."
+    result: finding
+reviews:
+  - reviewer: verifier-numbers
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: dio03_u1_muxout, claimed: "3.487 V vs 3.434 V (-53 mV)", rederived: "3.487 V vs 3.434 V", source: "netlist U1.17 -> U30.K3; DS181 p.2; ADF4158 p.4"}
+      - {row: dio03_u8_din_abs, claimed: "3.366 V vs 3.240 V", rederived: "3.366 V vs 3.24 V", source: "LTC2292 p.2 VDD+0.3; power.yaml 3V0 min 2.94 V"}
+      - {row: dio01_u14, claimed: "VOH 2.834 V vs 1.8 V", rederived: "2.834 V vs 1.8 V", source: "QPA9501 p.2"}
+      - {row: dio02_setup, claimed: "+2.71 ns", rederived: "2.71 ns arithmetic; inputs incomplete (skew, IOB)", source: "LTC2292 p.5; DS181 pp.17, 18, 46, 49"}
+      - {row: dio02_hold, claimed: "0.70 ns", rederived: "0.70 ns", source: "DS181 p.23"}
+      - {row: dio03_pa_en_cfg, claimed: "0.33 V vs 0.45 V", rederived: "0.33 V", source: "netlist R300 1k; DS181 p.3 IRPU 330 uA"}
+      - {row: dio04_flash_size, claimed: "29.19 Mbit, 4.39x", rederived: "30,606,304 bits, 4.39x", source: "UG470 p.10 Table 1-1"}
+      - {row: dio05_usb_fw_2msps, claimed: "8.889 vs 8.0 MB/s", rederived: "8.889 MB/s", source: "control.vhd:410-468"}
+      - {row: dio06_led_d6, claimed: "1.58 mA", rederived: "1.58 mA", source: "netlist R109 1k; KT-0603 p.3 VF min 1.8 V"}
+      - {row: dio07_decoup_3v3d, claimed: "16 of 26", rederived: "16 of 26", source: "netlist; UG483 Table 2-2 p.15 Note 3"}
+  - reviewer: verifier-steps
+    focus: steps
+    round: 1
+    sampled:
+      - {row: dio02_setup, claimed: "hand check 2.71 ns", rederived: "5.78 / 2.71 / 0.70 / 1.65 ns recomputed in test_dio02_adc_bus.py without the model", source: "tests/test_dio02_adc_bus.py; LTC2292, DS181 constants"}
+      - {row: dio07_decoup_1v0, claimed: "8 of 18", rederived: "18 required", source: "UG483 Table 2-2 p.15"}
+      - {row: dio07_decoup_1v8, claimed: "7 of 6", rederived: "6 required", source: "UG483 Table 2-2 p.15"}
+      - {row: dio04_flash_cclk, claimed: "10.2 s typ / 20.4 s", rederived: "30.6 Mbit / 3 MHz = 10.2 s; / 1.5 MHz = 20.4 s", source: "DS181 Table 66"}
+      - {row: dio03_mix_enbl_cfg, claimed: "MIX_ENBL active-low, disabled by pull-up", rederived: "confirmed", source: "ADL5802 pin 7 description"}
+  - reviewer: verifier-round2
+    focus: numbers
+    round: 2
+    rechecked: [N2-skew, S3-io1-note3, S1-u14-det, S2-drive, S3-citations, R1-p7, C-handover]
+    sampled:
+      - {row: dio02_setup, claimed: "2.505 ns", rederived: "2.505 ns (12.5-5.4-3.36-0.66-0.12-0.25-0.2047); clock paths 46.49 vs 17.25 mm re-measured by an independent parser", source: "kicad/fmcw3.kicad_pcb; pl133-37 p.3"}
+      - {row: dio02_hold, claimed: "0.864 ns", rederived: "1.4-0.33-0.12-0.25+0.1638 = 0.864 ns", source: "DS181 p.23; board routed lengths"}
+      - {row: dio03_u14_det, claimed: "about 1.0 V (curve)", rederived: "about 1.0 V at 28 dBm", source: "qorvo/qpa9501.pdf p.5 Vdet vs Pout"}
+  - reviewer: verifier-round3
+    focus: numbers
+    round: 2
+    rechecked: [N3-data-flight, S4-led-limit-text, R2-p7-a, R3-io6-basis]
+    sampled:
+      - {row: dio02_setup, claimed: "2.401 ns", rederived: "2.4007 ns: longest data net /fpga/D0 14.949 mm (F.Cu) x 7.0 ps/mm = 0.1046 ns; clock delta 29.244 mm = 0.2047 ns; own parser", source: "kicad/fmcw3.kicad_pcb /fpga/D0..D11 routed lengths"}
+      - {row: dio06_led_d2, claimed: "UG470 p.17 12 mA", rederived: "D2 cathode on U30.H10 DONE_0, dedicated config pin: UG470 p.17 applies", source: "netlist; ug470-7series-config.pdf p.17"}
+      - {row: dio06_esd_j1, claimed: "no TVS", rederived: "no TVS or ESD part anywhere on the board; J1 data via R80/R81 0 ohm to U33", source: "board pad-net walk; ds-ft2232h p.49 Table 5.6"}
+gaps:
+  - {id: E1-thermal-fresh, class: evidence, found_by: verifier-steps, fixed_in: open, note: "datasheets/manifest.yaml gained the UG483 entry, so analysis/thermal (which hashes the whole manifest) reads stale; re-stamped at landing in the main checkout, outside the lane's allowed paths"}
+  - {id: E2-pictures, class: evidence, found_by: verifier-steps, fixed_in: b87ce3e, note: "connection pictures added to DIO-03, 05, 06, 07"}
+  - {id: E3-iob, class: evidence, found_by: verifier-numbers, fixed_in: a1d9ada, note: "IOB-capture assumption and fabric-captured channel named"}
+  - {id: N2-skew, class: number, found_by: verifier-numbers, fixed_in: a1d9ada, note: "PL133 skew and routed clock trace delta as separate terms"}
+  - {id: S1-u14-det, class: source, found_by: verifier-steps, fixed_in: 488a107, note: "QPA9501 basis"}
+  - {id: S2-drive, class: source, found_by: verifier-steps, fixed_in: 488a107, note: "UG471 default drive, typed source"}
+  - {id: S3-citations, class: source, found_by: verifier-steps, fixed_in: b87ce3e, note: "row notes cite extract file and line"}
+  - {id: S3-io1-note3, class: source, found_by: verifier-numbers, fixed_in: 6910377, note: "LTC2292 Note 3 argument removed from IO1"}
+  - {id: R1-p7, class: rating, found_by: verifier-numbers, fixed_in: 6910377, note: "P7 C to B, later A (R2-p7-a)"}
+  - {id: C-handover, class: number, found_by: verifier-steps, fixed_in: 9fe5351, note: "enable_reset_pg_polarity at 3.366 V like the rows"}
+  - {id: N3-data-flight, class: number, found_by: verifier-round2, fixed_in: 773a2ed, note: "data flight time added to setup (2.401 ns)"}
+  - {id: S4-led-limit-text, class: source, found_by: verifier-round2, fixed_in: d6fa8cd, note: "coverage limit text for D6/D5 cites UG471"}
+  - {id: R2-p7-a, class: rating, found_by: verifier-round2, fixed_in: 5ded30a, note: "P7 rated A by worst credible consequence; the user then decided B on 2026-12-18"}
+  - {id: R3-io6-basis, class: rating, found_by: verifier-round2, fixed_in: 5ded30a, note: "IO6 B rests on the user's confirmation of 2026-12-18"}
+  - {id: C1-typ-label, class: cosmetic, found_by: verifier-numbers, fixed_in: b87ce3e, note: "dio03_pa_en_cfg typ labelled as IRPU midpoint"}
+  - {id: C2-pptx-tables, class: cosmetic, found_by: verifier-steps, fixed_in: open, note: "runs/brd-09/notes.md cardkit notes: PPTX result slides show only the table, no verdict arithmetic"}
+  - {id: C3-pptx-pictures, class: cosmetic, found_by: verifier-round2, fixed_in: open, note: "runs/brd-09/notes.md cardkit notes: PPTX connection pictures shrink to about a quarter slide"}
+  - {id: C4-xdc-range, class: cosmetic, found_by: verifier-round2, fixed_in: d6fa8cd, note: "pinout.xdc:18-29"}
