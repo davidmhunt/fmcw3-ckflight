@@ -60,6 +60,23 @@ No layout work (`Update PCB`, `par-18`) runs before Step 6's first change pass. 
    - `fmcw3-sim:candidate` is the pinned build: Ubuntu snapshot, hashed pip and openEMS build dependencies, and the openEMS commit.
    - `fmcw3-sim:latest` is still the unpinned 2026-11-20 image, because brd-15 compared only `fmcw3-tools`.
    - Swapping it needs a sim comparison run, for example the sim-marked tests and one openEMS case on both images. Say if you want that run before the depth goal. Until then, `--sim` runs use the old image.
+7. **Findings to review (severities applied by the rubric, marked for you).** Details are in `docs/findings.md`.
+   - **Wave 2c, brd-08 clocks:**
+     - **R2 B:** the PLL loop is unstable at the as-built chirp start, typical case; the band is stable.
+     - **N1 B, N2 B:** VCO band and tuning, and the PFD at 40 MHz is above the 32 MHz limit.
+     - **N4 B:** ADC clock and REFIN above their absolute maximum / AVDD.
+     - **CK1 B:** Y1 at 55 ppm vs the FT2232H's 30 ppm.
+     - **CK2 C:** chirp flyback does not settle.
+     - **CK3 B (raised from C in review):** Y2 can sit above the ADC's maximum fs, and C308 is under the TCXO's minimum.
+     - **CK4 C:** charge-pump and CSR settings.
+     - **The CLK-09 stray capacitance is an unsourced assumption:** 3 pF typical (A-STRAY).
+     - **CLK-07 has no spur limit:** REQ-11 `spur_limit_dbm` is yours to set.
+   - **Wave 2c, brd-09 digital_io:**
+     - **IO1 B, IO4 B, IO6 B:** you confirmed these.
+     - **IO2 B:** could be C by consequence (53 mV over the recommended VIN, inside the absolute maximum).
+     - **IO3 C, IO5 C.**
+     - **P7 B:** you decided this on 2026-12-18.
+     - **P30 C:** corrected.
 
 ## History
 
