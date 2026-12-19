@@ -156,7 +156,8 @@ def evaluate(cand: dict[str, Any], corner: str, case: str, gain: float, points: 
             p_ant = p_leak + dbc_leak + PA.gain_shift_db(f_sp, fold, corner)
             floor = PA.bin_floor_dbm(fold, "typ")
             r = {**cand, **tl, "band_ghz": fg, "case": case, "h_rad_per_v": h, "beta": beta, "sideband_tx_dbc": dbc_tx, "tx_spur_dbm": tx + dbc_tx, "leak_dbc": dbc_leak, "f_spur_hz": f_sp,
-                 "f_fold_hz": fold, "p_leak_dbm": p_leak, "p_ant_dbm": p_ant, "floor_dbm": floor, "margin_db": floor - p_ant, "tau_s": tau, "beat_hz": f_b}
+                 "f_fold_hz": fold, "p_leak_dbm": p_leak, "p_ant_dbm": p_ant, "floor_dbm": floor, "margin_db": floor - p_ant, "tau_s": tau, "beat_hz": f_b,
+                 "if_table_exceeded": PA.if_table_exceeded(f_sp, fold)}
             if best is None or r["margin_db"] < best["margin_db"]:
                 best = r
     return best
