@@ -77,13 +77,14 @@ def thin(t: np.ndarray, cols: list[np.ndarray], eps: float = EPS_V) -> np.ndarra
     return np.flatnonzero(keep)
 
 
-def stats_of(t: np.ndarray, cols: dict[str, np.ndarray], pairs: list, windows: list | None = None, over: list | None = None, t_from: float = 0.0) -> dict:
-    """`pairs` (a, b, thr): the largest a - b and the time a - b is above thr. `windows` (name, t0, t1): per probe the mean and largest deviation in that window. `over` (probe, thr, 'above'|'below'): the time the probe is beyond thr. Maxima, minima, pairs and `over` use the run from `t_from` on (the removal decks start counting at the removal, not at the power-up); the settling window and `windows` are the run's own."""
+def stats_of(t: np.ndarray, cols: dict[str, np.ndarray], pairs: list, windows: list | None = None, over: list | None = None, t_from: float = 0.0, gated: list | None = None, both: list | None = None) -> dict:
+    """`pairs` (a, b, thr): the largest a - b and the time a - b is above thr. `windows` (name, t0, t1): per probe the mean and largest deviation in that window. `over` (probe, thr, 'above'|'below'): the time the probe is beyond thr. `gated` (a, b, gate, level, thr): the largest a - b and the time a - b is above thr over the instants where the probe `gate` is at or above `level` (the specified input range of the regulators in the check), with the gate probe's value at that maximum.
+    `both` (pa, thra, 'above'|'below', pb, thrb, 'above'|'below'): the time pa and pb are beyond their thresholds at once. Maxima, minima, pairs, `gated`, `both` and `over` use the run from `t_from` on (the removal decks start counting at the removal, not at the power-up); the settling window and `windows` are the run's own."""
     full_t, full_cols = t, cols
     k0 = t >= t_from
     t, cols = t[k0], {p: v[k0] for p, v in cols.items()}
     m = t >= full_t[-1] * (1 - SETTLE_FRAC)
-    out = {"probes": {}, "pairs": {}, "windows": {}, "over": {}}
+    out = {"probes": {}, "pairs": {}, "windows": {}, "over": {}, "gated": {}, "both": {}}
     for name, t0, t1 in windows or []:
         w = (full_t >= t0) & (full_t < t1)
         out["windows"][name] = {p: {"mean": float(np.mean(v[w])), "dev": float(np.max(np.abs(v[w] - np.mean(v[w]))))} for p, v in full_cols.items()}
@@ -95,7 +96,20 @@ def stats_of(t: np.ndarray, cols: dict[str, np.ndarray], pairs: list, windows: l
         out["probes"][p] = {"final": f, "dev": float(np.max(np.abs(v[m] - f))), "max": float(np.max(v)), "min": float(np.min(v)), "t_max": float(t[int(np.argmax(v))]), "t_min": float(t[int(np.argmin(v))])}
     for a, b, thr in pairs:
         d = cols[a] - cols[b]
-        out["pairs"][f"{a}-{b}"] = {"max": float(np.max(d)), "min": float(np.min(d)), "t_over": float(np.sum(np.diff(t, prepend=t[0])[d > thr])), "thr": thr}
+        out["pairs"][f"{a}-{b}"] = {"max": float(np.max(d)), "min": float(np.min(d)), "t_max": float(t[int(np.argmax(d))]), "t_over": float(np.sum(np.diff(t, prepend=t[0])[d > thr])), "thr": thr}
+    dt = np.diff(t, prepend=t[0])
+    for a, b, g, lvl, thr in gated or []:
+        m = cols[g] >= lvl
+        d = cols[a] - cols[b]
+        if m.any():
+            i = int(np.flatnonzero(m)[int(np.argmax(d[m]))])
+            out["gated"][f"{a}-{b}|{g}>={lvl}"] = {"max": float(d[i]), "t_max": float(t[i]), "gate_v_at_max": float(cols[g][i]), "t_over": float(np.sum(dt[m & (d > thr)])), "n": int(m.sum()), "thr": thr}
+        else:
+            out["gated"][f"{a}-{b}|{g}>={lvl}"] = {"max": None, "t_max": None, "gate_v_at_max": None, "t_over": 0.0, "n": 0, "thr": thr}
+    for pa, ta, sa, pb, tb, sb in both or []:
+        ma = (cols[pa] > ta) if sa == "above" else (cols[pa] < ta)
+        mb = (cols[pb] > tb) if sb == "above" else (cols[pb] < tb)
+        out["both"][f"{pa}|{ta}|{sa}&{pb}|{tb}|{sb}"] = float(np.sum(dt[ma & mb]))
     return out
 
 
@@ -126,7 +140,7 @@ def run(out_dir: pathlib.Path, job: dict) -> dict:
     cols = {p: a[:, 2 * i + 1] for i, p in enumerate(job["probes"])}
     m = t >= job["t_from"]
     t, cols = t[m], {p: c[m] for p, c in cols.items()}
-    st = stats_of(t, cols, job.get("pairs", []), job.get("windows"), job.get("over"), job.get("stats_from", 0.0))
+    st = stats_of(t, cols, job.get("pairs", []), job.get("windows"), job.get("over"), job.get("stats_from", 0.0), job.get("gated"), job.get("both"))
     eps = job.get("eps_v", EPS_V)
     keep = {p: cols[p] for p in job.get("keep", job["probes"])}          # the probes whose waveform is stored; the statistics above are of every probe
     idx = thin(t, list(keep.values()), eps)

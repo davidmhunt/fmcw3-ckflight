@@ -63,6 +63,7 @@ CORNERS: dict[str, dict[str, Any]] = {
     "tol_lo": dict(v12="typ", tr=1e-3, s=0, caps="typ", load="typ", sup="typ", tol=-1, note="final values at their lowest: references at their sheet minimum, dividers 1 % to lower the output"),
     "tol_hi": dict(v12="typ", tr=1e-3, s=0, caps="typ", load="typ", sup="typ", tol=1, note="final values at their highest: references at their sheet maximum, dividers 1 % to raise the output"),
 }
+PA_LOAD_IDS = ("u14_vcc",)     # power.yaml rail_load_current load of the PA on 5V (QPA9501 VCC1 to VCC3); left out of the deck when the PA is off (removal corners `_pa0`: PA_EN low, shutdown current 8 uA, qorvo-qpa9501-datasheet p2, taken as 0)
 PLUG = "A-PLUG: the adapter's plug-in time and bulk capacitance are not on file; the 12 V rise time is stated as a range, 0.1 ms (a hard contact) to 100 ms (a slow, bouncing or soft-started supply)"
 
 
@@ -149,7 +150,7 @@ def tree(c: dict, k: dict, load: str = "r", ctl_c: float = 0.0) -> list[str]:
     def rail_parts(ref: str, rail: str) -> list[str]:
         oc = IN.output_caps()[ref]
         node = NODE[rail]
-        i = IN.direct_loads(rail, "typ" if c["load"] == "typ" else "max")
+        i = IN.direct_loads(rail, "typ" if c["load"] == "typ" else "max", exclude=PA_LOAD_IDS if c.get("pa", "on") == "off" else ())
         out = [f"Resr_{ref} {node} {node}c {_f(oc['esr_typ_ohm'])}", f"Cout_{ref} {node}c 0 {_f(_cap_f(ref, c['caps']))}"]
         style = load if isinstance(load, str) else load.get(rail, "r")
         if i > 0 and style == "r":
@@ -230,7 +231,8 @@ PROBES = ["n12", *[NODE[r] for r in RAILS], "nen", "npg"]
 def jobs() -> list[dict]:
     from analysis.sequencing.models import cross_rail as CR
     pairs = [(NODE["3V3D"], NODE["1V8"], P.FP_VCCO2AUX_V)] + CR.node_pairs(NODE)
-    return [{"name": nm, "deck": deck(nm), "probes": PROBES, "t_from": 0.0, "t_stop": TSTOP_S, "meta": f"{nm}|{TSTOP_S}|{TMAX_S}|{pairs}", "pairs": pairs} for nm in CORNERS]
+    gated = CR.gated_pairs(NODE)
+    return [{"name": nm, "deck": deck(nm), "probes": PROBES, "t_from": 0.0, "t_stop": TSTOP_S, "meta": f"{nm}|{TSTOP_S}|{TMAX_S}|{pairs}|{gated}", "pairs": pairs, "gated": gated} for nm in CORNERS]
 
 
 # ----------------------------------------------------------------------------------------------------------------------- measurement
@@ -272,6 +274,8 @@ def analyse_run(res: dict) -> dict:
     for r in RAILS:
         out["rails"][r] = measure_rail(t, np.array(res["v"][NODE[r]]), res["stats"]["probes"][NODE[r]])
     out["v12_final"] = res["stats"]["probes"]["n12"]["final"]
+    n38 = np.array(res["v"][NODE["3V8"]])
+    out["v3v8_at_t10"] = {r: (None if out["rails"][r]["t10"] is None else float(np.interp(out["rails"][r]["t10"], t, n38))) for r in ("3V3A", "ADC_3V0")}
     nen, npg = np.array(res["v"]["nen"]), np.array(res["v"]["npg"])
     out["t_en_u23"] = crossing(t, nen, P.LD_EN_HIGH_MIN_V)          # U50 RESET released: U23 EN passes its 1.2 V high threshold
     out["t_pg_net"] = crossing(t, npg, P.LD_EN_HIGH_MIN_V)           # U51 released and U23 PG good: U25 EN
@@ -325,7 +329,13 @@ def summarise(runs: dict) -> dict:
     S["vcco_minus_vccaux"] = {"typ": runs["typ"]["vcco_minus_vccaux_max"], "worst": max(v["vcco_minus_vccaux_max"] for v in runs.values()), "corner": max(runs, key=lambda k: runs[k]["vcco_minus_vccaux_max"]),
                               "time_over_s": max(v["t_vcco_over_2v625"] for v in runs.values())}
     lead = {k: v["rails"]["ADC_3V0"]["t10"] - v["rails"]["3V3A"]["t10"] for k, v in runs.items()}          # positive: 3V3A passes 10 % before the ADC's own supply
-    S["lead_3v3a"] = {"typ": lead["typ"], "max": max(lead.values()), "max_corner": max(lead, key=lead.get), "min": min(lead.values()), "min_corner": min(lead, key=lead.get)}
+    gate_lp, gate_ld = P.LP_VIN_MIN_V, P.LD_VIN_OP_MIN_V          # 3V8 must be at or above these for U39 (LP5907) and U24 (LD39200) to be inside their specified input range
+    at = {k: v["v3v8_at_t10"] for k, v in runs.items()}
+    in_range = [k for k, a in at.items() if a["ADC_3V0"] >= gate_lp and a["3V3A"] >= gate_ld]
+    S["lead_3v3a"] = {"typ": lead["typ"], "max": max(lead.values()), "max_corner": max(lead, key=lead.get), "min": min(lead.values()), "min_corner": min(lead, key=lead.get),
+                      "gate_lp_v": gate_lp, "gate_ld_v": gate_ld, "v3v8_3v3a_min": min(a["3V3A"] for a in at.values()), "v3v8_3v3a_max": max(a["3V3A"] for a in at.values()),
+                      "v3v8_adc_min": min(a["ADC_3V0"] for a in at.values()), "v3v8_adc_max": max(a["ADC_3V0"] for a in at.values()), "v3v8_at_max_corner": at[max(lead, key=lead.get)],
+                      "n_in_range": len(in_range), "n": len(at), "n_adc_in_range": sum(1 for a in at.values() if a["ADC_3V0"] >= gate_lp), "n_3v3a_in_range": sum(1 for a in at.values() if a["3V3A"] >= gate_ld)}
     t1 = {k: v["rails"]["1V0"]["t1"] for k, v in runs.items()}
     S["start"] = {"typ": t1["typ"], "max": max(t1.values()), "max_corner": max(t1, key=t1.get), "min": min(t1.values()), "min_corner": min(t1, key=t1.get)}
     en = {k: v["t_en_u23"] for k, v in runs.items()}

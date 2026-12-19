@@ -37,7 +37,10 @@ def test_statistics_come_from_the_full_run():
 def test_stored_results_are_small():
     size = {d.name: sum(f.stat().st_size for f in d.glob("*.json")) for d in SIM.iterdir() if d.is_dir() and d.name != "__pycache__"}
     assert size["powerup"] < 1_000_000, size                       # the power-up results were 6.3 MB before the thinning
-    assert sum(size.values()) < 3_000_000, size
+    n = {d.name: len(list(d.glob("*.json"))) for d in SIM.iterdir() if d.is_dir() and d.name != "__pycache__"}
+    # the removal runs were 22 (about 96 kB each, 2.1 MB); each corner is now run with the PA on and with the PA off (44), so the total scales with the number of runs, not with a fixed 3 MB
+    assert all(size[k] / n[k] < 110_000 for k in size), (size, n)
+    assert sum(size.values()) < 5_500_000, size
     for d in SIM.iterdir():
         if d.is_dir() and d.name != "__pycache__":
             for f in d.glob("*.json"):
