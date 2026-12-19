@@ -242,13 +242,13 @@ Frequency plan of every clock and switching source against the IF and RF bands, 
 - Directive: brd-10. Requirements: REQ-01, REQ-11.
 - Reads: `power`, `clocks`, `rf_chain`, `if_adc`, `supply_noise`. Publishes: hand-over `analysis/_shared/handover/spurs.yaml`.
 - Report: `reports/cards/spurs/spurs_cards.pdf` (built, not committed).
-- Audit: not audited yet.
+- Audit: brd-10, 2026-12-19, verifier.
 
-| Id | Evaluation | How | Method | Findings | Status |
-|---|---|---|---|---|---|
-| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | SP3 (severity C) | done |
-| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | SP1 (severity C), SP2 (severity C), SP4 (severity C) | flagged |
-| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9 (severity B), SP5 (severity C), SP6 (severity B) | flagged |
+| Id | Evaluation | How | Method | Findings | Status | Audit |
+|---|---|---|---|---|---|---|
+| SPR-01 | Frequency plan: every clock, buck, PFD, USB and FPGA source against the IF and RF bands, aliasing included | arithmetic | calculation | SP3 (severity C) | done | finding |
+| SPR-02 | Level of each in-band spur against the limit | published hand-overs only | calculation | SP1 (severity C), SP2 (severity C), SP4 (severity C) | flagged | finding |
+| SPR-03 | TX harmonics against the cited emission text | level from `rf_chain` | calculation | R9 (severity B), SP5 (severity C), SP6 (severity B) | flagged | finding |
 
 ## bringup (brd-12)
 
