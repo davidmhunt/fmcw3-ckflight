@@ -45,7 +45,7 @@ def test_each_tone_spur_carries_frequency_tx_dbc_and_decimated_dbm_from_its_row(
 
 def test_receive_floor_and_isolation():
     rf = _q()["receive_floor"]["value"]
-    assert rf["isolation_for_floor_db"]["main/typ"] == pytest.approx(39.2, abs=0.1) and rf["isolation_for_floor_db"]["main/worst"] == pytest.approx(72.9, abs=0.1)
+    assert rf["isolation_for_floor_db"]["main/typ"] == pytest.approx(39.3, abs=0.1) and rf["isolation_for_floor_db"]["main/worst"] == pytest.approx(73.2, abs=0.1)
     assert rf["contributions"]["7_leak_noise"]["typ_dbm_hz"] == pytest.approx(float(ROWS["sns07_leak_noise"]["typ"]), abs=0.01)
 
 

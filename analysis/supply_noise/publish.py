@@ -28,10 +28,20 @@ from analysis.supply_noise import survey  # noqa: E402
 
 PRODUCER = "analysis/supply_noise/publish.py"
 SURVEY_JSON = HERE / "sim" / "survey.json"
-VALID_PINS = "ripple of the buck tones (fsw and harmonics) at the pins of the as-built layout with the typical and the worst-case knobs of the pour inductance and capacitor tolerances; the rails are ideal sources behind the published output impedances"
-VALID_SPURS = ("tones of the three bucks (1.1 MHz class, harmonics to 10 MHz), the 12 V chain, the clock supplies and the chirp-rate keying; levels at the antenna port at the placeholder TX-RX isolation (the user's antennas) and "
-               "the typical vented board noise figure of if_adc (placeholder); IF band 20 kHz to 1 MHz; 5.60 to 5.90 GHz and the 20 MHz PFD special case")
-VALID_FLOOR = "beat frequency 20 kHz to 1 MHz of the board noise figure's grid, 5.60 to 5.90 GHz stable band points; isolation at the placeholder of rf_chain; regulators' noise densities read from the sheets' plots (+-10 %)"
+
+
+def _band_text() -> str:
+    from analysis.supply_noise.models import tune as TU
+    ok, bad = TU.pll_points("main")
+    return (f"stable band points {min(ok):.2f} to {max(ok):.2f} GHz of the 40 MHz PFD case ({', '.join(f'{x:.2f}' for x in sorted(ok))}; "
+            f"{', '.join(f'{x:.2f}' for x in sorted(bad)) or 'none'} GHz is linearly unstable in clocks and not evaluated)")
+
+
+VALID_PINS = ("ripple of the buck tones (switching frequency 0.95 to 1.25 MHz, harmonics to the 8th, both duty cycles) at the pins of the as-built netlist: capacitors typical and minimum (tolerance, DC bias, 70 C), ESL typical and from the "
+              "self-resonance, ESR 6.6 mohm typical and, in the worst corner, searched over 50 mohm and no ESR (the 12 V ladder: 50 mohm), a 0.5 nH pad and via loop per capacitor in the worst; each regulator is its datasheet's supply-rejection curve (held flat past the "
+              "last point typical, falling on the bound slope worst) with no output impedance in the pin decks; the rails behind them are ideal sources; the 12 V pour inductance of layout.yaml (low, typical, high) is swept in the "
+              "12 V ladder only (the u7 and tune_line entries); the vendor bead models (valid 1 MHz to 3 GHz) are used below that range at the low-frequency resonances of the clock, LNA and mixer supplies")
+VALID_FLOOR_PREFIX = "beat frequency 20 kHz to 1 MHz of the board noise figure's grid, "
 
 
 def _r(x, n: int = 2):
@@ -52,6 +62,21 @@ def pin_ripple(rows: dict) -> dict:
     return {"unit": "uV", "pins": out, "note": "u7 is the 10 V tune rail at U7's supply pin; tune_line is the voltage on the VCO tune line after U7 and the stage"}
 
 
+def _tone(n, f_hz, fold, tx_dbc, p_dbm, **extra) -> dict:
+    return {"harmonic": n, "f_tone_hz": _r(f_hz, 0), "f_fold_hz": _r(fold, 0), "tx_dbc": _r(tx_dbc, 2), "p_decimated_dbm": _r(p_dbm, 2), **extra}
+
+
+def _eval_tones(e: dict | None) -> list[dict]:
+    """Every tone of a `modulation.evaluate` result (one per harmonic, at its worst band point): its frequency, harmonic, TX sideband and the level in the decimated output (None where it folds below 20 kHz)."""
+    if not e:
+        return []
+    out = []
+    for r in e["tones"]:
+        sp = r["spur"]
+        out.append(_tone(r["n"], r["f_hz"], sp["f_fold_hz"] if sp else None, r["tx_dbc"], sp["p_ant_dbm"] if sp else None, judged=bool(sp), v_pin_uv=_r(r["v_v"] * 1e6, 4), band_ghz=r["point"]))
+    return out
+
+
 def _eff(e: dict | None) -> dict:
     """The tone that judges a mechanism and the one with the highest TX sideband, from a `modulation.evaluate` result."""
     if not e:
@@ -61,10 +86,19 @@ def _eff(e: dict | None) -> dict:
             "tx_dbc": _r(t["tx_dbc"], 2) if t else None, "tx_f_hz": _r(t["f_hz"], 0) if t else None, "n_not_judged": e.get("n_not_judged")}
 
 
-def _entry(rows: dict, rid: str, typ: dict, worst: dict, mech: str, rail: str, tx_path: bool) -> dict:
+def _rail(a: dict, key: str) -> str:
+    """The rail label of a pin group from the netlist walk: the regulator rail, the series elements to the pin, and the pin."""
+    g = next(x for x in a["pins"]["groups"] if x["key"] == key)
+    return f"{g['rail']} ({g['rail_net']}) {'via ' + ', '.join(g['series']) + ' ' if g['series'] else ''}at {g['part']} pin{'s' if len(g['pins']) > 1 else ''} {','.join(g['pins'])}"
+
+
+def _entry(rows: dict, rid: str, typ: dict, worst: dict, mech: str, rail: str, tx_path: bool, tones: dict | None = None) -> dict:
     r = rows[rid]
-    return {"mechanism": mech, "rail": rail, "through_tx": tx_path, "typ": typ, "worst": worst, "row": rid, "row_typ_dbm": _r(r["typ"], 2), "row_worst_dbm": _r(r["worst"], 2),
-            "bin_floor_dbm": _r(r["limit"], 2), "status": r["status"], "finding": r["finding"] or None, "placeholder": bool(r["placeholder"]), "flagged": bool(r["needs_depth"])}
+    e = {"mechanism": mech, "rail": rail, "through_tx": tx_path, "typ": typ, "worst": worst, "row": rid, "row_typ_dbm": _r(r["typ"], 2), "row_worst_dbm": _r(r["worst"], 2),
+         "bin_floor_dbm": _r(r["limit"], 2), "status": r["status"], "finding": r["finding"] or None, "placeholder": bool(r["placeholder"]), "flagged": bool(r["needs_depth"])}
+    if tones is not None:
+        e["tones"] = tones
+    return e
 
 
 def tone_spurs(a: dict, rows: dict) -> dict:
@@ -73,31 +107,41 @@ def tone_spurs(a: dict, rows: dict) -> dict:
     # buck tone on the tune line: VCO spur on the TX and the leakage beat in the receiver (SNS-02)
     ct, cw = a["tune"]["cases"]["typ"]["main"], a["tune"]["cases"]["worst"]["main"]
     t = lambda c: {"f_tone_hz": _r(c["f_hz"], 0), "f_fold_hz": _r(c["f_fold_hz"], 0), "p_decimated_dbm": _r(c["p_ant_dbm"], 2), "tx_dbc": _r(c["sideband_tx_dbc"], 2), "tx_f_hz": _r(c["f_hz"], 0), "n_not_judged": None}  # noqa: E731
-    out["tune_line_buck"] = _entry(rows, "sns02_leak_spur", t(ct), t(cw), "buck tone through U21, U7 and the tune line as a VCO spur", "12 V chain to the 10 V tune rail", True)
+    tl = lambda c: [_tone(e["n"], e["f_hz"], e["f_fold_hz"], e["sideband_tx_dbc"], e["p_ant_dbm"], judged=True, band_ghz=e["band_ghz"], v12_mv=_r(e["v"] * 1e3, 4)) for e in a["tune"]["cases"][c]["main_by_n"]]  # noqa: E731
+    out["tune_line_buck"] = _entry(rows, "sns02_leak_spur", t(ct), t(cw), "buck tone through U21, U7 and the tune line as a VCO spur", "12 V ladder (/power/12V) through U21 to the 10 V tune rail (/10V) and U7's output", True,
+                                   {"typ": tl("typ"), "worst": tl("worst")})
     out["tune_line_buck"]["worst_is_a_bound"] = "the worst tone is on U7's curve extrapolated falling 20 dB per decade past its end at 961 kHz; the verdict rests on the typical"
-    for key, rid, mech, rail in (("vco_pushing", "sns03_vco_fm", "VCO pushing (HMC431)", "3V8 at U10"), ):
-        out[key] = _entry(rows, rid, _eff(mod["vco"]["typ"]), _eff(mod["vco"]["worst"]), mech, rail, True)
-    for key, rid, part, mech, rail in (("pa_am", "sns03_pa_am", "U14", "PA gain against VCC", "5V6 and 5 V at U14"), ("mixer_am", "sns03_mixer_am", "U29", "mixer gain against VCC", "5VF at U29"),
-                                       ("gain_blocks_am", "sns03_gain_am", "U9", "TRF37A73 gain against VCC (U9; U13 is the same part and rail)", "3V8 at U9, U13"),
-                                       ("lna_am", "sns03_lna_am", "U11", "LNA gain against VCC (U11; U16 is the same part and rail)", "3V8 at U11, U16")):
-        out[key] = _entry(rows, rid, _eff(mod["am"][part]["typ"]), _eff(mod["am"][part]["worst"]), mech, rail, part in ("U14", "U9"))
-    for key, rid, name, mech, rail, tx in (("y2_ref_fm", "sns06_y2_ref", "y2_fm", "Y2 supply ripple as frequency modulation of the 40 MHz reference, reference spur on the TX", "3V3 at Y2", True),
-                                           ("u6_ref_fm", "sns06_u6_ref", "u6_ref", "U6 supply ripple as jitter on the PLL reference (CLK1)", "3V3 at U6", True),
-                                           ("u6_adc_jitter", "sns06_u6_adc", "u6_adc", "U6 supply ripple as jitter on the ADC clock (CLK2), aliased by the decimator", "3V3 at U6", False)):
-        out[key] = _entry(rows, rid, _eff(mod["clock"]["typ"][name]), _eff(mod["clock"]["worst"][name]), mech, rail, tx)
-    for key, rid, name, mech, tx in (("load_y2", "sns06_load_y2", "y2_fm", "FPGA current edge on 3V3D (assumed) onto Y2's reference", True), ("load_u6", "sns06_load_u6", "u6_ref", "FPGA current edge on 3V3D (assumed) onto U6's reference", True)):
-        out[key] = _entry(rows, rid, _eff(mod["load"]["typ"]["effects"][name]), _eff(mod["load"]["worst"]["effects"][name]), mech, "3V3D, repetition rate of the chirp", tx)
+    for key, rid, mech, gk in (("vco_pushing", "sns03_vco_fm", "VCO pushing (HMC431)", "U10:20"), ):
+        out[key] = _entry(rows, rid, _eff(mod["vco"]["typ"]), _eff(mod["vco"]["worst"]), mech, _rail(a, gk), True, {"typ": _eval_tones(mod["vco"]["typ"]), "worst": _eval_tones(mod["vco"]["worst"])})
+    for key, rid, part, mech, gk, tx in (("pa_am", "sns03_pa_am", "U14", "PA gain against VCC", "U14:18,19", True), ("mixer_am", "sns03_mixer_am", "U29", "mixer gain against VCC", "U29:6,13,24", False),
+                                         ("gain_blocks_am", "sns03_gain_am", "U9", "TRF37A73 gain against VCC (U9; U13 is the same part and rail)", "U9:1", True),
+                                         ("lna_am", "sns03_lna_am", "U11", "LNA gain against VCC (U11; U16 is the same part and rail)", "U11:6", False)):
+        out[key] = _entry(rows, rid, _eff(mod["am"][part]["typ"]), _eff(mod["am"][part]["worst"]), mech, _rail(a, gk), tx, {"typ": _eval_tones(mod["am"][part]["typ"]), "worst": _eval_tones(mod["am"][part]["worst"])})
+    out["pa_am"]["rail"] += "; VCC1 (pin 20) behind R302 on the same 5V rail: " + _rail(a, "U14:20")
+    for key, rid, name, mech, gk, tx in (("y2_ref_fm", "sns06_y2_ref", "y2_fm", "Y2 supply ripple as frequency modulation of the 40 MHz reference, reference spur on the TX", "Y2:4", True),
+                                         ("u6_ref_fm", "sns06_u6_ref", "u6_ref", "U6 supply ripple as jitter on the PLL reference (CLK1)", "U6:5", True),
+                                         ("u6_adc_jitter", "sns06_u6_adc", "u6_adc", "U6 supply ripple as jitter on the ADC clock (CLK2), aliased by the decimator", "U6:5", False)):
+        out[key] = _entry(rows, rid, _eff(mod["clock"]["typ"][name]), _eff(mod["clock"]["worst"][name]), mech, _rail(a, gk), tx,
+                          {"typ": _eval_tones(mod["clock"]["typ"][name]), "worst": _eval_tones(mod["clock"]["worst"][name])})
+    for key, rid, name, mech, gk, tx in (("load_y2", "sns06_load_y2", "y2_fm", "FPGA current edge on 3V3D (assumed) onto Y2's reference", "Y2:4", True), ("load_u6", "sns06_load_u6", "u6_ref", "FPGA current edge on 3V3D (assumed) onto U6's reference", "U6:5", True)):
+        out[key] = _entry(rows, rid, _eff(mod["load"]["typ"]["effects"][name]), _eff(mod["load"]["worst"]["effects"][name]), mech, _rail(a, gk) + ", lines at the chirp repetition rate", tx,
+                          {"typ": _eval_tones(mod["load"]["typ"]["effects"][name]), "worst": _eval_tones(mod["load"]["worst"]["effects"][name])})
     # converter and decimator rails (SNS-05): a tone at the converter pins, no TX
-    for rid, key, rail in (("sns05_u45", "U45:4", "U45 supply at the IF amplifier"), ("sns05_u8_vdd", "U8:7,10,18,63", "U8 VDD"), ("sns05_u8_ovdd", "U8:32,49", "U8 OVDD")):
+    for rid, key in (("sns05_u45", "U45:4"), ("sns05_u8_vdd", "U8:7,10,18,63"), ("sns05_u8_ovdd", "U8:32,49")):
         c = a["converter"][key]
         f = lambda s: {"f_tone_hz": _r(c[s]["top"]["f_tone_hz"], 0), "f_fold_hz": _r(c[s]["top"]["f_fold_hz"], 0), "p_decimated_dbm": _r(rows[rid]["typ" if s == "typ" else "worst"], 2), "tx_dbc": None, "tx_f_hz": None, "n_not_judged": c[s]["out_of_band"]}  # noqa: E731
-        out[rid[len("sns05_"):]] = _entry(rows, rid, f("typ"), f("worst"), "buck tone at the converter or its IF amplifier, through the decimator's fold", rail, False)
+        bn = lambda s: [_tone(r["n"], r["f_tone_hz"], r["f_fold_hz"], None, r["p_ant_dbm"], judged=True, v_pin_uv=_r(r["v_pin_v"] * 1e6, 4), duty=_r(r["duty"], 4)) for r in c[s]["by_n"]]  # noqa: E731
+        out[rid[len("sns05_"):]] = _entry(rows, rid, f("typ"), f("worst"), "buck tone at the converter or its IF amplifier, through the decimator's fold", _rail(a, key), False, {"typ": bn("typ"), "worst": bn("worst")})
     # PA keying (SNS-04)
     lv = a["keying"]["cases"]
     k = lambda c: {"f_tone_hz": _r(lv[c]["level"]["top"]["f_tone_hz"], 0), "f_fold_hz": _r(lv[c]["level"]["top"]["f_fold_hz"], 0), "p_decimated_dbm": _r(lv[c]["level"]["top"]["p_ant_dbm"], 2), "tx_dbc": None, "tx_f_hz": None, "n_not_judged": lv[c]["level"]["n_out_of_band"]}  # noqa: E731
-    out["pa_keying"] = _entry(rows, "sns04_if", k("typ"), k("worst"), "chirp-rate PA enable keying on 5V6 and 5 V into the mixer's 5VF, through the IF pull-up mismatch (A-CM)", "5V6, 5 V, 5VF", False)
+    kt = lambda c: [_tone(r["k"], r["f_tone_hz"], r["f_fold_hz"], None, r["p_ant_dbm"], judged=True, v_5vf_mv=_r(r["v_5vf_v"] * 1e3, 4)) for r in lv[c]["level"]["lines"]]  # noqa: E731
+    out["pa_keying"] = _entry(rows, "sns04_if", k("typ"), k("worst"), "chirp-rate PA enable keying on 5V6 and 5 V into the mixer's 5VF, through the IF pull-up mismatch (A-CM); harmonic = multiple of the chirp repetition rate",
+                              _rail(a, "U29:6,13,24") + "; the step is taken from 5V6 (U19) through U22 (5V)", False, {"typ": kt("typ"), "worst": kt("worst")})
     return {"unit": "typ and worst: f in Hz; p_decimated_dbm in dBm at the antenna port after the decimator; tx_dbc in dBc of the TX carrier", "spurs": out,
-            "note": "the worst column is a bound where the row says so (extrapolated sensitivities); `flagged` rows carry a finding; a tone that folds below 20 kHz is counted in n_not_judged and not listed"}
+            "note": "`typ` and `worst` hold the tone that judges the mechanism; `tones` holds every tone (one per harmonic at its worst band point, or the line of the keying) with its frequency, harmonic, TX sideband and decimated level, "
+                    "typical and bound; the worst column is a bound where the row says so (extrapolated sensitivities); `flagged` rows carry a finding; a tone that folds below 20 kHz is counted in n_not_judged and is "
+                    "listed with judged false (no level) where the model evaluated it, and not listed for the converter and keying lines"}
 
 
 def receive_floor(a: dict, rows: dict) -> dict:
@@ -109,13 +153,23 @@ def receive_floor(a: dict, rows: dict) -> dict:
     return {"unit": "dBm/Hz at the antenna port", "contributions": out, "isolation_for_floor_db": iso, "note": "isolation_for_floor_db is the TX-RX isolation at which the leakage phase noise equals the thermal floor, per case and corner"}
 
 
+def valid_spurs() -> str:
+    return ("tones of the three bucks (1.1 MHz class, harmonics to 10 MHz), the 12 V chain, the clock supplies and the chirp-rate keying; levels at the antenna port at the placeholder TX-RX isolation (the user's antennas) and the "
+            f"typical vented board noise figure of if_adc (placeholder); IF band 20 kHz to 1 MHz; {_band_text()}; the 20 MHz PFD special case")
+
+
+def valid_floor() -> str:
+    return (VALID_FLOOR_PREFIX + f"{_band_text()}; isolation at the placeholder of rf_chain; regulators' noise densities read from the sheets' plots (+-10 %); the noise at a beat frequency is taken at the LO offsets f -/+ the "
+            "leakage beat (SNS-07)")
+
+
 def quantities(a: dict) -> dict:
     rows = _rows()
     return {
         "pin_ripple": {"value": pin_ripple(rows), "unit": "uV", "case": "typical and worst-case knobs", "validity_range": VALID_PINS, "placeholder": False, "depends_on": ["power.regulator_step_response"]},
-        "tone_spurs": {"value": tone_spurs(a, rows), "unit": "dBm and dBc", "case": "typical and worst-case (bound) per tone", "validity_range": VALID_SPURS, "placeholder": True,
+        "tone_spurs": {"value": tone_spurs(a, rows), "unit": "dBm and dBc", "case": "typical and worst-case (bound) per tone", "validity_range": valid_spurs(), "placeholder": True,
                        "depends_on": ["clocks.phase_noise", "clocks.loop_transfer", "rf_chain.tx_rx_leakage", "if_adc.if_gain_vs_frequency", "if_adc.decimator_response", "if_adc.board_noise_figure"]},
-        "receive_floor": {"value": receive_floor(a, rows), "unit": "dBm/Hz", "case": "typical and worst-case", "validity_range": VALID_FLOOR, "placeholder": True,
+        "receive_floor": {"value": receive_floor(a, rows), "unit": "dBm/Hz", "case": "typical and worst-case", "validity_range": valid_floor(), "placeholder": True,
                           "depends_on": ["clocks.phase_noise", "rf_chain.tx_rx_leakage", "rf_chain.tx_power", "if_adc.board_noise_figure"]},
     }
 
