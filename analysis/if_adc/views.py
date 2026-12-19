@@ -83,6 +83,12 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _headroom(R, a["headroom"])
     if "u45_adc" in a:
         _u45_adc(R, a["u45_adc"])
+    if "adc_pins" in a:
+        _adc_pins(R, a["adc_pins"])
+    if "matching" in a:
+        global IN_PHASE_REF
+        IN_PHASE_REF = IN.limit("rx_phase_match_max_deg")
+        _matching(R, a["matching"])
     return R.rows, R.meta
 
 
@@ -271,6 +277,113 @@ def _headroom(R: Rows, h: dict[str, Any]) -> None:
     R.add("ifa04_mean_pin", "IFA-04", "Mean of the differential pin voltage over the last ramp period: what the AC coupling leaves of the leakage's DC part", "mV", abs(typ["mean_diff_v"]) * 1e3, h["mean_abs_worst_mv"],
           "typical run / the largest over the 40 dB runs", finding="I7", method="simulated", info="Information", digits=1, uses=["rf_chain"], placeholder=True,
           note="Unclipped runs give 0.00 mV (charge balance of the coupling capacitors); only a clipped, asymmetric run leaves a mean. Full scale is 1000 mV.")
+
+
+def _adc_pins(R: Rows, p: dict[str, Any]) -> None:
+    """IFA-06: U8's supply, references, VCM outputs and every strap, from the netlist against the LTC2292 sheet."""
+    from analysis._shared.parts import ltc2292 as ADC
+    from analysis._shared.parts import lt6232 as OPA
+    from analysis.if_adc.models import adc_pins as AP
+    a, rails = p["pins"], p["rails"]
+    vdd, ovdd = rails["ADC_3V0"], rails["3V3D"]
+    ok_vdd = vdd["min_v"] >= ADC.VDD_MIN_V and vdd["max_v"] <= ADC.VDD_MAX_V
+    R.add("ifa06_vdd", "IFA-06", "VDD of the converter (pins 7, 10, 18, 63, net 3V0) over the rail's tolerance against the recommended 2.7 to 3.4 V", "V", vdd["typ_v"], vdd["min_v"],
+          f"{vdd['min_v']} to {vdd['max_v']} V at the pins (power.yaml)", parts=["U8", "U39"], nets=a["vdd_net"],
+          info="Meets" if ok_vdd else "Gap", finding="" if ok_vdd else "P30", method="calculated", digits=3, uses=["power"],
+          note=f"Recommended range {ADC.VDD_MIN_V} to {ADC.VDD_MAX_V} V (ltc2292 p5): margin {1e3 * (vdd['min_v'] - ADC.VDD_MIN_V):.0f} mV at the low end, {1e3 * (ADC.VDD_MAX_V - vdd['max_v']):.0f} mV at the high end (the hand-over gives {vdd['margin_mv']:.0f} mV). "
+               f"Bypass: {a['vdd_100n_caps']} capacitors of 0.1 uF on the net and {len(a['vdd_other_caps_f'])} larger ones (sheet p11: 0.1 uF at the VDD pins).")
+    R.add("ifa06_ovdd", "IFA-06", "OVDD of the converter (pins 32, 49, net 3V3D) over U25's tolerance against its 3.6 V maximum (recommended 0.5 to 3.6 V)", "V", ovdd["typ_v"], ovdd["max_v"],
+          f"{ovdd['min_v']} to {ovdd['max_v']} V at the pins (power.yaml)", parts=["U25"], nets=a["ovdd_net"], limit=ADC.OVDD_MAX_V, ltype="max", kind="ltc2292 p5 OVDD Output Supply Voltage max 3.6 V",
+          finding="I13", method="calculated", digits=3, uses=["power"], note=f"OVDD pins bypassed by {a['ovdd_100n_or_more_caps']} capacitors of 0.1 uF or more on the net (sheet p12: 0.1 uF).")
+    sA, sB = a["sense"]["A"], a["sense"]["B"]
+    ok_sense = sA["to_vdd"] and sB["to_vdd"] and sA["value_ohm"] == 0 and sB["value_ohm"] == 0
+    R.add("ifa06_sense", "IFA-06", "Input range the SENSEA and SENSEB straps select (R93 and R20, 0 ohm to the 3V0 rail of VDD): the sheet gives +-1 V for SENSE at VDD", "V", ADC.VIN_MAX_V, ADC.VIN_MAX_V,
+          "SENSEA and SENSEB at VDD", parts=["R93", "R20"], nets=[sA["sense_net"], sB["sense_net"]], info="Meets" if ok_sense else "Gap", finding="" if ok_sense else "I9", method="calculated", digits=2,
+          note="ltc2292 p12 (SENSE pin): VDD selects the internal reference and a +-1 V input range; SENSE at VCM would select +-0.5 V. The straps are 0 ohm to the VDD net, so the +-1 V range of every full-scale row holds.")
+    m = a["mode"]
+    ok_mode = m["nearest"] == "2/3 VDD" and m["to_vdd"]
+    R.add("ifa06_mode", "IFA-06", "MODE pin level over VDD (R91 4.7 k to VDD, R92 10 k to ground): the sheet's 2/3 VDD selects 2's complement with the duty cycle stabiliser on", "ratio", m["ratio"], m["ratio_high"],
+          f"R91 and R92 at 1 % in opposite directions: {m['ratio_low']:.4f} to {m['ratio_high']:.4f}", parts=["R91", "R92"], nets=[a["clock"]["mux"]], limit=(2 / 3 + 1.0) / 2, ltype="max", role="reference",
+          kind="mid-point between the sheet's 2/3 VDD and VDD states (the sheet gives the four states, p12, and no threshold)", finding="" if ok_mode else "I9", method="calculated", digits=4,
+          info="" if ok_mode else "Gap", note=f"The ratio is {m['ratio']:.4f} against 2/3 = {2 / 3:.4f}; the lower neighbour (1/3 VDD, offset binary) is {m['ratio_low'] - 0.5:+.3f} from its mid-point. The sheet gives no thresholds, so the mid-points are a reference only.")
+    cr = AP.vcm_cross(a)
+    R.add("ifa06_vcm_cross", "IFA-06", "U45's + inputs are biased from the other converter channel's VCM output (VCMA feeds U45 C and D, which drive channel B; VCMB feeds U45 A and B, which drive channel A): "
+          "the largest difference between the two VCM voltages the sheet allows", "V", 0.0, cr["max_diff_v"], f"{cr['n_crossed']} of 4 amplifiers cross-connected; VCM {ADC.VCM_OUT_MIN_V} to {ADC.VCM_OUT_MAX_V} V on each pin (p4)",
+          parts=["U45"], nets=[a["vcm"]["A"]["net"], a["vcm"]["B"]["net"]],
+          finding="I11", method="calculated", digits=3, info="Information",
+          note="Both pins have the same sheet window (1.475 to 1.525 V, p4), so the voltages are the same to 50 mV; the sheet says not to connect VCMA to VCMB, which the board keeps (two nets, 2.2 uF each). "
+               "The cross-connection is a design remark, not a decision: each converter channel's common mode follows the other channel's VCM, so the pin common mode differs from its own VCM by up to the window width.")
+    R.add("ifa06_vcm_load", "IFA-06", "Current each VCM output supplies: the two U45 + inputs it biases at the sheet's maximum bias current, against the +-1 mA of the VCM output specification", "uA", OPA.IB_TYP_UA * 2, AP.vcm_load_ua(a),
+          "two + inputs at IB max", parts=["C216", "C31"], nets=[a["vcm"]["A"]["net"]], limit=1000.0, ltype="max", kind="ltc2292 p4 VCM Output Voltage: -1 mA < IOUT < 1 mA, output resistance 4 ohm", finding="I11", method="calculated", digits=1,
+          note="The 4 ohm output resistance gives an extra 0.08 mV at 20 uA; the 2.2 uF bypass is present on both nets (sheet p12).")
+    refs_ok = all(r["pairs_shorted"] and r["has_100n"] and r["has_2u2"] and r["has_1u_each"] for r in a["ref"].values())
+    R.add("ifa06_refs", "IFA-06", "REFHA/REFLA and REFHB/REFLB networks against the sheet's pin text (pins shorted in pairs; 0.1 uF and 2.2 uF between them; 1 uF from each to ground)", "networks", 2, 2,
+          "both channels", parts=["C217", "C218", "C220", "C221", "C19", "C20", "C22", "C23"], nets=[a["ref"]["A"]["high_net"], a["ref"]["A"]["low_net"], a["ref"]["B"]["high_net"], a["ref"]["B"]["low_net"]],
+          info="Meets" if refs_ok else "Gap", finding="" if refs_ok else "I11", method="calculated", digits=0, note="ltc2292 p11 (REFH, REFL pins). Each channel: " + "; ".join(
+              f"{ch}: between {', '.join(f'{c * 1e6:g} uF' for c in r['between_f'])}, to ground {', '.join(f'{c * 1e6:g} uF' for c in r['high_to_gnd_f'] + r['low_to_gnd_f'])}" for ch, r in a["ref"].items()))
+    ck = a["clock"]
+    ok_clk = ck["same_net_ab"] and ck["mux_to_clock_ohm"] is not None
+    R.add("ifa06_clk_mux", "IFA-06", "CLKA, CLKB and MUX tied together (MUX through R21, 33 ohm) as the sheet's one-bus multiplexed mode requires", "ties", 3, 3, "CLKA = CLKB = ADC_CLK; MUX through 33 ohm",
+          parts=["R21", "R15"], nets=[ck["clka"], ck["mux"]], info="Meets" if ok_clk else "Gap", finding="" if ok_clk else "I11", method="calculated", digits=0,
+          note="ltc2292 p12 (MUX pin): to multiplex both channels onto a single output bus, connect MUX, CLKA and CLKB together. The DB bus is then unused (its pins are not connected) and OEB, SHDNB come from the FPGA.")
+    cl = p["clk_level"]
+    R.add("ifa06_clk_level", "IFA-06", "Clock high level at U8 (U6 CLK2 on 3V3D) against VDD + 0.3 V on the converter's 3V0 (absolute maximum of a digital input)", "V", cl["typ"], cl["max"], f"{cl['min']} to {cl['max']} V (clocks.yaml probe_levels)",
+          parts=["U6"], nets=[ck["clka"]], limit=cl["limit_min"], ltype="max", kind="ltc2292 p2 Digital Input Voltage max VDD + 0.3 V at VDD = 2.94 V", finding="N4", method="calculated", digits=3, uses=["clocks", "power"],
+          placeholder=True, note="The hand-over's own margin is " + f"{cl['margin_worst_v']:+.3f} V worst, {cl['margin_typ_v']:+.4f} V typical; the quantity is the clocks domain's, read here and not recomputed.")
+    oe = p["oe_shdn"]
+    lim = ADC.VDD_MIN_V * 0 + vdd["min_v"] + ADC.AIN_ABS_OVER_V
+    R.add("ifa06_oe_shdn", "IFA-06", "FPGA level on OEA, OEB, SHDNA, SHDNB (U30 bank VCCO on 3V3D) against VDD + 0.3 V on the converter's 3V0", "V", oe["typ"], oe["max"], f"bank VCCO {oe['max']} V at the maximum, VDD {vdd['min_v']} V at the minimum",
+          parts=["U30"], nets=sorted(a["oe_shdn"].values()), limit=lim, ltype="max", kind="ltc2292 p2 Digital Input Voltage max VDD + 0.3 V", finding="IO1", method="calculated", digits=3, uses=["digital_io", "power"],
+          note=f"Same figure as the digital_io hand-over: {oe['margin_mv']:+.0f} mV there; here {1e3 * (lim - oe['max']):+.0f} mV. The pins are driven low or high by the FPGA; the SHDN/OE states of the sheet (p12) are set by firmware, not by a strap.")
+    nc_ok = all(n.startswith("unconnected-") for n in a["nc_nets"].values())
+    gnd_ok = a["gnd_nets"] == ["GND"]
+    R.add("ifa06_nc_gnd", "IFA-06", "NC pins 24, 25, 41, 42 left unconnected and every ground pin (17, 31, 50, 64, exposed pad 65) on GND", "checks", 2, 2, "all as the sheet", parts=[], nets=["GND"],
+          info="Meets" if nc_ok and gnd_ok else "Gap", finding="" if nc_ok and gnd_ok else "I11", method="calculated", digits=0, note="ltc2292 p12: NC pins are not to be connected; the exposed pad is the analog ground and is to be soldered to ground.")
+
+
+def _matching(R: Rows, m: dict[str, Any]) -> None:
+    """IFA-09: gain and phase match of RX1 and RX2 from component tolerances, and U45's and U8's channel match and crosstalk."""
+    from analysis._shared.parts import lt6232 as OPA
+    from analysis._shared.parts import ltc2292 as ADC
+    from analysis.if_adc.models import matching as MT
+    st = m["match"]["states"]
+    lab = {"100000": "100 kHz", "1000000": "1 MHz", "2000000": "2 MHz"}
+    for fk, fl in lab.items():
+        tag = {"100000": "100k", "1000000": "1m", "2000000": "2m"}[fk]
+        per = {r: s["freqs"][fk] for r, s in st.items()}
+        worst_g_state = max(per, key=lambda r: abs(per[r]["gain_solved_db"]) + abs(per[r]["gbw_gain_db"]))
+        worst_p_state = max(per, key=lambda r: abs(per[r]["phase_solved_deg"]) + abs(per[r]["gbw_phase_deg"]))
+        g, p = per[worst_g_state], per[worst_p_state]
+        gtyp = round(max(abs(s["nominal_db"][list(lab).index(fk)]) for s in st.values()), 6)
+        ptyp = round(max(abs(s["nominal_deg"][list(lab).index(fk)]) for s in st.values()), 6)
+        rs = lambda r: "open collector" if float(r) > 1e6 else f"{float(r):g} ohm"  # noqa: E731
+        R.add(f"ifa09_gain_match_{tag}", "IFA-09", f"Gain difference RX1 - RX2 at {fl} from every part's own tolerance (36 parts, each its own sign) and the amplifier gain-bandwidth of one channel at the sheet minimum", "dB",
+              gtyp, abs(g["gain_solved_db"]) + abs(g["gbw_gain_db"]), f"mixer R_out {rs(worst_g_state)}: parts {abs(g['gain_solved_db']):.2f} dB (linear sum {g['gain_linear_db']:.2f}, RSS {g['gain_rss_db']:.2f}) plus gain-bandwidth {abs(g['gbw_gain_db']):.2f} dB",
+              parts=["U45", "U29"] if tag == "100k" else [], finding="I11", method="calculated", digits=2, info="Information",
+              note="Parts: the extreme of the solved circuit with each part at its tolerance in the direction the sensitivity gives (RX1 against RX2), for the three states of the mixer's unpublished IF output resistance (common to both channels). No requirement on the gain match of the IF is on file; the single-channel flatness (+-1 dB) is the only reference.")
+        R.add(f"ifa09_phase_match_{tag}", "IFA-09", f"Phase difference RX1 - RX2 at {fl}, same tolerance search", "deg", ptyp, abs(p["phase_solved_deg"]) + abs(p["gbw_phase_deg"]),
+              f"mixer R_out {rs(worst_p_state)}: parts {abs(p['phase_solved_deg']):.2f} deg (linear sum {p['phase_linear_deg']:.2f}, RSS {p['phase_rss_deg']:.2f}) plus gain-bandwidth {abs(p['gbw_phase_deg']):.2f} deg",
+              limit=IN_PHASE_REF, ltype="max", role="reference", kind="rx_phase_match_max_deg (REQ-13): 2 degrees at 5.8 GHz for the RF copper; no IF phase match is required, so this is a reference only",
+              finding="I11", method="calculated", digits=2, note="The 2 degrees of REQ-13 apply to the RF copper from the SMA to the mixer legs with in-part delays calibrated out; it is shown as a scale, not as a limit of the IF. A host calibration per channel removes a fixed phase difference.")
+    a = m["adc_match"]
+    R.add("ifa09_u8_gain", "IFA-09", "Converter channel gain match (sheet typical, no maximum)", "dB", a["gain_db"], a["gain_db"], f"+-{a['gain_pct_fs']} %FS typical (ltc2292 p2)", parts=[], finding="I11", method="calculated", digits=3, info="Information",
+          note="ltc2292 p2 Gain Matching, external reference: +-0.3 %FS typical, no maximum; the sheet's gain-error maximum (+-2.5 %FS) bounds each channel against the ideal one but not their match.")
+    R.add("ifa09_u8_offset", "IFA-09", "Converter channel offset match (sheet typical, no maximum)", "mV", a["offset_mv"], a["offset_mv"], f"+-2 mV typical = {a['offset_lsb']:.1f} LSB (ltc2292 p2)", finding="I11", method="calculated", digits=2, info="Information",
+          note="The offset is a DC term; the decimator's high-pass at 535 kHz removes it in the output.")
+    R.add("ifa09_u8_xtalk", "IFA-09", "Converter crosstalk between channels at the Nyquist frequency (sheet typical)", "dB", a["crosstalk_db"], a["crosstalk_db"], "typical, fIN = Nyquist (ltc2292 p3)",
+          finding="I11", method="calculated", digits=1, info="Information", note="Typical value at 20 MHz; the sheet's crosstalk curve (p6) is flat at about -110 dB to 100 MHz.")
+    u = m["u45_match"]
+    R.add("ifa09_u45_offset", "IFA-09", "U45 channel-to-channel differential DC offset at the converter pins from the offset-voltage and bias-current match (the AC coupling leaves the DC noise gain at 1)", "mV", u["typ_mv"], u["max_mv"],
+          f"typical {OPA.VOS_MATCH_TYP_UV:g} uV and {OPA.IB_MATCH_TYP_UA:g} uA match / maximum {OPA.VOS_MATCH_MAX_UV:g} uV and {OPA.IB_MATCH_MAX_UA:g} uA through {m['r_fb']:g} ohm", parts=[],
+          limit=ADC.OFFSET_ERR_MAX_MV, ltype="max", role="reference", kind="ltc2292 p2 Offset Error max +-12 mV (the converter's own offset, the scale of the amplifier's offset)", finding="I11", method="calculated", digits=2,
+          note="The sheet's match figures are typical or maximum for a pair in the same package; the larger maximum is 8 times its typical.")
+    sep = MT.SEPARATION_DB
+    R.add("ifa09_u45_xtalk", "IFA-09", "U45 channel separation (crosstalk between its amplifiers) at 1 MHz, read from the sheet's curve", "dB", sep[1e6], sep[1e5], f"typical at 1 MHz; {sep[1e5]:.0f} dB at 100 kHz, {sep[2e6]:.0f} dB at 2 MHz (adi-lt6232-datasheet p12 G24, AV = 1, VS = +-5 V, 25 C, read from the curve to +-3 dB)",
+          parts=[], limit=ADC.CROSSTALK_DB, ltype="max", role="reference", kind="ltc2292 p3 converter crosstalk -110 dB typical (the scale the amplifier's is compared with)", finding="I11", method="calculated", digits=1,
+          note="Measured at a gain of 1 and +-5 V supplies, not the board's gain of 10 on 3.3 V: a curve reading, conditions differ, no minimum or maximum is on the sheet. The crosstalk of 85 dB below the aggressor is 56 uV per volt of the neighbouring amplifier's output swing.")
+
+
+IN_PHASE_REF = None            # set from spec/limits.yaml by `build_rows`
 
 
 def li_iso(h: dict[str, Any]) -> float:

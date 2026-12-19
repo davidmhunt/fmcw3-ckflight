@@ -50,7 +50,30 @@ def analyses() -> dict[str, Any]:
     u = u45_adc.analyse()
     if not u["missing"]:
         out["u45_adc"] = {"loop": u45_adc.loop_summary(u), "settle": u45_adc.settle_summary(u), "cm": u["cm"]}
+    from analysis.if_adc.models import adc_pins, matching
+    out["adc_pins"] = adc_pins_analysis(adc_pins)
+    out["matching"] = matching_analysis(matching, if_network)
     return out
+
+
+def adc_pins_analysis(AP) -> dict[str, Any]:
+    """IFA-06: the netlist checks of `models/adc_pins.py` with the hand-over levels they are compared with."""
+    rails = {r["rail"]: r for r in IN.rail_at_pin("U8")}
+    pl = IN._ho("clocks")["probe_levels"]
+    c = pl["value"]["clock_outputs"]["u6_clk2_at_adc_u8"]
+    io = {r["signal"]: r for r in IN._ho("digital_io")["enable_reset_pg_polarity"]["value"]}
+    volts = [io[s]["config_voltage_v"] for s in ("/fpga/ADC_OE1", "/fpga/ADC_OE2", "/fpga/ADC_SHDN1", "/fpga/ADC_SHDN2")]
+    margins = [io[s]["margin_mv"] for s in ("/fpga/ADC_OE1", "/fpga/ADC_OE2", "/fpga/ADC_SHDN1", "/fpga/ADC_SHDN2")]
+    return {"pins": AP.analyse(), "rails": rails,
+            "clk_level": {"min": c["high_v"]["min"], "typ": c["high_v"]["typ"], "max": c["high_v"]["max"], "limit_min": c["limit_min_v"], "margin_worst_v": c["margin_v"]["worst"],
+                          "margin_typ_v": c["margin_v"]["typ"], "placeholder": bool(pl["placeholder"])},
+            "oe_shdn": {"typ": rails["3V3D"]["typ_v"], "max": max(volts), "margin_mv": min(margins)}}
+
+
+def matching_analysis(MT, N) -> dict[str, Any]:
+    """IFA-09: the nodal tolerance search of `models/matching.py` and the sheet's channel-match figures."""
+    r_fb = next(e["value"] for e in N.build("RX1")["elements"] if e["name"] == "R39")
+    return {"match": MT.analyse(), "adc_match": MT.adc_match(), "u45_match": MT.u45_match(r_fb), "r_fb": r_fb}
 
 
 RF_CASES = {"vented": "vented", "still": "headline", "hot": "hot", "worst_hot": "hot"}      # rf_chain case -> thermal temperature of the local parts
