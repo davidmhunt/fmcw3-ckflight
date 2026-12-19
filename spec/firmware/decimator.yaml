@@ -7,7 +7,8 @@
 #          5cbf09ea9f4eb677b5ff4ae2ac42771dd758ad4c3a2e89dfbbee4bc0d65fc62f
 #          The file is not kept in this repo (only the coefficient file `spec/firmware/fir_hpf_400khz_gain16.coe`, byte for byte equal to the
 #          commit's FMCW3.ip_user_files/mem_init_files/fir_hpf_400khz_gain16.coe, and `spec/firmware/digital_io/adc.vhd`); every line below
-#          carries the verbatim text of the line it was read from, and docs/firmware-asbuilt.md section 3 gives the same file and the same lines.
+#          carries the verbatim text of the line it was read from. docs/firmware-asbuilt.md section 3 gives the same file and the xci lines 15, 18, 21, 31, 32 and 35 to 43 (and adc.vhd lines
+#          52-66, 99-100, 103-121, 123-138) only; the other xci lines (16, 33, 34) were read from the file at the commit by brd-05 step 1.
 #   adc   = FMCW3.srcs/sources_1/new/adc.vhd, kept as spec/firmware/digital_io/adc.vhd (lines are those of the file).
 # `line` is the line number in the file named by `file`.
 commit: cb7f097eaf21b407d9dcd2f65e28b1143f1d12d5

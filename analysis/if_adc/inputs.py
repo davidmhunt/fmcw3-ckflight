@@ -67,6 +67,20 @@ def local_temp(ref: str) -> dict | None:
             "headline_case": HEADLINE_CASE, "vented_case": VENTED_CASE, "hot_case": CORNER_CASES[0], "cold_case": CORNER_CASES[1]}
 
 
+def rail_v(ref: str, rail: str) -> dict:
+    """Voltage of one rail at the supply pins of `ref` from power.yaml: {'min': , 'typ': , 'max': } in volts (the first pin group of that rail), rounded to the millivolt."""
+    rows = [r for r in rail_at_pin(ref) if r["rail"] == rail]
+    if not rows:
+        raise KeyError(f"power.yaml has no rail_voltage_at_pin row of {ref} on {rail}")
+    r = rows[0]
+    return {k: round(float(r[f"{k}_v"]), 3) for k in ("min", "typ", "max")}      # the hand-over carries 3.333333 V: the millivolt is the precision of the rail table
+
+
+def mixer_r_out_ohm() -> float:
+    """Differential output impedance of the mixer, rf_chain.yaml mixer_if_source (the sheet gives it at 200 MHz only)."""
+    return float(mixer_if_source()["source_impedance_ohm_differential"])
+
+
 def adc_clock() -> dict:
     f = _ho("clocks")["clock_frequencies"]["value"]
     return {"adc_sample_rate_hz": float(f["adc_sample_rate"]["hz"]), "adc_output_rate_hz": float(f["adc_output_rate"]["hz"]),
