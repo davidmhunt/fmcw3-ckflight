@@ -12,7 +12,8 @@ a noise floor (`SNS-01` to `SNS-08`). Built in steps; this file lists what each 
 ## Layout
 `inputs.py` reads the hand-overs; `models/pins.py` walks the netlist to the sensitive supply pins; `models/caps.py` is the capacitor model (DC-bias derating, ESR, ESL);
 `sim/digitise.py` reads the regulators' rejection curves from the datasheet PDFs into `sim/curves.json` and writes the shared library
-`analysis/_shared/sim/spice/regulators_ripple.lib` (never edit that by hand; a test regenerates it); `views.py` turns model output into coverage rows; `survey.py`
+`analysis/_shared/sim/spice/regulators_ripple.lib` (never edit that by hand; a test regenerates it); `models/paths.py` writes the AC decks (one per source rail and corner; `sim/ripple_ac.cir` is the typical 3V8 one) and turns the tones at the pins and at the converter into rows (SNS-01, SNS-05);
+`sim/ripple_ac.py` runs a deck in ngspice and stores `sim/ac/<hash>.json` (the build only reads those; `--plan` lists the decks, `--run` runs those without a result); `views.py` turns model output into coverage rows; `survey.py`
 assembles `sim/survey.json`; `run.py` is the driver `tools/analyze.py` calls.
 
 ## Commands
@@ -21,5 +22,6 @@ assembles `sim/survey.json`; `run.py` is the driver `tools/analyze.py` calls.
 ./run uv run python analysis/supply_noise/inputs.py                 # what the hand-overs give
 ./run --native python3 analysis/supply_noise/sim/digitise.py --write   # re-read the figures (needs mutool)
 ./run uv run python analysis/supply_noise/sim/digitise.py --lib        # rewrite the shared library from sim/curves.json
+./run uv run python analysis/supply_noise/sim/ripple_ac.py --run     # ngspice decks with no stored result
 ./run uv run pytest -q analysis/supply_noise/tests
 ```

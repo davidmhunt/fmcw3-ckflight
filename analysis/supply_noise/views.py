@@ -91,6 +91,10 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _pins(R, a["pins"])
     if "regs" in a:
         _regs(R, a["regs"])
+    if "ripple" in a:
+        _ripple(R, a["pins"], a["ripple"])
+    if "converter" in a:
+        _converter(R, a["converter"], a["ripple"])
     return R.rows, R.meta
 
 
@@ -132,6 +136,48 @@ def _regs(R: Rows, g: dict[str, Any]) -> None:
         R.add(f"sns01_bead_{m.lower()}", "SNS-01", f"{m} impedance at 1.1 MHz, from the vendor model ({fb})", "ohm", d["z_1p1mhz"], d["z_1mhz"], "worst: 1 MHz (the low end of the vendor model's validity)",
               parts=[], also={"parts": ["FB4"] if m == "BLM18KG221SN1D" else (["FB11"] if m.startswith("MPZ") else ["FB3"])}, info="Information", method="calculated", digits=3, ood=ood,
               finding="T3" if ood else "", note="vendor .mod valid 1 MHz to 3 GHz at 0 A and 25 C; the bias loss under the load current is not applied (A-BIAS-BEAD)")
+
+
+# ----------------------------------------------------------------------------------------------------------------------- SNS-01 and SNS-05, step 3
+KNOB_TEXT = {"cap_min": "minimum capacitance (tolerance, DC bias, 70 C)", "esl_bound": "ESL from the self-resonance", "esr_worst": "ESR 50 mohm (A-ESR)", "mount": "0.5 nH mounting loop per capacitor (A-MOUNT)",
+             "mode2": "the falling extrapolation past the last point of each rejection curve"}
+
+
+def _ripple(R: Rows, pins: dict[str, Any], r: dict[str, Any]) -> None:
+    """SNS-01: the largest single tone at each sensitive pin group. typ: typical capacitors, ripple current and 1.1 MHz, flat extrapolation of the rejection curves; worst: every knob of the
+    worst corner together with the switching frequency swept over 0.95 to 1.25 MHz and both duty cycles; `knobs` names the one that decides when taken alone."""
+    for g in pins["groups"]:
+        if g["key"] not in r["groups"]:                    # U7's 10 V pin is fed from the 12 V ladder: its row comes with the tune line (tune.py)
+            continue
+        e = r["groups"][g["key"]]
+        t, w = e["typ"]["top"], e["worst"]["top"]
+        knobs = e["knobs"]
+        decider = max(knobs, key=lambda k: knobs[k])
+        corner = (f"worst: {e['buck']} tone n={w['n']} at {w['f_hz'] / 1e6:.3f} MHz, duty {w['duty']:.3f}; the typical corner's knob that raises it most alone is {KNOB_TEXT[decider]} "
+                  f"({knobs[decider] / max(t['v'], 1e-30):.2f} times typical)")
+        fb4 = "; FB4 screened with both its netlist value and its MPN (the larger tone is kept)" if g["part"] == "U14" else ""
+        R.add(g["row"].replace("sns01_c_", "sns01_v_"), "SNS-01", f"Largest buck tone at {g['label']} supply pin{'s' if len(g['pins']) > 1 else ''} {', '.join(g['pins'])} (from {e['buck']} through {g['rail']}"
+              f"{' and ' + ' and '.join(g['series']) if g['series'] else ''})", "uV", t["v"] * 1e6, w["v"] * 1e6, corner, parts=[g["part"]], nets=[], info="Information", method="simulated", digits=3,
+              finding="", uses=["power", "layout"], note="tone peak at the pin; the regulator's own rejection from the datasheet curve, no board loading credit" + fb4)
+
+
+def _converter(R: Rows, c: dict[str, Any], r: dict[str, Any]) -> None:
+    """SNS-05: the buck tones that reach U45's supply and the converter's supply, as the antenna-port level of the equivalent beat against the board's floor in one beat bin."""
+    names = {"U45:4": ("sns05_u45", "IF amplifier U45 V+ (through its supply rejection and the IF gain)", "u45"), "U8:7,10,18,63": ("sns05_u8_vdd", "converter U8 VDD (no supply rejection published: 0 dB credit)", "u8"),
+             "U8:32,49": ("sns05_u8_ovdd", "converter U8 OVDD (no supply rejection published: 0 dB credit)", "u8")}
+    from analysis.supply_noise import inputs as IN
+    ph = IN.board_nf()["placeholder"]
+    for key, ent in c.items():
+        rid, what, _ = names[key]
+        t, w = ent["typ"]["top"], ent["worst"]["top"]
+        corner = (f"worst: n={w['n']} at {w['f_tone_hz'] / 1e6:.3f} MHz folds to {w['f_fold_hz'] / 1e3:.0f} kHz; {ent['worst']['out_of_band']} of {ent['worst']['out_of_band'] + ent['worst']['n_in_band']} "
+                  f"tone and frequency combinations fold below 20 kHz and are not judged")
+        note = (f"typ margin {t['margin_db']:.1f} dB (tone n={t['n']}, {t['f_tone_hz'] / 1e6:.2f} MHz folded to {t['f_fold_hz'] / 1e3:.0f} kHz, {t['dbfs']:.1f} dBFS at the converter); the reference is the typical (vented) floor "
+                f"of if_adc board_noise_figure at the folded frequency plus 10 log10(1/ramp time); that floor is a placeholder in if_adc (the user's antennas)"
+                f"{'; the IF gain table ends below the tone: held at its last value (flagged)' if w['if_table_exceeded'] else ''}; A-NG: the IF signal gain stands for the noise gain of U45")
+        R.add(rid, "SNS-05", f"Buck tone at the converter from the {what}", "dBm", t["p_ant_dbm"], w["p_ant_dbm"], corner, parts=[], also={"parts": [key.split(":")[0]]},
+              limit=w["floor_dbm"], ltype="max", role="reference", kind="board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)", info="Information", finding="I8", method="simulated",
+              digits=1, uses=["if_adc", "rf_chain", "power"], placeholder=ph, note=note)
 
 
 # ----------------------------------------------------------------------------------------------------------------------- coverage.yaml

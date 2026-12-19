@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import sys
 from typing import Any
@@ -22,6 +23,8 @@ ROOT = HERE.parents[1]
 for p in (ROOT, ROOT / "tools"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
+
+import whatif  # noqa: E402
 
 from analysis._shared import netlist as NL  # noqa: E402
 from analysis.supply_noise import inputs as IN  # noqa: E402
@@ -35,6 +38,12 @@ def analyses() -> dict[str, Any]:
     out: dict[str, Any] = {}
     out["pins"] = pins.analyse(NL.read(), IN.rail_nets(), IN.rail_at_pin, IN.v12_input_caps()["jack"]["esr_ohm"])
     out["regs"] = regs_analysis()
+    from analysis.supply_noise.models import paths
+    r = paths.analyse(out["pins"]["groups"])
+    if r["missing"]:
+        raise RuntimeError("; ".join(r["missing"]))
+    out["ripple"] = r
+    out["converter"] = paths.converter_analysis(r)
     return out
 
 
@@ -68,6 +77,10 @@ def subject() -> tuple[list[str], list[str]]:
         for n, cs in g["caps"].items():
             nets.add(n)
             parts.update(c["ref"] for c in cs)
+    from analysis.supply_noise.models import regulators as RG
+    parts.update(RG.CURVE_OF)                                       # the regulators and the two amplifiers whose supply rejection is read
+    parts.update(RG.BEAD_OF)                                        # every bead of the supply tree (FB11 at the 12 V input)
+    parts.update(("U17", "U18", "U19"))                             # the bucks
     key = lambda s: (s[0], int("".join(c for c in s if c.isdigit()) or 0))  # noqa: E731
     return sorted(parts, key=key), sorted(nets)
 
@@ -97,7 +110,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--coverage", action="store_true", help="rewrite coverage.yaml from views")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE", help="what-if netlist override (C93=22u); print the rows, write nothing")
     args = ap.parse_args(argv)
+    if args.set:
+        prev = os.environ.get(whatif.ENV)
+        try:
+            os.environ[whatif.ENV] = whatif.env_for(HERE, whatif.sets_from(args.set), direct=True)[whatif.ENV]
+            NL.read.cache_clear()
+            _show(compute())
+        finally:
+            if prev is None:
+                os.environ.pop(whatif.ENV, None)
+            else:
+                os.environ[whatif.ENV] = prev
+            NL.read.cache_clear()
+        return 0
     if args.show:
         _show(json.loads(SURVEY_JSON.read_text()))
         return 0

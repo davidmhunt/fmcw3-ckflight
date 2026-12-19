@@ -12,6 +12,11 @@ inputs:
   - sim/curves.json
   - ../_shared/netlist.py
   - ../_shared/board.py
+  - sim/ripple_ac.py
+  - sim/ripple_ac.cir
+  - sim/ac
+  - ../_shared/sim/cache.py
+  - ../_shared/sim/spice/runner.py
   - ../_shared/sim/spice/regulators_ripple.lib
   - ../_shared/parts/lmr51420.py
   - ../_shared/handover/power.yaml
