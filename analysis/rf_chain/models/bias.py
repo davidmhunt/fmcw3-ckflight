@@ -36,8 +36,11 @@ DET_CURVE_DS = C.Ds(0.98, QPA, 5, "Vdet vs. Output Power, 5855 MHz trace at 28 d
 DET_CURVE = ((0.0, 0.363), (4.0, 0.372), (8.0, 0.393), (12.0, 0.428), (16.0, 0.488), (20.0, 0.583), (22.0, 0.65), (24.0, 0.74), (26.0, 0.85), (28.0, 0.98))
 DET_PMAX_DBM = 28.0                                                           # last point of the published curve
 XADC_IN = C.Ds(1.0, XIL, 57, "XADC ADC Input Ranges, unipolar operation 0 to 1 V")
-# DS181 gives no absolute maximum for the XADC auxiliary inputs apart from the I/O pin rating: Table 1 (p2) VIN -0.4 V to VCCO + 0.55 V for a HR bank at 3.3 V (3.85 V);
-# Table 65 (p57) 'Maximum External Channel Input Ranges' -0.1 V to VCCADC (1.8 V) is for adjacent channels not to be corrupted. Above 1 V the reading clips, nothing is damaged below 3.85 V.
+# DS181 gives the XADC auxiliary inputs no absolute maximum of their own; the I/O pin rating is looser: Table 1 (p2) VIN -0.4 V to VCCO + 0.55 V for a HR bank at 3.3 V (3.85 V);
+# Table 65 (p57) 'Maximum External Channel Input Range' -0.1 V to VCCADC (1.8 V) is the tighter limit and the one the no-damage argument uses; above 1 V the reading clips.
+# The curve ends at 28 dBm (0.98 V). At the 33 dBm P1dB (the PA's highest output estimate) the detector is EXTRAPOLATED beyond the curve at its last slope, about 0.06 V/dB (0.85 to 0.98 V over 26 to 28 dBm: 0.065 V/dB): 0.98 + 5 x 0.06 = about 1.3 V, below 1.8 V by about 0.5 V (an extrapolation, not a reading).
+XADC_EXT = C.Ds(1.8, XIL, 57, "Table 65 Maximum External Channel Input Range: -0.1 V to VCCADC (1.8 V), the tighter limit")
+DET_SLOPE_V_PER_DB = 0.06       # last slope of the curve (0.85 to 0.98 V over 26 to 28 dBm is 0.065 V/dB), used only for the labelled extrapolation
 XADC_ABSMAX = C.Ds(3.85, XIL, 2, "Table 1 Absolute Maximum Ratings: I/O input voltage -0.4 V to VCCO + 0.55 V, VCCO 3.3 V (the XADC auxiliary pins are I/O pins)")
 LVCMOS_VOL, LVCMOS_VOH_DROP = C.Ds(0.4, XIL, 9, "LVCMOS33 VOL max 0.4 V"), C.Ds(0.4, XIL, 9, "LVCMOS33 VOH min VCCO - 0.4 V")
 IF_VS = C.Ds(4.75, ADL, 3, "Table 1 OUTPUT INTERFACE, DC Bias Voltage (externally generated) 4.75 min / VS typ / 5.25 max V (the open-collector outputs are biased from outside, p26 Figure 72)")
@@ -69,7 +72,7 @@ def det_v(p_dbm: float) -> dict:
     raise ValueError(p_dbm)
 
 
-R302_TOL = 0.05          # UNI-ROYAL 0402WGF270JTCE, J = +-5 %; no tighter value in the BOM or netlist
+R302_TOL = 0.01          # UNI-ROYAL 0402WGF270JTCE: 7th code F = +-1 % (datasheets/files/digikey/0402wgf270jtce.pdf p2, section 2.3; 270J = 27.0 ohm, J = x10^-1, section 2.4.3)
 
 
 def analyse() -> dict[str, Any]:
@@ -91,7 +94,7 @@ def analyse() -> dict[str, Any]:
     out["supply"] = {"typ_v": rail["typ_v"], "min_v": rail["min_v"], "max_v": rail["max_v"], "rail": rail["rail"], "group": rail["pin_group"]}
     out["vcc1"] = {k: {"i_ma": ma, "v": {"typ": rail["typ_v"], "min": rail["min_v"], "max": rail["max_v"]}[("typ" if k == "typ" else "min" if k == "high" else "max")]
                                 - ma * 1e-3 * r["R302"]} for k, ma in STAGE1_MA.items()}
-    out["vcc1"]["r302_tol"] = R302_TOL        # 0402WGF270JTCE: the J in the part number is +-5 % (parts/final_parts.csv; the netlist gives the value only)
+    out["vcc1"]["r302_tol"] = R302_TOL        # 0402WGF270JTCE: the 7th code F is +-1 %; the J after 270 is the x10^-1 multiplier (0402wgf270jtce.pdf p2, 2.3 and 2.4.3)
     out["vcc1"]["worst"] = rail["min_v"] - STAGE1_MA["high"] * 1e-3 * r["R302"] * (1 + R302_TOL)
     # ---- enable
     u30 = [x for x in IN.rail_at_pin("U30") if x["rail"] == "3V3D"]
@@ -100,7 +103,8 @@ def analyse() -> dict[str, Any]:
     p_typ, p_max = a["quantities"]["pa_out"]["nominal_vented_5p8"], a["quantities"]["pa_out"]["corner_max"]["value"]
     dt, dw = det_v(p_typ), det_v(p_max)
     out["detector"] = {"typ_v": dt["v"], "worst_v": dw["v"], "worst_beyond_curve": dw["beyond_curve"], "table_22dbm_v": DET_22.value, "curve_22dbm_v": det_v(22.0)["v"],
-                       "xadc_limit_v": XADC_IN.value, "xadc_absmax_v": XADC_ABSMAX.value, "curve_max_dbm": DET_PMAX_DBM, "curve_max_v": DET_CURVE[-1][1],
+                       "xadc_limit_v": XADC_IN.value, "xadc_absmax_v": XADC_ABSMAX.value, "xadc_ext_v": XADC_EXT.value,
+                       "p1db_dbm": K.PA_P1DB["typ"].value, "extrap_p1db_v": DET_CURVE[-1][1] + DET_SLOPE_V_PER_DB * (K.PA_P1DB["typ"].value - DET_PMAX_DBM), "curve_max_dbm": DET_PMAX_DBM, "curve_max_v": DET_CURVE[-1][1],
                        "no_rf_v": DET_NO_RF, "load_ohm": r["R304"], "series_ohm": r["R18"], "pa_power_dbm": p_typ, "pa_power_max_dbm": p_max}
     # ---- IF pull-ups and the resistor power (RFC-06)
     v5 = IN.rail_at_pin("U29")[0]

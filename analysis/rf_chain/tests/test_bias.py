@@ -23,8 +23,8 @@ def test_rfc02_pa_supply_pin9_and_detector_by_hand():
     nl = NL.read()
     r302 = float(nl.value("R302"))
     assert r302 == 27.0
-    # VCC1 at the 5 V rail minimum (power.yaml 4.70 V) with 40 mA in the first stage (assumed placeholder): 4.70 - 0.040 x 27 x 1.05 = 3.57 V (R302 +5 %)
-    assert abs(H.rows()["pa_vcc1"]["worst"] - (4.699967 - 0.040 * r302 * 1.05)) < 0.01      # R302 at +5 % (J)
+    # VCC1 at the 5 V rail minimum (power.yaml 4.70 V) with 40 mA in the first stage (assumed placeholder): 4.70 - 0.040 x 27 x 1.01 = 3.61 V (R302 +1 %, 7th code F)
+    assert abs(H.rows()["pa_vcc1"]["worst"] - (4.699967 - 0.040 * r302 * 1.01)) < 0.01      # R302 at +1 % (F, UNI-ROYAL part-number system)
     # pin 9: the net holds only the 10 uF, the 220 pF and (through the 220 pF) a resistor to ground: no supply
     members = {r for r, _ in nl.nets[nl.byref["U14"]["9"]]}
     assert members == {"U14", "C306", "C307"}
