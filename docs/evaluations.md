@@ -182,19 +182,19 @@ IF amplifier and ADC chain: gain, noise floor, decimator, headroom, loop margin 
 - Directive: brd-05. Requirements: REQ-02, REQ-03, REQ-10.
 - Reads: `power`, `thermal`, `clocks`, `rf_chain`. Publishes: hand-over `analysis/_shared/handover/if_adc.yaml`, `spec/firmware/decimator.yaml`.
 - Report: `reports/cards/if_adc/if_adc_cards.pdf` (built, not committed).
-- Audit: not audited yet.
+- Audit: brd-05, 2026-12-19, verifier.
 
-| Id | Evaluation | How | Method | Findings | Status |
-|---|---|---|---|---|---|
-| IFA-01 | IF gain, corners and flatness, 20 kHz to 3 MHz | SPICE AC | simulation | N3 (severity B) | flagged |
-| IFA-02 | Board noise figure and noise floor, antenna port to the decimated output, clock jitter included | noise cascade on the `rf_chain` and `clocks` results | calculation | I3 (severity C) | flagged |
-| IFA-03 | As-built decimator: alias rejection, rate and output width against the limits | filter response | calculation | I1 (severity B), I14 (severity C) | flagged |
-| IFA-04 | Leakage step at the ramp start, headroom, overdrive at the ADC pins | compact SPICE transient | simulation | I7 (severity B), I9† (severity B), I12 (severity B) | flagged |
-| IFA-05 | U45 loop margin, common mode and settling into the ADC | SPICE, datasheet | simulation | I6 (severity C) | flagged |
-| IFA-06 | ADC supply, references and straps | datasheet check | datasheet | - | flagged |
-| IFA-07 | Thermal-noise range for the planning chirp | range equation on placeholders | calculation | I10 (severity C) | flagged |
-| IFA-08 | Harmonics of the leakage beat in U45 and the ADC, which look like targets | datasheet, level plan | calculation | - | flagged |
-| IFA-09 | RX1-RX2 gain and phase match, and crosstalk in U45 and the ADC | tolerances, datasheet | calculation | I11 (severity C) | flagged |
+| Id | Evaluation | How | Method | Findings | Status | Audit |
+|---|---|---|---|---|---|---|
+| IFA-01 | IF gain, corners and flatness, 20 kHz to 3 MHz | SPICE AC | simulation | N3 (severity B) | flagged | finding |
+| IFA-02 | Board noise figure and noise floor, antenna port to the decimated output, clock jitter included | noise cascade on the `rf_chain` and `clocks` results | calculation | I3 (severity C) | flagged | finding |
+| IFA-03 | As-built decimator: alias rejection, rate and output width against the limits | filter response | calculation | I1 (severity B), I14 (severity C) | flagged | finding |
+| IFA-04 | Leakage step at the ramp start, headroom, overdrive at the ADC pins | compact SPICE transient | simulation | I7 (severity B), I9† (severity B), I12 (severity B) | flagged | finding |
+| IFA-05 | U45 loop margin, common mode and settling into the ADC | SPICE, datasheet | simulation | I6 (severity C) | flagged | finding |
+| IFA-06 | ADC supply, references and straps | datasheet check | datasheet | - | flagged | finding |
+| IFA-07 | Thermal-noise range for the planning chirp | range equation on placeholders | calculation | I10 (severity C) | flagged | finding |
+| IFA-08 | Harmonics of the leakage beat in U45 and the ADC, which look like targets | datasheet, level plan | calculation | - | flagged | finding |
+| IFA-09 | RX1-RX2 gain and phase match, and crosstalk in U45 and the ADC | tolerances, datasheet | calculation | I11 (severity C) | flagged | finding |
 
 ## supply_noise (brd-06)
 
