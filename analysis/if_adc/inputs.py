@@ -32,6 +32,7 @@ for _p in (ROOT, ROOT / "tools"):
         sys.path.insert(0, str(_p))
 
 import limits as LIM  # noqa: E402
+import targets as TGT  # noqa: E402
 
 HO = ROOT / "analysis" / "_shared" / "handover"
 HEADLINE_CASE = "still/typ/typ/none"          # thermal.yaml headline: still air, typical dissipation, 25 C ambient, no radiation
@@ -115,6 +116,11 @@ def _limits() -> dict:
 
 def limit(i: str, goal: bool = False) -> float:
     return LIM.value(_limits(), i, goal=goal)
+
+
+def target(key: str) -> float:
+    """A design target of spec/targets.yaml (if_min_hz, if_max_hz, if_max_stretch_hz, sample_rate_hz)."""
+    return TGT.value(TGT.load(), key)
 
 
 @functools.lru_cache(maxsize=None)

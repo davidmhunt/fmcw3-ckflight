@@ -75,6 +75,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     R = Rows()
     if "if_network" in a:
         _if_network(R, a["if_network"])
+    if "decimator" in a:
+        _decimator(R, a["decimator"])
     return R.rows, R.meta
 
 
@@ -111,6 +113,48 @@ def _if_network(R: Rows, n: dict[str, Any]) -> None:
               N.describe(ex["f_lo_hz"]["max"][1]), method="simulated", info="Information", digits=1, note="Worst is the highest corner; the band starts at 20 kHz.")
         R.add(f"ifa01_{lc}_corner_hi", "IFA-01", f"{ch}: upper -3 dB corner (alias inductors and capacitors with U45's feedback pole)", "kHz", c["typ"]["f_hi_hz"] / 1e3,
               ex["f_hi_hz"]["min"][0] / 1e3, N.describe(ex["f_hi_hz"]["min"][1]), method="simulated", info="Information", digits=0, note="Worst is the lowest corner; REQ-02 asks 2 MHz.")
+
+
+def _decimator(R: Rows, d: dict[str, Any]) -> None:
+    """IFA-03: the as-built decimator against the limits, with the ideal brick wall at 2 and 5 MSPS as the reference."""
+    lim_alias, lim_rate, lim_m, lim_flat = IN.limit("alias_rejection_db"), IN.limit("output_rate_hz"), IN.limit("decimation_ratio_max"), IN.limit("if_flatness_db")
+    fw = "firmware cb7f097, spec/firmware/decimator.yaml and fir_hpf_400khz_gain16.coe (quantised to 16 bits with 11 fractional bits, direct DFT)"
+    ia = d["ideal"]
+    ref = (f"Ideal reference: a brick wall at the output Nyquist frequency has no folding and no rounding, so unbounded rejection and a folded-noise gain of 0 dB; it keeps "
+           f"{ia['2msps']['nyquist_hz'] / 1e6:g} MHz at 2 MSPS and {ia['5msps']['nyquist_hz'] / 1e6:g} MHz at 5 MSPS. ")
+    a = d["alias_as_built"]
+    parts = ["U30"]
+    R.add("ifa03_alias_rejection", "IFA-03", "As-built decimator: rejection of the image bands (everything from the output Nyquist frequency to 20 MHz folds onto 0 to 1 MHz) against the passband peak",
+          "dB", a["rejection_db"], a["rejection_db"], f"image peak {a['image_peak_db']:.1f} dB at {a['image_peak_hz'] / 1e6:.3f} MHz against the passband peak {a['passband_peak_db']:.1f} dB at {a['passband_peak_hz'] / 1e6:.3f} MHz",
+          parts=parts, limit=lim_alias, ltype="min", kind="spec/limits.yaml alias_rejection_db (REQ-02, 0.5 dB noise-figure allowance, M = 8)", finding="I1", method="calculated", digits=1,
+          note=ref + f"At the as-built decimation of {d['m']} the limit's formula gives {d['required_db_as_built_m']:.1f} dB; the goal case (8 MSPS) {d['required_db_goal']:.1f} dB. {fw}.")
+    R.add("ifa03_hp_corner", "IFA-03", "As-built decimator: lower -3 dB corner of the high-pass response against the lowest IF frequency of REQ-02", "kHz", d["passband"]["corner_hz"] / 1e3,
+          d["passband"]["corner_hz"] / 1e3, "-3 dB below the passband peak", limit=d["f_lo_hz"] / 1e3, ltype="max", kind="spec/targets.yaml if_min_hz (REQ-02); the firmware's high-pass sets the working cut", finding="I1",
+          method="calculated", digits=0, note=fw)
+    R.add("ifa03_ripple", "IFA-03", "As-built decimator: passband ripple (half the spread) from 20 kHz to the output Nyquist frequency", "dB", d["passband"]["ripple_db"] / 2, d["passband"]["ripple_db"] / 2,
+          "20 kHz to 1 MHz", limit=lim_flat, ltype="max", kind="spec/limits.yaml if_flatness_db (REQ-02, +-1 dB)", finding="I1", method="calculated", digits=1,
+          note=f"Gain {d['passband']['gain_lo_edge_db']:.1f} dB at 20 kHz, {d['passband']['peak_db']:.1f} dB at its peak; the filter is a high-pass, not a low-pass.")
+    R.add("ifa03_output_rate", "IFA-03", "As-built output sample rate per channel (40 MSPS / 20) against the rate REQ-03 needs", "MSPS", d["fs_out_hz"] / 1e6, d["fs_out_hz"] / 1e6, "decimation rate 20",
+          limit=lim_rate / 1e6, ltype="min", kind="spec/limits.yaml output_rate_hz (REQ-03)", finding="I1", method="calculated", digits=1,
+          note=ref + f"The goal case needs {IN.limit('output_rate_hz', goal=True) / 1e6:g} MSPS.")
+    R.add("ifa03_decimation_ratio", "IFA-03", "As-built decimation ratio against the most the 40 MSPS converter clock may use for 5 MSPS out", "-", d["m"], d["m"], "Decimation_Rate 20",
+          limit=lim_m, ltype="max", kind="spec/limits.yaml decimation_ratio_max (REQ-03)", finding="I1", method="calculated", digits=0)
+    R.add("ifa03_if_band_kept", "IFA-03", "Highest IF frequency the as-built output rate keeps (output Nyquist) against the 2 MHz of REQ-02", "MHz", d["nyquist_out_hz"] / 1e6, d["nyquist_out_hz"] / 1e6,
+          "2 MSPS output", limit=d["if_max_hz"] / 1e6, ltype="min", kind="spec/targets.yaml if_max_hz (REQ-02)", finding="I1", method="calculated", digits=2,
+          note="Above it the IF signal itself folds onto lower frequencies. " + f"At 5 MSPS the Nyquist frequency is 2.5 MHz, short of the 3 MHz goal; 8 MSPS gives 4 MHz.")
+    pen = d["f_100k"]
+    R.add("ifa03_noise_penalty_100k", "IFA-03", "As-built decimator: folded white-noise gain over the signal gain at 100 kHz, against the brick wall (0 dB)", "dB", pen["penalty_db"], pen["penalty_db"],
+          "white input noise, 20 images", finding="I1", method="calculated", info="Information", digits=1,
+          note=f"Noise gain {pen['folded_gain_db']:.1f} dB, signal gain {pen['signal_gain_db']:.1f} dB at 100 kHz; at 300 kHz the penalty is {d['f_300k']['penalty_db']:.1f} dB, at 900 kHz {d['f_900k']['penalty_db']:.1f} dB.")
+    w = d["words"]
+    R.add("ifa03_output_step", "IFA-03", "As-built decimator: output step in converter codes (top 16 of 32 accumulator bits, assumption A-OUTPUT-BITS)", "LSB", w["step_input_codes"], w["step_input_codes"],
+          "Output_Width 16, accumulator 32, 11 coefficient fraction bits", finding="I14", method="calculated", info="Information", digits=0,
+          note="The .xci gives the two widths and the rounding mode, not which bits are kept; the FIR Compiler product guide is not on file. Passband gain 16: one output code per two converter codes.")
+    R.add("ifa03_rounding_noise", "IFA-03", "As-built decimator: rounding noise referred to the converter input (convergent rounding of the dropped bits)", "LSB rms", w["rounding_rms_input_referred_codes"],
+          w["rounding_rms_input_referred_codes"], "step / (passband gain x sqrt 12)", finding="I14", method="calculated", info="Information", digits=2)
+    R.add("ifa03_output_headroom", "IFA-03", "As-built decimator: output word headroom for a full-scale converter sine at the passband gain", "dB", w["output_headroom_db"], w["output_headroom_db"],
+          "30 dB of the 16-bit word unused", finding="I14", method="calculated", info="Information", digits=1,
+          note=f"The accumulator itself has {w['accumulator_headroom_db']:.1f} dB of headroom against the worst-case sum of coefficient magnitudes.")
 
 
 def coverage_yaml(meta: list[dict], parts_all: list[str], nets_all: list[str], excluded: dict, mode: str = "draft") -> str:
