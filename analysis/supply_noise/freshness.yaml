@@ -1,0 +1,27 @@
+# Freshness manifest for analysis/supply_noise/ (PLAN.md Rules 2 & 4).
+# Lists every output under `data:` and every exact shared/spec input under `inputs:` (no wildcards on _shared/ or spec/).
+data:
+  - sim/survey.json
+inputs:
+  - survey.py
+  - views.py
+  - inputs.py
+  - run.py
+  - models/*.py
+  - sim/digitise.py
+  - sim/curves.json
+  - ../_shared/netlist.py
+  - ../_shared/board.py
+  - ../_shared/sim/spice/regulators_ripple.lib
+  - ../_shared/parts/lmr51420.py
+  - ../_shared/handover/power.yaml
+  - ../_shared/handover/layout.yaml
+  - ../_shared/handover/clocks.yaml
+  - ../_shared/handover/rf_chain.yaml
+  - ../_shared/handover/if_adc.yaml
+  - ../../spec/limits.yaml
+  - ../../spec/targets.yaml
+  - ../../kicad/*.kicad_sch
+  - ../../kicad/fmcw3.kicad_pcb
+check: uv run python analysis/supply_noise/run.py --check
+rerun: uv run python analysis/supply_noise/run.py

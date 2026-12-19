@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Breadth assembler for `analysis/supply_noise/` (`brd-06`: SNS-01 to SNS-08).
+
+Runs the pure models under `models/`, hands their results to `views.py` and writes `sim/survey.json`, the file `coverage.yaml` reads.
+No physics here and no hand-typed result. ngspice results are read from the cache `sim/ac/` (the decks run in the tools image).
+
+    ./run uv run python analysis/supply_noise/survey.py             # write sim/survey.json
+    ./run uv run python analysis/supply_noise/survey.py --check     # recompute in memory, compare, write nothing
+    ./run uv run python analysis/supply_noise/survey.py --show      # print the committed survey, write nothing
+    ./run uv run python analysis/supply_noise/survey.py --coverage  # rewrite coverage.yaml from views.META
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import sys
+from typing import Any
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+for p in (ROOT, ROOT / "tools"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+from analysis._shared import netlist as NL  # noqa: E402
+from analysis.supply_noise import inputs as IN  # noqa: E402
+from analysis.supply_noise import views  # noqa: E402
+
+SURVEY_JSON = HERE / "sim" / "survey.json"
+
+
+def analyses() -> dict[str, Any]:
+    from analysis.supply_noise.models import pins
+    out: dict[str, Any] = {}
+    out["pins"] = pins.analyse(NL.read(), IN.rail_nets(), IN.rail_at_pin, IN.v12_input_caps()["jack"]["esr_ohm"])
+    return out
+
+
+def subject() -> tuple[list[str], list[str]]:
+    """The parts and nets of the domain from the netlist: every sensitive part, the series element and capacitor of each of its supply paths, and the nets of those paths."""
+    a = analyses()["pins"]
+    parts: set[str] = set()
+    nets: set[str] = set()
+    for g in a["groups"]:
+        parts.add(g["part"])
+        parts.update(g["series"])
+        for n, cs in g["caps"].items():
+            nets.add(n)
+            parts.update(c["ref"] for c in cs)
+    key = lambda s: (s[0], int("".join(c for c in s if c.isdigit()) or 0))  # noqa: E731
+    return sorted(parts, key=key), sorted(nets)
+
+
+def compute() -> dict[str, Any]:
+    a = analyses()
+    rows, _ = views.build_rows(a)
+    return {"domain": "supply_noise", "stage": "breadth", "schematic_hash": NL.schematic_hash(),
+            "headline_case": "typical case: typical capacitors, flat extrapolation of every regulator curve, 1.1 MHz switching; the worst corner is stated in each row",
+            "consumed_handovers": ["power", "layout", "clocks", "rf_chain", "if_adc"], "summary": views.build_summary(rows), "rows": rows}
+
+
+def render(data: dict[str, Any]) -> str:
+    return json.dumps(data, indent=2, default=float) + "\n"
+
+
+def _show(data: dict[str, Any]) -> None:
+    s = data["summary"]
+    print(f"=== supply_noise breadth survey ({data['headline_case']}; {s['total_rows']} rows, {s['flagged_rows']} flagged) ===")
+    for rid, r in data["rows"].items():
+        lim = "-" if r["limit"] is None else f"{r['limit_type']} {r['limit']}"
+        print(f"  {rid:24s} typ={r['typ']!s:>10.10} worst={r['worst']!s:>10.10} {r['unit']:6s} lim={lim:>12s} {r['status']:22s} {r['finding']:4s} {r['method']}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="supply_noise breadth survey.")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--show", action="store_true")
+    ap.add_argument("--coverage", action="store_true", help="rewrite coverage.yaml from views")
+    args = ap.parse_args(argv)
+    if args.show:
+        _show(json.loads(SURVEY_JSON.read_text()))
+        return 0
+    if args.coverage:
+        _, meta = views.build_rows(analyses())
+        parts, nets = subject()
+        (HERE / "coverage.yaml").write_text(views.coverage_yaml(meta, parts, nets, views.EXCLUDED, mode="draft"))
+        print("wrote coverage.yaml")
+        return 0
+    text = render(compute())
+    if args.check:
+        if not SURVEY_JSON.is_file() or SURVEY_JSON.read_text() != text:
+            print("[supply_noise/survey] sim/survey.json is missing or differs from the live recomputation; re-run survey.py", file=sys.stderr)
+            return 1
+        print("[supply_noise/survey] check OK")
+        return 0
+    SURVEY_JSON.parent.mkdir(parents=True, exist_ok=True)
+    if not SURVEY_JSON.is_file() or SURVEY_JSON.read_text() != text:
+        SURVEY_JSON.write_text(text)
+    d = json.loads(text)
+    print(f"wrote {SURVEY_JSON.relative_to(ROOT)} ({d['summary']['total_rows']} rows, {d['summary']['flagged_rows']} flagged)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
