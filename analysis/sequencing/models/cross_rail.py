@@ -5,8 +5,10 @@ either CHECKED here (a driver rail, a receiver rail, a pin rating) or CLASSIFIED
 
 A driven pin sits at its driver's supply rail (A-HIGH: the worst state of a pin, driven high; a pin that is low or tri-stated adds nothing). The level difference of a check is the driver rail minus the receiver rail
 (`over`: against `receiver rail + limit`), the driver rail alone against a ground-referenced limit (`abs`), or a difference with no rating on file (`unrated`: judged by nothing, flagged). The waveforms are the stored
-runs of SEQ-01 (`sim/powerup/`, 12 corners, from zero volts) and SEQ-03 (`sim/removal/`, 18 corners, 12 V removed from the running state); the maximum, the time above the limit and the corner come from each run's
-own statistics of the FULL run (`sim/tran.py`: the pairs listed by `node_pairs()` are the decks' own). A pin with no clamp-current rating on file is flagged, not passed; where a series resistor
+runs of SEQ-01 (`sim/powerup/`: the corners of `models/powerup.py`, from zero volts; `corner_counts()` gives the numbers) and SEQ-03 (`sim/removal/`: the sheets-only corners of `models/removal.py`, each with the PA on and with the PA off, 12 V removed from the running state);
+the maximum, the time above the limit and the corner come from each run's own statistics of the FULL run (`sim/tran.py`: the pairs listed by `node_pairs()` are the decks' own).
+At power-up the in-range value is kept apart: the regulators fed from 3V8 are specified only above a minimum input (`gate_of()`: LD39200 1.25 V, LP5907 2.2 V), so the difference is also taken over the instants where 3V8 is in that range (`sim/tran.py` `gated`); the value over the
+whole run (raw) is kept and flagged as below the specified range. `ABS_MAX_RULE` is the one rule by which a pin excursion beyond an absolute maximum is rated A or B (findings P27, P38, P39, P41, SQ5 apply it). A pin with no clamp-current rating on file is flagged, not passed; where a series resistor
 exists in the netlist the current into the pin's clamp is bounded by (difference - limit) / R.
 """
 from __future__ import annotations
@@ -14,9 +16,15 @@ from __future__ import annotations
 import re
 from typing import Any
 
+import numpy as np
+
 from analysis.sequencing import inputs as IN
 from analysis.sequencing import parts_seq as P
 
+ABS_MAX_RULE = ("Rule for an absolute-maximum excursion on a power cycle as built (applied to P27, P38, P39, P41 and SQ5): A when (1) the excursion happens as built on every power cycle (not a corner, not a state the firmware can avoid), AND (2) a credible current flows into the pin "
+                "through a path that is a structure of the part itself (the pin-to-supply structure the rating describes) or a path on the sheets, from a source able to supply it (a regulator output with its capacitors and the loads that draw back from it, not a single logic pad "
+                "or a capacitor's own small charge), AND (3) no rating on file covers that current (or the current exceeds a stated rating); the finding then names the current path and its magnitude from the runs. B when the current is bounded below any damage figure "
+                "(the source is one logic pad, or only a capacitor's charge of a few microcoulomb) or the path is only assumed (not on any sheet) and the bound is small, or the excursion happens only in a state the firmware can avoid; the finding states the check against A in the same words.")
 A_HIGH = "A-HIGH: a driven pin sits at its driver's supply rail (the worst state; the sheets give no power-on state of the driver pins); a pin that is low or tri-stated adds no level difference"
 LTC_NOTE3 = "adi-ltc2293-2292-2291-datasheet p5 Note 3: the diodes can handle input currents of more than 100 mA without latch-up (a latch-up figure, not a continuous clamp rating)"
 
@@ -45,9 +53,10 @@ CHECKS: list[dict[str, Any]] = [
     dict(id="adc_vcm", kind="unrated", drv="ADC_3V0", rcv="3V3A", nets=["/ADC_VCMA", "/ADC_VCMB"], parts=["U45", "U8"], limit=None, clamp_ma=P.LT_IN_I_MA, up="SQ5", down="SQ5",
          what="U8 VCMA and VCMB outputs (ADC_3V0 side) into the U45 inputs (LT6232, V+ 3V3A), no series resistor", src="adi-lt6232-datasheet p2 Absolute Maximum Ratings: input current +-40 mA (Note 2); no input voltage rating against V+",
          clamp_src="adi-lt6232-datasheet p2: input current +-40 mA", no_clamp=""),
-    dict(id="pa_en", kind="over", drv="3V3D", rcv="5V", nets=["/PA_EN"], parts=["U14", "U30"], limit=0.0, clamp_ma=None, up="P41", down="P41",
-         what="U30 T2 PA_EN (3V3D) into U14 (TQP5525, VCC1 5V); PA_EN is high while the FPGA transmits", src="qorvo-tqp5525-datasheet p2: recommended operating control voltage high at most VCC1; no absolute maximum for PA_EN",
-         no_clamp="no absolute maximum and no clamp-current rating for PA_EN on the sheet (p2, p3: control current high 100 uA max)"),
+    dict(id="pa_en", kind="over", drv="3V3D", rcv="5V", nets=["/PA_EN"], parts=["U14", "U30"], limit=0.0, clamp_ma=None, up="P41", down="P41", pa="on",
+         what="U30 T2 PA_EN (3V3D) into U14 (QPA9501TR13, VCC1 5V); PA_EN is high only while the PA is on (the firmware's ramp state), so the removal rows are the PA-on corners",
+         src="qorvo-qpa9501-datasheet p2: PA enable high at most VCC1 (recommended operating), no absolute maximum for PA_EN; p3: 'Apply VCC prior to turning on or pulsing PA enable. Turn off PA enable prior to turning off VCC.'",
+         no_clamp="no absolute maximum and no clamp-current rating for PA_EN on the sheet (p2: PA enable current 100 uA max)"),
     dict(id="mix_enbl_abs", kind="abs", drv="3V3D", rcv=None, nets=["/MIX_ENBL"], parts=["U29", "U30"], limit=P.MIX_ENBL_ABS_V, clamp_ma=None, up="", down="",
          what="U30 J4 MIX_ENBL (3V3D) into U29 ENBL (ADL5802), against the pin's ground-referenced limit", src="adi-adl5802-datasheet p5 Table 2: ENBL 5.5 V absolute maximum", no_clamp="the sheet gives no current rating for ENBL"),
     dict(id="mix_enbl_vpos", kind="unrated", drv="3V3D", rcv="5V", nets=["/MIX_ENBL"], parts=["U29", "U30"], limit=None, clamp_ma=None, up="SQ5", down="SQ5",
@@ -61,6 +70,32 @@ CHECKS: list[dict[str, Any]] = [
          what="U1 CP (charge pump, VP 5V) onto the U7 input (TLV172, V+ 10V), no series resistor", src="ti-tlv172-datasheet p7 7.1: common-mode (V-) - 0.5 V to (V+) + 0.5 V", clamp_src="ti-tlv172-datasheet p7 7.1: input current -10 to +10 mA, transients beyond the voltage rating limited to 10 mA", no_clamp=""),
 ]
 BY_ID = {c["id"]: c for c in CHECKS}
+
+
+def gate_of(check: dict) -> dict | None:
+    """The input-range gate of a check at power-up: the regulators of the check's two rails that are fed from 3V8 are specified only for a 3V8 at or above their minimum input (LD39200 1.25 V, `parts_seq.LD_VIN_OP_MIN_V`, st-ld39200-datasheet p7: the enable thresholds are
+    specified for 1.25 V < VIN < 6.0 V; LP5907 2.2 V, `parts_seq.LP_VIN_MIN_V`, ti-lp5907-datasheet p4 5.3). The gate is the largest of them: below it the regulators' start (enable thresholds, dropout) is not specified and the model there is not a sheet value. None for a check
+    whose rails are not fed from 3V8."""
+    from analysis.sequencing.models import powerup as PU
+    nl = IN._nl()
+    regs = {}
+    for ref, (vin, rail) in {**PU.FIXED_LDOS, **PU.ADJ_LDOS}.items():
+        if vin == "3V8" and rail in (check["drv"], check.get("rcv")):
+            regs[ref] = P.LP_VIN_MIN_V if "LP5907" in nl.comps[ref]["value"].upper() else P.LD_VIN_OP_MIN_V
+    if not regs:
+        return None
+    ref = max(regs, key=regs.get)
+    return {"rail": "3V8", "level": regs[ref], "reg": ref, "regs": sorted(regs)}
+
+
+def gated_pairs(node: dict) -> list[tuple]:
+    """(driver node, receiver node, gate probe, gate level, limit) of every gated check: the stored power-up runs keep the largest difference over the instants where 3V8 is in the regulators' specified input range."""
+    out = []
+    for c in CHECKS:
+        g = gate_of(c)
+        if g and c["kind"] in ("over", "unrated"):
+            out.append((node[c["drv"]], node[c["rcv"]], node["3V8"], g["level"], c["limit"] if c["limit"] is not None else 0.0))
+    return sorted(set(out))
 
 
 def node_pairs(node: dict) -> list[tuple]:
@@ -148,7 +183,7 @@ def classify(group: dict) -> tuple[str, str]:
     if all(r in RF_PARTS for r in plain):
         return "rf", f"RF or IF signal net between {', '.join(f'{r} {nl.comps[r]['value']}' for r in plain)}: no logic level, no supply-referenced pin limit (signal levels are the rf_chain and if_adc domains')"
     if any(r == "U14" for r in plain) and all(r in ("U14", "U30") for r in plain):
-        return "detector", "U14 DET is a detector voltage of at most 0.38 V (qorvo-tqp5525-datasheet p3, DC detector voltage with no RF): below every limit of the FPGA pin on any rail"
+        return "detector", f"U14 DET is the PA's detector output: at most {P.PA_DET_NOISE_MAX_V:g} V with no RF ({P.PAQ} p2, QPA9501), under the {P.FP_IO_ABS_OVER_V:g} V that an FPGA pin tolerates above an unpowered bank (amd-ds181-artix7-datasheet p1); it rises with RF only while the PA transmits, which needs PA_EN from U30 (R300 holds it low until the FPGA drives it) and 5V up"
     return "unclassified", "not classified"
 
 
@@ -157,7 +192,7 @@ CLASS_REASON = {
     "same_rail": "every part on the net takes its signal levels from the same rail (derived from the power hand-over and the netlist, tested): no level difference between rails",
     "usb": "USB connector net: VBUS, D+ and D- against the FT2232H are SEQ-05 (USB plugged in with 12 V off)",
     "rf": "RF or IF signal net between RF parts (the VCO, mixer, splitters and LO amplifier): no logic level and no supply-referenced pin limit; its levels are the rf_chain and if_adc domains'",
-    "detector": "U14 DET output is a detector voltage of at most 0.38 V (qorvo-tqp5525-datasheet p3): below every limit of the FPGA pin on any rail",
+    "detector": f"U14 DET is the PA's detector output: at most {P.PA_DET_NOISE_MAX_V:g} V with no RF (qorvo-qpa9501-datasheet p2), under the {P.FP_IO_ABS_OVER_V:g} V an FPGA pin tolerates above an unpowered bank (amd-ds181-artix7-datasheet p1); it rises with RF only while the PA transmits, which needs U30 to drive PA_EN",
 }
 
 
@@ -191,25 +226,112 @@ def _stat(res: dict, c: dict, node: dict) -> dict:
     return {"max": _z(pr["max"]), "t_over": pr["t_over"] if c["limit"] is not None else None}
 
 
+def corner_counts() -> dict:
+    """Number of runs behind the rows, computed from the corner tables: power-up corners, removal corners without assumed paths (sheets-only) with the PA on and with the PA off."""
+    from analysis.sequencing.models import powerup as PU
+    from analysis.sequencing.models import removal as RM
+    on = [k for k in RM.SHEETS_ONLY if RM.CORNERS[k]["pa"] == "on"]
+    off = [k for k in RM.SHEETS_ONLY if RM.CORNERS[k]["pa"] == "off"]
+    return {"up": len(PU.CORNERS), "down": len(RM.SHEETS_ONLY), "down_pa_on": len(on), "down_pa_off": len(off), "down_with_paths": len(RM.WITH_PATHS)}
+
+
+def _demand(style: str, v: np.ndarray, inom: float, vn: float) -> np.ndarray:
+    """Current a load of the removal decks draws at voltage v (the decks' own load styles: `r` proportional, `ci` constant down to half the nominal then proportional, `h` full above 70 % and none below 50 %)."""
+    v = np.maximum(v, 0.0)
+    if style == "r":
+        return inom * v / vn
+    if style == "ci":
+        return inom * np.minimum(1.0, v / (0.5 * vn))
+    return inom * np.clip((v - 0.5 * vn) / (0.2 * vn), 0.0, 1.0)
+
+
+def draw_back(res: dict, name: str, limit: float) -> dict:
+    """The mechanism of the ADF4158 VP excursion (check `adf_vp`) in one removal run: while 3V3A (AVDD) is more than `limit` above 5V (VP), the loads of the 5V node (the mixer's VPOS, with the PA when it is on, power.yaml) could be fed from 3V3A through the part's
+    AVDD-to-VP structure and FB2. Their demand at the 5V voltage of the run (their own load style in the deck), integrated over the excursion, against what the capacitors of 3V8 and 3V3A hold (U18 and U24 output capacitance, power.yaml, at the corner's capacitance case) between the
+    3V3A voltage at the start and at the end of the excursion. Read from the stored (thinned, 8 mV) waveform on a 1 us grid."""
+    from analysis.sequencing.models import powerup as PU
+    from analysis.sequencing.models import removal as RM
+    c = RM.CORNERS[name]
+    node = PU.NODE
+    t = np.array(res["t_s"])
+    tt = np.arange(RM.T_REM, RM.T_REM + 0.05, 1e-6)
+    g = {k: np.interp(tt, t, np.array(res["v"][node[k]])) for k in ("5V", "3V3A", "3V8")}
+    mask = (g["3V3A"] - g["5V"]) > limit
+    style = RM.MODELS[c["model"]]
+    style = style if isinstance(style, str) else style.get("5V", "r")
+    inom = IN.direct_loads("5V", "typ" if c["load"] == "typ" else "max", exclude=PU.PA_LOAD_IDS if c["pa"] == "off" else ())
+    vn = IN.rail_v("5V")["nom"]
+    cap = {"min": "min_f", "typ": "typ_f", "max": "max_f"}[c["caps"]]
+    oc = IN.output_caps()
+    c_av = oc["U18"][cap] + oc["U24"][cap]
+    if not mask.any():
+        return {"corner": name, "pa": c["pa"], "t_over_s": 0.0, "i_load_a": inom, "c_avail_f": c_av}
+    i = _demand(style, g["5V"], inom, vn)
+    k0, k1 = int(np.flatnonzero(mask)[0]), int(np.flatnonzero(mask)[-1])
+    dt = 1e-6
+    q = float(np.sum(i[mask]) * dt)
+    return {"corner": name, "pa": c["pa"], "t_over_s": float(np.sum(mask) * dt), "t_start_s": float(tt[k0] - RM.T_REM), "t_end_s": float(tt[k1] - RM.T_REM), "peak_diff_v": float(np.max((g["3V3A"] - g["5V"])[mask])),
+            "i_load_a": inom, "i_peak_a": float(np.max(i[mask])), "q_draw_c": q, "c_avail_f": c_av, "v3v3a_start": float(g["3V3A"][k0]), "v3v3a_end": float(g["3V3A"][k1]),
+            "q_avail_c": float(c_av * (g["3V3A"][k0] - g["3V3A"][k1])), "v3v8_start": float(g["3V8"][k0]), "v3v8_end": float(g["3V8"][k1]), "dropout_end_v": float(g["3V8"][k1] - g["3V3A"][k1]), "load_style": style}
+
+
+def _phase(m: dict, typ_name: str, t_check: bool) -> dict:
+    worst = max(m, key=lambda k: m[k]["max"])
+    tov = {k: v["t_over"] or 0.0 for k, v in m.items()}
+    return {"typ": m[typ_name]["max"], "worst": m[worst]["max"], "corner": worst, "t_over_max": max(tov.values()) if t_check else None, "t_over_corner": max(tov, key=tov.get) if t_check else None}
+
+
 def analyse() -> dict:
     from analysis.sequencing.models import powerup as PU
     from analysis.sequencing.models import removal as RM
     from analysis.sequencing.sim import powerup as SU
     from analysis.sequencing.sim import removal as SR
     node = PU.NODE
-    runs = {"up": {j["name"]: SU.load(j) for j in PU.jobs()}, "down": {j["name"]: SR.load(j) for j in RM.jobs() if RM.CORNERS[j["name"]]["paths"] == "none"}}
-    typ = {"up": "typ", "down": "un_typ_r"}
+    up = {j["name"]: SU.load(j) for j in PU.jobs()}
+    down_jobs = {j["name"]: j for j in RM.jobs() if RM.CORNERS[j["name"]]["paths"] == "none"}
+    down = {k: SR.load(j) for k, j in down_jobs.items()}
     nl = IN._nl()
     bat = sorted(r for r, c in nl.comps.items() if "BAT54" in c["value"].upper())
-    out: dict[str, Any] = {"checks": {}, "groups": groups(), "assumption": A_HIGH, "bat54": bat}
+    out: dict[str, Any] = {"checks": {}, "groups": groups(), "assumption": A_HIGH, "bat54": bat, "counts": corner_counts(), "rule": ABS_MAX_RULE}
     for c in CHECKS:
         rr = series_r(c)
-        d: dict[str, Any] = {"series_r": rr, "phases": {}}
-        for ph in ("up", "down"):
-            m = {k: _stat(r, c, node) for k, r in runs[ph].items()}
-            worst = max(m, key=lambda k: m[k]["max"])
-            tov = {k: v["t_over"] or 0.0 for k, v in m.items()}
-            d["phases"][ph] = {"typ": m[typ[ph]]["max"], "worst": m[worst]["max"], "corner": worst, "t_over_max": max(tov.values()) if c["limit"] is not None and c["kind"] != "abs" else None,
-                               "t_over_corner": max(tov, key=tov.get) if c["limit"] is not None and c["kind"] != "abs" else None}
+        gate = gate_of(c)
+        d: dict[str, Any] = {"series_r": rr, "phases": {}, "gate": gate}
+        t_check = c["limit"] is not None and c["kind"] != "abs"
+        m_up = {k: _stat(r, c, node) for k, r in up.items()}
+        ph = _phase(m_up, "typ", t_check)
+        if gate and c["kind"] in ("over", "unrated"):
+            key = f"{node[c['drv']]}-{node[c['rcv']]}|{node['3V8']}>={gate['level']}"
+            gm = {}
+            for k, r in up.items():
+                st = r["stats"]["gated"][key]
+                gm[k] = {"max": _z(st["max"] if st["max"] is not None else 0.0), "t_over": st["t_over"] if c["limit"] is not None else None, "gate_v": st["gate_v_at_max"]}
+            raw = ph
+            ph = _phase(gm, "typ", t_check)
+            t = np.array(up[raw["corner"]]["t_s"])
+            tmax = up[raw["corner"]]["stats"]["pairs"][f"{node[c['drv']]}-{node[c['rcv']]}"]["t_max"]
+            ph["raw"] = {"typ": raw["typ"], "worst": raw["worst"], "corner": raw["corner"], "t_over_max": raw["t_over_max"], "v3v8_at_max": float(np.interp(tmax, t, np.array(up[raw["corner"]]["v"][node["3V8"]]))), "t_max_s": tmax}
+            ph["gate_v_at_max"] = gm[ph["corner"]]["gate_v"]
+        d["phases"]["up"] = ph
+        names = [k for k in down if c.get("pa", "any") in ("any", RM.CORNERS[k]["pa"])]
+        m_dn = {k: _stat(down[k], c, node) for k in names}
+        d["phases"]["down"] = _phase(m_dn, "un_typ_r", t_check)
+        d["pa"] = {}
+        for pa, typ_name in (("on", "un_typ_r"), ("off", "un_typ_r_pa0")):
+            sel = {k: v for k, v in m_dn.items() if RM.CORNERS[k]["pa"] == pa}
+            d["pa"][pa] = _phase(sel, typ_name, t_check) if sel else None
         out["checks"][c["id"]] = d
+    # PA enable against the QPA9501 sequencing rule: the time PA_EN is above its low level while VCC is below its minimum, PA-on corners
+    key = f"{node['3V3D']}|{P.PA_EN_LOW_MAX_V}|above&{node['5V']}|{P.PA_VCC_MIN_V}|below"
+    # corners where 3V3D holds its own charge (the FPGA's loads stop at their lockout, style h) are left out: the FPGA is below its lockout there, the pad no longer drives PA_EN high (A-HIGH is not credible), and 3V3D would count for the whole run
+    held = sorted(k for k in down if RM.CORNERS[k]["pa"] == "on" and RM.hold_cause(k, "3V3D") == "own_charge")
+    on = {k: down[k]["stats"]["both"][key] for k in down if RM.CORNERS[k]["pa"] == "on" and k not in held}
+    out["pa_en_seq"] = {"typ_s": on["un_typ_r"], "worst_s": max(on.values()), "corner": max(on, key=on.get), "min_s": min(on.values()), "n": len(on), "held_excluded": held, "td_min_s": P.PA_TD_MIN_S, "rule": P.PA_SEQ_RULE}
+    # the mechanism of the ADF4158 VP excursion: typical and worst corner, PA on and PA off
+    lim = BY_ID["adf_vp"]["limit"]
+    mech = {}
+    for pa in ("on", "off"):
+        ph = out["checks"]["adf_vp"]["pa"][pa]
+        mech[pa] = {"typ": draw_back(down["un_typ_r" if pa == "on" else "un_typ_r_pa0"], "un_typ_r" if pa == "on" else "un_typ_r_pa0", lim), "worst": draw_back(down[ph["corner"]], ph["corner"], lim)}
+    out["draw_back"] = mech
     return out
