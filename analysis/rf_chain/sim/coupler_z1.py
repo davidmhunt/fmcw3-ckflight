@@ -510,38 +510,54 @@ def settled(res):
     return out
 
 
-# ============================================================================ LO level at U29 (R18)
-def lo_cases(res, p_pa_out_dbm, f_ghz=5.75, pad_db=6.0, line_db=0.795, balun_il_db=0.0, gamma_pad=0.0, gamma_iso=0.0, vswr=2.0, n_phase=72):
-    """LO level at U29's LO pins (dBm) from the four-port result, with the TX port (2) matched, at VSWR `vswr` at every phase, and open.
+# ============================================================================ LO level at U26's unbalanced input (R18)
+def lo_cases(res, p_pa_out_dbm, f_ghz=5.75, pad_db=6.0, line_db=0.795, balun_il_db=0.0, gamma_pad=0.0, gamma_iso=0.0, vswr=2.0, n_phase=72, gamma_src=0.0):
+    """LO level at the unbalanced input of the balun U26 (dBm; the mixer's LO reference plane) from the four-port result, with the TX port (2)
+    matched, at VSWR `vswr` at every phase, and open (|G| = 1) at every phase.
 
     The PA delivers `p_pa_out_dbm` as the incident wave a1 at port 1 (its own source match is not folded in). Port 3 (coupled) looks into
     the 6 dB pad U3 (reflection `gamma_pad`, default 0), port 4 into R17 (`gamma_iso`). The terminated ports' waves are solved from
-    b_t = (I - S_tt G)^-1 S_t1 a1; power into port 3 is |b3|^2 (1 - |G3|^2). Then the pad (`pad_db`), the 29.6 mm /LO line (`line_db`,
-    layout.yaml) and the balun insertion loss follow, all in dB.
+    b_t = (I - S_tt G)^-1 S_t1 a1; power into port 3 is |b3|^2 (1 - |G3|^2). Then the pad (`pad_db`), the /LO line up to U26's input
+    (`line_db`, layout.yaml; the post-balun Net-(U26-OUTP) loss is downstream of the plane and not in it) and `balun_il_db` follow, all in dB.
+
+    `open` and `vswr` hold the fixed-phase value (`lo_dbm`: G = +1 at phase 0, the earlier open case) and the min and max over all `n_phase` phases of the TX load.
+    With `gamma_src` > 0 (|S22| of the PA, a1 no longer held fixed) the PA is a source of reflection `gamma_src` at port 1, phase unknown: the wave into Z1 is
+    a1 / (1 - Gs Gin), Gin the input reflection of Z1 with the loads on; `pa_s22` holds matched, vswr and open searched over the load phase AND the source phase.
     """
     f = np.array(res["f_hz"]) / 1e9
     k = int(np.argmin(np.abs(f - f_ghz)))
     S = s_matrix(res)[k]
     a1 = math.sqrt(10 ** (p_pa_out_dbm / 10) * 1e-3)
+    t = [1, 2, 3]
+    Stt, St1, S1t, S11 = S[np.ix_(t, t)], S[t, 0], S[0, t], S[0, 0]
+    db = lambda p: 10 * math.log10(max(p, 1e-30) / 1e-3)
 
-    def level(g2):
+    def level(g2, gs=0.0):
         G = np.diag([g2, gamma_pad, gamma_iso])
-        t = [1, 2, 3]
-        Stt, St1 = S[np.ix_(t, t)], S[t, 0]
-        b = np.linalg.solve(np.eye(3) - Stt @ G, St1 * a1)
+        x = np.linalg.solve(np.eye(3) - Stt @ G, St1)           # b_t per unit a1
+        gin = S11 + S1t @ G @ x
+        a = a1 / (1 - gs * gin)
+        b = x * a
         p3 = abs(b[1]) ** 2 * (1 - abs(gamma_pad) ** 2)
         p2 = abs(b[0]) ** 2 * (1 - abs(g2) ** 2)
-        db = lambda p: 10 * math.log10(max(p, 1e-30) / 1e-3)
         return db(p3) - pad_db - line_db - balun_il_db, db(p2)
 
+    ph = np.exp(1j * np.linspace(0, 2 * math.pi, n_phase, endpoint=False))
+
+    def over(mag, gs_mag=0.0):
+        pts = [level(mag * u, gs_mag * v) for u in ph for v in (ph if gs_mag else [1.0])]
+        lo, tx = [q[0] for q in pts], [q[1] for q in pts]
+        return {"lo_dbm_min": min(lo), "lo_dbm_max": max(lo), "tx_dbm_min": min(tx), "tx_dbm_max": max(tx)}
+
     gm = (vswr - 1) / (vswr + 1)
-    sweep = [level(gm * np.exp(1j * ph)) for ph in np.linspace(0, 2 * math.pi, n_phase, endpoint=False)]
-    lo = [s[0] for s in sweep]
-    tx = [s[1] for s in sweep]
     m, o = level(0.0), level(1.0)
-    return {"f_ghz": float(f[k]), "p_pa_out_dbm": p_pa_out_dbm, "matched": {"lo_dbm": m[0], "tx_dbm": m[1]}, "open": {"lo_dbm": o[0], "tx_dbm": o[1]},
-            "vswr": {"vswr": vswr, "lo_dbm_min": min(lo), "lo_dbm_max": max(lo), "tx_dbm_min": min(tx), "tx_dbm_max": max(tx)},
-            "terms": {"pad_db": pad_db, "line_db": line_db, "balun_il_db": balun_il_db}}
+    out = {"f_ghz": float(f[k]), "p_pa_out_dbm": p_pa_out_dbm, "matched": {"lo_dbm": m[0], "tx_dbm": m[1]},
+           "open": {"lo_dbm": o[0], "tx_dbm": o[1], **over(1.0)},
+           "vswr": {"vswr": vswr, **over(gm)},
+           "terms": {"pad_db": pad_db, "line_db": line_db, "balun_il_db": balun_il_db}}
+    if gamma_src > 0:
+        out["pa_s22"] = {"gamma_src": gamma_src, "matched": over(0.0, gamma_src), "vswr": over(gm, gamma_src), "open": over(1.0, gamma_src)}
+    return out
 
 
 def main(argv=None):
