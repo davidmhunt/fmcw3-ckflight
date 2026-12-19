@@ -109,6 +109,8 @@ names:
 - SN1
 - SN2
 - SN3
+- SN4
+- SN5
 - P14
 - P17
 - R13
@@ -398,8 +400,11 @@ cards:
   visual_note: 'Schematic: Y2, U6 and the bead FB1 on 3V3D, boxed in red.'
   equations:
   - Z_{\mathrm{FB}}(f) = | Z_{\mathrm{vendor}}(f)|
-  changes: FB4's value and part number disagree (BLM18PG181SN1D and BLM18KG221SN1D); both are screened and the row carries T3. The bias loss of a bead under its DC current is not applied (A-BIAS-BEAD), so the impedance is at its highest.
-  next_step: T3 stays with the thermal domain; the netlist value or part number of FB4 is for the user to settle.
+  changes: FB4's value and part number disagree (BLM18PG181SN1D and BLM18KG221SN1D); both are screened with the larger tone kept, and the row carries SN4 (T3, the thermal rating of FB4, is closed). The vendor bead models are valid 1 MHz to 3 GHz and are used below that at the resonances of FB1, FB6 and FB13 with their capacitors (SN5). The bias loss of a bead under its DC current is not applied (A-BIAS-BEAD), so the impedance is at its highest.
+  next_step: 'SN4, SN5: the user settles FB4''s part; bench the supply-net impedance.'
+  row_next_steps:
+    sns01_bead_blm18pg181sn1d: 'SN5: bench the impedance of the FB1, FB6 and FB13 nets.'
+    sns01_bead_blm18kg221sn1d: 'SN4: the user settles which bead FB4 is.'
 - id: sns01_regs
   kind: survey
   short: 'SNS-01: Regulators'
@@ -415,7 +420,7 @@ cards:
   equations:
   - \mathrm{PSRR}(f) = 20\log_{10}\frac{V_{\mathrm{in}}}{V_{\mathrm{out}}}
   - \mathrm{PSRR}_{\mathrm{typ}}(f > f_{\mathrm{last}}) = \mathrm{PSRR}(f_{\mathrm{last}})
-  changes: The curves of U21, U20, U22 and U7 all end below the highest tone (SN1); the typical corner holds the last point and the worst corner is a bound, not a sheet figure. The U22 curve ends near 1 MHz, right at the buck tone.
+  changes: The curves of U21, U20, U22 and U7 all end below the highest tone (SN1); the typical corner holds the last point and the worst corner is a bound, not a sheet figure. The U22 curve ends near 1 MHz, right at the buck tone. The worst figure of each row is the least rejection searched over the tones' whole range.
   next_step: SN1 (the curves) and P36 (the ST model for the LD39200) are open; ask the vendors for the curves beyond the last point.
   row_next_steps:
     sns01_psrr_u21: 'SN1: ask TI and ST for the rejection beyond the last point of each curve.'
@@ -563,8 +568,8 @@ cards:
   equations:
   - V_{\min} = V_{\mathrm{nom}} - \Delta I\,R_{\mathrm{pk}}
   - v_{\mathrm{diff}} = \delta\,v_{\mathrm{5VF}},\qquad P_{\mathrm{ant}} = 20\log_{10}\frac{v_{\mathrm{diff}} G_{\mathrm{IF}}}{\ldots}
-  changes: '5V stays far above the PA minimum. The IF-band line is over the floor by {row: sns04_if.margin:.1f} dB at the worst corner, and it rests on an assumed pull-up conversion (A-CM) and on the ST LD39200 model not being on file (P36).'
-  next_step: 'P35 (corrected, severity C) and P36: bench the rails at the PA enable and the IF spectrum with keying on.'
+  changes: 'At the worst corner 5V6 starts at its minimum and U22 is in dropout during the step, so 5V falls to {row: sns04_v5.worst:.2f} V, still {row: sns04_v5.margin:.2f} V above the PA minimum. The IF-band line has a margin of {row: sns04_if.margin:.1f} dB at the worst corner (negative is over the floor); it rests on an assumed pull-up conversion (A-CM), on the no-ESR damping bound at a bead resonance below the vendor model''s range (SN5) and on the ST LD39200 model not being on file (P36).'
+  next_step: 'P35 (corrected, severity C), SN5 and P36: bench the rails at the PA enable and the IF spectrum with keying on.'
   row_next_steps:
     sns04_v5: 'P36: ask ST for the LD39200 model or bench a load step on U22 to U25.'
     sns04_if: 'P35: bench the rails at the PA enable and the IF spectrum with keying on; get the mixer''s IF common-mode rejection.'
@@ -576,7 +581,6 @@ cards:
   model: 'models/paths.py (converter_analysis): the tones at U45''s supply and the converter''s VDD and OVDD through the if_adc IF gain at the folded frequency.'
   rows: *id013
   literal:
-  - 0 dB
   visual:
     type: image
     file: build/fig/sch_sn_conv.png
@@ -587,7 +591,7 @@ cards:
   equations:
   - P_{\mathrm{ant}} = P(v_{\mathrm{tone}}) - G_{\mathrm{IF}}(f_{\mathrm{fold}}) - G_{\mathrm{RX}}
   - f_{\mathrm{fold}} = | f_n - k f_s |
-  changes: 'All three are under the floor at the bound; the converter VDD margin is the smallest at {row: sns05_u8_vdd.margin:.1f} dB. The converter''s sheet gives no supply rejection (0 dB credit) and the IF gain table ends below the tone.'
+  changes: 'All three are under the floor at the bound; the converter VDD margin is the smallest at {row: sns05_u8_vdd.margin:.1f} dB. The converter''s sheet gives no supply rejection (no credit is taken) and the IF gain table ends below the tone; one IF gain of one channel makes and refers each tone.'
   next_step: 'I8 (corrected, severity C) and P34: ask Analog Devices for the converter''s supply rejection.'
 - id: sns06
   kind: survey
@@ -608,7 +612,7 @@ cards:
   - \Delta t = S_t\,v,\qquad P_{\mathrm{spur}} = P_{\mathrm{leak}} + 20\log_{10}\frac{\pi f_{\mathrm{ref}}\,\Delta t}{1}\ +\ \text{(transfer)}
   - v_{\mathrm{load}}(f_k) = \Delta I(f_k)\,Z_{U25}(f_k)\,H_{FB1}(f_k)
   changes: The supply-ripple spurs are far under the floor, but the load-noise rows are over it at the worst corner on an assumed FPGA current edge (A-FPGA); the clock's own dynamic supply sensitivity is not on file.
-  next_step: 'P5 (corrected, severity B for review): bench the reference spurs with the 3V3D load stepped, and get the FPGA''s current activity.'
+  next_step: 'P5 (corrected, severity C) and SN5: bench the reference spurs with the 3V3D load stepped, and get the FPGA''s current activity.'
 - id: sns07
   kind: survey
   short: 'SNS-07: Phase noise'

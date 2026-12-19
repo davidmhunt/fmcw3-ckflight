@@ -27,9 +27,9 @@ Finished, superseded, and shelved goals live in [`docs/history/README.md`](docs/
 
 | Register | Snapshot | Details |
 |---|---|---|
-| Domains (`analysis/index.yaml`) | 12 domains (8 breadth, 4 empty); 691 survey rows (354 flagged); 7/11 audited | [`analysis/INDEX.md`](analysis/INDEX.md) |
+| Domains (`analysis/index.yaml`) | 12 domains (8 breadth, 4 empty); 691 survey rows (355 flagged); 7/11 audited | [`analysis/INDEX.md`](analysis/INDEX.md) |
 | Evaluations (`spec/evaluations.yaml`) | 86 planned evaluations: 8 done, 59 flagged, 0 not evaluated, 19 planned | [`docs/evaluations.md`](docs/evaluations.md) |
-| Findings (`spec/findings.yaml`) | 115 findings (61 open, 34 confirmed, 16 corrected, 4 closed) — severity A: 4, B: 58, C: 53 — 111 non-closed without Step 5 disposition | [`docs/findings.md`](docs/findings.md) |
+| Findings (`spec/findings.yaml`) | 117 findings (63 open, 34 confirmed, 16 corrected, 4 closed) — severity A: 4, B: 57, C: 56 — 113 non-closed without Step 5 disposition | [`docs/findings.md`](docs/findings.md) |
 <!-- status:end -->
 
 ## Where we are
