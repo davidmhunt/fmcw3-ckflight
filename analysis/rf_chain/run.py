@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thin CLI driver for `analysis/rf_chain/` (`--check`, `--show`): survey, hand-over (`publish.py`), freshness record."""
+"""Thin CLI driver for `analysis/rf_chain/` (`--check`, `--show`): survey, hand-over (`publish.py`), figures (`diagrams.py`), freshness record."""
 from __future__ import annotations
 
 import argparse
@@ -25,6 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     if rc or args.show or args.check:
         return rc
     rc = subprocess.run([sys.executable, str(HERE / "publish.py")], cwd=ROOT).returncode
+    if rc:
+        return rc
+    rc = subprocess.run([sys.executable, str(HERE / "diagrams.py")], cwd=ROOT).returncode
     if rc:
         return rc
     AK.freshness_record(HERE)

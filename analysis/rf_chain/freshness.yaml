@@ -8,6 +8,7 @@ inputs:
   - views.py
   - inputs.py
   - rf_nets.py
+  - diagrams.py
   - run.py
   - publish.py
   - models/*.py

@@ -1,0 +1,445 @@
+# RF chain domain cards (brd-04): RFC-01 to RFC-12. Rendered exclusively through tools/cardkit/ (PLAN.md Rule 10).
+# Numbers come from sim/survey.json through templates; where the Z1 coupler EM run is not cached the rows say so and the cards say so.
+analysis: analysis/rf_chain
+title: "2-RX RF Chain: TX Path, PLL Arm, LO Path and Both Receive Chains"
+subtitle: "Prepared by: David Hunt"
+slice_only: false
+board: kicad
+names:
+  - U1
+  - U3
+  - U9
+  - U10
+  - U11
+  - U12
+  - U13
+  - U14
+  - U15
+  - U16
+  - U26
+  - U27
+  - U28
+  - U29
+  - Z1
+  - P1
+  - P2
+  - R302
+  - HMC431LP4
+  - ADF4158
+  - QPA9501
+  - SKY65404-31
+  - TRF37A73
+  - ADL5802
+  - YAT-3A+
+  - PAT1220
+  - 5400BL15B050
+  - FT2232H
+  - 3V3D
+  - 3V0
+  - 5V
+  - 5.8 GHz
+  - 5.6 to 5.9 GHz
+summary: >-
+  Breadth screen of the RF chain of the 2-RX board: the VCO U10 and its splitter, the PLL arm into U1, the TX path through the pad U12, the PA U14 and the coupler Z1 to the
+  SMA U15, the LO path through the pad U3 and the balun U26 into the mixer U29, and both receive chains (P1, U11, U9, U27 into U29 RF2; P2, U16, U13, U28 into U29 RF1). The cards show the
+  chain picture, the equation and the verdict of each evaluation. Of {data: sim/survey.json#summary.total_rows} coverage rows, {data: sim/survey.json#summary.flagged_rows} are flagged. Stages with no vendor
+  S-parameter file are behavioural from their sheets and say so (R24). Where the Z1 coupler EM run is not cached the TX power at the SMA and the LO rows say "EM run not cached" and no value is invented.
+context:
+  in_scope: >-
+    The VCO U10, the star splitter R9, R11 and R12, the PLL arm into U1, the TX path (U12, U14, Z1, U15), the LO path (U3, U26, U29 LO), both receive chains
+    (P1 and P2, the LNAs U11 and U16, the gain blocks U9 and U13, the baluns U27 and U28, the mixer U29 RF ports), the PA and IF bias, ESD and stability of the ports and stages, the leakage and its
+    intermodulation, and the harmonic ceilings at the SMA.
+  out_of_scope: >-
+    Matching, pads, an ESD part, a harmonic filter or a PA change (findings only); line impedance and loss (brd-07); the IF chain after the mixer output (brd-05); supply ripple (brd-06);
+    harmonic spur levels against emission limits (brd-10); EM models other than Z1.
+  conditions:
+    - "Typical, typical spread and the all-extremes corner are kept apart; hot parts beyond their sheet range are read at the edge of it and flagged (T9, P9)."
+    - "Stages with no vendor file (U10, U12, U3, U11 and U16, U9 and U13, U29, the SMAs, the DC blocks) are behavioural from their sheets (R24); the QPA9501 and the baluns use vendor files."
+    - "RX1 enters U29 at RF2 and RX2 at RF1: the receive channels cross at the mixer."
+    - "The Z1 coupler result comes from the EM cache in sim/em; without it the rows that need it are not evaluated."
+  system_figure: build/fig/rf00_chain.png
+  system_caption: "RF chain of the 2-RX board with the levels of the typical vented case. Orange stages have no vendor file; RX1 reaches U29 RF2 and RX2 reaches RF1."
+
+short_labels:
+  vco_level: "VCO level"
+  splitter: "Star splitter"
+  pll_rfin_min: "PLL pin, low case"
+  pll_rfin_max: "PLL pin, high case"
+  tx_power_pa_out: "PA output power"
+  tx_power_sma: "TX power at SMA"
+  pa_drive: "PA drive"
+  pa_pin9: "PA pin 9"
+  pa_vcc1: "PA VCC1"
+  pa_supply_max: "PA supply maximum"
+  pa_enable: "PA enable"
+  pa_detector: "PA detector"
+  mixer_vset: "Mixer VSET"
+  if_pullup_v: "IF pull-up voltage"
+  pullup_power_vented: "Pull-up power, vented"
+  pullup_power_hot: "Pull-up power, hot"
+  r302_power_vented: "R302 power, vented"
+  r302_power_hot: "R302 power, hot"
+  rx1_gain: "RX1 gain"
+  rx1_nf: "RX1 noise figure"
+  rx1_match: "RX1 input match"
+  rx2_gain: "RX2 gain"
+  rx2_nf: "RX2 noise figure"
+  rx2_match: "RX2 input match"
+  mixer_gain_nf: "Mixer gain and NF"
+  gain_block_supply: "Gain block supply"
+  balanced_legs: "Balun legs"
+  rx_isolation: "RX1 to RX2 isolation"
+  lo_level_low: "LO level, low"
+  lo_level_high: "LO level, high"
+  leak_lna_in: "Leakage at LNA input"
+  leak_gb_out: "Leakage at gain block"
+  leak_mixer_in: "Leakage at mixer"
+  leak_lna_absmax: "LNA absolute maximum"
+  pa_off_leak: "PA-off leakage"
+  leak_beat: "Leakage beat"
+  isolation_required: "Isolation needed"
+  iip3_cascade: "Cascade IIP3"
+  im3_leak: "IM3 of leakage"
+  im2_leak: "IM2 of leakage"
+  esd_p1: "ESD at P1"
+  esd_p2: "ESD at P2"
+  esd_u15: "ESD at U15"
+  dc_return_ports: "DC return at ports"
+  stab_u14: "U14 stability"
+  stab_u11: "U11 stability"
+  stab_u16: "U16 stability"
+  stab_u9: "U9 stability"
+  stab_u13: "U13 stability"
+  harm2_sma: "2nd harmonic ceiling"
+  harm3_sma: "3rd harmonic"
+  harm_pa_own: "PA own harmonics"
+
+groups:
+  - name: "RFC-01: VCO and PLL Arm"
+    rows: [vco_level, splitter, pll_rfin_min, pll_rfin_max]
+  - name: "RFC-02: PA Bias"
+    rows: [pa_drive, pa_pin9, pa_vcc1, pa_supply_max, pa_enable, pa_detector]
+  - name: "RFC-03: TX Power"
+    rows: [tx_power_pa_out, tx_power_sma]
+  - name: "RFC-04: LO Level"
+    rows: [lo_level_low, lo_level_high]
+  - name: "RFC-05: Receive Chains"
+    rows: [rx1_gain, rx1_nf, rx1_match, rx2_gain, rx2_nf, rx2_match]
+  - name: "RFC-05: Mixer and Stages"
+    rows: [mixer_gain_nf, gain_block_supply, balanced_legs]
+  - name: "RFC-06: Mixer and IF Bias"
+    rows: [mixer_vset, if_pullup_v, pullup_power_vented, pullup_power_hot, r302_power_vented, r302_power_hot]
+  - name: "RFC-07: Leakage"
+    rows: [leak_lna_in, leak_gb_out, leak_mixer_in, leak_lna_absmax, pa_off_leak, leak_beat, isolation_required]
+  - name: "RFC-08: Port ESD"
+    rows: [esd_p1, esd_p2, esd_u15, dc_return_ports]
+  - name: "RFC-09: Intermodulation"
+    rows: [iip3_cascade, im3_leak, im2_leak]
+  - name: "RFC-10: Stability"
+    rows: [stab_u14, stab_u11, stab_u16, stab_u9, stab_u13]
+  - name: "RFC-11: Channel Isolation"
+    rows: [rx_isolation]
+  - name: "RFC-12: Harmonics"
+    rows: [harm2_sma, harm3_sma, harm_pa_own]
+
+cards:
+  - id: rfc01_vco_pll
+    kind: survey
+    literal: ["-10 to 0 dBm", "-10 dBm", "0 dBm"]
+    short: "RFC-01: VCO and PLL Pin"
+    title: "RFC-01: VCO Level, Star Splitter and the PLL Pin Window"
+    question: "Does the VCO power, through the star splitter and DC block, land inside the ADF4158 RFIN window of -10 to 0 dBm at every corner?"
+    model: "models/cascade.py: the VCO, the star splitter and the line as a 3-port, the PLL arm as a 2-port, with the unknown reflections searched at every phase; the window is the ADF4158 sheet limit. The VCO, splitter and U1 input have no vendor file (R24)."
+    rows: [vco_level, splitter, pll_rfin_min, pll_rfin_max]
+    visual:
+      type: image
+      file: build/fig/rfc01_pll_window.png
+    visual_note: "Incident level at U1 RFINA over band, temperature and reflection phase: dark is the typical spread, light the all-extremes corner, green the sheet window. The VCO maximum output is not published, so the high case uses the typical value (R17)."
+    equations:
+      - 'P_{\mathrm{pin}} = \left|a_{\mathrm{pin}}\right|^2,\quad a_{\mathrm{pin}} = \frac{S_{21,\mathrm{arm}}\, b_3}{1 - S_{22,\mathrm{arm}}\Gamma_{\mathrm{pin}}}'
+      - '-10\,\mathrm{dBm} \le P_{\mathrm{pin}} \le 0\,\mathrm{dBm}'
+    row_lead:
+      vco_level: "{data: sim/survey.json#rows.vco_level.note}"
+      splitter: "{data: sim/survey.json#rows.splitter.note}"
+      pll_rfin_min: "{data: sim/survey.json#rows.pll_rfin_min.note}"
+      pll_rfin_max: "{data: sim/survey.json#rows.pll_rfin_max.note}"
+    changes: "The pin impedance is unpublished (R10), so the reflection is searched at every phase. The high case crosses the 0 dBm maximum at the cold, high-power corner (R5, B) and the low case sits inside the minimum by a small margin (R10, B). A fixed pad or another splitter is the user's choice and is not made here."
+    next_step: "R10, R5: a vendor figure or a bench measurement of the pin; the pad choice is the user's."
+    row_next_steps:
+      pll_rfin_max: "Reduce the level at the pin or accept the high-case excess (R5, user)."
+      pll_rfin_min: "Pin reflection from a vendor figure or the bench (R10)."
+  - id: rfc02_pa_bias
+    kind: survey
+    literal: ["+5 dBm"]
+    short: "RFC-02: PA Bias and Control"
+    title: "RFC-02: PA U14 Drive, Supply, Enable and Detector"
+    question: "Is the QPA9501 U14 driven below its absolute maximum, fed inside its supply range, and are its enable and detector levels compatible with the FPGA and the XADC?"
+    model: "models/bias.py: the drive from the cascade, the supply and VCC1 from the netlist resistors, FB4 and the 5V rail, the enable from the FPGA output levels, the detector from the sheet curve into the XADC input range."
+    rows: [pa_drive, pa_pin9, pa_vcc1, pa_supply_max, pa_enable, pa_detector]
+    visual:
+      type: image
+      file: build/fig/rfc02_bias.png
+    visual_note: "Typical (diamond) and worst case (circle) of each voltage against its sheet limit (red tick). Pin 9 is a state and is in the table only (R1)."
+    equations:
+      - 'P_{\mathrm{in}} \le +5\,\mathrm{dBm}'
+      - 'V_{\mathrm{CC1}} = V_{5\mathrm{V}} - I_{\mathrm{CC1}}\,(R_{\mathrm{FB4}} + R_{\mathrm{trace}})'
+    row_lead:
+      pa_drive: "{data: sim/survey.json#rows.pa_drive.note}"
+      pa_pin9: "{data: sim/survey.json#rows.pa_pin9.note}"
+      pa_vcc1: "{data: sim/survey.json#rows.pa_vcc1.note}"
+      pa_supply_max: "{data: sim/survey.json#rows.pa_supply_max.note}"
+      pa_enable: "{data: sim/survey.json#rows.pa_enable.note}"
+      pa_detector: "{data: sim/survey.json#rows.pa_detector.note}"
+    changes: "Pin 9 of the PA is not fed by the supply in this netlist while the sheet lists it as VCC3 (R1, B): the user decides. The supply is inside the maximum with little margin at the high 5V rail (R21, C); the enable and detector levels pass (R22, C). The VCC1 split of the supply current is an assumption (A-STAGE1) because the sheet gives only the total."
+    next_step: "R1: the user decides whether pin 9 is fed."
+    row_next_steps:
+      pa_pin9: "Decision for the user: feed pin 9 or keep it open as built (R1)."
+  - id: rfc03_tx_power
+    kind: survey
+    literal: ["24.4 dBm", "85 C", "REQ-04"]
+    short: "RFC-03: TX Power"
+    title: "RFC-03: TX Power at the PA Output and at the SMA, Against REQ-04"
+    question: "What power leaves the PA U14 and reaches the TX SMA U15, against REQ-04 of 24.4 dBm, over band and temperature?"
+    model: "models/cascade.py: VCO through the splitter, the pad U12 and the DC block into the QPA9501 S-parameter file, then the Z1 coupler through path from the EM model in sim/em. Where the EM run is not cached the SMA power is not evaluated and no value is invented."
+    rows: [tx_power_pa_out, tx_power_sma]
+    visual:
+      type: image
+      file: build/fig/rfc03_tx_levels.png
+    visual_note: "Level plan from the VCO to the PA: dark is the typical spread, light the all-extremes corner. The SMA column is empty while the coupler EM run is not cached (EM run not cached); it fills from the EM result with no change to this card."
+    equations:
+      - 'P_{\mathrm{SMA}} = \left|S_{21,Z1}\right|^2 P_{\mathrm{PA}}'
+      - 'P_{\mathrm{SMA}} \ge 24.4\,\mathrm{dBm}\ (\mathrm{REQ}\text{-}04)'
+    row_lead:
+      tx_power_pa_out: "{data: sim/survey.json#rows.tx_power_pa_out.note}"
+      tx_power_sma: "{data: sim/survey.json#rows.tx_power_sma.reason}"
+    changes: "The PA output plane sits below REQ-04 before any coupler loss, and the PA gain curves stop at 85 C while the local temperature is beyond it (N7, B; T9, P9). The SMA row is judged from the Z1 EM result and reads EM run not cached until that result exists (R16, B): it is never guessed."
+    next_step: "R16, N7: the Z1 EM result closes the SMA row; the gain above 85 C stays flagged."
+    row_next_steps:
+      tx_power_sma: "Cache the Z1 EM run, then read the row (R16)."
+  - id: rfc04_lo_level
+    kind: survey
+    literal: ["-10 to +10 dBm", "15 dB"]
+    short: "RFC-04: LO Level"
+    title: "RFC-04: LO Power at the Mixer U29 Through Z1, the Pad U3 and the Balun U26"
+    question: "What LO power reaches U29, against its window of -10 to +10 dBm?"
+    model: "models/cascade.py lo_level: PA output through the coupler coupled port, the pad U3, the line and the balun. With no cached EM result the coupler is the part value (15 dB), so the rows are an arithmetic bound; the EM coupled-port value replaces it when cached. U3, U26 and the mixer LO port have no vendor file (R24)."
+    rows: [lo_level_low, lo_level_high]
+    visual:
+      type: image
+      file: build/fig/rfc04_lo_level.png
+    visual_note: "LO power at U29 at the two ends of the PA output range, typical and corner, against the mixer window (green). Without the EM result the coupler is ideal, so the rows are a bound (R18)."
+    equations:
+      - 'P_{\mathrm{LO}} = P_{\mathrm{PA}} - C_{Z1} - L_{\mathrm{pad}} - L_{\mathrm{line}} - L_{\mathrm{balun}}'
+    row_lead:
+      lo_level_low: "{data: sim/survey.json#rows.lo_level_low.note}"
+      lo_level_high: "{data: sim/survey.json#rows.lo_level_high.note}"
+    changes: "The window is judged at both ends of the PA output spread, which is wide (R18, B). The rows use the Z1 EM coupled-port result when it is cached and the ideal part value otherwise; the model line of the row says which. No coupler value is invented here."
+    next_step: "R18: the Z1 EM run, then the user decides the value of the pad U3."
+    row_next_steps:
+      lo_level_low: "EM run of Z1, then the pad value (R18, user)."
+      lo_level_high: "EM run of Z1, then the pad value (R18, user)."
+  - id: rfc05_receive
+    kind: survey
+    literal: ["3.0 V", "0.1 dB"]
+    short: "RFC-05: Receive Gain and NF"
+    title: "RFC-05: Receive Gain, Noise Figure and Input Match of RX1 and RX2"
+    question: "What gain and noise figure does each receive chain have from its SMA to the mixer output? RX1 (P1) enters U29 at RF2 and RX2 (P2) at RF1."
+    model: "models/receive.py: Friis cascade of the shunt and line, the LNA (U11, U16), the gain block (U9, U13), the balun with its legs (U27, U28; vendor file) and the mixer, per case and corner. The LNAs, gain blocks and mixer have no vendor file and are behavioural from their sheets (R24)."
+    rows: [rx1_gain, rx1_nf, rx1_match, rx2_gain, rx2_nf, rx2_match, mixer_gain_nf, gain_block_supply, balanced_legs]
+    visual:
+      type: image
+      file: build/fig/rfc05_cascade.png
+    visual_note: "Cumulative gain and noise figure from the SMA to the mixer output, typical (blue) and worst case (orange), RX1 solid and RX2 dashed. RX1 reaches U29 RF2 and RX2 reaches RF1."
+    equations:
+      - 'F = F_1 + \frac{F_2 - 1}{G_1} + \frac{F_3 - 1}{G_1 G_2} + \cdots'
+      - 'G = \prod_k G_k'
+    row_lead:
+      rx1_gain: "{data: sim/survey.json#rows.rx1_gain.note}"
+      rx1_nf: "{data: sim/survey.json#rows.rx1_nf.note}"
+      rx1_match: "{data: sim/survey.json#rows.rx1_match.note}"
+      rx2_gain: "{data: sim/survey.json#rows.rx2_gain.note}"
+      rx2_nf: "{data: sim/survey.json#rows.rx2_nf.note}"
+      rx2_match: "{data: sim/survey.json#rows.rx2_match.note}"
+      mixer_gain_nf: "{data: sim/survey.json#rows.mixer_gain_nf.note}"
+      gain_block_supply: "{data: sim/survey.json#rows.gain_block_supply.note}"
+      balanced_legs: "{data: sim/survey.json#rows.balanced_legs.note}"
+    changes: "The gain block runs from 3V0, just under its recommended 3.0 V minimum (R13, B). The noise figure follows the mixer VSET, which is open (R11, B), and the input return loss is below the reference minimum because the LNA S11 is not on its sheet (R24, C). The two chains are within about 0.1 dB of each other. The mixer NF spread, the stages with no vendor file and the leg reference are flagged (R12, R23, R24, C)."
+    next_step: "R13: the user decides the 3V0 supply or the part; R11: the VSET choice."
+    row_next_steps:
+      gain_block_supply: "Supply under the recommended minimum (R13, user)."
+      rx1_match: "LNA S11 from a vendor file or a bench measurement (R24)."
+      rx2_match: "LNA S11 from a vendor file or a bench measurement (R24)."
+  - id: rfc06_if_bias
+    kind: survey
+    literal: ["4.75 V"]
+    short: "RFC-06: Mixer and IF Bias"
+    title: "RFC-06: Mixer VSET and the IF Pull-Up and Bias Resistors"
+    question: "Do the IF pull-ups give the mixer's open-collector outputs the voltage they need, and do the pull-up and R302 resistors stay inside their power ratings?"
+    model: "models/bias.py: pull-up current from the sheet's minimum choke current, voltage at the pin from the 5V rail, power against the resistor rating derated for the local temperature, from the netlist and thermal.yaml."
+    rows: [mixer_vset, if_pullup_v, pullup_power_vented, pullup_power_hot, r302_power_vented, r302_power_hot]
+    visual:
+      type: image
+      file: build/fig/rfc06_if_bias.png
+    visual_note: "Voltage at the U29 IF pin against the 4.75 V the sheet asks (left), and resistor dissipation against the derated rating (red tick, right). The hot rating is zero because the local temperature reaches the part's limit."
+    equations:
+      - 'V_{\mathrm{pin}} = V_{5\mathrm{V}} - I_{\mathrm{leg}}\,R_{\mathrm{pull}}'
+      - 'P_R = I^2 R \le P_{\mathrm{rated}}(T)'
+    row_lead:
+      mixer_vset: "{data: sim/survey.json#rows.mixer_vset.note}"
+      if_pullup_v: "{data: sim/survey.json#rows.if_pullup_v.note}"
+      pullup_power_vented: "{data: sim/survey.json#rows.pullup_power_vented.note}"
+      pullup_power_hot: "{data: sim/survey.json#rows.pullup_power_hot.note}"
+      r302_power_vented: "{data: sim/survey.json#rows.r302_power_vented.note}"
+      r302_power_hot: "{data: sim/survey.json#rows.r302_power_hot.note}"
+    changes: "The IF pin voltage is below what the sheet asks for the open-collector outputs (R8, B, corrected), and the pull-up and R302 dissipation exceed the derated ratings (T6, B). The resistor values are the user's to choose and are not changed here."
+    next_step: "T6, R8: the user chooses the resistor value or power rating; IF-chain effects are brd-05's."
+    row_next_steps:
+      if_pullup_v: "Resistor value or rail choice (R8, user)."
+      pullup_power_vented: "Rating or value (T6, user)."
+      pullup_power_hot: "Rating or value (T6, user)."
+      r302_power_vented: "Rating or value (T6, user)."
+      r302_power_hot: "Rating or value (T6, user)."
+  - id: rfc07_leakage
+    kind: survey
+    literal: ["40 dB", "1 dB"]
+    short: "RFC-07: TX Leakage"
+    title: "RFC-07: TX-to-RX Leakage Levels, Compression, Isolation Needed and Beat"
+    question: "With the 40 dB placeholder isolation, does the TX leakage keep every receive stage below its compression point and absolute maximum, and does its beat fall inside the IF band?"
+    model: "models/levels.py: TX power at the SMA, the placeholder isolation (spec/targets.yaml, open: the user's antennas), then each stage's gain to the level at its input, against its 1 dB point and absolute maximum; the leakage delay is assumed (A-DELAY). Where the EM run is not cached the TX power is the PA output bound."
+    rows: [leak_lna_in, leak_gb_out, leak_mixer_in, leak_lna_absmax, pa_off_leak, leak_beat, isolation_required]
+    visual:
+      type: image
+      file: build/fig/rfc07_leakage.png
+    visual_note: "Leakage level of RX1 at each stage for typical and high TX power against the stage's 1 dB point (orange) and absolute maximum (red), and the isolation each stage needs against the 40 dB placeholder."
+    equations:
+      - 'P_{\mathrm{leak},k} = P_{\mathrm{TX}} - I_{\mathrm{ant}} + G_{1..k}'
+      - 'f_{\mathrm{beat}} = S\,\tau,\quad \tau = \frac{d}{c}'
+    row_lead:
+      leak_lna_in: "{data: sim/survey.json#rows.leak_lna_in.note}"
+      leak_gb_out: "{data: sim/survey.json#rows.leak_gb_out.note}"
+      leak_mixer_in: "{data: sim/survey.json#rows.leak_mixer_in.note}"
+      leak_lna_absmax: "{data: sim/survey.json#rows.leak_lna_absmax.note}"
+      pa_off_leak: "{data: sim/survey.json#rows.pa_off_leak.note}"
+      leak_beat: "{data: sim/survey.json#rows.leak_beat.note}"
+      isolation_required: "{data: sim/survey.json#rows.isolation_required.note}"
+    changes: "At the placeholder isolation the gain block and the mixer input are driven past their compression points at the high corner (R4, B, open). The isolation is a placeholder and the delay is assumed, so R4 stays open and the PA-off and beat results are information (R15, C). The isolation the receiver needs is the number the user's antennas must meet."
+    next_step: "R4, R15: the user's antenna isolation or a bench measurement replaces the placeholder."
+    row_next_steps:
+      leak_gb_out: "Real antenna isolation (R4, user)."
+      leak_mixer_in: "Real antenna isolation (R4, user)."
+      isolation_required: "Antenna isolation or a bench measurement (R15, user)."
+  - id: rfc08_esd
+    kind: survey
+    literal: ["500 V"]
+    short: "RFC-08: Port ESD"
+    title: "RFC-08: ESD Rating and DC Return at the SMAs P1, P2 and U15"
+    question: "What ESD rating does the first active part behind each SMA have, and does each port have a DC path for a static charge?"
+    model: "models/ports.py: the first active part of each port from the netlist and its sheet rating (HBM and CDM class), the JEP155 reference of 500 V, and a search of the port net for a resistor, inductor, diode or ferrite that gives DC return."
+    rows: [esd_p1, esd_p2, esd_u15, dc_return_ports]
+    visual:
+      type: image
+      file: build/fig/rfc08_esd.png
+    visual_note: "HBM and CDM class floor of the first active part of each port against the 500 V reference (log scale). No port has an ESD protection part or a DC return."
+    equations:
+      - 'V_{\mathrm{HBM,part}} \ge V_{\mathrm{ref}} = 500\,\mathrm{V}'
+    row_lead:
+      esd_p1: "{data: sim/survey.json#rows.esd_p1.note}"
+      esd_p2: "{data: sim/survey.json#rows.esd_p2.note}"
+      esd_u15: "{data: sim/survey.json#rows.esd_u15.note}"
+      dc_return_ports: "{data: sim/survey.json#rows.dc_return_ports.note}"
+    changes: "The two receive LNAs are rated at the lowest HBM class, with no protection part or DC return at P1 and P2 (R14, B): an ESD part is the user's choice and is not added here. U15 sits behind a rating above the reference."
+    next_step: "R14: the user decides an ESD part and a DC return at the receive SMAs."
+    row_next_steps:
+      esd_p1: "ESD part or DC return at P1 (R14, user)."
+      esd_p2: "ESD part or DC return at P2 (R14, user)."
+      dc_return_ports: "DC return at the ports (R14, user)."
+  - id: rfc09_im
+    kind: survey
+    literal: ["50 m", "100 m2"]
+    short: "RFC-09: Intermodulation"
+    title: "RFC-09: Cascade IIP3 and the IM3 and IM2 of the Leakage Against the Noise Floor"
+    question: "Do the intermodulation products of the TX leakage fall below the noise floor, or do they bury a strong target?"
+    model: "models/levels.py: cascade IIP3 and IIP2 from the stage figures (the LNA, gain block and mixer sheets; no vendor files), products of the leakage at the stage inputs, thermal-noise floor over the IF band, a strong target of 100 m2 at 50 m (A-TARGET)."
+    rows: [iip3_cascade, im3_leak, im2_leak]
+    visual:
+      type: image
+      file: build/fig/rfc09_im.png
+    visual_note: "IM3 and IM2 products of the leakage, typical and worst, for RX1 and RX2, against the typical noise floor (green) and the echo of the strong target (red)."
+    equations:
+      - '\frac{1}{\mathrm{IIP3}_{\mathrm{tot}}} = \sum_k \frac{G_{1..k-1}}{\mathrm{IIP3}_k}'
+      - 'P_{\mathrm{IM3}} = 3 P_{\mathrm{leak}} - 2\,\mathrm{IIP3}'
+    row_lead:
+      iip3_cascade: "{data: sim/survey.json#rows.iip3_cascade.note}"
+      im3_leak: "{data: sim/survey.json#rows.im3_leak.note}"
+      im2_leak: "{data: sim/survey.json#rows.im2_leak.note}"
+    changes: "At the worst case the IM3 and IM2 products of the leakage rise above the noise floor and approach the strong-target echo (R4, B, open). The result rests on the placeholder isolation and the assumed target, so it is a bound and R4 stays open."
+    next_step: "R4: the user's isolation and target replace the placeholders."
+    row_next_steps:
+      im3_leak: "Real isolation and target (R4)."
+      im2_leak: "Real isolation and target (R4)."
+  - id: rfc10_stability
+    kind: survey
+    short: "RFC-10: Stability"
+    title: "RFC-10: Stability Factor of U14 and of the LNAs and Gain Blocks"
+    question: "Are the active stages unconditionally stable in band, and where there is no vendor file, is that said?"
+    model: "models/stability.py: Rollett K and mu from the QPA9501 S-parameter file over its whole frequency range. U11, U16, U9 and U13 have no S-parameter file, so their rows are flagged and no value is invented (R24)."
+    rows: [stab_u14, stab_u11, stab_u16, stab_u9, stab_u13]
+    visual:
+      type: image
+      file: build/fig/rfc10_stability.png
+    visual_note: "K and mu of U14 over the file's range (green: 5.6 to 5.9 GHz); the unstable region is out of band. U11, U16, U9 and U13 have no vendor file."
+    equations:
+      - 'K = \frac{1 - |S_{11}|^2 - |S_{22}|^2 + |\Delta|^2}{2\,|S_{12} S_{21}|},\quad \Delta = S_{11}S_{22} - S_{12}S_{21}'
+      - '\mu = \frac{1 - |S_{11}|^2}{|S_{22} - \Delta S_{11}^*| + |S_{12} S_{21}|} > 1'
+    row_lead:
+      stab_u14: "{data: sim/survey.json#rows.stab_u14.note}"
+      stab_u11: "{data: sim/survey.json#rows.stab_u11.note}"
+      stab_u16: "{data: sim/survey.json#rows.stab_u16.note}"
+      stab_u9: "{data: sim/survey.json#rows.stab_u9.note}"
+      stab_u13: "{data: sim/survey.json#rows.stab_u13.note}"
+    changes: "U14 is stable in band; the factor falls below one at low frequency in the file, where the board's matching is not modelled (R24, C). The four other stages have no vendor file, so their stability is not evaluated."
+    next_step: "R24: vendor S-parameter files for U11, U16, U9 and U13."
+    row_next_steps:
+      stab_u11: "Vendor file for the LNA (R24)."
+      stab_u16: "Vendor file for the LNA (R24)."
+      stab_u9: "Vendor file for the gain block (R24)."
+      stab_u13: "Vendor file for the gain block (R24)."
+  - id: rfc11_isolation
+    kind: survey
+    short: "RFC-11: Channel Isolation"
+    title: "RFC-11: RX1 to RX2 Isolation Through the Mixer and the LNAs"
+    question: "Does a signal in one receive channel leak into the other? RX1 enters U29 at RF2 and RX2 at RF1."
+    model: "models/receive.py isolation: the mixer's RFI1 to RFI2 channel isolation from its sheet (typical only, no minimum) and the LNA reverse isolation, which does not couple the legs. No vendor file for the mixer (R24)."
+    rows: [rx_isolation]
+    visual:
+      type: image
+      file: build/fig/rfc11_isolation.png
+    visual_note: "Mixer channel isolation (sheet typical) and the LNA reverse isolation, which does not couple the receive legs."
+    equations:
+      - 'I_{12} = -20\log_{10}\left|S_{12}\right|'
+    row_lead:
+      rx_isolation: "{data: sim/survey.json#rows.rx_isolation.note}"
+    changes: "The sheet gives a typical value only, with no minimum, so the isolation is information (R24, C)."
+  - id: rfc12_harmonics
+    kind: survey
+    literal: ["11.6 GHz", "17.4 GHz", "8.5 GHz", "15 GHz"]
+    short: "RFC-12: Harmonics"
+    title: "RFC-12: Second and Third Harmonic Ceilings at the TX SMA"
+    question: "How large can the second and third harmonics of the VCO be at the SMA after the chain, and what is the PA's own harmonic output?"
+    model: "models/harmonics.py: the VCO harmonic levels from its sheet through the splitter, pad, DC block and the PA gain ceiling from the file. The file stops at 8.5 GHz and the pad at 15 GHz, so the third harmonic at 17.4 GHz has no loss or gain on file, and the QPA9501 sheet gives no harmonic output (R17)."
+    rows: [harm2_sma, harm3_sma, harm_pa_own]
+    visual:
+      type: image
+      file: build/fig/rfc12_harmonics.png
+    visual_note: "Fundamental at the PA output and the second-harmonic ceiling at 11.6 GHz; the third harmonic and the PA's own harmonics are missing, not estimated."
+    equations:
+      - 'P_{2f} \le P_{\mathrm{VCO},2f} + G_{\mathrm{chain}}(2f),\quad G_{\mathrm{chain}}(2f) \le G_{\mathrm{PA,ceiling}}'
+    row_lead:
+      harm2_sma: "{data: sim/survey.json#rows.harm2_sma.note}"
+      harm3_sma: "{data: sim/survey.json#rows.harm3_sma.note}"
+      harm_pa_own: "{data: sim/survey.json#rows.harm_pa_own.note}"
+    changes: "Only a ceiling for the second harmonic can be stated; the third harmonic and the PA's own harmonics are missing from the sheets and files (R9, C; R17, C). The emission limit itself is brd-10's."
+    next_step: "R17: a vendor harmonic figure or a bench spectrum; limits are brd-10's."
+    row_next_steps:
+      harm3_sma: "Loss and gain above 15 GHz or a spectrum (R9)."
+      harm_pa_own: "A PA harmonic figure or a bench spectrum (R17)."
