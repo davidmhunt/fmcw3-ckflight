@@ -1,5 +1,5 @@
 # brd-03: sequencing, power-up, power-down and cross-rail pins
-Status: approved
+Status: done
 Goal: analysis-breadth
 Node: any
 Deliverable: code
@@ -100,3 +100,28 @@ Consumes: `power`, `thermal`, `supply_noise`. Requirements: REQ-06. Creates: not
 - `ls *`
 
 ## Log
+
+### 2026-12-19
+Commits:
+- e313aac brd-03 step 10: STATUS lists the sequencing findings, rulings and stand-ins for review; PLAN marks brd-03 done
+- a9e0b4d brd-03 step 10: audit record, two round-1 reviews and three rechecks, 28 gaps all fixed
+- 9c3647b brd-03 step 10: P41 states the worst PA_EN-before-VCC time once, 1.52 ms (review round 4)
+- e0ba60d brd-03 step 11: survey, coverage, hand-over and findings regenerated (review round 3)
+- 095fa1d brd-03 step 10: findings P24 N6 P27 P37 P38 P39 P41 SQ3 SQ5 state conditions (1)-(3) of the rule with numbers (review round 3)
+- c23fb5a brd-03 step 5: absolute-maximum rule with a stated current boundary, tune_vcc power-up row only with 3V0 down, lead note (review round 3)
+- 010d94b brd-03 step 11: coverage, survey, hand-over, findings and status regenerated (review round 2)
+- 72d83d8 brd-03 step 10: findings P24 N6 P27 P37 P38 P39 P41 SQ3 SQ5 under the foreseeable-state rule (review round 2)
+- cdf78bc brd-03 step 8: tune_vcc applies only with 3V0 off, seq07_built_unsafe without a deep dive on the model (review round 2)
+- 322f237 brd-03 step 5: absolute-maximum rule on the worst foreseeable state, rated-bound running worst on the rows, hand checks (review round 2)
+- 1414b2c brd-03 step 11: views, cards, manual, coverage and generated files (review round 1)
+- 4c63d0a brd-03 step 10: findings P24 N6 P26 P27 P38 P39 P41 SQ4 SQ5 restated under one rating rule (review round 1)
+- a199a22 brd-03 step 8: states judged at typical and worst rails like the rows, placeholder, count (review round 1)
+- 309ab40 brd-03 step 5: cross-rail rule for absolute-maximum excursions, QPA9501, draw-back, counts (review round 1)
+- 0519f7d brd-03 step 4: removal corners with the PA off, hold cause, results rerun (review round 1)
+- 7eceb40 brd-03 step 3: TPS3808 accuracy by condition, per-case release levels (review round 1)
+- c6ca78b brd-03 step 2: power-up gated to the regulators' input range, PA split, results rerun (review round 1)
+- bd7fe21 brd-03 step 1: QPA9501 constants, buck-ripple sense bound, parts constants (review round 1)
+- 6544f7d brd-03 step 10: SQ1-SQ7 linked to their evaluations; directive table, evaluations page and STATUS regenerated
+- 8137efa brd-03: sequencing drafted in lane/brd-03
+Verify: PASS 2026-12-19: analyze --check --breadth-only --strict-numbers sequencing OK; Verify pytest set plus status/evaluations 192 passed, 1 skipped (digitise needs native mutool; passes natively); tools/audit.py --check sequencing ok; tools/steps.py --check brd-03 ok; lane brd-03 landed as 8137efa
+Independent review: round 1: numbers (13 rows re-derived) and steps reviews; three rechecks (rounds 2-4); 28 gaps, all fixed (analysis/sequencing/audit.yaml). Main moves: QPA9501 (not TQP5525) and its written sequencing rule; removal with the PA off added; one abs-max rating rule with a 100 mA boundary (P38, P39 A); power-up rows gated to the regulators' specified input range; safe states judged at worst rails (as-built running state not screened).
