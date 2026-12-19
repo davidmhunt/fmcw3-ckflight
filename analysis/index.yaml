@@ -29,8 +29,8 @@ domains:
   stage: breadth
   directive: brd-05
   handover: analysis/_shared/handover/if_adc.yaml
-  rows: 100
-  flagged: 34
+  rows: 101
+  flagged: 43
   placeholder: true
 - name: supply_noise
   stage: empty

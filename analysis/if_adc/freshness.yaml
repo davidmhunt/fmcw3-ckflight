@@ -12,6 +12,9 @@ inputs:
   - diagrams.py
   - models/*.py
   - ../_shared/netlist.py
+  - ../_shared/board.py
+  - ../_shared/board_geometry.py
+  - ../_shared/stackup.yaml
   - ../_shared/parts/lt6232.py
   - ../_shared/parts/ltc2292.py
   - ../_shared/parts/if_passives.py
@@ -34,5 +37,6 @@ inputs:
   - ../../spec/firmware/decimator.yaml
   - ../../spec/firmware/fir_hpf_400khz_gain16.coe
   - ../../kicad/*.kicad_sch
+  - ../../kicad/fmcw3.kicad_pcb
 check: uv run python analysis/if_adc/run.py --check
 rerun: uv run python analysis/if_adc/run.py

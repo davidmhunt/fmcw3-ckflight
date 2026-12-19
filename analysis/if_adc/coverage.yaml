@@ -5,7 +5,7 @@ kicad: kicad
 subject:
   title: "The IF path of the 2-RX board, from the mixer U29 IF pins through the network and the amplifier U45 to the converter U8 and its supply and straps"
   parts:
-    - {ref: "(C13|C16|C163|C164|C165|C166|C167|C168|C19|C20|C216|C217|C218|C219|C22|C220|C221|C222|C223|C224|C23|C24|C249|C27|C30|C31|C33|C34|C36|C37|C38|C39|C40|C41|C63|C9|L12|L13|L14|L15|R100|R15|R20|R21|R26|R28|R29|R30|R31|R38|R39|R40|R41|R42|R51|R52|R53|R54|R55|R56|R57|R58|R63|R64|R91|R92|R93|R97|R98|R99|U25|U29|U30|U39|U45|U6|U8)"}
+    - {ref: "(C13|C16|C163|C164|C165|C166|C167|C168|C19|C20|C216|C217|C218|C219|C22|C220|C221|C222|C223|C224|C23|C24|C249|C27|C30|C31|C33|C34|C36|C37|C38|C39|C40|C41|C63|C9|JP10|JP11|JP12|JP5|JP6|JP7|JP8|JP9|L12|L13|L14|L15|R100|R15|R20|R21|R26|R28|R29|R30|R31|R38|R39|R40|R41|R42|R51|R52|R53|R54|R55|R56|R57|R58|R63|R64|R91|R92|R93|R97|R98|R99|U2|U25|U29|U30|U31|U34|U39|U45|U46|U47|U48|U49|U5|U6|U8)"}
   nets:
     - {net: "/3V3D"}
     - {net: "/ADC1\\+"}
@@ -55,6 +55,14 @@ subject:
     - {net: "Net\\-\\(C39\\-Pad1\\)"}
     - {net: "Net\\-\\(C40\\-Pad1\\)"}
     - {net: "Net\\-\\(C9\\-Pad1\\)"}
+    - {net: "Net\\-\\(JP10\\-B\\)"}
+    - {net: "Net\\-\\(JP11\\-B\\)"}
+    - {net: "Net\\-\\(JP12\\-A\\)"}
+    - {net: "Net\\-\\(JP5\\-A\\)"}
+    - {net: "Net\\-\\(JP6\\-B\\)"}
+    - {net: "Net\\-\\(JP7\\-B\\)"}
+    - {net: "Net\\-\\(JP8\\-A\\)"}
+    - {net: "Net\\-\\(JP9\\-A\\)"}
     - {net: "Net\\-\\(L12\\-Pad1\\)"}
     - {net: "Net\\-\\(L13\\-Pad1\\)"}
     - {net: "Net\\-\\(L14\\-Pad1\\)"}
@@ -298,6 +306,21 @@ rows:
       corner: {data: sim/survey.json#rows.ifa01_rx2_corner_hi.corner}
     unit: "kHz"
     digits: 0
+  - id: ifa01_probe_stubs
+    answers: [IFA-01]
+    what: "Probe stubs on the IF nets: eight bridged solder jumpers (JP5 to JP12) tie a 1 mm probe pad to the mixer IF pins and the converter's input nets; shunt capacitance of the largest stub"
+    kind: interface
+    parts: [JP10, U46, JP11, U48, JP12, U49, JP5, U2, JP6, U5, JP7, U31, JP8, U34, JP9, U47]
+    nets: ["Net-(JP10-B)", "Net-(JP11-B)", "Net-(JP12-A)", "Net-(JP5-A)", "Net-(JP6-B)", "Net-(JP7-B)", "Net-(JP8-A)", "Net-(JP9-A)"]
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.ifa01_probe_stubs.typ}
+      worst: {data: sim/survey.json#rows.ifa01_probe_stubs.worst}
+      corner: {data: sim/survey.json#rows.ifa01_probe_stubs.corner}
+    limit: {data: sim/survey.json#rows.ifa01_probe_stubs.limit, type: max, role: reference, kind: "the +-5 % tolerance of one 100 pF converter-pin capacitor (C163 to C168) (5 pF)"}
+    unit: "pF"
+    digits: 2
   - id: ifa03_alias_rejection
     answers: [IFA-03]
     what: "As-built decimator: rejection of the image bands (everything from the output Nyquist frequency to 20 MHz folds onto 0 to 1 MHz) against the passband peak"
@@ -404,7 +427,7 @@ rows:
     finding: I1
   - id: ifa03_output_step
     answers: [IFA-03]
-    what: "As-built decimator: output step in converter codes (top 16 of 32 accumulator bits, assumption A-OUTPUT-BITS)"
+    what: "As-built decimator: output step in accumulator units (the top 16 of 32 accumulator bits are kept, assumption A-OUTPUT-BITS; one unit is 2^-11 of the filter's input code)"
     kind: part
     also: {parts: [U30]}
     method: calculated
@@ -413,7 +436,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa03_output_step.typ}
       worst: {data: sim/survey.json#rows.ifa03_output_step.worst}
       corner: {data: sim/survey.json#rows.ifa03_output_step.corner}
-    unit: "LSB"
+    unit: "acc. units"
     digits: 0
     finding: I14
   - id: ifa03_rounding_noise
@@ -541,6 +564,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.corner}
+    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm/Hz"
     digits: 1
     finding: I3
@@ -555,6 +579,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.corner}
+    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_100k_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm/Hz"
     digits: 1
     finding: I3
@@ -569,6 +594,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.corner}
+    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm"
     digits: 1
     finding: I3
@@ -583,6 +609,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx1_floor_band_ideal.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx1_floor_band_ideal.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx1_floor_band_ideal.corner}
+    limit: {data: sim/survey.json#rows.ifa02_rx1_floor_band_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm"
     digits: 1
     finding: I3
@@ -696,6 +723,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.corner}
+    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm/Hz"
     digits: 1
     finding: I3
@@ -710,6 +738,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.corner}
+    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_100k_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm/Hz"
     digits: 1
     finding: I3
@@ -724,6 +753,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.corner}
+    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm"
     digits: 1
     finding: I3
@@ -738,6 +768,7 @@ rows:
       typ: {data: sim/survey.json#rows.ifa02_rx2_floor_band_ideal.typ}
       worst: {data: sim/survey.json#rows.ifa02_rx2_floor_band_ideal.worst}
       corner: {data: sim/survey.json#rows.ifa02_rx2_floor_band_ideal.corner}
+    limit: {data: sim/survey.json#rows.ifa02_rx2_floor_band_ideal.limit, type: max, role: reference, kind: "spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, not a requirement)"}
     unit: "dBm"
     digits: 1
     finding: I3
@@ -757,7 +788,7 @@ rows:
     finding: I3
   - id: ifa02_converter_noise
     answers: [IFA-02]
-    what: "Converter's own noise from its sheet SNR (71.4 dB typical at 5 MHz, -1 dBFS; 69.6 dB minimum at 20 MHz), +-1 V range, quantisation and transition noise inside it"
+    what: "Converter's own noise: the sheet SNR (71.4 dB typical at 5 MHz, -1 dBFS; 69.6 dB minimum at 20 MHz) on the +-1 V range, not below the floor of ideal quantisation plus the 0.25 LSB transition noise"
     kind: part
     also: {parts: [U8]}
     method: datasheet
@@ -888,6 +919,7 @@ rows:
     unit: "ramps"
     digits: 0
     finding: I9
+    out_of_range: "worst column is a lower bound: high_80k and high_80k_phi90 not settled to half an LSB within 100 ramps"
   - id: ifa04_mean_pin
     answers: [IFA-04]
     what: "Mean of the differential pin voltage over the last ramp period: what the AC coupling leaves of the leakage's DC part"

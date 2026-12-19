@@ -9,6 +9,7 @@ or when no model backs it; a flagged row carries a finding from `spec/findings.y
 """
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
@@ -89,10 +90,11 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
     R = Rows()
     if "if_network" in a:
         _if_network(R, a["if_network"])
+        _probe_stubs(R, a["if_network"])
     if "decimator" in a:
         _decimator(R, a["decimator"])
     if "noise" in a:
-        _noise(R, a["noise"])
+        _noise(R, a["noise"], a.get("range"))
     if "headroom" in a:
         _headroom(R, a["headroom"])
     if "u45_adc" in a:
@@ -145,6 +147,20 @@ def _if_network(R: Rows, n: dict[str, Any]) -> None:
               ex["f_hi_hz"]["min"][0] / 1e3, N.describe(ex["f_hi_hz"]["min"][1]), method="simulated", info="Information", digits=0, note="Worst is the lowest corner; REQ-02 asks 2 MHz.")
 
 
+def _probe_stubs(R: Rows, n: dict[str, Any]) -> None:
+    """IFA-01: the eight bridged solder jumpers from the IF and converter-input nets to probe pads, as shunt capacitance."""
+    ps = n["probe_stubs"]
+    st = ps["stubs"]
+    R.add("ifa01_probe_stubs", "IFA-01", "Probe stubs on the IF nets: eight bridged solder jumpers (JP5 to JP12) tie a 1 mm probe pad to the mixer IF pins and the converter's input nets; shunt capacitance of the largest stub", "pF",
+          ps["c_max_pf"], ps["c_max_pf"], f"{len(st)} stubs, pad box plus jumper box {st[0]['area_mm2']:.2f} mm^2 over the {ps['h_mm']:.4f} mm L1-L2 prepreg (er {ps['er']:g}), track to the pad not included",
+          parts=[r for s in st for r in (s["jumper"], s["pad"])], nets=[s["stub_net"] for s in st], limit=ps["ref_c_pf"], ltype="max", role="reference",
+          kind=ps["ref_what"] + f" ({ps['ref_c_pf']:g} pF)", method="calculated", info="Information", digits=2, uses=[],
+          note=("A bridged jumper joins its pad to the net at DC, so the stub is shunt capacitance only, "
+                + "; ".join(f"{s['jumper']} / {s['pad']} on {s['net']}" for s in st) + f". All eight together {ps['c_total_pf']:.1f} pF, but they sit on eight different nodes; each is "
+                f"{100 * ps['c_max_pf'] / ps['ref_c_pf']:.0f} % of the tolerance of one 100 pF converter-pin capacitor, so the IF response and the noise of IFA-01 and IFA-02 do not change. On the mixer side the stub meets 2.2 nF and the "
+                "pull-ups; on the converter side the 49.9 ohm resistor and U45's output. Pad boxes are read from the board file (the 1 mm circle fills 79 % of its box: an upper bound)."))
+
+
 def _decimator(R: Rows, d: dict[str, Any]) -> None:
     """IFA-03: the as-built decimator against the limits, with the ideal brick wall at 2 and 5 MSPS as the reference."""
     lim_alias, lim_rate, lim_m, lim_flat = IN.limit("alias_rejection_db"), IN.limit("output_rate_hz"), IN.limit("decimation_ratio_max"), IN.limit("if_flatness_db")
@@ -177,9 +193,9 @@ def _decimator(R: Rows, d: dict[str, Any]) -> None:
           "white input noise, 20 images", finding="I1", method="calculated", info="Information", digits=1,
           note=f"Noise gain {pen['folded_gain_db']:.1f} dB, signal gain {pen['signal_gain_db']:.1f} dB at 100 kHz; at 300 kHz the penalty is {d['f_300k']['penalty_db']:.1f} dB, at 900 kHz {d['f_900k']['penalty_db']:.1f} dB.")
     w = d["words"]
-    R.add("ifa03_output_step", "IFA-03", "As-built decimator: output step in converter codes (top 16 of 32 accumulator bits, assumption A-OUTPUT-BITS)", "LSB", w["step_input_codes"], w["step_input_codes"],
-          "Output_Width 16, accumulator 32, 11 coefficient fraction bits", finding="I14", method="calculated", info="Information", digits=0,
-          note="The .xci gives the two widths and the rounding mode, not which bits are kept; the FIR Compiler product guide is not on file. Passband gain 16: one output code per two converter codes.")
+    R.add("ifa03_output_step", "IFA-03", "As-built decimator: output step in accumulator units (the top 16 of 32 accumulator bits are kept, assumption A-OUTPUT-BITS; one unit is 2^-11 of the filter's input code)", "acc. units", w["step_input_codes"], w["step_input_codes"],
+          f"Output_Width 16, accumulator 32, 11 coefficient fraction bits: 2^16 units of 2^-11 = {w['step_input_codes']:g} units, {1 / w['output_codes_per_input_code']:.2f} converter LSB at the filter's passband gain", finding="I14", method="calculated", info="Information", digits=0,
+          note="The .xci gives the two widths and the rounding mode, not which bits are kept; the FIR Compiler product guide is not on file. Passband gain 16 (24.1 dB): 32 accumulator units are 2 converter LSB, one output code per two converter codes.")
     R.add("ifa03_rounding_noise", "IFA-03", "As-built decimator: rounding noise referred to the converter input (convergent rounding of the dropped bits)", "LSB rms", w["rounding_rms_input_referred_codes"],
           w["rounding_rms_input_referred_codes"], "step / (passband gain x sqrt 12)", finding="I14", method="calculated", info="Information", digits=2)
     R.add("ifa03_output_headroom", "IFA-03", "As-built decimator: output word headroom for a full-scale converter sine at the passband gain", "dB", w["output_headroom_db"], w["output_headroom_db"],
@@ -187,14 +203,26 @@ def _decimator(R: Rows, d: dict[str, Any]) -> None:
           note=f"The accumulator itself has {w['accumulator_headroom_db']:.1f} dB of headroom against the worst-case sum of coefficient magnitudes.")
 
 
-def _noise(R: Rows, z: dict[str, Any]) -> None:
+RF_NF_CAVEAT = ("Caveat on an input owned by rf_chain (not changed here): its receive cascade takes the mixer's single-sideband noise figure in a plain Friis cascade; a real-IF "
+                "homodyne mixer also converts the LNA's output noise at the image sideband, so the front-end noise figure read from the hand-over is probably about 3 dB optimistic, and every "
+                "figure that rests on it here is too.")
+
+
+def _noise(R: Rows, z: dict[str, Any], g: dict[str, Any] | None = None) -> None:
     """IFA-02: board noise figure and floor, antenna port to decimated samples, as built and against the ideal brick wall; typical = vented, worst = worst_hot."""
     from analysis.if_adc.models import if_network as N
     lo, nyq = z["f_lo_hz"] / 1e3, z["nyquist_hz"] / 1e6
     nm = {"nf_100k": "noise figure at 100 kHz", "nf_band": f"noise figure over {lo:g} kHz to {nyq:g} MHz (integrated noise over kT0)"}
     ood = ("U45, U8 and U29 local temperatures of 69 C vented, 115 C still and 221 C hot against ratings of 85 C (U45, U8) and the mixer's; thermal noise is read at the local "
            "temperature, the amplifier's noise at its 25 C sheet values")
-    no_limit = "No limit: rx_noise_floor_max_dbm is open (the user's link budget); the row reports the floor."
+    no_limit = ("rx_noise_floor_max_dbm (spec/limits.yaml, REQ-11) is open: the user's link budget sets it. The reference limit of the floor rows is the register's formula at the "
+                "placeholders of IFA-07 (the range, the target size, the detection SNR, the antenna gain; TX power at its low figure), not a requirement. " + RF_NF_CAVEAT)
+    allowed = None if g is None else min(g["allowed_floor_dbm_hz"].values())
+    band_hz = z["nyquist_hz"] - z["f_lo_hz"]
+    lim_kind = ("spec/limits.yaml rx_noise_floor_max_dbm (REQ-11, status open: the user's link budget; reference value = the radar-equation floor for the IFA-07 placeholders, "
+                "not a requirement)")
+    lim_d = {"limit": allowed, "ltype": "max", "role": "reference", "kind": lim_kind} if allowed is not None else {}
+    lim_b = {"limit": allowed + 10 * math.log10(band_hz), "ltype": "max", "role": "reference", "kind": lim_kind} if allowed is not None else {}
     for ch, c in z["channels"].items():
         lc = ch.lower()
         cs = c["cases"]
@@ -215,32 +243,32 @@ def _noise(R: Rows, z: dict[str, Any]) -> None:
             first = key == "nf_100k"
             R.add(f"ifa02_{lc}_{key}_as_built", "IFA-02", f"{ch}: board {label}, antenna port to the decimated samples, as-built decimator", "dB", ab, ab_w, cornertxt, parts=parts if first else (),
                   finding="I3", method="calculated", info="Information", digits=1, ood=ood if first else "", uses=["thermal", "rf_chain"], placeholder=True,
-                  note=no_limit + " " + others(f"{key}_as_built_db") + (f"Share of the noise at 100 kHz (vented): {top(sh)}." if first else ""))
+                  note=RF_NF_CAVEAT + " " + others(f"{key}_as_built_db") + (f"Share of the noise at 100 kHz (vented): {top(sh)}." if first else ""))
             R.add(f"ifa02_{lc}_{key}_ideal", "IFA-02", f"{ch}: board {label}, antenna port to the samples of an ideal brick-wall decimator at the output Nyquist frequency", "dB", id_, id_w, cornertxt,
                   finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True,
-                  note=others(f"{key}_ideal_db") + (f"Share of the noise at 100 kHz (vented): {top(shi)}." if first else "") + f" The front end alone is {cs['vented']['front_end_only_nf_db']:.2f} dB (worst {cs['worst_hot']['front_end_only_nf_db']:.2f} dB).")
+                  note=RF_NF_CAVEAT + " " + others(f"{key}_ideal_db") + (f"Share of the noise at 100 kHz (vented): {top(shi)}." if first else "") + f" The front end alone is {cs['vented']['front_end_only_nf_db']:.2f} dB (worst {cs['worst_hot']['front_end_only_nf_db']:.2f} dB).")
             R.add(f"ifa02_{lc}_{key}_firmware_share", "IFA-02", f"{ch}: the firmware's share of the {label} (as built minus ideal)", "dB", ab - id_, ab_w - id_w, cornertxt,
                   finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True,
                   note="Folded images of the whole 0 to 20 MHz density through a filter with no low-pass, the high-pass attenuation of the signal itself, and the output rounding.")
         fl_ab, fl_ab_w = pair("floor_100k_as_built_dbm_hz")
         fl_id, fl_id_w = pair("floor_100k_ideal_dbm_hz")
         R.add(f"ifa02_{lc}_floor_100k_as_built", "IFA-02", f"{ch}: noise floor at the antenna port at 100 kHz IF, as-built decimator", "dBm/Hz", fl_ab, fl_ab_w, cornertxt, finding="I3", method="calculated",
-              info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, note=f"kT0 is -174.0 dBm/Hz. In dBFS/Hz at the converter input (signal-referred): {cs['vented']['dbfs_hz_100k_as_built']:.1f} as built, {cs['vented']['dbfs_hz_100k_ideal']:.1f} ideal. " + no_limit)
+              info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_d, note=f"kT0 is -174.0 dBm/Hz. In dBFS/Hz at the converter input (signal-referred): {cs['vented']['dbfs_hz_100k_as_built']:.1f} as built, {cs['vented']['dbfs_hz_100k_ideal']:.1f} ideal. " + no_limit)
         R.add(f"ifa02_{lc}_floor_100k_ideal", "IFA-02", f"{ch}: noise floor at the antenna port at 100 kHz IF, ideal decimator", "dBm/Hz", fl_id, fl_id_w, cornertxt, finding="I3", method="calculated",
-              info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True)
+              info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_d, note=RF_NF_CAVEAT)
         b_ab, b_ab_w = pair("floor_band_as_built_dbm")
         b_id, b_id_w = pair("floor_band_ideal_dbm")
         R.add(f"ifa02_{lc}_floor_band_as_built", "IFA-02", f"{ch}: integrated noise floor at the antenna port over {lo:g} kHz to {nyq:g} MHz, as-built decimator", "dBm", b_ab, b_ab_w, cornertxt,
-              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, note=no_limit)
+              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_b, note=no_limit + f" The density limit is taken over the {band_hz / 1e6:.2f} MHz band.")
         R.add(f"ifa02_{lc}_floor_band_ideal", "IFA-02", f"{ch}: integrated noise floor at the antenna port over {lo:g} kHz to {nyq:g} MHz, ideal decimator at 2 MSPS", "dBm", b_id, b_id_w, cornertxt,
-              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True)
+              finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True, **lim_b, note=RF_NF_CAVEAT)
         n5, n5w = pair("nf_band_ideal_5msps_db")
         R.add(f"ifa02_{lc}_nf_band_ideal_5msps", "IFA-02", f"{ch}: board noise figure over {lo:g} kHz to 2.5 MHz, ideal decimator at 5 MSPS (the rate REQ-03 asks)", "dB", n5, n5w, cornertxt,
               finding="I3", method="calculated", info="Information", digits=1, uses=["thermal", "rf_chain"], placeholder=True,
-              note=f"Integrated floor {cs['vented']['floor_band_ideal_5msps_dbm']:.1f} dBm vented, {cs['worst_hot']['floor_band_ideal_5msps_dbm']:.1f} dBm worst_hot: the wider band costs bandwidth and the IF response falls over it.")
-    R.add("ifa02_converter_noise", "IFA-02", "Converter's own noise from its sheet SNR (71.4 dB typical at 5 MHz, -1 dBFS; 69.6 dB minimum at 20 MHz), +-1 V range, quantisation and transition noise inside it", "LSB rms",
+              note=RF_NF_CAVEAT + f" Integrated floor {cs['vented']['floor_band_ideal_5msps_dbm']:.1f} dBm vented, {cs['worst_hot']['floor_band_ideal_5msps_dbm']:.1f} dBm worst_hot: the wider band costs bandwidth and the IF response falls over it.")
+    R.add("ifa02_converter_noise", "IFA-02", "Converter's own noise: the sheet SNR (71.4 dB typical at 5 MHz, -1 dBFS; 69.6 dB minimum at 20 MHz) on the +-1 V range, not below the floor of ideal quantisation plus the 0.25 LSB transition noise", "LSB rms",
           z["adc_noise_lsb_typ"], z["adc_noise_lsb_worst"], "SNR 71.4 dB / 69.6 dB", parts=["U8"], finding="I3", method="datasheet", info="Information", digits=2,
-          note=f"Transition noise alone is {z['adc_transition_lsb']} LSB rms (sheet p2); the minimum SNR is given at 20 MHz only and used for the worst case.")
+          note=f"Typical 71.4 dB read literally at -1 dBFS gives {z['adc_noise_from_snr_lsb_typ']:.3f} LSB rms, under the {z['adc_noise_floor_lsb']:.3f} LSB the sheet's own p2 figures imply (ideal quantisation {1 / 12 ** 0.5:.3f} LSB and transition noise {z['adc_transition_lsb']} LSB rms in quadrature), so the typical case uses the floor; the minimum 69.6 dB (20 MHz only) gives {z['adc_noise_from_snr_lsb_worst']:.3f} LSB and is used for the worst case.")
     j = z["jitter"]
     R.add("ifa02_jitter_snr", "IFA-02", "SNR a full-scale 1 MHz tone is limited to by the board's clock jitter (clocks hand-over, 2.18e-13 s rms; the converter's 0.2 ps aperture jitter is in its sheet SNR)", "dB",
           j["snr_clock_1mhz_db"], j["snr_clock_2mhz_db"], "1 MHz / 2 MHz tone", finding="I3", method="calculated", info="Information", digits=1, uses=["clocks"], placeholder=True,
@@ -272,7 +300,8 @@ def _headroom(R: Rows, h: dict[str, Any]) -> None:
                 + f". Linearity of the references: all {len(h['refs_linear'])} reference runs keep U45's outputs 0.3 V inside the rails ({all(h['refs_linear'].values())}); the 60 dB and 70 dB runs differ by {20 * __import__('math').log10(h['iso_sweep'][60.0]['peak_v'] / h['iso_sweep'][70.0]['peak_v']):.2f} dB for 10 dB of level."))
     R.add("ifa04_step", "IFA-04", "Step at the ramp start: largest excursion of the differential pin voltage in the first microsecond after the PA turns on, against full scale", "V", typ["step_v"], ps["step_v"],
           H.describe_run(ps), limit=fs, ltype="max", kind="ltc2292 p3 Analog Input Range +-1 V", finding="I9", method="simulated", digits=2, uses=["rf_chain", "clocks"], placeholder=True,
-          note=runs + "The step is the value at 1 us less the value at the end of the gap: it depends on the tone's phase at the ramp start (a quarter-cycle phase gives 25 mV, the half-cycle phases 3.1 V) and on how far U45 has been pushed.")
+          note=runs + (f"Settling of the worst run ({'+'.join(ps['names'])}): " + (f"meets the half-LSB ramp-to-ramp criterion from ramp {ps['settling']['first_settled_ramp']}. " if ps["settling"]["first_settled_ramp"] is not None else
+                       f"it never meets the half-LSB ramp-to-ramp criterion within {H.N_RAMPS} ramps, so the step of its last ramp rests on the fallback that the peak is constant to under half an LSB over the last ten ramps ({'holds' if ps['settling']['peak_settled'] else 'does NOT hold'}) and not on a settled waveform. ")) + "The step is the value at 1 us less the value at the end of the gap: it depends on the tone's phase at the ramp start (a quarter-cycle phase gives 25 mV, the half-cycle phases 3.1 V) and on how far U45 has been pushed.")
     R.add("ifa04_iso_full_scale", "IFA-04", "TX-RX isolation at which the unclipped peak of the leakage equals full scale (below it the converter clips), against the 40 dB placeholder", "dB",
           lin["typ"]["iso_full_scale_typ_db"], lin["high"]["iso_full_scale_db"], "typical: typical level, 8 kHz beat, phase 0, R_out 240 ohm / worst: high level, 80 kHz beat, the least favourable phase, R_out and channel of the reference runs",
           limit=li_iso(h), ltype="max", role="reference", kind="rf_chain placeholder isolation (spec/targets.yaml tx_rx_isolation_db, open: the user's antennas)", finding="I9", method="simulated",
@@ -287,11 +316,20 @@ def _headroom(R: Rows, h: dict[str, Any]) -> None:
     R.add("ifa04_pin_low", "IFA-04", "Lowest analog-pin voltage in the last ramp against the lower absolute limit of -0.3 V (U45 swings to its negative rail, ground)", "V", typ["pin_min_v"], h["pin_min_worst"]["pin_min_v"],
           H.describe_run(h["pin_min_worst"]), limit=-ADC.AIN_ABS_OVER_V, ltype="min", kind="ltc2292 p2 Analog Input Voltage -0.3 V to VDD + 0.3 V", finding="I12", method="simulated", digits=3,
           uses=["rf_chain"], placeholder=True)
-    n_un = len(h["unsettled"])
+    nv = h["never_settled"]
+    lr = h["long_runs"]
+    long_txt = ("; ".join(f"{k} repeated over {v['n_ramps']} ramps: {v['diff_min_mv']:.2f} to {v['diff_max_mv']:.2f} mV over its last 100 ramps, " + ("never meets" if v["first_settled"] is None else f"settled from ramp {v['first_settled']} under") +
+                          f" the half-LSB criterion, peak spread {v['peak_spread_uv']:.1f} uV over its last ten ramps" for k, v in lr.items()))
     R.add("ifa04_settle_ramps", "IFA-04", "Ramps until the ramp-to-ramp waveform has settled (pin difference under half an LSB for the rest of 100 ramps), from the DC operating point", "ramps",
-          typ["settling"]["first_settled_ramp"], h["settle_ramps_max"], f"linear runs settle by ramp {h['settle_ramps_linear_max']}; clipped runs up to ramp {h['settle_ramps_max']}" + (f"; waveform not settled to half an LSB within {H.N_RAMPS} ramps in {', '.join(h['unsettled'])} (ramp-to-ramp differences stay at 0.2 to 0.5 mV in the hard-clipped 80 kHz runs), peaks constant to under half an LSB over the last ten ramps in every run except: {', '.join(h['peak_unsettled']) or 'none'}" if n_un else ""),
+          typ["settling"]["first_settled_ramp"], H.N_RAMPS if nv else h["settle_ramps_max"],
+          (f"worst: at least {H.N_RAMPS} (the length of the run), because {' and '.join(nv)} never meet the half-LSB criterion; the other runs settle by ramp {h['settle_ramps_max']} (linear runs by ramp {h['settle_ramps_linear_max']})" if nv
+           else f"linear runs settle by ramp {h['settle_ramps_linear_max']}; clipped runs up to ramp {h['settle_ramps_max']}"),
           finding="I9", method="simulated", info="Information", digits=0, uses=["rf_chain", "clocks"], placeholder=True,
-          note=settle + "A clipped run walks the AC-coupling capacitors' charge ramp after ramp (the clipped half-cycles carry a mean), so it settles slowly; the peak in a clipped run is the rail whatever the settling.")
+          ood=(f"worst column is a lower bound: {' and '.join(nv)} not settled to half an LSB within {H.N_RAMPS} ramps" if nv else ""),
+          note=settle + (f"Not settled: {' and '.join(nv)}, the two hard-clipped 80 kHz runs, keep a ramp-to-ramp difference of 0.2 to 0.5 mV that does not decay; {long_txt}. A longer run does not settle them: the difference sits at a floor above half an LSB "
+                         f"while the peak, the quantity read, is constant (its cause, a solver floor or a limit cycle at the rail, is not isolated here); peaks are constant to under half an LSB over the last ten ramps in every run" +
+                         (f" except {', '.join(h['peak_unsettled'])}" if h["peak_unsettled"] else "") + ". " if nv else "") +
+              "A clipped run that does settle walks the AC-coupling capacitors' charge ramp after ramp (the clipped half-cycles carry a mean); the peak in a clipped run is the rail whatever the settling.")
     R.add("ifa04_mean_pin", "IFA-04", "Mean of the differential pin voltage over the last ramp period: what the AC coupling leaves of the leakage's DC part", "mV", abs(typ["mean_diff_v"]) * 1e3, h["mean_abs_worst_mv"],
           "typical run / the largest over the 40 dB runs", finding="I7", method="simulated", info="Information", digits=1, uses=["rf_chain"], placeholder=True,
           note="Unclipped runs give 0.00 mV (charge balance of the coupling capacitors); only a clipped, asymmetric run leaves a mean. Full scale is 1000 mV.")
@@ -410,7 +448,7 @@ def _range(R: Rows, g: dict[str, Any]) -> None:
            "and rf_chain's TX power is the typical and the hot-corner low figure; each is the user's link budget")
     base = (f"Planning chirp of spec/targets.yaml: {c['bandwidth_hz'] / 1e6:g} MHz in {c['ramp_s'] * 1e3:g} ms (slope {c['slope_hz_s']:.3g} Hz/s), carrier {c['f_carrier_hz'] / 1e9:g} GHz, antennas {c['gain_dbi']:g} dBi, "
             f"target {c['rcs_m2']:g} m^2, detection SNR {c['snr_db']:g} dB, losses {c['loss_db']:.2f} dB (Hann noise bandwidth {c['window']['enbw_db']:.2f} dB, worst scalloping {c['window']['scallop_db']:.2f} dB, computed from the window), "
-            f"TX {c['tx']['typ_dbm']:.1f} dBm typical, {c['tx']['low_dbm']:.1f} dBm low (rf_chain, at the SMA, no cable loss); the floor of IFA-02 at the beat frequency over one {1 / c['ramp_s']:.0f} Hz bin. ")
+            f"TX {c['tx']['typ_dbm']:.1f} dBm typical, {c['tx']['low_dbm']:.1f} dBm low (rf_chain, at the SMA, no cable loss); the floor of IFA-02 at the beat frequency over one {1 / c['ramp_s']:.0f} Hz bin. " + RF_NF_CAVEAT + " ")
     cap = lambda d, k: " (capped by the alias limit)" if all(d[ch][k]["capped_by_alias"] for ch in d) else ""   # noqa: E731
     R.add("ifa07_range_thermal", "IFA-07", "Thermal-noise range of the planning chirp, as-built decimator and floor: the range at which the echo falls to the detection SNR (worse channel)", "m",
           pick(ct, "as_built"), pick(cw, "as_built"), "typical: vented, typical TX power / worst: hot, tolerance corner, local temperatures, low TX power" + cap(ct, "as_built"),
@@ -499,11 +537,11 @@ def _u45_adc(R: Rows, u: dict[str, Any]) -> None:
     R.add("ifa05_settle_2m", "IFA-05", "Settling residual at the end of the track phase after the largest sample-to-sample step of a full-scale 2 MHz tone, in converter LSBs", "LSB", S["typ_lsb"], S["worst_lsb"],
           U.describe_settle(S["worst"]["spec"]),
           parts=["U8"], limit=U.SETTLE_TOL_LSB, ltype="max", kind="half an LSB of the converter (ltc2292 p3 +-1 V, 12 bits: 0.488 mV per LSB)", finding="I6", method="simulated", digits=2, ood=ood_sw, uses=["power", "clocks"], placeholder=True,
-          note=f"The previous sample's charge on the 4 pF sampling capacitors is shared into the pin's 100 pF network and recovers through R98 and U45 with the clock low for {ADC.TL_TYP_NS:g} ns (typical; {ADC.TL_MIN_NS:g} ns minimum, ltc2292 p5). "
+          note=f"The previous sample's charge on the 4 pF sampling capacitors is shared into the pin's 100 pF network and recovers through R98 and U45 with the clock low for {U.TL_TRACK_NS:g} ns: the board's MODE strap turns the duty cycle stabilizer on, which holds a constant 50 % internal duty cycle (half a 40 MHz period, ltc2292 p21; the table's tL is 12.5 ns typical). The 11.8 ns minimum of ltc2292 p5 is for the stabilizer off and does not apply; the 5 ns stabilizer-on minimum is the least low time the clock input may have, not the track time, and the sheet gives no tolerance on the internal 50 %. "
                f"A step of {S['dv_typ']:.3f} V (2 sin(pi 2 MHz / 40 MHz) of the 1 V peak) leaves {abs(S['typ']['residual_v'][-1]) * 1e3:.2f} mV; the residual is {S['kappa_typ'] * 100:.3f} % of the step at every step size ({S['kappa_1v'] * 100:.3f} % at 1 V, "
                f"{S['kappa_fs'] * 100:.3f} % at 2 V): a linear memory term, not distortion, unless the switch resistance moves with the signal (no model). Periodic state reached in every run: {S['all_steady']}.")
     R.add("ifa05_settle_3m", "IFA-05", "Settling residual after the largest sample-to-sample step of a full-scale 3 MHz tone (the stretch goal), in converter LSBs", "LSB", S["dv_3m_lsb"], S["dv_3m_worst_lsb"],
-          "3 MHz step with the minimum track time, tl_min_3m", limit=U.SETTLE_TOL_LSB, ltype="max", kind="half an LSB of the converter (ltc2292 p3 +-1 V, 12 bits)", finding="I6", method="simulated", digits=2, ood=ood_sw, uses=["power", "clocks"], placeholder=True)
+          U.describe_settle(S["worst_3m_spec"]), limit=U.SETTLE_TOL_LSB, ltype="max", kind="half an LSB of the converter (ltc2292 p3 +-1 V, 12 bits)", finding="I6", method="simulated", digits=2, ood=ood_sw, uses=["power", "clocks"], placeholder=True)
     R.add("ifa05_settle_fs", "IFA-05", "Settling residual after a full-scale to full-scale step (2 V differential, the bound of the sweep), in converter LSBs", "LSB", S["fs_typ_lsb"], S["fs_worst_lsb"],
           U.describe_settle(S["fs_worst"]["spec"]), finding="I6", method="simulated", info="Information", digits=1, uses=["clocks"], placeholder=True,
           note="Residual against the switch resistance (0, 15, 30, 60, 100 ohm): " + ", ".join(f"{k:g} ohm {v:.1f} LSB" for k, v in S["ron_sweep"].items()) + ". The unknown switch resistance moves it by "

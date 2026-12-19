@@ -157,6 +157,7 @@ short_labels:
   ifa09_u8_gain: U8 gain match
   ifa09_u8_offset: U8 offset match
   ifa09_u8_xtalk: U8 crosstalk
+  ifa01_probe_stubs: Probe stub capacitance
   ifa09_u45_offset: U45 offset match
   ifa09_u45_xtalk: U45 crosstalk
 groups:
@@ -182,6 +183,9 @@ groups:
   - ifa01_rx2_gain_3m
   - ifa01_rx2_corner_lo
   - ifa01_rx2_corner_hi
+- name: 'IFA-01: Probe stubs'
+  rows: &idstub
+  - ifa01_probe_stubs
 - name: 'IFA-02: RX1 NF'
   rows:
   - ifa02_rx1_nf_100k_as_built
@@ -385,6 +389,29 @@ cards:
   row_next_steps:
     ifa01_rx2_flat_2m: 'Decision for the user: the IF band, the part values or the requirement (N3).'
     ifa01_rx2_flat_3m: 'Decision for the user: the IF band, the part values or the requirement (N3).'
+- id: ifa01_stubs
+  kind: survey
+  short: 'IFA-01: Probe stubs'
+  title: 'IFA-01: Bridged Probe Jumpers on the IF Nets'
+  question: Do the eight bridged solder jumpers (JP5 to JP12) that tie probe pads to the mixer IF pins and the converter's input nets change the IF response?
+  model: 'models/if_network.py probe_stubs(): from the netlist, each SolderJumper_2_Bridged with one pin on an IF or converter-input net and a SolderPad_1_Circle on the other; the stub capacitance is a parallel plate of the pad boxes of the board file over the L1-L2 prepreg of analysis/_shared/stackup.yaml.'
+  rows: *idstub
+  literal:
+  - 100 pF
+  visual:
+    type: image
+    file: build/fig/ifa01_stubs.png
+  visual2:
+    type: image
+    file: build/fig/if00_chain.png
+  visual_note: 'Diagram: IF net, bridged jumper, probe pad and the stub capacitance. Block diagram of the IF chain: the stubs sit on the mixer pins and on the converter-side nets.'
+  equations:
+  - C_{\mathrm{stub}} = \frac{\varepsilon_0 \varepsilon_r A}{h}
+  - C_{\mathrm{stub}} < C_{\mathrm{tol}}
+  row_lead:
+    ifa01_probe_stubs: '{data: sim/survey.json#rows.ifa01_probe_stubs.note}'
+  changes: The eight stubs add about half a picofarad each to eight different nodes, far under the tolerance of the converter-pin capacitors, so the IF response, the noise and the settling are unchanged; no finding.
+  next_step: 'None: the stubs are shunt capacitance well under the part tolerances.'
 - id: ifa02_rx1_1
   kind: survey
   short: 'IFA-02: RX1 Noise Figure, 1 of 2'
@@ -417,7 +444,7 @@ cards:
     ifa02_rx1_nf_100k_ideal: '{data: sim/survey.json#rows.ifa02_rx1_nf_100k_ideal.note}'
     ifa02_rx1_nf_100k_firmware_share: '{data: sim/survey.json#rows.ifa02_rx1_nf_100k_firmware_share.note}'
     ifa02_rx1_nf_band_as_built: '{data: sim/survey.json#rows.ifa02_rx1_nf_band_as_built.note}'
-  changes: The front end alone has a low noise figure; the board's figure is set by the converter and by the as-built decimator folding the noise of 1 to 20 MHz into the band (I3, C; I1, B). The firmware's share is the difference between the as-built and ideal figures.
+  changes: 'The front end alone has a low noise figure; the board''s figure is set by the converter and by the as-built decimator folding the noise of 1 to 20 MHz into the band (I3, C; I1, B). The firmware''s share is the difference between the as-built and ideal figures. Caveat on an input owned by rf_chain (not changed here): its receive cascade uses the mixer''s single-sideband noise figure in a plain Friis cascade, but a real-IF homodyne mixer also converts the LNA output noise at the image sideband, so its front-end noise figure is probably about three decibels optimistic and the figures here rest on it.'
   next_step: 'I3: the user decides about the firmware''s share (with I1).'
   row_next_steps:
     ifa02_rx1_nf_100k_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
@@ -454,7 +481,7 @@ cards:
     ifa02_rx1_nf_band_ideal: '{data: sim/survey.json#rows.ifa02_rx1_nf_band_ideal.note}'
     ifa02_rx1_nf_band_firmware_share: '{data: sim/survey.json#rows.ifa02_rx1_nf_band_firmware_share.note}'
     ifa02_rx1_nf_band_ideal_5msps: '{data: sim/survey.json#rows.ifa02_rx1_nf_band_ideal_5msps.note}'
-  changes: The front end alone has a low noise figure; the board's figure is set by the converter and by the as-built decimator folding the noise of 1 to 20 MHz into the band (I3, C; I1, B). The firmware's share is the difference between the as-built and ideal figures.
+  changes: 'The front end alone has a low noise figure; the board''s figure is set by the converter and by the as-built decimator folding the noise of 1 to 20 MHz into the band (I3, C; I1, B). The firmware''s share is the difference between the as-built and ideal figures. Caveat on an input owned by rf_chain (not changed here): its receive cascade uses the mixer''s single-sideband noise figure in a plain Friis cascade, but a real-IF homodyne mixer also converts the LNA output noise at the image sideband, so its front-end noise figure is probably about three decibels optimistic and the figures here rest on it.'
   next_step: 'I3: the user decides about the firmware''s share (with I1).'
   row_next_steps:
     ifa02_rx1_nf_band_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
@@ -482,9 +509,9 @@ cards:
   equations:
   - N_{\mathrm{floor}}\,[\mathrm{dBm/Hz}] = -174 + \mathrm{NF}
   row_lead:
-    ifa02_rx1_floor_100k_as_built: '{data: sim/survey.json#rows.ifa02_rx1_floor_100k_as_built.note}'
-    ifa02_rx1_floor_band_as_built: '{data: sim/survey.json#rows.ifa02_rx1_floor_band_as_built.note}'
-  changes: The floor follows the noise figure and carries the same findings (I3, C).
+    ifa02_rx1_floor_100k_as_built: The floor against the open reference limit of the link budget (I3).
+    ifa02_rx1_floor_band_as_built: The floor against the open reference limit of the link budget (I3).
+  changes: 'The floor follows the noise figure and carries the same findings (I3, C). Caveat on an input owned by rf_chain (not changed here): its receive cascade uses the mixer''s single-sideband noise figure in a plain Friis cascade, but a real-IF homodyne mixer also converts the LNA output noise at the image sideband, so its front-end noise figure is probably about three decibels optimistic and the figures here rest on it.'
   next_step: 'I3: as the RX1 noise figure card.'
   row_next_steps:
     ifa02_rx1_floor_100k_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
@@ -520,7 +547,7 @@ cards:
     ifa02_rx2_nf_100k_ideal: '{data: sim/survey.json#rows.ifa02_rx2_nf_100k_ideal.note}'
     ifa02_rx2_nf_100k_firmware_share: '{data: sim/survey.json#rows.ifa02_rx2_nf_100k_firmware_share.note}'
     ifa02_rx2_nf_band_as_built: '{data: sim/survey.json#rows.ifa02_rx2_nf_band_as_built.note}'
-  changes: RX2 repeats RX1 within a fraction of a dB (I3, C).
+  changes: 'RX2 repeats RX1 within a fraction of a dB (I3, C). Caveat on an input owned by rf_chain (not changed here): its receive cascade uses the mixer''s single-sideband noise figure in a plain Friis cascade, but a real-IF homodyne mixer also converts the LNA output noise at the image sideband, so its front-end noise figure is probably about three decibels optimistic and the figures here rest on it.'
   next_step: 'I3: as the RX1 card.'
   row_next_steps:
     ifa02_rx2_nf_100k_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
@@ -554,7 +581,7 @@ cards:
     ifa02_rx2_nf_band_ideal: '{data: sim/survey.json#rows.ifa02_rx2_nf_band_ideal.note}'
     ifa02_rx2_nf_band_firmware_share: '{data: sim/survey.json#rows.ifa02_rx2_nf_band_firmware_share.note}'
     ifa02_rx2_nf_band_ideal_5msps: '{data: sim/survey.json#rows.ifa02_rx2_nf_band_ideal_5msps.note}'
-  changes: RX2 repeats RX1 within a fraction of a dB (I3, C).
+  changes: 'RX2 repeats RX1 within a fraction of a dB (I3, C). Caveat on an input owned by rf_chain (not changed here): its receive cascade uses the mixer''s single-sideband noise figure in a plain Friis cascade, but a real-IF homodyne mixer also converts the LNA output noise at the image sideband, so its front-end noise figure is probably about three decibels optimistic and the figures here rest on it.'
   next_step: 'I3: as the RX1 card.'
   row_next_steps:
     ifa02_rx2_nf_band_ideal: 'Decision for the user: the firmware''s share of the noise figure (I3).'
@@ -582,9 +609,9 @@ cards:
   equations:
   - N_{\mathrm{floor}}\,[\mathrm{dBm/Hz}] = -174 + \mathrm{NF}
   row_lead:
-    ifa02_rx2_floor_100k_as_built: '{data: sim/survey.json#rows.ifa02_rx2_floor_100k_as_built.note}'
-    ifa02_rx2_floor_band_as_built: '{data: sim/survey.json#rows.ifa02_rx2_floor_band_as_built.note}'
-  changes: RX2 repeats RX1 (I3, C).
+    ifa02_rx2_floor_100k_as_built: The floor against the open reference limit of the link budget (I3).
+    ifa02_rx2_floor_band_as_built: The floor against the open reference limit of the link budget (I3).
+  changes: 'RX2 repeats RX1 (I3, C). Caveat on an input owned by rf_chain (not changed here): its receive cascade uses the mixer''s single-sideband noise figure in a plain Friis cascade, but a real-IF homodyne mixer also converts the LNA output noise at the image sideband, so its front-end noise figure is probably about three decibels optimistic and the figures here rest on it.'
   next_step: 'I3: as the RX1 card.'
   row_next_steps:
     ifa02_rx2_floor_100k_as_built: 'Decision for the user: the firmware''s share of the noise figure (I3).'
@@ -914,11 +941,11 @@ cards:
   - 1 m
   visual:
     type: image
-    file: build/fig/ifa02_floor.png
+    file: build/fig/if00_chain.png
   visual2:
     type: image
     file: build/fig/ifa07_range.png
-  visual_note: 'Chart 1: the noise floor of RX1 against frequency. Chart 2: the range of the planning chirp as built and with an ideal decimator, and the alias limit, against the 1500 m placeholder (red).'
+  visual_note: 'Block diagram of the IF chain whose noise floor sets the range (typical vented gain and noise figure). Chart: the range of the planning chirp as built and with an ideal decimator, and the alias limit, against the 1500 m placeholder (red).'
   equations:
   - R_{\max}:\; P_{\mathrm{echo}}(R) - N(f_b(R)) \ge \mathrm{SNR}_{\mathrm{det}}
   - f_b = \frac{2 S R}{c}
@@ -927,7 +954,7 @@ cards:
     ifa07_range_ideal: '{data: sim/survey.json#rows.ifa07_range_ideal.note}'
     ifa07_alias_range: '{data: sim/survey.json#rows.ifa07_alias_range.note}'
     ifa07_snr_at_alias: '{data: sim/survey.json#rows.ifa07_snr_at_alias.note}'
-  changes: The as-built decimator's noise folding shortens the range against an ideal decimator at both cases, and the 1500 m placeholder beats at a frequency beyond the output band (I10, C). The target cross-section and detection SNR are placeholders.
+  changes: 'The as-built decimator''s noise folding shortens the range against an ideal decimator at both cases, and the 1500 m placeholder beats at a frequency beyond the output band (I10, C). The target cross-section and detection SNR are placeholders. Caveat on an input owned by rf_chain (not changed here): its receive cascade uses the mixer''s single-sideband noise figure in a plain Friis cascade, but a real-IF homodyne mixer also converts the LNA output noise at the image sideband, so its front-end noise figure is probably about three decibels optimistic and the figures here rest on it.'
   next_step: 'I10: the user sets the range, target and detection SNR.'
   row_next_steps:
     ifa07_range_thermal: The user sets the range, target and detection SNR (I10).

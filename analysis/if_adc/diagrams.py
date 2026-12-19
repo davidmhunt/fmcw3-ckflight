@@ -168,6 +168,26 @@ def fig_chain(sv, ho) -> None:
     _save(fig, "if00_chain.png")
 
 
+def fig_stubs(sv) -> None:
+    """The probe stubs: a bridged solder jumper from an IF or converter-input net to a 1 mm pad, drawn as the shunt capacitance it adds."""
+    r = sv["rows"]["ifa01_probe_stubs"]
+    fig, ax = plt.subplots(figsize=(10.0, 3.4))
+    ax.set_xlim(-0.2, 11.0)
+    ax.set_ylim(-0.2, 3.2)
+    ax.axis("off")
+    ax.set_title("Bridged probe jumpers on the IF nets (JP5 to JP12): the stub is a shunt capacitance to the plane under the pad", fontsize=FS + 2, fontweight="bold", color=SLATE)
+    w, h, y = 2.2, 1.4, 1.2
+    _block(ax, 0.0, y, w, h, "IF net", "/mixer/IF1+ IF1- IF2+ IF2-\n/ADC1+ ADC1- ADC2+ ADC2-\n(mixer pins, converter side)", ec=BLUE)
+    _block(ax, 3.2, y, w, h, "JPn bridged", "SolderPad_2_Bridge\n0.95 x 0.6 mm\njoins the pad at DC", ec=ORANGE, fc="#fffbeb")
+    _block(ax, 6.4, y, w, h, "Probe pad Un", "SolderPad_1_Circle\n1.0 mm circle", ec=ORANGE, fc="#fffbeb")
+    _block(ax, 9.0, y, 1.9, h, "C stub", f"{r['typ']:.2f} pF to\nthe L2 plane", ec=RED, fc="#fef2f2")
+    for x0, x1 in ((w, 3.2), (3.2 + w, 6.4), (6.4 + w, 9.0)):
+        _arrow(ax, (x0, y + h / 2), (x1, y + h / 2))
+    ax.text(0.0, 0.5, f"{r['corner']}.", fontsize=FS, color=SLATE)
+    ax.text(0.0, 0.1, f"Reference: {r['limit']:g} pF, the +-5 % tolerance of one 100 pF converter-pin capacitor (C163 to C168); the stub is under it.", fontsize=FS, color=SLATE)
+    _save(fig, "ifa01_stubs.png")
+
+
 def fig_decimator_block(ho) -> None:
     """The as-built decimating FIR: 40 MSPS in, 121 taps, divide by 20, 16 bit words."""
     dec = ho["decimator_response"]["value"]
@@ -181,7 +201,7 @@ def fig_decimator_block(ho) -> None:
     _block(ax, 0.0, y, w, h, "U8 samples", f"{dec['rate']['input_hz'] / 1e6:g} MSPS\n{wd['data_bits']} bit words", ec=BLUE)
     _block(ax, 2.9, y, w, h, "FIR filter", f"{dec['filter']['taps']} taps, {wd['coefficient_bits']} bit coefficients\n({wd['coefficient_fraction_bits']} fraction bits)\naccumulator {wd['accumulator_bits']} bit", ec=ORANGE, fc="#fffbeb")
     _block(ax, 5.8, y, w, h, f"keep 1 of {dec['filter']['decimation']}", f"{dec['rate']['output_hz'] / 1e6:g} MSPS\nNyquist {dec['rate']['nyquist_hz'] / 1e6:g} MHz", ec=ORANGE, fc="#fffbeb")
-    _block(ax, 8.7, y, w, h, "Round to 16 bit", f"{wd['rounding'].replace('_', ' ')}\nstep {wd['output_step_in_converter_codes']:g} accumulator units", ec=ORANGE, fc="#fffbeb")
+    _block(ax, 8.7, y, w, h, "Round to 16 bit", f"{wd['rounding'].replace('_', ' ')}\nstep {wd['output_step_accumulator_units']:g} accumulator units", ec=ORANGE, fc="#fffbeb")
     for i in range(3):
         _arrow(ax, (i * 2.9 + w, y + h / 2), ((i + 1) * 2.9, y + h / 2))
     _save(fig, "ifa03_block.png")
@@ -429,6 +449,7 @@ def main() -> int:
     crops()
     fig_chain(sv, ho)
     fig_decimator_block(ho)
+    fig_stubs(sv)
     fig_leak_block(sv)
     fig_gain(ho)
     fig_gain(ho, "RX2")

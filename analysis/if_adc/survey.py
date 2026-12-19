@@ -155,6 +155,7 @@ def noise_analysis(Z, D, N) -> dict[str, Any]:
     temps_c = {ref: IN.local_temp(ref) for ref in ("U29", "U45", "U8")}
     jit = IN.jitter()
     out: dict[str, Any] = {"f_eval_hz": [float(x) for x in f_eval], "fs_out_hz": fs_out, "f_lo_hz": lo, "nyquist_hz": nyq, "band_ideal5_hz": 2.5e6, "words": words, "images_included": Z.IMAGES_MAX,
+                           "adc_noise_from_snr_lsb_typ": Z.adc_noise_from_snr_lsb(ADC.SNR_5MHZ_DB), "adc_noise_from_snr_lsb_worst": Z.adc_noise_from_snr_lsb(ADC.SNR_20MHZ_MIN_DB), "adc_noise_floor_lsb": Z.adc_noise_floor_lsb(),
                            "adc_noise_lsb_typ": Z.adc_noise_lsb_rms(ADC.SNR_5MHZ_DB), "adc_noise_lsb_worst": Z.adc_noise_lsb_rms(ADC.SNR_20MHZ_MIN_DB),
                            "adc_transition_lsb": ADC.TRANSITION_NOISE_LSB, "jitter": {"clock_s_rms": jit["clock_s_rms"], "total_s_rms": jit["total_s_rms"],
                            "snr_clock_1mhz_db": Z.jitter_snr_db(1e6, jit["clock_s_rms"]), "snr_clock_2mhz_db": Z.jitter_snr_db(2e6, jit["clock_s_rms"]),
@@ -253,9 +254,12 @@ def subject() -> tuple[list[str], list[str]]:
             parts.update(r for r, _ in nl.nets[net])
     for ref in chan:
         nets.update(n for n in nl.byref[ref].values() if n not in RAILS_SHARED)
+    stubs = N.probe_stubs(nl)["stubs"]                     # the bridged probe jumpers on the IF nets and their pads
+    parts |= {r for s in stubs for r in (s["jumper"], s["pad"])}
+    nets |= {s["stub_net"] for s in stubs}
     parts = {r for r in parts if not r.startswith(("SW", "TP"))}
     key = lambda s: (s[0], int("".join(c for c in s if c.isdigit()) or 0))  # noqa: E731
-    keep = {r for r in parts if r in chan or r in {"U45", "U8", "U29", "U39", "U30", "U6", "U25"} or r[0] in "CRL"}
+    keep = {r for r in parts if r in chan or r in {"U45", "U8", "U29", "U39", "U30", "U6", "U25"} or r[0] in "CRL" or r in {x for s in stubs for x in (s["jumper"], s["pad"])}}
     # a part that only sits on an adjacent net of a shared device (an FPGA pin, the clock buffer's other nets) is the subject only where a row names it
     nets |= {"GND", "/3V3D"}                  # the converter's ground pins and the OVDD rail, each read by a row of IFA-06
     return sorted(keep, key=key), sorted(nets)
