@@ -258,14 +258,14 @@ evaluations:
     what: "Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit"
     how: "netlist and firmware constraints"
     method: datasheet
-    findings: []
+    findings: [IO1, IO2]
   - id: DIO-02
     domain: digital_io
     directive: brd-09
     what: "ADC bus: levels, setup and hold, channel order"
     how: "timing sum"
     method: calculation
-    findings: []
+    findings: [IO3]
   - id: DIO-03
     domain: digital_io
     directive: brd-09
@@ -286,7 +286,7 @@ evaluations:
     what: "USB stream rate, SD card and the J2 header"
     how: "throughput arithmetic"
     method: calculation
-    findings: []
+    findings: [IO4, IO5]
   - id: DIO-06
     domain: digital_io
     directive: brd-09
@@ -300,7 +300,7 @@ evaluations:
     what: "FPGA decoupling count per rail"
     how: "count against the Xilinx guide"
     method: datasheet
-    findings: []
+    findings: [IO6]
 
   # ---- rf_chain (brd-04) ----
   - id: RFC-01

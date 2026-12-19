@@ -1521,7 +1521,7 @@ findings:
       - {firmware: "digital_io/top_module.vhd", line: 23}
       - {model: "analysis/digital_io/models/pins.py", row: "dio01_u1"}
       - {model: "analysis/digital_io/models/overstress.py", row: "dio03_u1_muxout"}
-    as_built: {state: "adf_muxout is an input of the top module (the ramp indicator read back from the ADF4158), so U30.K3 only receives and U1 drives it to the 3V3A level.", firmware: "digital_io/top_module.vhd", line: "23"}
+    as_built: {state: "adf_muxout is an input of the top module (the ramp indicator read back from the ADF4158), so U30.K3 only receives and U1 drives it to the 3V3A level.", firmware: "digital_io/top_module.vhd", line: 23}
   - id: IO3
     board: 2-RX
     severity: C

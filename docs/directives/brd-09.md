@@ -20,13 +20,13 @@ Consumes: `power`. Requirements: REQ-03. Creates: nothing.
 
 | Id | Evaluation | Screening method | Least method | Findings |
 |---|---|---|---|---|
-| DIO-01 | Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit | netlist and firmware constraints | datasheet | - |
-| DIO-02 | ADC bus: levels, setup and hold, channel order | timing sum | calculation | - |
+| DIO-01 | Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit | netlist and firmware constraints | datasheet | IO1, IO2 |
+| DIO-02 | ADC bus: levels, setup and hold, channel order | timing sum | calculation | IO3 |
 | DIO-03 | Overstress in steady state and during configuration | level against absolute maximum | calculation | P30 |
 | DIO-04 | Boot: mode pins, flash, configuration signals, JTAG through the FT2232H | datasheet check | datasheet | - |
-| DIO-05 | USB stream rate, SD card and the J2 header | throughput arithmetic | calculation | - |
+| DIO-05 | USB stream rate, SD card and the J2 header | throughput arithmetic | calculation | IO4, IO5 |
 | DIO-06 | ESD on USB, SD and J2; digital LEDs and buttons | datasheet check | datasheet | P7 |
-| DIO-07 | FPGA decoupling count per rail | count against the Xilinx guide | datasheet | - |
+| DIO-07 | FPGA decoupling count per rail | count against the Xilinx guide | datasheet | IO6 |
 <!-- evaluations:end -->
 
 ## Steps

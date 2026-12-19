@@ -143,13 +143,13 @@ FPGA pin assignments and levels, ADC bus timing, configuration and boot, USB, SD
 
 | Id | Evaluation | How | Method | Findings | Status | Audit |
 |---|---|---|---|---|---|---|
-| DIO-01 | Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit | netlist and firmware constraints | datasheet | - | flagged | finding |
-| DIO-02 | ADC bus: levels, setup and hold, channel order | timing sum | calculation | - | flagged | finding |
+| DIO-01 | Every FPGA pin: bank, VCCO, I/O standard, far-end part and its limit | netlist and firmware constraints | datasheet | IO1 (severity B), IO2 (severity B) | flagged | finding |
+| DIO-02 | ADC bus: levels, setup and hold, channel order | timing sum | calculation | IO3 (severity C) | flagged | finding |
 | DIO-03 | Overstress in steady state and during configuration | level against absolute maximum | calculation | P30 (severity C) | flagged | finding |
 | DIO-04 | Boot: mode pins, flash, configuration signals, JTAG through the FT2232H | datasheet check | datasheet | - | done | pass |
-| DIO-05 | USB stream rate, SD card and the J2 header | throughput arithmetic | calculation | - | flagged | finding |
+| DIO-05 | USB stream rate, SD card and the J2 header | throughput arithmetic | calculation | IO4 (severity B), IO5 (severity C) | flagged | finding |
 | DIO-06 | ESD on USB, SD and J2; digital LEDs and buttons | datasheet check | datasheet | P7 (severity B) | flagged | finding |
-| DIO-07 | FPGA decoupling count per rail | count against the Xilinx guide | datasheet | - | flagged | finding |
+| DIO-07 | FPGA decoupling count per rail | count against the Xilinx guide | datasheet | IO6 (severity B) | flagged | finding |
 
 ## rf_chain (brd-04)
 
