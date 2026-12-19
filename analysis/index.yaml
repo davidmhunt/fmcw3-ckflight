@@ -36,8 +36,8 @@ domains:
   stage: breadth
   directive: brd-06
   handover: analysis/_shared/handover/supply_noise.yaml
-  rows: 76
-  flagged: 42
+  rows: 78
+  flagged: 44
   placeholder: true
 - name: layout
   stage: breadth

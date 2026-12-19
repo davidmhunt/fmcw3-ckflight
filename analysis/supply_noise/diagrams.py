@@ -162,9 +162,9 @@ def charts(sv) -> None:
           "Largest buck tone at each sensitive pin group", "tone peak at the pin, uV (log scale)", "sn01_tones.png", kind="values", size=(7.2, 5.0))
     _bars(sv, ["sns02_leak_spur", "sns02_leak_spur_20mhz", "sns08_tune"], ["Leakage spur, 40 MHz PFD", "Leakage spur, 20 MHz PFD", "Tune-line regulator noise"],
           "SNS-02 and the tune line: margin to the reference floor (worst corner)", "margin, dB (negative: over the floor)", "sn02_margin.png", size=(7.2, 3.2))
-    _bars(sv, ["sns03_vco_fm", "sns03_pa_am", "sns03_mixer_am", "sns03_gain_am", "sns03_lna_am"], ["VCO FM", "PA AM", "Mixer AM", "Gain blocks AM", "LNAs AM"],
+    _bars(sv, ["sns03_vco_fm", "sns03_pa_am", "sns03_mixer_am", "sns03_mixer_vset_am", "sns03_gain_am", "sns03_lna_am"], ["VCO FM", "PA AM", "Mixer AM (VPOS)", "Mixer AM (VSET)", "Gain blocks AM", "LNAs AM"],
           "SNS-03: margin of each spur to the reference floor (worst corner)", "margin, dB (negative: over the floor)", "sn03_margin.png", size=(7.2, 3.6))
-    _bars(sv, ["sns04_if", "sns04_v5"], ["IF-band line (dB)", "5V over PA min (V)"], "SNS-04: margin at the PA enable step (worst corner)", "margin, dB or V (negative: over the reference)", "sn04_margin.png", size=(7.2, 2.8))
+    _bars(sv, ["sns04_if", "sns04_v5", "sns04_v5f"], ["IF-band line (dB)", "5V over PA min (V)", "5VF over mixer min (V)"], "SNS-04: margin at the PA enable step (worst corner)", "margin, dB or V (negative: over the reference)", "sn04_margin.png", size=(7.2, 2.8))
     _bars(sv, ["sns05_u45", "sns05_u8_vdd", "sns05_u8_ovdd"], ["U45 supply", "Converter VDD", "Converter OVDD"], "SNS-05: margin of the tone at the converter to the floor (worst corner)", "margin, dB", "sn05_margin.png", size=(7.2, 3.0))
     _bars(sv, ["sns06_y2_ref", "sns06_u6_ref", "sns06_u6_adc", "sns06_load_y2", "sns06_load_u6"], ["Y2 reference spur", "U6 reference spur", "U6 converter clock", "3V3D load at Y2", "3V3D load at U6"],
           "SNS-06: margin to the reference floor (worst corner)", "margin, dB (negative: over the floor)", "sn06_margin.png", size=(7.2, 3.6))

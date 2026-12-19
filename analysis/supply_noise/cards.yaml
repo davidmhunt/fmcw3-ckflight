@@ -202,6 +202,7 @@ short_labels:
   sns03_vco_fm: VCO FM
   sns03_pa_am: PA AM
   sns03_mixer_am: Mixer AM
+  sns03_mixer_vset_am: Mixer AM via VSET
   sns03_gain_am: Gain blocks AM
   sns03_lna_am: LNAs AM
   sns03_u1_not_evaluated: PLL supply (not evaluated)
@@ -211,6 +212,7 @@ short_labels:
   sns06_load_y2: 3V3D load at Y2
   sns06_load_u6: 3V3D load at U6
   sns04_v5: 5V minimum
+  sns04_v5f: 5VF at mixer VPOS
   sns04_v56: 5V6 minimum
   sns04_if: Keying line, IF band
   sns07_leak_noise: Phase noise, 40 MHz
@@ -298,12 +300,14 @@ groups:
   - sns03_vco_fm
   - sns03_pa_am
   - sns03_mixer_am
+  - sns03_mixer_vset_am
   - sns03_gain_am
   - sns03_lna_am
   - sns03_u1_not_evaluated
 - name: 'SNS-04: PA keying'
   rows: &id012
   - sns04_v5
+  - sns04_v5f
   - sns04_v56
   - sns04_if
 - name: 'SNS-05: Converter'
@@ -540,12 +544,13 @@ cards:
   equations:
   - \Delta G_{\mathrm{dB}} = S\,v_{\mathrm{pin}},\qquad m = \frac{\Delta G_{\mathrm{dB}}}{8.686},\qquad P_{\mathrm{sb}} = P_{\mathrm{leak}} + 20\log_{10}\frac{m}{2}
   - \beta_{\mathrm{VCO}} = K_{\mathrm{push}}\,v / f
-  changes: Only the LNA row is over the floor, and only on the bound of gain proportional to supply (no curve in the sheet). The mixer and gain block slopes are read at rails the curves do not fully cover (SN3), and the PLL's own sensitivity is not on file (SN2).
+  changes: Only the LNA row is over the floor, and only on the bound of gain proportional to supply (no curve in the sheet). The mixer slope against VSET (R49 from 5VF, no divider) adds to its slope against VPOS. The mixer and gain block slopes are read at rails the curves do not fully cover (SN3), and the PLL's own sensitivity is not on file (SN2).
   next_step: 'P42 (LNAs), SN2 and SN3: ask the vendors for the LNA''s gain against VCC and the PLL''s supply sensitivity, or measure at bring-up.'
   row_next_steps:
     sns03_vco_fm: 'P42: ask the vendors for the LNA''s gain against VCC, or measure it at bring-up.'
     sns03_pa_am: 'P42: ask the vendors for the LNA''s gain against VCC, or measure it at bring-up.'
     sns03_mixer_am: 'SN3: ask the vendors for the gain against supply at the rail extremes.'
+    sns03_mixer_vset_am: 'SN3: ask the vendors for the gain against VSET at the board''s RF, or measure it.'
     sns03_gain_am: 'SN3: ask the vendors for the gain against supply at the rail extremes.'
     sns03_lna_am: 'P42: ask the vendors for the LNA''s gain against VCC, or measure it at bring-up.'
     sns03_u1_not_evaluated: 'SN2: ask Analog Devices for the PLL''s supply sensitivity.'
@@ -568,10 +573,11 @@ cards:
   equations:
   - V_{\min} = V_{\mathrm{nom}} - \Delta I\,R_{\mathrm{pk}}
   - v_{\mathrm{diff}} = \delta\,v_{\mathrm{5VF}},\qquad P_{\mathrm{ant}} = 20\log_{10}\frac{v_{\mathrm{diff}} G_{\mathrm{IF}}}{\ldots}
-  changes: 'At the worst corner 5V6 starts at its minimum and U22 is in dropout during the step, so 5V falls to {row: sns04_v5.worst:.2f} V, still {row: sns04_v5.margin:.2f} V above the PA minimum. The IF-band line has a margin of {row: sns04_if.margin:.1f} dB at the worst corner (negative is over the floor); it rests on an assumed pull-up conversion (A-CM), on the no-ESR damping bound at a bead resonance below the vendor model''s range (SN5) and on the ST LD39200 model not being on file (P36).'
+  changes: 'At the worst corner 5V6 starts at its minimum and U22 is in dropout during the step, so 5V falls to {row: sns04_v5.worst:.2f} V, still {row: sns04_v5.margin:.2f} V above the PA minimum. At the mixer''s VPOS, behind FB13''s DC drop, the same dip leaves {row: sns04_v5f.worst:.3f} V against the mixer''s minimum ({row: sns04_v5f.limit_val:.2f} V), a margin of {row: sns04_v5f.margin:.3f} V (P14): the mixer, not the PA, is the binding limit. The IF-band line has a margin of {row: sns04_if.margin:.1f} dB at the worst corner (negative is over the floor); it rests on an assumed pull-up conversion (A-CM), on the no-ESR damping bound at a bead resonance below the vendor model''s range (SN5) and on the ST LD39200 model not being on file (P36).'
   next_step: 'P35 (corrected, severity C), SN5 and P36: bench the rails at the PA enable and the IF spectrum with keying on.'
   row_next_steps:
     sns04_v5: 'P36: ask ST for the LD39200 model or bench a load step on U22 to U25.'
+    sns04_v5f: 'P14: the 5V set point decides it; bench 5VF at the PA enable.'
     sns04_if: 'P35: bench the rails at the PA enable and the IF spectrum with keying on; get the mixer''s IF common-mode rejection.'
 - id: sns05
   kind: survey

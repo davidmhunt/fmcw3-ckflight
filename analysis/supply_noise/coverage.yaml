@@ -864,6 +864,7 @@ rows:
     unit: "dBm"
     digits: 1
     finding: P33
+    out_of_range: "the if_adc IF gain table (1 kHz to 3 MHz, if_adc validity) ends below the spur's frequency: the gain is held at its value at 3 MHz, where the chain's gain is falling (typical 14.1 dB at 1 MHz, 0.7 dB at 3 MHz), so the held value overstates the spur at 10 MHz by an amount not on file (a bench or if_adc extension settles it)"
   - id: sns02_leak_spur_20mhz
     answers: [SNS-02]
     what: "VCO spur from the 12 V tones on the leakage: the sideband after the delayed TX mixes with the LO (range correlation 2 sin(pi f tau) / 2), referred to the antenna port; 20 MHz PFD special case (not the board as built)"
@@ -879,6 +880,7 @@ rows:
     unit: "dBm"
     digits: 1
     finding: P33
+    out_of_range: "the if_adc IF gain table (1 kHz to 3 MHz, if_adc validity) ends below the spur's frequency: the gain is held at its value at 3 MHz, where the chain's gain is falling (typical 14.1 dB at 1 MHz, 0.7 dB at 3 MHz), so the held value overstates the spur at 10 MHz by an amount not on file (a bench or if_adc extension settles it)"
   - id: sns03_vco_fm
     answers: [SNS-03]
     what: "FM of the VCO U10 from the ripple at its supply pin through the sheet's pushing figure (12 MHz/V at Vtune 5 V) and the PLL tune-line transfer, as the leakage spur"
@@ -927,6 +929,22 @@ rows:
     digits: 1
     finding: SN3
     out_of_range: "ADL5802 Figure 8 covers 4.75 to 5.25 V and the board's 5VF rail is 4.65 to 5.32 V (power.yaml): at both ends the slope is a bound, not a sheet figure"
+  - id: sns03_mixer_vset_am
+    answers: [SNS-03]
+    what: "AM of the mixer U29 conversion gain from the 5VF ripple on its VSET pin (R49 2 kohm from 5VF, R50 DNP: no divider, ratio 1; ADL5802 Figure 5 and Figure 29) as the leakage spur"
+    kind: part
+    also: {parts: [U29]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns03_mixer_vset_am.typ}
+      worst: {data: sim/survey.json#rows.sns03_mixer_vset_am.worst}
+      corner: {data: sim/survey.json#rows.sns03_mixer_vset_am.corner}
+    limit: {data: sim/survey.json#rows.sns03_mixer_vset_am.limit, type: max, role: reference, kind: "REQ-11, spec/limits.yaml spur_limit_dbm (status open, no value; formula spur <= kT0 + NF + 10 log10(1 / T)); the reference value used here is the board floor in one beat bin at the folded frequency (if_adc board_noise_figure, a placeholder), not a requirement"}
+    unit: "dBm"
+    digits: 1
+    finding: SN3
+    out_of_range: "ADL5802 gain against VSET (Figure 5 p7, Figure 29 p12) is plotted for VSET 2 to 5 V and 5VF is up to 5.32 V (power.yaml): above 5 V there is no curve and the slope is a bound; the curves are at 900 MHz, 1900 MHz and 2.5 GHz, none at the board's 5.8 GHz RF"
   - id: sns03_gain_am
     answers: [SNS-03]
     what: "AM of the gain blocks U9 and U13 (TRF37A73) from the ripple at VCC (Figure 1, gain against VCC) as the leakage spur (the larger of the two parts)"
@@ -1068,6 +1086,22 @@ rows:
     digits: 4
     finding: P36
     out_of_range: "the ST LD39200 model is not on file: U22's closed-loop output impedance is the parallel R and L of the published step response, not a model of its loop"
+  - id: sns04_v5f
+    answers: [SNS-04]
+    what: "5VF at the mixer U29 VPOS pins (6, 13, 24) at the PA enable step: the 5V node minimum of sns04_v5 less FB13's DC drop (sheet DCR times the mixer's current of power.yaml)"
+    kind: part
+    also: {parts: [U29, FB13, U1, FB2]}
+    method: simulated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns04_v5f.typ}
+      worst: {data: sim/survey.json#rows.sns04_v5f.worst}
+      corner: {data: sim/survey.json#rows.sns04_v5f.corner}
+    limit: {data: sim/survey.json#rows.sns04_v5f.limit, type: min, kind: "ADL5802 VPOS supply voltage minimum 4.75 V (adi-adl5802-datasheet p3, Table 1); the same node feeds the ADF4158 VP through FB2, whose minimum is AVDD, 3.3 V (adi-adf4158-datasheet p4, Table 1): 4.806 V at the worst corner there (1.51 V margin, FB2's drop of 0.9 mV from power.yaml), not binding"}
+    unit: "V"
+    digits: 4
+    finding: P14
+    out_of_range: "the ST LD39200 model is not on file: U22's closed-loop output impedance is the parallel R and L of the published step response, not a model of its loop (P36); the bead's DCR is the sheet's maximum (no typical is published) and the mixer's current its sheet value"
   - id: sns04_v56
     answers: [SNS-04]
     what: "5V6 rail minimum at the PA enable step (U19 output node)"
