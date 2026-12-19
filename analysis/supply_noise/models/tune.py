@@ -183,6 +183,7 @@ def analyse(r5: float, r6: float) -> dict[str, Any]:
         for case in ("main", "special"):
             evs = [e for e in (evaluate(c, corner, case, gain, pts[case]) for c in cands) if e]
             ent[case] = min(evs, key=lambda e: e["margin_db"])
+            ent[case + "_by_n"] = [min((e for e in evs if e["n"] == n), key=lambda e: e["margin_db"]) for n in sorted({e["n"] for e in evs})]          # the tone of each harmonic with its least margin (published per tone)
             ent[case + "_max_v_tune"] = max(evs, key=lambda e: e["v_tune_v"])
         ent["top10"] = max(({**c, **tune_line(c["v"], c["f_hz"], CORNERS[corner]["mode"], gain)} for c in cands), key=lambda c: c["v10_v"])
         out["cases"][corner] = ent

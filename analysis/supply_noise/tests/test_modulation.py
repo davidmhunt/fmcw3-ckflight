@@ -163,7 +163,7 @@ def test_noise_decks_are_stored_and_the_load_lines_follow_the_pulse_train():
     from analysis.supply_noise.sim import ripple_ac as RA
     groups = survey.analyses()["pins"]["groups"]
     js = MO.jobs(groups)
-    assert len(js) == 2 and all(RA.cached(j["deck"]) is not None for j in js)
+    assert len(js) == 3 and all(RA.cached(j["deck"]) is not None for j in js)
     assert "PSRR_" not in js[0]["deck"] and "Vn_3V0 n3v0 0 DC 0 AC 1" in js[0]["deck"]
     lt = MO.load_tones("typ", groups, MO.transfer("typ", groups))
     k1 = lt["tones"][0]

@@ -27,7 +27,10 @@ from analysis.supply_noise.models import sheets as SH
 from analysis.supply_noise.models import tune as TU
 
 NOISE_GRID = "dec 100 5e3 5e6"
-LOAD_F_MAX_HZ = 3e6          # the IF gain table of if_adc ends at 3 MHz: the load-noise lines are taken up to there
+
+def load_f_max_hz() -> float:
+    """The IF gain table of if_adc ends at 3 MHz (read from the hand-over): the load-noise lines are taken up to there."""
+    return IN.if_gain_table_end_hz()
 
 
 def sideband_dbc(beta: float) -> float:
@@ -182,8 +185,9 @@ def clock_effects(tones: list[dict], corner: str) -> dict[str, Any]:
             return {"tx_dbc": None, "leak_dbc": sideband_dbc(beta)}
         return fn
     out["u6_adc"] = evaluate(tones, adc_fn, [None], corner)
-    f_edge = 2e6
-    out["u6_adc"]["dbc_at_2mhz"] = max(sideband_dbc(2 * math.pi * f_edge * s_t * t["v"]) for t in tones)
+    f_edge = IN.if_band_hz()[1]          # the upper edge of the IF band of if_adc: the largest IF tone the timing shift acts on
+    out["u6_adc"]["f_edge_hz"] = f_edge
+    out["u6_adc"]["dbc_at_edge"] = max(sideband_dbc(2 * math.pi * f_edge * s_t * t["v"]) for t in tones)
     out["edge_s_per_v"] = s_t
     out["tcxo_per_v"] = coef
     return out
@@ -204,15 +208,16 @@ def noise_deck(source: str, corner: str, groups: list[dict]) -> tuple[str, list[
 
 def jobs(groups: list[dict]) -> list[dict]:
     out = []
-    for corner in ("typ", "worst"):
+    for corner in ("typ", "worst", "worst_lo"):
         d, p = noise_deck("3V8", corner, groups)
         out.append({"name": f"noise/3V8/{corner}", "deck": d, "probes": p})
     return out
 
 
-def transfer(corner: str, groups: list[dict]) -> dict[str, Any]:
+def transfer(corner: str, groups: list[dict]) -> Any:
+    """The stored voltage-transfer deck of a corner; the worst corner is the list of its damped and low-damping decks (`paths.SEARCHED`), searched at each frequency by `paths.zt_at`."""
     from analysis.supply_noise.sim import ripple_ac as RA
-    return RA.load(noise_deck("3V8", corner, groups)[0])
+    return [RA.load(noise_deck("3V8", c, groups)[0]) for c in PA.SEARCHED[corner]] if corner in PA.SEARCHED else RA.load(noise_deck("3V8", corner, groups)[0])
 
 
 def load_tones(corner: str, groups: list[dict], res: dict[str, Any]) -> dict[str, Any]:
@@ -228,7 +233,7 @@ def load_tones(corner: str, groups: list[dict], res: dict[str, Any]) -> dict[str
     g = next(g for g in groups if g["key"] == "Y2:4")
     tones = []
     k = 1
-    while k * prf <= LOAD_F_MAX_HZ:
+    while k * prf <= load_f_max_hz():
         f = k * prf
         i_k = 2 * s["step_a"] * abs(math.sin(k * math.pi * duty)) / (k * math.pi) * abs(np.sinc(f * s["edge_s"]))
         w = 2 * math.pi * f * z["tau_s"]

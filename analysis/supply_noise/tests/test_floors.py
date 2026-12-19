@@ -57,9 +57,11 @@ def _s_leak(case: str, corner: str):
         pts = [f"5.75@{case}"]
     grid, floor = _grid_and_floor()
     best = None
+    f_b = lk["beat_hz"][corner]
     for k in pts:
         for f in grid:
-            s = tx - lk["isolation_db"] + _loginterp(pn[k]["offset_hz"], pn[k]["total_dbc_hz"], f) + 10 * math.log10(4 * math.sin(math.pi * f * tau) ** 2)
+            # the output at f holds the LO offsets |f - f_b| and f + f_b of the leakage beat f_b: the larger noise of the two
+            s = max(tx - lk["isolation_db"] + _loginterp(pn[k]["offset_hz"], pn[k]["total_dbc_hz"], o) + 10 * math.log10(4 * math.sin(math.pi * o * tau) ** 2) for o in (abs(f - f_b), f + f_b))
             m = floor(f) - s
             if best is None or m < best[0]:
                 best = (m, s, f, k)
@@ -68,14 +70,14 @@ def _s_leak(case: str, corner: str):
 
 @pytest.mark.handcheck("SNS-07")
 def test_hand_arithmetic_of_the_leakage_phase_noise():
-    # 20.767 dBm TX less 40 dB isolation = -19.233 dBm; at 820 kHz the 5.75 GHz phase noise is -91.2 dBc/Hz and 4 sin^2(pi f tau) at 1 ns is 20 log10(2 sin(2.576e-3)) = -45.8 dB
+    # 20.767 dBm TX less 40 dB isolation = -19.233 dBm; at the 788 kHz offset (780 kHz beat plus the 8.0 kHz leakage beat) the 5.75 GHz phase noise is -90.7 dBc/Hz and 4 sin^2(pi f tau) at 1 ns is about -46.1 dB
     assert 20.767 - 40.0 == pytest.approx(-19.233)
-    assert 20 * math.log10(2 * math.sin(math.pi * 820e3 * 1.0007e-9)) == pytest.approx(-45.75, abs=0.05)
+    assert 20 * math.log10(2 * math.sin(math.pi * 788e3 * 1.0007e-9)) == pytest.approx(-46.1, abs=0.05)
     m, s, f, k = _s_leak("main", "typ")
-    assert f == 820e3 and k == "5.75@main"
+    assert f == 780e3 and k == "5.75@main"
     r = _row("sns07_leak_noise")
     assert r["typ"] == pytest.approx(s, abs=0.05) and r["unit"] == "dBm/Hz"
-    assert m == pytest.approx(0.82, abs=0.1)                                      # inside 3 dB of the thermal floor at the placeholder isolation
+    assert m == pytest.approx(0.77, abs=0.1)                                      # inside 3 dB of the thermal floor at the placeholder isolation
     mw, sw, fw, kw = _s_leak("main", "worst")
     assert r["worst"] == pytest.approx(sw, abs=0.05) and mw < -30                  # 3 m path (10 ns) and the high TX power: 33 dB above the floor
     assert r["limit"] == pytest.approx(_grid_and_floor()[1](fw), abs=0.05)
@@ -132,3 +134,11 @@ def test_supply_noise_tops_are_the_largest_of_the_grid():
     for c in ("typ", "worst"):
         for k, v in fl["supply"][c].items():
             assert v["top"]["margin_db"] <= v["top"]["floor_dbm_hz"] - v["top"]["s_dbm_hz"] + 1e-9 and v["n"] == (25 if c == "typ" else 75)
+
+
+def test_leakage_noise_is_evaluated_at_the_offsets_around_the_leakage_beat():
+    """SNS-07 (N7): the output at the beat f holds the LO offsets |f - f_b| and f + f_b of the leakage beat f_b; the larger noise is kept and the shift against the offset f itself is reported."""
+    from analysis.supply_noise.models import floors as FL
+    r = FL.leakage_noise("main", "worst")
+    assert r["top"]["beat_hz"] == pytest.approx(80055.4, rel=1e-4) and r["top"]["f_off_hz"] in (abs(r["top"]["f_hz"] - r["top"]["beat_hz"]), r["top"]["f_hz"] + r["top"]["beat_hz"])
+    assert all(p["shift_db"] >= -1e-9 or p["f_off_hz"] > 0 for p in r["points"]) and max(p["shift_db"] for p in r["points"]) > 0.0

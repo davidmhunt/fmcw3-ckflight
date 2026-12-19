@@ -67,9 +67,13 @@ def leakage_noise(case: str, corner: str) -> dict[str, Any]:
     best, pts = None, []
     for fg in pm_points(case, corner):
         for f in grid_hz():
-            s = leak_carrier_dbm(corner) + pn_dbc_hz(fg, case, f) + range_corr_db(f, corner)
+            f_b = IN.leakage()["beat_hz"][corner]
+            s_at_f = leak_carrier_dbm(corner) + pn_dbc_hz(fg, case, f) + range_corr_db(f, corner)
+            # the noise at the output frequency f comes from the offsets |f - f_b| and f + f_b of the LO phase noise (the leakage carrier is itself a beat at f_b): the larger of the two is kept
+            f_off = max((max(abs(f - f_b), 1.0), f + f_b), key=lambda o: pn_dbc_hz(fg, case, o) + range_corr_db(o, corner))
+            s = leak_carrier_dbm(corner) + pn_dbc_hz(fg, case, f_off) + range_corr_db(f_off, corner)
             fl = floor_dbm_hz(f)
-            r = {"f_hz": f, "band_ghz": fg, "l_dbc_hz": pn_dbc_hz(fg, case, f), "rc_db": range_corr_db(f, corner), "s_dbm_hz": s, "floor_dbm_hz": fl, "margin_db": fl - s, "iso_for_floor_db": IN.leakage()["isolation_db"] + (s - fl),
+            r = {"f_hz": f, "f_off_hz": f_off, "shift_db": s - s_at_f, "beat_hz": f_b, "band_ghz": fg, "l_dbc_hz": pn_dbc_hz(fg, case, f_off), "rc_db": range_corr_db(f_off, corner), "s_dbm_hz": s, "floor_dbm_hz": fl, "margin_db": fl - s, "iso_for_floor_db": IN.leakage()["isolation_db"] + (s - fl),
                  "p_leak_dbm": leak_carrier_dbm(corner), "tau_s": IN.leakage()["delay_s"][corner], "p_tx_dbm": IN.tx_power()["typ_dbm" if corner == "typ" else "high_dbm"]}
             pts.append(r)
             if best is None or r["margin_db"] < best["margin_db"]:
