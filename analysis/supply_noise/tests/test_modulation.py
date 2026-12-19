@@ -76,7 +76,7 @@ def test_hand_arithmetic_of_the_am_of_a_gain_block():
     # carried to the leakage beat (AM has no range correlation), folded and shifted by the IF gain and the decimator
     p = _leak_spur_typ(dbc, 1.1e6)
     r = _row("sns03_gain_am")
-    assert r["typ"] == pytest.approx(p, abs=0.6) and r["unit"] == "dBm" and r["finding"] == "P42"
+    assert r["typ"] == pytest.approx(p, abs=0.6) and r["unit"] == "dBm" and r["finding"] == "SN3"
     # the LNA's sheet has no gain against VCC: the bound is gain proportional to VCC, 8.686 / 3.0 V = 2.895 dB/V
     sl = 8.686 / 3.0
     vl = _row("sns01_v_u11")["typ"] * 1e-6

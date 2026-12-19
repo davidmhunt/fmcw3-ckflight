@@ -109,12 +109,34 @@ findings:
       gate: Before schematic pass
   - id: P5
     board: 2-RX
-    severity: C
-    what: The TCXO and the clock buffer, the PLL reference and ADC sample clock, run from the digital 3.3 V rail through one bead
-    evidence: "Y2 and U6 share one net from 3V3D through FB1; C308 (10 nF) is exactly at Epson's stated minimum; inherited. ana-05 step 5 (options.py, sim/options.json) corrects the reading: the bead is what keeps the clock supply clean. The ripple at the Y2 and U6 pins is 0.019 uV typical and 0.27 uV worst over tolerance (0.26 uV with the local temperature), as built; fed from 3V3A with FB1 kept it is the same (the model's sources are ideal, so it cannot tell the two rails apart: what the other rail's loads do is not in it); fed from 3V3A with no bead it is 25 uV, 39 dB worse (the rail's own ripple). C308 is the 10 nF DC-cut capacitor on the Y2 output (net Net-(Y2-OUT) to U6 pin FIN), not a supply part, so ana-05 does not evaluate it. The sensitivity of the TCXO and the buffer to supply noise at kHz to MHz is unpublished (only the static 24 Hz per volt is: Epson tg2520smn p2), so the figures are ripple levels and ratios, not a sideband level; handed to ana-06 and to a bench measurement"
-    answered_by: "brd-06 (SNS-06); earlier: ana-05 (supply noise to the clock, step 5); ana-06 takes the ripple levels as the reference-clock input; the user chooses at the design review (ana-09)"
-    options: "Keep FB1 on 3V3D (nothing to change on this evidence). If a bead is replaced by a resistor, the ripple rises by 21.6 dB at 1 ohm, 14.8 at 2.2, 8.3 at 4.7 and 1.7 at 10 ohm (corner 13 kHz) and falls by 5.1 dB at 22 ohm, whose drop at 9.9 mA (U6 7.86 mA maximum, Y2 2.0) is 217 mV against 264 mV of room (U6 2.97 V minimum on 3.234 V): inside, with 47 mV of margin. Feeding from 3V3A with no bead is 39 dB worse. Bench: the reference spurs with the clock rail modulated"
+    severity: B
+    what: 'The TCXO Y2 and the clock buffer U6 share 3V3D through one bead with the FPGA and the converter''s OVDD: on the assumed FPGA current edge the load noise is 36.6 dB over the reference floor at the worst corner, and the clocks'' own supply sensitivity is not on file'
+    evidence: 'brd-06 step 5 (SNS-06; models/modulation.py, models/sheets.py; rows sns01_v_y2, sns01_v_u6, sns06_y2_ref, sns06_u6_ref, sns06_u6_adc, sns06_load_y2, sns06_load_u6). Y2 and U6 share one net from 3V3D through FB1 (10 nF DC-cut C308 at Epson''s stated minimum is not a supply part). Largest buck tone at the Y2 and U6 pins: 0.013 uV typical and 0.089 uV worst (U18 tone n=1 at 0.95 MHz). As a reference spur (FM of the 40 MHz TCXO through its static 24.2 Hz/V (epson-tg2520smn-datasheet p2), worst: the larger of that and the buffer edge-timing estimate of 568 ps/V at the maximum rise time, through the PLL reference-to-output transfer): -276.9 dBm typical and -138.7 dBm worst for Y2, -204.2 / -138.7 for U6, against -115.1 dBm: 23.7 dB under at the worst corner. As jitter of U6''s edge to the converter clock: -278.0 / -217.2 dBm (102 dB under). Digital load noise on 3V3D, the pulse train of the FPGA''s current step (0.484 A in 1.0 us at the 9.09 kHz chirp repetition, duty 0.909, the power hand-over''s step; an assumption, A-FPGA) through U25''s output impedance (21.8 mohm typical, 24.6 worst, above its 2.2 kHz corner) and FB1: at Y2 -163.5 dBm typical and -68.3 dBm at the worst corner (n=17 at 0.15 MHz, folds to 235 kHz), 36.6 dB over the floor of -104.9 dBm; at U6 -108.9 dBm typical (8.5 dB under the floor at its own folded frequency, 144 kHz) and -68.3 dBm worst. What is not known: the TCXO''s dynamic supply sensitivity at kHz to MHz is unpublished (only the static figure is), the PL133-37 sheet gives no supply sensitivity of its delay (the figure is an estimate from its rise time, A-EDGE, not a bound), and the real FPGA activity is not on file. Severity B on the load-noise rows: the worst credible figure is 36.6 dB over the reference floor, U6''s typical is only 8.5 dB under it, and it rests on an assumption that cannot be closed without a bench reading or the FPGA design''s activity. Not A: the clocks stay valid, and the consequence is a spur at the chirp-rate lines in the IF band, not damage. The first pass rated this C when only ripple levels were known.'
+    answered_by: 'brd-06 (SNS-06); the user chooses at the design review; bench: the reference spurs with the clock rail modulated'
+    options: 'Bench: the reference spurs and the converter clock with the 3V3D load stepped and the clock rail modulated; the FPGA''s current activity from its design. If the load noise is confirmed, a separate bead or regulator for Y2 and U6 away from the FPGA load would be the option (a schematic change, the user''s; not sized here)'
     status: corrected
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns06_load_u6
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns06_load_y2
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns06_y2_ref
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns06_u6_ref
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns06_u6_adc
+    - netlist: FB1
+    - netlist: C308
+    - datasheet: epson-tg2520smn-datasheet
+      page: 2
+    - datasheet: microchip-pl133-37-datasheet
+      page: 1
+    - datasheet: st-ld39200-datasheet
+      page: 14
   - id: P6
     board: 2-RX
     severity: C
@@ -531,11 +553,22 @@ findings:
   - id: R3
     board: 2-RX
     severity: B
-    what: Phase noise on the TX leakage, not thermal noise, probably sets the receive noise floor, so rf-01's ranges are upper bounds
-    evidence: The loop bandwidth sits inside the IF band; estimate about -152 dBm/Hz at the LNA against rf-01's thermal -159 and -167 dBm/Hz (medium confidence); an ESTIMATE on the board parameter sheet (BP-16)
-    answered_by: "brd-06 (SNS-07); earlier: ana-06"
-    options: Charge-pump code 3 to 6 at 20 MHz gives a 140 to 220 kHz loop and 8 to 13 dB less noise at 700 kHz (a firmware lever)
-    status: open
+    what: Phase noise on the TX leakage raises the receive noise floor at the worst case (33 dB over the thermal floor at the 40 dB placeholder isolation, 3 m path and high TX power) and sits within 0.8 dB of it at the typical corner, so rf-01's ranges are upper bounds
+    evidence: 'brd-06 step 7 (SNS-07; models/floors.py; rows sns07_leak_noise, sns07_leak_noise_20mhz). S = P_tx - isolation + L(f) + 10 log10(4 sin^2(pi f tau)) (the formula of spec/limits.yaml leakage_phase_noise_dbm_hz, status open), L(f) from the clocks phase noise at the 40 MHz PFD as built, over the IF band grid of the if_adc board noise figure, against that figure''s thermal floor at the antenna port (-155.0 dBm/Hz). Typical (5.75 GHz, 20.8 dBm TX, tau 1.0 ns, f = 820 kHz, L = -91.2 dBc/Hz, the 4 sin^2 term -45.8 dB): -156.2 dBm/Hz, margin 0.8 dB under the floor, equal to it at an isolation of 39.2 dB. Worst (5.60 GHz, 32.8 dBm TX, tau 10 ns, f = 980 kHz, L = -90.7 dBc/Hz, term -24.2 dB): -122.1 dBm/Hz, 32.9 dB over; the isolation that would bring it to the floor is 72.9 dB. 20 MHz PFD special case (not the board as built): -160.6 dBm/Hz typical (5.7 dB under), -126.2 worst (28.6 dB over, 68.6 dB of isolation needed). The isolation is the placeholder of rf_chain (the user''s antennas) and the floor is a placeholder of if_adc; both corners are judged against the typical floor (the worst-hot floor is higher, so this is conservative). The earlier estimate, about -152 dBm/Hz at the LNA (medium confidence), is replaced. Severity B: the typical corner is within 3 dB of the floor (0.8 dB) and the worst corner fails; it does not fail at typical. Not A: the radar works and the floor is raised, no part is damaged, and the isolation (antennas) is not yet known.'
+    answered_by: brd-06 (SNS-07); the antenna isolation (rf_chain) and the user's spur criterion settle it
+    options: 'A firmware lever: a charge-pump code and PFD setting that narrow the loop and lower the phase noise at 700 kHz to 1 MHz (the 20 MHz case is 4.4 dB lower at the typical corner); more TX-to-RX isolation (the antennas, the user''s). Bench: the receive noise floor with the TX on and the antennas connected'
+    status: confirmed
+    fails_at: worst_case
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/floors.py
+      row: sns07_leak_noise
+    - model: analysis/supply_noise/models/floors.py
+      row: sns07_leak_noise_20mhz
+    - netlist: U10
+    - datasheet: adi-adf4158-datasheet
+      page: 8
   - id: R4
     board: 2-RX
     severity: B
@@ -1426,12 +1459,27 @@ findings:
       - {datasheet: "adi-lt6232-datasheet", page: 3}
   - id: I8
     board: 2-RX
-    severity: B
-    what: "The 1.1 MHz buck switching tone is inside the output band at both output rates and no decimation filter removes it, so its amplitude at the converter decides whether it is a problem, and that amplitude is not yet known"
-    evidence: "ana-04 step 4 (tones.csv). The tone sits at 0.95 to 1.25 MHz (the buck's frequency spread, 1.10 MHz typical) and its fold-back case at 1.11 to 1.17 MHz (ana-01, P1, at 12.6 V input), under the 2 MHz upper edge of the IF band, so it is in band at 5 and 8 MSPS and, at the as-built 2 MSPS, lands at 0.9 MHz. The analog gain at 1 MHz is 14.0 dB (13.4 to 15.4), so the tone is not attenuated by the IF network. The spur amplitude at the mixer output or the converter is supply-borne and is ana-05's. ana-05 steps 3 and 4 (effects.py, compare.py, sim/compare.json) give it, in dBFS at the converter, typical / worst over tolerance and supply / worst with the local temperature: through the tune line (U7's own supply rejection, 17.2 dB at 1.10 MHz typical and 9.1 dB at 1.25 MHz worst; the 12 V node's ripple with every capacitor of the netlist; see P33) -83.4 at 1.10 MHz / -27.5 at 1.25 MHz / -27.2 at 1.25 MHz (an open-loop bound, the PLL's correction not credited; -68.1 / -12.0 / -11.8 if the layout isolates the converters' local capacitors from the rest of the 12 V node); through the ADC supply -118.6 / -105.6 (the 6.25 MHz tone folded to 1.25 MHz at 5 MSPS, no supply rejection credited) / -105.8; through the IF amplifier supply -131.9 (2.2 MHz) / -109.5 at 2.5 MHz / -109.6 (the worst curve lowered by the graph's reading error, the gain-bandwidth spread and 6 dB of opposite-sign match, not by the sheet's DC match gap); through the VCO supply -187.8 / -127.7 / -127.4; through the mixer pull-ups -181.0 / -181.7 / -181.8. Against the reference floor of -129.9 dBm at the antenna port (the open spur_limit_dbm's own formula at the as-built 100 us ramp; a reference, not a limit) the margins at the worst with the local temperature are +36.0 (VCO), -65.4 (tune line; -80.8 for the local-capacitor upper bound), +0.5 (ADC supply), +77.3 (mixer pull-ups), -4.7 (IF amplifier supply) dB (after the review fix: the worst of a ripple entering after the mixer is taken at the low receive gain and by its level at the antenna port). The tune line is P33, the ADC and IF-amplifier supplies P34. ana-05 audit stage 2 (2026-12-13; sim/deep_dives.json) restates the amplitudes at the antenna port against the floor of -129.3 dBm: tune line -38.0 dBm worst at the 40 dB placeholder isolation (-38.7 to -28.0 over 0.10 to 0.90 nH/mm of 12 V trace; the inductance must come from the layout review or a bench reading), -96.0 typical (P33); ADC supply -128.1, IF amplifier supply -128.9 and the gain blocks' AM -128.8 dBm worst, each at the floor within its uncertainty (P34, P42)"
-    answered_by: "brd-06 (SNS-05); earlier: ana-05 (supply-borne spur amplitude at the mixer output and converter, steps 3 and 4); lay-03 (bring-up list: a spectrum at the converter with no TX); ana-04 places the tone"
-    options: "The amplitude is now known; the user's spur criterion (spur_limit_dbm, open) says which paths fail, and the tune line decides first (P33). Compare with the floor of the band-limited decimator (-73.2 dBFS typical integrated, -134.9 dBFS/Hz); a tone inside the 20 kHz to 2 MHz band the user needs cannot be filtered out without losing that band, so it is a supply or layout matter"
-    status: confirmed
+    severity: C
+    what: The buck switching tones at the converter, through U45 and the converter's own supply, are under the reference floor at the bound (7.4 dB at the converter VDD, 15.2 dB at OVDD, 56.6 dB through U45); the tone through the tune line is P33's
+    evidence: 'brd-06 step 3 (SNS-05; models/paths.py, decks sim/ac/*; rows sns05_u45, sns05_u8_vdd, sns05_u8_ovdd). The tone sits at 0.95 to 1.25 MHz (1.10 MHz typical, and the fold-back case of P1 near it), in the IF band at the as-built rate, folded to 750 to 970 kHz at 2 MSPS, with no decimation filter to remove it. The tone at the converter, referred to the antenna port through the if_adc IF gain, typical / worst, against the typical (vented) floor in one beat bin at the folded frequency plus 10 log10(1 / ramp time), a placeholder in if_adc: U45 supply -198.1 / -151.6 dBm against -95.1 dBm (56.6 dB at the worst corner); converter VDD -147.9 / -115.4 dBm against -108.0 dBm (7.4 dB); converter OVDD -150.7 / -130.5 dBm against -115.3 dBm (15.2 dB). 18 of 976 tone and frequency combinations fold below 20 kHz and are not judged. Limits: the converter''s sheet gives no supply rejection (0 dB credit, a bound, so not a model), the if_adc IF gain table ends below the tone for U45 and U8 VDD (held at its last value), and A-NG takes the IF signal gain for U45''s noise gain. Severity: the earlier B was for an amplitude not yet known; now it is known and under the floor at the bound by 7.4 dB or more, so C (marked for review: the 7.4 dB leaves little room if the floor, a placeholder, moves).'
+    answered_by: 'brd-06 (SNS-05); lay-03 (bring-up list: a spectrum at the converter with no TX); the tune-line path decides first (P33)'
+    options: 'The user''s spur criterion (spur_limit_dbm, open) says which paths fail; a tone inside the 20 kHz to 2 MHz band cannot be filtered out of the output without losing the band, so it is a supply or layout matter. Bench: the converter''s spectrum with the TX off'
+    status: corrected
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/paths.py
+      row: sns05_u8_vdd
+    - model: analysis/supply_noise/models/paths.py
+      row: sns05_u8_ovdd
+    - model: analysis/supply_noise/models/paths.py
+      row: sns05_u45
+    - netlist: /fpga/adc/3V0
+    - netlist: U45
+    - datasheet: adi-ltc2292-datasheet
+      page: 1
+    - datasheet: adi-lt6232-datasheet
+      page: 13
   - id: I9
     board: 2-RX
     severity: B
@@ -1553,27 +1601,87 @@ findings:
   - id: P33
     board: 2-RX
     severity: B
-    what: "The 12 V buck tones reach the tune-line amplifier U7 through the 10 V regulator U21 and U7's own supply rejection, and two things the first pass left out make the spur larger: the 12 V trace inductance sets a ladder resonance (about 0.68 MHz) with the switching tones on its skirt, the converters' maximum load raises the ripple, and the PLL loop amplifies tune-line ripple near its crossover. The spur on the TX leakage is -38.0 dBm at the worst case at the 40 dB placeholder isolation (-28.0 dBm at 30 dB), 91 dB above the reference floor, and -96.0 dBm typical, 33 dB above it; over 0.10 to 0.90 nH/mm of trace the worst case runs from -38.7 to -28.0 dBm, above the floor in every case; the inductance (analysis 31's one assumed value, 0.7 nH/mm, probably high) must come from the layout review or a bench reading of the ripple at U21's input pin before the number is firm (the first pass: 65 dB over at the worst case)"
-    evidence: "ana-05 audit stage 2 (2026-12-13; analysis/35_supply_noise tune_board.py, deep_dives.py; sim/tune_board.json, sim/deep_dives.json tune; coverage row tune, deep dive tuneline), the record. (1) The ripple at U21's pin is analysis 31's 12 V switching circuit (sim/sv_board_12v.cir, elements unchanged) run in LTspice per case: in its case 2 (0.7 nH/mm of trace, the converters in phase) the 105.0 mV peak to peak is mostly the fundamental, 46.5 mV peak at 1.1 MHz, with 14.4 mV at 2.2 MHz and 2.5 mV at 3.3 MHz; one node with no trace gives 10.6 mV, so the trace inductance adds 12.8 dB. An independent nodal solve of the same ladder agrees within 1.4 dB on the first three harmonics of all three cases. The first pass's nodal model had no trace inductance and only fundamentals, so it understated; the survey's second figure (-52.0 dBm) took the peak to peak as one sine at 1.25 MHz. (2) The loop: loop filter C14 220 pF parallel to R4 1 k plus C10 2.2 nF, U7 gain 2 (R5 = R6 = 4.7 k, R7 0 ohm, C29 not fitted), charge pump 4.36 mA (firmware code 14, R1 5.49 k; adi-adf4158 p8, p18), PFD 40 MHz, N 145: crossover 701 kHz, phase margin 35 deg at the typical tuning gain (869 kHz, 28 deg at the high one); the disturbance transfer |S| is +5.0 dB at the 1.1 MHz fundamental (7.5 dB at most) and +1.2 dB at the 2.2 MHz harmonic that sets the typical result, so the loop amplifies, and the first pass's 'loop not credited' was not conservative. (3) Each harmonic through U21 (Figure 18, 3 dB less at the worst case), U7 (Figure 6, 7 dB less: reading error 4 dB and an assumed gain-bandwidth spread 3 dB), the gain 2, |S|, the tuning gain (108 typical, 149.6 MHz/V worst) and the range correlation 2 sin(pi f tau) at the leakage delay of analysis 34's corner table. Worst (analysis 31's trace inductance, the clock frequency, ESR and capacitance searched, the converters in phase): 131.0 mV at 1.25 MHz at U21's pin (every converter in phase at its maximum load, ESR 3 mohm, capacitance +15 %), 6.31 mV on the tune line, index 0.755, -38.0 dBm; uncertainty +-5.4 dB without the trace-inductance term (the root-sum-square of 3, 4, 0.83 and 2 dB for the loop model), and -5.5 / +11.4 dB with it (the sweep of the trace inductance moves the worst case 0.7 dB down to 10.0 dB up). The audit's first deep-dive figure, -45.3 dBm (56.3 mV), held the converters at their typical load: the search over the load adds 7.3 dB, and LTspice with the maximum loads agrees (-42.5 dBm through the same chain at its in-phase case, against -47.8 dBm at the typical loads). Typical: U18 alone at analysis 31's values, the 2.2 MHz harmonic, -96.0 dBm (-76.0 dBm at the 10 ns delay). The 2.2 MHz harmonic lies above the 2 MHz IF band and below the 2.5 MHz Nyquist edge; the 3.3 MHz one folds to 1.7 MHz in band; no credit is taken for the IF roll-off or the decimator. Conditional on the 40 dB isolation: at 30 dB the worst is -28.0 dBm. Trace inductance: the whole worst-case search is repeated from 0.10 to 0.90 nH/mm in steps of 0.05 (figure and table in the report): -38.7 dBm at 0.10, -28.0 dBm at 0.35 (the highest), -38.0 dBm at the headline 0.7; the typical result runs from -96.1 to -85.2 dBm, 33 dB above the floor at its lowest. The 12 V ladder resonates at 0.68 MHz at 0.7 nH/mm, and the switching tones sit on its skirt. PLL as the firmware programs it: cycle-slip reduction on, charge-pump code 14, no reference divide-by-2 and a 40 MHz phase detector, while the ADF4158 sheet gives 32 MHz as the maximum and asks cycle-slip reduction for the minimum charge-pump current and a 45 to 55 % duty cycle; the loop numbers are conditional on the firmware as built and are to be confirmed in ana-06. First pass (ana-05 steps 2 to 4 and the review fix; paths.py, effects.py, compare.py): ana-05 steps 2 to 4 and the review fix (paths.py, effects.py, compare.py; sim/paths.json, sim/effects.json, sim/compare.json). Every factor is taken at the same frequency; the worst tone is the largest over the three converters (U17, U18, U19) at 0.95, 1.10 and 1.25 MHz. Worst case over tolerance and supply, worst tone U18 at 1.25 MHz: (1) the input-current fundamental of the converter, 2 Iout sin(pi D) / pi = 0.669 A (the maximum rail current and duty of ana-01), into all six capacitors the netlist puts on /power/12V (C60, C61, C62, C70, C71 at 10 uF and C89 at 1 uF, each derated for DC bias at 12.6 V and at its tolerance, class and ESR (10 mohm) and ESL (0.35 nH per part) corner): impedance 17.9 mohm, so 12.0 mV on the 12 V node. (2) U21, TPS7A4901 Fig. 18 p9 (read from the graph, +-3 dB; the worst case takes 3 dB less rejection): -29.4 dB, so 0.406 mV on the 10 V rail. (3) U7, TLV172 Fig. 6 p11 (read from the graph, +-4 dB: 18 dB at 1 MHz, 20 dB per decade less above; the worst case takes 4 dB for the reading and 3 dB for the gain-bandwidth spread, ASSUMED because p9 gives the gain-bandwidth product, 10 MHz, typical only; the sheet's DC gap of 120 dB typical against 100 dB minimum is not carried to 1 MHz): 9.1 dB, so 0.143 mV at U7's input and, at gain 2, 0.286 mV on the tune line. (4) HMC431 tuning gain 149.6 MHz/V (worst: the largest of the curve over the tune band plus 10 %; 108 typical, read from a graph, +-10 %): deviation 42.8 kHz, modulation index 0.034, first sideband -35.3 dBc. Typical (U19 at 1.10 MHz, typical capacitors, ESR and ESL): 0.472 A into 13.3 mohm is 6.3 mV on the node, U21 -33.3 dB gives 0.136 mV, U7 17.2 dB and gain 2 give 0.038 mV on the tune line, 108 MHz/V gives 4.1 kHz, index 0.004, sideband -54.7 dBc. Through the TX leakage (ana-03) the spur at the converter is -27.5 dBFS worst over tolerance and supply (-27.2 with the local temperature), -83.4 dBFS typical: 65.3 and 65.4 dB (16.4 typical) over the reference floor of -129.9 dBm at the antenna port (the open spur_limit_dbm's formula at the 100 us ramp). Upper bound, reported beside the model value: if the layout isolates each converter's local capacitors (ana-01, input12v.py: the capacitors within 8 mm) from the other 12 V capacitors, the 12 V node ripple is 70.7 mV for the same current (local derated capacitance and ESR only; the track inductance between them is not modelled, a question for layout-review), the index is 0.20, the sideband -19.9 dBc, the spur -12.0 dBFS and 80.8 dB over the floor (15.4 dB above the model value; typical -68.1 dBFS). Uncertainty of the margin: +-5.1 dB (root-sum-square of the reading errors of the two curves, 3 and 4 dB, and of the tuning gain, 0.83 dB) plus the 15.4 dB one-sided capacitor bound, 20 dB in all. It is an open-loop bound: the PLL's correction is not credited, so inside the loop bandwidth the real spur is lower; above it nothing is; only the fundamental of each converter's input current is evaluated. The index is below 1 in every case, so the small-signal formula holds. No margin on this evidence: neither the TPS7A4901 nor the LP2985A-10 fallback passes"
-    answered_by: "brd-06 (SNS-02); earlier: ana-05 (steps 3 to 5; the audit's deep dive); the user's spur criterion (spur_limit_dbm) settles whether it fails; layout-review (the 12 V trace inductance from the converters to U21); lay-03 (bring-up list: the ripple at U21's input and U7's 10 V pin, the tune-line voltage at U7's output and the VCO spectrum with the loop closed)"
-    options: "Evaluated by the audit, none applied (each a schematic change, the user's): an RC on U7's 10 V pin (100 ohm, 1 uF, 0.5 nH) takes 58 dB off the worst tone (a 0.05 V DC drop at U7's 0.5 mA); a damping bulk capacitor at U21's input (47 uF, 0.1 ohm) takes 5.3 dB at the worst corner and damps the trace resonance. First pass: A filter on the 10 V pin of U7 is the real option (not evaluated here; a schematic change, the user's). The LP2985A-10 in place of the TPS7A4901 (the no-layout-change fallback of ana-05 step 5) puts 6.5 dB more ripple on the 10 V rail (0.862 mV against 0.406 mV worst, each at its own worst tone, 1.10 and 1.25 MHz) and its margin is 5.4 dB worse, -70.8 dB against -65.3 dB (the two differ because the worst tones are at different frequencies; curve read from the legacy die's graphs, 28 dB at 1 MHz, +-4 dB, held to 1.25 MHz); regulator noise through U7's rejection is -57 dBc integrated worst (-67 typical), far under the tone. A more rejecting amplifier or a tune-line RC after U7 were not evaluated. Bench: the tune-line ripple at 1 MHz"
-    status: open
+    what: The 12 V buck tones reach the tune line through U21 and U7 and make a VCO spur on the TX leakage that is above the reference floor at the typical corner (6.2 dB over at the 40 dB placeholder isolation) and 72 dB over at the bound; the tune-line regulator noise adds 19 dB over at the bound
+    evidence: 'brd-06 steps 4 and 7 (SNS-02, SNS-08; models/tune.py, models/floors.py; ngspice deck sim/tune_line.cir; rows sns02_v12_u21, sns02_v12_l_sweep, sns01_v_u7, sns02_v_tune, sns02_tx_sideband, sns02_leak_spur, sns02_leak_spur_20mhz, sns08_tune). The 12 V tone at U21''s input is the three bucks'' input-current harmonics through FB11 and the 12 V ladder: 15.7 mV typical (n=1 at 1.10 MHz, direct feed) and 38.5 mV at the worst corner (n=1 at 0.95 MHz, direct feed, high pour inductance); over the layout''s pour inductance range (low, typical, high) and both ways U21 can be fed the worst tone moves by 1.44 dB. At U7''s V+ pin after U21''s rejection: 346 uV typical, 4541 uV worst (n=8 at 10.0 MHz, where U21''s curve (ti-tps7a49-datasheet p9 Figure 14) has ended at 9.97 MHz). On the tune line, through U7''s rejection (ti-tlv172-datasheet p11 Figure 6, which ends at 961 kHz) and the stage''s noise gain: 96 uV typical and 9.08 mV worst (the bound slope of 20 dB per decade past the end of the curve). As a VCO sideband on the TX (small-angle FM through the PLL tune-line transfer of clocks, 40 MHz PFD as built): -46.0 dBc typical and -25.5 dBc at the worst corner (5.60 GHz, n=8 at 9.24 MHz, 7.3 dBm on the TX at 32.8 dBm); 5.20 GHz of the 40 MHz PFD case is linearly unstable in clocks and is not evaluated. On the leakage (range correlation 2 sin(pi f tau) / 2, the 40 dB isolation of rf_chain, a placeholder): -109.1 dBm typical (5.75 GHz, n=1 at 1.10 MHz, folds to 908 kHz), 6.2 dB over the board floor in one beat bin at that frequency; -43.0 dBm at the worst corner (folds to 840 kHz), 72.4 dB over its floor of -115.3 dBm (with the flat extrapolation of the curves instead of the bound slope it is -58.3 dBm, 56.8 dB over). The verdict at the typical corner hardly depends on the extrapolation: its tone is 1.14 times the end of U7''s curve. 20 MHz PFD special case (not the board as built): -91.3 dBm typical (23.9 dB over) and -34.0 dBm worst (81.3 dB over). Regulator noise (SNS-08): U21''s output noise (ti-tps7a49-datasheet p11 Figure 27, which ends at 100 kHz: 66 of the 75 grid points of the worst corner lie past it; the plot is at 5 V and 1.2 V, the board runs 10 V out of 12 V) through U7 and the loop gives -188.9 dBm/Hz typical (33.7 dB under the thermal floor of the if_adc board noise figure, -155.0 dBm/Hz) and -135.6 dBm/Hz at the worst corner, 19.4 dB over it. Limits of the result: the isolation and the floor are placeholders of other domains (the user''s antennas); the floor is a reference, not a requirement (spec/limits.yaml spur_limit_dbm is open); every worst figure rests on a curve held or extended past its last point. Severity B: the typical corner is already above the reference floor, so it fails at typical, and it is outside a datasheet figure only by extrapolation; not A, because the radar still runs and the spur is a fixed line in one beat bin of the IF band (a ghost at one range), the TX sideband at the typical corner is -46 dBc, and nothing is overstressed; the rework would be a filter on U7''s 10 V pin, which the analysis does not size.'
+    answered_by: 'brd-06 (SNS-02, SNS-08); the user''s spur criterion (spur_limit_dbm) settles whether it fails; lay-03 (bring-up list: the ripple at U21''s input and U7''s 10 V pin, the tune-line voltage at U7''s output and the VCO spectrum with the loop closed)'
+    options: 'Evaluated by the audit, none applied (each a schematic change, the user''s): an RC on U7''s 10 V pin (100 ohm, 1 uF, 0.5 nH) takes 58 dB off the worst tone (a 0.05 V DC drop at U7''s 0.5 mA); a damping bulk capacitor at U21''s input (47 uF, 0.1 ohm) takes 5.3 dB at the worst corner and damps the trace resonance. First pass: A filter on the 10 V pin of U7 is the real option (not evaluated here; a schematic change, the user''s). The LP2985A-10 in place of the TPS7A4901 (the no-layout-change fallback of ana-05 step 5) puts 6.5 dB more ripple on the 10 V rail (0.862 mV against 0.406 mV worst, each at its own worst tone, 1.10 and 1.25 MHz) and its margin is 5.4 dB worse, -70.8 dB against -65.3 dB (the two differ because the worst tones are at different frequencies; curve read from the legacy die''s graphs, 28 dB at 1 MHz, +-4 dB, held to 1.25 MHz); regulator noise through U7''s rejection is -57 dBc integrated worst (-67 typical), far under the tone. A more rejecting amplifier or a tune-line RC after U7 were not evaluated. Bench: the tune-line ripple at 1 MHz'
+    status: confirmed
+    fails_at: typical
+    reversible_after_order: false
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/tune.py
+      row: sns02_leak_spur
+    - model: analysis/supply_noise/models/tune.py
+      row: sns02_v_tune
+    - model: analysis/supply_noise/models/tune.py
+      row: sns02_tx_sideband
+    - model: analysis/supply_noise/models/tune.py
+      row: sns02_v12_l_sweep
+    - model: analysis/supply_noise/models/floors.py
+      row: sns08_tune
+    - netlist: U21
+    - netlist: U7
+    - netlist: FB11
+    - datasheet: ti-tps7a49-datasheet
+      page: 9
+    - datasheet: ti-tps7a49-datasheet
+      page: 11
+    - datasheet: ti-tlv172-datasheet
+      page: 11
   - id: P34
     board: 2-RX
     severity: C
-    what: "The ripple at the LTC2292 supply (3V0) and at the IF amplifier U45's supply put tones at the reference floor at the worst case: 1.2 dB and 0.4 dB over it, within uncertainties of 10.2 and 14.4 dB, so neither is shown above or below it (the first pass: the ADC 0.5 dB under, the IF amplifier 4.7 dB above at its all-tone worst and 1.7 dB above in band)"
-    evidence: "ana-05 audit stage 2 (2026-12-13; deep_dives.py, sim/deep_dives.json adc_supply and ifamp; coverage rows adc_supply and ifamp, deep dives adcsupply and ifsupply), the record. ADC supply: the fifth harmonic of the 3.8 V buck at 6.25 MHz folded to 1.25 MHz, -128.1 dBm worst at the low gain corner (-149.0 typical), no rejection credited for the converter; it rests on U39's rejection held 1.25 times past the last reading of its graph (ti-lp5907 p10, -10.2 dB at 4.4 MHz): with that last reading held instead it is -138.3 dBm, 9.0 dB under the floor, and the 10.2 dB difference is the uncertainty. IF amplifier: the datasheet curve is the record (LT6232 p13 at 100 kHz, 1 MHz, 10 MHz: 78, 58, 32 dB), less 8.1 dB (the reading error 5 dB and the gain-bandwidth spread 3.1 dB), one section's whole error at the pins with no cancellation between the two sections credited (conservative): -128.9 dBm worst at 2.5 MHz (the Nyquist edge of the 5 MSPS output, outside the IF band, so an upper bound), -155.1 typical. The vendor LTspice model (LTC2.lib LT6231, if_supply_sim.py) gives -126.0 dBm; it has no element fitted to supply rejection (the supply enters through the mid-supply node, a pole near 0.8 MHz, and the output stage), and its leg is 14.4 dB above the curve's at 1.1 MHz: that difference is the uncertainty and keeps the row flagged. First pass: ana-05 steps 3 and 4 and the review fix (effects.py, compare.py; sim/compare.json). A ripple that enters after the mixer is a fixed voltage at the ADC, which refers to the antenna port largest at the LOW end of the receive and IF gains, and the worst tone is chosen by its level at the antenna port; the full scale is referred with the IF gain at the folded output frequency. Worst with the local temperature: ADC supply 5.1 uV at the pin at 6.25 MHz folded to 1.25 MHz, -105.8 dBFS, -130.4 dBm at the antenna port (low-gain corner), margin +0.5 dB under the floor (+0.9 over tolerance and supply alone; typical -118.6 dBFS at 1.10 MHz, -148.7 dBm, +18.8 dB); IF amplifier supply 14 uV at 2.5 MHz through the supply rejection of the LT6232's two amplifiers (the graph's curve p13, +-5 dB; the worst case lowers it by the 5 dB reading error, the 3.1 dB gain-bandwidth spread of p7, 150 MHz minimum against 215 typical, and the 6 dB of opposite-sign match of the two amplifiers at frequency, 14.1 dB in all; the sheet's DC gap of the match is not carried to 2.5 MHz), -109.6 dBFS, -125.2 dBm, margin -4.7 dB, i.e. 4.7 dB above the floor (-4.3 over tolerance and supply alone; typical -131.9 dBFS at 2.2 MHz, -154.8 dBm, +24.9 dB). The 2.5 MHz tone, the Nyquist edge of the 5 MSPS output, is outside the 20 kHz to 2 MHz IF band as the model folds it (the row is flagged in compare.json) and is referred with the IF gain at 2.5 MHz (3.0 dB at the low gain), so the figure is an upper bound; the in-band worst is at 1.9 MHz: -128.6 dBm worst over tolerance and supply, -128.2 dBm with the local temperature, margins -1.3 and -1.7 dB. The 3 MHz goal at 8 MSPS is not evaluated by this model (it folds at 5 MSPS only). Uncertainty of the margins (the deck's word is At reference floor when a margin is inside it): +-1.5 dB for the ADC supply (the reading error of the LP5907 rejection curve of U39, Fig. 5-20 p10), +-5 dB for the IF amplifier supply (the reading error of the LT6232 curve). The LTC2292's sheet gives no supply rejection, so none is credited (the figure is an upper bound); the mixer pull-ups with 2 % mismatch are +77.3 dB under the floor (-181.8 dBFS, -207.2 dBm) and the VCO supply +36.0 dB (-127.4 dBFS, 0.95 MHz). The reference floor is not a limit: spur_limit_dbm and adc_headroom_db are open"
-    answered_by: "brd-06 (SNS-01); earlier: ana-05 (steps 3 and 4; the audit's deep dives); the user's spur criterion (spur_limit_dbm) settles whether these fail; lay-03 (bring-up list: the converter's spectrum with the TX off)"
-    options: "Ask Analog Devices for the LTC2292's supply rejection at 1 to 10 MHz; measure the ripple at the 3V0 ADC pin and the U45 supply pin on the first board; more capacitance or a bead on the U45 supply and the 3V0 ADC branch were not evaluated (a schematic change, the user's)"
-    status: open
+    what: The ripple at the converter's supply (3V0 ADC) and at the IF amplifier U45's supply is below the reference floor by 7.4 dB (converter VDD) and 56.6 dB (U45) at the bound, so neither is a spur on the evidence of this analysis
+    evidence: 'brd-06 steps 3 and 8 (SNS-01, SNS-05; models/paths.py with ngspice decks sim/ac/*; rows sns01_v_u8_vdd, sns01_v_u8_ovdd, sns01_v_u45, sns01_psrr_u45, sns05_u8_vdd, sns05_u8_ovdd, sns05_u45). Largest tone at the converter''s VDD pins (U8 7, 10, 18, 63, from U39 through the 3V0 ADC rail): 1.21 uV typical and 11.0 uV at the worst corner (U18 tone n=3 at 3.705 MHz); at OVDD (3V3D, U25): 0.87 uV typical and 3.93 uV worst (n=1 at 1.25 MHz); at U45''s V+ (3V3A, U24): the same 0.87 and 3.93 uV. Referred to the antenna port through the if_adc IF gain at the folded frequency and compared with the board floor in one beat bin (if_adc board_noise_figure, a placeholder): converter VDD -147.9 dBm typical and -115.4 dBm worst against -108.0 dBm at 310 kHz (32.6 dB and 7.4 dB under); OVDD -150.7 and -130.5 dBm against -115.3 dBm (35.5 dB typical, 15.2 dB worst); U45 -198.1 and -151.6 dBm against -95.1 dBm (56.6 dB worst). 18 of 976 tone and frequency combinations fold below 20 kHz and are not judged. U45''s supply rejection is the LT6232 curve (adi-lt6232-datasheet p13, last point 83 MHz, so no tone is past it). What the rows cannot show: the converter''s sheet gives no supply rejection (0 dB credit, a bound), the IF gain table of if_adc ends below the tone for U45 and U8 VDD (held at its last value), and the LD39200 curve behind OVDD and U45 ends at 0.998 MHz (SN1). The first pass found both at the floor (1.2 and 0.4 dB over, within 10 and 14 dB); the new decks, which carry the capacitors'' DC-bias derating, ESR and ESL, put them under it. Severity C: no margin under 3 dB or 10 % at the bound, and the consequence of an error here is a spur in one beat bin, not damage.'
+    answered_by: 'brd-06 (SNS-01); the user''s spur criterion (spur_limit_dbm) settles whether these fail; lay-03 (bring-up list: the converter''s spectrum with the TX off)'
+    options: Ask Analog Devices for the LTC2292's supply rejection at 1 to 10 MHz; measure the ripple at the 3V0 ADC pin and the U45 supply pin on the first board. Beads or capacitance on those branches are not needed on this evidence
+    status: corrected
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/paths.py
+      row: sns05_u8_vdd
+    - model: analysis/supply_noise/models/paths.py
+      row: sns05_u8_ovdd
+    - model: analysis/supply_noise/models/paths.py
+      row: sns05_u45
+    - model: analysis/supply_noise/models/paths.py
+      row: sns01_v_u8_vdd
+    - model: analysis/supply_noise/models/regulators.py
+      row: sns01_psrr_u45
+    - netlist: /fpga/adc/3V0
+    - netlist: U45
+    - netlist: U39
+    - datasheet: adi-lt6232-datasheet
+      page: 13
+    - datasheet: ti-lp5907-datasheet
+      page: 10
   - id: P35
     board: 2-RX
     severity: C
-    what: "What the supply-noise analysis cannot show: the clock sensitivity to its supply, the real step response of the 5 V and 5.6 V rails, the FB4 bead under current, the pushing figure at other tune voltages, and the PA's gain against its supply"
-    evidence: "ana-05 steps 2 to 5 (assumptions listed in the writeup and the directive log). (1) The TCXO and buffer dynamic supply sensitivity at kHz to MHz is unpublished (only the static 24 Hz per volt is). (2) The LD39200 (U22) closed-loop output impedance is a fit to one scope picture of its sheet (Fig. 26 p14: dip 50 mV +-20 %, recovery 40 us +-20 us); the LMR51420 is the sheet's equation 14 as a first-order lag of eight cycles over two; the PA current edge of 100 ns is assumed (the sheet has none; 1 and 4 us were run). (3) FB4 is a small-signal model at 0 A and 25 C: no DC-bias derating at 0.65 A (the true impedance falls, so the dip is then smaller), and its 42 mohm DC resistance is the vendor model's (no sheet on file). Its resonance with the capacitors behind it is +20.5 dB at 63 kHz (the BLM18PG181SN1D +20.1 dB at 79 kHz): a yes, far from the 0.95 to 1.25 MHz buck tones and excited by the 9.09 kHz keying instead. (4) The HMC431 pushing figure of 12 MHz/V is the typical value at Vtune = 5 V only (the worst case takes twice, assumed); the tuning-gain curve and the Vtune band 2.2 to 5.2 V are read from graphs (+-10 %); the TLV172 and LT6232 rejection are read from graphs (+-4 and +-5 dB), and the TLV172's worst-case spread of gain-bandwidth product (3 dB; the sheet gives 10 MHz typical only) is assumed. (5) The 12 V reflection of the PA step (0.35 A at the input through FB11, U21 and U7) is not solved, and the PA's gain change with its supply (AM of the TX leakage at the chirp rate) is not shown. (6) The decimation filter is not credited; the mixer pull-up credit for mismatch uses the differential half circuit (the no-credit bound is reported beside it). ana-05 audit stage 2 (2026-12-13; deep_dives.py, sim/deep_dives.json pa_step): for (2), the LTspice FFT of the mixer supply equals the averaged model (0.00 dB): the keying tone is -54.3 dBm worst at 63.6 kHz (U22 in dropout; -62.8 regulated), -75.1 typical; analysis 31's loop model of U19 dips 8.0 to 5.3 dB more per ampere than the eight-cycle lag (typical and worst settled corners; at 31's worst loop corner the 5.6 V buck does not settle, P18, so no figure is given there), so the tone scaled by it is -67.1 typical and -49.0 dBm worst settled, a first estimate (the merged circuit is not simulated) carried as a one-sided uncertainty. For (5), the PA's gain against its supply is now a survey row (pa_supply: -174.7 dBm worst, 45.4 dB under the floor) on an assumed sensitivity: U14's MPN is QPA9501TR13 (the symbol's value is TQP5525) and the QPA9501 sheet has no gain-against-VCC curve, so the TQP5525's stands in. (7) The 12 V trace inductance is analysis 31's one assumed value; it sets the tune line (P33)"
-    answered_by: "brd-06 (SNS-04); earlier: lay-03 (bring-up list: the 5 V, 5.6 V and PA rails at the PA enable on a scope, the 12 V input at the PA enable, the reference spurs with the clock rail modulated, the tune-line ripple at 1 MHz); ana-06 (clock sensitivity)"
-    options: "Bench measurements on the first board settle (1), (2), (3) and (5): the rails at the PA enable, the tune line, the reference spurs and the TX output against its supply. For (4) a measurement of the VCO pushing at the board's tune voltages, or the vendor's figure at 3.0 V and other tune voltages. Ask Qorvo for the PA's gain against VCC"
-    status: open
+    what: The PA enable step leaves 5V 1.8 V above the PA's minimum, but its chirp-rate lines on the mixer's 5VF reach the IF band 2.5 dB over the reference floor at the worst corner, on an assumed IF common-mode conversion
+    evidence: 'brd-06 step 6 (SNS-04; models/keying.py, ngspice decks sim/pa_keying.cir and sim/tran/*; rows sns04_v5, sns04_v56, sns04_if). Settling shown: every node within 0 V of nominal before the step, the on and off holds settled to 0 V (limit 1 % of the peak), and the periodic run''s last period differs from the one before by 1.2e-07 V (0.0002 % of the 59 mV peak to peak; 1.6e-07 V at the worst corner). 5V (U22, 0 to 0.62 A): minimum 4.977 V typical and 4.966 V at the worst corner (dip 34.4 mV in the deck, 35.9 mV from the published step response, recovery to 20 % in 9.2 us against 7.8 us published) against the PA''s 3.15 V recommended minimum (qorvo-qpa9501-datasheet p1), a margin of 1.82 V; FB4 and the PA''s own decoupling are not in the deck. 5V6 (U19): 5.395 V typical and 5.285 V worst (dip 315 mV in the deck, 318 mV published, recovery 31.4 us); 0.063 % of that dip reaches 5V. In the IF band: the keying lines (9.09 kHz repetition) on 5VF, 10.8 mV at line k=7 (63.6 kHz) at the worst corner, give 54 uV differential at the IF pins through a 2 % pull-up mismatch and, through the if_adc IF gain, -93.8 dBm at the antenna port against the floor of -96.4 dBm: 2.5 dB over. Typical (1 % mismatch, Rp half the mixer''s 240 ohm): -108.2 dBm at 54.5 kHz, 12.3 dB under. 7 of the lines fold below 20 kHz and are not judged. The conversion of 5VF ripple to a differential IF voltage rests on the pull-up mismatch only (A-CM): the mixer''s IF common-mode rejection is not on file, so the worst figure is not a bound. U22''s own model (ST) is not on file (P36); its output impedance is the published step response. Open from the first pass and unchanged: the TCXO''s and buffer''s dynamic supply sensitivity (P5), the HMC431 pushing at other tune voltages (P42), the PA''s gain against VCC (P42, no curve in the sheet). Severity C: nothing is outside a datasheet limit, the lines are a few tens of kHz inside the IF band at 2.5 dB over a reference, and the failure mode is a ghost line, not damage.'
+    answered_by: 'brd-06 (SNS-04); lay-03 (bring-up list: the 5 V, 5.6 V and PA rails at the PA enable on a scope, the reference spurs with the clock rail modulated)'
+    options: 'Bench: the 5V, 5V6 and 5VF rails at the PA enable on a scope, and the IF spectrum with the keying on; the mixer''s IF common-mode rejection from Analog Devices (settles A-CM)'
+    status: corrected
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/keying.py
+      row: sns04_if
+    - model: analysis/supply_noise/models/keying.py
+      row: sns04_v5
+    - model: analysis/supply_noise/models/keying.py
+      row: sns04_v56
+    - netlist: U22
+    - netlist: U19
+    - netlist: FB13
+    - datasheet: qorvo-qpa9501-datasheet
+      page: 1
+    - datasheet: st-ld39200-datasheet
+      page: 14
   - id: P36
     board: 2-RX
     severity: B
@@ -1639,11 +1747,37 @@ findings:
   - id: P42
     board: 2-RX
     severity: C
-    what: "The buck ripple at the receive gain blocks U9 and U13 modulates their gain: an AM sideband on the TX leakage at the reference floor at the worst case (0.5 dB over it, within 4.6 dB)"
-    evidence: "ana-05 audit (2026-12-13; analysis/35_supply_noise survey.py and deep_dives.py, sim/survey.json and sim/deep_dives.json gain_blocks; coverage row gain_blocks, deep dive gainblocks). The ripple at the pins behind FB5 and FB7 is 26.6 uV worst (the 1.1 MHz tone, the local temperature); the TRF37A73 gain against VCC (ti-trf37a73 Figure 1, p6) is 0.56 dB/V at its steepest; AM index S v / 8.686, each sideband half of it, on the TX leakage (TX high, the 40 dB isolation) through the receive gain: -128.8 dBm worst, -159.9 typical, against the floor of -129.3 dBm. AM is not range-correlated, so the delay does not enter. 0.53 dB/V puts it on the floor; the uncertainty (4.6 dB) is the curve reading. The time-domain FMCW model agrees within 0.01 dB. Conditional on the isolation: at 30 dB it is -118.8 dBm. The LNAs U11, U16 are -140.5 dBm on an assumed sensitivity (four times the gain block's)"
-    answered_by: "brd-06 (SNS-03); earlier: ana-05 audit (survey and deep dive); the user's spur criterion (spur_limit_dbm) settles whether it fails; lay-03 (bring-up list: the gain blocks' output with a tone injected on their supply)"
-    options: "Measure the AM with a tone on the 3V0 supply of U9 and U13 at bring-up; more filtering on the FB5 and FB7 branches (not evaluated; a schematic change, the user's); or accept"
-    status: open
+    what: Buck ripple and regulator noise at the LNAs U11 and U16 are 8.3 dB over the reference floor at the bound (gain taken proportional to VCC, the sheet has no curve); the VCO, PA and gain blocks are under it
+    evidence: 'brd-06 steps 5 and 7 (SNS-03, SNS-08; models/modulation.py, models/floors.py, models/sheets.py; rows sns03_vco_fm, sns03_pa_am, sns03_mixer_am, sns03_gain_am, sns03_lna_am, sns08_vco, sns08_gain_blocks, sns08_lnas). The tones at each pin (SNS-01 rows) as AM or FM, as the spur on the leakage against the board floor in one beat bin (-115.1 dBm; -115.4 for the gain blocks; if_adc, placeholder), typical / worst: VCO U10 (FM through the sheet''s pushing of 12 MHz/V at Vtune 5 V, typical value only (adi-hmc431lp4-datasheet p1), through the PLL tune-line transfer) -215.1 / -148.1 dBm (33.0 dB under); PA U14 (QPA9501: no gain against VCC in the sheet, gain proportional to VCC) -200.9 / -160.2 (45.1 dB under); mixer U29 (ADL5802 Figure 8) -243.3 / -188.4 (73.3 dB under; see SN3); gain blocks U9 and U13 (TRF37A73 Figure 1: 0.515 dB/V typical, 0.62 dB/V bound) -160.5 / -127.1 dBm (11.7 dB under; the first pass had it 0.5 dB over, because the new tones are smaller); LNAs U11 and U16 (SKY65404-31: no gain against VCC, gain proportional to VCC, 2.9 dB/V, so no typical exists) -161.9 / -106.7 dBm, 8.3 dB over the floor at the worst corner (n=1 at 0.95 MHz, folds to 970 kHz) and 46.6 dB under at the typical. Regulator noise (LP5907 0.020 uV/rtHz typical and 0.030 bound, Figure 5-17 p9, read from the plot to +-10 %) at the thermal floor of -155.0 dBm/Hz: VCO -220.5 / -194.8 dBm/Hz (39.4 dB under), gain blocks -191.9 / -176.4 (21.4 dB under), LNAs -159.5 / -147.0 (typical 5.4 dB under, worst 8.3 dB over). The LNA rows are the only ones over, and only on the proportional-to-VCC bound, which is an assumption: the Skyworks sheet (skyworks-sky65404-datasheet) shows its curves at VCC 3 V only. The PLL U1''s own supply sensitivity is not evaluated (SN2). Severity C: the over-floor figure is a bound with no sheet figure behind it; a sideband above a reference floor is a performance matter, and nothing is outside a datasheet limit.'
+    answered_by: 'brd-06 (SNS-03, SNS-08); the user''s spur criterion (spur_limit_dbm) settles whether it fails; lay-03 (bring-up list: the gain blocks'' output with a tone injected on their supply)'
+    options: Measure the LNAs' gain against VCC at bring-up (a tone on the 3V0 supply of U11 and U16), or ask Skyworks for the curve; more filtering on the FB6 and FB8 branches is not evaluated (a schematic change, the user's)
+    status: corrected
+    fails_at: worst_case
+    reversible_after_order: false
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns03_lna_am
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns03_vco_fm
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns03_pa_am
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns03_gain_am
+    - model: analysis/supply_noise/models/floors.py
+      row: sns08_lnas
+    - model: analysis/supply_noise/models/floors.py
+      row: sns08_vco
+    - netlist: U11
+    - netlist: U16
+    - netlist: U10
+    - netlist: FB4
+    - datasheet: adi-hmc431lp4-datasheet
+      page: 1
+    - datasheet: skyworks-sky65404-datasheet
+      page: 1
+    - datasheet: ti-lp5907-datasheet
+      page: 9
   - id: P43
     board: 2-RX
     severity: B
@@ -1854,3 +1988,84 @@ findings:
       - {netlist: "U1"}
       - {model: "analysis/clocks/models/registers.py", row: "clk02_icp_40"}
     as_built: {state: "The firmware writes R2 = 0x1E40800A with charge-pump code 14 and cycle slip reduction on, and the R4 and R7 words as the code computes them; no board was read back.", firmware: "firmware_chirp_registers.csv", line: 2}
+  - id: SN1
+    board: 2-RX
+    severity: C
+    what: The regulators' supply rejection curves (U21, U20/U39, U22 to U25, U7) end below the buck harmonics, so the worst-corner tones on the LD39200 rails and the tune line rest on a bound slope, not on a sheet figure
+    evidence: 'brd-06 steps 2 and 3 (SNS-01; models/regulators.py, models/paths.py, sim/curves.json; rows sns01_psrr_u21, sns01_psrr_u20, sns01_psrr_u7, sns01_psrr_u22, sns01_v_u1_avdd, sns01_v_u1_vp, sns01_v_u14_vcc2, sns01_v_u14_vcc1, sns01_v_u29, sns01_v_u45, sns01_v_u8_ovdd, sns01_v_y2, sns01_v_u6). Last points of the curves read from the sheets: TPS7A4901 (ti-tps7a49-datasheet p9 Figure 14) 9.97 MHz at 7.0 dB; LP5907 (ti-lp5907-datasheet p10 Figure 5-20) 9.67 MHz at 18.7 dB; LD39200 (st-ld39200-datasheet p12 Figure 17) 0.998 MHz at 39.0 dB; TLV172 (ti-tlv172-datasheet p11 Figure 6) 961 kHz at 17.1 dB; the LT6232 curve ends at 83 MHz and is not past. The tones reach harmonic 8 of 1.25 MHz, 10 MHz, and the largest tone of every LD39200-fed row is at 0.95 to 1.25 MHz, past the end of that curve. Typical holds the last point; the worst corner falls on the bound slope of 20 dB per decade (33.4 dB per decade for U21). At the 5th harmonic (6.25 MHz) the flat and bound figures differ by 16 dB for U22 (39.0 against 23.1 dB), by 16 dB for U7 (17.1 against 0.9 dB), and for U21 and U20 only above 9.97 and 9.67 MHz (harmonic 8, 10 MHz); the typical tone (1.10 MHz) is 1.10 times past the end of the LD39200 curve and 1.14 times past U7''s, so the typical hardly depends on it. Worst-corner tones on the LD39200 rails (uV): 3V3A U1 AVDD and U45 3.93, 5V U1 VP 24.9, 3V3D U8 OVDD 3.93, Y2 and U6 0.089, U29 0.050, U14 0.056 and 0.034; they are judged downstream with margins of 15.2 dB (OVDD) and 56.6 dB (U45) in SNS-05, and under the floor in SNS-03. The tune-line chain''s worst is in P33. Severity C: every downstream row that uses these tones is under its reference at the bound except those P33 owns, and an error in the extrapolation moves a tone, not a limit; not A, nothing here can damage a part.'
+    answered_by: brd-06 (SNS-01); the vendor's rejection data beyond the last point (ST, TI) or a bench reading of the ripple at 5V, 3V3A and 3V3D settles it
+    options: Ask TI and ST for the rejection beyond 1 MHz (LD39200) and the ST LD39200 model (P36); measure the ripple at the 5V, 3V3A and 3V3D pins on the first board
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/regulators.py
+      row: sns01_psrr_u22
+    - model: analysis/supply_noise/models/regulators.py
+      row: sns01_psrr_u21
+    - model: analysis/supply_noise/models/regulators.py
+      row: sns01_psrr_u7
+    - model: analysis/supply_noise/models/regulators.py
+      row: sns01_psrr_u20
+    - model: analysis/supply_noise/models/paths.py
+      row: sns01_v_u45
+    - model: analysis/supply_noise/models/paths.py
+      row: sns01_v_u1_vp
+    - netlist: U22
+    - netlist: U21
+    - datasheet: ti-tps7a49-datasheet
+      page: 9
+    - datasheet: ti-lp5907-datasheet
+      page: 10
+    - datasheet: st-ld39200-datasheet
+      page: 12
+    - datasheet: ti-tlv172-datasheet
+      page: 11
+  - id: SN2
+    board: 2-RX
+    severity: C
+    what: 'The PLL U1''s sensitivity to ripple on its supplies (3V3A AVDD, DVDD, SDVDD; 5V charge-pump VP) is not evaluated: the ADF4158 sheet gives none'
+    evidence: 'brd-06 step 5 (SNS-03; models/modulation.py, row sns03_u1_not_evaluated; ripple in rows sns01_v_u1_avdd and sns01_v_u1_vp). The ADF4158 sheet (adi-adf4158-datasheet) gives no charge-pump gain, reference-path or phase-detector sensitivity against supply, so no loop-gain or phase change is computed; the row is Decision needed. The tones at the pins: AVDD, DVDD and SDVDD (3V3A, no series element) 0.87 uV typical and 3.93 uV at the worst corner (U18 tone n=1 at 1.25 MHz); VP (5V, through FB2) 2.2 uV typical and 24.9 uV worst (U19 tone n=1 at 1.25 MHz); both on the LD39200 curve past its end (SN1). The worst credible consequence of a supply-borne error in the charge pump is a phase-noise or reference-spur contribution at the loop''s offsets, which the clocks phase noise (R3) and the reference spur rows (P5) already bracket; no damage path. Severity C, fails_at unscreened.'
+    answered_by: brd-06 (SNS-03)
+    options: Ask Analog Devices for the charge pump's and the phase detector's supply sensitivity, or measure the loop's phase noise and spurs with a tone on 3V3A and 5V at bring-up
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns03_u1_not_evaluated
+    - model: analysis/supply_noise/models/paths.py
+      row: sns01_v_u1_avdd
+    - model: analysis/supply_noise/models/paths.py
+      row: sns01_v_u1_vp
+    - netlist: /3V3A
+    - datasheet: adi-adf4158-datasheet
+      page: 1
+  - id: SN3
+    board: 2-RX
+    severity: C
+    what: The gain-against-supply curves of the mixer (ADL5802 Figure 8) and the gain blocks (TRF37A73 Figure 1) do not cover the board's rails, so the slopes at the rail extremes are bounds, not sheet figures
+    evidence: 'brd-06 step 5 (SNS-03, SNS-08; models/sheets.py, models/modulation.py; rows sns03_mixer_am, sns03_gain_am, sns08_gain_blocks). ADL5802 conversion gain against supply (adi-adl5802-datasheet p7 Figure 8) covers 4.75 to 5.25 V and the 5VF rail is 4.65 to 5.32 V (power.yaml), outside at both ends (the same range gap is P14). The slope is 0.018 dB/V typical and 0.124 dB/V as a bound; the mixer''s AM spur is -243.3 dBm typical and -188.4 dBm worst, 73.3 dB under the floor. TRF37A73 gain against VCC (ti-trf37a73-datasheet p6 Figure 1) has its lowest curve at 3.0 V, which is also the sheet''s recommended minimum (p4), and the 3V0 rail is 2.94 to 3.06 V, so the lower half of the rail range lies outside the curves (the rail itself is P17 and R13); the slope is 0.515 dB/V typical and 0.62 dB/V bound; the gain blocks'' AM spur is -160.5 dBm typical and -127.1 dBm worst, 11.7 dB under the floor, and the blocks'' regulator noise row (sns08_gain_blocks) is 21.4 dB under. Severity C: both rows are under their references with margin and the bound is stated; not A. The risk is only that a steeper slope below 3.0 V raises the AM spur, and the gain block is itself outside its recommended range there (P17).'
+    answered_by: brd-06 (SNS-03, SNS-08)
+    options: Gain of the TRF37A73 and ADL5802 against supply at the board's rail extremes from the vendors, or a bench reading with a tone on the supply (settles it together with the 3V0 rail decision of P17)
+    status: open
+    fails_at: unscreened
+    reversible_after_order: true
+    fix_cost: low
+    sources:
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns03_mixer_am
+    - model: analysis/supply_noise/models/modulation.py
+      row: sns03_gain_am
+    - model: analysis/supply_noise/models/floors.py
+      row: sns08_gain_blocks
+    - netlist: FB13
+    - netlist: U9
+    - datasheet: adi-adl5802-datasheet
+      page: 7
+    - datasheet: ti-trf37a73-datasheet
+      page: 6
+    - datasheet: ti-trf37a73-datasheet
+      page: 4

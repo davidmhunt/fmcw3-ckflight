@@ -122,6 +122,10 @@ def _pins(R: Rows, p: dict[str, Any]) -> None:
 
 
 # ----------------------------------------------------------------------------------------------------------------------- SNS-01, step 2
+BEAD_PARTS = {"BLM18PG181SN1D": ["FB12", "FB14"], "BLM18KG221SN1D": [], "MPZ2012S101AT000": ["FB11"]}          # beads of the same part number not claimed by a sensitive pin's path
+ZOUT_EXTRA = {"U20": (["C93"], ["/3V0"]), "U22": (["C100"], ["/5V"])}      # the output capacitor and net a regulator's output-impedance row also covers
+
+
 def _regs(R: Rows, g: dict[str, Any]) -> None:
     """The regulators' supply rejection at the buck tone (typical: flat past the last point; worst: the 5th harmonic at the highest switching frequency, falling at the bound
     slope) and the beads' impedance. The tone at each pin is the row of the same pin after step 3."""
@@ -130,24 +134,31 @@ def _regs(R: Rows, g: dict[str, Any]) -> None:
         fl = d["last_hz"]
         note = (f"{d['sheet']} p{d['page']} {d['figure']}; last point {fl / 1e6:.3g} MHz at {d['last_db']:.1f} dB, then held flat (typical) or falling {max(20.0, d['slope_db_dec']):.1f} dB/decade (worst, a bound); "
                 f"typical-only curve, no sheet minimum (the sheet gives no spread)")
-        fnd = "P36" if ref == "U22" else ""
+        from analysis.supply_noise.models import paths as _paths
+        f_top = _paths.N_HARM * IN.fsw_hz()["max"]
+        past = fl < f_top
+        fnd = "P36" if ref == "U22" else ("SN1" if past else ("P34" if ref == "U45" else ""))
+        ood = (f"{d['sheet']} {d['figure']} ends at {fl / 1e6:.3g} MHz and the tones reach {f_top / 1e6:.3g} MHz (harmonic {_paths.N_HARM} of the highest switching frequency): past the last point the typical holds it and the worst "
+               f"corner falls on the bound slope, a bound and not a sheet figure") if past else ""
         R.add(f"sns01_psrr_{ref.lower()}", "SNS-01", f"Supply rejection of the {names[ref]} at the switching tone 1.1 MHz (typical) and at the 5th harmonic of 1.25 MHz (worst)", "dB",
               d["fsw_typ_db"], d["h5_bound_db"], f"worst: 6.25 MHz on the bound slope (flat extrapolation would give {d['h5_flat_db']:.1f} dB)", parts=[ref], info="Information",
-              method="calculated", digits=1, finding=fnd, uses=["power"], note=note + ("; the ST LD39200 model is not on file (P36); the sheet's table SVR (50 dB at 500 kHz) is above its Figure 17, the lower is used" if ref == "U22" else ""))
+              method="calculated", digits=1, finding=fnd, ood=ood, uses=["power"], note=note + ("; the ST LD39200 model is not on file (P36); the sheet's table SVR (50 dB at 500 kHz) is above its Figure 17, the lower is used" if ref == "U22" else ""))
     for ref, d in g["zout"].items():
         R.add(f"sns01_zout_{ref.lower()}", "SNS-01", f"Output impedance bound of {ref} ({d['rail']}): peak deviation over load step, with the recovery time constant", "ohm", d["typ"]["rpk_ohm"], d["worst"]["rpk_ohm"],
-              f"worst: the step response of the worst corner; corner frequency {d['typ']['corner_hz'] / 1e3:.1f} kHz typical", parts=[], also={"parts": [ref]}, info="Information", method="calculated", digits=3,
+              f"worst: the step response of the worst corner; corner frequency {d['typ']['corner_hz'] / 1e3:.1f} kHz typical", parts=[ref, *ZOUT_EXTRA.get(ref, ([], []))[0]], nets=ZOUT_EXTRA.get(ref, ([], []))[1], info="Information", method="calculated", digits=3,
               uses=["power"], note="no sheet plots an output impedance; RPK parallel L from the power hand-over step response")
     z = g["beads"]
     for m, d in z.items():
         fb = {"BLM18PG181SN1D": "FB1-FB3, FB5-FB8, FB12-FB14 (netlist value of FB4)", "BLM18KG221SN1D": "FB4 (its MPN: the netlist value and the MPN disagree)", "MPZ2012S101AT000": "FB11 (12 V input)"}[m]
         ood = "FB4's value (BLM18PG181SN1D) and MPN (BLM18KG221SN1D) disagree; both screened" if m == "BLM18KG221SN1D" else ""
         R.add(f"sns01_bead_{m.lower()}", "SNS-01", f"{m} impedance at 1.1 MHz, from the vendor model ({fb})", "ohm", d["z_1p1mhz"], d["z_1mhz"], "worst: 1 MHz (the low end of the vendor model's validity)",
-              parts=[], also={"parts": ["FB4"] if m == "BLM18KG221SN1D" else (["FB11"] if m.startswith("MPZ") else ["FB3"])}, info="Information", method="calculated", digits=3, ood=ood,
+              parts=BEAD_PARTS[m], also={"parts": ["FB4"]} if m == "BLM18KG221SN1D" else None, info="Information", method="calculated", digits=3, ood=ood,
               finding="T3" if ood else "", note="vendor .mod valid 1 MHz to 3 GHz at 0 A and 25 C; the bias loss under the load current is not applied (A-BIAS-BEAD)")
 
 
 # ----------------------------------------------------------------------------------------------------------------------- SNS-01 and SNS-05, step 3
+RAIL_CURVE = {"3V0": "ldo_lp5907", "ADC_3V0": "ldo_lp5907", "3V3A": "ldo_ld39200", "5V": "ldo_ld39200", "3V3D": "ldo_ld39200"}     # the rejection curve of the regulator that makes each rail
+NETS_OF_ROW = {"sns01_c_u11": ["Net-(C49-Pad1)"], "sns01_c_u16": ["Net-(C58-Pad1)"]}                      # nets between a bead and an LNA's choke that no other row names
 KNOB_TEXT = {"cap_min": "minimum capacitance (tolerance, DC bias, 70 C)", "esl_bound": "ESL from the self-resonance", "esr_worst": "ESR 50 mohm (A-ESR)", "mount": "0.5 nH mounting loop per capacitor (A-MOUNT)",
              "mode2": "the falling extrapolation past the last point of each rejection curve"}
 
@@ -165,9 +176,15 @@ def _ripple(R: Rows, pins: dict[str, Any], r: dict[str, Any]) -> None:
         corner = (f"worst: {e['buck']} tone n={w['n']} at {w['f_hz'] / 1e6:.3f} MHz, duty {w['duty']:.3f}; the typical corner's knob that raises it most alone is {KNOB_TEXT[decider]} "
                   f"({knobs[decider] / max(t['v'], 1e-30):.2f} times typical)")
         fb4 = "; FB4 screened with both its netlist value and its MPN (the larger tone is kept)" if g["part"] == "U14" else ""
+        from analysis.supply_noise.models import regulators as RG
+        crv = RG.curves()[RAIL_CURVE[g["rail"]]]
+        f_end = crv["points"][-1][0]
+        past = max(t["f_hz"], w["f_hz"]) > f_end
+        ood = (f"the {crv['sheet']} {crv['figure']} ends at {f_end / 1e6:.3g} MHz and the largest tone of the row is at {max(t['f_hz'], w['f_hz']) / 1e6:.3g} MHz: past the last point the typical holds it and the worst "
+               f"corner falls on the bound slope") if past else ""
         R.add(g["row"].replace("sns01_c_", "sns01_v_"), "SNS-01", f"Largest buck tone at {g['label']} supply pin{'s' if len(g['pins']) > 1 else ''} {', '.join(g['pins'])} (from {e['buck']} through {g['rail']}"
-              f"{' and ' + ' and '.join(g['series']) if g['series'] else ''})", "uV", t["v"] * 1e6, w["v"] * 1e6, corner, parts=[g["part"]], nets=[], info="Information", method="simulated", digits=3,
-              finding="", uses=["power", "layout"], note="tone peak at the pin; the regulator's own rejection from the datasheet curve, no board loading credit" + fb4)
+              f"{' and ' + ' and '.join(g['series']) if g['series'] else ''})", "uV", t["v"] * 1e6, w["v"] * 1e6, corner, parts=[g["part"]], nets=NETS_OF_ROW.get(g["row"], []), info="Information", method="simulated", digits=3,
+              finding="SN1" if past else ("P34" if g["row"] == "sns01_c_u8_vdd" else ""), ood=ood, uses=["power", "layout"], note="tone peak at the pin; the regulator's own rejection from the datasheet curve, no board loading credit" + fb4)
 
 
 def _converter(R: Rows, c: dict[str, Any], r: dict[str, Any]) -> None:
@@ -178,6 +195,7 @@ def _converter(R: Rows, c: dict[str, Any], r: dict[str, Any]) -> None:
     ph = IN.board_nf()["placeholder"]
     for key, ent in c.items():
         rid, what, _ = names[key]
+        t_is_u8 = key.startswith("U8")
         t, w = ent["typ"]["top"], ent["worst"]["top"]
         corner = (f"worst: n={w['n']} at {w['f_tone_hz'] / 1e6:.3f} MHz folds to {w['f_fold_hz'] / 1e3:.0f} kHz; {ent['worst']['out_of_band']} of {ent['worst']['out_of_band'] + ent['worst']['n_in_band']} "
                   f"tone and frequency combinations fold below 20 kHz and are not judged")
@@ -186,13 +204,16 @@ def _converter(R: Rows, c: dict[str, Any], r: dict[str, Any]) -> None:
                 f"{'; the IF gain table ends below the tone: held at its last value (flagged)' if w['if_table_exceeded'] else ''}; A-NG: the IF signal gain stands for the noise gain of U45")
         R.add(rid, "SNS-05", f"Buck tone at the converter from the {what}", "dBm", t["p_ant_dbm"], w["p_ant_dbm"], corner, parts=[], also={"parts": [key.split(":")[0]]},
               limit=w["floor_dbm"], ltype="max", role="reference", kind="board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)", info="Information", finding="I8", method="simulated",
-              digits=1, uses=["if_adc", "rf_chain", "power"], placeholder=ph, note=note)
+              digits=1, uses=["if_adc", "rf_chain", "power"], placeholder=ph, note=note, ood="; ".join(x for x in (
+                  "the if_adc IF gain table ends below the tone: held at its last value" if w["if_table_exceeded"] else "",
+                  "the converter's sheet gives no supply rejection: 0 dB credit, a bound" if t_is_u8 else "") if x))
 
 
 # ----------------------------------------------------------------------------------------------------------------------- SNS-02, step 4
 def _tune(R: Rows, t: dict[str, Any], pins: dict[str, Any]) -> None:
     """SNS-02: the 12 V tones through U21 and U7 onto the tune line, as a VCO sideband on the TX and a spur on the leakage; U7's 10 V pin of SNS-01."""
     from analysis.supply_noise import inputs as IN
+    from analysis.supply_noise.models import regulators as RG
     ct, cw = t["cases"]["typ"], t["cases"]["worst"]
     mt, mw, mf = ct["main"], cw["main"], cw["main_flat"]
     pll = t["pll"]["main"]
@@ -202,23 +223,27 @@ def _tune(R: Rows, t: dict[str, Any], pins: dict[str, Any]) -> None:
     R.add("sns01_v_u7", "SNS-01", "Largest 12 V tone at U7's V+ pin (10 V rail), after U21's rejection: from the 12 V ladder of the three bucks' input pulses", "uV", top10t["v10_v"] * 1e6, top10w["v10_v"] * 1e6,
           f"worst: n={top10w['n']} at {top10w['f_hz'] / 1e6:.2f} MHz through the {top10w['topo']} feed with {top10w['variant']} pour inductance; U21's curve ends at 9.97 MHz and is read at its last value, "
           f"{top10w['rej_u21_db']:.1f} dB here", parts=["U7"], nets=[], info="Information", method="simulated", digits=3, finding="P33", uses=["power", "layout"],
+          ood=(f"U21's rejection curve (TPS7A4901 Figure 14) ends at {RG.curves()['u21']['points'][-1][0] / 1e6:.3g} MHz and the worst tone is at {top10w['f_hz'] / 1e6:.3g} MHz: past the last point the worst corner falls on the bound slope"
+               if top10w["f_hz"] > RG.curves()["u21"]["points"][-1][0] else ""),
           note="the 12 V tone is the three bucks' input-current harmonics, in phase (magnitudes added), through FB11, C64, C70, C71, each buck's input capacitor, the pour inductance and C89; supply behind the jack taken ideal (A-SRC)")
     sw, swt = t["sweep"], t["sweep_typ_corner"]
     lines = "; ".join(f"{k} {v['v'] * 1e3:.1f} mV" for k, v in sw.items())
     R.add("sns02_v12_u21", "SNS-02", "Largest 12 V tone at U21's input (the three bucks' input ripple through the 12 V ladder)", "mV", ct["top12"]["v"] * 1e3, cw["top12"]["v"] * 1e3,
           f"typ: n={ct['top12']['n']} at {ct['top12']['f_hz'] / 1e6:.2f} MHz, {ct['top12']['topo']} feed; worst: n={cw['top12']['n']} at {cw['top12']['f_hz'] / 1e6:.2f} MHz, {cw['top12']['topo']} feed, {cw['top12']['variant']} pour inductance",
-          parts=["U21"], nets=[], info="Information", method="simulated", digits=3, uses=["power", "layout"], note=f"worst-corner sweep of the 12 V pour inductance (layout.yaml v12_trace_inductance, low / typ / high): {lines}")
+          parts=["U21", "U17", "U18", "U19"], nets=[], info="Information", method="simulated", digits=3, uses=["power", "layout"], note=f"worst-corner sweep of the 12 V pour inductance (layout.yaml v12_trace_inductance, low / typ / high): {lines}")
     spread = max(v["v"] for v in sw.values()) / min(v["v"] for v in sw.values())
     R.add("sns02_v12_l_sweep", "SNS-02", "Spread of the 12 V tone at U21's input over the pour inductance range of the layout (low, typical, high) and the two ways U21 can be fed", "dB", 0.0, 20 * math.log10(spread),
           f"worst corner capacitors; the {max(sw, key=lambda k: sw[k]['v'])} feed is the larger", parts=[], also={"parts": ["U21"]}, info="Information", method="simulated", digits=2, uses=["layout"],
           note=f"typ-corner tone by feed and variant (mV): " + ", ".join(f"{k} {v['v'] * 1e3:.2f}" for k, v in swt.items()))
+    U7_OOD = (f"U7's rejection curve (TLV172 Figure 6) ends at {RG.curves()['u7_tlv172']['points'][-1][0] / 1e3:.0f} kHz and the worst tone is at {cw['main_max_v_tune']['f_hz'] / 1e6:.3g} MHz: past the last point the worst corner "
+              f"falls 20 dB per decade, a bound and not a sheet figure")
     vt, vw = mt["v_tune_v"], cw["main_max_v_tune"]["v_tune_v"]
     R.add("sns02_v_tune", "SNS-02", "Tone on the tune line at U7's output (the 12 V tone through U21's and U7's supply rejection and the stage's noise gain 1 + R6 / R5)", "uV", ct["main_max_v_tune"]["v_tune_v"] * 1e6, vw * 1e6,
           f"worst: n={cw['main_max_v_tune']['n']} at {cw['main_max_v_tune']['f_hz'] / 1e6:.2f} MHz; U7's curve ends at 961 kHz, so the worst corner falls 20 dB per decade past it ({cw['main_max_v_tune']['rej_u7_db']:.1f} dB here)",
-          parts=[], also={"parts": ["U7"]}, info="Information", method="simulated", digits=3, uses=["clocks", "power", "layout"], placeholder=True, note=f"noise gain {t['gain']:.2f}; PSRR of the TLV172 referred to the input (sheet Figure 6, +PSRR)")
+          parts=[], also={"parts": ["U7"]}, info="Information", method="simulated", digits=3, uses=["clocks", "power", "layout"], placeholder=True, finding="P33", ood=U7_OOD, note=f"noise gain {t['gain']:.2f}; PSRR of the TLV172 referred to the input (sheet Figure 6, +PSRR)")
     R.add("sns02_tx_sideband", "SNS-02", "VCO sideband on the TX carrier from the tone on the tune line (small-angle FM, J1 / J0 = beta / 2, beta from the PLL tune-line transfer), 40 MHz PFD as built", "dBc", mt["sideband_tx_dbc"], mw["sideband_tx_dbc"],
           f"typ: {mt['band_ghz']:.2f} GHz, n={mt['n']} at {mt['f_hz'] / 1e6:.2f} MHz; worst: {mw['band_ghz']:.2f} GHz, n={mw['n']} at {mw['f_hz'] / 1e6:.2f} MHz (TX spur {mw['tx_spur_dbm']:.1f} dBm at {IN.tx_power()['high_dbm']:.1f} dBm TX); {up}",
-          parts=[], also={"parts": ["U10"]}, info="Information", method="calculated", digits=1, uses=["clocks", "rf_chain"], placeholder=True, note=f"typical TX spur {mt['tx_spur_dbm']:.1f} dBm; the worst-corner row takes the bound slope past the end of each rejection curve")
+          parts=[], also={"parts": ["U10"]}, info="Information", method="calculated", digits=1, uses=["clocks", "rf_chain"], placeholder=True, finding="P33", ood=U7_OOD, note=f"typical TX spur {mt['tx_spur_dbm']:.1f} dBm; the worst-corner row takes the bound slope past the end of each rejection curve")
     from analysis.supply_noise.models import regulators as RG
     for case, rid, label in (("main", "sns02_leak_spur", "40 MHz PFD as built"), ("special", "sns02_leak_spur_20mhz", "20 MHz PFD special case (not the board as built)")):
         a, b = ct[case], cw[case]
@@ -238,6 +263,7 @@ def _tune(R: Rows, t: dict[str, Any], pins: dict[str, Any]) -> None:
 
 
 # ----------------------------------------------------------------------------------------------------------------------- SNS-03 and SNS-06, step 5
+GAIN_OOD = "TRF37A73 Figure 1 (p6): the lowest VCC curve is 3.0 V and the board's 3V0 rail is 2.94 to 3.06 V (power.yaml): the lower half of the rail range is outside the curves, so the slope there is a bound"
 FLOOR_KIND = "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"
 
 
@@ -267,22 +293,22 @@ def _modulation(R: Rows, m: dict[str, Any]) -> None:
           note=f"{_txs(v['typ'], v['worst'])}; the VCO is inside the loop, so the tune-line transfer (loop-shaped) takes the place of the open-loop beta = K_push v / f; Kv(5 V) = {v['typ']['kv5_hz_per_v'] / 1e6:.1f} MHz/V")
     for rid, part, label, parts, finding, ood in (
             ("sns03_pa_am", "U14", "AM of the power amplifier U14 (VCC1 and VCC2 stage swings added) from the ripple at its supply pins", ["U14"], "P42", "QPA9501: the sheet gives no gain against VCC (every curve at VCC 5 V); bound: gain proportional to VCC"),
-            ("sns03_mixer_am", "U29", "AM of the mixer U29 conversion gain from the ripple at its VPOS pins (ADL5802 Figure 8)", ["U29"], "P42", "")):
+            ("sns03_mixer_am", "U29", "AM of the mixer U29 conversion gain from the ripple at its VPOS pins (ADL5802 Figure 8)", ["U29"], "SN3", "ADL5802 Figure 8 covers 4.75 to 5.25 V and the board's 5VF rail is 4.65 to 5.32 V (power.yaml): at both ends the slope is a bound, not a sheet figure")):
         a = m["am"][part]
         s = a["typ"]["sens"]
         _mrow(R, rid, "SNS-03", label + " as the leakage spur", parts, a["typ"], a["worst"], finding=finding, ood=ood,
               note=f"{_txs(a['typ'], a['worst'])}; S = {s['db_per_v']:.3f} dB/V typical, {a['worst']['sens']['db_per_v']:.3f} dB/V bound; {s['figure']}" + (f" (page {s['page']})" if s["page"] else "") +
               ("; the sheet's curve covers 4.75 to 5.25 V and the board's rail is 4.65 to 5.32 V (power.yaml): outside it the bound is not a sheet figure" if part == "U29" else ""))
-    for rid, pair, label, parts, ood in (
-            ("sns03_gain_am", ("U9", "U13"), "AM of the gain blocks U9 and U13 (TRF37A73) from the ripple at VCC (Figure 1, gain against VCC)", ["U9", "U13"], ""),
-            ("sns03_lna_am", ("U11", "U16"), "AM of the LNAs U11 and U16 (SKY65404-31) from the ripple at VCC", ["U11", "U16"], "SKY65404-31: the sheet gives no gain against VCC (curves at VCC 3 V only); bound: gain proportional to VCC")):
+    for rid, pair, label, parts, fnd, ood in (
+            ("sns03_gain_am", ("U9", "U13"), "AM of the gain blocks U9 and U13 (TRF37A73) from the ripple at VCC (Figure 1, gain against VCC)", ["U9", "U13"], "SN3", GAIN_OOD),
+            ("sns03_lna_am", ("U11", "U16"), "AM of the LNAs U11 and U16 (SKY65404-31) from the ripple at VCC", ["U11", "U16"], "P42", "SKY65404-31: the sheet gives no gain against VCC (curves at VCC 3 V only); bound: gain proportional to VCC")):
         pick = lambda c: max((m["am"][p][c] for p in pair), key=lambda r: -r["worst"]["spur"]["margin_db"])  # noqa: E731
         t, w = pick("typ"), pick("worst")
         s, sw = t["sens"], w["sens"]
-        _mrow(R, rid, "SNS-03", label + " as the leakage spur (the larger of the two parts)", parts, t, w, finding="P42", ood=ood,
+        _mrow(R, rid, "SNS-03", label + " as the leakage spur (the larger of the two parts)", parts, t, w, finding=fnd, ood=ood,
               note=f"S = {s['db_per_v']:.3f} dB/V typical, {sw['db_per_v']:.3f} dB/V bound ({s['figure']}{', page ' + str(s['page']) if s['page'] else ''}){' (no typical exists: both columns are the bound)' if s['kind'] == 'bound' else ''}; the two parts have the same rail and path, so the same tones" + ("; the 3V0 rail sits on the lowest VCC curve of the sheet" if s["kind"] == "sheet" else ""))
     R.add("sns03_u1_not_evaluated", "SNS-03", "PLL U1 supply ripple (AVDD, DVDD, SDVDD on 3V3A; charge-pump supply VP on 5V): the ADF4158 sheet has no charge-pump gain or reference-path sensitivity against supply", "uV", None, None,
-          "not evaluated: no supply sensitivity of U1 is on file; its ripple levels are the sns01_v_u1 rows", parts=[], also={"parts": ["U1"]}, info="Decision needed", method="not evaluated", finding="P42",
+          "not evaluated: no supply sensitivity of U1 is on file; its ripple levels are the sns01_v_u1 rows", parts=[], also={"parts": ["U1"]}, info="Decision needed", method="not evaluated", finding="SN2",
           reason="the ADF4158 sheet gives no supply sensitivity of the charge pump or the phase detector; the ripple at its pins is in sns01_v_u1_avdd and sns01_v_u1_vp, and no loop-gain change is evaluated", ood="no model backs it")
     c = m["clock"]
     ct, cw = c["typ"], c["worst"]
@@ -321,7 +347,8 @@ def _keying(R: Rows, k: dict[str, Any]) -> None:
     R.add("sns04_v5", "SNS-04", "5V rail minimum at the PA enable step (U22 output node, after its 0 to 0.62 A load step; typical, and the worst corner with the larger step)", "V", et["n5"]["v_min"], ew["n5"]["v_min"],
           f"worst: dip {-ew['n5']['peak_v'] * 1e3:.1f} mV in the deck, {ew['n5']['published_peak_v'] * -1e3:.1f} mV published (the deck's 0.4 us edge rounds the peak); recovery to 20 % in {ew['n5']['t20_s'] * 1e6:.1f} us, "
           f"{ew['n5']['published_t20_s'] * 1e6:.1f} us published; {both}", parts=[], also={"parts": ["U22", "U14"]}, limit=3.15, ltype="min", kind="QPA9501 VCC1 to VCC3 recommended minimum 3.15 V (qorvo-qpa9501-datasheet p1), at the 5V node (FB4 and the PA's own decoupling are not in the deck)",
-          method="simulated", digits=4, uses=["power"],
+          method="simulated", digits=4, uses=["power"], finding="P36",
+          ood="the ST LD39200 model is not on file: U22's closed-loop output impedance is the parallel R and L of the published step response, not a model of its loop",
           note=f"U22's closed-loop impedance is the parallel R and L of the published step response ({ct['z5']['rpk_ohm'] * 1e3:.1f} mohm, {ct['z5']['tau_s'] * 1e6:.1f} us typical); the FB13 and 5VF capacitor branch makes the deck's recovery "
                f"slower than the published 9.7 us (without that branch the deck gives the published recovery); U22's own model is not on file (P36)")
     R.add("sns04_v56", "SNS-04", "5V6 rail minimum at the PA enable step (U19 output node)", "V", et["n6"]["v_min"], ew["n6"]["v_min"],
@@ -358,7 +385,7 @@ def _floors(R: Rows, f: dict[str, Any]) -> None:
              "HMC431 pushing is a typical value at Vtune = 5 V only; the bound takes it proportional to the tuning gain"),
             ("tune", "sns08_tune", "Regulator noise on the tune line: U21's output noise (TPS7A4901 Figure 27) through U7's supply rejection and the stage's noise gain, as FM through the PLL tune-line transfer, worst over the IF band", ["U21", "U7"], "P33",
              f"TPS7A4901 Figure 27 ends at 100 kHz: {sn['worst']['tune']['n_past']} of the {sn['worst']['tune']['n']} grid points of the worst corner lie past it (typical holds the last value, worst the 20 kHz hump); the board runs 10 V out of 12 V, the plot is at 5 V and 1.2 V"),
-            ("gain_blocks", "sns08_gain_blocks", "Regulator noise at the gain blocks U9 and U13: U20's output noise through FB5 and FB7 and the pin's decoupling, as AM through the TRF37A73 gain against VCC, worst over the IF band", ["U9", "U13"], "", ""),
+            ("gain_blocks", "sns08_gain_blocks", "Regulator noise at the gain blocks U9 and U13: U20's output noise through FB5 and FB7 and the pin's decoupling, as AM through the TRF37A73 gain against VCC, worst over the IF band", ["U9", "U13"], "SN3", GAIN_OOD),
             ("lnas", "sns08_lnas", "Regulator noise at the LNAs U11 and U16: U20's output noise through FB6 and FB8 and L2, L4, as AM through the gain-proportional-to-supply bound (the SKY65404-31 sheet gives no gain against VCC)", ["U11", "U16"], "P42",
              "SKY65404-31: no gain against VCC in the sheet; the bound is gain proportional to VCC, and it is the typical too")):
         t, w = sn["typ"][key]["top"], sn["worst"][key]["top"]

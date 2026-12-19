@@ -171,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.coverage:
         _, meta = views.build_rows(analyses())
         parts, nets = subject()
-        (HERE / "coverage.yaml").write_text(views.coverage_yaml(meta, parts, nets, views.EXCLUDED, mode="draft"))
+        (HERE / "coverage.yaml").write_text(views.coverage_yaml(meta, parts, nets, views.EXCLUDED, mode="normal"))
         print("wrote coverage.yaml")
         return 0
     text = render(compute())

@@ -18,5 +18,5 @@ def test_committed_coverage_yaml_is_the_generated_one():
 
     _, meta = views.build_rows(SV.analyses())
     parts, nets = SV.subject()
-    want = views.coverage_yaml(meta, parts, nets, views.EXCLUDED, mode="draft")
+    want = views.coverage_yaml(meta, parts, nets, views.EXCLUDED, mode="normal")
     assert (ROOT / "analysis" / "supply_noise" / "coverage.yaml").read_text() == want
