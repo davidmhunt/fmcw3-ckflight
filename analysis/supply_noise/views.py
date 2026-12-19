@@ -98,6 +98,8 @@ def build_rows(a: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[dict[
         _converter(R, a["converter"], a["ripple"])
     if "tune" in a:
         _tune(R, a["tune"], a["pins"])
+    if "mod" in a:
+        _modulation(R, a["mod"])
     return R.rows, R.meta
 
 
@@ -213,15 +215,92 @@ def _tune(R: Rows, t: dict[str, Any], pins: dict[str, Any]) -> None:
     R.add("sns02_tx_sideband", "SNS-02", "VCO sideband on the TX carrier from the tone on the tune line (small-angle FM, J1 / J0 = beta / 2, beta from the PLL tune-line transfer), 40 MHz PFD as built", "dBc", mt["sideband_tx_dbc"], mw["sideband_tx_dbc"],
           f"typ: {mt['band_ghz']:.2f} GHz, n={mt['n']} at {mt['f_hz'] / 1e6:.2f} MHz; worst: {mw['band_ghz']:.2f} GHz, n={mw['n']} at {mw['f_hz'] / 1e6:.2f} MHz (TX spur {mw['tx_spur_dbm']:.1f} dBm at {IN.tx_power()['high_dbm']:.1f} dBm TX); {up}",
           parts=[], also={"parts": ["U10"]}, info="Information", method="calculated", digits=1, uses=["clocks", "rf_chain"], placeholder=True, note=f"typical TX spur {mt['tx_spur_dbm']:.1f} dBm; the worst-corner row takes the bound slope past the end of each rejection curve")
+    from analysis.supply_noise.models import regulators as RG
     for case, rid, label in (("main", "sns02_leak_spur", "40 MHz PFD as built"), ("special", "sns02_leak_spur_20mhz", "20 MHz PFD special case (not the board as built)")):
         a, b = ct[case], cw[case]
-        flat = f"; with the flat extrapolation of the curves the worst corner is {mf['p_ant_dbm']:.1f} dBm ({mf['margin_db']:.1f} dB to the floor)" if case == "main" else ""
+        flat = f"; with the flat extrapolation of the curves instead the worst corner is {mf['p_ant_dbm']:.1f} dBm (n={mf['n']} at {mf['f_hz'] / 1e6:.2f} MHz, {mf['margin_db']:.1f} dB to the floor)" if case == "main" else ""
+        # which basis the verdict stands on: the typical tone's distance past the end of U7's rejection curve, and what its rejection would be if extrapolated
+        u7_end = RG.curves()["u7_tlv172"]["points"][-1][0]
+        ext = f"{a['f_hz'] / u7_end:.2f}"
+        basis = (f"the verdict rests on the typical: its tone (n={a['n']} at {a['f_hz'] / 1e6:.2f} MHz) is {ext} times the end of U7's curve ({u7_end / 1e3:.0f} kHz), rejection used {a['rej_u7_db']:.1f} dB "
+                 f"({RG.rejection_db('u7_tlv172', a['f_hz'], mode=2):.1f} dB on the bound slope), so it hardly depends on the extrapolation; the worst corner is a bound: it takes U7's rejection falling "
+                 f"20 dB per decade past the end of its curve, down to {b['rej_u7_db']:.1f} dB at its tone")
         R.add(rid, "SNS-02", f"VCO spur from the 12 V tones on the leakage: the sideband after the delayed TX mixes with the LO (range correlation 2 sin(pi f tau) / 2), referred to the antenna port; {label}", "dBm",
               a["p_ant_dbm"], b["p_ant_dbm"], f"typ: {a['band_ghz']:.2f} GHz, n={a['n']} at {a['f_hz'] / 1e6:.2f} MHz folds to {a['f_fold_hz'] / 1e3:.0f} kHz, margin {a['margin_db']:.1f} dB; "
-              f"worst: {b['band_ghz']:.2f} GHz, n={b['n']} at {b['f_hz'] / 1e6:.2f} MHz folds to {b['f_fold_hz'] / 1e3:.0f} kHz{flat}", parts=[], also={"parts": ["U10"]},
+              f"worst (bound slope): {b['band_ghz']:.2f} GHz, n={b['n']} at {b['f_hz'] / 1e6:.2f} MHz folds to {b['f_fold_hz'] / 1e3:.0f} kHz, margin {b['margin_db']:.1f} dB{flat}", parts=[], also={"parts": ["U10"]},
               limit=b["floor_dbm"], ltype="max", role="reference", kind="board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)", finding="P33", method="calculated", digits=1,
               uses=["clocks", "rf_chain", "if_adc", "power", "layout"], placeholder=True,
-              note=f"leakage {a['p_leak_dbm']:.1f} dBm (TX {IN.tx_power()['typ_dbm']:.1f} dBm less the {IN.leakage()['isolation_db']:.0f} dB isolation placeholder), delay {a['tau_s'] * 1e9:.2f} ns typical, {b['tau_s'] * 1e9:.2f} ns worst; {up}")
+              note=f"{basis}; leakage {a['p_leak_dbm']:.1f} dBm (TX {IN.tx_power()['typ_dbm']:.1f} dBm less the {IN.leakage()['isolation_db']:.0f} dB isolation placeholder), delay {a['tau_s'] * 1e9:.2f} ns typical, {b['tau_s'] * 1e9:.2f} ns worst; {up}")
+
+
+# ----------------------------------------------------------------------------------------------------------------------- SNS-03 and SNS-06, step 5
+FLOOR_KIND = "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"
+
+
+def _mrow(R: Rows, rid: str, ev: str, what: str, parts: list[str], t: dict, w: dict, *, finding: str, ood: str, note: str, uses: tuple = ("power", "clocks", "rf_chain", "if_adc"), extra: str = "") -> None:
+    """One spur row: the antenna-port level of the worst tone (typical and worst corner) against the bin floor at its folded frequency."""
+    wt, ww = t["worst"], w["worst"]
+    if wt is None or ww is None:
+        raise ValueError(f"{rid}: no tone of the row folds into the IF band")
+    pt = f"{wt['point']:.2f} GHz, " if wt["point"] else ""
+    pw = f"{ww['point']:.2f} GHz, " if ww["point"] else ""
+    corner = (f"typ: {pt}n={wt['n']} at {wt['f_hz'] / 1e6:.2f} MHz folds to {wt['spur']['f_fold_hz'] / 1e3:.0f} kHz, margin {wt['spur']['margin_db']:.1f} dB; "
+              f"worst: {pw}n={ww['n']} at {ww['f_hz'] / 1e6:.2f} MHz folds to {ww['spur']['f_fold_hz'] / 1e3:.0f} kHz{extra}")
+    R.add(rid, ev, what, "dBm", wt["spur"]["p_ant_dbm"], ww["spur"]["p_ant_dbm"], corner, parts=[], also={"parts": parts}, limit=ww["spur"]["floor_dbm"], ltype="max", role="reference",
+          kind=FLOOR_KIND, finding=finding, ood=ood, method="calculated", digits=1, uses=list(uses), placeholder=True, note=note)
+
+
+def _txs(t: dict, w: dict) -> str:
+    a, b = t["tx_worst"], w["tx_worst"]
+    return "" if a is None else f"TX sideband {a['tx_dbc']:.1f} dBc typical, {b['tx_dbc']:.1f} dBc worst (tone n={b['n']} at {b['f_hz'] / 1e6:.2f} MHz)"
+
+
+def _modulation(R: Rows, m: dict[str, Any]) -> None:
+    """SNS-03: ripple as FM (VCO pushing) and AM (PA, gain blocks, LNAs, mixer) through each part's sensitivity, as the spur on the leakage. SNS-06: clock supply ripple and 3V3D load noise."""
+    v = m["vco"]
+    _mrow(R, "sns03_vco_fm", "SNS-03", "FM of the VCO U10 from the ripple at its supply pin through the sheet's pushing figure (12 MHz/V at Vtune 5 V) and the PLL tune-line transfer, as the leakage spur", ["U10"], v["typ"], v["worst"],
+          finding="P42", ood="HMC431 pushing is a typical value at Vtune = 5 V only (no minimum, maximum or curve); the bound takes it proportional to the tuning gain", uses=("power", "clocks", "rf_chain", "if_adc"),
+          note=f"{_txs(v['typ'], v['worst'])}; the VCO is inside the loop, so the tune-line transfer (loop-shaped) takes the place of the open-loop beta = K_push v / f; Kv(5 V) = {v['typ']['kv5_hz_per_v'] / 1e6:.1f} MHz/V")
+    for rid, part, label, parts, finding, ood in (
+            ("sns03_pa_am", "U14", "AM of the power amplifier U14 (VCC1 and VCC2 stage swings added) from the ripple at its supply pins", ["U14"], "P42", "QPA9501: the sheet gives no gain against VCC (every curve at VCC 5 V); bound: gain proportional to VCC"),
+            ("sns03_mixer_am", "U29", "AM of the mixer U29 conversion gain from the ripple at its VPOS pins (ADL5802 Figure 8)", ["U29"], "P42", "")):
+        a = m["am"][part]
+        s = a["typ"]["sens"]
+        _mrow(R, rid, "SNS-03", label + " as the leakage spur", parts, a["typ"], a["worst"], finding=finding, ood=ood,
+              note=f"{_txs(a['typ'], a['worst'])}; S = {s['db_per_v']:.3f} dB/V typical, {a['worst']['sens']['db_per_v']:.3f} dB/V bound; {s['figure']}" + (f" (page {s['page']})" if s["page"] else "") +
+              ("; the sheet's curve covers 4.75 to 5.25 V and the board's rail is 4.65 to 5.32 V (power.yaml): outside it the bound is not a sheet figure" if part == "U29" else ""))
+    for rid, pair, label, parts, ood in (
+            ("sns03_gain_am", ("U9", "U13"), "AM of the gain blocks U9 and U13 (TRF37A73) from the ripple at VCC (Figure 1, gain against VCC)", ["U9", "U13"], ""),
+            ("sns03_lna_am", ("U11", "U16"), "AM of the LNAs U11 and U16 (SKY65404-31) from the ripple at VCC", ["U11", "U16"], "SKY65404-31: the sheet gives no gain against VCC (curves at VCC 3 V only); bound: gain proportional to VCC")):
+        pick = lambda c: max((m["am"][p][c] for p in pair), key=lambda r: -r["worst"]["spur"]["margin_db"])  # noqa: E731
+        t, w = pick("typ"), pick("worst")
+        s, sw = t["sens"], w["sens"]
+        _mrow(R, rid, "SNS-03", label + " as the leakage spur (the larger of the two parts)", parts, t, w, finding="P42", ood=ood,
+              note=f"S = {s['db_per_v']:.3f} dB/V typical, {sw['db_per_v']:.3f} dB/V bound ({s['figure']}{', page ' + str(s['page']) if s['page'] else ''}){' (no typical exists: both columns are the bound)' if s['kind'] == 'bound' else ''}; the two parts have the same rail and path, so the same tones" + ("; the 3V0 rail sits on the lowest VCC curve of the sheet" if s["kind"] == "sheet" else ""))
+    R.add("sns03_u1_not_evaluated", "SNS-03", "PLL U1 supply ripple (AVDD, DVDD, SDVDD on 3V3A; charge-pump supply VP on 5V): the ADF4158 sheet has no charge-pump gain or reference-path sensitivity against supply", "uV", None, None,
+          "not evaluated: no supply sensitivity of U1 is on file; its ripple levels are the sns01_v_u1 rows", parts=[], also={"parts": ["U1"]}, info="Decision needed", method="not evaluated", finding="P42",
+          reason="the ADF4158 sheet gives no supply sensitivity of the charge pump or the phase detector; the ripple at its pins is in sns01_v_u1_avdd and sns01_v_u1_vp, and no loop-gain change is evaluated", ood="no model backs it")
+    c = m["clock"]
+    ct, cw = c["typ"], c["worst"]
+    f_ref = IN.clock_hz("y2")
+    for rid, key, what, ood, parts in (
+            ("sns06_y2_ref", "y2_fm", "Reference spur: FM of the 40 MHz TCXO Y2 from the ripple at its supply pin (the sheet's static frequency-voltage coefficient; worst: the larger of that and the buffer edge-timing estimate), through the PLL reference-to-output transfer",
+             "the TCXO's dynamic supply sensitivity at kHz to MHz is not on file: a bench reading is needed; the static coefficient is the only sheet figure", ["Y2"]),
+            ("sns06_u6_ref", "u6_ref", "Reference spur: timing shift of the clock buffer U6's edge to the PLL reference input (PL133-37 rise time, edge-timing estimate), through the PLL reference-to-output transfer",
+             "the PL133-37 sheet gives no supply sensitivity of its delay: the figure is an estimate from its rise time (A-EDGE), not a bound, and a bench reading is needed", ["U6"])):
+        _mrow(R, rid, "SNS-06", what, parts, ct[key], cw[key], finding="P5", ood=ood, uses=("power", "clocks", "rf_chain", "if_adc"),
+              note=f"{_txs(ct[key], cw[key])}; reference {f_ref / 1e6:.0f} MHz; edge-timing estimate {cw['edge_s_per_v'] * 1e12:.0f} ps/V at the maximum rise time ({ct['edge_s_per_v'] * 1e12:.0f} ps/V at the typical one); TCXO {ct['tcxo_per_v'] * f_ref:.1f} Hz/V static")
+    _mrow(R, "sns06_u6_adc", "SNS-06", "Jitter: timing shift of U6's edge to the converter clock, as sidebands of the leakage beat at the converter (estimate from the buffer rise time)", ["U6"], ct["u6_adc"], cw["u6_adc"], finding="P5",
+          ood="the PL133-37 sheet gives no supply sensitivity of its delay: the figure is an estimate from its rise time (A-EDGE), not a bound, and a bench reading is needed",
+          note=f"sideband {ct['u6_adc']['dbc_at_2mhz']:.1f} dBc typical, {cw['u6_adc']['dbc_at_2mhz']:.1f} dBc worst relative to an IF tone at 2 MHz (the band edge); the converter's own aperture jitter is in if_adc, not here")
+    lt, lw = m["load"]["typ"], m["load"]["worst"]
+    et, ew = lt["effects"], lw["effects"]
+    for key, rid, what in (("y2_fm", "sns06_load_y2", "Digital load noise on 3V3D (FPGA current edge, an assumption) at Y2: the pulse train's lines through U25's output impedance and FB1, as FM of the TCXO"),
+                           ("u6_ref", "sns06_load_u6", "Digital load noise on 3V3D at U6: the same lines as a timing shift to the PLL reference input")):
+        _mrow(R, rid, "SNS-06", what, ["U25"] if key == "y2_fm" else ["U25"], et[key], ew[key], finding="P5",
+              ood="the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file",
+              note=f"{_txs(et[key], ew[key])}; step {lt['step_a']:.3f} A, edge {lt['edge_s'] * 1e6:.1f} us, repetition {lt['prf_hz']:.1f} Hz, duty {lt['duty']:.3f}; U25 output impedance {lt['rpk_ohm'] * 1e3:.1f} mohm typical ({lw['rpk_ohm'] * 1e3:.1f} mohm worst) above its {1 / (2 * math.pi * lt['tau_s']) / 1e3:.1f} kHz corner",
+              uses=("power", "clocks", "rf_chain", "if_adc"))
 
 
 # ----------------------------------------------------------------------------------------------------------------------- coverage.yaml

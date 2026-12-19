@@ -96,6 +96,8 @@ def main(argv=None) -> int:
         jobs += TU.jobs(groups)
     except ImportError:
         pass
+    from analysis.supply_noise.models import modulation as MO
+    jobs += MO.jobs(groups)
     if a.write_deck:
         for name, j in (("ripple_ac.cir", next(j for j in jobs if j["name"] == "3V8/typ")), ("tune_line.cir", next((j for j in jobs if j["name"] == "tune/chain/typ/typ"), None))):
             if j:

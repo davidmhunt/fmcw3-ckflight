@@ -14,6 +14,7 @@ a noise floor (`SNS-01` to `SNS-08`). Built in steps; this file lists what each 
 `sim/digitise.py` reads the regulators' rejection curves from the datasheet PDFs into `sim/curves.json` and writes the shared library
 `analysis/_shared/sim/spice/regulators_ripple.lib` (never edit that by hand; a test regenerates it); `models/paths.py` writes the AC decks (one per source rail and corner; `sim/ripple_ac.cir` is the typical 3V8 one) and turns the tones at the pins and at the converter into rows (SNS-01, SNS-05);
 `models/tune.py` carries the 12 V tones (the three bucks' input pulses through the 12 V ladder, `sim/tune_line.cir`) through U21, U7 and the PLL tune-line transfer to the VCO sideband and the leakage spur (SNS-02);
+`models/sheets.py` holds the sheets' supply sensitivities and regulator noise densities (`sim/digitise_sens.py` reads the gain-against-supply plots into `sim/sens.json`); `models/modulation.py` carries the pin tones as AM and FM, the clock-supply tones as reference spurs and jitter, and the 3V3D load noise (SNS-03, SNS-06; its voltage-transfer decks `noise/3V8/*` are stored with the others);
 `sim/ripple_ac.py` runs a deck in ngspice and stores `sim/ac/<hash>.json` (the build only reads those; `--plan` lists the decks, `--run` runs those without a result); `views.py` turns model output into coverage rows; `survey.py`
 assembles `sim/survey.json`; `run.py` is the driver `tools/analyze.py` calls.
 

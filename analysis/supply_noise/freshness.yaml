@@ -9,6 +9,8 @@ inputs:
   - run.py
   - models/*.py
   - sim/digitise.py
+  - sim/digitise_sens.py
+  - sim/sens.json
   - sim/curves.json
   - ../_shared/netlist.py
   - ../_shared/board.py

@@ -163,6 +163,11 @@ def chirp() -> dict:
     return out
 
 
+def clock_hz(name: str) -> float:
+    """A clock of clocks.yaml `clock_frequencies` by name ('y2', 'u6_clk1', 'u6_clk2', 'adf4158_refin', ...), Hz."""
+    return float(_ho("clocks")["clock_frequencies"]["value"][name]["hz"])
+
+
 def adc_clock() -> dict:
     f = _ho("clocks")["clock_frequencies"]["value"]
     return {"adc_sample_rate_hz": float(f["adc_sample_rate"]["hz"]), "adc_output_rate_hz": float(f["adc_output_rate"]["hz"])}

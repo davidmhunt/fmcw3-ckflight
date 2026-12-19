@@ -51,6 +51,23 @@ def analyses() -> dict[str, Any]:
     if t["missing"]:
         raise RuntimeError("; ".join(t["missing"]))
     out["tune"] = t
+    out["mod"] = modulation_analysis(out)
+    return out
+
+
+def modulation_analysis(a: dict[str, Any]) -> dict[str, Any]:
+    """SNS-03 and SNS-06: the pin tones of `ripple` through the sensitivities of `models/sheets.py`; the clock tones as FM, reference and ADC-clock spurs; the 3V3D load noise."""
+    from analysis.supply_noise.models import modulation as MO
+    rip, groups = a["ripple"], a["pins"]["groups"]
+    out: dict[str, Any] = {"am": {}, "vco": {}, "clock": {}, "load": {}}
+    for c in ("typ", "worst"):
+        out["vco"][c] = MO.vco_fm(rip, c)
+        for part, keys in (("U14", ["U14:18,19", "U14:20"]), ("U9", ["U9:1"]), ("U13", ["U13:1"]), ("U11", ["U11:6"]), ("U16", ["U16:6"]), ("U29", ["U29:6,13,24"])):
+            out["am"].setdefault(part, {})[c] = MO.am_stage(rip, keys, part, c)
+        out["clock"][c] = MO.clock_effects(MO.pin_tones(rip, "Y2:4", c), c)
+        res = MO.transfer(c, groups)
+        lt = MO.load_tones(c, groups, res)
+        out["load"][c] = {**{k: v for k, v in lt.items() if k != "tones"}, "tones": lt["tones"], "effects": MO.clock_effects(lt["tones"], c)}
     return out
 
 

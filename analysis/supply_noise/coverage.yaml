@@ -788,3 +788,174 @@ rows:
     unit: "dBm"
     digits: 1
     finding: P33
+  - id: sns03_vco_fm
+    answers: [SNS-03]
+    what: "FM of the VCO U10 from the ripple at its supply pin through the sheet's pushing figure (12 MHz/V at Vtune 5 V) and the PLL tune-line transfer, as the leakage spur"
+    kind: part
+    also: {parts: [U10]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns03_vco_fm.typ}
+      worst: {data: sim/survey.json#rows.sns03_vco_fm.worst}
+      corner: {data: sim/survey.json#rows.sns03_vco_fm.corner}
+    limit: {data: sim/survey.json#rows.sns03_vco_fm.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P42
+    out_of_range: "HMC431 pushing is a typical value at Vtune = 5 V only (no minimum, maximum or curve); the bound takes it proportional to the tuning gain"
+  - id: sns03_pa_am
+    answers: [SNS-03]
+    what: "AM of the power amplifier U14 (VCC1 and VCC2 stage swings added) from the ripple at its supply pins as the leakage spur"
+    kind: part
+    also: {parts: [U14]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns03_pa_am.typ}
+      worst: {data: sim/survey.json#rows.sns03_pa_am.worst}
+      corner: {data: sim/survey.json#rows.sns03_pa_am.corner}
+    limit: {data: sim/survey.json#rows.sns03_pa_am.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P42
+    out_of_range: "QPA9501: the sheet gives no gain against VCC (every curve at VCC 5 V); bound: gain proportional to VCC"
+  - id: sns03_mixer_am
+    answers: [SNS-03]
+    what: "AM of the mixer U29 conversion gain from the ripple at its VPOS pins (ADL5802 Figure 8) as the leakage spur"
+    kind: part
+    also: {parts: [U29]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns03_mixer_am.typ}
+      worst: {data: sim/survey.json#rows.sns03_mixer_am.worst}
+      corner: {data: sim/survey.json#rows.sns03_mixer_am.corner}
+    limit: {data: sim/survey.json#rows.sns03_mixer_am.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P42
+  - id: sns03_gain_am
+    answers: [SNS-03]
+    what: "AM of the gain blocks U9 and U13 (TRF37A73) from the ripple at VCC (Figure 1, gain against VCC) as the leakage spur (the larger of the two parts)"
+    kind: part
+    also: {parts: [U9, U13]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns03_gain_am.typ}
+      worst: {data: sim/survey.json#rows.sns03_gain_am.worst}
+      corner: {data: sim/survey.json#rows.sns03_gain_am.corner}
+    limit: {data: sim/survey.json#rows.sns03_gain_am.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P42
+  - id: sns03_lna_am
+    answers: [SNS-03]
+    what: "AM of the LNAs U11 and U16 (SKY65404-31) from the ripple at VCC as the leakage spur (the larger of the two parts)"
+    kind: part
+    also: {parts: [U11, U16]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns03_lna_am.typ}
+      worst: {data: sim/survey.json#rows.sns03_lna_am.worst}
+      corner: {data: sim/survey.json#rows.sns03_lna_am.corner}
+    limit: {data: sim/survey.json#rows.sns03_lna_am.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P42
+    out_of_range: "SKY65404-31: the sheet gives no gain against VCC (curves at VCC 3 V only); bound: gain proportional to VCC"
+  - id: sns03_u1_not_evaluated
+    answers: [SNS-03]
+    what: "PLL U1 supply ripple (AVDD, DVDD, SDVDD on 3V3A; charge-pump supply VP on 5V): the ADF4158 sheet has no charge-pump gain or reference-path sensitivity against supply"
+    kind: part
+    also: {parts: [U1]}
+    method: not evaluated
+    evaluation: survey.py
+    reason: "the ADF4158 sheet gives no supply sensitivity of the charge pump or the phase detector; the ripple at its pins is in sns01_v_u1_avdd and sns01_v_u1_vp, and no loop-gain change is evaluated"
+    status: Decision needed
+    unit: "uV"
+    digits: 2
+    finding: P42
+    out_of_range: "no model backs it"
+  - id: sns06_y2_ref
+    answers: [SNS-06]
+    what: "Reference spur: FM of the 40 MHz TCXO Y2 from the ripple at its supply pin (the sheet's static frequency-voltage coefficient; worst: the larger of that and the buffer edge-timing estimate), through the PLL reference-to-output transfer"
+    kind: part
+    also: {parts: [Y2]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns06_y2_ref.typ}
+      worst: {data: sim/survey.json#rows.sns06_y2_ref.worst}
+      corner: {data: sim/survey.json#rows.sns06_y2_ref.corner}
+    limit: {data: sim/survey.json#rows.sns06_y2_ref.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P5
+    out_of_range: "the TCXO's dynamic supply sensitivity at kHz to MHz is not on file: a bench reading is needed; the static coefficient is the only sheet figure"
+  - id: sns06_u6_ref
+    answers: [SNS-06]
+    what: "Reference spur: timing shift of the clock buffer U6's edge to the PLL reference input (PL133-37 rise time, edge-timing estimate), through the PLL reference-to-output transfer"
+    kind: part
+    also: {parts: [U6]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns06_u6_ref.typ}
+      worst: {data: sim/survey.json#rows.sns06_u6_ref.worst}
+      corner: {data: sim/survey.json#rows.sns06_u6_ref.corner}
+    limit: {data: sim/survey.json#rows.sns06_u6_ref.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P5
+    out_of_range: "the PL133-37 sheet gives no supply sensitivity of its delay: the figure is an estimate from its rise time (A-EDGE), not a bound, and a bench reading is needed"
+  - id: sns06_u6_adc
+    answers: [SNS-06]
+    what: "Jitter: timing shift of U6's edge to the converter clock, as sidebands of the leakage beat at the converter (estimate from the buffer rise time)"
+    kind: part
+    also: {parts: [U6]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns06_u6_adc.typ}
+      worst: {data: sim/survey.json#rows.sns06_u6_adc.worst}
+      corner: {data: sim/survey.json#rows.sns06_u6_adc.corner}
+    limit: {data: sim/survey.json#rows.sns06_u6_adc.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P5
+    out_of_range: "the PL133-37 sheet gives no supply sensitivity of its delay: the figure is an estimate from its rise time (A-EDGE), not a bound, and a bench reading is needed"
+  - id: sns06_load_y2
+    answers: [SNS-06]
+    what: "Digital load noise on 3V3D (FPGA current edge, an assumption) at Y2: the pulse train's lines through U25's output impedance and FB1, as FM of the TCXO"
+    kind: part
+    also: {parts: [U25]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns06_load_y2.typ}
+      worst: {data: sim/survey.json#rows.sns06_load_y2.worst}
+      corner: {data: sim/survey.json#rows.sns06_load_y2.corner}
+    limit: {data: sim/survey.json#rows.sns06_load_y2.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P5
+    out_of_range: "the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file"
+  - id: sns06_load_u6
+    answers: [SNS-06]
+    what: "Digital load noise on 3V3D at U6: the same lines as a timing shift to the PLL reference input"
+    kind: part
+    also: {parts: [U25]}
+    method: calculated
+    evaluation: survey.py
+    result:
+      typ: {data: sim/survey.json#rows.sns06_load_u6.typ}
+      worst: {data: sim/survey.json#rows.sns06_load_u6.worst}
+      corner: {data: sim/survey.json#rows.sns06_load_u6.corner}
+    limit: {data: sim/survey.json#rows.sns06_load_u6.limit, type: max, role: reference, kind: "board floor in one beat bin at the folded frequency (if_adc board_noise_figure, placeholder)"}
+    unit: "dBm"
+    digits: 1
+    finding: P5
+    out_of_range: "the FPGA current edge is an assumption (A-FPGA): the power hand-over's published 3V3D step (0.48 A in 1 us) at the chirp repetition rate; the real FPGA activity is not on file"
