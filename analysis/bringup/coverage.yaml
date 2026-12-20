@@ -8,8 +8,32 @@ subject:
   parts:
   - ref: (C11|C208|C209|C216|C308|C309|C49|C64|CON2|FB1|FB11|FB13|FB6|L12|R11|R12|R302|R306|R307|R308|R45|R46|R49|R5|R50|R51|R52|R53|R54|R6|R80|R81|R82|R83|R9|U1|U10|U11|U13|U14|U15|U16|U17|U18|U19|U20|U21|U22|U23|U24|U25|U26|U27|U29|U3|U30|U32|U33|U39|U40|U45|U50|U51|U6|U7|U8|U9|Y1|Y2|Z1)
   nets:
-  - net: (/10V|/1V0|/1V8|/3V0|/3V3A|/3V3D|/3V8|/5V|/ADC_CLK|/ADF_CE|/ADF_CLK|/ADF_CLK_REF|/ADF_DATA|/ADF_LE|/ADF_MUXOUT|/ADF_TXDATA|/FPGA_CLK|/LO|/MIX_ENBL|/PA_EN|/RF1|/RF2|/fpga/ADC_OE1|/fpga/ADC_OE2|/fpga/ADC_SHDN1|/fpga/ADC_SHDN2|/fpga/CLKOUT|/fpga/FT_TCK|/fpga/FT_TDI|/fpga/FT_TDO|/fpga/FT_TMS|/fpga/INIT_B|/fpga/M0|/fpga/M1|/fpga/M2|/fpga/PROG_B|/fpga/RESET|/fpga/SD_CLK|/fpga/SPI_CLK|/fpga/SPI_CS|/fpga/SPI_MISO|/fpga/SPI_MOSI|/fpga/TCK|/fpga/TDI|/fpga/TDO|/fpga/TMS|/fpga/adc/3V0|/fpga/usb/EECLK|/fpga/usb/USB_5V|/mixer/5VF|/power/12V|/power/5V6|Net\-\(C49\-Pad1\)|Net\-\(C58\-Pad1\)|Net\-\(C64\-Pad1\)|Net\-\(D2\-K\)|Net\-\(U1\-RFINA\)|Net\-\(U1\-VP\)|Net\-\(U10\-RFOUT\)|Net\-\(U10\-VCC\)|Net\-\(U11\-RF_IN\)|Net\-\(U11\-RF_OUT\)|Net\-\(U11\-VCC\)|Net\-\(U11\-V_ENABLE\)|Net\-\(U13\-RFIN\)|Net\-\(U13\-RFOUT\)|Net\-\(U13\-VCC\)|Net\-\(U14\-RFIN\)|Net\-\(U14\-RFOUT\)|Net\-\(U14\-VCC1\)|Net\-\(U14\-VCC2\)|Net\-\(U15\-Pad1\)|Net\-\(U16\-RF_IN\)|Net\-\(U16\-RF_OUT\)|Net\-\(U16\-VCC\)|Net\-\(U16\-V_ENABLE\)|Net\-\(U23\-EN\)|Net\-\(U23\-PG\)|Net\-\(U26\-OUTN\)|Net\-\(U26\-OUTP\)|Net\-\(U27\-OUTN\)|Net\-\(U27\-OUTP\)|Net\-\(U28\-OUTN\)|Net\-\(U28\-OUTP\)|Net\-\(U29\-LOIN\)|Net\-\(U29\-LOIP\)|Net\-\(U29\-RF1\+\)|Net\-\(U29\-RF1\-\)|Net\-\(U29\-RF2\+\)|Net\-\(U29\-RF2\-\)|Net\-\(U29\-VSET\)|Net\-\(U30C\-IO_L3P_T0_DQS_PUDC_B_14\)|Net\-\(U30D\-IO_L7N_T1_34\)|Net\-\(U33\-BDBUS0\)|Net\-\(U33\-BDBUS1\)|Net\-\(U33\-BDBUS3\)|Net\-\(U33\-OSCI\)|Net\-\(U33\-OSCO\)|Net\-\(U33\-RESET\#\)|Net\-\(U33\-VPHY\)|Net\-\(U33\-VPLL\)|Net\-\(U6\-CLK0\)|Net\-\(U6\-CLK1\)|Net\-\(U6\-CLK2\)|Net\-\(U6\-FIN\)|Net\-\(U6\-VDD\)|Net\-\(U8\-MUX\)|Net\-\(U9\-RFIN\)|Net\-\(U9\-RFOUT\)|Net\-\(U9\-VCC\)|Net\-\(Y2\-OUT\)|unconnected\-\(U22\-PG\-Pad5\)|unconnected\-\(U24\-PG\-Pad5\)|unconnected\-\(U25\-PG\-Pad4\))
+  - net: (/10V|/1V0|/1V8|/3V0|/3V3A|/3V3D|/3V8|/5V|/ADC_CLK|/ADF_CE|/ADF_CLK|/ADF_CLK_REF|/ADF_DATA|/ADF_LE|/ADF_MUXOUT|/ADF_TXDATA|/FPGA_CLK|/LO|/MIX_ENBL|/PA_EN|/RF1|/RF2|/fpga/ADC_OE1|/fpga/ADC_OE2|/fpga/ADC_SHDN1|/fpga/ADC_SHDN2|/fpga/CLKOUT|/fpga/FT_TCK|/fpga/FT_TDI|/fpga/FT_TDO|/fpga/FT_TMS|/fpga/INIT_B|/fpga/M0|/fpga/M1|/fpga/M2|/fpga/OE\#|/fpga/PROG_B|/fpga/RESET|/fpga/SD_CLK|/fpga/SPI_CLK|/fpga/SPI_CS|/fpga/SPI_MISO|/fpga/SPI_MOSI|/fpga/TCK|/fpga/TDI|/fpga/TDO|/fpga/TMS|/fpga/adc/3V0|/fpga/usb/1V8|/fpga/usb/EECLK|/fpga/usb/EECS|/fpga/usb/EEDATA|/fpga/usb/USB_5V|/mixer/5VF|/power/12V|/power/5V6|Net\-\(C49\-Pad1\)|Net\-\(C58\-Pad1\)|Net\-\(C64\-Pad1\)|Net\-\(D2\-K\)|Net\-\(U1\-RFINA\)|Net\-\(U1\-VP\)|Net\-\(U10\-RFOUT\)|Net\-\(U10\-VCC\)|Net\-\(U11\-RF_IN\)|Net\-\(U11\-RF_OUT\)|Net\-\(U11\-VCC\)|Net\-\(U11\-V_ENABLE\)|Net\-\(U13\-RFIN\)|Net\-\(U13\-RFOUT\)|Net\-\(U13\-VCC\)|Net\-\(U14\-RFIN\)|Net\-\(U14\-RFOUT\)|Net\-\(U14\-VCC1\)|Net\-\(U14\-VCC2\)|Net\-\(U15\-Pad1\)|Net\-\(U16\-RF_IN\)|Net\-\(U16\-RF_OUT\)|Net\-\(U16\-VCC\)|Net\-\(U16\-V_ENABLE\)|Net\-\(U17\-SW\)|Net\-\(U18\-SW\)|Net\-\(U19\-SW\)|Net\-\(U23\-EN\)|Net\-\(U23\-PG\)|Net\-\(U26\-OUTN\)|Net\-\(U26\-OUTP\)|Net\-\(U27\-OUTN\)|Net\-\(U27\-OUTP\)|Net\-\(U28\-OUTN\)|Net\-\(U28\-OUTP\)|Net\-\(U29\-LOIN\)|Net\-\(U29\-LOIP\)|Net\-\(U29\-RF1\+\)|Net\-\(U29\-RF1\-\)|Net\-\(U29\-RF2\+\)|Net\-\(U29\-RF2\-\)|Net\-\(U29\-VSET\)|Net\-\(U30C\-IO_L3P_T0_DQS_PUDC_B_14\)|Net\-\(U30D\-IO_L7N_T1_34\)|Net\-\(U33\-BDBUS0\)|Net\-\(U33\-BDBUS1\)|Net\-\(U33\-BDBUS3\)|Net\-\(U33\-OSCI\)|Net\-\(U33\-OSCO\)|Net\-\(U33\-RESET\#\)|Net\-\(U33\-VPHY\)|Net\-\(U33\-VPLL\)|Net\-\(U6\-CLK0\)|Net\-\(U6\-CLK1\)|Net\-\(U6\-CLK2\)|Net\-\(U6\-FIN\)|Net\-\(U6\-VDD\)|Net\-\(U8\-MUX\)|Net\-\(U9\-RFIN\)|Net\-\(U9\-RFOUT\)|Net\-\(U9\-VCC\)|Net\-\(Y2\-OUT\)|unconnected\-\(U22\-PG\-Pad5\)|unconnected\-\(U24\-PG\-Pad5\)|unconnected\-\(U25\-PG\-Pad4\)|unconnected\-\(U33\-PWREN\#\-Pad60\))
 excluded:
+- nets:
+  - Net-(U17-SW)
+  reason: 'switching node of a buck regulator (power_out pin SW): a pulsed inductor node of about the 12 V input swing at the switching frequency,
+    not a supply or a level a reading is asked for; the regulator''s output rail is a row'
+- nets:
+  - Net-(U18-SW)
+  reason: 'switching node of a buck regulator (power_out pin SW): a pulsed inductor node of about the 12 V input swing at the switching frequency,
+    not a supply or a level a reading is asked for; the regulator''s output rail is a row'
+- nets:
+  - Net-(U19-SW)
+  reason: 'switching node of a buck regulator (power_out pin SW): a pulsed inductor node of about the 12 V input swing at the switching frequency,
+    not a supply or a level a reading is asked for; the regulator''s output rail is a row'
+- nets:
+  - /fpga/usb/EECS
+  reason: 'chip select of the 93C46 configuration EEPROM U32, read by the FT2232H at USB enumeration: an interface strobe of the same bus as EECLK
+    and EEDATA, high only during a read of the EEPROM, not a level of the clocks hand-over or of the FPGA configuration'
+- nets:
+  - /fpga/usb/EEDATA
+  reason: 'data line (DI) of the 93C46 configuration EEPROM U32, read by the FT2232H at USB enumeration, pulled up by R79: a serial data line
+    of the same bus as EECLK and EECS, active only during a read of the EEPROM, not a level of the FPGA configuration'
+- nets:
+  - /fpga/OE#
+  reason: 'output-enable strobe of the FT2232H synchronous FIFO bus (with RXF#, TXE#, RD# and WR#): a handshake that follows USB data transfers,
+    not the enable of a regulator, amplifier or converter; the bus is the digital_io interface, not a bring-up reading'
 - nets:
   - /fpga/SD_CLK
   reason: 'bit clock of the microSD socket CON1: an interface strobe that runs only while a card is read or written (IO5: the interface is unimplemented
@@ -35,6 +59,9 @@ excluded:
 - nets:
   - unconnected-(U25-PG-Pad4)
   reason: 'power-good pin left unconnected in the schematic: no net, nothing to probe'
+- nets:
+  - unconnected-(U33-PWREN#-Pad60)
+  reason: 'power-enable output (PWREN#) of the FT2232H left unconnected in the schematic: no net, nothing to probe'
 rows:
 - id: bru01_10v
   answers:
@@ -61,8 +88,37 @@ rows:
   digits: 2
   finding: BU3
   out_of_range: the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)
-  note: 'selected as: rail (power.yaml rail_setpoints 10V); no geometry yet for C309, R306; the rail is probed today at C21.1; pad 0.4 x 0.6 mm;
-    4 of 6 pins reachable on an outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 10V); no geometry yet for C309, R306; the rail is probed today at C21.1 (the missing test
+    point is the row bru01_10v_tp, PLAN.md Rule 9); what a probe touches is what the board file says (ground pads are the pads the board file
+    puts on GND): the board file puts U21.5 on this net, which the schematic does not list there; the schematic lists U21.1 (board net /power/12V)
+    on this net, the board file does not; the board file is behind or ahead of the schematic and decides; pad 0.4 x 0.6 mm; 4 of 6 pins reachable
+    on an outer layer'
+- id: bru01_10v_tp
+  answers:
+  - BRU-01
+  what: 'Rail /10V: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /10V
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_10v_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_10v_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_10v_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_10v_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
+  finding: BU1
+  out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
+  note: 'selected as: rail (power.yaml rail_setpoints 10V); the rail''s probe pad and ground pad are the row bru01_10v'
 - id: bru01_1v0
   answers:
   - BRU-01
@@ -86,10 +142,34 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
+  note: 'selected as: rail (power.yaml rail_setpoints 1V0); no geometry yet for U50; the rail is probed today at C187.1 (the missing test point
+    is the row bru01_1v0_tp, PLAN.md Rule 9); pad 0.4 x 0.6 mm; 14 of 22 pins reachable on an outer layer'
+- id: bru01_1v0_tp
+  answers:
+  - BRU-01
+  what: 'Rail /1V0: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /1V0
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_1v0_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_1v0_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_1v0_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_1v0_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
   finding: BU1
   out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
-  note: 'selected as: rail (power.yaml rail_setpoints 1V0); no geometry yet for U50; the rail is probed today at C187.1; pad 0.4 x 0.6 mm; 12
-    of 22 pins reachable on an outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 1V0); the rail''s probe pad and ground pad are the row bru01_1v0'
 - id: bru01_1v8
   answers:
   - BRU-01
@@ -113,10 +193,34 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
+  note: 'selected as: rail (power.yaml rail_setpoints 1V8); no geometry yet for U51; the rail is probed today at C190.1 (the missing test point
+    is the row bru01_1v8_tp, PLAN.md Rule 9); pad 0.4 x 0.6 mm; 13 of 19 pins reachable on an outer layer'
+- id: bru01_1v8_tp
+  answers:
+  - BRU-01
+  what: 'Rail /1V8: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /1V8
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_1v8_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_1v8_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_1v8_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_1v8_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
   finding: BU1
   out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
-  note: 'selected as: rail (power.yaml rail_setpoints 1V8); no geometry yet for U51; the rail is probed today at C190.1; pad 0.4 x 0.6 mm; 13
-    of 19 pins reachable on an outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 1V8); the rail''s probe pad and ground pad are the row bru01_1v8'
 - id: bru01_3v0
   answers:
   - BRU-01
@@ -140,10 +244,34 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
+  note: 'selected as: rail (power.yaml rail_setpoints 3V0); the rail is probed today at C93.1 (the missing test point is the row bru01_3v0_tp,
+    PLAN.md Rule 9); pad 0.8 x 1.4 mm; 7 of 7 pins reachable on an outer layer'
+- id: bru01_3v0_tp
+  answers:
+  - BRU-01
+  what: 'Rail /3V0: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /3V0
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_3v0_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_3v0_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_3v0_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_3v0_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
   finding: BU1
   out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
-  note: 'selected as: rail (power.yaml rail_setpoints 3V0); the rail is probed today at C93.1; pad 0.8 x 1.4 mm; 7 of 7 pins reachable on an outer
-    layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 3V0); the rail''s probe pad and ground pad are the row bru01_3v0'
 - id: bru01_3v3a
   answers:
   - BRU-01
@@ -167,10 +295,34 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
+  note: 'selected as: rail (power.yaml rail_setpoints 3V3A); the rail is probed today at C15.1 (the missing test point is the row bru01_3v3a_tp,
+    PLAN.md Rule 9); pad 0.4 x 0.6 mm; 18 of 18 pins reachable on an outer layer'
+- id: bru01_3v3a_tp
+  answers:
+  - BRU-01
+  what: 'Rail /3V3A: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /3V3A
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_3v3a_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_3v3a_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_3v3a_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_3v3a_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
   finding: BU1
   out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
-  note: 'selected as: rail (power.yaml rail_setpoints 3V3A); the rail is probed today at C15.1; pad 0.4 x 0.6 mm; 18 of 18 pins reachable on an
-    outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 3V3A); the rail''s probe pad and ground pad are the row bru01_3v3a'
 - id: bru01_3v3d
   answers:
   - BRU-01
@@ -194,10 +346,34 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
+  note: 'selected as: rail (power.yaml rail_setpoints 3V3D); the rail is probed today at J2.13 (the missing test point is the row bru01_3v3d_tp,
+    PLAN.md Rule 9); pad 1.7 x 1.7 mm; 54 of 77 pins reachable on an outer layer'
+- id: bru01_3v3d_tp
+  answers:
+  - BRU-01
+  what: 'Rail /3V3D: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /3V3D
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_3v3d_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_3v3d_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_3v3d_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_3v3d_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
   finding: BU1
   out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
-  note: 'selected as: rail (power.yaml rail_setpoints 3V3D); the rail is probed today at J2.13; pad 1.7 x 1.7 mm; 54 of 77 pins reachable on an
-    outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 3V3D); the rail''s probe pad and ground pad are the row bru01_3v3d'
 - id: bru01_3v8
   answers:
   - BRU-01
@@ -223,8 +399,36 @@ rows:
   digits: 2
   finding: BU3
   out_of_range: the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)
-  note: 'selected as: rail (power.yaml rail_setpoints 3V8); no geometry yet for R308, U50, U51; the rail is probed today at R34.1; pad 0.4 x 0.6
-    mm; 22 of 25 pins reachable on an outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 3V8); no geometry yet for R308, U50, U51; the rail is probed today at R34.1 (the missing
+    test point is the row bru01_3v8_tp, PLAN.md Rule 9); what a probe touches is what the board file says (ground pads are the pads the board
+    file puts on GND): the board file puts U23.6 on this net, which the schematic does not list there; ; the board file is behind or ahead of
+    the schematic and decides; pad 0.4 x 0.6 mm; 25 of 25 pins reachable on an outer layer'
+- id: bru01_3v8_tp
+  answers:
+  - BRU-01
+  what: 'Rail /3V8: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /3V8
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_3v8_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_3v8_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_3v8_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_3v8_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
+  finding: BU1
+  out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
+  note: 'selected as: rail (power.yaml rail_setpoints 3V8); the rail''s probe pad and ground pad are the row bru01_3v8'
 - id: bru01_5v
   answers:
   - BRU-01
@@ -248,10 +452,34 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
+  note: 'selected as: rail (power.yaml rail_setpoints 5V); the rail is probed today at FB2.1 (the missing test point is the row bru01_5v_tp, PLAN.md
+    Rule 9); pad 0.5 x 0.9 mm; 9 of 9 pins reachable on an outer layer'
+- id: bru01_5v_tp
+  answers:
+  - BRU-01
+  what: 'Rail /5V: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /5V
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_5v_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_5v_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_5v_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_5v_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
   finding: BU1
   out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
-  note: 'selected as: rail (power.yaml rail_setpoints 5V); the rail is probed today at FB2.1; pad 0.5 x 0.9 mm; 9 of 9 pins reachable on an outer
-    layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 5V); the rail''s probe pad and ground pad are the row bru01_5v'
 - id: bru01_fpga_adc_3v0
   answers:
   - BRU-01
@@ -275,10 +503,34 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
+  note: 'selected as: rail (power.yaml rail_setpoints ADC_3V0); the rail is probed today at C223.1 (the missing test point is the row bru01_fpga_adc_3v0_tp,
+    PLAN.md Rule 9); pad 0.4 x 0.6 mm; 14 of 14 pins reachable on an outer layer'
+- id: bru01_fpga_adc_3v0_tp
+  answers:
+  - BRU-01
+  what: 'Rail /fpga/adc/3V0: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /fpga/adc/3V0
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_fpga_adc_3v0_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_fpga_adc_3v0_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_fpga_adc_3v0_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_fpga_adc_3v0_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
   finding: BU1
   out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
-  note: 'selected as: rail (power.yaml rail_setpoints ADC_3V0); the rail is probed today at C223.1; pad 0.4 x 0.6 mm; 14 of 14 pins reachable
-    on an outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints ADC_3V0); the rail''s probe pad and ground pad are the row bru01_fpga_adc_3v0'
 - id: bru01_power_12v
   answers:
   - BRU-01
@@ -304,8 +556,36 @@ rows:
   digits: 2
   finding: BU3
   out_of_range: the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)
-  note: 'selected as: rail (power.yaml rail_setpoints 12V); the rail is probed today at C89.1; pad 0.5 x 0.9 mm; 15 of 16 pins reachable on an
-    outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 12V); the rail is probed today at C89.1 (the missing test point is the row bru01_power_12v_tp,
+    PLAN.md Rule 9); what a probe touches is what the board file says (ground pads are the pads the board file puts on GND): the board file puts
+    U21.1, U21.3 on this net, which the schematic does not list there; the schematic lists U21.5 (board net /10V) on this net, the board file
+    does not; the board file is behind or ahead of the schematic and decides; pad 0.5 x 0.9 mm; 16 of 16 pins reachable on an outer layer'
+- id: bru01_power_12v_tp
+  answers:
+  - BRU-01
+  what: 'Rail /power/12V: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /power/12V
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_power_12v_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_power_12v_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_power_12v_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_power_12v_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
+  finding: BU1
+  out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
+  note: 'selected as: rail (power.yaml rail_setpoints 12V); the rail''s probe pad and ground pad are the row bru01_power_12v'
 - id: bru01_power_5v6
   answers:
   - BRU-01
@@ -329,10 +609,59 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
+  note: 'selected as: rail (power.yaml rail_setpoints 5V6); the rail is probed today at R36.1 (the missing test point is the row bru01_power_5v6_tp,
+    PLAN.md Rule 9); pad 0.4 x 0.6 mm; 13 of 11 pins reachable on an outer layer'
+- id: bru01_power_5v6_tp
+  answers:
+  - BRU-01
+  what: 'Rail /power/5V6: dedicated test point'
+  kind: rail
+  also:
+    nets:
+    - /power/5V6
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_power_5v6_tp.typ
+    worst:
+      data: sim/survey.json#rows.bru01_power_5v6_tp.worst
+    corner:
+      data: sim/survey.json#rows.bru01_power_5v6_tp.corner
+  limit:
+    data: sim/survey.json#rows.bru01_power_5v6_tp.limit
+    type: min
+    kind: 'PLAN.md Rule 9: every rail has a test point with a ground pad nearby'
+  unit: test points
+  digits: 0
   finding: BU1
   out_of_range: 'PLAN.md Rule 9: the board file has no dedicated test point on this rail'
-  note: 'selected as: rail (power.yaml rail_setpoints 5V6); the rail is probed today at R36.1; pad 0.4 x 0.6 mm; 11 of 11 pins reachable on an
-    outer layer'
+  note: 'selected as: rail (power.yaml rail_setpoints 5V6); the rail''s probe pad and ground pad are the row bru01_power_5v6'
+- id: bru01_fpga_usb_1v8
+  answers:
+  - BRU-01
+  what: 'Supply /fpga/usb/1V8: probe pad'
+  kind: rail
+  nets:
+  - /fpga/usb/1V8
+  method: calculated
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru01_fpga_usb_1v8.typ
+    worst:
+      data: sim/survey.json#rows.bru01_fpga_usb_1v8.worst
+    corner:
+      data: sim/survey.json#rows.bru01_fpga_usb_1v8.corner
+  limit:
+    data: sim/survey.json#rows.bru01_fpga_usb_1v8.limit
+    type: max
+    kind: 'screening distance of this analysis: PLAN.md Rule 9 asks for a ground pad nearby and gives no distance; the user sets it (what-if ground_reach_mm=);
+      not a hand-over value'
+  unit: mm
+  digits: 2
+  note: 'selected as: filtered or input supply (power pin of a part (netlist pin type power_in: U33 pin 12 VCORE_12)); pad 0.4 x 0.6 mm; 8 of
+    8 pins reachable on an outer layer'
 - id: bru01_fpga_usb_usb_5v
   answers:
   - BRU-01
@@ -526,7 +855,8 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
-  note: 'selected as: filtered or input supply (supply pin of a part (auto net name)); pad 0.4 x 0.6 mm; 2 of 2 pins reachable on an outer layer'
+  note: 'selected as: filtered or input supply (power pin of a part (netlist pin type power_in: U11 pin 6 VCC_6)); pad 0.4 x 0.6 mm; 2 of 2 pins
+    reachable on an outer layer'
 - id: bru01_net_u13_vcc
   answers:
   - BRU-01
@@ -622,7 +952,8 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
-  note: 'selected as: filtered or input supply (supply pin of a part (auto net name)); pad 0.4 x 0.6 mm; 2 of 2 pins reachable on an outer layer'
+  note: 'selected as: filtered or input supply (power pin of a part (netlist pin type power_in: U16 pin 6 VCC_6)); pad 0.4 x 0.6 mm; 2 of 2 pins
+    reachable on an outer layer'
 - id: bru01_net_u33_vphy
   answers:
   - BRU-01
@@ -983,24 +1314,13 @@ rows:
   - Net-(U23-EN)
   method: calculated
   evaluation: survey.py
-  result:
-    typ:
-      data: sim/survey.json#rows.bru01_net_u23_en.typ
-    worst:
-      data: sim/survey.json#rows.bru01_net_u23_en.worst
-    corner:
-      data: sim/survey.json#rows.bru01_net_u23_en.corner
-  limit:
-    data: sim/survey.json#rows.bru01_net_u23_en.limit
-    type: max
-    kind: 'screening distance of this analysis: PLAN.md Rule 9 asks for a ground pad nearby and gives no distance; the user sets it (what-if ground_reach_mm=);
-      not a hand-over value'
   unit: mm
   digits: 2
   finding: BU3
   out_of_range: the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)
-  note: 'selected as: enable (net named for an enable pin); no geometry yet for R308, U50; pad 0.95 x 0.35 mm; 1 of 3 pins reachable on an outer
-    layer'
+  note: 'selected as: enable (net named for an enable pin); no geometry yet for R308, U50; what a probe touches is what the board file says (ground
+    pads are the pads the board file puts on GND): the schematic lists U23.6 (board net /3V8) on this net, the board file does not; the board
+    file is behind or ahead of the schematic and decides'
 - id: bru01_fpga_reset
   answers:
   - BRU-01
@@ -1024,7 +1344,7 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
-  note: 'selected as: reset (digital_io enable_reset_pg_polarity /fpga/RESET); pad 0.4 x 0.6 mm; 2 of 3 pins reachable on an outer layer'
+  note: 'selected as: reset (digital_io enable_reset_pg_polarity /fpga/RESET); pad 0.4 x 0.6 mm; 4 of 3 pins reachable on an outer layer'
 - id: bru01_net_u33_reset
   answers:
   - BRU-01
@@ -1400,7 +1720,7 @@ rows:
       not a hand-over value'
   unit: mm
   digits: 2
-  note: 'selected as: configuration (digital_io enable_reset_pg_polarity /fpga/PROG_B); pad 0.4 x 0.6 mm; 2 of 3 pins reachable on an outer layer'
+  note: 'selected as: configuration (digital_io enable_reset_pg_polarity /fpga/PROG_B); pad 0.4 x 0.6 mm; 4 of 3 pins reachable on an outer layer'
 - id: bru01_fpga_spi_clk
   answers:
   - BRU-01
@@ -1477,7 +1797,7 @@ rows:
   digits: 2
   finding: BU2
   out_of_range: 'only an IC, ESD-array or connector pad reaches this net: no passive, header or test pad to probe (access rule of this analysis)'
-  note: 'selected as: configuration (SPI flash U40 pin 2); pad 1.0 x 1.0 mm; 2 of 3 pins reachable on an outer layer'
+  note: 'selected as: configuration (SPI flash U40 pin 2); pad 1.1 x 0.45 mm; 2 of 3 pins reachable on an outer layer'
 - id: bru01_fpga_spi_mosi
   answers:
   - BRU-01
@@ -1949,7 +2269,9 @@ rows:
   digits: 2
   finding: BU3
   out_of_range: the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)
-  note: 'selected as: clock (pin 3 of clock part U6); no geometry yet for C308; pad 1.06 x 0.65 mm; 1 of 2 pins reachable on an outer layer'
+  note: 'selected as: clock (pin 3 of clock part U6); no geometry yet for C308; what a probe touches is what the board file says (ground pads
+    are the pads the board file puts on GND): the board file puts R19.2 on this net, which the schematic does not list there; ; the board file
+    is behind or ahead of the schematic and decides; pad 0.4 x 0.6 mm; 2 of 2 pins reachable on an outer layer'
 - id: bru01_net_u8_mux
   answers:
   - BRU-01
@@ -2000,7 +2322,9 @@ rows:
   digits: 2
   finding: BU3
   out_of_range: the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)
-  note: 'selected as: clock (pin 3 of clock part Y2); no geometry yet for C308; pad 0.8 x 0.9 mm; 1 of 2 pins reachable on an outer layer'
+  note: 'selected as: clock (pin 3 of clock part Y2); no geometry yet for C308; what a probe touches is what the board file says (ground pads
+    are the pads the board file puts on GND): the board file puts R19.1 on this net, which the schematic does not list there; ; the board file
+    is behind or ahead of the schematic and decides; pad 0.4 x 0.6 mm; 2 of 2 pins reachable on an outer layer'
 - id: bru01_no_geometry
   answers:
   - BRU-01
@@ -2057,8 +2381,9 @@ rows:
   limit:
     data: sim/survey.json#rows.bru02_option_a.limit
     type: max
-    kind: no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)
-  unit: states
+    kind: 'every powered state of a stage is judged safe by sequencing: no state may be unsafe, not screened or not judged (PLAN.md section 5,
+      sequencing safety rule)'
+  unit: '% not judged safe'
   digits: 0
   finding: BU5
   note: 'PLAN.md section 5: one break per regulator output feeding the FPGA, placed after the regulator''s feedback sense point, using a 0 Ω resistor
@@ -2074,15 +2399,15 @@ rows:
     U23, U25. Parts on the nets of the breaks: 28 (CON1, FB1, FB12, FB14, J2, L5, R10, R110, R111, R112, R117, R118, R14, R32, R45, R69, R72,
     R73, U17, U23, U25, U30, U32, U33, U40, U50, U51, U8). Stages allowed: a1 regulators on, FPGA isolated; a2 breaks closed together. Powered
     states created: 4 (a-s1 12 V on, all FPGA rail breaks open: the regulators U17, U23, U25 run, the FPGA pins of 1V0, 1V8, 3V3D are unpowered
-    -> not judged (nearest sequencing state D3ARP, not screened); a part of a powered rail is left unpowered by the break: sequencing judges rails,
-    not the pins of one part; a-s2 all breaks closed together (power off first); the ramp passes D1ARP -> sequencing state D1ARP: not screened;
-    a-s3 all breaks closed together (power off first); the ramp passes D2ARP -> sequencing state D2ARP: not screened; a-s4 all breaks closed together,
-    settled: D3ARP -> sequencing state D3ARP: not screened). Judged by sequencing (safe_powered_states): 0 safe, 0 unsafe, 3 not screened, 1 not
-    judged. Not allowed: 1 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together
-    with power off, never one at a time; 2 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks
-    are closed together with power off, never one at a time. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor
-    or bead): no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and
-    which side each load sits on: layout decision, not in the netlist (one net per rail)'
+    -> not judged (nearest sequencing state D3ARP, unsafe); a part of a powered rail is left unpowered by the break: sequencing judges rails,
+    not the pins of one part; a-s2 all breaks closed together (power off first); the ramp passes D1ARP -> sequencing state D1ARP: unsafe; a-s3
+    all breaks closed together (power off first); the ramp passes D2ARP -> sequencing state D2ARP: unsafe; a-s4 all breaks closed together, settled:
+    D3ARP -> sequencing state D3ARP: unsafe). Judged by sequencing (safe_powered_states): 0 safe, 3 unsafe, 0 not screened, 1 not judged. Not
+    allowed: 1 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed together with power
+    off, never one at a time; 2 of 3 FPGA rail breaks closed, the others open (3 combinations): PLAN.md section 5: FPGA rail breaks are closed
+    together with power off, never one at a time. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead):
+    no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side
+    each load sits on: layout decision, not in the netlist (one net per rail)'
 - id: bru02_option_b
   answers:
   - BRU-02
@@ -2109,8 +2434,9 @@ rows:
   limit:
     data: sim/survey.json#rows.bru02_option_b.limit
     type: max
-    kind: no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)
-  unit: states
+    kind: 'every powered state of a stage is judged safe by sequencing: no state may be unsafe, not screened or not judged (PLAN.md section 5,
+      sequencing safety rule)'
+  unit: '% not judged safe'
   digits: 0
   finding: BU6
   note: 'PLAN.md section 5: one break between the RF/PA supply and the digital side. Breaks: 1. b-12V on /power/12V (regulator U19, U21 (RF/PA
@@ -2121,14 +2447,13 @@ rows:
     U17, U18, U19, U21). Stages allowed: b1 digital side; b2 RF/PA side; b3 both sides. Powered states created: 5 (b-s1 digital side only: 12
     V on the digital branch, RF/PA branch not supplied -> not judged (nearest sequencing state D3A, unsafe, differing in rails 3V0); no state
     of sequencing powers this set of rails; b-s2 RF/PA side only: 12 V on the RF/PA branch, digital branch not supplied -> not judged (nearest
-    sequencing state D0P, not screened, differing in rails 10V); no state of sequencing powers this set of rails; b-s3 both sides joined (break
-    closed); the ramp passes D1ARP -> sequencing state D1ARP: not screened; b-s4 both sides joined (break closed); the ramp passes D2ARP -> sequencing
-    state D2ARP: not screened; b-s5 both sides joined, settled: D3ARP -> sequencing state D3ARP: not screened). Judged by sequencing (safe_powered_states):
-    0 safe, 0 unsafe, 3 not screened, 2 not judged. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead):
-    no hand-over publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side
-    each load sits on: layout decision, not in the netlist (one net per rail). a single break at the 12 V net splits the regulators fed from it;
-    the 3V0 RF rail is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side takes a second break
-    on U20''s input'
+    sequencing state D0P, unsafe, differing in rails 10V); no state of sequencing powers this set of rails; b-s3 both sides joined (break closed);
+    the ramp passes D1ARP -> sequencing state D1ARP: unsafe; b-s4 both sides joined (break closed); the ramp passes D2ARP -> sequencing state
+    D2ARP: unsafe; b-s5 both sides joined, settled: D3ARP -> sequencing state D3ARP: unsafe). Judged by sequencing (safe_powered_states): 0 safe,
+    3 unsafe, 0 not screened, 2 not judged. Not in any hand-over or the netlist: rating of the break element (a 0 ohm resistor or bead): no hand-over
+    publishes a current rating or a resistance; the user picks the part (PLAN.md section 7); position of each break and which side each load sits
+    on: layout decision, not in the netlist (one net per rail). a single break at the 12 V net splits the regulators fed from it; the 3V0 RF rail
+    is made by U20 from 3V8 (digital side), so it stays on the digital side; putting it on the RF/PA side takes a second break on U20''s input'
 - id: bru02_option_c
   answers:
   - BRU-02
@@ -2151,20 +2476,21 @@ rows:
   limit:
     data: sim/survey.json#rows.bru02_option_c.limit
     type: max
-    kind: no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)
-  unit: states
+    kind: 'every powered state of a stage is judged safe by sequencing: no state may be unsafe, not screened or not judged (PLAN.md section 5,
+      sequencing safety rule)'
+  unit: '% not judged safe'
   digits: 0
   finding: BU4
   note: 'PLAN.md section 5: no breaks, current-limited bench supply only. Breaks: 0. Regulators touched: none. Parts on the nets of the breaks:
     0 (none). Stages allowed: c1 whole board on 12 V. Powered states created: 3 (c-s1 12 V from the bench supply, no breaks; the ramp passes D1ARP
-    -> sequencing state D1ARP: not screened; c-s2 12 V from the bench supply, no breaks; the ramp passes D2ARP -> sequencing state D2ARP: not
-    screened; c-s3 12 V from the bench supply, settled: D3ARP -> sequencing state D3ARP: not screened). Judged by sequencing (safe_powered_states):
-    0 safe, 0 unsafe, 3 not screened, 0 not judged. Not in any hand-over or the netlist: bench supply current limit per stage: set in BRU-03 from
-    power.yaml; this option adds no part'
+    -> sequencing state D1ARP: unsafe; c-s2 12 V from the bench supply, no breaks; the ramp passes D2ARP -> sequencing state D2ARP: unsafe; c-s3
+    12 V from the bench supply, settled: D3ARP -> sequencing state D3ARP: unsafe). Judged by sequencing (safe_powered_states): 0 safe, 3 unsafe,
+    0 not screened, 0 not judged. Not in any hand-over or the netlist: bench supply current limit per stage: set in BRU-03 from power.yaml; this
+    option adds no part'
 - id: bru03_stage_s0
   answers:
   - BRU-03
-  what: 'Stage S0 (off): 12 V current limit, rail voltages'
+  what: 'Stage S0 (off): not judged safe by sequencing'
   kind: interface
   parts:
   - FB11
@@ -2177,23 +2503,39 @@ rows:
       data: sim/survey.json#rows.bru03_stage_s0.worst
     corner:
       data: sim/survey.json#rows.bru03_stage_s0.corner
+  unit: '% not judged safe'
+  digits: 0
+  note: 'State off (off: 12 V off, USB unplugged), reached by: nothing connected. New rails and test points: no rail. 12 V supply 12.0 V; current
+    limit 0.000 A (typical 0.000 A, goal 3.0 A; 0 terms summed). Clocks new in this stage: none new. Sequencing verdict safe: entering n/a; sitting
+    safe; leaving (12 V removal) n/a'
+- id: bru03_current_s0
+  answers:
+  - BRU-03
+  what: 'Stage S0 (off): 12 V current limit'
+  kind: interface
+  also:
+    parts:
+    - FB11
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_current_s0.typ
+    worst:
+      data: sim/survey.json#rows.bru03_current_s0.worst
+    corner:
+      data: sim/survey.json#rows.bru03_current_s0.corner
   limit:
-    data: sim/survey.json#rows.bru03_stage_s0.limit
+    data: sim/survey.json#rows.bru03_current_s0.limit
     type: max
     kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
   unit: A
   digits: 3
-  note: 'State off (off: 12 V off, USB unplugged), reached by: nothing connected. New rails and test points: no rail. 12 V supply 12.0 V; current
-    limit 0.000 A (typical 0.000 A, goal 3.0 A; 0 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (no rail is powered
-    and no pin has a level; after a removal some rails stay charged to the end of the run (2 s): 10V 2.13 to 3.71 V in 18 corner(s): shared with
-    the 12 V node (adapter capacitance or held loads, SQ4); 1V0 0.47 to 0.47 V in 4 corner(s): its own charge (its load stops at its lockout,
-    style h, and nothing else discharges it); 1V8 0.50 to 0.51 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing
-    else discharges it); 3V3D 1.50 to 1.50 V in 4 corner(s): its own charge (its load stops at its lockout, style h, and nothing else discharges
-    it); that residue is judged in the `leave` column)'
+  note: 0 terms summed; the limit is an upper bound of the stage (gap `stage_current`, finding BU8); 12 V supply 12.0 V
 - id: bru03_stage_s1
   answers:
   - BRU-03
-  what: 'Stage S1 (D1): 12 V current limit, rail voltages'
+  what: 'Stage S1 (D1): not judged safe by sequencing'
   kind: interface
   also:
     nets:
@@ -2214,18 +2556,48 @@ rows:
   limit:
     data: sim/survey.json#rows.bru03_stage_s1.limit
     type: max
+    kind: 'sequencing safety rule: a stage is safe only if entering it, sitting in it and leaving it by a 12 V removal are each judged safe (sequencing.yaml
+      safe_powered_states judged_from)'
+  unit: '% not judged safe'
+  digits: 0
+  finding: BU7
+  out_of_range: sequencing judged this stage not screened, not safe
+  note: 'State D1 (digital side to 1V0), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
+    bring-up option, not reachable by 12 V alone). New rails and test points: 12V at C89.1 (F.Cu), ground pad C89.2 at 1.5 mm: 12.000 V typical,
+    11.378 to 12.600 V; 1V0 at C187.1 (B.Cu), ground pad C187.2 at 0.9 mm: 1.008 V typical, 0.978 to 1.039 V. 12 V supply 12.0 V; current limit
+    0.095 A (typical 0.056 A, goal 3.0 A; 2 terms summed). Clocks new in this stage: none new. Sequencing verdict not screened: entering n/a;
+    sitting safe; leaving (12 V removal) not screened'
+- id: bru03_current_s1
+  answers:
+  - BRU-03
+  what: 'Stage S1 (D1): 12 V current limit'
+  kind: interface
+  also:
+    nets:
+    - /power/12V
+    - /1V0
+    parts:
+    - FB11
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_current_s1.typ
+    worst:
+      data: sim/survey.json#rows.bru03_current_s1.worst
+    corner:
+      data: sim/survey.json#rows.bru03_current_s1.corner
+  limit:
+    data: sim/survey.json#rows.bru03_current_s1.limit
+    type: max
     kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
   unit: A
   digits: 3
-  note: 'State D1 (digital side to 1V0), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
-    bring-up option, not reachable by 12 V alone). New rails and test points: 12V at C89.1 (F.Cu), ground pad U21.3 at 1.42 mm: 12.000 V typical,
-    11.378 to 12.600 V; 1V0 at C187.1 (B.Cu), ground pad C187.2 at 0.9 mm: 1.008 V typical, 0.978 to 1.039 V. 12 V supply 12.0 V; current limit
-    0.095 A (typical 0.056 A, goal 3.0 A; 2 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (every static cross-rail
-    check safe at the typical and at the worst rails)'
+  note: 2 terms summed; the limit is an upper bound of the stage (gap `stage_current`, finding BU8); 12 V supply 12.0 V
 - id: bru03_stage_s2
   answers:
   - BRU-03
-  what: 'Stage S2 (D2): 12 V current limit, rail voltages'
+  what: 'Stage S2 (D2): not judged safe by sequencing'
   kind: interface
   also:
     nets:
@@ -2247,18 +2619,48 @@ rows:
   limit:
     data: sim/survey.json#rows.bru03_stage_s2.limit
     type: max
-    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
-  unit: A
-  digits: 3
+    kind: 'sequencing safety rule: a stage is safe only if entering it, sitting in it and leaving it by a 12 V removal are each judged safe (sequencing.yaml
+      safe_powered_states judged_from)'
+  unit: '% not judged safe'
+  digits: 0
+  finding: BU7
+  out_of_range: sequencing judged this stage unsafe, not safe
   note: 'State D2 (digital side to 1V8), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted (a
     bring-up option, not reachable by 12 V alone). New rails and test points: 3V8 at R34.1 (F.Cu), ground pad R35.2 at 1.5 mm: 3.809 V typical,
     3.656 to 3.967 V; 1V8 at C190.1 (B.Cu), ground pad C190.2 at 0.9 mm: 1.834 V typical, 1.755 to 1.916 V. 12 V supply 12.0 V; current limit
-    0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: none new. Sequencing verdict: safe (every static cross-rail
-    check safe at the typical and at the worst rails)'
+    0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: none new. Sequencing verdict unsafe: entering n/a; sitting
+    safe; leaving (12 V removal) unsafe (P27, B)'
+- id: bru03_current_s2
+  answers:
+  - BRU-03
+  what: 'Stage S2 (D2): 12 V current limit'
+  kind: interface
+  also:
+    nets:
+    - /3V8
+    - /1V8
+    parts:
+    - FB11
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_current_s2.typ
+    worst:
+      data: sim/survey.json#rows.bru03_current_s2.worst
+    corner:
+      data: sim/survey.json#rows.bru03_current_s2.corner
+  limit:
+    data: sim/survey.json#rows.bru03_current_s2.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  note: 3 terms summed; the limit is an upper bound of the stage (gap `stage_current`, finding BU8); 12 V supply 12.0 V
 - id: bru03_stage_s3
   answers:
   - BRU-03
-  what: 'Stage S3 (D3): 12 V current limit, rail voltages'
+  what: 'Stage S3 (D3): not judged safe by sequencing'
   kind: interface
   also:
     nets:
@@ -2278,20 +2680,47 @@ rows:
   limit:
     data: sim/survey.json#rows.bru03_stage_s3.limit
     type: max
-    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
-  unit: A
-  digits: 3
+    kind: 'sequencing safety rule: a stage is safe only if entering it, sitting in it and leaving it by a 12 V removal are each judged safe (sequencing.yaml
+      safe_powered_states judged_from)'
+  unit: '% not judged safe'
+  digits: 0
   finding: BU7
-  out_of_range: sequencing judged this powered state unsafe, not safe
+  out_of_range: sequencing judged this stage unsafe, not safe
   note: 'State D3 (digital side complete), reached by: bench supply on the rails of the group(s) with the other regulators absent or unfitted
     (a bring-up option, not reachable by 12 V alone). New rails and test points: 3V3D at J2.13 (both sides), ground pad J2.14 at 2.54 mm: 3.300
     V typical, 3.234 to 3.366 V. 12 V supply 12.0 V; current limit 0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage:
-    y2 40 MHz on Net-(Y2-OUT); u6_clk0 40 MHz on /FPGA_CLK; u6_clk1 40 MHz on /ADF_CLK_REF; u6_clk2 40 MHz on /ADC_CLK. Sequencing verdict: unsafe
-    (unsafe (typical rails unsafe, worst rails unsafe): adf_in, adf_refin, adc_dig)'
+    y2 40 MHz on Net-(Y2-OUT); u6_clk0 40 MHz on /FPGA_CLK; u6_clk1 40 MHz on /ADF_CLK_REF; u6_clk2 40 MHz on /ADC_CLK. Sequencing verdict unsafe:
+    entering n/a; sitting unsafe; leaving (12 V removal) unsafe (P27, B)'
+- id: bru03_current_s3
+  answers:
+  - BRU-03
+  what: 'Stage S3 (D3): 12 V current limit'
+  kind: interface
+  also:
+    nets:
+    - /3V3D
+    parts:
+    - FB11
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_current_s3.typ
+    worst:
+      data: sim/survey.json#rows.bru03_current_s3.worst
+    corner:
+      data: sim/survey.json#rows.bru03_current_s3.corner
+  limit:
+    data: sim/survey.json#rows.bru03_current_s3.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  note: 3 terms summed; the limit is an upper bound of the stage (gap `stage_current`, finding BU8); 12 V supply 12.0 V
 - id: bru03_stage_s4
   answers:
   - BRU-03
-  what: 'Stage S4 (D3A): 12 V current limit, rail voltages'
+  what: 'Stage S4 (D3A): not judged safe by sequencing'
   kind: interface
   parts:
   - U24
@@ -2314,20 +2743,48 @@ rows:
   limit:
     data: sim/survey.json#rows.bru03_stage_s4.limit
     type: max
-    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
-  unit: A
-  digits: 3
+    kind: 'sequencing safety rule: a stage is safe only if entering it, sitting in it and leaving it by a 12 V removal are each judged safe (sequencing.yaml
+      safe_powered_states judged_from)'
+  unit: '% not judged safe'
+  digits: 0
   finding: BU7
-  out_of_range: sequencing judged this powered state unsafe, not safe
+  out_of_range: sequencing judged this stage unsafe, not safe
   note: 'State D3A (digital side complete; analogue side), reached by: bench supply on the rails of the group(s) with the other regulators absent
     or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 3V3A at C15.1 (B.Cu), ground pad C15.2 at 0.9 mm:
     3.333 V typical, 3.185 to 3.487 V; ADC_3V0 at C223.1 (F.Cu), ground pad C223.2 at 0.9 mm: 3.000 V typical, 2.940 to 3.060 V. 12 V supply 12.0
-    V; current limit 0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: none new. Sequencing verdict: unsafe (unsafe
-    (typical rails unsafe, worst rails unsafe): adf_vp)'
+    V; current limit 0.614 A (typical 0.251 A, goal 3.0 A; 3 terms summed). Clocks new in this stage: none new. Sequencing verdict unsafe: entering
+    n/a; sitting unsafe; leaving (12 V removal) unsafe (P27, B, SQ3, B)'
+- id: bru03_current_s4
+  answers:
+  - BRU-03
+  what: 'Stage S4 (D3A): 12 V current limit'
+  kind: interface
+  also:
+    nets:
+    - /3V3A
+    - /fpga/adc/3V0
+    parts:
+    - FB11
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_current_s4.typ
+    worst:
+      data: sim/survey.json#rows.bru03_current_s4.worst
+    corner:
+      data: sim/survey.json#rows.bru03_current_s4.corner
+  limit:
+    data: sim/survey.json#rows.bru03_current_s4.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  note: 3 terms summed; the limit is an upper bound of the stage (gap `stage_current`, finding BU8); 12 V supply 12.0 V
 - id: bru03_stage_s5
   answers:
   - BRU-03
-  what: 'Stage S5 (D3AR): 12 V current limit, rail voltages'
+  what: 'Stage S5 (D3AR): not judged safe by sequencing'
   kind: interface
   parts:
   - U20
@@ -2350,20 +2807,48 @@ rows:
   limit:
     data: sim/survey.json#rows.bru03_stage_s5.limit
     type: max
-    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
-  unit: A
-  digits: 3
+    kind: 'sequencing safety rule: a stage is safe only if entering it, sitting in it and leaving it by a 12 V removal are each judged safe (sequencing.yaml
+      safe_powered_states judged_from)'
+  unit: '% not judged safe'
+  digits: 0
   finding: BU7
-  out_of_range: sequencing judged this powered state unsafe, not safe
+  out_of_range: sequencing judged this stage unsafe, not safe
   note: 'State D3AR (digital side complete; analogue side, RF side), reached by: bench supply on the rails of the group(s) with the other regulators
     absent or unfitted (a bring-up option, not reachable by 12 V alone). New rails and test points: 10V at C21.1 (B.Cu), ground pad C21.2 at 0.9
     mm: 10.073 V typical, 9.558 to 10.608 V; 3V0 at C93.1 (F.Cu), ground pad C93.2 at 1.7 mm: 3.000 V typical, 2.940 to 3.060 V. 12 V supply 12.0
-    V; current limit 0.617 A (typical 0.252 A, goal 3.0 A; 4 terms summed). Clocks new in this stage: none new. Sequencing verdict: unsafe (unsafe
-    (typical rails unsafe, worst rails unsafe): adf_vp)'
+    V; current limit 0.617 A (typical 0.252 A, goal 3.0 A; 4 terms summed). Clocks new in this stage: none new. Sequencing verdict unsafe: entering
+    n/a; sitting unsafe; leaving (12 V removal) unsafe (P27, B, P39, A, SQ3, B)'
+- id: bru03_current_s5
+  answers:
+  - BRU-03
+  what: 'Stage S5 (D3AR): 12 V current limit'
+  kind: interface
+  also:
+    nets:
+    - /10V
+    - /3V0
+    parts:
+    - FB11
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_current_s5.typ
+    worst:
+      data: sim/survey.json#rows.bru03_current_s5.worst
+    corner:
+      data: sim/survey.json#rows.bru03_current_s5.corner
+  limit:
+    data: sim/survey.json#rows.bru03_current_s5.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  note: 4 terms summed; the limit is an upper bound of the stage (gap `stage_current`, finding BU8); 12 V supply 12.0 V
 - id: bru03_stage_s6
   answers:
   - BRU-03
-  what: 'Stage S6 (D3ARP): 12 V current limit, rail voltages'
+  what: 'Stage S6 (D3ARP): not judged safe by sequencing'
   kind: interface
   parts:
   - U22
@@ -2386,16 +2871,44 @@ rows:
   limit:
     data: sim/survey.json#rows.bru03_stage_s6.limit
     type: max
-    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
-  unit: A
-  digits: 3
+    kind: 'sequencing safety rule: a stage is safe only if entering it, sitting in it and leaving it by a 12 V removal are each judged safe (sequencing.yaml
+      safe_powered_states judged_from)'
+  unit: '% not judged safe'
+  digits: 0
   finding: BU4
-  out_of_range: sequencing judged this powered state not screened, not safe
+  out_of_range: sequencing judged this stage unsafe, not safe
   note: 'State D3ARP (digital side complete; analogue side, RF side, PA and mixer supplies), reached by: as built: 12 V on, nothing held (the
     normal state). New rails and test points: 5V6 at R36.1 (F.Cu), ground pad R37.2 at 1.17 mm: 5.600 V typical, 5.370 to 5.838 V; 5V at FB2.1
     (F.Cu), ground pad R4.2 at 1.51 mm: 5.000 V typical, 4.772 to 5.237 V. 12 V supply 12.0 V; current limit 1.232 A (typical 0.673 A, goal 3.0
-    A; 5 terms summed). Clocks new in this stage: none new. Sequencing verdict: not screened (not screened (typical rails not screened, worst
-    rails not screened): adc_dig, adc_ovdd, adc_analog, tune_abs)'
+    A; 5 terms summed). Clocks new in this stage: none new. Sequencing verdict unsafe: entering unsafe (P23, B, P26, B, P3, B); sitting not screened;
+    leaving (12 V removal) unsafe (P27, B, P39, A, SQ3, B)'
+- id: bru03_current_s6
+  answers:
+  - BRU-03
+  what: 'Stage S6 (D3ARP): 12 V current limit'
+  kind: interface
+  also:
+    nets:
+    - /power/5V6
+    - /5V
+    parts:
+    - FB11
+  method: datasheet
+  evaluation: survey.py
+  result:
+    typ:
+      data: sim/survey.json#rows.bru03_current_s6.typ
+    worst:
+      data: sim/survey.json#rows.bru03_current_s6.worst
+    corner:
+      data: sim/survey.json#rows.bru03_current_s6.corner
+  limit:
+    data: sim/survey.json#rows.bru03_current_s6.limit
+    type: max
+    kind: power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)
+  unit: A
+  digits: 3
+  note: 5 terms summed; the limit is an upper bound of the stage (gap `stage_current`, finding BU8); 12 V supply 12.0 V
 - id: bru03_clock_y2
   answers:
   - BRU-03
@@ -3895,7 +4408,7 @@ rows:
   finding: BU10
   note: 'asks: a bench scope on 1V8 and the U23 EN net at first power-up settles it Accept; or hold EN low with a pull-down on the U23 EN net
     (a part addition, the user''''s decision, out of scope here) Targets: /1V8 (rail 1V8 named in the finding): access, C190.1, ground pad 0.9
-    mm; Net-(U23-EN) (net in the finding''s sources): no access, only an IC or connector pad'
+    mm; Net-(U23-EN) (net in the finding''s sources): no access, no pad on an outer layer'
 - id: bru04_meas_sq3
   answers:
   - BRU-04
@@ -4023,6 +4536,8 @@ rows:
     nets:
     - /1V0
     - /1V8
+    - /fpga/INIT_B
+    - Net-(D2-K)
     parts:
     - U50
     - U51
@@ -4039,7 +4554,8 @@ rows:
   digits: 0
   note: 'asks: a bench dip on the 12 V input with a scope on 1V0, 1V8 and the FPGA''s INIT_B and DONE settles the POR threshold and the recovery
     time Accept (firmware reconfigures); Targets: /1V0 (rail 1V0 named in the finding): access, C187.1, ground pad 0.9 mm; /1V8 (rail 1V8 named
-    in the finding): access, C190.1, ground pad 0.9 mm'
+    in the finding): access, C190.1, ground pad 0.9 mm; /fpga/INIT_B (signal INIT_B named in the finding): access, R117.2, ground pad 1.92 mm;
+    Net-(D2-K) (signal DONE named in the finding): access, D2.1, ground pad 2.13 mm'
 - id: bru04_meas_sp2
   answers:
   - BRU-04

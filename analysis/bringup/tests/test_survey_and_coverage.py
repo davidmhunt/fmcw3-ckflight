@@ -56,3 +56,25 @@ def test_the_procedure_is_listed_as_data_of_the_freshness_manifest_with_the_four
     for want in ("power", "sequencing", "clocks", "digital_io"):
         assert f"../_shared/handover/{want}.yaml" in cfg["inputs"]
     assert "../../kicad/fmcw3.kicad_pcb" in cfg["inputs"]
+
+
+def test_the_cards_are_generated_current_and_every_coverage_row_is_on_a_card():
+    """The tracked generator `gen_cards.py --check` fails when the committed cards differ from its output or a coverage row is on no card."""
+    import subprocess
+    r = subprocess.run([sys.executable, str(HERE / "gen_cards.py"), "--check"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stderr
+
+
+def test_every_stage_has_a_safety_row_against_the_sequencing_rule_and_a_current_row_of_its_own():
+    doc, _, _ = SV.build_survey()
+    for st in doc["stages"]["stages"]:
+        sid = st["id"].lower()
+        safety, current = doc["rows"][f"bru03_stage_{sid}"], doc["rows"][f"bru03_current_{sid}"]
+        if st["running"]:
+            assert safety["limit"] == 0.0 and safety["limit_type"] == "max" and (safety["status"] == "Meets") == (st["seq_verdict"] == "safe")
+        else:
+            assert safety["limit"] is None and safety["status"] == "Information"      # nothing connected: no entry or removal to judge, so no rule applies
+        assert current["limit"] == doc["stages"]["stages"][0]["current"]["goal_a"] and current["status"] == "Meets"
+    rails = [r for r in doc["rows"].values() if r.get("cls") == "rail" and not r.get("tp_row")]
+    tps = {r["net"]: r for r in doc["rows"].values() if r.get("tp_row")}
+    assert len(rails) == len(tps) == 11 and all(r["status"] == "Gap" and r["out_of_range"] and r["finding"] == "BU1" for r in tps.values())    # Rule 9 shows on the rail's own row

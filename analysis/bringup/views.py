@@ -106,9 +106,6 @@ def _net_finding(a: dict[str, Any], reach: float) -> tuple[str, str, str]:
     elif best is None:
         ood = ("no geometry yet: " + ", ".join(a["missing_parts"]) if a["missing_parts"] else "no pad on an outer layer of the board file reaches this net")
         finding = "BU3" if a["missing_parts"] else "BU2"
-    if a["tp_required"] and not a["dedicated_tp"]:
-        ood = ood or "PLAN.md Rule 9: the board file has no dedicated test point on this rail"
-        finding = finding or "BU1"
     if best is not None and not ood:
         if best["ground_mm"] is None or best["ground_mm"] > 0.9 * reach:     # beyond the criterion, or inside the 10 % margin band of Rule 9
             finding = "BU2"
@@ -137,6 +134,7 @@ def bru01(r: Rows, acc: dict[str, dict[str, Any]], gaps: dict[str, Any], forbidd
         used.add(rid)
         finding, ood, flag = _net_finding(a, reach)
         b = a["best"]
+        rule9 = a["tp_required"] and not a["dedicated_tp"]
         if a["forbidden"]:
             n_rule += 1
             ood = ood or f"PLAN.md section 5: this net is {a['forbidden']}"
@@ -147,16 +145,29 @@ def bru01(r: Rows, acc: dict[str, dict[str, Any]], gaps: dict[str, Any], forbidd
         if a["missing_parts"]:
             notes.append("no geometry yet for " + ", ".join(a["missing_parts"]))
         if a["tp_required"] and not a["dedicated_tp"] and b is not None:
-            notes.append(f"the rail is probed today at {b['ref']}.{b['pad']}")
+            notes.append(f"the rail is probed today at {b['ref']}.{b['pad']} (the missing test point is the row {rid}_tp, PLAN.md Rule 9)")
+        if a["board_differs"]:
+            notes.append("what a probe touches is what the board file says (ground pads are the pads the board file puts on GND): "
+                         + ("the board file puts " + ", ".join(a["board_only"]) + " on this net, which the schematic does not list there; " if a["board_only"] else "")
+                         + ("the schematic lists " + ", ".join(a["schematic_only"]) + " on this net, the board file does not" if a["schematic_only"] else "")
+                         + "; the board file is behind or ahead of the schematic and decides")
         if a["rf_part_pad"]:
             notes.append("the pad belongs to an RF-chain part (rf_nets.yaml parts): a caution, the net itself is not an RF net")
         if b is not None:
             notes.append(f"pad {b['w']} x {b['h']} mm; {a['pads_reachable']} of {a['pins']} pins reachable on an outer layer")
-        r.row_of[net] = (rid, finding)
+        r.row_of[net] = (rid, ", ".join(x for x in (finding, "BU1" if rule9 else "") if x))
         r.add(rid, "BRU-01", what, "mm", None if b is None else b["ground_mm"], None if b is None else b["ground_mm"], corner, kind="rail" if a["cls"] in ("rail", "supply") else "net",
-              nets=[net], limit=reach, lkind=REACH_KIND, finding=finding, ood=ood, flag=flag, note="; ".join(notes) or "",
+              nets=[net], limit=None if b is None else reach, lkind=REACH_KIND, finding=finding, ood=ood, flag=flag, note="; ".join(notes) or "",
               extra={"net": net, "cls": a["cls"], "rule": a["rule"], "access": b, "dedicated_tp": a["dedicated_tp"], "board_differs": a["board_differs"],
-                     "missing_parts": a["missing_parts"], "forbidden": a["forbidden"], "pads_reachable": a["pads_reachable"], "pins": a["pins"]})
+                     "missing_parts": a["missing_parts"], "forbidden": a["forbidden"], "pads_reachable": a["pads_reachable"], "pins": a["pins"],
+                     "board_only": a["board_only"], "schematic_only": a["schematic_only"]})
+        if a["tp_required"]:
+            ntp = 1.0 if a["dedicated_tp"] else 0.0
+            r.add(f"{rid}_tp", "BRU-01", f"Rail {net}: dedicated test point", "test points", ntp, ntp,
+                  (f"the board file has no test-point footprint on this rail; it is probed at {b['ref']}.{b['pad']}" if b is not None and not a["dedicated_tp"] else "a dedicated test point is on the rail"),
+                  kind="rail", also={"nets": [net]}, limit=1.0, ltype="min", lkind="PLAN.md Rule 9: every rail has a test point with a ground pad nearby", digits=0, finding="BU1" if rule9 else "",
+                  ood="PLAN.md Rule 9: the board file has no dedicated test point on this rail" if rule9 else "", method="datasheet",
+                  note=f"selected as: rail ({a['rule']}); the rail's probe pad and ground pad are the row {rid}", extra={"net": net, "cls": a["cls"], "tp_row": True, "dedicated_tp": a["dedicated_tp"]})
     ng = gaps["no_geometry"]
     r.add("bru01_no_geometry", "BRU-01", "Parts with no footprint in the board file (no geometry yet)", "parts", float(len(ng)), float(len(ng)),
           "parts " + ", ".join(ng) + f"; footprints with a pad missing for a connected pin: {', '.join(f'{k} (pins {', '.join(v)})' for k, v in gaps['pins_without_pad'].items())}; footprint with no part in the schematic: {', '.join(gaps['extra_footprints'])}",
@@ -205,14 +216,15 @@ def bru02(r: Rows, iso: dict[str, Any]) -> None:
     for oid in ("a", "b", "c"):
         o = iso["options"][oid]
         c = o["counts"]
-        unsafe, not_safe = float(c["unsafe"]), float(o["n_not_safe"])
+        n = len(o["states"])
+        share = 100.0 * (n - c["safe"]) / n if n else 0.0
         ct = o["close_together_violations"]
-        r.add(f"bru02_option_{oid}", "BRU-02", f"Option ({oid}): {OPTION_SHORT[oid]}", "states", unsafe, not_safe,
-              f"typ: states created that sequencing judged unsafe; worst: states created that it did not judge safe ({c['not screened']} not screened, {c['unsafe']} unsafe, {c['not judged']} not judged) of {len(o['states'])}",
-              kind="interface", parts=OPTION_MEMBERS[oid], also=OPTION_ALSO[oid], limit=0.0, lkind="no powered state of a stage may be unjudged or unsafe (PLAN.md section 5, sequencing safety rule)",
+        r.add(f"bru02_option_{oid}", "BRU-02", f"Option ({oid}): {OPTION_SHORT[oid]}", "% not judged safe", share, share,
+              f"share of the {n} powered states the option creates that sequencing did not judge safe (entering, sitting and leaving it): {c['safe']} safe, {c['unsafe']} unsafe, {c['not screened']} not screened, {c['not judged']} not judged",
+              kind="interface", parts=OPTION_MEMBERS[oid], also=OPTION_ALSO[oid], limit=0.0, lkind="every powered state of a stage is judged safe by sequencing: no state may be unsafe, not screened or not judged (PLAN.md section 5, sequencing safety rule)",
               method="datasheet", digits=0, finding=OPTION_FINDING[oid], note=f"PLAN.md section 5: {o['plan_text']}. " + option_text(o), uses=["power.rail_load_current", "sequencing.safe_powered_states"],
               extra={"option": oid, "n_breaks": o["n_breaks"], "regulators_touched": o["regulators_touched"], "parts_touched": o["parts_touched"], "stages": o["stages"],
-                     "states": o["states"], "counts": c, "gaps": o["gaps"], "forbidden_by_rule": o["forbidden_by_rule"], "close_together_violations": ct})
+                     "states": o["states"], "counts": c, "n_states": n, "n_not_safe": o["n_not_safe"], "gaps": o["gaps"], "forbidden_by_rule": o["forbidden_by_rule"], "close_together_violations": ct})
 
 
 def counts(acc: dict[str, dict[str, Any]], gaps: dict[str, Any], rows: dict[str, dict[str, Any]], excluded: list[dict[str, str]], reach: float, n_extra_nets: int = 0) -> dict[str, Any]:
@@ -244,16 +256,29 @@ def _fmt_probe(p: dict[str, Any] | None) -> str:
     return f"{p['ref']}.{p['pad']} ({'both sides' if p['side'] == 'F+B' else p['side'] + '.Cu'}){g}"
 
 
-def stage_text(st: dict[str, Any]) -> str:
+def phase_text(st: dict[str, Any], sev: dict[str, str] | None = None) -> str:
+    """entering / sitting / leaving verdicts of a stage, with the unsafe rows and their findings."""
+    sev = sev or {}
+    out = []
+    for ph in ("enter", "sit", "leave"):
+        v = st["seq_phases"][ph]
+        rows = [x for x in st["seq_phase_rows"][ph]["rows"] if x["verdict"] == "unsafe"]
+        fs = sorted({x["finding"] for x in rows if x["finding"]})
+        word = {"enter": "entering", "sit": "sitting", "leave": "leaving (12 V removal)"}[ph]
+        out.append(f"{word} {v}" + (f" ({', '.join(f + (', ' + sev[f] if f in sev else '') for f in fs)})" if fs and v != "safe" else ""))
+    return "; ".join(out)
+
+
+def stage_text(st: dict[str, Any], sev: dict[str, str] | None = None) -> str:
     tp = "; ".join(f"{t['rail']} at {_fmt_probe(t['probe'])}: {t['typ_v']:.3f} V typical, {t['min_v']:.3f} to {t['max_v']:.3f} V" for t in st["test_points"]) or "no rail"
     c = st["current"]
     ck = "; ".join(f"{k['key']} {k['hz'] / 1e6:g} MHz on {k['net']}" for k in st["clocks"]) or "none new"
     return (f"State {st['state']} ({st['name']}), reached by: {st['reached_by']}. New rails and test points: {tp}. 12 V supply {st['supply']['typ_v']:.1f} V; "
             f"current limit {c['limit_a']:.3f} A (typical {c['typ_a']:.3f} A, goal {c['goal_a']:.1f} A; {len(c['terms'])} terms summed). Clocks new in this stage: {ck}. "
-            f"Sequencing verdict: {st['seq_verdict']} ({st['seq_why']})")
+            f"Sequencing verdict {st['seq_verdict']}: {phase_text(st, sev)}")
 
 
-def bru03(r: Rows, stg: dict[str, Any]) -> None:
+def bru03(r: Rows, stg: dict[str, Any], sev: dict[str, str] | None = None) -> None:
     for stage in stg["stages"]:
         for t in stage["test_points"]:
             if t["probe"]:
@@ -267,15 +292,25 @@ def bru03(r: Rows, stg: dict[str, Any]) -> None:
     for st in stg["stages"]:
         c = st["current"]
         safe = st["seq_verdict"] == "safe"
+        applies = [v for v in st["seq_phases"].values() if v != "n/a"]
+        share = 100.0 * sum(1 for v in applies if v != "safe") / len(applies) if applies else 0.0
         mem, rest = r.split_parts(sorted({t["source"] for t in st["test_points"]} | {st["supply"]["source"]}))
         fid = "" if safe else (STAGE_FINDING_BUILT if st["built_by_12v_alone"] else STAGE_FINDING_OTHER)
-        r.add(f"bru03_stage_{st['id'].lower()}", "BRU-03", f"Stage {st['id']} ({st['state']}): 12 V current limit, rail voltages", "A",
-              c["typ_a"], c["limit_a"], f"typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima; sequencing state {st['state']}: {st['seq_verdict']}",
+        sid = st["id"].lower()
+        r.add(f"bru03_stage_{sid}", "BRU-03", f"Stage {st['id']} ({st['state']}): not judged safe by sequencing", "% not judged safe", share, share,
+              f"share of entering, sitting in and leaving (12 V removal) the stage that sequencing state {st['state']} does not judge safe: {phase_text(st, sev)}",
               kind="interface", also=_also({"nets": [t["net"] for t in st["test_points"]]}, rest),
-              parts=mem, limit=c["goal_a"], lkind="power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
-              method="datasheet", digits=3, finding=fid, ood="" if safe else f"sequencing judged this powered state {st['seq_verdict']}, not safe", note=stage_text(st),
-              uses=["power.rail_setpoints", "power.rail_load_current", "sequencing.safe_powered_states"],
-              extra={"stage": st["id"], "state": st["state"], "seq_verdict": st["seq_verdict"]})
+              parts=mem, limit=0.0 if st["running"] else None, lkind="sequencing safety rule: a stage is safe only if entering it, sitting in it and leaving it by a 12 V removal are each judged safe (sequencing.yaml safe_powered_states judged_from)",
+              method="datasheet", digits=0, finding=fid, ood="" if safe else f"sequencing judged this stage {st['seq_verdict']}, not safe", note=stage_text(st, sev),
+              info="" if st["running"] else "Information",
+              uses=["sequencing.safe_powered_states"],
+              extra={"stage": st["id"], "state": st["state"], "seq_verdict": st["seq_verdict"], "seq_phases": st["seq_phases"]})
+        r.add(f"bru03_current_{sid}", "BRU-03", f"Stage {st['id']} ({st['state']}): 12 V current limit", "A",
+              c["typ_a"], c["limit_a"], f"typ: sum of the typical inputs; worst: the bench current limit, the sum of the published maxima",
+              kind="interface", also=_also({"nets": [t["net"] for t in st["test_points"]]}, [st["supply"]["source"]]),
+              limit=c["goal_a"], lkind="power.yaml rail_load_current input_12v goal_a (the published 12 V input current goal)",
+              method="datasheet", digits=3, note=f"{len(c['terms'])} terms summed; the limit is an upper bound of the stage (gap `stage_current`, finding {GAP_FINDING}); 12 V supply {st['supply']['typ_v']:.1f} V",
+              uses=["power.rail_setpoints", "power.rail_load_current"], extra={"stage": st["id"], "state": st["state"]})
     seen: set[str] = set()
     for st in stg["stages"]:
         for c in st["clocks"]:
@@ -413,6 +448,20 @@ def _pad(p: dict[str, Any] | None) -> str:
     return f"{p['ref']}.{p['pad']} ({'both sides' if p['side'] == 'F+B' else p['side']}); ground {g}"
 
 
+def _clock_row(c: dict[str, Any], on: set[str] | None = None) -> list[Any]:
+    lv = c["levels"] or {}
+    lvl = (f"high {lv['high_v']['min']:.3f} / {lv['high_v']['typ']:.3f} / {lv['high_v']['max']:.3f} V (min / typ / max), low {lv['low_v']:.1f} V" if "high_v" in lv
+           else f"{lv.get('min')} V peak to peak, minimum")
+    return [c["key"], c["net"], _pad(c["probe"]), f"{c['hz'] / 1e6:g} MHz", lvl,
+            (f"load rail {c['load_rail']}: {'on' if (c['load_rail_on'] if on is None else c['load_rail'] in on) else 'OFF in this stage'}" if c["load_rail"] else "n/a"),
+            f"`{c['hz_field']}`, `{c['level_field']}`; supply {c['supply_rail']} ({c['supply_how']})"]
+
+
+def _signal_row(g: dict[str, Any]) -> list[Any]:
+    volt = f"; {g['config_voltage_v']} V (`{g['fields']['config_voltage_v']}`)" if g.get("config_voltage_v") is not None else ""
+    return [g["signal"], g["net"], _pad(g["probe"]), g["polarity"], f"{g['state_during_config']}{volt}", f"`{g['fields']['polarity']}`, `{g['fields']['level']}`"]
+
+
 def render_procedure(doc: dict[str, Any]) -> str:
     """`docs/bringup-procedure.md` from the survey document (stages, bench, isolation, counts); every number from a hand-over field, the netlist or the board file."""
     stg, bench, iso, cnt = doc["stages"], doc["bench"], doc["isolation"], doc["counts"]
@@ -423,31 +472,71 @@ def render_procedure(doc: dict[str, Any]) -> str:
           "Every number below is read from a named field of the `power`, `sequencing`, `clocks` or `digital_io` hand-over (the field path is written next to it), from the netlist or from the board file "
           "`kicad/fmcw3.kicad_pcb`. A value no hand-over publishes is a gap (section 2), not a number computed here. Reference designators are those of the board today; the procedure with final "
           "designators is the layout pass (Step 6). The three isolation options are stated side by side and none is recommended: the choice is the user's (`PLAN.md` section 7).", ""]
+    sev = doc["finding_severities"]
+    ph = doc["handover_placeholders"]
+    fw = lambda f: f"{f} ({sev[f]})" if f in sev else f
+    ph_on = [n for n in ("power", "sequencing", "clocks", "digital_io") if ph.get(n)]
+    ph_off = [n for n in ("power", "sequencing", "clocks", "digital_io") if not ph.get(n)]
+    L += [f"> **Placeholder hand-overs.** The `{'` and `'.join(ph_on)}` hand-over(s) are published as placeholders (`placeholder: true` in "
+          f"`analysis/_shared/handover/<domain>.yaml`): every sequencing verdict, clock frequency and probe level below is provisional until that domain publishes for real, "
+          f"and so is every stage verdict that reads it. Not placeholders: `{'`, `'.join(ph_off)}`." if ph_on else "> No consumed hand-over is a placeholder.", ""]
     # 1 stages
     L += ["## 1. Stages", "",
-          f"Stage rule (`sequencing.yaml safe_powered_states`): {stg['ladder_rule']}. Each stage's powered state is the sequencing state named, with the verdict sequencing gave it; "
-          "only `safe` is safe, `not screened`, `unsafe` and `not judged` each carry a finding.", ""]
+          f"Stage rule (`sequencing.yaml safe_powered_states`): {stg['ladder_rule']}. Each stage's powered state is the sequencing state named. A stage is safe only if **entering it** (regulator start), "
+          "**sitting in it** (settled) and **leaving it by a 12 V removal** (turning the bench supply off) are each judged `safe` in `judged_from` of that state; `n/a` is no condition. "
+          "`not screened`, `unsafe` and `not judged` each carry a finding. The stage S0 has no bench supply connected, so it has no entry and no removal.", ""]
     rows = []
     for s in stg["stages"]:
-        rows.append([s["id"], s["state"], ", ".join(s["new_rails"]) or "none (nothing connected)", f"{s['current']['limit_a']:.3f}", f"{s['current']['typ_a']:.3f}", s["seq_verdict"],
-                     ", ".join(s["reachable_by_options"]) or "none",
+        pv = s["seq_phases"]
+        rows.append([s["id"], s["state"], ", ".join(s["new_rails"]) or "none (nothing connected)", f"{s['current']['limit_a']:.3f}", f"{s['current']['typ_a']:.3f}",
+                     pv["enter"], pv["sit"], pv["leave"], s["seq_verdict"], ", ".join(s["reachable_by_options"]) or "none",
                      "" if s["seq_verdict"] == "safe" else (STAGE_FINDING_BUILT if s["built_by_12v_alone"] else STAGE_FINDING_OTHER)])
-    L += _table(["Stage", "Sequencing state", "Rails new in the stage", "12 V current limit (A)", "Typical 12 V current (A)", "Sequencing verdict", "Reached by isolation option(s) as written", "Finding"], rows)
+    L += _table(["Stage", "Sequencing state", "Rails new in the stage", "12 V current limit (A)", "Typical 12 V current (A)", "Entering", "Sitting", "Leaving (12 V off)", "Stage verdict",
+                 "Reached by isolation option(s) as written", "Finding"], rows)
     L += ["", "Current limit rule: " + stg["stages"][1]["current"]["rule"] + f". The limit stays under the published 12 V input current goal ({stg['stages'][-1]['current']['goal_a']:.1f} A, "
           f"`{stg['stages'][-1]['current']['goal_field']}`). The last stage's sum equals the board total of `power.rail_load_current.value.input_12v` (`max_a_at_11v4`, `typ_a_at_12v`).", ""]
+    # stop rule
+    last = stg["stages"][-1]
+    done = next((g for st in stg["stages"] for g in st["signals"] if g["signal"].upper().startswith("DONE")), {"signal": "DONE", "u30_pin": "?", "net": "?"})
+    L += ["### Stop rule (for every stage)", "",
+          "Stop, and do not go on to the next stage, when any of these holds. Every value is a hand-over field; nothing is added here.", "",
+          "1. **A rail is outside its window.** Each rail's window is `power.rail_setpoints.value.<rail>.cases.ambient.{min_v, max_v}` (tables of each stage below); its `rated_bound` window is the outer limit.",
+          f"2. **The bench supply is at its current limit.** The limit of each stage is in the table above (`power.rail_load_current.value.loads[].max_a` and `regulator_inputs[].max_a` summed; an upper bound, gap `stage_current`, {fw(GAP_FINDING)}).",
+          (f"3. **DONE has not risen in time.** From the stage in which every FPGA rail is on, DONE ({done['signal']}, U30 pin {done['u30_pin']}, net {done['net']}; see the signal table) must have gone high within "
+           f"{stg['config_time']['worst_s']:g} s (`{stg['config_time']['worst_field']}`; typical {stg['config_time']['typ_s']:g} s, `{stg['config_time']['typ_field']}`). "
+           "`digital_io` publishes the configuration time of the flash image, not the event that starts it; the start is not published."
+           if stg.get("config_time") else "3. **DONE has not risen:** `digital_io` publishes no configuration time, so no time is stated here (not published)."),
+          "", "Turning the supply off: a stage whose leaving verdict is not `safe` is judged so by sequencing for a 12 V removal; the finding ids are in the stage's section. "
+          "No hand-over says how to power down safely from such a stage, so this procedure gives none (not published).", ""]
     for s in stg["stages"]:
+        pr = s["seq_phase_rows"]
         L += [f"### Stage {s['id']}: {s['name']} (sequencing state `{s['state']}`)", "",
-              f"- Reached by (`{s['reached_field']}`): {s['reached_by']}.",
+              f"- **How it is reached** (`{s['reached_field']}`): {s['reached_by']}. " +
+              ("No supply and no cable are connected: nothing to reach." if not s["running"] else
+               f"Isolation option(s) {', '.join(s['reachable_by_options'])} create exactly this rail set as written (section 4)." if s["reachable_by_options"] else
+               f"No isolation option of `PLAN.md` section 5 creates this rail set as written, so it is the bench-supply route of the hand-over: the bench supply on the rails {', '.join(r for r in s['rails_on'] if r != '12V') or 'none'} "
+               f"(rails of the group(s) {', '.join(g for g, rs in stg['groups'].items() if set(rs) & set(s['rails_on']))}, `{stg['groups_field']}`) with the other regulators absent or unfitted"
+               + " (a change to the board that is the user's decision, finding BU7)."),
               f"- Rails on (`{s['rails_field']}`): {', '.join(s['rails_on']) or 'none'}. " + (f"Rails that must stay off (`sequencing.safe_powered_states.value.states.{s['state']}.rails_off`): {', '.join(s['rails_off'])}; no hand-over gives a level for them (gap `off_rail_level`)." if s["rails_off"] else "No rail is off."),
               f"- Bench supply: {s['supply']['typ_v']:.1f} V (`{s['supply']['field']}`), current limit {s['current']['limit_a']:.3f} A, typical {s['current']['typ_a']:.3f} A.",
-              f"- Sequencing verdict (`{s['verdict_field']}`): **{s['seq_verdict']}**. {s['seq_why']}"]
+              f"- Sequencing verdict (`{s['verdict_field']}` and `judged_from`): entering **{s['seq_phases']['enter']}**, sitting **{s['seq_phases']['sit']}**, leaving **{s['seq_phases']['leave']}**; stage **{s['seq_verdict']}**. {s['seq_why']}"]
+        for phn, word in (("enter", "Entering"), ("leave", "Turning the supply off from")):
+            bad = [x for x in pr[phn]["rows"] if x["verdict"] == "unsafe"]
+            if s["seq_phases"][phn] in ("unsafe", "not screened") and s["running"]:
+                fs = sorted({x["finding"] for x in bad if x["finding"]})
+                L.append(f"  - {word} this stage is judged {s['seq_phases'][phn]} in sequencing" + (f" ({', '.join(fw(f) for f in fs)}; rows {', '.join(x['row'] for x in bad)})" if bad else
+                                                                                                    f" (rows {', '.join(x['row'] for x in pr[phn]['rows'] if x['verdict'] == 'not screened') or 'none named'}: no rating on file)") + ".")
+        if s["running"] and s["removal_checks"]:
+            L.append("  - Removal-side cross-rail rows of sequencing for this stage's pins (`cross_rail_compliance`, outside the limit): " +
+                     ", ".join(f"{x['row']} ({fw(x['finding'])})" for x in s["removal_checks"]) + ".")
         if s["built_by_12v_alone"]:
             ramp = [f"{st['seq_key']}: {st['seq_verdict']}" for st in iso["options"]["c"]["states"]]
             L.append(f"- As built, 12 V alone reaches this state through the states sequencing marks `built_by_12v_alone` ({'; '.join(ramp)}; finding {STAGE_FINDING_BUILT}).")
         if s["seq_verdict"] != "safe":
-            L.append(f"- Flagged: finding {STAGE_FINDING_BUILT if s['built_by_12v_alone'] else STAGE_FINDING_OTHER} (a powered state sequencing did not judge safe).")
+            L.append(f"- Flagged: finding {STAGE_FINDING_BUILT if s['built_by_12v_alone'] else STAGE_FINDING_OTHER} (a stage sequencing did not judge safe in every phase).")
         L.append("")
         if s["test_points"]:
+            L += ["New rails to read at this stage (every rail is read again in the full-power checklist below):", ""]
             L += _table(["Rail", "Net", "Probe pad and ground pad (board file)", "Typical (V)", "Window, ambient (V)", "Window, rated bound (V)", "Fields (power.yaml)", "Access finding"],
                         [[t["rail"], t["net"], _pad(t["probe"]), f"{t['typ_v']:.3f}", f"{t['min_v']:.3f} to {t['max_v']:.3f}", f"{t['rb_min_v']:.3f} to {t['rb_max_v']:.3f}",
                           f"`{t['fields']['typ'].rsplit('.cases.', 1)[0]}.cases.{{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}}`",
@@ -458,23 +547,27 @@ def render_procedure(doc: dict[str, Any]) -> str:
                         [[t["what"], f"{t['typ_a']:.6f}", f"{t['max_a']:.6f}", f"`{t['typ_field']}`, `{t['max_field']}`"] for t in s["current"]["terms"]])
             L.append("")
         if s["clocks"]:
-            crow = []
-            for c in s["clocks"]:
-                lv = c["levels"] or {}
-                lvl = (f"high {lv['high_v']['min']:.3f} / {lv['high_v']['typ']:.3f} / {lv['high_v']['max']:.3f} V (min / typ / max), low {lv['low_v']:.1f} V" if "high_v" in lv
-                       else f"{lv.get('min')} V peak to peak, minimum")
-                crow.append([c["key"], c["net"], _pad(c["probe"]), f"{c['hz'] / 1e6:g} MHz", lvl,
-                             (f"load rail {c['load_rail']}: {'on' if c['load_rail_on'] else 'OFF in this stage'}" if c["load_rail"] else "n/a"),
-                             f"`{c['hz_field']}`, `{c['level_field']}`; supply {c['supply_rail']} ({c['supply_how']})"])
             L += ["Clocks that start in this stage:", ""]
-            L += _table(["Clock", "Net", "Probe pad", "Frequency", "Level at the load", "Load rail", "Fields and supply"], crow)
+            L += _table(["Clock", "Net", "Probe pad", "Frequency", "Level at the load", "Load rail", "Fields and supply"], [_clock_row(c) for c in s["clocks"]])
             L.append("")
         if s["signals"]:
             L += ["Enable, reset, power-good and configuration signals of the FPGA, level while it is unconfigured (`digital_io.enable_reset_pg_polarity`):", ""]
-            L += _table(["Signal", "Net", "Probe pad", "Polarity", "Level during configuration", "Fields"],
-                        [[g["signal"], g["net"], _pad(g["probe"]), g["polarity"], (f"{g['state_during_config']}" + (f"; {g['config_voltage_v']} V" if g.get("config_voltage_v") is not None else "")),
-                          f"`{g['fields']['polarity']}`, `{g['fields']['level']}`"] for g in s["signals"]])
+            L += _table(["Signal", "Net", "Probe pad", "Polarity", "Level during configuration", "Fields"], [_signal_row(g) for g in s["signals"]])
             L.append("")
+    # full-power checklist
+    allrails = [t for st in stg["stages"] for t in st["test_points"]]
+    allclk = [c for st in stg["stages"] for c in st["clocks"]]
+    allsig = next((st["signals"] for st in stg["stages"] if st["signals"]), [])
+    L += [f"### Checklist at full power (stage {last['id']}, sequencing state `{last['state']}`)", "",
+          f"Every test point of the procedure, read once the last stage is reached: {len(allrails)} rails, {len(allclk)} clocks and {len(allsig)} enable, reset, power-good and configuration signals. "
+          "Stop by the rule above on any rail outside its ambient window.", ""]
+    L += _table(["Rail", "Net", "Probe pad and ground pad (board file)", "Typical (V)", "Window, ambient (V)", "Window, rated bound (V)", "Access finding"],
+                [[t["rail"], t["net"], _pad(t["probe"]), f"{t['typ_v']:.3f}", f"{t['min_v']:.3f} to {t['max_v']:.3f}", f"{t['rb_min_v']:.3f} to {t['rb_max_v']:.3f}", (t["probe"] or {}).get("finding", "") or ""] for t in allrails])
+    L += ["", "Clocks:", ""]
+    L += _table(["Clock", "Net", "Probe pad", "Frequency", "Level at the load", "Load rail", "Fields and supply"], [_clock_row(c, set(last["rails_on"])) for c in allclk])
+    L += ["", "Configuration and control signals (`digital_io` publishes the level while the FPGA is unconfigured; the level after configuration is the design's and is not published there):", ""]
+    L += _table(["Signal", "Net", "Probe pad", "Polarity", "Level during configuration", "Fields"], [_signal_row(g) for g in allsig])
+    L.append("")
     # 2 gaps
     L += ["## 2. Values the procedure needs that no hand-over publishes (finding BU8)", ""]
     L += [f"- **{g['what']}**: {g['why']}." for g in stg["gaps"]]
@@ -486,7 +579,10 @@ def render_procedure(doc: dict[str, Any]) -> str:
           f"Dedicated test points in the board file: {cnt['dedicated_test_points_in_board']}. Nets reached only at an IC pad: {cnt['nets_ic_pad_only']}. Nets whose nearest ground pad is beyond the {cnt['reach_mm']} mm screening distance "
           f"(this analysis's criterion, not a rule of `PLAN.md`): {cnt['nets_ground_beyond_reach']}. Nets the board file joins differently from the schematic: {cnt['nets_board_differs']}. Parts with no footprint yet: {cnt['parts_no_geometry']}. "
           f"Pads on an RF trace, the VCO tune line, the PLL loop filter or an IF input: {cnt['rule_breaking_pads']}.", ""]
-    ar = [[r["net"], r["cls"], _pad(r["access"]), r["finding"] or ""] for rid, r in sorted(doc["rows"].items()) if rid.startswith("bru01_") and "net" in r]
+    tp = {r["net"]: r["finding"] for r in doc["rows"].values() if r.get("tp_row")}
+    ar = [[r["net"], r["cls"], _pad(r["access"]), ", ".join(x for x in (r["finding"], tp.get(r["net"], "")) if x)] for rid, r in sorted(doc["rows"].items())
+          if rid.startswith("bru01_") and "net" in r and not r.get("tp_row")]
+    L += ["The probe pad is a pad the board file puts on the net, and its ground pad is the nearest pad the board file puts on GND; where the board file differs from the schematic (finding BU3) the board file decides what a probe touches.", ""]
     L += _table(["Net", "Class", "Probe pad (board file)", "Finding"], ar)
     L.append("")
     # 4 options

@@ -37,8 +37,8 @@ def test_bu1_rail_and_net_counts():
 def test_bu2_counts():
     c = DOC["counts"]
     n = _rows("BU2")
-    _has("BU2", rf"^{n} enable, reset", rf"the {n} rows with finding BU2", rf"{c['nets_ic_pad_only'] - c['nets_ground_beyond_reach']} nets have no passive", rf"{c['nets_ground_beyond_reach']} nets have their nearest")
-    assert n == c["nets_ic_pad_only"] + 7  # 17 IC-pad nets (14 without a passive pad, 3 ground beyond reach) plus the 7 within the 10 % band
+    _has("BU2", rf"^{n} enable, reset", rf"the {n} rows with finding BU2", rf"{c['nets_ic_pad_only']} nets have no passive", rf"{c['nets_ground_beyond_reach']} nets have their nearest")
+    assert n == c["nets_ic_pad_only"] + c["nets_ground_beyond_reach"] + 7  # IC-pad nets, ground beyond reach, and the 7 within the 10 % band
 
 
 def test_bu3_counts():
@@ -62,3 +62,23 @@ def test_bu9_bu10_counts():
          rf"the {_rows('BU10')} rows with finding BU10 and the {_rows('BU9') - b['rf_points_without_access']} with BU9")
     ms = DOC["bench"]["measurements"]
     assert len(ms) == b["measurements"]
+
+
+def test_bu6_bu7_bu8_counts_and_stage_verdicts():
+    """The stage verdicts written into BU7 and the option counts written into BU6 equal the committed survey."""
+    stg = DOC["stages"]["stages"]
+    b = DOC["rows"]["bru02_option_b"]                                       # the option row carries its states and counts
+    nj = sorted(len(x["rails_on"]) for x in b["states"] if x["seq_verdict"] == "not judged")          # the two single-side states: RF/PA side and digital side
+    _has("BU6", rf"One break on the 12 V node", rf"Digital side only: {nj[1]} rails on", rf"RF/PA side only: {nj[0]} rails on")
+    assert [s["state"] for s in stg] == ["off", "D1", "D2", "D3", "D3A", "D3AR", "D3ARP"]
+    assert b["counts"]["not judged"] == 2                                  # BU6: the two single-side states
+    ph = {s["id"]: s["seq_phases"] for s in stg}
+    assert ph["S1"] == {"enter": "n/a", "sit": "safe", "leave": "not screened"} and ph["S2"] == {"enter": "n/a", "sit": "safe", "leave": "unsafe"}
+    assert all(ph[f"S{i}"]["sit"] == "unsafe" for i in (3, 4, 5)) and ph["S6"]["enter"] == "unsafe" and ph["S6"]["leave"] == "unsafe"
+    for s in stg[1:]:                                       # BU7 names each partial stage with its state, and the phases of S1 to S5 as the survey has them
+        order = ", ".join(s["seq_phases"][p] for p in ("enter", "sit", "leave"))
+        _has("BU7", rf"{s['id']} {s['state']} " + (re.escape(order) if s["id"] in ("S1", "S2") else ""))
+    assert {s["id"] for s in stg if s["seq_verdict"] != "safe"} == {f"S{i}" for i in range(1, 7)}
+    assert _rows("BU7") == 5 and _rows("BU4") == 2                         # S1..S5 carry BU7 (the as-built ramp S6 and its current row carry BU4)
+    _has("BU8", rf"{len(DOC['stages']['gaps'])} values|Three values", rf"S3 to S5 have the same limit as S2")
+    assert DOC["rows"]["bru03_gaps"]["finding"] == "BU8" and len(DOC["stages"]["gaps"]) == 3
