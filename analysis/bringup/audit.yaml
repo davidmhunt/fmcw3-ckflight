@@ -1,0 +1,106 @@
+# brd-12 audit record (bringup). Three review rounds by independent reviewers; the gaps are listed below with the commit that fixed each.
+# Main-session ruling S2, marked for the user's review: BU4, BU6 and BU7 stay severity B although their evidence names damage as the
+# worst credible consequence. The damage mechanisms are owned and rated in sequencing (P24, SQ5 B; P38, P39 A); the bringup
+# findings cite them and the procedure states the power-down hazard. The bringup findings rate the isolation option or stage, not the mechanism.
+# The 5 mm ground-reach criterion of BRU-01 is this analysis's own assumption (PLAN.md Rule 9 asks for a ground pad nearby and gives
+# no distance; the user sets it with the what-if ground_reach_mm=); it is not a hand-over value.
+# Isolation option (b) is modelled as one break at the 12 V node. A second break on U20's input would be needed to isolate the 3V0 RF rail;
+# that reading is the user's to confirm.
+# The board file is behind the schematic (BU3): every ground and probe pad below is the pad the board file puts on the net, not the
+# netlist's (ref, pin), so a row whose net the board file joins differently carries the board-file value.
+# Row ids: coverage.yaml ids after the companion-row split (a net's row, plus _passive, _tp, _boarddiff rows). Where a reviewer named a
+# quantity, the id used is: "12V ground" -> bru01_power_12v; "isolation option (a)/(b)/(c)" -> bru02_option_a/b/c;
+# "stage S1 current" -> bru03_current_s1; "stage S6 current" -> bru03_current_s6; "P1/P2 rail measurement" -> bru04_meas_p2;
+# "U15 CONSMA003.062 connector" -> bru04_rf_net_u15_pad1. All sampled values were read from analysis/bringup/sim/survey.json
+# (current), whose pad positions come from kicad/fmcw3.kicad_pcb and whose connections come from the netlist.
+directive: brd-12
+date: 2026-12-19
+auditor: verifier
+evaluations:
+  BRU-01:
+    checked: "Probe and ground pad of every net the bring-up reads (79 covered rows: 11 rails, 17 supplies, 10 clocks, 28 config, 10 enables, 2 resets, power-good) recomputed from the board file's pad nets, not the netlist's (ref, pin): 12V ground corrected from U21.3 1.42 mm (a 12V pad in the board file) to C89.2 1.50 mm, 1V0 C187.2 0.9 mm, 3V0 C93.2 1.7 mm, 3V3D J2.14 2.54 mm, 5V R4.2 1.51 mm, U6 CLK2 R15.2 6.0 mm (beyond the 5 mm reach, BU2), RESET 2.45 corrected to 2.25 mm (SW2 duplicate pad numbers); excluded nets listed with a reason (FT2232H core 1V8 added as a row, EEPROM bus and FIFO strobe excluded); no-geometry row 7 parts against netlist 388 vs 382 footprints. Gaps N1, N3, N4, S1, r2-1, r2-3, r2-4, r3-1. Open findings BU1, BU2, BU3 carried."
+    result: finding
+  BRU-02:
+    checked: "Isolation options (a) three FPGA rail breaks, (b) one break at the 12 V node, (c) none: each powered state the option creates judged against sequencing's safe_powered_states (entering, sitting, leaving), counts re-derived (a 0 safe, 3 unsafe, 1 not judged; b 0 safe, 3 unsafe, 2 not judged; c 0 safe, 3 unsafe); closing rule for the FPGA breaks (together, power off) read from PLAN.md section 5; break rating and position listed as gaps. Gaps N2, S2, S3. Open findings BU4, BU5, BU6 carried; ruling S2 marked for the user."
+    result: finding
+  BRU-03:
+    checked: "Stage ladder S0-S6 recomputed: state per stage from sequencing.yaml judged_from (enter, sit, leave) and not the sitting verdict alone; stage current as the sum of the power.yaml rail_load_current terms (S1 0.09452 A worst = 0.010909 + 0.083611, S6 1.232163 A worst against input_12v max_a_at_11v4); setpoints from power.yaml rail_setpoints (1V0 1.008054 V); every card badge equals the survey status. Gaps N2, S2, S3, S4, S5, S7, r2-2. Open findings BU7, BU8 carried."
+    result: finding
+  BRU-04:
+    checked: "Bench list: measurement targets of the P, R, T, I, CK, SN, SQ and SP rows against the access survey (INIT_B and DONE added to the SQ7 targets), RF tap rows for each RF net (connector footprint U15 CONSMA003.062 as a tap, balun side tap missing at RF1), rails 12V, 3V8 and 10V flagged behind BU3. Gaps N5, S5, r3-1. Open findings BU9, BU10 carried."
+    result: finding
+reviews:
+  - reviewer: verifier-numbers
+    focus: numbers
+    round: 1
+    sampled:
+      - {row: bru01_power_12v, claimed: "ground pad U21.3 at 1.42 mm", rederived: "C89.2 at 1.50 mm: U21.3 is on /power/12V in the board file, so the netlist's ground pin is not ground; U21 pad 4 and U12 pad 1 likewise exposed (gap N1)", source: "kicad/fmcw3.kicad_pcb pad nets and positions; netlist; survey.json access.ground C89.2 ground_mm 1.5"}
+      - {row: bru01_1v0, claimed: "ground pad nearest to the 1V0 probe pad", rederived: "C187.2 at 0.9 mm, held (probe C187.1 B.Cu)", source: "kicad/fmcw3.kicad_pcb pad positions; survey.json bru01_1v0"}
+      - {row: bru01_3v0, claimed: "C93.1 probe, ground at 1.7 mm", rederived: "C93.2 at 1.7 mm, held", source: "kicad/fmcw3.kicad_pcb; survey.json bru01_3v0"}
+      - {row: bru01_3v3d, claimed: "J2.13 probe, ground J2.14 at 2.54 mm", rederived: "2.54 mm (pin pitch), held", source: "kicad/fmcw3.kicad_pcb; survey.json bru01_3v3d"}
+      - {row: bru01_5v, claimed: "FB2.1 probe, ground R4.2 at 1.51 mm", rederived: "1.51 mm, held", source: "kicad/fmcw3.kicad_pcb; survey.json bru01_5v"}
+      - {row: bru01_net_u6_clk2, claimed: "R15.2 probe, ground reach 6.0 mm", rederived: "C86.2 at 6.0 mm, beyond the 5 mm reach (-1.0 mm margin, BU2), held", source: "kicad/fmcw3.kicad_pcb; survey.json bru01_net_u6_clk2"}
+      - {row: bru01_fpga_reset, claimed: "ground pad at 2.45 mm", rederived: "2.25 mm: SW2 has duplicate pad numbers and the lookup keyed (ref, pad) collapsed them (gap N4)", source: "kicad/fmcw3.kicad_pcb SW2 pads; survey.json access.ground SW2.2 ground_mm 2.25"}
+      - {row: bru01_no_geometry, claimed: "7 parts with no geometry", rederived: "7 parts (C308, C309, R306, R307, R308, U50, U51); netlist 388 parts against 382 footprints, R19 in the board file with no part in the schematic, U12 pins 4-7 and U21 pins 6, 8, 9 without a pad (BU3)", source: "netlist; kicad/fmcw3.kicad_pcb footprints; survey.json parts_no_geometry 7"}
+      - {row: bru02_option_a, claimed: "state shares of the option", rederived: "4 powered states: 0 safe, 3 unsafe, 1 not judged; the closing rule forbids 1 of 3 and 2 of 3 breaks closed (BU5)", source: "sequencing hand-over safe_powered_states; PLAN.md section 5; survey.json bru02_option_a"}
+      - {row: bru02_option_b, claimed: "state shares of the option", rederived: "5 powered states: 0 safe, 3 unsafe, 2 not judged; one break at the 12 V node (BU6)", source: "sequencing hand-over safe_powered_states; survey.json bru02_option_b"}
+      - {row: bru02_option_c, claimed: "state shares of the option", rederived: "3 powered states: 0 safe, 3 unsafe (BU4)", source: "sequencing hand-over safe_powered_states; survey.json bru02_option_c"}
+      - {row: bru03_current_s1, claimed: "worst 0.09452 A", rederived: "0.09452 A = 0.010909 + 0.083611, held (survey rounds to 0.095 A; limit 3 A)", source: "power hand-over rail_load_current terms; survey.json bru03_current_s1"}
+      - {row: bru03_current_s6, claimed: "worst 1.232163 A", rederived: "1.232163 A = power.yaml input_12v max_a_at_11v4, held (limit 3 A goal_a)", source: "power hand-over rail_load_current input_12v; survey.json bru03_current_s6"}
+      - {row: bru03_stage_s1, claimed: "1V0 setpoint 1.008054 V", rederived: "1.008054 V held; state D1 judged by enter, sit and leave", source: "power hand-over rail_setpoints 1V0; survey.json bru03_stage_s1"}
+      - {row: bru04_meas_p2, claimed: "P2 rail measurement has access to its nets", rederived: "8 of 11 nets have a pad; 3 rails (12V, 3V8, 10V) are behind BU3 (BU10)", source: "survey.json bru04_meas_p2 (corner: 8 of 11 nets); board file nets"}
+      - {row: bru04_rf_net_u15_pad1, claimed: "U15 CONSMA003.062 is the TX SMA tap", rederived: "U15 is a connector footprint on the net (the tap), taps missing 0; named by the measurements of R5, R10, R17, R18, R24, SP3, SP5", source: "kicad/fmcw3.kicad_pcb footprint U15 CONSMA003.062; netlist; survey.json bru04_rf_net_u15_pad1"}
+  - reviewer: verifier-steps
+    focus: steps
+    round: 1
+    sampled:
+      - {row: bru01_fpga_usb_1v8, claimed: "supplies covered", rederived: "/fpga/usb/1V8 (FT2232H core supply U33 pins 49, 12, 37, 64; C152-C156) was neither a row nor excluded (gap S1; now a row, current id)", source: "netlist; access.py SUPPLY_PIN_NAME; tests/test_access.py"}
+      - {row: bru01_net_u33_reset, claimed: "unconnected and strobe pins excluded", rederived: "U33 PWREN# unconnected not excluded and /fpga/OE# not selected while /ADF_CE and /ADC_OE* are (gap S1)", source: "netlist; survey.json excluded"}
+      - {row: bru02_option_b, claimed: "BU6 rated B", rederived: "evidence names damage as the worst credible consequence while the text says no damage path shown (gap S2); main-session ruling: stays B, mechanism owned by sequencing", source: "spec/findings.yaml BU4, BU6, BU7; sequencing findings P24, P38, P39, SQ5"}
+      - {row: bru03_stage_s3, claimed: "cards show Meets", rederived: "survey grades Gap (sitting unsafe, leaving unsafe P27); the 3 A stage limit can never fail (gap S3)", source: "survey.json bru03_stage_s3; cards.yaml"}
+      - {row: bru03_stage_s4, claimed: "cards show Meets", rederived: "survey Gap, 100 % not judged safe (gap S3)", source: "survey.json bru03_stage_s4; cards.yaml"}
+      - {row: bru03_stage_s5, claimed: "cards show Meets", rederived: "survey Gap, 100 % not judged safe, leaving unsafe P39 A (gap S3)", source: "survey.json bru03_stage_s5; sequencing.yaml judged_from"}
+      - {row: bru03_stage_s6, claimed: "cards show Meets", rederived: "survey Gap; entering unsafe P23, P26, P3; leaving unsafe P27, P39 A, SQ3; procedure lists only 5V6 and 5V and has no stop rule (gaps S3, S5)", source: "survey.json bru03_stage_s6; docs/bringup-procedure.md"}
+      - {row: bru01_5v_tp, claimed: "config_voltage_v printed", rederived: "value printed without its field name (gap S4)", source: "views.py:475; stages.py:167"}
+      - {row: bru01_power_12v_boarddiff, claimed: "board-differs row for 12V", rederived: "row present; U21.1 and U21.3 board-only pads (BU3)", source: "survey.json bru01_power_12v board_only"}
+  - reviewer: verifier-round2
+    focus: steps
+    round: 2
+    rechecked: [N1, N2, N3, N4, N5, S1, S2, S3, S4, S5, S6, S7, S8]
+    sampled:
+      - {row: bru01_power_12v, claimed: "C89.2 at 1.50 mm after fix 5de8bfa", rederived: "held; all 79 BRU-01 probe and ground rows recomputed from the board file's pad nets, all held", source: "kicad/fmcw3.kicad_pcb; survey.json"}
+      - {row: bru01_fpga_reset, claimed: "2.25 mm after fix", rederived: "2.25 mm held; the pad count wording 'N of 3 pins' wrong (gap r2-3)", source: "kicad/fmcw3.kicad_pcb SW2; survey.json"}
+      - {row: bru03_stage_s1, claimed: "stage phases from judged_from", rederived: "stages S1-S6 re-derived from sequencing.yaml judged_from (enter, sit, leave): held", source: "sequencing.yaml safe_powered_states judged_from; survey.json"}
+      - {row: bru03_stage_s3, claimed: "card badge equals survey", rederived: "37 card badges still differ from the survey (gap r2-2, remainder of S3)", source: "cards.yaml; survey.json"}
+      - {row: bru02_option_a, claimed: "companion rows after the split", rederived: "companion rows (_passive, _tp, _boarddiff) re-read, held; BU6 D0P stale (gap r2-1)", source: "survey.json; spec/findings.yaml BU6"}
+      - {row: bru01_net_u33_reset, claimed: "EEDATA exclusion reason", rederived: "exclusion holds, reason cited R79 wrongly (gap r2-4)", source: "netlist; access.py excluded reasons"}
+  - reviewer: verifier-round3
+    focus: numbers
+    round: 2
+    rechecked: [r2-1, r2-2, r2-3, r2-4]
+    sampled:
+      - {row: bru01_power_12v_boarddiff, claimed: "BU3 evidence cites bru01_power_12v_boarddiff", rederived: "BU3 evidence cited stale rows after the companion-row split (gap r3-1); the current ids are the _passive and _boarddiff rows", source: "spec/findings.yaml BU3; survey.json"}
+      - {row: bru01_fpga_reset, claimed: "pad count wording corrected", rederived: "held (r2-3)", source: "survey.json; cards.yaml"}
+      - {row: bru03_stage_s6, claimed: "card badge equals survey status", rederived: "held (r2-2), all stage rows and Rule 9 rail rows", source: "cards.yaml; survey.json"}
+      - {row: bru04_meas_p2, claimed: "BU6 D0P and EEDATA reason fixed in b1f5ffd", rederived: "held (r2-1, r2-4)", source: "spec/findings.yaml BU6; access.py"}
+gaps:
+  # Round 1 fixes: 5de8bfa (N1, N3, N4, S1), 7a92baa (N2), 7ab3a06 (N5), 34b951a (S2, S3, S4, S5, S7), 676d880 (S6, S8).
+  # Round 2 fixes: b1f5ffd (r2-1 to r2-4; S3 remainder is r2-2). Round 3 fix: 9472557 (r3-1), freshness record 7c32b36.
+  - {id: N1, class: number, found_by: verifier-numbers, fixed_in: 5de8bfa, note: "ground pads taken from the netlist (ref, pin) instead of the board file's pad net: 12V ground U21.3 (a 12V pad) became C89.2 at 1.50 mm; U21 pad 4 and U12 pad 1 also not ground"}
+  - {id: N2, class: rating, found_by: verifier-numbers, fixed_in: 7a92baa, note: "stages and options read only the sitting verdict; now a state is safe only if entering, sitting and leaving are judged safe (sequencing judged_from); leave hazard P39 A and BU4 check against A restated"}
+  - {id: N3, class: evidence, found_by: verifier-numbers, fixed_in: 5de8bfa, note: "/fpga/usb/1V8 missing (same as S1); EECS and EEDATA not considered while EECLK excluded"}
+  - {id: N4, class: number, found_by: verifier-numbers, fixed_in: 5de8bfa, note: "pad lookup keyed (ref, pad) collapsed duplicate pad numbers; /fpga/RESET 2.45 became 2.25 mm (SW2)"}
+  - {id: N5, class: evidence, found_by: verifier-numbers, fixed_in: 7ab3a06, note: "bench measurement targets of sq7 missed INIT_B and DONE; added"}
+  - {id: S1, class: evidence, found_by: verifier-steps, fixed_in: 5de8bfa, note: "/fpga/usb/1V8 neither a row nor excluded; unconnected PWREN# not excluded; /fpga/OE# not selected; test could not catch it"}
+  - {id: S2, class: rating, found_by: verifier-steps, fixed_in: 34b951a, note: "BU4, BU6 and BU7 B though the evidence names damage as worst credible consequence; main-session ruling: stay B, mechanisms owned and rated in sequencing (P24 and SQ5 B; P38 and P39 A), bringup findings cite them, the procedure states the power-down hazard; marked for the user's review"}
+  - {id: S3, class: evidence, found_by: verifier-steps, fixed_in: 34b951a, note: "cards showed Meets on rows the survey grades Gap and the 3 A stage limit could never fail; stage rows now judged against the sequencing rule; remainder was r2-2 (fixed in b1f5ffd)"}
+  - {id: S4, class: source, found_by: verifier-steps, fixed_in: 34b951a, note: "config_voltage_v printed without its field (views.py, stages.py); field named"}
+  - {id: S5, class: evidence, found_by: verifier-steps, fixed_in: 34b951a, note: "procedure hard to follow: S1-S5 reached by no option, S6 listed only 5V6 and 5V, no stop rule, placeholder hand-overs not told; Rule 9 row per rail, stop rule and full-power checklist added"}
+  - {id: S6, class: cosmetic, found_by: verifier-steps, fixed_in: 676d880, note: "overlapping equations, unreadable BRU-02 and BRU-03 pictures, negative state counts, '3 A A'; header overlap is cardkit-wide, noted in runs/brd-12/notes.md as a cardkit item"}
+  - {id: S7, class: evidence, found_by: verifier-steps, fixed_in: 34b951a, note: "test_finding_counts lacked BU6, BU7 and BU8; added"}
+  - {id: S8, class: cosmetic, found_by: verifier-steps, fixed_in: 676d880, note: "cards.yaml hand-maintained from an untracked generator and rows could be left off silently; generator now tracked and checked; recorded in runs/brd-12/notes.md"}
+  - {id: r2-1, class: evidence, found_by: verifier-round2, fixed_in: b1f5ffd, note: "BU6 D0P evidence stale"}
+  - {id: r2-2, class: evidence, found_by: verifier-round2, fixed_in: b1f5ffd, note: "37 card badges differed from the survey status (remainder of S3); card status now equals survey status for every row"}
+  - {id: r2-3, class: cosmetic, found_by: verifier-round2, fixed_in: b1f5ffd, note: "RESET pad count wording '4 of 3 pins'; reworded; recorded in runs/brd-12/notes.md"}
+  - {id: r2-4, class: source, found_by: verifier-round2, fixed_in: b1f5ffd, note: "EEDATA exclusion reason cited R79 wrongly; the exclusion itself holds; reason corrected"}
+  - {id: r3-1, class: evidence, found_by: verifier-round3, fixed_in: 9472557, note: "BU3 evidence cited stale row ids after the companion-row split; fixed by the main session (freshness record 7c32b36)"}
