@@ -7,7 +7,7 @@
   safe_powered_states()                                  sequencing.yaml `safe_powered_states` (verdict per powered state)
   polarity_table() / configuration_and_jtag()            digital_io.yaml `enable_reset_pg_polarity`, `configuration_and_jtag`
   clock_frequencies() / probe_levels()                   clocks.yaml `clock_frequencies`, `probe_levels`
-  netlist()                                              analysis/_shared/netlist.py (kicad-cli export of kicad/fmcw3.kicad_sch)
+  netlist() / netlist_pins()                             analysis/_shared/netlist.py (kicad-cli export of kicad/fmcw3.kicad_sch); the pin function and type of each pin
   board_pads() / board_footprints()                      kicad/fmcw3.kicad_pcb read as text, never written: every pad with net, position, side
   findings()                                             spec/findings.yaml (read for the bench measurements the open findings ask for)
   rf_net_names()                                         analysis/_shared/rf_nets.yaml (the RF and IF nets of rf_chain)
@@ -20,6 +20,7 @@ from __future__ import annotations
 import functools
 import math
 import pathlib
+import re
 import sys
 from typing import Any
 
@@ -100,6 +101,32 @@ def safe_powered_states() -> dict[str, Any]:
     return dict(_ho("sequencing")["safe_powered_states"]["value"])
 
 
+def sequencing_row_findings() -> dict[str, str]:
+    """row id -> finding id, as sequencing.yaml names them on its rows (`finding:` of power_up_ramps, supervisor_margins, power_down,
+    cross_rail_compliance, dip_and_restart): what `judged_from` rows of a state point at."""
+    out: dict[str, str] = {}
+    for q in ("power_up_ramps", "supervisor_margins", "power_down", "cross_rail_compliance", "dip_and_restart"):
+        for rid, row in (_ho("sequencing")[q]["value"].get("rows") or {}).items():
+            if isinstance(row, dict) and row.get("finding"):
+                out[rid] = str(row["finding"])
+    return out
+
+
+def removal_cross_rail_rows() -> dict[str, dict[str, Any]]:
+    """sequencing.yaml cross_rail_compliance rows `seq04_<check id>_down` (the removal side of a cross-rail check): check id -> {row, status, finding}.
+    A state's `judged_from.sit.checks` names the checks that apply to its rails; their `_down` rows are what a 12 V removal does to the same pin."""
+    out = {}
+    for rid, row in _ho("sequencing")["cross_rail_compliance"]["value"]["rows"].items():
+        if rid.startswith("seq04_") and rid.endswith("_down"):
+            out[rid[len("seq04_"):-len("_down")]] = {"row": rid, "status": row["status"], "finding": row.get("finding") or ""}
+    return out
+
+
+def finding_severities() -> dict[str, str]:
+    """finding id -> severity letter, from spec/findings.yaml."""
+    return {f["id"]: f["severity"] for f in findings()}
+
+
 # ----------------------------------------------------------------------------------------------------------------------- digital_io
 def polarity_table() -> list[dict[str, Any]]:
     """digital_io.yaml enable_reset_pg_polarity: the enable, reset and power-good signals of U30 and U33."""
@@ -123,6 +150,26 @@ def probe_levels() -> dict[str, Any]:
 def netlist():
     """The netlist of kicad/fmcw3.kicad_sch (analysis/_shared/netlist.py applies the part-value what-ifs `--set REF=VALUE`)."""
     return NL.read()
+
+
+@functools.lru_cache(maxsize=None)
+def netlist_pins() -> dict[tuple[str, str], tuple[str, str]]:
+    """(ref, pin) -> (pin function, pin type) of the kicad-cli netlist export (`pinfunction`, `pintype` of each node); the shared parser
+    keeps only (ref, pin), so the same export text is read again here for the electrical type of each pin (power_in, power_out, ...)."""
+    NL.export(NL.SCH)    # fills the cache file of the export when it is not there
+    cache = NL._cache_dir() / f"{NL.schematic_hash(NL.SCH)[:24]}.net"
+    text = cache.read_text() if cache.is_file() else None
+    if text is None:
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d) / "n.net"
+            subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr", "-o", str(out), str(NL.SCH)], check=True, capture_output=True)
+            text = out.read_text()
+    out_: dict[tuple[str, str], tuple[str, str]] = {}
+    for m in re.finditer(r'\(node\s+\(ref "([^"]+)"\)\s+\(pin "([^"]+)"\)(?:\s+\(pinfunction "([^"]*)"\))?(?:\s+\(pintype "([^"]*)"\))?', text):
+        out_[(m.group(1), m.group(2))] = (m.group(3) or "", m.group(4) or "")
+    return out_
 
 
 def rf_net_names() -> dict[str, dict[str, Any]]:

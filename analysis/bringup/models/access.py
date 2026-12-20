@@ -7,8 +7,10 @@ rail) and section 5 (no test pad on an RF trace, the VCO tune line, the PLL loop
 
 Selection rule (applied in this order; the first class that fits is the class of the net):
   rail        a net of power.yaml rail_setpoints
-  supply      a net joined to a rail or another supply net by a ferrite bead (FB*), a net whose auto name is the supply pin of a
-              part (VCC, VDD, VP, VPHY, VPLL, VCC1, VCC2), a net on a connector pin whose name ends in 5V (USB VBUS)
+  supply      a net joined to a rail or another supply net by a ferrite bead (FB*), a net on a power pin of a part (netlist pin type
+              power_in or power_out, whatever the net is called: the FT2232H core supply /fpga/usb/1V8 is such a net), a net whose
+              auto name is the supply pin of a part (VCC, VDD, VP, VPHY, VPLL, VCC1, VCC2), a net on a connector pin whose name ends
+              in 5V (USB VBUS)
   power_good  a net whose name ends in a PG pin (`-PG)`)
   enable      a net whose name is an EN, V_ENABLE, ENBL, CE, ADC_OE<n> or ADC_SHDN<n> pin, or a net digital_io.enable_reset_pg_polarity
               lists as an enable
@@ -34,8 +36,15 @@ RESET_NAME = re.compile(r"RESET")
 CLOCK_NAME = re.compile(r"CLK|CLKOUT")
 SERIES_R_MAX_OHM = 100.0
 RAIL_CLASSES = ("rail",)
-# Nets the rules select that are left out of the probe table, each with its reason (checked against the netlist by the tests).
+# Nets the rules select or that a reader would expect in the table, left out of the probe table, each with its reason (checked against the
+# netlist by the tests; a net listed here is excluded whether or not a selection rule reached it).
+_SW_REASON = ("switching node of a buck regulator (power_out pin SW): a pulsed inductor node of about the 12 V input swing at the switching frequency, not a supply "
+              "or a level a reading is asked for; the regulator's output rail is a row")
 SELECTED_BUT_EXCLUDED = {
+    "Net-(U17-SW)": _SW_REASON, "Net-(U18-SW)": _SW_REASON, "Net-(U19-SW)": _SW_REASON,
+    "/fpga/usb/EECS": "chip select of the 93C46 configuration EEPROM U32, read by the FT2232H at USB enumeration: an interface strobe of the same bus as EECLK and EEDATA, high only during a read of the EEPROM, not a level of the clocks hand-over or of the FPGA configuration",
+    "/fpga/usb/EEDATA": "data line (DI) of the 93C46 configuration EEPROM U32, read by the FT2232H at USB enumeration, pulled up by R79: a serial data line of the same bus as EECLK and EECS, active only during a read of the EEPROM, not a level of the FPGA configuration",
+    "/fpga/OE#": "output-enable strobe of the FT2232H synchronous FIFO bus (with RXF#, TXE#, RD# and WR#): a handshake that follows USB data transfers, not the enable of a regulator, amplifier or converter; the bus is the digital_io interface, not a bring-up reading",
     "/fpga/SD_CLK": "bit clock of the microSD socket CON1: an interface strobe that runs only while a card is read or written (IO5: the interface is unimplemented in the as-built firmware), not a periodic clock of the clocks hand-over",
     "/fpga/usb/EECLK": "bit clock of the 93C46 configuration EEPROM U32 read by the FT2232H at USB enumeration: an interface strobe, not a periodic clock of the clocks hand-over",
     "Net-(U33-OSCI)": "12 MHz crystal node of Y1: the capacitance of a probe (several pF) is of the order of the crystal's load capacitors and detunes or stops it; the FT2232H's 60 MHz CLKOUT (/fpga/CLKOUT, a row) shows that it runs",
@@ -67,9 +76,11 @@ def _series_r_ohm(nl, ref: str) -> float | None:
         return None
 
 
-def select_nets(nl, *, rail_nets: dict[str, str], polarity: list[dict[str, Any]], jtag: dict[str, Any], flash_ref: str,
+def select_nets(nl, *, pins: dict[tuple[str, str], tuple[str, str]] | None = None, rail_nets: dict[str, str], polarity: list[dict[str, Any]], jtag: dict[str, Any], flash_ref: str,
                 clock_part_refs: tuple[str, ...], adf_ref: str, fpga_ref: str) -> tuple[dict[str, dict[str, Any]], list[dict[str, str]]]:
-    """(selected: net -> {cls, rule}, excluded: [{net, reason}]) from the live netlist and the hand-over rows."""
+    """(selected: net -> {cls, rule}, excluded: [{net, reason}]) from the live netlist and the hand-over rows.
+
+    `pins` is `inputs.netlist_pins()` ((ref, pin) -> (pin function, pin type)); the supply rule reads the pin type from it."""
     sel: dict[str, dict[str, Any]] = {}
 
     def put(net: str, cls: str, rule: str) -> None:
@@ -82,15 +93,19 @@ def select_nets(nl, *, rail_nets: dict[str, str], polarity: list[dict[str, Any]]
     changed = True
     while changed:
         changed = False
-        for ref, pins in nl.byref.items():
+        for ref, ref_pins in nl.byref.items():
             if _is_ferrite(nl, ref):
-                a, b = list(pins.values())
+                a, b = list(ref_pins.values())
                 for x, y in ((a, b), (b, a)):
                     if x in sel and sel[x]["cls"] in ("rail", "supply") and y not in sel and y != gnd:
                         put(y, "supply", f"behind ferrite bead {ref} from {x}")
                         changed = True
-    for net in nl.nets:
-        if SUPPLY_PIN_NAME.match(net):
+    for net in sorted(nl.nets):
+        pw = sorted((r, str(p), pins[(r, str(p))]) for r, p in nl.nets[net] if pins and pins.get((r, str(p)), ("", ""))[1] in ("power_in", "power_out")) if net != gnd else []
+        if net not in sel and pw and not net.startswith("unconnected"):
+            r0, p0, (fn, ty) = pw[0]
+            put(net, "supply", f"power pin of a part (netlist pin type {ty}: {r0} pin {p0} {fn})")
+        elif SUPPLY_PIN_NAME.match(net):
             put(net, "supply", "supply pin of a part (auto net name)")
         elif net != gnd and net.endswith("5V") and any(_cls(r) in ("J", "CON") for r, _ in nl.nets[net]):
             put(net, "supply", "connector power pin (VBUS)")
@@ -166,12 +181,14 @@ def select_nets(nl, *, rail_nets: dict[str, str], polarity: list[dict[str, Any]]
     # selected, then left out with a stated reason; and unconnected pins named for a selected role
     excluded: list[dict[str, str]] = []
     for net, reason in SELECTED_BUT_EXCLUDED.items():
-        if net in sel:
-            del sel[net]
+        if net in nl.nets:
+            sel.pop(net, None)
             excluded.append({"net": net, "reason": reason})
     for net in sorted(nl.nets):
         if re.match(r"unconnected-\(U\d+-PG-Pad\d+\)", net):
             excluded.append({"net": net, "reason": "power-good pin left unconnected in the schematic: no net, nothing to probe"})
+        elif re.match(r"unconnected-\(U\d+-PWREN#-Pad\d+\)", net):
+            excluded.append({"net": net, "reason": "power-enable output (PWREN#) of the FT2232H left unconnected in the schematic: no net, nothing to probe"})
     return sel, excluded
 
 
@@ -234,22 +251,28 @@ def access(nl, pads: list[dict[str, Any]], footprints: dict[str, Any], selected:
            rf_parts: set[str], reach_mm: float) -> dict[str, dict[str, Any]]:
     """For each selected net: the probe pad chosen, its ground pad and distance, the verdict inputs.
 
-    Pads are matched to nets through the netlist (the pad (ref, number) is in the net's pin list), not through the net name of
-    the board file, which can differ from the schematic's; `board_net_names` lists the names the board file gives the net's pads, so a
-    board that disagrees with the schematic shows."""
-    by_pin = {(p["ref"], p["pad"]): p for p in pads}
-    groups: dict[str, set[tuple[str, str]]] = {}
+    What a probe touches is what the BOARD FILE says: a pad is on a net when the board file gives that pad that net, and a ground pad is a
+    pad the board file puts on GND (not a pad the schematic lists on GND: where the two differ the board decides, and `board_differs`
+    carries it into the row). Pads are matched by the pad object, not by (reference, number): a part can have two pads of the same
+    number (a switch's two pads "2"), and both are kept. `board_net_names` lists the names the board file gives the pads the schematic
+    lists on the net; `board_only` lists pads the board file puts on the net that the schematic does not, `schematic_only` the
+    pads the schematic lists on the net that the board file puts on another net (with that net's name), or does not place."""
+    by_pin: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for p in pads:
+        by_pin.setdefault((p["ref"], p["pad"]), []).append(p)
+    groups: dict[str, list[dict[str, Any]]] = {}
     for p in pads:
         if p["net"]:
-            groups.setdefault(p["net"], set()).add((p["ref"], p["pad"]))
-    gnd_pads = [p for ref, pin in nl.nets["GND"] if (p := by_pin.get((ref, str(pin)))) and _pad_ok(p)]
+            groups.setdefault(p["net"], []).append(p)
+    gnd_pads = [p for p in groups.get("GND", []) if _pad_ok(p)]
     out: dict[str, dict[str, Any]] = {}
     for net, info in selected.items():
         pins = [(r, str(pn)) for r, pn in nl.nets[net]]
         missing = sorted({r for r, _ in pins if r not in footprints})
-        on_board = [by_pin[k] for k in pins if k in by_pin]
+        sch_pads = [q for k in pins for q in by_pin.get(k, [])]            # the pads the schematic lists on the net, as the board file has them
+        touch = groups.get(net, [])                                         # the pads the board file puts on the net
         cands = []
-        for p in on_board:
+        for p in touch:
             if not _pad_ok(p):
                 continue
             sides = _sides(p)
@@ -257,18 +280,23 @@ def access(nl, pads: list[dict[str, Any]], footprints: dict[str, Any], selected:
             gd, gp = min(g, key=lambda t: t[0]) if g else (None, None)
             cands.append({"ref": p["ref"], "pad": p["pad"], "x": p["x"], "y": p["y"], "rank": _rank(p), "side": "F+B" if len(sides) == 2 else next(iter(sides)),
                           "rf_part": p["ref"] in rf_parts, "ground": None if gp is None else f"{gp['ref']}.{gp['pad']}",
-                          "ground_mm": None if gd is None else round(gd, 2), "w": p["w"], "h": p["h"]})
-        cands.sort(key=lambda c: (c["rank"], c["rf_part"], 1e9 if c["ground_mm"] is None else c["ground_mm"], c["ref"], c["pad"]))
+                          "ground_mm": None if gd is None else round(gd, 2), "w": p["w"], "h": p["h"], "ground_x": None if gp is None else gp["x"],
+                          "ground_y": None if gp is None else gp["y"]})
+        cands.sort(key=lambda c: (c["rank"], c["rf_part"], 1e9 if c["ground_mm"] is None else c["ground_mm"], c["ref"], c["pad"], c["x"], c["y"]))
         best = cands[0] if cands else None
-        board_names = sorted({p["net"] for p in on_board if p["net"]})
-        want = {(p["ref"], p["pad"]) for p in on_board}
-        # the board file joins these pads to others, or leaves some out: it is not the connectivity of the schematic
-        conn_diff = net != "GND" and any(groups.get(p["net"], set()) != want for p in on_board)
+        board_names = sorted({p["net"] for p in sch_pads if p["net"]})
+        key = lambda p: (p["ref"], p["pad"], p["x"], p["y"])
+        want = {key(p) for p in sch_pads}
+        have = {key(p) for p in touch}
+        # the board file joins other pads to this net, or leaves some of the schematic's pads on another net: it is not the connectivity of the schematic
+        conn_diff = net != "GND" and want != have
+        board_only = sorted(f"{p['ref']}.{p['pad']}" for p in touch if key(p) not in want)
+        schematic_only = sorted(f"{p['ref']}.{p['pad']} (board net {p['net'] or 'none'})" for p in sch_pads if key(p) not in have)
         out[net] = {
-            "net": net, "cls": info["cls"], "rule": info["rule"], "pins": len(pins), "pads_on_board": len(on_board),
+            "net": net, "cls": info["cls"], "rule": info["rule"], "pins": len(pins), "pads_on_board": len(sch_pads),
             "pads_reachable": len(cands), "missing_parts": missing, "best": best,
             "dedicated_tp": any(c["rank"] == 0 for c in cands),
-            "board_net_names": board_names, "board_differs": bool(conn_diff),
+            "board_net_names": board_names, "board_differs": bool(conn_diff), "board_only": board_only, "schematic_only": schematic_only,
             "forbidden": forbidden.get(net, ""), "rf_part_pad": bool(best and best["rf_part"]),
             "within_reach": bool(best and best["ground_mm"] is not None and best["ground_mm"] <= reach_mm),
             "tp_required": info["cls"] == "rail",

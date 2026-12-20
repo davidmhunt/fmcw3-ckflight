@@ -140,3 +140,117 @@ def test_handcheck_bru01_rail_count_missing_test_points_and_one_ground_distance(
     sch = "".join(p.read_text() for p in (ROOT / "kicad").glob("*.kicad_sch"))
     sch_refs = set(re.findall(r'\(property "Reference" "([A-Z]+\d+)"', sch))
     assert {"C308", "C309", "R306", "R307", "R308", "U50", "U51"} <= (sch_refs - set(refs))
+
+
+# ----------------------------------------------------------------------------------------------------------------------- review round 1
+def _raw_pin_types() -> dict[str, list[tuple[str, str, str, str]]]:
+    """net -> [(ref, pin, pin function, pin type)] from the kicad-cli export text, read here with its own pattern (not through inputs.py)."""
+    IN.netlist()                                              # makes sure the export is cached
+    text = (NL._cache_dir() / f"{NL.schematic_hash()[:24]}.net").read_text()
+    out: dict[str, list[tuple[str, str, str, str]]] = {}
+    net = None
+    for nm, ref, pin, fn, ty in re.findall(r'\(name "([^"]+)"\)|\(ref "([^"]+)"\)\s*\(pin "([^"]+)"\)(?:\s*\(pinfunction "([^"]*)"\))?(?:\s*\(pintype "([^"]*)"\))?', text):
+        if nm:
+            net = nm
+        elif ref and net:
+            out.setdefault(net, []).append((ref, pin, fn, ty))
+    return out
+
+
+def test_every_net_on_a_power_pin_of_the_netlist_is_a_supply_row_or_excluded_with_a_reason(analysed):
+    """The expected set comes from the pin types of the raw export: a net with a power_in pin (any name) must be selected, or excluded."""
+    raw = _raw_pin_types()
+    covered = set(analysed["selected"]) | {x["net"] for x in analysed["excluded"]}
+    power = {n for n, pins in raw.items() if n != "GND" and any(t == "power_in" for *_, t in pins) and not n.startswith("unconnected")}
+    assert power and power <= covered, sorted(power - covered)
+    assert "/fpga/usb/1V8" in power and analysed["selected"]["/fpga/usb/1V8"]["cls"] == "supply"      # the FT2232H core supply (U33 pins 12, 37, 49, 64)
+    core = sorted(p for r, p, fn, t in raw["/fpga/usb/1V8"] if r == "U33")
+    assert core == ["12", "37", "49", "64"]
+    # nets on a power_out pin (regulator outputs, switching nodes) are rows or excluded as well
+    outs = {n for n, pins in raw.items() if n != "GND" and any(t == "power_out" for *_, t in pins) and not n.startswith("unconnected")}
+    assert outs <= covered, sorted(outs - covered)
+
+
+def test_a_named_supply_that_the_rules_would_miss_is_caught_by_its_pin_type():
+    nl = NL.Netlist({"U1": {"value": "x"}, "C1": {"value": "1u"}}, {"/odd/NAME": [("U1", "3"), ("C1", "1")], "GND": [("U1", "2"), ("C1", "2")]})
+    sel, _ = AC.select_nets(nl, pins={("U1", "3"): ("VCORE_3", "power_in")}, rail_nets={}, polarity=[], jtag={"paths": []}, flash_ref="U40", clock_part_refs=(), adf_ref="U1", fpga_ref="U30")
+    assert sel["/odd/NAME"]["cls"] == "supply" and "power_in" in sel["/odd/NAME"]["rule"]
+    sel, _ = AC.select_nets(nl, pins={("U1", "3"): ("IO3", "input")}, rail_nets={}, polarity=[], jtag={"paths": []}, flash_ref="U40", clock_part_refs=(), adf_ref="U1", fpga_ref="U30")
+    assert "/odd/NAME" not in sel                                                                         # without the pin type the name alone selects nothing
+
+
+def test_excluded_eeprom_bus_fifo_strobe_and_unconnected_power_enable_have_reasons(analysed):
+    reasons = {x["net"]: x["reason"] for x in analysed["excluded"]}
+    for n in ("/fpga/usb/EECLK", "/fpga/usb/EECS", "/fpga/usb/EEDATA", "/fpga/OE#", "unconnected-(U33-PWREN#-Pad60)", "Net-(U17-SW)", "Net-(U18-SW)", "Net-(U19-SW)"):
+        assert n in reasons and len(reasons[n]) > 40, n
+    assert not set(reasons) & set(analysed["selected"])
+    for n in ("/ADF_CE", "/fpga/ADC_OE1", "/fpga/ADC_OE2"):
+        assert n in analysed["selected"]                                                                    # converter and PLL enables are rows; OE# is a FIFO bus strobe
+
+
+def _board_pads(ref: str):
+    """(x, y, net, pad number) of every pad of a footprint, read from the raw board text with the footprint's rotation applied here."""
+    i = PCB_TEXT.index(f'(property "Reference" "{ref}"')
+    start = PCB_TEXT.rindex("\n\t(footprint ", 0, i)
+    end = PCB_TEXT.find("\n\t(footprint ", i)
+    block = PCB_TEXT[start:end if end > 0 else len(PCB_TEXT)]
+    fx, fy, *rest = [float(v) for v in re.search(r"\(at ([-\d. ]+)\)", block).group(1).split()]
+    ang = rest[0] if rest else 0.0
+    import math
+    c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    out = []
+    for m in re.finditer(r'\(pad "([^"]+)" \w+ \w+\s+\(at ([-\d. ]+)\)[\s\S]*?\(net "([^"]*)"\)', block):
+        px, py = [float(v) for v in m.group(2).split()[:2]]
+        out.append((fx + px * c + py * s, fy - px * s + py * c, m.group(3), m.group(1)))
+    return out
+
+
+@pytest.mark.handcheck("BRU-01")
+def test_handcheck_the_12v_ground_pad_comes_from_the_board_file_not_the_netlist(analysed):
+    """12V is probed at C89 pad 1; its ground pad is C89 pad 2 (1.5 mm), because the board file puts U21 pad 3 on 12V, not on GND."""
+    c89 = _board_pads("C89")
+    p1 = next(p for p in c89 if p[3] == "1")
+    assert p1[2] == "/power/12V"
+    gnd_c89 = [p for p in c89 if p[2] == "GND"]
+    assert [p[3] for p in gnd_c89] == ["2"] and abs(math_hypot(p1, gnd_c89[0]) - 1.5) < 1e-6
+    u21 = {p[3]: p[2] for p in _board_pads("U21")}
+    assert u21["3"] == "/power/12V" and u21["4"] == "Net-(U21-BYPASS)" and u21["2"] == "GND"            # the netlist has pins 3 and 4 on GND
+    a = analysed["access"]["/power/12V"]["best"]
+    assert (a["ref"], a["pad"], a["ground"], a["ground_mm"]) == ("C89", "1", "C89.2", 1.5)
+    assert analysed["access"]["/power/12V"]["board_differs"] and "U21.3" in analysed["access"]["/power/12V"]["board_only"]
+    # no probe pad and no ground pad of the survey is a pad the board file puts on another net
+    pads = IN.board_pads()
+    net_of = {(p["ref"], p["pad"], round(p["x"], 4), round(p["y"], 4)): p["net"] for p in pads}
+    for net, acc in analysed["access"].items():
+        b = acc["best"]
+        if b:
+            assert net_of[(b["ref"], b["pad"], round(b["x"], 4), round(b["y"], 4))] == net, net
+            if b.get("ground"):
+                assert net_of[(b["ground"].rsplit(".", 1)[0], b["ground"].rsplit(".", 1)[1], round(b["ground_x"], 4), round(b["ground_y"], 4))] == "GND", net
+
+
+def math_hypot(a, b) -> float:
+    import math
+    return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+@pytest.mark.handcheck("BRU-01")
+def test_handcheck_a_part_with_two_pads_of_one_number_keeps_both_and_reset_is_2_25_mm_from_ground(analysed):
+    """SW2 has three pads each of the numbers 1 and 2; RESET (R14 pad 2) is 2.25 mm from the nearest of SW2's ground pads 2."""
+    sw2 = _board_pads("SW2")
+    assert sorted(p[3] for p in sw2).count("2") == 3 and {p[2] for p in sw2 if p[3] == "2"} == {"GND"}
+    r14 = next(p for p in _board_pads("R14") if p[2] == "/fpga/RESET")
+    d = min(math_hypot(r14, g) for g in sw2 if g[3] == "2")
+    assert round(d, 2) == 2.25
+    b = analysed["access"]["/fpga/RESET"]["best"]
+    assert (b["ref"], b["pad"], b["ground"], b["ground_mm"]) == ("R14", "2", "SW2.2", 2.25)
+
+
+def test_the_pad_lookup_keeps_every_pad_of_a_number():
+    """Two pads of one reference and number are two candidates; the nearer one is the ground pad."""
+    tiny = [{"ref": "S1", "pad": "2", "type": "smd", "shape": "rect", "net": "GND", "x": 10.0, "y": 0.0, "w": 0.5, "h": 0.5, "layers": ["F.Cu"], "footprint": "SW", "fp_layer": "F.Cu"},
+            {"ref": "S1", "pad": "2", "type": "smd", "shape": "rect", "net": "GND", "x": 1.0, "y": 0.0, "w": 0.5, "h": 0.5, "layers": ["F.Cu"], "footprint": "SW", "fp_layer": "F.Cu"},
+            {"ref": "R1", "pad": "1", "type": "smd", "shape": "rect", "net": "A", "x": 0.0, "y": 0.0, "w": 0.5, "h": 0.5, "layers": ["F.Cu"], "footprint": "R", "fp_layer": "F.Cu"}]
+    nl = NL.Netlist({"R1": {"value": "1k"}, "S1": {"value": "sw"}}, {"A": [("R1", "1")], "GND": [("S1", "2")]})
+    out = AC.access(nl, tiny, {"R1": {}, "S1": {}}, {"A": {"cls": "enable", "rule": "t"}}, {}, set(), 5.0)
+    assert out["A"]["best"]["ground"] == "S1.2" and out["A"]["best"]["ground_mm"] == 1.0
