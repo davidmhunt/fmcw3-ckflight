@@ -111,6 +111,17 @@ def targets(ask: dict[str, Any], *, nl, rails: dict[str, str], rf_nets: dict[str
     if re.search(r"\bSMA\b", text):
         for n in tx_connector_nets:
             found.setdefault(n, "the SMA named in the finding (the TX output connector)")
+    # a configuration, reset, enable, power-good or clock net named in capitals by its signal name (INIT_B, DONE, PROG_B, RESET, ...): the name of
+    # the net, or the name digital_io gives the signal (its rule of selection reads `... enable_reset_pg_polarity DONE_0`)
+    for n, a in access.items():
+        if a["cls"] in ("config", "reset", "enable", "power_good", "clock"):
+            toks = {re.sub(r"_\d+$", "", n.rsplit("/", 1)[-1]) if not n.startswith("Net-(") else ""}
+            m = re.search(r"enable_reset_pg_polarity (\S+)$", a["rule"])
+            if m:
+                toks.add(re.sub(r"_\d+$", "", m.group(1).rsplit("/", 1)[-1]))
+            for tok in sorted(toks):
+                if len(tok) >= 4 and re.fullmatch(r"[A-Z][A-Z0-9_]*", tok) and re.search(rf"(?<![A-Za-z0-9_/]){re.escape(tok)}(?![A-Za-z0-9_])", text):
+                    found.setdefault(n, f"signal {tok} named in the finding")
     if re.search(r"\beach rail\b", text, re.I):
         for r, n in rails.items():
             found.setdefault(n, "each rail, as the finding words it")
