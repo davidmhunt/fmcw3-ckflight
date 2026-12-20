@@ -37,6 +37,45 @@ short_labels:
   bru01_fpga_adc_3v0_tp: /fpga/adc/3V0 test point
   bru01_power_12v_tp: /power/12V test point
   bru01_power_5v6_tp: /power/5V6 test point
+  bru01_10v_boarddiff: /10V board vs schematic
+  bru01_3v8_boarddiff: /3V8 board vs schematic
+  bru01_adf_ce_passive: /ADF_CE passive pad
+  bru01_adf_data_passive: /ADF_DATA passive pad
+  bru01_adf_le_passive: /ADF_LE passive pad
+  bru01_adf_muxout_passive: /ADF_MUXOUT passive pad
+  bru01_adf_txdata_passive: /ADF_TXDATA passive pad
+  bru01_fpga_adc_oe1_passive: /fpga/ADC_OE1 passive pad
+  bru01_fpga_adc_oe2_passive: /fpga/ADC_OE2 passive pad
+  bru01_fpga_adc_shdn1_passive: /fpga/ADC_SHDN1 passive pad
+  bru01_fpga_adc_shdn2_passive: /fpga/ADC_SHDN2 passive pad
+  bru01_fpga_clkout_passive: /fpga/CLKOUT passive pad
+  bru01_fpga_spi_clk_passive: /fpga/SPI_CLK passive pad
+  bru01_fpga_spi_miso_passive: /fpga/SPI_MISO passive pad
+  bru01_fpga_spi_mosi_passive: /fpga/SPI_MOSI passive pad
+  bru01_mix_enbl_passive: /MIX_ENBL passive pad
+  bru01_net_u23_en_boarddiff: Net-(U23-EN) board vs schematic
+  bru01_net_u23_en_passive: Net-(U23-EN) passive pad
+  bru01_net_u6_fin_boarddiff: Net-(U6-FIN) board vs schematic
+  bru01_net_y2_out_boarddiff: Net-(Y2-OUT) board vs schematic
+  bru01_power_12v_boarddiff: /power/12V board vs schematic
+  bru04_meas_ck1_screened: Bench CK1 net not stated
+  bru04_meas_ck4_screened: Bench CK4 net not stated
+  bru04_meas_i11_screened: Bench I11 net not stated
+  bru04_meas_p22_screened: Bench P22 net not stated
+  bru04_meas_p26_screened: Bench P26 net not stated
+  bru04_meas_p36_screened: Bench P36 net not stated
+  bru04_meas_r11_screened: Bench R11 net not stated
+  bru04_meas_r12_screened: Bench R12 net not stated
+  bru04_meas_r15_screened: Bench R15 net not stated
+  bru04_meas_r19_screened: Bench R19 net not stated
+  bru04_meas_r4_screened: Bench R4 net not stated
+  bru04_meas_sn5_screened: Bench SN5 net not stated
+  bru04_meas_sp2_screened: Bench SP2 net not stated
+  bru04_meas_sq4_screened: Bench SQ4 net not stated
+  bru04_meas_sq5_screened: Bench SQ5 net not stated
+  bru04_meas_sq6_screened: Bench SQ6 net not stated
+  bru04_meas_t10_screened: Bench T10 net not stated
+  bru04_meas_t6_screened: Bench T6 net not stated
   bru03_stage_s0: Stage S0 safety
   bru03_stage_s1: Stage S1 safety
   bru03_stage_s2: Stage S2 safety
@@ -71,13 +110,13 @@ cards:
     Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
-    bru01_10v: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_10v: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_1v0: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_1v8: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_3v0: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_3v3a: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_3v3d: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_3v8: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_3v8: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_02
   kind: survey
   short: 'BRU-01: Access 2/12'
@@ -106,7 +145,7 @@ cards:
   row_next_steps:
     bru01_5v: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_adc_3v0: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_power_12v: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_power_12v: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_power_5v6: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_usb_1v8: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_usb_usb_5v: 'No finding on this row: the reading point is within reach, nothing to change.'
@@ -205,13 +244,13 @@ cards:
     (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
-    bru01_adf_ce: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_mix_enbl: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_adf_ce: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_mix_enbl: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_pa_en: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_fpga_adc_oe1: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_fpga_adc_oe2: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_fpga_adc_shdn1: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_fpga_adc_shdn2: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_adc_oe1: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_fpga_adc_oe2: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_fpga_adc_shdn1: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_fpga_adc_shdn2: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_06
   kind: survey
   short: 'BRU-01: Access 6/12'
@@ -241,7 +280,7 @@ cards:
   row_next_steps:
     bru01_net_u11_v_enable: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u16_v_enable: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_net_u23_en: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_net_u23_en: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u23_pg: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_reset: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u33_reset: 'No finding on this row: the reading point is within reach, nothing to change.'
@@ -275,11 +314,11 @@ cards:
   row_next_steps:
     bru01_adf_clk_ref: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_clk: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_fpga_clkout: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_clkout: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u6_clk0: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_net_u6_clk1: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u6_clk2: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_net_u6_fin: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_net_u6_fin: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_08
   kind: survey
   short: 'BRU-01: Access 8/12'
@@ -308,12 +347,12 @@ cards:
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
     bru01_net_u8_mux: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_net_y2_out: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_net_y2_out: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_adf_clk: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_adf_data: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_adf_le: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_adf_muxout: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_adf_txdata: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_adf_data: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_adf_le: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_adf_muxout: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_adf_txdata: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_09
   kind: survey
   short: 'BRU-01: Access 9/12'
@@ -377,10 +416,10 @@ cards:
   row_next_steps:
     bru01_fpga_m2: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_prog_b: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_fpga_spi_clk: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_spi_clk: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_spi_cs: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_fpga_spi_miso: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_fpga_spi_mosi: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_spi_miso: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_fpga_spi_mosi: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_tck: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
 - id: bru01_11
   kind: survey
@@ -442,6 +481,102 @@ cards:
     bru01_net_u33_bdbus1: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u33_bdbus3: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_no_geometry: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+- id: bru01_c_01
+  kind: survey
+  short: 'BRU-01: Conditions 1/3'
+  title: 'BRU-01: Why a Net Is Flagged, Passive Pad, Board Against Schematic and Plan Rule (1 of 3)'
+  question: 'For each net the cards above flag for its probe access, which condition fails: no passive, header or test pad on an outer layer, a board file that joins other pads to the net than the schematic,
+    or a probe the plan forbids?'
+  model: 'models/access.py: the pads of kicad/fmcw3.kicad_pcb (read only) on each net against the pads the netlist lists on it, and the access rule of this analysis; PLAN.md section 5.'
+  rows:
+  - bru01_adf_ce_passive
+  - bru01_adf_data_passive
+  - bru01_adf_le_passive
+  - bru01_adf_muxout_passive
+  - bru01_adf_txdata_passive
+  - bru01_mix_enbl_passive
+  - bru01_fpga_adc_oe1_passive
+  visual:
+    type: image
+    file: build/fig/bru01_c_01.png
+  visual_note: 'Board file, top view: each net of the card at its probe pad (green passive or through-hole, amber IC pad only, red no pad), as on the access cards.'
+  equations:
+  - n_{\mathrm{passive}} \ge 1,\quad n_{\mathrm{differ}} = 0
+  changes: 'Each row states one condition on its own limit, so its status is the one the limit gives: {row: bru01_adf_ce_passive.typ:.0f} pads on the first net, against a limit of {row: bru01_adf_ce_passive.limit}.
+    The net''s own row, with its probe pad and ground pad, is on the access cards.'
+  next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
+  row_next_steps:
+    bru01_adf_ce_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_adf_data_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_adf_le_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_adf_muxout_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_adf_txdata_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_mix_enbl_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_adc_oe1_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+- id: bru01_c_02
+  kind: survey
+  short: 'BRU-01: Conditions 2/3'
+  title: 'BRU-01: Why a Net Is Flagged, Passive Pad, Board Against Schematic and Plan Rule (2 of 3)'
+  question: 'For each net the cards above flag for its probe access, which condition fails: no passive, header or test pad on an outer layer, a board file that joins other pads to the net than the schematic,
+    or a probe the plan forbids?'
+  model: 'models/access.py: the pads of kicad/fmcw3.kicad_pcb (read only) on each net against the pads the netlist lists on it, and the access rule of this analysis; PLAN.md section 5.'
+  rows:
+  - bru01_fpga_adc_oe2_passive
+  - bru01_fpga_adc_shdn1_passive
+  - bru01_fpga_adc_shdn2_passive
+  - bru01_fpga_clkout_passive
+  - bru01_fpga_spi_clk_passive
+  - bru01_fpga_spi_miso_passive
+  - bru01_fpga_spi_mosi_passive
+  visual:
+    type: image
+    file: build/fig/bru01_c_02.png
+  visual_note: 'Board file, top view: each net of the card at its probe pad (green passive or through-hole, amber IC pad only, red no pad), as on the access cards.'
+  equations:
+  - n_{\mathrm{passive}} \ge 1,\quad n_{\mathrm{differ}} = 0
+  changes: 'Each row states one condition on its own limit, so its status is the one the limit gives: {row: bru01_fpga_adc_oe2_passive.typ:.0f} pads on the first net, against a limit of {row: bru01_fpga_adc_oe2_passive.limit}.
+    The net''s own row, with its probe pad and ground pad, is on the access cards.'
+  next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
+  row_next_steps:
+    bru01_fpga_adc_oe2_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_adc_shdn1_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_adc_shdn2_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_clkout_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_spi_clk_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_spi_miso_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_fpga_spi_mosi_passive: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+- id: bru01_c_03
+  kind: survey
+  short: 'BRU-01: Conditions 3/3'
+  title: 'BRU-01: Why a Net Is Flagged, Passive Pad, Board Against Schematic and Plan Rule (3 of 3)'
+  question: 'For each net the cards above flag for its probe access, which condition fails: no passive, header or test pad on an outer layer, a board file that joins other pads to the net than the schematic,
+    or a probe the plan forbids?'
+  model: 'models/access.py: the pads of kicad/fmcw3.kicad_pcb (read only) on each net against the pads the netlist lists on it, and the access rule of this analysis; PLAN.md section 5.'
+  rows:
+  - bru01_10v_boarddiff
+  - bru01_3v8_boarddiff
+  - bru01_power_12v_boarddiff
+  - bru01_net_u23_en_boarddiff
+  - bru01_net_u23_en_passive
+  - bru01_net_u6_fin_boarddiff
+  - bru01_net_y2_out_boarddiff
+  visual:
+    type: image
+    file: build/fig/bru01_c_03.png
+  visual_note: 'Board file, top view: each net of the card at its probe pad (green passive or through-hole, amber IC pad only, red no pad), as on the access cards.'
+  equations:
+  - n_{\mathrm{passive}} \ge 1,\quad n_{\mathrm{differ}} = 0
+  changes: 'Each row states one condition on its own limit, so its status is the one the limit gives: {row: bru01_10v_boarddiff.typ:.0f} pads on the first net, against a limit of {row: bru01_10v_boarddiff.limit}.
+    The net''s own row, with its probe pad and ground pad, is on the access cards.'
+  next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
+  row_next_steps:
+    bru01_10v_boarddiff: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_3v8_boarddiff: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_power_12v_boarddiff: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_net_u23_en_boarddiff: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_net_u23_en_passive: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_net_u6_fin_boarddiff: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
+    bru01_net_y2_out_boarddiff: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
 - id: bru01_tp_01
   kind: survey
   short: 'BRU-01: Rule 9 TP 1/2'
@@ -772,12 +907,12 @@ cards:
     disposition (BU10).'
   next_step: 'BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user''s).'
   row_next_steps:
-    bru04_meas_ck1: 'BU10 (C): name the point and instrument in each finding, then add pads.'
-    bru04_meas_ck4: 'BU10 (C): name the point and instrument in each finding, then add pads.'
-    bru04_meas_i11: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_ck1: No finding on this row.
+    bru04_meas_ck4: No finding on this row.
+    bru04_meas_i11: No finding on this row.
     bru04_meas_p18: 'BU10 (C): name the point and instrument in each finding, then add pads.'
     bru04_meas_p2: 'BU10 (C): name the point and instrument in each finding, then add pads.'
-    bru04_meas_p22: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_p22: No finding on this row.
     bru04_meas_p23: No finding on this row.
 - id: bru04_meas_02
   kind: survey
@@ -803,13 +938,13 @@ cards:
     disposition (BU10).'
   next_step: 'BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user''s).'
   row_next_steps:
-    bru04_meas_p26: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_p26: No finding on this row.
     bru04_meas_p28: No finding on this row.
-    bru04_meas_p36: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_p36: No finding on this row.
     bru04_meas_p40: 'BU10 (C): name the point and instrument in each finding, then add pads.'
     bru04_meas_r10: 'BU9 (B): u.FL taps at the points the user needs, in the layout pass.'
-    bru04_meas_r11: 'BU10 (C): name the point and instrument in each finding, then add pads.'
-    bru04_meas_r12: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_r11: No finding on this row.
+    bru04_meas_r12: No finding on this row.
 - id: bru04_meas_03
   kind: survey
   short: 'BRU-04: Bench 3/6'
@@ -834,13 +969,13 @@ cards:
     disposition (BU10).'
   next_step: 'BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user''s).'
   row_next_steps:
-    bru04_meas_r15: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_r15: No finding on this row.
     bru04_meas_r17: No finding on this row.
     bru04_meas_r18: 'BU9 (B): u.FL taps at the points the user needs, in the layout pass.'
-    bru04_meas_r19: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_r19: No finding on this row.
     bru04_meas_r23: 'BU9 (B): u.FL taps at the points the user needs, in the layout pass.'
     bru04_meas_r24: No finding on this row.
-    bru04_meas_r4: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_r4: No finding on this row.
 - id: bru04_meas_04
   kind: survey
   short: 'BRU-04: Bench 4/6'
@@ -870,8 +1005,8 @@ cards:
     bru04_meas_sn1: No finding on this row.
     bru04_meas_sn2: No finding on this row.
     bru04_meas_sn3: No finding on this row.
-    bru04_meas_sn5: 'BU10 (C): name the point and instrument in each finding, then add pads.'
-    bru04_meas_sp2: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_sn5: No finding on this row.
+    bru04_meas_sp2: No finding on this row.
 - id: bru04_meas_05
   kind: survey
   short: 'BRU-04: Bench 5/6'
@@ -901,8 +1036,8 @@ cards:
     bru04_meas_sq1: No finding on this row.
     bru04_meas_sq2: 'BU10 (C): name the point and instrument in each finding, then add pads.'
     bru04_meas_sq3: 'BU10 (C): name the point and instrument in each finding, then add pads.'
-    bru04_meas_sq4: 'BU10 (C): name the point and instrument in each finding, then add pads.'
-    bru04_meas_sq5: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_sq4: No finding on this row.
+    bru04_meas_sq5: No finding on this row.
 - id: bru04_meas_06
   kind: survey
   short: 'BRU-04: Bench 6/6'
@@ -924,7 +1059,97 @@ cards:
     disposition (BU10).'
   next_step: 'BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user''s).'
   row_next_steps:
-    bru04_meas_sq6: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_sq6: No finding on this row.
     bru04_meas_sq7: No finding on this row.
-    bru04_meas_t10: 'BU10 (C): name the point and instrument in each finding, then add pads.'
-    bru04_meas_t6: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_t10: No finding on this row.
+    bru04_meas_t6: No finding on this row.
+- id: bru04_meas_s_01
+  kind: survey
+  short: 'BRU-04: Not stated 1/3'
+  title: 'BRU-04: Bench Measurements That Name No Net the Survey Can Screen, CK1, CK4, I11, P22, P26, P36 (1 of 3)'
+  question: Which open findings ask for a bench measurement but name no net the access survey can read, so the measurement point is not stated?
+  model: models/bench.py reading the open findings of spec/findings.yaml (answered_by and options text); the nets a finding names are matched to the access survey (BRU-01) and the RF reading points, and
+    a finding with none is listed here.
+  rows:
+  - bru04_meas_ck1_screened
+  - bru04_meas_ck4_screened
+  - bru04_meas_i11_screened
+  - bru04_meas_p22_screened
+  - bru04_meas_p26_screened
+  - bru04_meas_p36_screened
+  visual:
+    type: image
+    file: build/fig/bru04_meas_s_01.png
+  visual_note: 'Board file: the nets these findings name, where any; a finding that names no net is listed under the picture.'
+  equations:
+  - n_{\mathrm{screened}} \ge 1
+  changes: 'Each row counts the nets its finding names that the survey could screen: {row: bru04_meas_ck1_screened.typ:.0f} for CK1, against a minimum of {row: bru04_meas_ck1_screened.limit}. The measurement
+    row of each finding is on the cards above (BU10 or BU9).'
+  next_step: 'BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user''s).'
+  row_next_steps:
+    bru04_meas_ck1_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_ck4_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_i11_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_p22_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_p26_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_p36_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+- id: bru04_meas_s_02
+  kind: survey
+  short: 'BRU-04: Not stated 2/3'
+  title: 'BRU-04: Bench Measurements That Name No Net the Survey Can Screen, R11, R12, R15, R19, R4, SN5 (2 of 3)'
+  question: Which open findings ask for a bench measurement but name no net the access survey can read, so the measurement point is not stated?
+  model: models/bench.py reading the open findings of spec/findings.yaml (answered_by and options text); the nets a finding names are matched to the access survey (BRU-01) and the RF reading points, and
+    a finding with none is listed here.
+  rows:
+  - bru04_meas_r11_screened
+  - bru04_meas_r12_screened
+  - bru04_meas_r15_screened
+  - bru04_meas_r19_screened
+  - bru04_meas_r4_screened
+  - bru04_meas_sn5_screened
+  visual:
+    type: image
+    file: build/fig/bru04_meas_s_02.png
+  visual_note: 'Board file: the nets these findings name, where any; a finding that names no net is listed under the picture.'
+  equations:
+  - n_{\mathrm{screened}} \ge 1
+  changes: 'Each row counts the nets its finding names that the survey could screen: {row: bru04_meas_r11_screened.typ:.0f} for R11, against a minimum of {row: bru04_meas_r11_screened.limit}. The measurement
+    row of each finding is on the cards above (BU10 or BU9).'
+  next_step: 'BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user''s).'
+  row_next_steps:
+    bru04_meas_r11_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_r12_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_r15_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_r19_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_r4_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_sn5_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+- id: bru04_meas_s_03
+  kind: survey
+  short: 'BRU-04: Not stated 3/3'
+  title: 'BRU-04: Bench Measurements That Name No Net the Survey Can Screen, SP2, SQ4, SQ5, SQ6, T10, T6 (3 of 3)'
+  question: Which open findings ask for a bench measurement but name no net the access survey can read, so the measurement point is not stated?
+  model: models/bench.py reading the open findings of spec/findings.yaml (answered_by and options text); the nets a finding names are matched to the access survey (BRU-01) and the RF reading points, and
+    a finding with none is listed here.
+  rows:
+  - bru04_meas_sp2_screened
+  - bru04_meas_sq4_screened
+  - bru04_meas_sq5_screened
+  - bru04_meas_sq6_screened
+  - bru04_meas_t10_screened
+  - bru04_meas_t6_screened
+  visual:
+    type: image
+    file: build/fig/bru04_meas_s_03.png
+  visual_note: 'Board file: the nets these findings name, where any; a finding that names no net is listed under the picture.'
+  equations:
+  - n_{\mathrm{screened}} \ge 1
+  changes: 'Each row counts the nets its finding names that the survey could screen: {row: bru04_meas_sp2_screened.typ:.0f} for SP2, against a minimum of {row: bru04_meas_sp2_screened.limit}. The measurement
+    row of each finding is on the cards above (BU10 or BU9).'
+  next_step: 'BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user''s).'
+  row_next_steps:
+    bru04_meas_sp2_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_sq4_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_sq5_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_sq6_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_t10_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'
+    bru04_meas_t6_screened: 'BU10 (C): name the point and instrument in each finding, then add pads.'

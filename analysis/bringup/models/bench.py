@@ -169,7 +169,7 @@ def analyse(nl, *, rf_nets: dict[str, dict[str, Any]], pads: list[dict[str, Any]
         n_ok = sum(1 for x in known if x["access"])
         state = ("not stated" if not t else "not surveyed" if not known else "yes" if n_ok == len(t) else "none" if n_ok == 0 and len(known) == len(t)
                  else "partly")
-        ms.append({**a, "targets": t, "parts": parts, "inherited_from": refs_to, "n_targets": len(t), "n_access": n_ok, "n_without": len(known) - n_ok, "access_today": state,
+        ms.append({**a, "targets": t, "parts": parts, "inherited_from": refs_to, "n_targets": len(t), "n_known": len(known), "n_access": n_ok, "n_without": len(known) - n_ok, "access_today": state,
                    "rf": any(x["kind"] == "rf" for x in t)})
     named_by: dict[str, list[str]] = {}
     for m in ms:

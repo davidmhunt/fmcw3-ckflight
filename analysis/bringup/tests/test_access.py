@@ -109,7 +109,7 @@ def test_no_selected_net_is_rule_breaking_today_and_a_forbidden_one_is_flagged_b
     acc = AC.access(nl, pads, fps, {"B": {"cls": "enable", "rule": "t"}}, {"B": "RF net"}, set(), 20.0)
     r = views.Rows()
     out = views.bru01(r, acc, {"no_geometry": ["C308"], "pins_without_pad": {}, "extra_footprints": []}, {"B": "RF net"}, 20.0)
-    row = r.rows["bru01_b"]
+    row = r.rows["bru01_b_rule"]          # the rule is a row of its own, so the status computed from its limit is the survey status
     assert out["rule_breaking_nets"] == 1 and row["needs_depth"] and "section 5" in row["out_of_range"] and row["finding"] == "BU2"
 
 

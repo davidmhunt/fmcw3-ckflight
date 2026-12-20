@@ -54,7 +54,7 @@ New rails to read at this stage (every rail is read again in the full-power chec
 
 | Rail | Net | Probe pad and ground pad (board file) | Typical (V) | Window, ambient (V) | Window, rated bound (V) | Fields (power.yaml) | Access finding |
 |---|---|---|---|---|---|---|---|
-| 12V | /power/12V | C89.1 (F); ground C89.2 at 1.5 mm | 12.000 | 11.378 to 12.600 | 11.378 to 12.600 | `power.rail_setpoints.value.12V.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU3, BU1 |
+| 12V | /power/12V | C89.1 (F); ground C89.2 at 1.5 mm | 12.000 | 11.378 to 12.600 | 11.378 to 12.600 | `power.rail_setpoints.value.12V.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU1, BU3 |
 | 1V0 | /1V0 | C187.1 (B); ground C187.2 at 0.9 mm | 1.008 | 0.978 to 1.039 | 0.971 to 1.046 | `power.rail_setpoints.value.1V0.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU1 |
 
 | Term of the 12 V current | Typical (A) | Maximum (A) | Fields (power.yaml) |
@@ -75,7 +75,7 @@ New rails to read at this stage (every rail is read again in the full-power chec
 
 | Rail | Net | Probe pad and ground pad (board file) | Typical (V) | Window, ambient (V) | Window, rated bound (V) | Fields (power.yaml) | Access finding |
 |---|---|---|---|---|---|---|---|
-| 3V8 | /3V8 | R34.1 (F); ground R35.2 at 1.5 mm | 3.809 | 3.656 to 3.967 | 3.604 to 4.024 | `power.rail_setpoints.value.3V8.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU3, BU1 |
+| 3V8 | /3V8 | R34.1 (F); ground R35.2 at 1.5 mm | 3.809 | 3.656 to 3.967 | 3.604 to 4.024 | `power.rail_setpoints.value.3V8.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU1, BU3 |
 | 1V8 | /1V8 | C190.1 (B); ground C190.2 at 0.9 mm | 1.834 | 1.755 to 1.916 | 1.734 to 1.940 | `power.rail_setpoints.value.1V8.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU1 |
 
 | Term of the 12 V current | Typical (A) | Maximum (A) | Fields (power.yaml) |
@@ -168,7 +168,7 @@ New rails to read at this stage (every rail is read again in the full-power chec
 
 | Rail | Net | Probe pad and ground pad (board file) | Typical (V) | Window, ambient (V) | Window, rated bound (V) | Fields (power.yaml) | Access finding |
 |---|---|---|---|---|---|---|---|
-| 10V | /10V | C21.1 (B); ground C21.2 at 0.9 mm | 10.073 | 9.558 to 10.608 | 9.416 to 10.769 | `power.rail_setpoints.value.10V.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU3, BU1 |
+| 10V | /10V | C21.1 (B); ground C21.2 at 0.9 mm | 10.073 | 9.558 to 10.608 | 9.416 to 10.769 | `power.rail_setpoints.value.10V.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU1, BU3 |
 | 3V0 | /3V0 | C93.1 (F); ground C93.2 at 1.7 mm | 3.000 | 2.940 to 3.060 | 2.940 to 3.060 | `power.rail_setpoints.value.3V0.cases.{typ.nom_v, ambient.min_v, ambient.max_v, rated_bound.min_v, rated_bound.max_v}` | BU1 |
 
 | Term of the 12 V current | Typical (A) | Maximum (A) | Fields (power.yaml) |
@@ -211,14 +211,14 @@ Every test point of the procedure, read once the last stage is reached: 11 rails
 
 | Rail | Net | Probe pad and ground pad (board file) | Typical (V) | Window, ambient (V) | Window, rated bound (V) | Access finding |
 |---|---|---|---|---|---|---|
-| 12V | /power/12V | C89.1 (F); ground C89.2 at 1.5 mm | 12.000 | 11.378 to 12.600 | 11.378 to 12.600 | BU3, BU1 |
+| 12V | /power/12V | C89.1 (F); ground C89.2 at 1.5 mm | 12.000 | 11.378 to 12.600 | 11.378 to 12.600 | BU1, BU3 |
 | 1V0 | /1V0 | C187.1 (B); ground C187.2 at 0.9 mm | 1.008 | 0.978 to 1.039 | 0.971 to 1.046 | BU1 |
-| 3V8 | /3V8 | R34.1 (F); ground R35.2 at 1.5 mm | 3.809 | 3.656 to 3.967 | 3.604 to 4.024 | BU3, BU1 |
+| 3V8 | /3V8 | R34.1 (F); ground R35.2 at 1.5 mm | 3.809 | 3.656 to 3.967 | 3.604 to 4.024 | BU1, BU3 |
 | 1V8 | /1V8 | C190.1 (B); ground C190.2 at 0.9 mm | 1.834 | 1.755 to 1.916 | 1.734 to 1.940 | BU1 |
 | 3V3D | /3V3D | J2.13 (both sides); ground J2.14 at 2.54 mm | 3.300 | 3.234 to 3.366 | 3.234 to 3.366 | BU1 |
 | 3V3A | /3V3A | C15.1 (B); ground C15.2 at 0.9 mm | 3.333 | 3.185 to 3.487 | 3.140 to 3.538 | BU1 |
 | ADC_3V0 | /fpga/adc/3V0 | C223.1 (F); ground C223.2 at 0.9 mm | 3.000 | 2.940 to 3.060 | 2.940 to 3.060 | BU1 |
-| 10V | /10V | C21.1 (B); ground C21.2 at 0.9 mm | 10.073 | 9.558 to 10.608 | 9.416 to 10.769 | BU3, BU1 |
+| 10V | /10V | C21.1 (B); ground C21.2 at 0.9 mm | 10.073 | 9.558 to 10.608 | 9.416 to 10.769 | BU1, BU3 |
 | 3V0 | /3V0 | C93.1 (F); ground C93.2 at 1.7 mm | 3.000 | 2.940 to 3.060 | 2.940 to 3.060 | BU1 |
 | 5V6 | /power/5V6 | R36.1 (F); ground R37.2 at 1.17 mm | 5.600 | 5.370 to 5.838 | 5.290 to 5.928 | BU1 |
 | 5V | /5V | FB2.1 (F); ground R4.2 at 1.51 mm | 5.000 | 4.772 to 5.237 | 4.700 to 5.318 | BU1 |
@@ -265,13 +265,13 @@ The probe pad is a pad the board file puts on the net, and its ground pad is the
 
 | Net | Class | Probe pad (board file) | Finding |
 |---|---|---|---|
-| /10V | rail | C21.1 (B); ground C21.2 at 0.9 mm | BU3, BU1 |
+| /10V | rail | C21.1 (B); ground C21.2 at 0.9 mm | BU1, BU3 |
 | /1V0 | rail | C187.1 (B); ground C187.2 at 0.9 mm | BU1 |
 | /1V8 | rail | C190.1 (B); ground C190.2 at 0.9 mm | BU1 |
 | /3V0 | rail | C93.1 (F); ground C93.2 at 1.7 mm | BU1 |
 | /3V3A | rail | C15.1 (B); ground C15.2 at 0.9 mm | BU1 |
 | /3V3D | rail | J2.13 (both sides); ground J2.14 at 2.54 mm | BU1 |
-| /3V8 | rail | R34.1 (F); ground R35.2 at 1.5 mm | BU3, BU1 |
+| /3V8 | rail | R34.1 (F); ground R35.2 at 1.5 mm | BU1, BU3 |
 | /5V | rail | FB2.1 (F); ground R4.2 at 1.51 mm | BU1 |
 | /ADC_CLK | clock | R21.2 (B); ground R50.2 at 4.85 mm | BU2 |
 | /ADF_CE | enable | U1.13 (F); ground U1.11 at 1.19 mm | BU2 |
@@ -342,7 +342,7 @@ The probe pad is a pad the board file puts on the net, and its ground pad is the
 | Net-(U9-VCC) | supply | C179.1 (F); ground C179.2 at 0.9 mm |  |
 | Net-(Y2-OUT) | clock | R19.1 (F); ground Y2.2 at 1.83 mm | BU3 |
 | /PA_EN | enable | R300.2 (F); ground R300.1 at 0.9 mm |  |
-| /power/12V | rail | C89.1 (F); ground C89.2 at 1.5 mm | BU3, BU1 |
+| /power/12V | rail | C89.1 (F); ground C89.2 at 1.5 mm | BU1, BU3 |
 | /power/5V6 | rail | R36.1 (F); ground R37.2 at 1.17 mm | BU1 |
 
 ## 4. The three rail-isolation options (BRU-02), none recommended

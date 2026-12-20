@@ -16,5 +16,5 @@ and renders through `tools/cardkit/`.
 | `clocks` | breadth | `brd-08` | 63 (22 flagged) | `clocks.yaml` (placeholder) |
 | `digital_io` | breadth | `brd-09` | 43 (15 flagged) | `digital_io.yaml` |
 | `spurs` | breadth | `brd-10` | 26 (16 flagged) | `spurs.yaml` (placeholder) |
-| `bringup` | breadth | `brd-12` | 170 (93 flagged) | — |
+| `bringup` | breadth | `brd-12` | 209 (94 flagged) | — |
 | `system` | empty | `brd-11` | — | — |

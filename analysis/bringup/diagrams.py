@@ -170,8 +170,10 @@ def _load() -> tuple[dict[str, Any], dict[str, Any], Board]:
 
 # ------------------------------------------------------------------------------------------------------------------ BRU-01
 def bru01(doc: dict, card: dict, b: Board, cid: str) -> pathlib.Path:
-    by_net = {r["net"]: r for r in doc["rows"].values() if r.get("net") and r.get("access") and not r.get("tp_row")}
-    rows = [by_net[doc["rows"][r]["net"]] if doc["rows"][r].get("tp_row") else doc["rows"][r] for r in card["rows"]]      # a rail's Rule 9 row is drawn at the rail's probe pad
+    by_net = {r["net"]: r for r in doc["rows"].values() if r.get("net") and r.get("cls") and not r.get("tp_row")}      # a net's own row, with or without a probe pad
+    own = lambda r: doc["rows"][r].get("tp_row") or doc["rows"][r].get("net_of")                   # a rail's Rule 9 row and the companion rows are drawn at the net's probe pad
+    rows = [by_net[doc["rows"][r].get("net") or doc["rows"][r]["net_of"]] if own(r) else doc["rows"][r] for r in card["rows"]]
+    rows = [r for i, r in enumerate(rows) if r["id"] not in {x["id"] for x in rows[:i]}]
     reach = doc["counts"]["reach_mm"]
     cv = Canvas(b, title=f"{card['title']}", top=0.9, bottom=1.25)
     items, absent = [], []
@@ -417,8 +419,12 @@ def bru04_meas(doc: dict, card: dict, b: Board, cid: str) -> pathlib.Path:
     probes = {r["net"]: r.get("access") for r in doc["rows"].values() if r.get("net") and r.get("access")}
     by_net: dict[str, dict[str, Any]] = {}
     nameless: list[str] = []
+    seen: set[str] = set()
     for rid in card["rows"]:
-        m = ms[rid.removeprefix("bru04_meas_")]
+        m = ms[rid.removeprefix("bru04_meas_").removesuffix("_screened")]
+        if m["id"] in seen:
+            continue
+        seen.add(m["id"])
         if not m["targets"]:
             nameless.append(m["id"])
         for t in m["targets"]:

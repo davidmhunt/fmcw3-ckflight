@@ -78,3 +78,22 @@ def test_every_stage_has_a_safety_row_against_the_sequencing_rule_and_a_current_
     rails = [r for r in doc["rows"].values() if r.get("cls") == "rail" and not r.get("tp_row")]
     tps = {r["net"]: r for r in doc["rows"].values() if r.get("tp_row")}
     assert len(rails) == len(tps) == 11 and all(r["status"] == "Gap" and r["out_of_range"] and r["finding"] == "BU1" for r in tps.values())    # Rule 9 shows on the rail's own row
+
+
+def test_every_row_has_the_status_that_tools_coverage_computes():
+    """The deck and cards show the status tools/coverage.py computes from a row's limit alone; the survey says the same for every row (a condition that
+    is not the row's limit is a row of its own with its own limit)."""
+    import copy
+    sys.path.insert(0, str(ROOT / "tools"))
+    import evaluations as EV
+    cov = EV.load_coverage(ROOT, "bringup")
+    survey = json.loads((HERE / "sim" / "survey.json").read_text())["rows"]
+    res = EV.COV.Resolver(HERE)
+    rows = EV._rows(cov)
+    assert {r["id"] for r in rows} == set(survey)
+    for row in rows:
+        r = EV.COV.Row(str(row["id"]), copy.deepcopy(row))
+        EV.COV._numbers(r, res, [], [], [], {}, None, HERE)
+        assert r.status == survey[row["id"]]["status"], (row["id"], r.status, survey[row["id"]]["status"])
+    # the conditions behind the old mismatches are rows of their own
+    assert any(k.endswith("_boarddiff") for k in survey) and any(k.endswith("_passive") for k in survey) and any(k.endswith("_screened") for k in survey)

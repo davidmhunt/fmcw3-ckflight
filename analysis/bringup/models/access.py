@@ -43,7 +43,7 @@ _SW_REASON = ("switching node of a buck regulator (power_out pin SW): a pulsed i
 SELECTED_BUT_EXCLUDED = {
     "Net-(U17-SW)": _SW_REASON, "Net-(U18-SW)": _SW_REASON, "Net-(U19-SW)": _SW_REASON,
     "/fpga/usb/EECS": "chip select of the 93C46 configuration EEPROM U32, read by the FT2232H at USB enumeration: an interface strobe of the same bus as EECLK and EEDATA, high only during a read of the EEPROM, not a level of the clocks hand-over or of the FPGA configuration",
-    "/fpga/usb/EEDATA": "data line (DI) of the 93C46 configuration EEPROM U32, read by the FT2232H at USB enumeration, pulled up by R79: a serial data line of the same bus as EECLK and EECS, active only during a read of the EEPROM, not a level of the FPGA configuration",
+    "/fpga/usb/EEDATA": "data line (DI) of the 93C46 configuration EEPROM U32, read by the FT2232H at USB enumeration (U33.61 and U32.3 are on the net; R79, 2.2k, joins it to /fpga/usb/DO at U32.1 (data out), and R73, 10k, pulls DO up to /3V3D): a serial data line of the same bus as EECLK and EECS, active only during a read of the EEPROM, not a level of the FPGA configuration",
     "/fpga/OE#": "output-enable strobe of the FT2232H synchronous FIFO bus (with RXF#, TXE#, RD# and WR#): a handshake that follows USB data transfers, not the enable of a regulator, amplifier or converter; the bus is the digital_io interface, not a bring-up reading",
     "/fpga/SD_CLK": "bit clock of the microSD socket CON1: an interface strobe that runs only while a card is read or written (IO5: the interface is unimplemented in the as-built firmware), not a periodic clock of the clocks hand-over",
     "/fpga/usb/EECLK": "bit clock of the 93C46 configuration EEPROM U32 read by the FT2232H at USB enumeration: an interface strobe, not a periodic clock of the clocks hand-over",
@@ -294,7 +294,7 @@ def access(nl, pads: list[dict[str, Any]], footprints: dict[str, Any], selected:
         schematic_only = sorted(f"{p['ref']}.{p['pad']} (board net {p['net'] or 'none'})" for p in sch_pads if key(p) not in have)
         out[net] = {
             "net": net, "cls": info["cls"], "rule": info["rule"], "pins": len(pins), "pads_on_board": len(sch_pads),
-            "pads_reachable": len(cands), "missing_parts": missing, "best": best,
+            "pads_reachable": len(cands), "passive_pads": sum(1 for c in cands if c["rank"] < 3), "missing_parts": missing, "best": best,
             "dedicated_tp": any(c["rank"] == 0 for c in cands),
             "board_net_names": board_names, "board_differs": bool(conn_diff), "board_only": board_only, "schematic_only": schematic_only,
             "forbidden": forbidden.get(net, ""), "rf_part_pad": bool(best and best["rf_part"]),

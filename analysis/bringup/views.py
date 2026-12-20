@@ -95,24 +95,25 @@ def _also(also: dict[str, Any] | None, parts: list[str]) -> dict[str, Any] | Non
 
 
 # ------------------------------------------------------------------------------------------------------------------ BRU-01
-def _net_finding(a: dict[str, Any], reach: float) -> tuple[str, str, str]:
-    """(finding, out_of_range text, flag text) for one net of the access table."""
+def _net_findings(a: dict[str, Any], reach: float) -> dict[str, tuple[str, str]]:
+    """The conditions of one net of the access table, each as (finding, out_of_range text), keyed by the row that states it:
+    `ground` (the net's own row: the nearest ground pad is beyond the criterion or inside the 10 % band of Rule 9), `passive` (no passive, header or
+    test pad reaches the net), `boarddiff` (the board file joins other pads to the net than the schematic does), `rule` (PLAN.md section 5)."""
     best = a["best"]
-    ood = flag = ""
-    finding = ""
+    out: dict[str, tuple[str, str]] = {}
     if a["board_differs"]:
-        ood = "the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)"
-        finding = "BU3"
-    elif best is None:
-        ood = ("no geometry yet: " + ", ".join(a["missing_parts"]) if a["missing_parts"] else "no pad on an outer layer of the board file reaches this net")
-        finding = "BU3" if a["missing_parts"] else "BU2"
-    if best is not None and not ood:
-        if best["ground_mm"] is None or best["ground_mm"] > 0.9 * reach:     # beyond the criterion, or inside the 10 % margin band of Rule 9
-            finding = "BU2"
-        elif best["rank"] == 3:
-            ood = "only an IC, ESD-array or connector pad reaches this net: no passive, header or test pad to probe (access rule of this analysis)"
-            finding = "BU2"
-    return finding, ood, flag
+        out["boarddiff"] = ("BU3", "the board file joins this net's pads differently from the schematic (parts or footprints of the board file are behind the schematic)")
+    if best is None:
+        out["passive"] = ("BU3" if a["missing_parts"] or a["board_differs"] else "BU2",
+                          ("no geometry yet: " + ", ".join(a["missing_parts"]) if a["missing_parts"] else "no pad on an outer layer of the board file reaches this net"))
+    elif not a["board_differs"]:
+        if best["rank"] == 3:
+            out["passive"] = ("BU2", "only an IC, ESD-array or connector pad reaches this net: no passive, header or test pad to probe (access rule of this analysis)")
+    if best is not None and (best["ground_mm"] is None or best["ground_mm"] > 0.9 * reach):     # beyond the criterion, or inside the 10 % margin band of Rule 9
+        out["ground"] = ("BU2", "")
+    if a["forbidden"]:
+        out["rule"] = ("BU2", f"PLAN.md section 5: this net is {a['forbidden']}")
+    return out
 
 
 def _access_text(a: dict[str, Any]) -> str:
@@ -132,13 +133,12 @@ def bru01(r: Rows, acc: dict[str, dict[str, Any]], gaps: dict[str, Any], forbidd
         while rid in used:
             rid += "_x"
         used.add(rid)
-        finding, ood, flag = _net_finding(a, reach)
+        cond = _net_findings(a, reach)
+        finding = cond["ground"][0] if "ground" in cond else ""
         b = a["best"]
         rule9 = a["tp_required"] and not a["dedicated_tp"]
         if a["forbidden"]:
             n_rule += 1
-            ood = ood or f"PLAN.md section 5: this net is {a['forbidden']}"
-            finding = finding or "BU2"
         what = f"{CLASS_SHORT[a['cls']]} {net}" + (": probe pad" if len(net) < 24 else "")
         corner = _access_text(a)
         notes = [f"selected as: {CLASS_WORD[a['cls']].lower()} ({a['rule']})"]
@@ -154,13 +154,35 @@ def bru01(r: Rows, acc: dict[str, dict[str, Any]], gaps: dict[str, Any], forbidd
         if a["rf_part_pad"]:
             notes.append("the pad belongs to an RF-chain part (rf_nets.yaml parts): a caution, the net itself is not an RF net")
         if b is not None:
-            notes.append(f"pad {b['w']} x {b['h']} mm; {a['pads_reachable']} of {a['pins']} pins reachable on an outer layer")
-        r.row_of[net] = (rid, ", ".join(x for x in (finding, "BU1" if rule9 else "") if x))
+            notes.append(f"pad {b['w']} x {b['h']} mm; {a['pads_reachable']} pads on an outer layer for the {a['pins']} netlist pins of the net")
+        fids = sorted({f for f, _ in cond.values()} | ({"BU1"} if rule9 else set()))
+        r.row_of[net] = (rid, ", ".join(fids))
         r.add(rid, "BRU-01", what, "mm", None if b is None else b["ground_mm"], None if b is None else b["ground_mm"], corner, kind="rail" if a["cls"] in ("rail", "supply") else "net",
-              nets=[net], limit=None if b is None else reach, lkind=REACH_KIND, finding=finding, ood=ood, flag=flag, note="; ".join(notes) or "",
+              nets=[net], limit=None if b is None else reach, lkind=REACH_KIND, finding=finding, note="; ".join(notes) or "",
               extra={"net": net, "cls": a["cls"], "rule": a["rule"], "access": b, "dedicated_tp": a["dedicated_tp"], "board_differs": a["board_differs"],
                      "missing_parts": a["missing_parts"], "forbidden": a["forbidden"], "pads_reachable": a["pads_reachable"], "pins": a["pins"],
                      "board_only": a["board_only"], "schematic_only": a["schematic_only"]})
+        # companion rows: the tool that computes a status (tools/coverage.py) reads the limit of a row only, so each condition that is not the
+        # ground-pad distance is a row of its own with its own limit, as the `_tp` row is (the status of the survey equals the computed one)
+        comp = {"net_of": net, "companion_of": rid}
+        if "passive" in cond:
+            n_pass = float(a["passive_pads"])
+            r.add(f"{rid}_passive", "BRU-01", f"{CLASS_SHORT[a['cls']]} {net}: passive or test pad", "pads", n_pass, n_pass,
+                  f"{a['pads_reachable']} pads on an outer layer, none a passive, header or test pad" if b is not None else "no pad on an outer layer",
+                  kind="net", also={"nets": [net]}, limit=1.0, ltype="min", lkind="access rule of this analysis: a net is probed at a passive, header or test pad (not at the leg of an IC, an ESD array or a connector)",
+                  digits=0, finding=cond["passive"][0], ood=cond["passive"][1], method="datasheet",
+                  note=f"selected as: {CLASS_WORD[a['cls']].lower()} ({a['rule']}); the probe pad and ground pad are the row {rid}", extra=comp)
+        if "boarddiff" in cond:
+            nd = float(len(a["board_only"]) + len(a["schematic_only"]))
+            r.add(f"{rid}_boarddiff", "BRU-01", f"{CLASS_SHORT[a['cls']]} {net}: pads where board and schematic differ", "pads", nd, nd,
+                  "the board file puts " + (", ".join(a["board_only"]) or "no pad") + " on this net that the schematic does not list; the schematic lists " + (", ".join(a["schematic_only"]) or "no pad") + " that the board file does not",
+                  kind="net", also={"nets": [net]}, limit=0.0, ltype="max", lkind="the board file has the connectivity of the schematic for this net (a probe touches what the board file says)",
+                  digits=0, finding=cond["boarddiff"][0], ood=cond["boarddiff"][1], method="datasheet",
+                  note=f"selected as: {CLASS_WORD[a['cls']].lower()} ({a['rule']}); the probe pad and ground pad are the row {rid}", extra=comp)
+        if "rule" in cond:
+            r.add(f"{rid}_rule", "BRU-01", f"{CLASS_SHORT[a['cls']]} {net}: probe forbidden by the plan", "rule breaks", 1.0, 1.0, cond["rule"][1],
+                  kind="net", also={"nets": [net]}, limit=0.0, ltype="max", lkind="PLAN.md section 5: no probe pad on the nets of the VCO tune, the loop filter and the IF",
+                  digits=0, finding=cond["rule"][0], ood=cond["rule"][1], method="datasheet", note=f"selected as: {CLASS_WORD[a['cls']].lower()} ({a['rule']})", extra=comp)
         if a["tp_required"]:
             ntp = 1.0 if a["dedicated_tp"] else 0.0
             r.add(f"{rid}_tp", "BRU-01", f"Rail {net}: dedicated test point", "test points", ntp, ntp,
@@ -353,7 +375,6 @@ def bru04(r: Rows, bench: dict[str, Any]) -> None:
         p["row"] = rid
         r.add(rid, "BRU-04", f"RF point {p['net']} ({p['chain']} {p['order']}): taps missing", "taps missing", short, short,
               "; ".join(p["why"]), kind="net", nets=[p["net"]], limit=None if n else 0.0, ltype="max", lkind=RF_TAP_KIND, finding="" if n else RF_TAP_FINDING, method="datasheet", digits=0,
-              info="Access today" if n else "",
               note=("access today through " + ", ".join(p["connectors"]) if n else "no u.FL or SMA footprint on this net: the tap is placed in the layout pass (the user's, Schematic Change List #1)")
               + (f"; asked for by {', '.join(p['findings'])}" if p["findings"] else ""), extra={"net": p["net"], "chain": p["chain"], "order": p["order"], "why": p["why"],
                                                                                               "connectors": p["connectors"], "findings": p["findings"]})
@@ -370,15 +391,22 @@ def bru04(r: Rows, bench: dict[str, Any]) -> None:
         mem, prest = r.split_parts(m["parts"])
         nw = float(m["n_without"])
         stated = m["access_today"] not in ("not stated", "not surveyed")
-        fid = (RF_TAP_FINDING if m["rf"] else MEASURE_FINDING) if (nw > 0 or not stated) else ""
+        fid = (RF_TAP_FINDING if m["rf"] else MEASURE_FINDING) if nw > 0 else ""
         tgt = "; ".join(f"{t['net']} ({t['how']}): {'access' if t['access'] else 'no access' if t['access'] is False else 'not screened'}, {t['detail']}" for t in m["targets"])
         r.add(rid, "BRU-04", f"Bench measurement of {m['id']} ({m['severity']}): nets without access", "nets", nw, nw,
               f"instrument: {', '.join(m['instruments'])}; access today: {m['access_today']} ({m['n_access']} of {m['n_targets']} nets)", kind="interface", nets=other, parts=mem, also=_also({"nets": rest}, prest),
-              limit=0.0 if (nw > 0 or not stated) else None, lkind="a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)", finding=fid,
-              info="" if (nw > 0 or not stated) else "Access today",
-              flag="" if stated else "the finding names no net the survey can screen: the measurement point is not stated", method="datasheet", digits=0,
+              limit=0.0 if nw > 0 else None, lkind="a bench measurement asked by an open finding needs access to every net it names (spec/findings.yaml answered_by and options)", finding=fid,
+              method="datasheet", digits=0,
               note=f"asks: {' '.join(m['ask'])} Targets: {tgt or 'none named'}", extra={"finding_id": m["id"], "instruments": m["instruments"], "access_today": m["access_today"],
                                                                                     "n_targets": m["n_targets"], "n_access": m["n_access"], "n_without": m["n_without"]})
+        if not stated:
+            # the row above has the limit of its own rule (no net without access); a measurement whose point the survey cannot screen is a row of its own
+            nk = float(m["n_known"])
+            r.add(f"{rid}_screened", "BRU-04", f"Bench measurement of {m['id']} ({m['severity']}): nets the survey can screen", "nets", nk, nk,
+                  f"the finding names {m['n_targets']} nets the survey can read, of which {m['n_known']} it screened; access today: {m['access_today']}", kind="interface",
+                  also=_also({"nets": other + rest}, m["parts"]), limit=1.0, ltype="min", lkind="a bench measurement asked by an open finding names at least one net the access survey can screen (otherwise the measurement point is not stated)",
+                  digits=0, finding=RF_TAP_FINDING if m["rf"] else MEASURE_FINDING, ood="the finding names no net the survey can screen: the measurement point is not stated", method="datasheet",
+                  note=f"the measurement row is {rid}; instrument: {', '.join(m['instruments'])}", extra={"companion_of": rid, "finding_id": m["id"]})
 
 
 # ------------------------------------------------------------------------------------------------------------------ coverage
@@ -579,8 +607,11 @@ def render_procedure(doc: dict[str, Any]) -> str:
           f"Dedicated test points in the board file: {cnt['dedicated_test_points_in_board']}. Nets reached only at an IC pad: {cnt['nets_ic_pad_only']}. Nets whose nearest ground pad is beyond the {cnt['reach_mm']} mm screening distance "
           f"(this analysis's criterion, not a rule of `PLAN.md`): {cnt['nets_ground_beyond_reach']}. Nets the board file joins differently from the schematic: {cnt['nets_board_differs']}. Parts with no footprint yet: {cnt['parts_no_geometry']}. "
           f"Pads on an RF trace, the VCO tune line, the PLL loop filter or an IF input: {cnt['rule_breaking_pads']}.", ""]
-    tp = {r["net"]: r["finding"] for r in doc["rows"].values() if r.get("tp_row")}
-    ar = [[r["net"], r["cls"], _pad(r["access"]), ", ".join(x for x in (r["finding"], tp.get(r["net"], "")) if x)] for rid, r in sorted(doc["rows"].items())
+    tp: dict[str, list[str]] = {}
+    for r in doc["rows"].values():
+        if r.get("tp_row") or r.get("net_of"):
+            tp.setdefault(r.get("net") or r["net_of"], []).append(r["finding"])
+    ar = [[r["net"], r["cls"], _pad(r["access"]), ", ".join(sorted({x for x in [r["finding"], *tp.get(r["net"], [])] if x}))] for rid, r in sorted(doc["rows"].items())
           if rid.startswith("bru01_") and "net" in r and not r.get("tp_row")]
     L += ["The probe pad is a pad the board file puts on the net, and its ground pad is the nearest pad the board file puts on GND; where the board file differs from the schematic (finding BU3) the board file decides what a probe touches.", ""]
     L += _table(["Net", "Class", "Probe pad (board file)", "Finding"], ar)

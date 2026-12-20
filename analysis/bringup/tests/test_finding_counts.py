@@ -72,6 +72,10 @@ def test_bu6_bu7_bu8_counts_and_stage_verdicts():
     _has("BU6", rf"One break on the 12 V node", rf"Digital side only: {nj[1]} rails on", rf"RF/PA side only: {nj[0]} rails on")
     assert [s["state"] for s in stg] == ["off", "D1", "D2", "D3", "D3A", "D3AR", "D3ARP"]
     assert b["counts"]["not judged"] == 2                                  # BU6: the two single-side states
+    rf = next(x for x in b["states"] if x["seq_verdict"] == "not judged" and x["seq_nearest"] == "D0P")
+    assert rf["seq_nearest_verdict"] == "unsafe"                           # BU6: the nearest state of the RF/PA side is unsafe by the enter, sit and leave rule, not "not screened"
+    _has("BU6", r"D0P, judged `unsafe` under the enter, sit and leave rule \(entering n/a, sitting not screened, leaving unsafe by P27\)", r"D0P, is judged unsafe: leaving it by a 12 V removal is unsafe, P27")
+    assert "D0P, `not screened`" not in _text("BU6") and "D0P, is not screened" not in _text("BU6")
     ph = {s["id"]: s["seq_phases"] for s in stg}
     assert ph["S1"] == {"enter": "n/a", "sit": "safe", "leave": "not screened"} and ph["S2"] == {"enter": "n/a", "sit": "safe", "leave": "unsafe"}
     assert all(ph[f"S{i}"]["sit"] == "unsafe" for i in (3, 4, 5)) and ph["S6"]["enter"] == "unsafe" and ph["S6"]["leave"] == "unsafe"

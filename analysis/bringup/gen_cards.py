@@ -20,9 +20,13 @@ d = json.loads((HERE / "sim" / "survey.json").read_text())
 rows = d["rows"]
 CLS_ORDER = ["rail", "supply", "enable", "power_good", "reset", "clock", "config"]
 CLS_NAME = {"rail": "rails", "supply": "supply nets", "enable": "enables", "power_good": "power-good", "reset": "resets", "clock": "clocks", "config": "configuration"}
-b01 = [k for k in rows if k.startswith("bru01_") and not rows[k].get("tp_row")]
+b01 = [k for k in rows if k.startswith("bru01_") and not rows[k].get("tp_row")]     # a net's row and the companion rows of its conditions (net_of) follow each other
+def _net_of(k): return rows[k].get("net") or rows[k].get("net_of", k)
 tp01 = sorted(k for k in rows if rows[k].get("tp_row"))
-b01.sort(key=lambda k: (CLS_ORDER.index(rows[k]["cls"]) if rows[k].get("cls") in CLS_ORDER else 99, rows[k].get("net", k), bool(rows[k].get("tp_row")), k))
+def _cls(k): return rows[k].get("cls") or rows[rows[k]["companion_of"]].get("cls") if rows[k].get("companion_of") else rows[k].get("cls")
+b01.sort(key=lambda k: (CLS_ORDER.index(_cls(k)) if _cls(k) in CLS_ORDER else 99, _net_of(k), k))
+cond01 = sorted((k for k in b01 if rows[k].get("companion_of")), key=lambda k: (rows[k]["finding"], rows[k]["net_of"], k))      # the rows of the conditions, grouped by finding
+b01 = [k for k in b01 if not rows[k].get("companion_of")]
 def chunks(l, n):
     k = -(-len(l) // n); size = -(-len(l) // k)
     return [l[i:i + size] for i in range(0, len(l), size)]
@@ -50,7 +54,7 @@ cards = []
 ch = chunks(b01, 7)
 N = len(ch)
 for i, ids in enumerate(ch, 1):
-    cl = [c for c in CLS_ORDER if any(rows[r].get("cls") == c for r in ids)]
+    cl = [c for c in CLS_ORDER if any(_cls(r) == c for r in ids)]
     cname = ", ".join(CLS_NAME[c] for c in cl) + (" and the parts with no geometry" if "bru01_no_geometry" in ids else "")
     fr = first_access(ids)
     cards.append({
@@ -65,6 +69,21 @@ for i, ids in enumerate(ch, 1):
       "changes": "The first net of the group (%s) is probed at a pad with its nearest ground pad {row: %s.typ:.2f} mm away, against the screening distance, {row: %s.limit}, of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test point at all." % (rows[fr].get("net", fr), fr, fr),
       "next_step": "Rows carry their own next step; the fixes are layout choices and stay the user's.",
       "row_next_steps": rns(ids),
+    })
+cch = chunks(cond01, 7)
+for ci, cids in enumerate(cch, 1):
+    cards.append({
+      "id": f"bru01_c_{ci:02d}", "kind": "survey", "short": f"BRU-01: Conditions {ci}/{len(cch)}",
+      "title": f"BRU-01: Why a Net Is Flagged, Passive Pad, Board Against Schematic and Plan Rule ({ci} of {len(cch)})",
+      "question": "For each net the cards above flag for its probe access, which condition fails: no passive, header or test pad on an outer layer, a board file that joins other pads to the net than the schematic, or a probe the plan forbids?",
+      "model": "models/access.py: the pads of kicad/fmcw3.kicad_pcb (read only) on each net against the pads the netlist lists on it, and the access rule of this analysis; PLAN.md section 5.",
+      "rows": cids,
+      "visual": {"type": "image", "file": f"build/fig/bru01_c_{ci:02d}.png"},
+      "visual_note": "Board file, top view: each net of the card at its probe pad (green passive or through-hole, amber IC pad only, red no pad), as on the access cards.",
+      "equations": [r"n_{\mathrm{passive}} \ge 1,\quad n_{\mathrm{differ}} = 0"],
+      "changes": "Each row states one condition on its own limit, so its status is the one the limit gives: {row: %s.typ:.0f} %s on the first net, against a limit of {row: %s.limit}. The net's own row, with its probe pad and ground pad, is on the access cards." % (cids[0], rows[cids[0]]["unit"], cids[0]),
+      "next_step": "Rows carry their own next step; the fixes are layout choices and stay the user's.",
+      "row_next_steps": rns(cids),
     })
 tch = chunks(tp01, 7)
 for ti, tids in enumerate(tch, 1):
@@ -158,10 +177,12 @@ for i, ids in enumerate(rch, 1):
       "next_step": "BU9 (B): the user chooses the points and the footprint of each tap in the layout pass.",
       "row_next_steps": rns(ids, "No finding on this row: informational."),
     })
-ms = [k for k in rows if k.startswith("bru04_meas_")]
+ms = [k for k in rows if k.startswith("bru04_meas_") and not rows[k].get("companion_of")]
+scr = [k for k in rows if k.startswith("bru04_meas_") and rows[k].get("companion_of")]
 mch = chunks(ms, 7)
 for i, ids in enumerate(mch, 1):
-    fids = ", ".join(k.removeprefix("bru04_meas_").upper() for k in ids)
+    own = ids
+    fids = ", ".join(k.removeprefix("bru04_meas_").upper() for k in own)
     cards.append({
       "id": f"bru04_meas_{i:02d}", "kind": "survey", "short": f"BRU-04: Bench {i}/{len(mch)}",
       "title": f"BRU-04: Bench Measurements the Open Findings Ask For, {fids} ({i} of {len(mch)})",
@@ -171,12 +192,33 @@ for i, ids in enumerate(mch, 1):
       "visual": {"type": "image", "file": f"build/fig/bru04_meas_{i:02d}.png"},
       "visual_note": "Board file: the nets the findings of this card name, green where the board gives access today and red where it does not; a finding that names no net is listed under the picture.",
       "equations": [r"n_{\mathrm{without}} = n_{\mathrm{named}} - n_{\mathrm{access}}"],
-      "changes": "A row counts the nets its finding names that the board gives no access to; {row: %s.typ:.0f} for %s. A finding that names no net or instrument is left for the user to state at its disposition (BU10)." % (ids[0], ids[0].removeprefix("bru04_meas_").upper()),
+      "changes": "A row counts the nets its finding names that the board gives no access to; {row: %s.typ:.0f} for %s. A finding that names no net or instrument is left for the user to state at its disposition (BU10)." % (own[0], own[0].removeprefix("bru04_meas_").upper()),
+      "next_step": "BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user's).",
+      "row_next_steps": rns(ids, "No finding on this row."),
+    })
+sch = chunks(scr, 7)
+for i, ids in enumerate(sch, 1):
+    fids = ", ".join(rows[k]["finding_id"] for k in ids)
+    cards.append({
+      "id": f"bru04_meas_s_{i:02d}", "kind": "survey", "short": f"BRU-04: Not stated {i}/{len(sch)}",
+      "title": f"BRU-04: Bench Measurements That Name No Net the Survey Can Screen, {fids} ({i} of {len(sch)})",
+      "question": "Which open findings ask for a bench measurement but name no net the access survey can read, so the measurement point is not stated?",
+      "model": "models/bench.py reading the open findings of spec/findings.yaml (answered_by and options text); the nets a finding names are matched to the access survey (BRU-01) and the RF reading points, and a finding with none is listed here.",
+      "rows": ids,
+      "visual": {"type": "image", "file": f"build/fig/bru04_meas_s_{i:02d}.png"},
+      "visual_note": "Board file: the nets these findings name, where any; a finding that names no net is listed under the picture.",
+      "equations": [r"n_{\mathrm{screened}} \ge 1"],
+      "changes": "Each row counts the nets its finding names that the survey could screen: {row: %s.typ:.0f} for %s, against a minimum of {row: %s.limit}. The measurement row of each finding is on the cards above (BU10 or BU9)." % (ids[0], rows[ids[0]]["finding_id"], ids[0]),
       "next_step": "BU9 and BU10: name the measurement point and instrument in each finding, then add the pads in the layout pass (the user's).",
       "row_next_steps": rns(ids, "No finding on this row."),
     })
 # short names of the rows with a long text, for the attention table (it must fit one slide)
 SHORT = {r: f"{rows[r]['net']} test point" for r in rows if rows[r].get("tp_row")}
+SUFFIX = {"_passive": "passive pad", "_boarddiff": "board vs schematic", "_rule": "forbidden probe", "_screened": "net not stated"}
+for _r, _row in rows.items():
+    if _row.get("companion_of"):
+        _suf = next(k for k in SUFFIX if _r.endswith(k))
+        SHORT[_r] = f"{_row['net_of']} {SUFFIX[_suf]}" if "net_of" in _row else f"Bench {_row['finding_id']} {SUFFIX[_suf]}"
 SHORT.update({f"bru03_stage_s{i}": f"Stage S{i} safety" for i in range(7)})
 doc = {
  "analysis": "analysis/bringup", "title": "2-RX Bring-Up: Test Access, Isolation Options, the Staged First Power-Up and RF Access",
