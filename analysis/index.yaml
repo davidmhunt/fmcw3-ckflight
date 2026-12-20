@@ -71,8 +71,11 @@ domains:
   flagged: 16
   placeholder: true
 - name: bringup
-  stage: empty
+  stage: breadth
   directive: brd-12
+  rows: 151
+  flagged: 88
+  placeholder: true
 - name: system
   stage: empty
   directive: brd-11

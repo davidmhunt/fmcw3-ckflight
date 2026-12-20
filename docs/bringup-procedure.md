@@ -8,7 +8,7 @@ Every number below is read from a named field of the `power`, `sequencing`, `clo
 
 ## 1. Stages
 
-Stage rule (`sequencing.yaml safe_powered_states`): the `off` state, then the digital-side group (the first group the hand-over lists) by depth, then the settled depth with the other groups added one at a time in the order sequencing lists them; each stage is the sequencing state with that depth and set of groups. Each stage's powered state is the sequencing state named, with the verdict sequencing gave it; only `safe` is safe, `not screened`, `unsafe` and `not judged` each carry a finding..
+Stage rule (`sequencing.yaml safe_powered_states`): the `off` state, then the digital-side group (the first group the hand-over lists) by depth, then the settled depth with the other groups added one at a time in the order sequencing lists them; each stage is the sequencing state with that depth and set of groups. Each stage's powered state is the sequencing state named, with the verdict sequencing gave it; only `safe` is safe, `not screened`, `unsafe` and `not judged` each carry a finding.
 
 | Stage | Sequencing state | Rails new in the stage | 12 V current limit (A) | Typical 12 V current (A) | Sequencing verdict | Reached by isolation option(s) as written | Finding |
 |---|---|---|---|---|---|---|---|
