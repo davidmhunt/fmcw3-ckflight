@@ -2869,11 +2869,11 @@ findings:
     severity: B
     what: The 12 V ramp of the as-built board passes through three powered states that sequencing has not screened (D1ARP, D2ARP, D3ARP), so the first power-up of option (c), and of every
       option once its breaks are closed, is not a judged state
-    evidence: 'brd-12 step 3 (BRU-02; models/states.py, rows bru02_option_a, bru02_option_b, bru02_option_c). sequencing.yaml safe_powered_states marks exactly three of its 33 states built_by_12v_alone:
+    evidence: 'brd-12 step 3 (BRU-02; models/states.py, rows bru02_option_a, bru02_option_b, bru02_option_c). sequencing.yaml safe_powered_states marks exactly 3 of its 33 states built_by_12v_alone:
       D1ARP (1V0, the analogue, RF and PA rails up, 1V8 and 3V3D held off by the U23 EN net), D2ARP (1V8 up) and D3ARP (every rail up, the settled as-built state); all three are `not screened`,
       none is `safe`. The unscreened checks are adf_muxout, adc_analog and tune_abs for D1ARP and D2ARP and adc_dig, adc_ovdd, adc_analog and tune_abs for D3ARP: cross-rail checks of sequencing for which the rating of the receiving pin or the series resistance that would bound the current is not on file (SQ5 lists the same kind of open rating). Option (c) (no breaks) reaches exactly these 3 states, option
       (a) and option (b) reach them when their breaks are closed. 0 of the 3 states are judged safe; the whole rail set of D3ARP (11 rails) is the settled state of the board as built.
-      Severity B, as SQ5 whose unscreened ratings these are: no state of the three is judged unsafe and no damage path is shown, but the worst credible consequence of an unscreened pin
+      Severity B, as SQ5 whose unscreened ratings these are. Check against A: no state of the three is judged unsafe and no damage path is shown (the first power-up is not shown to damage a part, nor to fail without rework), but the worst credible consequence of an unscreened pin
       drive on the first power-up is damage to the ADC (U8 VDD, OVDD and inputs) or the VCO tune pin (U10), so the procedure carries a bench scope on those rails at the first power-up.'
     answered_by: brd-12 (BRU-02)
     options: A bench supply with a low current limit and a scope on 3V3D, ADC_3V0, 10V and the U10 tune pin through the first ramp (the staged procedure of BRU-03); the sequencing questions
@@ -2926,7 +2926,7 @@ findings:
       Digital side only: 8 rails on (12V, 1V0, 3V8, 1V8, 3V3A, 3V3D, 3V0, ADC_3V0); the nearest sequencing state is D3A, judged `unsafe`, which differs by the 3V0 rail, and no sequencing
       state has this rail set. RF/PA side only: 4 rails on (12V, 5V6, 5V, 10V); the nearest state is D0P, `not screened`, which differs by 10V. Both are `not judged`. The three states
       with both sides joined are the ramp D1ARP, D2ARP and D3ARP, `not screened` (BU4). The 3V0 rail (U20 from 3V8, the supply of the VCO, the LNAs and the gain blocks) stays on the digital
-      side because it is made from 3V8: isolating it takes a second break on U20''s input, which is not one of the options as written. Severity B: nothing is shown over a limit, but the
+      side because it is made from 3V8: isolating it takes a second break on U20''s input, which is not one of the options as written. Severity B (check against A: nothing is shown over a limit and no current is shown, so the board is not shown to fail or be damaged): the
       state next to the digital-side state is `unsafe` in sequencing, so an unscreened difference of one rail is not safe by neighbourhood, and the worst credible consequence of the unscreened
       pin drives (U29 ENBL driven from the FPGA into the unpowered mixer, SQ5) is damage.'
     answered_by: brd-12 (BRU-02)
@@ -2953,7 +2953,7 @@ findings:
       start from 3V3D while the load rails 3V3A (the ADF4158 REFIN, /ADF_CLK_REF) and ADC_3V0 (the ADC clock, /ADC_CLK) are still off, which is the condition sequencing judges unsafe. S1 to
       S5 are the states sequencing gives as reached by a bench supply with the other regulators absent or unfitted (reached_by); no option of PLAN.md section 5 creates them (the rail sets of
       the options are the three as-built states D1ARP, D2ARP and D3ARP only), so they need regulators left unfitted or their enable nets held, a change to the board the user decides. Severity
-      B: the procedure only lists these stages with their verdict (the user decides whether to run them) and no damage is shown by running S1 and S2, but the worst credible consequence of S3
+      B (check against A: the staged ladder is a listing and the as-built ramp S6 stays available, so the board is not shown to fail without rework): the procedure only lists these stages with their verdict (the user decides whether to run them) and no damage is shown by running S1 and S2, but the worst credible consequence of S3
       to S5 is damage to U1 (clock into an unpowered REFIN) or the ADC (clock and data into an unpowered supply).'
     answered_by: brd-12 (BRU-03)
     options: 'Stop the staged ladder after S2 and take the rest in the as-built ramp (S6) with a scope on 3V3A, ADC_3V0 and the U10 tune pin (BU4); or hold the 3V3A and ADC_3V0 regulators
@@ -3006,7 +3006,7 @@ findings:
       footprints (CONSMA003.062: P1, P2, U15) and no u.FL footprint, so 3 points have access today (Net-(U15-Pad1), Net-(U11-RF_IN), Net-(U16-RF_IN)) and 13 do not: Net-(U10-RFOUT), Net-(U14-RFIN),
       Net-(U14-RFOUT), /LO, Net-(U11-RF_OUT), Net-(U9-RFIN), Net-(U9-RFOUT), /RF1, Net-(U16-RF_OUT), Net-(U13-RFIN), Net-(U13-RFOUT), /RF2, Net-(U1-RFINA). 5 open findings ask for a bench reading at
       one of them (R5, R6, R10, R18, R23: the LO level at the mixer, the RFINA reflection, the TX power with and without the LO). 12 balanced nets of the LO and receive chains cannot take a tap and
-      are read at the single-ended net before the balun. PLAN.md section 5 allows RF access by u.FL taps only. Severity B: the worst credible consequence is that the LO drive of the mixer, the PA
+      are read at the single-ended net before the balun. PLAN.md section 5 allows RF access by u.FL taps only. Severity B (check against A: the board works without a tap and no reading is shown to be over a limit; A would need a damage path, none is shown): the worst credible consequence is that the LO drive of the mixer, the PA
       input and the receive gain are never read on the first board, so the findings R5, R6, R10, R18 and R23 stay unscreened and an over-driven PA input or LO is found by its effect (damage or a
       raised noise floor) rather than by reading it.'
     answered_by: brd-12 (BRU-04)
