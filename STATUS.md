@@ -27,7 +27,7 @@ Finished, superseded, and shelved goals live in [`docs/history/README.md`](docs/
 
 | Register | Snapshot | Details |
 |---|---|---|
-| Domains (`analysis/index.yaml`) | 12 domains (11 breadth, 1 empty); 1071 survey rows (541 flagged); 10/11 audited | [`analysis/INDEX.md`](analysis/INDEX.md) |
+| Domains (`analysis/index.yaml`) | 12 domains (11 breadth, 1 empty); 1071 survey rows (541 flagged); 11/11 audited | [`analysis/INDEX.md`](analysis/INDEX.md) |
 | Evaluations (`spec/evaluations.yaml`) | 86 planned evaluations: 10 done, 71 flagged, 0 not evaluated, 5 planned | [`docs/evaluations.md`](docs/evaluations.md) |
 | Findings (`spec/findings.yaml`) | 140 findings (83 open, 36 confirmed, 15 corrected, 6 closed) — severity A: 6, B: 74, C: 60 — 134 non-closed without Step 5 disposition | [`docs/findings.md`](docs/findings.md) |
 <!-- status:end -->
@@ -45,6 +45,14 @@ No layout work (`Update PCB`, `par-18`) runs before Step 6's first change pass. 
 
 ## Waiting on you
 
+0. **Unattended run stopped (2026-12-19) after wave 5, as planned.** Waves 3-5 are done: brd-04, brd-05, brd-06, brd-03, brd-10 (drafted by Antigravity as a whole lane), brd-12. brd-11 and brd-13 were not started. Nothing stopped the run early. Every new finding and rating below is mine and marked for your review; the A findings are P38 and P39 (brd-03). Rows on stand-in models are listed per directive. Not done: `./peer-sync.sh push` (skipped after two failures; the laptop is behind) and nothing was pushed to GitHub.
+   - **Wave 5, brd-12 bringup** (`docs/bringup-procedure.md` generated from the power, sequencing, clocks and digital_io hand-overs and the board file; three review rounds, 18 gaps fixed):
+     - **No staged power-up is judged safe beyond S0:** S1 (1V0) cannot be turned off safely as judged (removal not screened); from S2 turning the supply off pulls U23's ADJ below ground (P27, B); from S5 U21 is held 6.4 V OUT over IN on removal (P39, A); entering full power breaks P3, P23, P26 (B). BU7 (B) and BU4 (B).
+     - **Severity ruling (for your review):** BU4, BU6, BU7 stay B: the damage mechanisms in those states are rated where they arise (P24, SQ5 B; P38, P39 A), bringup cites them.
+     - **Isolation options (none recommended):** none of the three creates a state judged safe (BU4, BU5, BU6, B). Option (b) as worded ("one break between RF/PA and digital") was modelled as one break at the 12 V node; isolating the 3V0 RF rail would need a second break at U20's input: your reading.
+     - **Board file behind the schematic (BU3, C, for your review):** U50, U51, R306-R308, C308, C309 have no footprint; U21 sits on the old LP2985A SOT-23-5 footprint (pin 1 on 12 V where the TPS7A4901 needs 10V; pads 6, 8, 9 missing); U12 lacks pads 4-7; R19 sits where C308 is. Rated C because Update PCB + DRC in the layout pass cannot be skipped; it would be fatal if it were.
+     - **Test access:** no rail has a dedicated test point (BU1, C); 24 control nets only at fine-pitch IC pads or over the 5 mm ground-reach screen, which is the analysis's own assumption (BU2, C); 13 of 16 RF reading points have no u.FL tap (BU9, B); 18 of 39 bench measurements in other findings name no point the survey can screen (BU10, C); three values unpublished (BU8, C).
+     - **Report tool:** the PDF running header overlaps the title in every domain (cardkit).
 1. **Directives to review:** None right now (`analysis-breadth` `brd-01`..`brd-13` approved 2026-12-15; `brd-01` and `brd-07` are marked for your report review as they set the Step 4 pattern).
 2. **Purchases (4 boards, ordered 2026-12-14):**
    - **In transit (JLC global sourcing `COB202612150136857`, ETA `2027-01-07`):** 17 baluns, 4 `LTC2292`, 3 `ADL5802` (6 total with 3 held), 4 `PJ-102AH`, 6 `PL133-37TI-R`.

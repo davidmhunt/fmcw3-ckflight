@@ -257,14 +257,14 @@ Probe access, rail isolation options, staged first power-up and bench measuremen
 - Directive: brd-12. Requirements: nothing.
 - Reads: `power`, `sequencing`, `clocks`, `digital_io`. Publishes: `docs/bringup-procedure.md`.
 - Report: `reports/cards/bringup/bringup_cards.pdf` (built, not committed).
-- Audit: not audited yet.
+- Audit: brd-12, 2026-12-19, verifier.
 
-| Id | Evaluation | How | Method | Findings | Status |
-|---|---|---|---|---|---|
-| BRU-01 | Probe access per rail, enable, clock, reset and configuration signal | netlist and board file | datasheet | BU1 (severity C), BU2 (severity C), BU3 (severity C) | flagged |
-| BRU-02 | The three rail-isolation options named in `PLAN.md`, stated side by side | option table, none applied | datasheet | BU4 (severity B), BU5 (severity B), BU6 (severity B) | flagged |
-| BRU-03 | Staged first power-up: order, expected voltages, supply current limits | generated from hand-overs | datasheet | BU7 (severity B), BU8 (severity C) | flagged |
-| BRU-04 | RF access, and the bench measurements the findings already ask for | findings register | datasheet | BU9 (severity B), BU10 (severity C) | flagged |
+| Id | Evaluation | How | Method | Findings | Status | Audit |
+|---|---|---|---|---|---|---|
+| BRU-01 | Probe access per rail, enable, clock, reset and configuration signal | netlist and board file | datasheet | BU1 (severity C), BU2 (severity C), BU3 (severity C) | flagged | finding |
+| BRU-02 | The three rail-isolation options named in `PLAN.md`, stated side by side | option table, none applied | datasheet | BU4 (severity B), BU5 (severity B), BU6 (severity B) | flagged | finding |
+| BRU-03 | Staged first power-up: order, expected voltages, supply current limits | generated from hand-overs | datasheet | BU7 (severity B), BU8 (severity C) | flagged | finding |
+| BRU-04 | RF access, and the bench measurements the findings already ask for | findings register | datasheet | BU9 (severity B), BU10 (severity C) | flagged | finding |
 
 ## system (brd-11)
 
