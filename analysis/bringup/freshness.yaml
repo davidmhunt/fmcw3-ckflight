@@ -9,6 +9,7 @@ inputs:
   - views.py
   - inputs.py
   - run.py
+  - gen_cards.py
   - models/*.py
   - ../_shared/netlist.py
   - ../_shared/board.py

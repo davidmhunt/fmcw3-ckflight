@@ -26,6 +26,24 @@ context:
   - A state sequencing has not judged is never assumed safe; a value no hand-over publishes is a gap, not a computed number.
 short_labels:
   bru01_net_u30c_io_l3p_t0_dqs_pudc_b_14: Config PUDC_B net (U30C)
+  bru01_10v_tp: /10V test point
+  bru01_1v0_tp: /1V0 test point
+  bru01_1v8_tp: /1V8 test point
+  bru01_3v0_tp: /3V0 test point
+  bru01_3v3a_tp: /3V3A test point
+  bru01_3v3d_tp: /3V3D test point
+  bru01_3v8_tp: /3V8 test point
+  bru01_5v_tp: /5V test point
+  bru01_fpga_adc_3v0_tp: /fpga/adc/3V0 test point
+  bru01_power_12v_tp: /power/12V test point
+  bru01_power_5v6_tp: /power/5V6 test point
+  bru03_stage_s0: Stage S0 safety
+  bru03_stage_s1: Stage S1 safety
+  bru03_stage_s2: Stage S2 safety
+  bru03_stage_s3: Stage S3 safety
+  bru03_stage_s4: Stage S4 safety
+  bru03_stage_s5: Stage S5 safety
+  bru03_stage_s6: Stage S6 safety
 cards:
 - id: bru01_01
   kind: survey
@@ -49,16 +67,16 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (/10V) is probed at a pad with its nearest ground pad {row: bru01_10v.typ:.2f} mm away, against the screening distance {row: bru01_10v.limit} mm of this analysis (PLAN.md
+  changes: 'The first net of the group (/10V) is probed at a pad with its nearest ground pad {row: bru01_10v.typ:.2f} mm away, against the screening distance, {row: bru01_10v.limit}, of this analysis (PLAN.md
     Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
     bru01_10v: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
-    bru01_1v0: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
-    bru01_1v8: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
-    bru01_3v0: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
-    bru01_3v3a: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
-    bru01_3v3d: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_1v0: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_1v8: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_3v0: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_3v3a: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_3v3d: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_3v8: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
 - id: bru01_02
   kind: survey
@@ -72,9 +90,9 @@ cards:
   - bru01_fpga_adc_3v0
   - bru01_power_12v
   - bru01_power_5v6
+  - bru01_fpga_usb_1v8
   - bru01_fpga_usb_usb_5v
   - bru01_mixer_5vf
-  - bru01_net_c49_pad1
   visual:
     type: image
     file: build/fig/bru01_02.png
@@ -82,32 +100,32 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (/5V) is probed at a pad with its nearest ground pad {row: bru01_5v.typ:.2f} mm away, against the screening distance {row: bru01_5v.limit} mm of this analysis (PLAN.md
+  changes: 'The first net of the group (/5V) is probed at a pad with its nearest ground pad {row: bru01_5v.typ:.2f} mm away, against the screening distance, {row: bru01_5v.limit}, of this analysis (PLAN.md
     Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
-    bru01_5v: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
-    bru01_fpga_adc_3v0: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_5v: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_fpga_adc_3v0: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_power_12v: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
-    bru01_power_5v6: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_power_5v6: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_fpga_usb_1v8: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_usb_usb_5v: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_mixer_5vf: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_net_c49_pad1: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_03
   kind: survey
   short: 'BRU-01: Access 3/12'
   title: 'BRU-01: Probe Access, supply nets (3 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_net_c58_pad1.limit}?'
+    bru01_net_c49_pad1.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_net_c49_pad1
   - bru01_net_c58_pad1
   - bru01_net_c64_pad1
+  - bru01_net_u1_vp
   - bru01_net_u10_vcc
   - bru01_net_u11_vcc
   - bru01_net_u13_vcc
-  - bru01_net_u14_vcc1
-  - bru01_net_u14_vcc2
   visual:
     type: image
     file: build/fig/bru01_03.png
@@ -115,33 +133,33 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (Net-(C58-Pad1)) is probed at a pad with its nearest ground pad {row: bru01_net_c58_pad1.typ:.2f} mm away, against the screening distance {row: bru01_net_c58_pad1.limit}
-    mm of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
+  changes: 'The first net of the group (Net-(C49-Pad1)) is probed at a pad with its nearest ground pad {row: bru01_net_c49_pad1.typ:.2f} mm away, against the screening distance, {row: bru01_net_c49_pad1.limit},
+    of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
     test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_net_c49_pad1: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_c58_pad1: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_c64_pad1: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_net_u1_vp: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u10_vcc: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u11_vcc: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u13_vcc: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_net_u14_vcc1: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_net_u14_vcc2: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_04
   kind: survey
   short: 'BRU-01: Access 4/12'
-  title: 'BRU-01: Probe Access, supply nets, enables (4 of 12)'
+  title: 'BRU-01: Probe Access, supply nets (4 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_net_u16_vcc.limit}?'
+    bru01_net_u14_vcc1.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_net_u14_vcc1
+  - bru01_net_u14_vcc2
   - bru01_net_u16_vcc
-  - bru01_net_u1_vp
   - bru01_net_u33_vphy
   - bru01_net_u33_vpll
   - bru01_net_u6_vdd
   - bru01_net_u9_vcc
-  - bru01_adf_ce
   visual:
     type: image
     file: build/fig/bru01_04.png
@@ -149,33 +167,33 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (Net-(U16-VCC)) is probed at a pad with its nearest ground pad {row: bru01_net_u16_vcc.typ:.2f} mm away, against the screening distance {row: bru01_net_u16_vcc.limit}
-    mm of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
+  changes: 'The first net of the group (Net-(U14-VCC1)) is probed at a pad with its nearest ground pad {row: bru01_net_u14_vcc1.typ:.2f} mm away, against the screening distance, {row: bru01_net_u14_vcc1.limit},
+    of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
     test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_net_u14_vcc1: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_net_u14_vcc2: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u16_vcc: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_net_u1_vp: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u33_vphy: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u33_vpll: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u6_vdd: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u9_vcc: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_adf_ce: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
 - id: bru01_05
   kind: survey
   short: 'BRU-01: Access 5/12'
   title: 'BRU-01: Probe Access, enables (5 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_fpga_adc_oe1.limit}?'
+    bru01_adf_ce.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_adf_ce
+  - bru01_mix_enbl
+  - bru01_pa_en
   - bru01_fpga_adc_oe1
   - bru01_fpga_adc_oe2
   - bru01_fpga_adc_shdn1
   - bru01_fpga_adc_shdn2
-  - bru01_mix_enbl
-  - bru01_net_u11_v_enable
-  - bru01_net_u16_v_enable
   visual:
     type: image
     file: build/fig/bru01_05.png
@@ -183,33 +201,32 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (/fpga/ADC_OE1) is probed at a pad with its nearest ground pad {row: bru01_fpga_adc_oe1.typ:.2f} mm away, against the screening distance {row: bru01_fpga_adc_oe1.limit}
-    mm of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
-    test point at all.'
+  changes: 'The first net of the group (/ADF_CE) is probed at a pad with its nearest ground pad {row: bru01_adf_ce.typ:.2f} mm away, against the screening distance, {row: bru01_adf_ce.limit}, of this analysis
+    (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_adf_ce: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_mix_enbl: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
+    bru01_pa_en: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_adc_oe1: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_adc_oe2: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_adc_shdn1: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_adc_shdn2: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_mix_enbl: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_net_u11_v_enable: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_net_u16_v_enable: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_06
   kind: survey
   short: 'BRU-01: Access 6/12'
   title: 'BRU-01: Probe Access, enables, power-good, resets, clocks (6 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_net_u23_en.limit}?'
+    bru01_net_u11_v_enable.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_net_u11_v_enable
+  - bru01_net_u16_v_enable
   - bru01_net_u23_en
-  - bru01_pa_en
   - bru01_net_u23_pg
   - bru01_fpga_reset
   - bru01_net_u33_reset
   - bru01_adc_clk
-  - bru01_adf_clk_ref
   visual:
     type: image
     file: build/fig/bru01_06.png
@@ -217,33 +234,33 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (Net-(U23-EN)) is probed at a pad with its nearest ground pad {row: bru01_net_u23_en.typ:.2f} mm away, against the screening distance {row: bru01_net_u23_en.limit}
-    mm of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
+  changes: 'The first net of the group (Net-(U11-V_ENABLE)) is probed at a pad with its nearest ground pad {row: bru01_net_u11_v_enable.typ:.2f} mm away, against the screening distance, {row: bru01_net_u11_v_enable.limit},
+    of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
     test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_net_u11_v_enable: 'No finding on this row: the reading point is within reach, nothing to change.'
+    bru01_net_u16_v_enable: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u23_en: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
-    bru01_pa_en: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u23_pg: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_reset: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u33_reset: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_adc_clk: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_adf_clk_ref: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_07
   kind: survey
   short: 'BRU-01: Access 7/12'
   title: 'BRU-01: Probe Access, clocks (7 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_fpga_clk.limit}?'
+    bru01_adf_clk_ref.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_adf_clk_ref
   - bru01_fpga_clk
   - bru01_fpga_clkout
   - bru01_net_u6_clk0
   - bru01_net_u6_clk1
   - bru01_net_u6_clk2
   - bru01_net_u6_fin
-  - bru01_net_u8_mux
   visual:
     type: image
     file: build/fig/bru01_07.png
@@ -251,33 +268,33 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (/FPGA_CLK) is probed at a pad with its nearest ground pad {row: bru01_fpga_clk.typ:.2f} mm away, against the screening distance {row: bru01_fpga_clk.limit} mm of
-    this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test
-    point at all.'
+  changes: 'The first net of the group (/ADF_CLK_REF) is probed at a pad with its nearest ground pad {row: bru01_adf_clk_ref.typ:.2f} mm away, against the screening distance, {row: bru01_adf_clk_ref.limit},
+    of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
+    test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_adf_clk_ref: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_clk: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_clkout: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_net_u6_clk0: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_net_u6_clk1: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u6_clk2: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_net_u6_fin: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
-    bru01_net_u8_mux: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
 - id: bru01_08
   kind: survey
   short: 'BRU-01: Access 8/12'
   title: 'BRU-01: Probe Access, clocks, configuration (8 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_net_y2_out.limit}?'
+    bru01_net_u8_mux.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_net_u8_mux
   - bru01_net_y2_out
   - bru01_adf_clk
   - bru01_adf_data
   - bru01_adf_le
   - bru01_adf_muxout
   - bru01_adf_txdata
-  - bru01_fpga_ft_tck
   visual:
     type: image
     file: build/fig/bru01_08.png
@@ -285,33 +302,33 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (Net-(Y2-OUT)) is probed at a pad with its nearest ground pad {row: bru01_net_y2_out.typ:.2f} mm away, against the screening distance {row: bru01_net_y2_out.limit}
-    mm of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
+  changes: 'The first net of the group (Net-(U8-MUX)) is probed at a pad with its nearest ground pad {row: bru01_net_u8_mux.typ:.2f} mm away, against the screening distance, {row: bru01_net_u8_mux.limit},
+    of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
     test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_net_u8_mux: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_net_y2_out: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
     bru01_adf_clk: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_adf_data: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_adf_le: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_adf_muxout: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_adf_txdata: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_fpga_ft_tck: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_09
   kind: survey
   short: 'BRU-01: Access 9/12'
   title: 'BRU-01: Probe Access, configuration (9 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_fpga_ft_tdi.limit}?'
+    bru01_fpga_ft_tck.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_fpga_ft_tck
   - bru01_fpga_ft_tdi
   - bru01_fpga_ft_tdo
   - bru01_fpga_ft_tms
   - bru01_fpga_init_b
   - bru01_fpga_m0
   - bru01_fpga_m1
-  - bru01_fpga_m2
   visual:
     type: image
     file: build/fig/bru01_09.png
@@ -319,33 +336,33 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (/fpga/FT_TDI) is probed at a pad with its nearest ground pad {row: bru01_fpga_ft_tdi.typ:.2f} mm away, against the screening distance {row: bru01_fpga_ft_tdi.limit}
-    mm of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
+  changes: 'The first net of the group (/fpga/FT_TCK) is probed at a pad with its nearest ground pad {row: bru01_fpga_ft_tck.typ:.2f} mm away, against the screening distance, {row: bru01_fpga_ft_tck.limit},
+    of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
     test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_fpga_ft_tck: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_ft_tdi: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_ft_tdo: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_ft_tms: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_init_b: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_m0: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_m1: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_fpga_m2: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_10
   kind: survey
   short: 'BRU-01: Access 10/12'
   title: 'BRU-01: Probe Access, configuration (10 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_fpga_prog_b.limit}?'
+    bru01_fpga_m2.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_fpga_m2
   - bru01_fpga_prog_b
   - bru01_fpga_spi_clk
   - bru01_fpga_spi_cs
   - bru01_fpga_spi_miso
   - bru01_fpga_spi_mosi
   - bru01_fpga_tck
-  - bru01_fpga_tdi
   visual:
     type: image
     file: build/fig/bru01_10.png
@@ -353,33 +370,33 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (/fpga/PROG_B) is probed at a pad with its nearest ground pad {row: bru01_fpga_prog_b.typ:.2f} mm away, against the screening distance {row: bru01_fpga_prog_b.limit}
-    mm of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
-    test point at all.'
+  changes: 'The first net of the group (/fpga/M2) is probed at a pad with its nearest ground pad {row: bru01_fpga_m2.typ:.2f} mm away, against the screening distance, {row: bru01_fpga_m2.limit}, of this
+    analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test point
+    at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_fpga_m2: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_prog_b: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_spi_clk: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_spi_cs: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_spi_miso: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_spi_mosi: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_tck: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
-    bru01_fpga_tdi: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_11
   kind: survey
   short: 'BRU-01: Access 11/12'
   title: 'BRU-01: Probe Access, configuration (11 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_fpga_tdo.limit}?'
+    bru01_fpga_tdi.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_fpga_tdi
   - bru01_fpga_tdo
   - bru01_fpga_tms
   - bru01_net_d2_k
   - bru01_net_u30c_io_l3p_t0_dqs_pudc_b_14
   - bru01_net_u30d_io_l7n_t1_34
   - bru01_net_u33_bdbus0
-  - bru01_net_u33_bdbus1
   visual:
     type: image
     file: build/fig/bru01_11.png
@@ -387,26 +404,27 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (/fpga/TDO) is probed at a pad with its nearest ground pad {row: bru01_fpga_tdo.typ:.2f} mm away, against the screening distance {row: bru01_fpga_tdo.limit} mm of
-    this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test
-    point at all.'
+  changes: 'The first net of the group (/fpga/TDI) is probed at a pad with its nearest ground pad {row: bru01_fpga_tdi.typ:.2f} mm away, against the screening distance, {row: bru01_fpga_tdi.limit}, of this
+    analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated test point
+    at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_fpga_tdi: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_fpga_tdo: 'BU2 (C): zero-ohm link or test pad in the layout pass, or probe the IC leg (the user''s).'
     bru01_fpga_tms: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_d2_k: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u30c_io_l3p_t0_dqs_pudc_b_14: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u30d_io_l7n_t1_34: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u33_bdbus0: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru01_net_u33_bdbus1: 'No finding on this row: the reading point is within reach, nothing to change.'
 - id: bru01_12
   kind: survey
   short: 'BRU-01: Access 12/12'
   title: 'BRU-01: Probe Access, configuration and the parts with no geometry (12 of 12)'
   question: 'Which pad of the board file reaches each net of this group, is it an outer-layer passive or through-hole pad rather than an IC leg, and is a ground pad within the screening distance of {row:
-    bru01_net_u33_bdbus3.limit}?'
+    bru01_net_u33_bdbus1.limit}?'
   model: 'models/access.py: nets from the live netlist by class; pads and ground pads from kicad/fmcw3.kicad_pcb, read only; PLAN.md Rule 9 and section 5.'
   rows:
+  - bru01_net_u33_bdbus1
   - bru01_net_u33_bdbus3
   - bru01_no_geometry
   visual:
@@ -416,45 +434,145 @@ cards:
     with its nearest ground pad (blue square).'
   equations:
   - d = \min_g |p - p_g| \le d_{\mathrm{reach}}
-  changes: 'The first net of the group (Net-(U33-BDBUS3)) is probed at a pad with its nearest ground pad {row: bru01_net_u33_bdbus3.typ:.2f} mm away, against the screening distance {row: bru01_net_u33_bdbus3.limit}
-    mm of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
+  changes: 'The first net of the group (Net-(U33-BDBUS1)) is probed at a pad with its nearest ground pad {row: bru01_net_u33_bdbus1.typ:.2f} mm away, against the screening distance, {row: bru01_net_u33_bdbus1.limit},
+    of this analysis (PLAN.md Rule 9 gives none; the user sets it). A row without a finding has a pad within reach; a row with one names it, and a rail is flagged because the board file has no dedicated
     test point at all.'
   next_step: Rows carry their own next step; the fixes are layout choices and stay the user's.
   row_next_steps:
+    bru01_net_u33_bdbus1: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_net_u33_bdbus3: 'No finding on this row: the reading point is within reach, nothing to change.'
     bru01_no_geometry: 'BU3 (C): re-run the survey after Update PCB (Step 6).'
-- id: bru02_options
+- id: bru01_tp_01
   kind: survey
-  short: 'BRU-02: Isolation options'
-  title: 'BRU-02: The Three Rail-Isolation Options of PLAN.md Side by Side, None Chosen'
-  question: For each option, which regulators and parts does it touch, which stages does it allow and which powered states does it create, and has sequencing judged each of those states?
-  model: models/isolation.py (the options from PLAN.md section 5, parts from the netlist, loads from power.yaml) and models/states.py (each powered state matched to a sequencing.yaml safe_powered_states
-    state; only the all-open and the all-closed states of the FPGA breaks are created).
+  short: 'BRU-01: Rule 9 TP 1/2'
+  title: 'BRU-01: PLAN.md Rule 9, a Dedicated Test Point on Each Rail (1 of 2)'
+  question: Does the board file hold a dedicated test point, with a ground pad nearby, on each rail of power.yaml, as PLAN.md Rule 9 requires?
+  model: 'models/access.py: the rails of power.yaml rail_setpoints against the test-point footprints (reference TP or a TestPoint footprint) of kicad/fmcw3.kicad_pcb, read only; the pad each rail is probed
+    at today is the row of the rail on the cards above.'
   rows:
-  - bru02_option_a
-  - bru02_option_b
-  - bru02_option_c
+  - bru01_10v_tp
+  - bru01_1v0_tp
+  - bru01_1v8_tp
+  - bru01_3v0_tp
+  - bru01_3v3a_tp
+  - bru01_3v3d_tp
   visual:
     type: image
-    file: build/fig/bru02_options.png
-  visual_note: The three options on the board file, each with its regulators boxed and its break locations marked (red cross); on the right the powered states each creates with the verdict of sequencing.
-    Break positions are the part the option names; the layout pass sets where each part sits.
+    file: build/fig/bru01_tp_01.png
+  visual_note: 'Board file, top view: the pad each rail of the card is probed at today (red: no dedicated test point there, as Rule 9 asks for one), with its nearest ground pad (blue square).'
   equations:
-  - n_{\mathrm{not\ safe}} = n_{\mathrm{states}} - n_{\mathrm{safe}}
-  changes: 'Option (a) leaves {row: bru02_option_a.worst:d} of its states not judged safe, option (b) {row: bru02_option_b.worst:d} and option (c) {row: bru02_option_c.worst:d}; none of the states is judged
-    safe by sequencing today (BU4 to BU6). The three are stated with the same detail and none is recommended: the choice is the user''s (PLAN.md section 7).'
+  - n_{\mathrm{TP}} \ge 1 \ \mathrm{per\ rail}
+  changes: 'Each rail row reads {row: bru01_10v_tp.typ:.0f} dedicated test points against at least one; the rails are probed at passive or header pads today, so the row is out of range by Rule 9 and carries
+    BU1 (C). The position and the footprint of a test point are the user''s, in the layout pass.'
+  next_step: 'BU1 (C): one test point and one ground pad per rail in the layout pass (the user''s).'
+  row_next_steps:
+    bru01_10v_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_1v0_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_1v8_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_3v0_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_3v3a_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_3v3d_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+- id: bru01_tp_02
+  kind: survey
+  short: 'BRU-01: Rule 9 TP 2/2'
+  title: 'BRU-01: PLAN.md Rule 9, a Dedicated Test Point on Each Rail (2 of 2)'
+  question: Does the board file hold a dedicated test point, with a ground pad nearby, on each rail of power.yaml, as PLAN.md Rule 9 requires?
+  model: 'models/access.py: the rails of power.yaml rail_setpoints against the test-point footprints (reference TP or a TestPoint footprint) of kicad/fmcw3.kicad_pcb, read only; the pad each rail is probed
+    at today is the row of the rail on the cards above.'
+  rows:
+  - bru01_3v8_tp
+  - bru01_5v_tp
+  - bru01_fpga_adc_3v0_tp
+  - bru01_power_12v_tp
+  - bru01_power_5v6_tp
+  visual:
+    type: image
+    file: build/fig/bru01_tp_02.png
+  visual_note: 'Board file, top view: the pad each rail of the card is probed at today (red: no dedicated test point there, as Rule 9 asks for one), with its nearest ground pad (blue square).'
+  equations:
+  - n_{\mathrm{TP}} \ge 1 \ \mathrm{per\ rail}
+  changes: 'Each rail row reads {row: bru01_3v8_tp.typ:.0f} dedicated test points against at least one; the rails are probed at passive or header pads today, so the row is out of range by Rule 9 and carries
+    BU1 (C). The position and the footprint of a test point are the user''s, in the layout pass.'
+  next_step: 'BU1 (C): one test point and one ground pad per rail in the layout pass (the user''s).'
+  row_next_steps:
+    bru01_3v8_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_5v_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_fpga_adc_3v0_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_power_12v_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+    bru01_power_5v6_tp: 'BU1 (C): test point and ground pad per rail in the layout pass (the user''s).'
+- id: bru02_option_a
+  kind: survey
+  short: 'BRU-02: Option (a)'
+  title: 'BRU-02: Rail-Isolation Option (a), One Break per FPGA Rail Output'
+  question: Which regulators and parts does this option touch, which stages does it allow, which powered states does it create, and has sequencing judged each of them safe when entering, sitting in and
+    leaving it?
+  model: models/isolation.py (the option from PLAN.md section 5, parts from the netlist, loads from power.yaml) and models/states.py (each powered state matched to a sequencing.yaml safe_powered_states
+    state; only the all-open and the all-closed states of the FPGA breaks are created). The three options are stated with the same fields; none is recommended.
+  rows:
+  - bru02_option_a
+  visual:
+    type: image
+    file: build/fig/bru02_option_a.png
+  visual_note: 'The option on the board file: regulators it touches boxed, break locations marked (red cross), and under the board the powered states it creates with the verdict of sequencing. Break positions
+    are the part the option names; the layout pass sets where each part sits.'
+  equations:
+  - s_{\mathrm{not\ safe}} = 100\,\frac{n_{\mathrm{states}} - n_{\mathrm{safe}}}{n_{\mathrm{states}}}
+  changes: 'Option (a) creates states of which {row: bru02_option_a.typ:.0f} % are not judged safe by sequencing (entering, sitting in or leaving them), against a limit of none (BU5). The three options
+    are stated with the same detail and none is recommended: the choice is the user''s (PLAN.md section 7).'
   next_step: The user chooses the option; sequencing may be asked to judge the states each creates.
   row_next_steps:
     bru02_option_a: 'BU5 (B): sequencing judges the open-breaks state, or the user moves the breaks.'
+- id: bru02_option_b
+  kind: survey
+  short: 'BRU-02: Option (b)'
+  title: 'BRU-02: Rail-Isolation Option (b), One Break Between the RF/PA Supply and the Digital Side'
+  question: Which regulators and parts does this option touch, which stages does it allow, which powered states does it create, and has sequencing judged each of them safe when entering, sitting in and
+    leaving it?
+  model: models/isolation.py (the option from PLAN.md section 5, parts from the netlist, loads from power.yaml) and models/states.py (each powered state matched to a sequencing.yaml safe_powered_states
+    state; only the all-open and the all-closed states of the FPGA breaks are created). The three options are stated with the same fields; none is recommended.
+  rows:
+  - bru02_option_b
+  visual:
+    type: image
+    file: build/fig/bru02_option_b.png
+  visual_note: 'The option on the board file: regulators it touches boxed, break locations marked (red cross), and under the board the powered states it creates with the verdict of sequencing. Break positions
+    are the part the option names; the layout pass sets where each part sits.'
+  equations:
+  - s_{\mathrm{not\ safe}} = 100\,\frac{n_{\mathrm{states}} - n_{\mathrm{safe}}}{n_{\mathrm{states}}}
+  changes: 'Option (b) creates states of which {row: bru02_option_b.typ:.0f} % are not judged safe by sequencing (entering, sitting in or leaving them), against a limit of none (BU6). The three options
+    are stated with the same detail and none is recommended: the choice is the user''s (PLAN.md section 7).'
+  next_step: The user chooses the option; sequencing may be asked to judge the states each creates.
+  row_next_steps:
     bru02_option_b: 'BU6 (B): sequencing judges the two single-side states, or the user chooses again.'
-    bru02_option_c: 'BU4 (B): scope on 3V3D, ADC_3V0, 10V and the U10 tune pin; SQ5 settles ratings.'
+- id: bru02_option_c
+  kind: survey
+  short: 'BRU-02: Option (c)'
+  title: 'BRU-02: Rail-Isolation Option (c), No Breaks, a Current-Limited Bench Supply Only'
+  question: Which regulators and parts does this option touch, which stages does it allow, which powered states does it create, and has sequencing judged each of them safe when entering, sitting in and
+    leaving it?
+  model: models/isolation.py (the option from PLAN.md section 5, parts from the netlist, loads from power.yaml) and models/states.py (each powered state matched to a sequencing.yaml safe_powered_states
+    state; only the all-open and the all-closed states of the FPGA breaks are created). The three options are stated with the same fields; none is recommended.
+  rows:
+  - bru02_option_c
+  visual:
+    type: image
+    file: build/fig/bru02_option_c.png
+  visual_note: 'The option on the board file: regulators it touches boxed, break locations marked (red cross), and under the board the powered states it creates with the verdict of sequencing. Break positions
+    are the part the option names; the layout pass sets where each part sits.'
+  equations:
+  - s_{\mathrm{not\ safe}} = 100\,\frac{n_{\mathrm{states}} - n_{\mathrm{safe}}}{n_{\mathrm{states}}}
+  changes: 'Option (c) creates states of which {row: bru02_option_c.typ:.0f} % are not judged safe by sequencing (entering, sitting in or leaving them), against a limit of none (BU4). The three options
+    are stated with the same detail and none is recommended: the choice is the user''s (PLAN.md section 7).'
+  next_step: The user chooses the option; sequencing may be asked to judge the states each creates.
+  row_next_steps:
+    bru02_option_c: 'BU4 (B): the as-built ramp is not a judged state; sequencing owns the ratings (P24, SQ5 B; P38, P39 A).'
 - id: bru03_ladder
   kind: survey
   short: 'BRU-03: Stage ladder'
-  title: 'BRU-03: The Staged First Power-Up, Order, Current Limit and Sequencing Verdict of Each Stage'
-  question: In which order do the rails come up in the staged first power-up, what 12 V current limit does each stage get from the published maxima, and has sequencing judged each stage safe?
-  model: 'models/stages.py: the stage order, verdicts and rails from sequencing.yaml safe_powered_states; voltages from power.yaml rail_setpoints; the limit of a stage is the sum of the power.yaml rail_load_current
-    maxima it connects; every value names its hand-over field in docs/bringup-procedure.md.'
+  title: 'BRU-03: The Staged First Power-Up, Which Stages Sequencing Judges Safe to Enter, Sit in and Leave'
+  question: In which order do the rails come up in the staged first power-up, and does sequencing judge each stage safe when entering it, sitting in it and leaving it by a 12 V removal?
+  model: 'models/stages.py and models/states.py: the stage order and the verdicts of entering, sitting and leaving each stage from sequencing.yaml safe_powered_states (judged_from); a stage is safe only
+    if all three are safe. Every value names its hand-over field in docs/bringup-procedure.md.'
   rows:
   - bru03_stage_s0
   - bru03_stage_s1
@@ -466,21 +584,53 @@ cards:
   visual:
     type: image
     file: build/fig/bru03_ladder.png
-  visual_note: 'Left: the ladder with the 12 V current limit of each stage and its verdict colour. Right: the board file, each regulator coloured by the first stage that brings its rail up, with the probe
-    pads of the stage rails (blue).'
+  visual_note: 'One line per stage: the rails it adds and the verdict of entering, sitting in and leaving it (green safe, amber not screened, red unsafe, grey no such phase).'
   equations:
-  - I_{\mathrm{limit},k} = \sum_{j \in \mathrm{stage}\ k} I_{\max,j}
-  changes: 'The ladder has {expr: 7:d} stages; S3 to S5 are judged unsafe by sequencing and S6, the as-built ramp, is not screened. The current limit of S6 is {row: bru03_stage_s6.worst:.3f} A, against
-    the 12 V input current goal of {row: bru03_stage_s6.limit} A in power.yaml; the limit of every stage is an upper bound, since power.yaml publishes loads per rail and not per partly powered board (BU8).'
-  next_step: 'BU7 (B): the user decides whether to run S3 to S5 or stop after S2; BU8 (C): per-stage current figures.'
+  - s_{k} = 100\,\frac{n_{\mathrm{phases\ not\ safe},k}}{n_{\mathrm{phases},k}}
+  changes: 'Share of the phases of each stage that sequencing does not judge safe: S1 {row: bru03_stage_s1.typ:.0f} %, S2 {row: bru03_stage_s2.typ:.0f} %, S3 {row: bru03_stage_s3.typ:.0f} %, S4 {row: bru03_stage_s4.typ:.0f}
+    %, S5 {row: bru03_stage_s5.typ:.0f} %, S6 {row: bru03_stage_s6.typ:.0f} %; S0 has nothing connected ({row: bru03_stage_s0.typ:.0f} %). Turning the bench supply off from a stage is itself judged by sequencing
+    (leaving).'
+  next_step: 'BU7 (B): the user decides whether to run the partial stages S1 to S5; BU4 (B): the as-built ramp S6 is not a judged state.'
   row_next_steps:
     bru03_stage_s0: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru03_stage_s1: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru03_stage_s2: 'No finding on this row: the reading point is within reach, nothing to change.'
-    bru03_stage_s3: 'BU7 (B): the user decides whether to run S3 to S5.'
-    bru03_stage_s4: 'BU7 (B): the user decides whether to run S3 to S5.'
-    bru03_stage_s5: 'BU7 (B): the user decides whether to run S3 to S5.'
-    bru03_stage_s6: 'BU4 (B): scope on 3V3D, ADC_3V0, 10V and the U10 tune pin; SQ5 settles ratings.'
+    bru03_stage_s1: 'BU7 (B): the user decides whether to run the partial stages S1 to S5.'
+    bru03_stage_s2: 'BU7 (B): the user decides whether to run the partial stages S1 to S5.'
+    bru03_stage_s3: 'BU7 (B): the user decides whether to run the partial stages S1 to S5.'
+    bru03_stage_s4: 'BU7 (B): the user decides whether to run the partial stages S1 to S5.'
+    bru03_stage_s5: 'BU7 (B): the user decides whether to run the partial stages S1 to S5.'
+    bru03_stage_s6: 'BU4 (B): the as-built ramp is not a judged state; sequencing owns the ratings (P24, SQ5 B; P38, P39 A).'
+- id: bru03_current
+  kind: survey
+  short: 'BRU-03: Stage current'
+  title: 'BRU-03: 12 V Current Limit of Each Stage of the Staged First Power-Up'
+  question: What 12 V current limit does each stage get from the published maxima, and does it stay under the 12 V input current goal of power.yaml?
+  model: 'models/stages.py: the limit of a stage is the sum of the power.yaml rail_load_current maxima it connects (loads on the 12 V node and the regulator inputs the stage runs from it); power.yaml publishes
+    per rail, not per partly powered board (BU8).'
+  rows:
+  - bru03_current_s0
+  - bru03_current_s1
+  - bru03_current_s2
+  - bru03_current_s3
+  - bru03_current_s4
+  - bru03_current_s5
+  - bru03_current_s6
+  visual:
+    type: image
+    file: build/fig/bru03_current.png
+  visual_note: 'Top: the limit and the typical current of each stage. Bottom: the board file, each regulator named by the first stage that brings its rail up, with the probe pads of the stage rails (orange).'
+  equations:
+  - I_{\mathrm{limit},k} = \sum_{j \in \mathrm{stage}\ k} I_{\max,j}
+  changes: 'The limit of S6 is {row: bru03_current_s6.worst:.3f} A against the published 12 V input current goal, {row: bru03_current_s6.limit}; the limit of every stage is an upper bound, since power.yaml
+    publishes loads per rail and not per partly powered board (BU8).'
+  next_step: 'BU8 (C): per-stage current figures from power.'
+  row_next_steps:
+    bru03_current_s0: 'No finding on this row: the limit is under the published goal.'
+    bru03_current_s1: 'No finding on this row: the limit is under the published goal.'
+    bru03_current_s2: 'No finding on this row: the limit is under the published goal.'
+    bru03_current_s3: 'No finding on this row: the limit is under the published goal.'
+    bru03_current_s4: 'No finding on this row: the limit is under the published goal.'
+    bru03_current_s5: 'No finding on this row: the limit is under the published goal.'
+    bru03_current_s6: 'No finding on this row: the limit is under the published goal.'
 - id: bru03_clocks
   kind: survey
   short: 'BRU-03: Clocks and gaps'

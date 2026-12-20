@@ -7,9 +7,9 @@ the rows each picture shows are the rows of its card in `cards.yaml` (card ids: 
 
     bru01_<k>.png        BRU-01  the probe pad of each net of the card (green: passive or through-hole pad, amber: IC or connector pad, red:
                          the nearest ground pad is beyond the screening distance), the ground pad beside it, class and pad in the label
-    bru02_options.png    BRU-02  the three isolation options side by side: the regulators and parts each touches, the break locations
-    bru03_ladder.png     BRU-03  the stage ladder (new rails, current limit, sequencing verdict) beside the board with each regulator
-                         coloured by the stage that brings its rail up
+    bru02_option_<a|b|c>.png  BRU-02  one picture per isolation option: the regulators and parts it touches, the break locations, the states it creates
+    bru03_ladder.png     BRU-03  the stage ladder: rails added and the sequencing verdict of entering, sitting and leaving each stage
+    bru03_current.png    BRU-03  the 12 V current limit of each stage beside the board with each regulator named by the stage that brings its rail up
     bru03_clocks.png     BRU-03  clock sources and the probe pad of every clock net on the board
     bru04_rf_<k>.png     BRU-04  the RF chain (existing connectors and missing u.FL taps) above the board with the points of the card
     bru04_meas_<k>.png   BRU-04  the nets a bench measurement names, access today (green) or none (red), on the board
@@ -170,7 +170,8 @@ def _load() -> tuple[dict[str, Any], dict[str, Any], Board]:
 
 # ------------------------------------------------------------------------------------------------------------------ BRU-01
 def bru01(doc: dict, card: dict, b: Board, cid: str) -> pathlib.Path:
-    rows = [doc["rows"][r] for r in card["rows"]]
+    by_net = {r["net"]: r for r in doc["rows"].values() if r.get("net") and r.get("access") and not r.get("tp_row")}
+    rows = [by_net[doc["rows"][r]["net"]] if doc["rows"][r].get("tp_row") else doc["rows"][r] for r in card["rows"]]      # a rail's Rule 9 row is drawn at the rail's probe pad
     reach = doc["counts"]["reach_mm"]
     cv = Canvas(b, title=f"{card['title']}", top=0.9, bottom=1.25)
     items, absent = [], []
@@ -181,18 +182,15 @@ def bru01(doc: dict, card: dict, b: Board, cid: str) -> pathlib.Path:
             continue
         far = a["ground_mm"] is None or a["ground_mm"] > reach
         col = RED if far else (AMBER if a["rank"] == 3 else GREEN)
-        if a.get("ground"):
-            gref, gpin = a["ground"].rsplit(".", 1)
-            g = b.pad(gref, gpin)
-            if g:
-                cv.ax.plot([a["x"], g["x"]], [a["y"], g["y"]], color=BLUE, lw=0.8, zorder=5)
-                cv.mark((g["x"], g["y"]), BLUE, r=0.55, marker="s", z=7)
+        if a.get("ground") and a.get("ground_x") is not None:
+            cv.ax.plot([a["x"], a["ground_x"]], [a["y"], a["ground_y"]], color=BLUE, lw=0.8, zorder=5)     # the ground pad as the board file places it (a part can have two pads of one number)
+            cv.mark((a["ground_x"], a["ground_y"]), BLUE, r=0.55, marker="s", z=7)
         cv.mark((a["x"], a["y"]), col)
         gm = "no ground pad on the side" if a["ground_mm"] is None else f"GND {a['ground_mm']:.1f} mm"
         items.append({"xy": (a["x"], a["y"]), "colour": col,
                       "text": f"{r['net']}  [{ROLE_FULL.get(r['cls'], r['cls'])}]\n{a['ref']}.{a['pad']}, {gm}" + ("  (BU3: board differs)" if r.get("board_differs") else "")})
     cv.callouts(items, rows=3)
-    note = "; ".join(f"{r['id']} ({r.get('typ'):g} {r.get('unit')})" for r in absent)
+    note = "; ".join(f"{r['id']} ({'no pad' if r.get('typ') is None else format(r['typ'], 'g') + ' ' + str(r.get('unit'))})" for r in absent)
     if absent:
         cv.fig.text(0.008, 0.045, "no geometry in the board file, not drawn: " + note, fontsize=7, color=RED)
     cv.legend([(GREEN, "o", "passive or through-hole pad"), (AMBER, "o", "IC or connector pad only"), (RED, "o", f"nearest ground pad beyond {reach:g} mm"),
@@ -201,118 +199,127 @@ def bru01(doc: dict, card: dict, b: Board, cid: str) -> pathlib.Path:
 
 
 # ------------------------------------------------------------------------------------------------------------------ BRU-02
-def bru02(doc: dict, card: dict, b: Board) -> pathlib.Path:
-    iso = doc["isolation"]
-    opts = iso["options"]
+def bru02(doc: dict, card: dict, b: Board, cid: str) -> pathlib.Path:
+    """One option per picture (a board about 9 in wide, labels 8 to 9 pt) so that it reads at slide size; the states it creates are listed under the board."""
+    key = cid.rsplit("_", 1)[1]
+    o = doc["isolation"]["options"][key]
     fpga_ref = "U30"
-    fig = plt.figure(figsize=(13.2, 9.6), dpi=DPI)
-    axes = [fig.add_axes([0.01, 0.06 + 0.30 * (2 - i), 0.62, 0.25]) for i in range(3)]
-    fig.text(0.008, 0.985, card["title"], fontsize=10, color=NAVY, va="top", fontweight="bold")
-    for ax, key in zip(axes, "abc"):
-        o = opts[key]
-        cv = Canvas(b, ax=ax, fig=fig)
-        cv.part(fpga_ref, SLATE, fpga_ref + " FPGA", fill=False, margin=1.2, lw=1.0)
-        for ref in o.get("regulators_touched", []):
-            cv.part(ref, ORANGE, ref)
-        if key == "a":
-            for br in o["breaks"]:
-                reg = br["regulator"]
-                cv.part(reg, ORANGE, reg)
-                for pt in br["regulator_side"][:1]:
-                    pos = b.centre(pt.split(".")[0])
-                    if pos:
-                        cv.mark(pos, RED, r=1.3, marker="X", z=9)
-                        ax.text(pos[0] + 1.5, pos[1] + 2.4, f"break {br['rail']}", fontsize=6.5, color=RED, fontweight="bold", zorder=9)
-                if not br["regulator_side"]:
-                    pos = b.centre(reg)
-                    if pos:
-                        cv.mark((pos[0], pos[1] + 2.5), RED, r=1.3, marker="X", z=9)
-                        ax.text(pos[0] + 1.5, pos[1] + 5.0, f"break {br['rail']}", fontsize=6.5, color=RED, fontweight="bold", zorder=9)
-            title = f"option (a): {o['n_breaks']} breaks, one per FPGA rail output ({', '.join(br['rail'] for br in o['breaks'])})"
-        elif key == "b":
-            for ref in o["digital_regulators"]:
-                cv.part(ref, BLUE, ref + " (digital)")
-            for ref in o["rf_pa_regulators"]:
-                cv.part(ref, GREEN, ref + " (RF/PA)")
-            pos = b.centre("FB11")
-            if pos:
-                cv.mark(pos, RED, r=1.3, marker="X", z=9)
-                ax.text(pos[0] + 1.5, pos[1] + 2.6, "break at the 12 V node", fontsize=6.5, color=RED, fontweight="bold", zorder=9)
-            title = f"option (b): {o['n_breaks']} break between the RF/PA supply ({', '.join(o['rf_side_rails'])}) and the digital side"
-        else:
-            pos = b.centre("CON2")
-            if pos:
-                cv.mark(pos, GREEN, r=1.5, marker="s", z=9)
-                ax.text(pos[0] + 2.0, pos[1] - 2.5, "bench supply, current limited", fontsize=6.5, color=GREEN, fontweight="bold", zorder=9)
-            title = "option (c): no breaks, current-limited bench supply at the 12 V input only"
-        ax.set_title(title, fontsize=8.5, color=NAVY, loc="left")
-    # right-hand column: the regulators and the powered states each option creates, none recommended
-    for i, key in enumerate("abc"):
-        o = opts[key]
-        lines = [f"option ({key}): {o['n_breaks']} break(s)", f"touches: {', '.join(o.get('regulators_touched', [])) or 'no part'}", "powered states created:"]
-        for s in o["states"]:
-            lines.append(f"  {s['id']}  {s['seq_verdict']}")
-        lines.append(f"states: {o['counts']['safe']} safe, {o['counts']['unsafe']} unsafe, {o['counts']['not screened']} not screened, {o['counts']['not judged']} not judged")
-        y = 0.925 - 0.30 * i
-        fig.text(0.645, y, "\n".join(lines), fontsize=7.4, va="top", color=SLATE, family="monospace",
-                 bbox=dict(fc="white", ec="#cbd5e1", pad=3))
-    fig.text(0.008, 0.012, "Break positions are drawn at the part the option names (regulator output or the 12 V node); where each part sits relative to the break is set by the layout pass. "
-             "No option is chosen here.", fontsize=7, color=SLATE)
+    n_lines = 3 + len(o["states"])
+    cv = Canvas(b, title=card["title"], width_in=9.0, top=0.3, bottom=0.45 + 0.19 * n_lines)
+    ax = cv.ax
+    cv.part(fpga_ref, SLATE, fpga_ref + " FPGA", fill=False, margin=1.2, lw=1.0, fs=8.5)
+    for ref in o.get("regulators_touched", []):
+        cv.part(ref, ORANGE, ref, fs=8.5)
+    if key == "a":
+        for br in o["breaks"]:
+            reg = br["regulator"]
+            for pt in br["regulator_side"][:1]:
+                pos = b.centre(pt.split(".")[0])
+                if pos:
+                    cv.mark(pos, RED, r=1.3, marker="X", z=9)
+                    ax.text(pos[0] + 1.5, pos[1] + 2.4, f"break {br['rail']}", fontsize=8.5, color=RED, fontweight="bold", zorder=9)
+            if not br["regulator_side"]:
+                pos = b.centre(reg)
+                if pos:
+                    cv.mark((pos[0], pos[1] + 2.5), RED, r=1.3, marker="X", z=9)
+                    ax.text(pos[0] + 1.5, pos[1] + 5.0, f"break {br['rail']}", fontsize=8.5, color=RED, fontweight="bold", zorder=9)
+        head = f"option (a): {o['n_breaks']} breaks, one per FPGA rail output ({', '.join(br['rail'] for br in o['breaks'])})"
+    elif key == "b":
+        for ref in o["digital_regulators"]:
+            cv.part(ref, BLUE, ref, fs=8.5)
+        for ref in o["rf_pa_regulators"]:
+            cv.part(ref, GREEN, ref, fs=8.5)
+        pos = b.centre("FB11")
+        if pos:
+            cv.mark(pos, RED, r=1.3, marker="X", z=9)
+            ax.text(pos[0] + 1.5, pos[1] + 2.6, "break at the 12 V node", fontsize=8.5, color=RED, fontweight="bold", zorder=9)
+        head = f"option (b): {o['n_breaks']} break between the RF/PA supply ({', '.join(o['rf_side_rails'])}) and the digital side"
+    else:
+        pos = b.centre("CON2")
+        if pos:
+            cv.mark(pos, GREEN, r=1.5, marker="s", z=9)
+            ax.text(pos[0] + 2.0, pos[1] - 2.5, "bench supply, current limited", fontsize=8.5, color=GREEN, fontweight="bold", zorder=9)
+        head = "option (c): no breaks, current-limited bench supply at the 12 V input only"
+    cn = o["counts"]
+    lines = [head, f"touches: {', '.join(o.get('regulators_touched', [])) or 'no part'}; powered states created, as judged by sequencing (entering, sitting, leaving):"]
+    lines += [f"  {s['id']}: {s['seq_verdict']}" for s in o["states"]]
+    lines.append(f"{cn['safe']} safe, {cn['unsafe']} unsafe, {cn['not screened']} not screened, {cn['not judged']} not judged. Break positions are drawn at the part the option names.")
+    cv.fig.text(0.012, 0.02, "\n".join(lines), fontsize=8.5, va="bottom", color=SLATE, family="monospace")
+    return cv.save(f"{cid}.png")
+
+
+# ------------------------------------------------------------------------------------------------------------------ BRU-03
+def bru03_ladder(doc: dict, card: dict, b: Board) -> pathlib.Path:
+    """The stage ladder as a matrix: one line per stage, the rails it adds, and the verdict of entering, sitting and leaving it."""
+    stages = doc["stages"]["stages"]
+    n = len(stages)
+    fig = plt.figure(figsize=(9.0, 1.4 + 0.72 * n), dpi=DPI)      # about 1.4 : 1, so that the card puts its text beside the picture
+    ax = fig.add_axes([0.01, 0.06, 0.98, 0.82])
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, n + 1)
+    ax.axis("off")
+    fig.text(0.008, 0.985, card["title"], fontsize=10.5, color=NAVY, va="top", fontweight="bold")
+    heads = [(0.1, "stage"), (1.0, "rails added"), (4.4, "entering"), (5.6, "sitting"), (6.8, "leaving (12 V off)"), (8.5, "stage verdict")]
+    for x, t in heads:
+        ax.text(x, n + 0.45, t, fontsize=9, fontweight="bold", color=NAVY, va="center")
+    for i, s in enumerate(stages):
+        y = n - 1 - i + 0.45
+        ax.text(0.1, y, f"{s['id']} {s['state']}", fontsize=9, va="center", color=SLATE)
+        ax.text(1.0, y, ("+ " + ", ".join(s["new_rails"])) if s["new_rails"] else "nothing connected", fontsize=9, va="center", color=SLATE)
+        for x, ph in ((4.4, "enter"), (5.6, "sit"), (6.8, "leave")):
+            v = s["seq_phases"][ph]
+            col = {"safe": GREEN, "unsafe": RED, "not screened": AMBER, "n/a": "#9ca3af"}.get(v, AMBER)
+            ax.add_patch(Rectangle((x - 0.05, y - 0.19), 1.15, 0.38, fc=col, alpha=0.85, ec="none"))
+            ax.text(x + 0.52, y, v, fontsize=8, va="center", ha="center", color="white", fontweight="bold")
+        col = VERDICT_COLOUR.get(s["seq_verdict"], SLATE)
+        ax.text(8.5, y, s["seq_verdict"], fontsize=9, va="center", color=col, fontweight="bold")
+    fig.text(0.008, 0.005, "Verdicts are sequencing's `judged_from` phases of the stage's state; a stage is safe only if all three are safe (n/a: no such phase).", fontsize=7.5, color=SLATE)
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    out = FIG_DIR / "bru02_options.png"
+    out = FIG_DIR / "bru03_ladder.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)
     return out
 
 
-# ------------------------------------------------------------------------------------------------------------------ BRU-03
-def bru03_ladder(doc: dict, card: dict, b: Board) -> pathlib.Path:
+def bru03_current(doc: dict, card: dict, b: Board) -> pathlib.Path:
+    """Current limit of each stage (bars) and the board with each regulator named by the first stage that brings its rail up."""
     stages = doc["stages"]["stages"]
     rails = {k: v["source"] for k, v in IN.rail_setpoints().items()}
-    fig = plt.figure(figsize=(13.2, 7.6), dpi=DPI)
-    axl = fig.add_axes([0.14, 0.1, 0.26, 0.8])
-    fig.text(0.008, 0.985, card["title"], fontsize=10, color=NAVY, va="top", fontweight="bold")
+    fig = plt.figure(figsize=(9.0, 6.4), dpi=DPI)
+    fig.text(0.008, 0.985, card["title"], fontsize=10.5, color=NAVY, va="top", fontweight="bold")
+    axl = fig.add_axes([0.1, 0.57, 0.86, 0.34])
     n = len(stages)
     for i, s in enumerate(stages):
-        col = VERDICT_COLOUR.get(s["seq_verdict"], SLATE)
-        y = n - 1 - i
-        axl.barh(y, s["current"]["limit_a"], color=col, alpha=0.8, height=0.62)
-        axl.text(s["current"]["limit_a"] + 0.02, y, f"{s['current']['limit_a']:.3f} A", va="center", fontsize=7.5, color=SLATE)
-        rl = ", ".join(s["new_rails"]) or "nothing connected"
-        axl.text(-0.03, y, f"{s['id']}  {s['state']}\n+ {rl}", ha="right", va="center", fontsize=7.2, color=SLATE)
-    axl.set_yticks([])
-    axl.set_xlim(0, max(s["current"]["limit_a"] for s in stages) * 1.25)
-    axl.set_xlabel("12 V current limit (A): sum of the published maxima (power.yaml)", fontsize=7.5)
-    for sp in ("top", "right", "left"):
+        axl.bar(i, s["current"]["limit_a"], color=BLUE, alpha=0.75, width=0.6)
+        axl.bar(i, s["current"]["typ_a"], color=NAVY, width=0.3)
+        axl.text(i, s["current"]["limit_a"] + 0.03, f"{s['current']['limit_a']:.3f}", ha="center", fontsize=8.5, color=SLATE)
+    axl.set_xticks(range(n))
+    axl.set_xticklabels([f"{s['id']}\n{s['state']}" for s in stages], fontsize=8.5)
+    axl.set_ylabel("12 V current (A)", fontsize=8.5)
+    axl.tick_params(labelsize=8.5)
+    axl.set_ylim(0, max(s["current"]["limit_a"] for s in stages) * 1.2)
+    for sp in ("top", "right"):
         axl.spines[sp].set_visible(False)
-    axl.tick_params(labelsize=7)
-    axb = fig.add_axes([0.43, 0.1, 0.56, 0.8])
+    axl.set_title("limit (sum of the published maxima, light) and typical (dark)", fontsize=8.5, loc="left", color=SLATE)
+    axb = fig.add_axes([0.01, 0.02, 0.98, 0.46])
     cv = Canvas(b, ax=axb, fig=fig)
-    first: dict[str, tuple[str, str]] = {}
+    first: dict[str, str] = {}
     for s in stages:
         for r in s["new_rails"]:
-            first.setdefault(r, (s["id"], s["seq_verdict"]))
-    drawn: dict[str, list[str]] = {}
-    for rail, (sid, verdict) in first.items():
-        ref = rails[rail]
-        drawn.setdefault(ref, []).append(f"{sid} {rail}")
-        cv.part(ref, VERDICT_COLOUR.get(verdict, SLATE), None)
-    items = []
-    for ref, labs in drawn.items():
-        pos = b.centre(ref)
-        if pos:
-            items.append({"xy": pos, "text": f"{ref}: " + ", ".join(labs), "colour": SLATE})
-    cv.callouts(items, rows=2)
+            first.setdefault(r, s["id"])
+    by_ref: dict[str, list[str]] = {}
+    for rail, sid in first.items():
+        if rail in rails:
+            by_ref.setdefault(rails[rail], []).append(sid)
+    for ref, sids in by_ref.items():
+        cv.part(ref, BLUE, "/".join(sorted(set(sids))), fs=9.5)
     for s in stages:
         for t in s["test_points"]:
-            p = t.get("probe")
-            if p:
-                cv.mark((p["x"], p["y"]), BLUE, r=0.5, z=7)
-    legend = [(GREEN, "s", "stage judged safe by sequencing"), (RED, "s", "judged unsafe"), (AMBER, "s", "not screened or not judged"), (BLUE, "o", "probe pad of a stage rail")]
-    h = [Line2D([0], [0], marker=m, color="none", markerfacecolor=c, markersize=7) for c, m, _ in legend]
-    fig.legend(h, [t for _, _, t in legend], loc="lower left", bbox_to_anchor=(0.42, 0.01), fontsize=7.2, frameon=False, ncol=4)
+            if t.get("probe"):
+                cv.mark((t["probe"]["x"], t["probe"]["y"]), ORANGE, r=0.5, z=7)
+    fig.text(0.012, 0.50, "Board file: each regulator named by the stage that first brings its rail up; orange dots are the probe pads of the stage rails.", fontsize=8, color=SLATE)
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    out = FIG_DIR / "bru03_ladder.png"
+    out = FIG_DIR / "bru03_current.png"
     fig.savefig(out, dpi=DPI)
     plt.close(fig)
     return out
@@ -446,10 +453,12 @@ def draw_all() -> list[pathlib.Path]:
     for cid, card in cards.items():
         if cid.startswith("bru01_"):
             out.append(bru01(doc, card, b, cid))
-        elif cid == "bru02_options":
-            out.append(bru02(doc, card, b))
+        elif cid.startswith("bru02_option_"):
+            out.append(bru02(doc, card, b, cid))
         elif cid == "bru03_ladder":
             out.append(bru03_ladder(doc, card, b))
+        elif cid == "bru03_current":
+            out.append(bru03_current(doc, card, b))
         elif cid == "bru03_clocks":
             out.append(bru03_clocks(doc, card, b))
         elif cid.startswith("bru04_rf_"):
