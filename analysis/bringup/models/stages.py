@@ -108,14 +108,16 @@ def clock_entries(nl, freq: dict[str, Any], levels: dict[str, Any], rail_nets: d
 
 def analyse(nl, *, seq: dict[str, Any], setpoints: dict[str, dict[str, Any]], regs: dict[str, dict[str, Any]], load_items: list[dict[str, Any]],
             input_12v: dict[str, Any], probes: dict[str, dict[str, Any]], clocks: list[dict[str, Any]], polarity: list[dict[str, Any]],
-            option_states: dict[str, list[dict[str, Any]]], fpga_ref: str, fpga_rails: list[str], regulator_nets: list[str]) -> dict[str, Any]:
+            option_states: dict[str, list[dict[str, Any]]], fpga_ref: str, fpga_rails: list[str], regulator_nets: list[str],
+            row_findings: dict[str, str] | None = None, down_rows: dict[str, dict[str, Any]] | None = None,
+            flash: dict[str, Any] | None = None, groups_field: str = "") -> dict[str, Any]:
     """The stage table: rails and test points with expected voltage, current limit, clocks, signals, verdict, each with its field."""
     states = seq["states"]
     rail_nets = {r: v["net"] for r, v in setpoints.items()}
     direct = [x for x in load_items if x["rail"] == TWELVE]
     lad = ladder(seq)
     created = [{"id": sid, "label": states[k]["name"], "rails_on": list(states[k]["rails_on"]), "isolated": []} for sid, k in lad]
-    judged = {j["id"]: j for j in ST.judge_states(created, states)}
+    judged = {j["id"]: j for j in ST.judge_states(created, states, row_findings)}
     stages: list[dict[str, Any]] = []
     prev_rails: set[str] = set()
     prev_clk: set[str] = set()
@@ -164,12 +166,20 @@ def analyse(nl, *, seq: dict[str, Any], setpoints: dict[str, dict[str, Any]], re
                 sigs.append({"signal": row["signal"], "net": net, "polarity": row["polarity"], "state_during_config": row.get("state_during_config"),
                              "config_voltage_v": row.get("config_voltage_v"), "far_end": row.get("far_end"), "u30_pin": row.get("u30_pin"),
                              "fields": {"polarity": f"digital_io.enable_reset_pg_polarity.value[signal={row['signal']}].polarity",
-                                        "level": f"digital_io.enable_reset_pg_polarity.value[signal={row['signal']}].state_during_config"},
+                                        "level": f"digital_io.enable_reset_pg_polarity.value[signal={row['signal']}].state_during_config",
+                                        "config_voltage_v": f"digital_io.enable_reset_pg_polarity.value[signal={row['signal']}].config_voltage_v"},
                              "probe": _probe(probes, net) if net else None})
-        j = judged[sid]
+        j = dict(judged[sid])
+        if not running:
+            # nothing is connected: there is no entry and no removal in this stage (the off state's own `leave` is the charge left by an earlier removal)
+            j["seq_phases"] = {"enter": "n/a", "sit": j["seq_phases"]["sit"], "leave": "n/a"}
+            j["seq_verdict"] = ST.combine(j["seq_phases"])
+            j["seq_why"] = f"{states[key]['verdict_why']}; no bench supply is connected, so the stage has no entry and no 12 V removal to judge"
         reach = sorted(oid for oid, sts in option_states.items() if any(set(o["rails_on"]) == on and not o.get("isolated") for o in sts))
+        removal = [{"check": c["id"], **down_rows[c["id"]]} for c in s["judged_from"]["sit"].get("checks", []) if down_rows and c["id"] in down_rows and down_rows[c["id"]]["status"] == "Gap"
+                   and c.get("driver_rail") in on and c.get("receiver_rail") in on]      # a removal acts on a pair of pins whose two rails are both up
         stages.append({
-            "id": sid, "state": key, "name": s["name"], "reached_by": s["reached_by"], "reached_field": f"sequencing.safe_powered_states.value.states.{key}.reached_by",
+            "removal_checks": removal, "id": sid, "state": key, "name": s["name"], "reached_by": s["reached_by"], "reached_field": f"sequencing.safe_powered_states.value.states.{key}.reached_by",
             "built_by_12v_alone": s["built_by_12v_alone"], "rails_on": list(s["rails_on"]), "rails_off": list(s["rails_off"]), "new_rails": new,
             "rails_field": f"sequencing.safe_powered_states.value.states.{key}.rails_on",
             "supply": {"rail": TWELVE, "source": setpoints[TWELVE]["source"], "typ_v": setpoints[TWELVE]["cases"]["typ"]["nom_v"], "field": f"power.rail_setpoints.value.{TWELVE}.cases.typ.nom_v"},
@@ -177,6 +187,7 @@ def analyse(nl, *, seq: dict[str, Any], setpoints: dict[str, dict[str, Any]], re
                                             "goal_field": "power.rail_load_current.value.input_12v.goal_a",
                                             "rule": "sum of the published maxima (max_a) of the loads on the 12 V node and of the regulator inputs the stage runs from it; 0 with nothing connected"},
             "clocks": new_clk, "signals": sigs, "seq_key": j["seq_key"], "seq_verdict": j["seq_verdict"], "seq_why": j["seq_why"],
+            "seq_phases": j["seq_phases"], "seq_phase_rows": j["seq_phase_rows"], "turn_off_judged": j["seq_phases"]["leave"], "running": running,
             "verdict_field": f"sequencing.safe_powered_states.value.states.{key}.verdict", "reachable_by_options": reach,
         })
         prev_rails |= on
@@ -190,5 +201,9 @@ def analyse(nl, *, seq: dict[str, Any], setpoints: dict[str, dict[str, Any]], re
         {"id": "off_rail_level", "what": "expected level of a rail that must stay off in a stage",
          "why": "sequencing publishes which rails are off (rails_off) and the charge left after a removal, not a leakage level or limit for a probe on an off rail"},
     ]
-    return {"stages": stages, "gaps": gaps, "ladder_rule": LADDER_RULE, "n_stages": len(stages), "regulator_nets": sorted(regulator_nets),
+    cfg = None
+    if flash and flash.get("config_time_worst_s") is not None:
+        cfg = {"worst_s": flash["config_time_worst_s"], "typ_s": flash.get("config_time_typ_s"),
+               "worst_field": "digital_io.configuration_and_jtag.value.flash.config_time_worst_s", "typ_field": "digital_io.configuration_and_jtag.value.flash.config_time_typ_s"}
+    return {"stages": stages, "gaps": gaps, "config_time": cfg, "groups": dict(seq["groups"]), "groups_field": "sequencing.safe_powered_states.value.groups", "ladder_rule": LADDER_RULE, "n_stages": len(stages), "regulator_nets": sorted(regulator_nets),
             "not_staged": [{"what": "FT2232H CLKOUT (60 MHz) and the USB state", "why": "needs the USB cable and the FIFO mode; sequencing's `usb` state (12 V off, USB plugged) is not screened, so it is not a stage"}]}

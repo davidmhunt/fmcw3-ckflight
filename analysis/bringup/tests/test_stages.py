@@ -43,9 +43,30 @@ def stages():
 
 
 def test_every_stage_is_judged_by_sequencing_and_only_safe_is_safe(stages):
-    assert [s["seq_verdict"] for s in stages["stages"]][:3] == ["safe", "safe", "safe"]
+    v = [s["seq_verdict"] for s in stages["stages"]]
+    assert v[0] == "safe" and "safe" not in v[1:]          # S0 has nothing connected; no running stage is safe in entering, sitting and leaving it
     assert all(s["seq_key"] == s["state"] for s in stages["stages"])      # each ladder state is a state sequencing holds
     assert {s["seq_verdict"] for s in stages["stages"]} <= {"safe", "unsafe", "not screened", "not judged"}
+
+
+def test_a_stage_is_safe_only_if_entering_sitting_and_leaving_are_each_safe():
+    from analysis.bringup.models import states as ST
+    assert ST.combine({"enter": "n/a", "sit": "safe", "leave": "safe"}) == "safe"
+    assert ST.combine({"enter": "n/a", "sit": "safe", "leave": "not screened"}) == "not screened"
+    assert ST.combine({"enter": "not screened", "sit": "safe", "leave": "unsafe"}) == "unsafe"
+    seq = {"x": {"rails_on": ["12V", "a"], "verdict": "safe", "verdict_why": "ok", "judged_from": {
+        "sit": {"verdict": "safe", "rows": []}, "enter": {"verdict": "n/a", "rows": []},
+        "leave": {"verdict": "unsafe", "rows": [{"row": "r1", "verdict": "unsafe", "why": "w"}, {"row": "r2", "verdict": "safe", "why": "w"}]}}}}
+    m = ST.match_state({"12V", "a"}, [], seq, {"r1": "P99"})
+    assert m["verdict"] == "unsafe" and m["phases"] == {"enter": "n/a", "sit": "safe", "leave": "unsafe"}
+    assert m["phase_rows"]["leave"]["rows"] == [{"row": "r1", "verdict": "unsafe", "finding": "P99"}]
+
+
+def test_stages_with_a_bad_leave_or_enter_name_the_findings_sequencing_gives_the_rows(stages):
+    by = {s["id"]: s for s in stages["stages"]}
+    assert by["S2"]["seq_phases"]["leave"] == "unsafe" and {r["finding"] for r in by["S2"]["seq_phase_rows"]["leave"]["rows"] if r["verdict"] == "unsafe"} == {"P27"}
+    assert "P39" in {r["finding"] for r in by["S5"]["seq_phase_rows"]["leave"]["rows"] if r["verdict"] == "unsafe"}
+    assert {"P3", "P23", "P26"} <= {r["finding"] for r in by["S6"]["seq_phase_rows"]["enter"]["rows"] if r["verdict"] == "unsafe"}
 
 
 def test_every_value_names_a_field_of_a_hand_over(stages):
@@ -70,8 +91,15 @@ def test_handcheck_bru03_ladder_verdicts_voltages_and_current_limits_from_the_ha
     pw = yaml.safe_load((HO / "power.yaml").read_text())["quantities"]
     sq = yaml.safe_load((HO / "sequencing.yaml").read_text())["quantities"]["safe_powered_states"]["value"]["states"]
     ladder = ["off", "D1", "D2", "D3", "D3A", "D3AR", "D3ARP"]
-    want = [sq[k]["verdict"] for k in ladder]
-    assert want[:3] == ["safe", "safe", "safe"] and "safe" not in want[3:]
+    order = {"safe": 0, "n/a": 0, "not screened": 1, "unsafe": 2}
+
+    def stage_verdict(k, running):          # a running stage: the worst of entering, sitting (`verdict`) and leaving; stage S0 has nothing connected: sitting only
+        jf = sq[k]["judged_from"]
+        ph = [jf["enter"]["verdict"], sq[k]["verdict"], jf["leave"]["verdict"]] if running else [sq[k]["verdict"]]
+        w = max(ph, key=lambda x: order[x])
+        return "safe" if order[w] == 0 else w
+    want = [stage_verdict(k, i > 0) for i, k in enumerate(ladder)]
+    assert want == ["safe", "not screened", "unsafe", "unsafe", "unsafe", "unsafe", "unsafe"]
     doc = json.loads(SURVEY.read_text())
     got = [s["seq_verdict"] for s in doc["stages"]["stages"]]
     assert got == want

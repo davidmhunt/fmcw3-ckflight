@@ -70,7 +70,13 @@ def test_option_c_states_equal_the_built_by_12v_states_of_the_handover(iso):
     built = {k: s for k, s in seq.items() if s["built_by_12v_alone"]}
     got = {s["seq_key"]: s for s in iso["options"]["c"]["states"]}
     assert set(got) == set(built)
-    assert all(got[k]["seq_verdict"] == built[k]["verdict"] and got[k]["rails_on"] == sorted(built[k]["rails_on"]) for k in built)
+    rank = {"safe": 0, "n/a": 0, "not screened": 1, "unsafe": 2}
+
+    def worst(s):    # entering, sitting (the state's verdict) and leaving, from the raw hand-over rows
+        ph = [s["judged_from"]["enter"]["verdict"], s["verdict"], s["judged_from"]["leave"]["verdict"]]
+        return max(ph, key=lambda v: rank[v])
+    assert all(got[k]["seq_verdict"] == worst(built[k]) and got[k]["rails_on"] == sorted(built[k]["rails_on"]) for k in built)
+    assert all(got[k]["seq_verdict"] == "unsafe" and built[k]["verdict"] == "not screened" for k in built)     # sitting in them is only not screened; entering and leaving are unsafe
 
 
 def test_flagged_option_rows_carry_their_findings():

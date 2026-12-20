@@ -47,7 +47,7 @@ def analyses() -> dict[str, Any]:
     nl = IN.netlist()
     fps, pads = IN.board_footprints(), IN.board_pads()
     rails = {k: v["net"] for k, v in IN.rail_setpoints().items()}
-    selected, excluded = AC.select_nets(nl, rail_nets=rails, polarity=IN.polarity_table(), jtag=IN.configuration_and_jtag()["jtag"], flash_ref=FLASH_REF,
+    selected, excluded = AC.select_nets(nl, pins=IN.netlist_pins(), rail_nets=rails, polarity=IN.polarity_table(), jtag=IN.configuration_and_jtag()["jtag"], flash_ref=FLASH_REF,
                                         clock_part_refs=CLOCK_PARTS, adf_ref=ADF_REF, fpga_ref=FPGA_REF)
     forbidden = AC.forbidden_nets(nl, set(IN.rf_net_names()), vco_ref="U10", vco_tune_pin="22", pll_ref="U1", pll_cp_pin="24", amp_ref="U7",
                                   if_mixer_ref="U29", if_mixer_pins=(), adc_ref="U8", selected_rails=set(rails.values()))
@@ -57,11 +57,13 @@ def analyses() -> dict[str, Any]:
     rs = IN.rail_setpoints()
     iso = ISO.analyse(nl, rails={k: v["net"] for k, v in rs.items()}, sources={k: v["source"] for k, v in rs.items()}, regs=IN.regulator_inputs(),
                       rail_loads=IN.rail_loads(), load_items=IN.load_items(), seq=IN.safe_powered_states(), fpga_ref=FPGA_REF)
-    iso = ST.judge_options(iso, IN.safe_powered_states())
+    rowf = IN.sequencing_row_findings()
+    iso = ST.judge_options(iso, IN.safe_powered_states(), rowf)
     clocks = STG.clock_entries(nl, IN.clock_frequencies(), IN.probe_levels(), rails, source_ref="U6", tcxo_ref="Y2")
     stg = STG.analyse(nl, seq=IN.safe_powered_states(), setpoints=rs, regs=IN.regulator_inputs(), load_items=IN.load_items(), input_12v=IN.input_12v(), probes=access,
                       clocks=clocks, polarity=IN.polarity_table(), option_states={k: o["states"] for k, o in iso["options"].items()}, fpga_ref=FPGA_REF,
-                      fpga_rails=iso["fpga_rails"], regulator_nets=[n for n, x in access.items() if x["cls"] in ("enable", "power_good")])
+                      fpga_rails=iso["fpga_rails"], regulator_nets=[n for n, x in access.items() if x["cls"] in ("enable", "power_good")], row_findings=rowf, down_rows=IN.removal_cross_rail_rows(),
+                      flash=IN.configuration_and_jtag()["flash"])
     bench = BN.analyse(nl, rf_nets=IN.rf_net_names(), pads=pads, access=access, rails=rails, findings=IN.findings(), reach=reach)
     return {"selected": selected, "excluded": excluded, "forbidden": forbidden, "access": access, "gaps": gaps, "reach": reach, "isolation": iso, "stages": stg, "bench": bench}
 
@@ -76,18 +78,29 @@ def subject_of(a: dict[str, Any]) -> dict[str, Any]:
             "parts": sorted(set(a["gaps"]["no_geometry"]) | opt_parts | stage_parts | bench_parts)}
 
 
+def _severities(a: dict[str, Any]) -> dict[str, str]:
+    """Severity letter of each finding the stage verdicts name (sequencing rows behind a phase, removal checks, the findings of the options and stages)."""
+    sev = IN.finding_severities()
+    ids = {r["finding"] for st in a["stages"]["stages"] for ph in st["seq_phase_rows"].values() for r in ph["rows"] if r["finding"]}
+    ids |= {c["finding"] for st in a["stages"]["stages"] for c in st["removal_checks"] if c["finding"]}
+    ids |= {f"BU{i}" for i in range(1, 11)}
+    return {i: sev[i] for i in sorted(ids) if i in sev}
+
+
 def build_survey(a: dict[str, Any] | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
     a = a or analyses()
     r = views.Rows()
     views.bru01(r, a["access"], a["gaps"], a["forbidden"], a["reach"])
     views.bru02(r, a["isolation"])
-    views.bru03(r, a["stages"])
+    sev = _severities(a)
+    views.bru03(r, a["stages"], sev)
     views.bru04(r, a["bench"])
     doc = {
         "domain": "bringup", "directive": "brd-12", "rows": r.rows,
         "counts": views.counts(a["access"], a["gaps"], r.rows, a["excluded"], a["reach"], len(subject_of(a)["nets"]) - len(a["access"])),
         "excluded": a["excluded"], "board_gaps": a["gaps"],
-        "forbidden_nets": sorted(a["forbidden"].items()), "isolation": a["isolation"], "stages": a["stages"], "bench": a["bench"],
+        "forbidden_nets": sorted(a["forbidden"].items()),
+        "handover_placeholders": {n: IN.handover_placeholder(n) for n in IN.CONSUMED}, "finding_severities": _severities(a), "isolation": a["isolation"], "stages": a["stages"], "bench": a["bench"],
     }
     return doc, r.meta, subject_of(a)
 
