@@ -226,6 +226,7 @@ def _render_visual(v: dict | None) -> str:
 def _render_card(c: dict, bundle: dict, card_of_row: dict[str, str]) -> str:
     rows = bundle["rows"]
     cards = bundle["cards"]
+    short_labels = bundle.get("short_labels") or {}
     deep = c["kind"] == "deep_dive"
     is_table = c["kind"] == "table"
     cls = "card deep" if deep else ("card table-card" if is_table else "card")

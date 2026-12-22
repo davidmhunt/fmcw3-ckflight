@@ -440,3 +440,16 @@ def test_pptx_renders_visual2_table(fx, tmp_path):
                     all_text.extend(cell.text for cell in row.cells)
     joined = "\n".join(all_text)
     assert "Flagged detail lines" in joined and "SentinelValue" in joined
+
+
+def test_html_renders_row_no_follow_with_short_label(fx):
+    """Regression: a card with a row-level row_no_follow crashed render_html with a NameError (short_labels was not in scope)."""
+    from cardkit import render_html, render_md
+    b = load(fx)
+    card = next(c for c in b["cards"] if c["id"] == "rail")
+    card["row_no_follow"] = {"rail": "RowNoFollowSentinel: benign, closes here"}
+    b["short_labels"] = {**(b.get("short_labels") or {}), "rail": "RailShortLabel"}
+    html = render_html.render_html(b, fx / "out" / "nf.html").read_text()
+    assert "RailShortLabel</b> (no follow): RowNoFollowSentinel" in html
+    md = render_md.render_md(b, fx / "out" / "nf.md").read_text()
+    assert "RowNoFollowSentinel" in md
