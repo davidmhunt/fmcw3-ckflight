@@ -40,7 +40,7 @@ close. A flagged row carries a short `next_step:` and no more.
 11. brd-03: `sequencing`, power-up, power-down and cross-rail pins
 12. brd-10: `spurs`, frequency plan and spur levels
 13. brd-12: `bringup`, test access and the first power-up procedure
-14. brd-11: `system`, convergence sweep, compliance and the ranked Depth Backlog
+14. brd-11: `system`, convergence sweep, board specification, band compliance and the ranked Depth Backlog
 15. brd-13: Close-out, `archive/` and the legacy report tools removed once brd-11 is accepted
 
 ## Waves
@@ -62,7 +62,7 @@ the order of the list above.
 | 4b | brd-06 | `supply_noise` | - |
 | 4c | brd-03, brd-10 | `sequencing`, `spurs` | - |
 | 5 | brd-12 | `bringup` | - |
-| 6a | brd-11 | `system` | link-budget placeholders, regulatory position, TX power shortfall (R16) |
+| 6a | brd-11 | `system` | held assumptions agreed 2026-12-29 (isolation 40 dB, VSWR 2:1, 1 ms reference ramp); restricted bands only; TX power shortfall (R16) |
 | 6b | brd-13 | close-out | acceptance of brd-11 |
 
 ## Evaluations

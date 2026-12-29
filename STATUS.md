@@ -1,6 +1,6 @@
 # Project status
 
-**As of 2026-12-19.** Current state across goals, analyses, purchases, and decisions waiting on you.
+**As of 2026-12-29.** Current state across goals, analyses, purchases, and decisions waiting on you.
 The plan of record (architecture, rules, waves, open engineering decisions, gates) is [`PLAN.md`](PLAN.md);
 live directive state comes from `friday status`; the change record is [`docs/board-changes.md`](docs/board-changes.md);
 part choices and the purchase list are [`docs/par-03-choices.md`](docs/par-03-choices.md).
@@ -18,7 +18,7 @@ part choices and the purchase list are [`docs/par-03-choices.md`](docs/par-03-ch
 
 | Goal | Status | Directives |
 |---|---|---|
-| [`analysis-breadth`](docs/goals/analysis-breadth.md) | running | 12/15 done |
+| [`analysis-breadth`](docs/goals/analysis-breadth.md) | running | 13/15 done |
 | [`build`](docs/goals/build.md) | blocked: par-19 | 0/3 done |
 
 Finished, superseded, and shelved goals live in [`docs/history/README.md`](docs/history/README.md).
@@ -61,7 +61,8 @@ No layout work (`Update PCB`, `par-18`) runs before Step 6's first change pass. 
    - **Left to buy:** 15 `CONSMA003.062` SMAs from DigiKey (`./run parts/sourcing_routes.py` generates the latest order pack in `parts/out/orders/<date>/`). All inventory is tracked in `parts/inventory.csv`.
 3. **Open engineering decisions:** Tracked in one place at [`PLAN.md` §7](PLAN.md#7-open-engineering-decisions-yours).
    - **Locked for Step 4 on 2026-12-15:** stackup (`JLC06161H-3313`, [`docs/references/jlc-impedance-2026-12-15.md`](docs/references/jlc-impedance-2026-12-15.md)), cooling Breadth cases (still air `10 W/m²·K` + vented case `20 W/m²·K`), PLL PFD Breadth cases (as-built `40 MHz` main + `20 MHz` special case).
-   - **Still needed before `brd-11` (`system`) / Step 5:** link-budget placeholders (TX-to-RX isolation, antenna gain/VSWR, target/range, chirp, spur limit), regulatory position (`spec/regulatory.md`), TX power shortfall (`R16`), final housing & PLL PFD rate, and Step 6 physical/test-point/filter/GPLv3 choices.
+   - **Decided 2026-12-29 for `brd-11`:** the analyses give the board specification to your link budget (not the reverse); isolation 40 dB, VSWR 2:1, a 1 ms reference ramp and the 0.3 / 3 m leakage path are held for verdicts with published sweeps; power is cleared, only restricted and protected bands are judged (5.60–5.65 GHz, 5.895–5.925 GHz, harmonics in 15.205 bands). brd-11 was amended to match and needs your re-approval of the goal's plan.
+   - **Still needed at Step 5:** TX power shortfall (`R16`), final housing & PLL PFD rate, and Step 6 physical/test-point/filter/GPLv3 choices.
 4. **To fetch:** the ST `LD39200` SPICE model ([`docs/user-fetch.md`](docs/user-fetch.md)). Until then the stability of those regulators (`P36`) stays flagged; a bench step would also settle it.
 5. **LTspice installer copy (decide):** ADI replaced the LTspice installer at the same URL on 2026-12-01. `software/manifest.yaml` now pins the new sha256 (`33b68384...`). Another swap will fail the `fmcw3-sim` image build. Decide whether to keep a copy of the installer.
 6. **Simulation image not yet swapped (brd-15):**
